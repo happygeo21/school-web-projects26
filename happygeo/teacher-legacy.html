@@ -123,17 +123,11 @@ async function init(){
         lockMsg.textContent='승인된 교사 계정으로 로그인해 주세요.';
         return;
       }
-      const allowedTeacher='ksoundmin@gmail.com';
-      if((user.email||'').toLowerCase()!==allowedTeacher){
-        lock.classList.remove('hidden');app.classList.add('hidden');
-        lockMsg.textContent='허용된 교사 계정이 아닙니다. '+allowedTeacher+' 계정으로 로그인해 주세요.';
-        configNotice.textContent='⚠️ 교사 계정 불일치';
-        return;
-      }
+      // 허용 교사 계정 목록은 공개 저장소에 기록하지 않습니다. 교사 여부의 최종 판정은 Realtime Database 보안 규칙이 합니다.
       lock.classList.add('hidden');app.classList.remove('hidden');
-      configNotice.textContent='✅ Firebase 교사 인증 완료 · '+user.email;
+      configNotice.textContent='✅ Firebase 로그인 완료 · '+user.email;
       configNotice.classList.add('ok');
-      modeBanner.textContent='🔐 교사 인증 · Firebase 실시간';
+      modeBanner.textContent='🔐 Firebase 실시간 · 교사 권한은 서버 규칙으로 확인';
     });
   }catch(e){
     configNotice.textContent='⚠️ '+(e.code||e.message);
@@ -167,7 +161,7 @@ openClass.onclick=async()=>{
     }
   }
 };closeClass.onclick=()=>currentCode&&updatePath(`${root}/${currentCode}/meta`,{active:false});
-function subFB(c){if(unsub)unsub();let r=db.ref(`${root}/${c}`),cb=s=>render(s.val()||{});r.on('value',cb);unsub=()=>r.off('value',cb)}function subLocal(c){let run=()=>render(ldb()[c]||{});run();window.addEventListener('energy-local-change',run)}
+function subFB(c){if(unsub)unsub();let r=db.ref(`${root}/${c}`),cb=s=>render(s.val()||{});unsub=()=>r.off('value',cb);r.on('value',cb,err=>{const code=String((err&&(err.code||err.message))||'');if(code.includes('PERMISSION_DENIED')){if(unsub)unsub();unsub=null;currentCode='';lock.classList.remove('hidden');app.classList.add('hidden');lockMsg.textContent='이 계정에는 교사용 권한이 없습니다. 승인된 교사 계정으로 로그인해 주세요.';configNotice.textContent='⚠️ 교사 권한 없음 · Realtime Database 규칙에서 거부되었습니다.';configNotice.classList.remove('ok');}else{console.error('class subscribe error',err)}})}function subLocal(c){let run=()=>render(ldb()[c]||{});run();window.addEventListener('energy-local-change',run)}
 function vals(o){return Object.values(o||{})}function total(r){return (r.scores?.[1]||0)+(r.scores?.[2]||0)+(r.scores?.[3]||0)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function fmt(t){return t?new Date(t).toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'-'}
 function render(d){DATA=d;let rows=vals(d.students),ic={};rows.forEach(r=>Object.entries(r.interests||{}).forEach(([k,v])=>{if(v)ic[k]=(ic[k]||0)+1}));mCount.textContent=rows.length;mOnline.textContent=rows.filter(r=>Date.now()-(r.lastSeen||0)<120000).length;mAvg.textContent=(rows.length?(rows.map(total).reduce((a,b)=>a+b,0)/rows.length).toFixed(1):0)+'/21';mComplete.textContent=(rows.length?Math.round(rows.filter(r=>r.mix&&[1,2,3].every(n=>Object.keys(r.answers?.[n]||{}).length===7)).length/rows.length*100):0)+'%';let top=Object.entries(ic).sort((a,b)=>b[1]-a[1])[0];mInterest.textContent=top?ENERGY[top[0]].name+' '+top[1]+'명':'-';mOpinions.textContent=rows.reduce((s,r)=>s+Object.keys(r.opinions||{}).length,0);bars('lessonChart',[1,2,3].map(n=>{let a=rows.map(r=>r.scores?.[n]).filter(v=>typeof v==='number');return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}),['1차시','2차시','3차시'],7);let ks=Object.keys(ENERGY);bars('interestChart',ks.map(k=>ic[k]||0),ks.map(k=>ENERGY[k].name),Math.max(1,...ks.map(k=>ic[k]||0)));renderStudents(rows);renderActivities(rows);renderMessages(d.messages||{})}
 function bars(id,vs,ls,max){let w=570,h=250,bw=Math.max(18,Math.min(52,450/vs.length)),gap=(500-bw*vs.length)/(vs.length+1);document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${w} ${h}">${vs.map((v,i)=>{let bh=170*v/max,x=45+gap+i*(bw+gap),y=195-bh;return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="7" fill="${i%2?'#ff6c99':'#6a5bed'}"/><text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="10">${Number(v).toFixed(1)}</text><text x="${x+bw/2}" y="225" text-anchor="middle" font-size="9">${ls[i]}</text>`}).join('')}</svg>`}
