@@ -46,12 +46,12 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  const guide=[
   ['e-GIS 열기','위의 ‘e-GIS 열기’를 눌러 실제 서비스를 새 창에서 열어요. 이 안내와 e-GIS 화면을 번갈아 보세요.','지금부터는 e-GIS에서 직접 확인해요. 변환 완료만으로 지도 결합이 끝난 것은 아니에요.'],
-  ['같은 지역의 경계 불러오기',()=>state.targetUnit==='sido'?'시도별 자료에는 시도 경계를 불러와요. 내장 경계는 2025년 기준 전국17개예요.':'시군구 자료에는 시군구 경계를 불러와요. 전남 자료라면 전남22개 시군을 선택해요. 전국 내장 경계는 2025년 기준252개예요.','아래 실제 경계 받기를 이용할 수 있어요. 자료연도와 지도 기준연도가 다르면 행정구역 변경도 확인하세요.'],
+  ['같은 지역의 경계 불러오기',()=>state.targetUnit==='sido'?'시도별 자료에는 시도 경계를 불러와요. 전국 17개는 경계 속성 base_year=2025, e-GIS 메뉴 대한민국 시도(~2026.06.30.)를 선택해요. 이후 16개 경계로 대체하지 않아요.':'시군구 자료에는 시군구 경계를 불러와요. 전남 자료라면 전남22개 시군을 선택해요. 전국 내장 경계는 2025년 기준252개예요.','아래 실제 경계 받기를 이용할 수 있어요. 자료연도와 지도 기준연도가 다르면 행정구역 변경도 확인하세요.'],
   ['CSV 표 불러오기·테이블 결합','받은 CSV를 자료/테이블 불러오기에서 선택하고, 지도 레이어의 테이블 결합 기능을 찾아요. 메뉴 이름은 서비스 화면에 따라 달라질 수 있어요.','한글이 깨지면 UTF-8로 읽으세요. 지역 code는 문자, 통계값은 숫자로 읽혀야 해요.'],
   ['지도와 CSV의 code 연결',()=>state.targetUnit==='sido'?'지도 쪽 code와 CSV 쪽 code를 연결해요. 시도 코드는 문자열2자리예요.':'지도 쪽 code와 CSV 쪽 code를 연결해요. 시군구 코드는 문자열5자리예요.','실제 속성 열 이름과 값을 먼저 확인하세요. 코드 연결 수와 숫자가 있는 지역 수를 따로 확인해요.'],
   ['단계구분도 만들기',()=> '주제도/단계구분도에서 통계 숫자 열'+(state.metrics.length?' (‘'+state.metrics.join(' · ')+'’)':'')+'을 선택해요. 값에 따라 지역의 색을 나누어요.','code나 base_year를 지표로 선택하지 마세요. 비율과 인원수는 다른 뜻이에요.'],
-  ['범례·결측값·자료연도 확인','범례의 구간·단위와 빈값의 색을 확인해요. 표본 지역의 값이 원본과 같은지 살펴보고 자료연도와 경계연도를 적어요.','빈칸은 0이 아니에요. 결합되지 않은 지역·누락·결측을 숨기지 마세요.'],
-  ['지도 내보내기','e-GIS의 지도 이미지 내보내기 기능을 찾아 저장해요. 제목·범례·단위·출처·자료연도가 결과에 보이도록 확인해요.','위의 학생 시범 지도2종과 비교해 보세요. 연습값으로 만든 지도는 합성자료 연습이라고 표시해요.']
+  ['범례·결측값·자료연도 확인','범례의 구간·단위와 빈값의 색을 확인해요. 범례가 한 개인지 확인하고, 중복되면 프로젝트를 저장해 다시 연 뒤 확인해요. 표본 지역의 값이 원본과 같은지 살펴보고 자료연도와 경계연도를 적어요.','빈칸은 0이 아니에요. 결합되지 않은 지역·누락·결측을 숨기지 마세요.'],
+  ['지도 내보내기','e-GIS에서 프로젝트 → 저장(.egis) 후 프로젝트 → 지도 내보내기를 선택해요. 제목·범례·단위·출처·자료연도가 결과에 보이고 범례가 한 개인지 확인해요.','위의 학생 시범 지도2종과 비교해 보세요. 연습값으로 만든 지도는 합성자료 연습이라고 표시해요.']
  ];
  function renderGuide(){if(!guide)return;const g=guide[guideStep];$('mapGuidePosition').textContent=(guideStep+1)+' / 7 안내';$('mapGuideTitle').textContent=g[0];$('mapGuideText').textContent=typeof g[1]==='function'?g[1]():g[1];$('mapGuideCheck').textContent=g[2];[...$('mapGuideSteps').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===guideStep)));$('mapGuidePrev').disabled=guideStep===0;$('mapGuideNext').disabled=guideStep===6;}
  guide.forEach((g,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+g[0];b.onclick=()=>{guideStep=i;renderGuide();};li.append(b);$('mapGuideSteps').append(li);});
