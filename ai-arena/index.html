@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="한 작업물을 ChatGPT·Claude·Gemini·피클 네 관점으로 교차 검토하고, 통합 검토와 최종 개선안까지 3단계로 이어 가는 AI 경기장. 입력은 이 브라우저에만 자동 저장됩니다." />
+  <meta name="color-scheme" content="light dark" />
+  <title>AI 경기장 · 4대 AI 교차 검토</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #f0f2f7;
+      --text: #181a20;
+      --muted: #5c6370;
+      --border: #e1e4ec;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --gpt: #10a37f;
+      --claude: #d97706;
+      --gemini: #2563eb;
+      --pickle: #0ea5e9;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --bar-h: 52px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --surface: #181b23;
+        --surface-2: #222633;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #2d3343;
+        --accent: #60a5fa;
+        --accent-soft: #172554;
+        --ok: #4ade80;
+        --ok-bg: #14532d;
+        --warn: #fbbf24;
+        --warn-bg: #451a03;
+        --bad: #f87171;
+        --bad-bg: #450a0a;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, .btn-link {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover, .btn-link:hover { border-color: var(--accent); }
+
+    button:active, .btn-link:active { transform: scale(0.98); }
+
+    button:focus-visible, .btn-link:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary, .btn-link.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.small {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    button.danger {
+      color: var(--bad);
+    }
+
+    /* 진행 단계 막대 */
+    .steps {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 -14px 14px;
+      padding: 7px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .steps::-webkit-scrollbar { display: none; }
+
+    .step-btn {
+      white-space: nowrap;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .step-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .step-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .step-btn.active .step-num { background: var(--accent); color: #fff; }
+    .step-state {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+    .step-state.done { color: var(--ok); background: var(--ok-bg); }
+    .step-arrow { color: var(--muted); font-size: 12px; }
+
+    .project-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .project-bar::-webkit-scrollbar { display: none; }
+
+    .proj-chip {
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .proj-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(360px, 420px) 1fr;
+      }
+      .input-col {
+        position: sticky;
+        top: calc(var(--bar-h) + 8px);
+        max-height: calc(100vh - var(--bar-h) - 24px);
+        overflow-y: auto;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.45;
+    }
+
+    .field { margin-bottom: 11px; }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cat-pill {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .prompt-box {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--text);
+      min-height: 140px;
+      margin-bottom: 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .notion-drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .notion-drawer.show { display: block; }
+
+    .copy-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .verdict-counts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-stat {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .pill-stat.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-stat.warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-stat.bad { background: var(--bad-bg); color: var(--bad); }
+
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .arena-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .ai-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ai-card[data-ai="gpt"] { border-top-color: var(--gpt); }
+    .ai-card[data-ai="claude"] { border-top-color: var(--claude); }
+    .ai-card[data-ai="gemini"] { border-top-color: var(--gemini); }
+    .ai-card[data-ai="pickle"] { border-top-color: var(--pickle); }
+
+    .ai-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .ai-role {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .verdict-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .v-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .v-btn.active[data-v="동의"] { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .v-btn.active[data-v="조건부 동의"] { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .v-btn.active[data-v="반대"] { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+
+    .ai-notes {
+      min-height: 110px;
+      font-size: 13px;
+    }
+
+    .pickle-request-btn {
+      justify-content: center;
+      background: var(--pickle);
+      color: #fff;
+      border-color: var(--pickle);
+      padding: 9px 12px;
+    }
+
+    /* 2·3차 단계 카드 */
+    .step-card {
+      margin-top: 14px;
+      scroll-margin-top: calc(var(--bar-h) + 10px);
+    }
+    .step-card.step-first { margin-top: 0; }
+
+    .step-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .step-badge {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+    }
+    .step-badge.s2 { background: #7c3aed; }
+    .step-badge.s3 { background: #0f766e; }
+    .step-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .step-head .subtitle { margin-top: 2px; }
+
+    .stage-result {
+      min-height: 150px;
+      font-size: 13px;
+    }
+
+    .stage-divider {
+      margin: 12px 0;
+      border: 0;
+      border-top: 1px dashed var(--border);
+    }
+
+    .jump-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .confirm-inline {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--bad);
+    }
+    .confirm-inline.show { display: inline-flex; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: #18181b;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 99;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🏟️</div>
+        <div>
+          <h1>AI 경기장 · 4대 AI 교차 검토</h1>
+          <div class="subtitle">1차 개별 검토 → 2차 통합 검토 → 3차 최종 개선안 · 입력은 이 브라우저에 자동 저장</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="primary" id="newProjectBtn">+ 새 작업 검토</button>
+        <button type="button" id="copyNotionBtn">노션용 요약</button>
+        <a class="btn-link" id="downloadBtn" download="ai-arena-report.md">.md 파일 저장</a>
+      </div>
+    </header>
+
+    <nav class="steps" id="stepBar" aria-label="검토 단계">
+      <button type="button" class="step-btn active" data-step="1">
+        <span class="step-num">1</span>개별 검토 <span class="step-state" id="step1State">0/4</span>
+      </button>
+      <span class="step-arrow">›</span>
+      <button type="button" class="step-btn" data-step="2">
+        <span class="step-num">2</span>통합 검토 <span class="step-state" id="step2State">대기</span>
+      </button>
+      <span class="step-arrow">›</span>
+      <button type="button" class="step-btn" data-step="3">
+        <span class="step-num">3</span>최종 개선안 <span class="step-state" id="step3State">대기</span>
+      </button>
+    </nav>
+
+    <div class="project-bar" id="projectBar"></div>
+
+    <div class="layout">
+      <!-- 왼쪽: 작업물 입력 & 1차 질문 생성 -->
+      <section class="card input-col">
+        <div class="card-title">
+          <span>검토할 작업물</span>
+          <div>
+            <button type="button" class="small danger" id="deleteAskBtn">삭제</button>
+            <span class="confirm-inline" id="deleteConfirm">
+              <span>지울까요?</span>
+              <button type="button" class="small danger" id="deleteYesBtn">확인</button>
+              <button type="button" class="small" id="deleteNoBtn">취소</button>
+            </span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="titleInput">작업 제목</label>
+          <input type="text" id="titleInput" placeholder="예: 2027 학급 생일엽서 지침" />
+        </div>
+
+        <div class="field">
+          <label>작업 유형 (AI 검토 초점 자동 조절)</label>
+          <div class="category-pills" id="categoryPills"></div>
+        </div>
+
+        <div class="field">
+          <label for="contentInput">내용 또는 요약 (링크·핵심 조건 포함)</label>
+          <textarea id="contentInput" placeholder="검토받을 문구, 안내문, 코드 구조, 결정할 고민을 적어 주세요."></textarea>
+        </div>
+
+        <div class="card-title" style="margin-top: 14px;">
+          <span>1차 · AI에게 보낼 질문</span>
+        </div>
+        <div class="copy-row" style="margin-bottom: 8px;" id="promptModeRow">
+          <button type="button" class="small primary" data-copy="all">공통</button>
+          <button type="button" class="small" data-copy="gpt">지피티용</button>
+          <button type="button" class="small" data-copy="claude">클로드용</button>
+          <button type="button" class="small" data-copy="gemini">제미나이용</button>
+          <button type="button" class="small" id="copyPromptBtn">📋 복사</button>
+          <button type="button" class="small" id="selectPromptBtn">전체 선택</button>
+        </div>
+        <textarea class="prompt-box" id="promptPreview" readonly aria-label="AI에게 보낼 질문 미리보기"></textarea>
+        <p class="hint" id="promptHint">유형 버튼을 누르면 그 관점의 질문이 만들어지고 바로 복사돼요.</p>
+
+        <div class="notion-drawer" id="notionDrawer">
+          <div class="card-title">
+            <span>노션 공용 칠판용 요약 (1~3차 전체)</span>
+            <span style="display: flex; gap: 6px;">
+              <button type="button" class="small primary" id="copyNotionInsideBtn">📋 복사</button>
+              <button type="button" class="small" id="selectNotionBtn">전체 선택</button>
+            </span>
+          </div>
+          <textarea class="prompt-box" id="notionOutput" readonly aria-label="노션 공용 칠판용 마크다운 요약"></textarea>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 1차 경기장 → 2차 통합 → 3차 최종 -->
+      <section>
+        <!-- 1차 -->
+        <div class="card summary-strip step-card step-first" id="step1">
+          <div>
+            <div style="font-size: 13.5px; font-weight: 700;">1차 · 4대 AI 판정 현황</div>
+            <div class="subtitle" id="summaryHint">각 AI 답변을 붙여넣으면 판정이 자동 집계돼요.</div>
+          </div>
+          <div class="verdict-counts" id="verdictCounts"></div>
+        </div>
+
+        <div class="arena-grid" id="arenaGrid"></div>
+
+        <div class="jump-row">
+          <button type="button" class="small primary" id="jumpStep2Btn">1차 의견으로 2차 통합 검토하기 →</button>
+        </div>
+
+        <!-- 2차 -->
+        <div class="card step-card" id="step2">
+          <div class="step-head">
+            <span class="step-badge s2">2차</span>
+            <div>
+              <h2>통합 검토 · 합의 / 충돌 / 우선 보완</h2>
+              <div class="subtitle">4개 AI 의견과 원본을 함께 넘겨 ① 공통 합의점 ② 충돌 의견 ③ 반드시 고칠 3가지로 정리합니다.</div>
+            </div>
+          </div>
+
+          <label for="stage2Prompt">2차 통합 검토 프롬프트</label>
+          <textarea class="prompt-box" id="stage2Prompt" readonly aria-label="2차 통합 검토 프롬프트"></textarea>
+          <div class="copy-row">
+            <button type="button" class="small primary" id="copyStage2Btn">📋 2차 통합 프롬프트 복사</button>
+            <button type="button" class="small" id="selectStage2Btn">전체 선택</button>
+          </div>
+          <p class="hint" id="stage2Hint">복사한 문구를 ChatGPT·Claude 등 아무 AI에 붙여넣고, 결과를 아래 칸에 붙여넣으세요. 1차 의견이 일부 비어 있어도 지금 있는 의견으로 수합합니다.</p>
+
+          <hr class="stage-divider" />
+
+          <label for="stage2Result">2차 통합 검토 결과 붙여넣기</label>
+          <textarea class="stage-result" id="stage2Result" placeholder="① 공통 합의점&#10;② 서로 충돌하는 의견&#10;③ 반드시 고쳐야 할 핵심 보완사항 3가지"></textarea>
+          <p class="hint">여기 저장한 결과가 3차 프롬프트에 자동으로 들어갑니다.</p>
+
+          <div class="jump-row">
+            <button type="button" class="small primary" id="jumpStep3Btn">2차 결과로 3차 최종 개선안 만들기 →</button>
+          </div>
+        </div>
+
+        <!-- 3차 -->
+        <div class="card step-card" id="step3">
+          <div class="step-head">
+            <span class="step-badge s3">3차</span>
+            <div>
+              <h2>최종 개선안 · 변경 요약 3줄</h2>
+              <div class="subtitle">원본과 2차 통합 결과(없으면 1차 의견)를 합쳐, 수정을 모두 반영한 최종본을 받습니다.</div>
+            </div>
+          </div>
+
+          <label for="stage3Prompt">3차 최종 개선안 프롬프트</label>
+          <textarea class="prompt-box" id="stage3Prompt" readonly aria-label="3차 최종 개선안 프롬프트"></textarea>
+          <div class="copy-row">
+            <button type="button" class="small primary" id="copyStage3Btn">📋 3차 최종 개선안 프롬프트 복사</button>
+            <button type="button" class="small" id="selectStage3Btn">전체 선택</button>
+          </div>
+          <p class="hint" id="stage3Hint">2차 결과가 비어 있으면 1차 4개 AI 의견을 기준으로 프롬프트를 만듭니다.</p>
+
+          <hr class="stage-divider" />
+
+          <label for="stage3Result">3차 최종 개선안 기록</label>
+          <textarea class="stage-result" id="stage3Result" placeholder="최종 개선안 전체와 변경 요약 3줄을 붙여넣어 보관하세요."></textarea>
+          <p class="hint">노션용 요약과 .md 파일에 1·2·3차 전체 흐름이 함께 담깁니다.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const AI_META = [
+      {
+        id: "gpt",
+        name: "ChatGPT",
+        role: "구조 · 논리 흐름 · 대안 아이디어",
+        focus: "전체 구조가 매끄러운지, 빠진 관점이나 더 나은 대안이 있는지 중심으로"
+      },
+      {
+        id: "claude",
+        name: "Claude",
+        role: "문장 정교함 · 예외 상황 · 규칙 일관성",
+        focus: "문장 모호함, 예외 상황, 기존 규칙/코드와의 충돌 여부를 중심으로"
+      },
+      {
+        id: "gemini",
+        name: "Gemini",
+        role: "학생·학부모 눈높이 · 자료/시각 확장",
+        focus: "실제 읽는 사람(학생·학부모·동료) 입장에서 이해하기 쉬운지 중심으로"
+      },
+      {
+        id: "pickle",
+        name: "피클 (해피지오)",
+        role: "일정 · 노션 기록 · 학교 규정 대조",
+        focus: "내 실제 일정, 노션 공용 칠판 기록, 학교/개인정보 규정에 어긋나지 않는지 중심으로"
+      }
+    ];
+
+    const CATEGORIES = ["수업/안내문", "코드/웹앱", "생기부/공문", "기획/의사결정", "자유 입력"];
+    const VERDICTS = ["동의", "조건부 동의", "반대"];
+
+    // 저장 키: 브라우저(localStorage)에만 남고 서버로 보내지 않습니다.
+    const STORE = "aiArenaV1";
+    const SLOT_INDEX = STORE + ".list";
+    const SLOT_ACTIVE = STORE + ".active";
+    const SLOT_ITEM = STORE + ".item.";
+
+    let itemsIndex = [];
+    let activeId = null;
+    let promptMode = "all";
+    let activeStep = "1";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function storeGet(name) {
+      try { return localStorage.getItem(name); } catch { return null; }
+    }
+
+    function storeSet(name, value) {
+      try {
+        localStorage.setItem(name, value);
+        return true;
+      } catch {
+        showToast("브라우저 저장이 막혀 있어요 — 이번 입력은 창을 닫으면 사라집니다");
+        return false;
+      }
+    }
+
+    function storeRemove(name) {
+      try { localStorage.removeItem(name); } catch { /* ignore */ }
+    }
+
+    function normalizeItem(item) {
+      if (!item || typeof item !== "object") return null;
+      if (!item.reviews || typeof item.reviews !== "object") item.reviews = {};
+      AI_META.forEach(ai => {
+        const rev = item.reviews[ai.id];
+        item.reviews[ai.id] = {
+          verdict: typeof rev?.verdict === "string" ? rev.verdict : "",
+          text: typeof rev?.text === "string" ? rev.text : ""
+        };
+      });
+      item.stage2 = typeof item.stage2 === "string" ? item.stage2 : "";
+      item.stage3 = typeof item.stage3 === "string" ? item.stage3 : "";
+      return item;
+    }
+
+    function sampleItem() {
+      const sampleId = "sample_egis_10";
+      return normalizeItem({
+        id: sampleId,
+        title: "예시 · e-GIS 10차시 학생 안내 페이지",
+        category: "수업/안내문",
+        content: "고1 학생 대상 e-GIS 10차시 탐구 안내 웹페이지. 제목 2줄, 세특 예시 2종, 단계별 진행률 체크 기능 포함.",
+        updatedAt: "2026-12-03",
+        reviews: {
+          gpt: {
+            verdict: "동의",
+            text: "[동의]\n1. 10차시 흐름이 단계별 체크리스트로 명확함.\n2. 다만 초보 학생이 1차시에서 막힐 때 바로 볼 FAQ 1줄이 있으면 좋음.\n3. 세특 예시 옆에 '복붙 금지' 안내 문구 추가 추천."
+          },
+          claude: {
+            verdict: "조건부 동의",
+            text: "[조건부 동의]\n1. 세특 예시 2종이 너무 구체적이면 학생 활동이 비슷해질 수 있음.\n2. 브라우저 새로고침 시 진행률 체크가 유지되는지 명시 필요.\n3. 모바일 세로 화면에서 표 가로 스크롤 여부 확인 권장."
+          },
+          gemini: {
+            verdict: "동의",
+            text: "[동의]\n1. 학생 입장에서 한눈에 들어오는 시각 구성이 좋음.\n2. 제출 전 최종 점검 3항목을 맨 아래에 두면 실수 감소.\n3. 이미지 로딩 실패 시 대체 문구 확인 권장."
+          },
+          pickle: {
+            verdict: "조건부 동의",
+            text: "[조건부 동의]\n1. 실URL HTTP 200 및 내장 이미지 13종·체크 기능은 확인 완료.\n2. 학교 Windows PC와 아이패드 실기기에서 제출·PDF 업로드 테스트가 아직 남아 있음.\n3. 학생 허브·교사 허브 링크 동기화는 완료됨."
+          }
+        },
+        stage2: "① 공통 합의점: 학생 눈높이 구성은 유지.\n② 충돌: 세특 예시의 구체성 수준(구체적 예시 유지 vs 추상화).\n③ 우선 보완: (1) 초보자 FAQ 1줄 (2) 새로고침 후 진행률 유지 명시 (3) 제출 전 최종 점검 3항목 추가",
+        stage3: "(예시) 최종 개선안 원문과 변경 요약 3줄이 여기에 쌓입니다."
+      });
+    }
+
+    function loadInitialData() {
+      const rawIdx = storeGet(SLOT_INDEX);
+      if (!rawIdx) {
+        const sample = sampleItem();
+        itemsIndex = [sample.id];
+        activeId = sample.id;
+        storeSet(SLOT_INDEX, JSON.stringify(itemsIndex));
+        storeSet(SLOT_ACTIVE, activeId);
+        storeSet(SLOT_ITEM + sample.id, JSON.stringify(sample));
+        return;
+      }
+      try { itemsIndex = JSON.parse(rawIdx) || []; } catch { itemsIndex = []; }
+      itemsIndex = itemsIndex.filter(id => typeof id === "string");
+      activeId = storeGet(SLOT_ACTIVE) || itemsIndex[0] || null;
+    }
+
+    function getItem(id) {
+      if (!id) return null;
+      const raw = storeGet(SLOT_ITEM + id);
+      if (!raw) return null;
+      try { return normalizeItem(JSON.parse(raw)); } catch { return null; }
+    }
+
+    function saveItem(item) {
+      item.updatedAt = new Date().toISOString().slice(0, 10);
+      storeSet(SLOT_ITEM + item.id, JSON.stringify(item));
+    }
+
+    function buildPrompt(item, aiId) {
+      const targetAi = AI_META.find(a => a.id === aiId);
+      const roleLine = targetAi
+        ? `너는 [${targetAi.name}] 관점(${targetAi.focus})으로 검토해 줘.`
+        : "너만의 AI 관점으로 냉정하게 검토해 줘.";
+      return [
+        `[AI 경기장 1차 교차 검토 · ${item.category}]`,
+        `제목: ${item.title || "(제목 없음)"}`,
+        "",
+        "아래 작업물을 검토해 줘. (불필요한 칭찬이나 인사말은 생략해.)",
+        roleLine,
+        "",
+        "출력 형식(반드시 이 순서로):",
+        "1) 판정: [동의] / [조건부 동의] / [반대] 중 하나만 첫 줄에 쓰기",
+        "2) 허점·개선점 딱 3가지 (번호 매겨 한 줄씩)",
+        "3) 지금 바로 고칠 추천 수정안 1줄",
+        "",
+        "--- 작업물 내용 ---",
+        item.content || "(내용을 입력해 주세요)"
+      ].join("\n");
+    }
+
+    function reviewBlock(item) {
+      return AI_META.map(ai => {
+        const r = item.reviews[ai.id];
+        const body = (r.text || "").trim() || "(아직 입력되지 않음)";
+        return `### ${ai.name} (${r.verdict || "판정 없음"})\n${body}`;
+      }).join("\n\n");
+    }
+
+    function buildStage2Prompt(item) {
+      return [
+        `[AI 경기장 2차 통합 검토 · ${item.category}]`,
+        `제목: ${item.title || "(제목 없음)"}`,
+        "",
+        "너는 서로 다른 4개 AI(ChatGPT·Claude·Gemini·피클)의 검토 의견을 수합하는 편집자다.",
+        "아래 원본 작업물과 1차 검토 의견을 읽고, 칭찬이나 인사말 없이 다음 순서로만 정리해 줘.",
+        "",
+        "출력 형식(반드시 이 순서로):",
+        "1) 공통 합의점: 둘 이상이 같은 결론을 낸 내용 (한 줄씩)",
+        "2) 서로 충돌하는 의견: 무엇을 두고 어떻게 갈리는지 (한 줄씩)",
+        "3) 반드시 고쳐야 할 핵심 보완사항 3가지: 우선순위대로, 각 1~2줄",
+        "4) 종합 판정: [동의] / [조건부 동의] / [반대] 중 하나",
+        "",
+        "--- 원본 작업물 ---",
+        item.content || "(내용을 입력해 주세요)",
+        "",
+        "--- 1차 검토 의견 ---",
+        reviewBlock(item)
+      ].join("\n");
+    }
+
+    function buildStage3Prompt(item) {
+      const stage2 = (item.stage2 || "").trim();
+      const basis = stage2
+        ? [
+            "--- 2차 통합 검토 결과 ---",
+            stage2
+          ]
+        : [
+            "--- 2차 통합 검토 결과 ---",
+            "(아직 없음 — 아래 1차 검토 의견을 기준으로 통합 판단해 줘)",
+            "",
+            "--- 1차 개별 검토 의견 ---",
+            reviewBlock(item)
+          ];
+      return [
+        `[AI 경기장 3차 최종 개선안 · ${item.category}]`,
+        `제목: ${item.title || "(제목 없음)"}`,
+        "",
+        "아래 원본 작업물과 검토 결과를 모두 반영해 '최종 개선안'을 만들어 줘.",
+        "칭찬이나 인사말 없이 결과물만 줘.",
+        "",
+        "출력 형식(반드시 이 순서로):",
+        "1) 최종 개선안: 원본을 대체할 수 있는 완성본 전체 (그대로 복사해 쓸 수 있게)",
+        "2) 변경 요약 3줄: 무엇이 어떻게 달라졌는지",
+        "3) 반영하지 못한 항목이 있으면 이유와 함께 1줄",
+        "",
+        "--- 원본 작업물 ---",
+        item.content || "(내용을 입력해 주세요)",
+        "",
+        ...basis
+      ].join("\n");
+    }
+
+    function inferVerdict(text) {
+      const head = (text || "").slice(0, 40);
+      if (head.includes("조건부")) return "조건부 동의";
+      if (head.includes("반대")) return "반대";
+      if (head.includes("동의")) return "동의";
+      return null;
+    }
+
+    function selectTextarea(el, label) {
+      el.focus();
+      try {
+        el.select();
+        el.setSelectionRange(0, el.value.length);
+      } catch { /* ignore */ }
+      showToast(`${label} 전체 선택됨 — Ctrl+C(맥은 ⌘C)로 복사하세요`);
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      let ok = false;
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok = document.execCommand("copy");
+      } catch { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    // PC 브라우저: navigator.clipboard 우선 → execCommand → textarea 선택 순서로 폴백
+    async function copyText(text, label, fallbackFn) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`${label} 복사했어요`);
+          return true;
+        } catch { /* 아래 폴백으로 */ }
+      }
+      if (legacyCopy(text)) {
+        showToast(`${label} 복사했어요`);
+        return true;
+      }
+      if (typeof fallbackFn === "function") {
+        fallbackFn();
+        return false;
+      }
+      showToast("자동 복사가 막혔어요 — 문구를 직접 선택해 주세요");
+      return false;
+    }
+
+    function renderProjectBar() {
+      const bar = document.getElementById("projectBar");
+      bar.innerHTML = "";
+      itemsIndex.forEach(id => {
+        const it = getItem(id);
+        if (!it) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "proj-chip" + (id === activeId ? " active" : "");
+        btn.textContent = it.title || "제목 없는 작업";
+        btn.title = `${it.category} · ${it.updatedAt || ""}`;
+        btn.onclick = () => {
+          activeId = id;
+          storeSet(SLOT_ACTIVE, id);
+          promptMode = "all";
+          renderAll();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function syncPromptModeButtons() {
+      document.querySelectorAll("[data-copy]").forEach(b => {
+        b.classList.toggle("primary", b.dataset.copy === promptMode);
+      });
+    }
+
+    function renderLeftPanel(item) {
+      const titleEl = document.getElementById("titleInput");
+      const contentEl = document.getElementById("contentInput");
+      const pillsEl = document.getElementById("categoryPills");
+      const promptEl = document.getElementById("promptPreview");
+
+      titleEl.value = item.title || "";
+      contentEl.value = item.content || "";
+      promptEl.value = buildPrompt(item, promptMode);
+      syncPromptModeButtons();
+
+      pillsEl.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "cat-pill" + (item.category === cat ? " active" : "");
+        b.textContent = cat;
+        b.onclick = () => {
+          item.category = cat;
+          saveItem(item);
+          renderLeftPanel(item);
+          refreshStagePrompts(item);
+          updateDownloadHref(item);
+        };
+        pillsEl.appendChild(b);
+      });
+
+      titleEl.oninput = () => {
+        item.title = titleEl.value;
+        saveItem(item);
+        renderProjectBar();
+        promptEl.value = buildPrompt(item, promptMode);
+        refreshStagePrompts(item);
+        updateDownloadHref(item);
+      };
+
+      contentEl.oninput = () => {
+        item.content = contentEl.value;
+        saveItem(item);
+        promptEl.value = buildPrompt(item, promptMode);
+        refreshStagePrompts(item);
+        updateDownloadHref(item);
+      };
+    }
+
+    function renderSummary(item) {
+      const counts = { "동의": 0, "조건부 동의": 0, "반대": 0, "대기": 0 };
+      AI_META.forEach(ai => {
+        const v = item.reviews?.[ai.id]?.verdict;
+        if (v && counts[v] !== undefined) counts[v]++;
+        else counts["대기"]++;
+      });
+
+      const el = document.getElementById("verdictCounts");
+      el.innerHTML = `
+        <span class="pill-stat ok">동의 ${counts["동의"]}</span>
+        <span class="pill-stat warn">조건부 ${counts["조건부 동의"]}</span>
+        <span class="pill-stat bad">반대 ${counts["반대"]}</span>
+        <span class="pill-stat">대기 ${counts["대기"]}</span>
+      `;
+
+      const hint = document.getElementById("summaryHint");
+      if (counts["반대"] > 0) {
+        hint.textContent = "반대 의견이 있어요. 수정 후 2차 통합 검토로 모아 보세요.";
+      } else if (counts["조건부 동의"] > 0) {
+        hint.textContent = "조건부 동의 항목의 허점 3가지를 2차에서 우선 보완사항으로 정리해 보세요.";
+      } else if (counts["동의"] === 4) {
+        hint.textContent = "4개 AI 모두 동의! 2차 통합 검토로 바로 넘어가도 좋아요.";
+      } else {
+        hint.textContent = "각 AI 답변을 붙여넣으면 판정이 자동 집계돼요.";
+      }
+    }
+
+    function renderArena(item) {
+      const grid = document.getElementById("arenaGrid");
+      grid.innerHTML = "";
+
+      AI_META.forEach(ai => {
+        const rev = item.reviews[ai.id];
+        const card = document.createElement("div");
+        card.className = "ai-card";
+        card.dataset.ai = ai.id;
+
+        const head = document.createElement("div");
+        head.className = "ai-head";
+
+        const headText = document.createElement("div");
+        headText.innerHTML = `
+          <div class="ai-name">${ai.name}</div>
+          <div class="ai-role">${ai.role}</div>
+        `;
+
+        const copyQ = document.createElement("button");
+        copyQ.type = "button";
+        copyQ.className = "small";
+        copyQ.textContent = "질문 복사";
+        copyQ.title = `${ai.name} 관점 질문을 복사합니다`;
+        copyQ.onclick = () => {
+          copyText(buildPrompt(item, ai.id), `${ai.name} 질문`, () => {
+            promptMode = ai.id;
+            syncPromptModeButtons();
+            document.getElementById("promptPreview").value = buildPrompt(item, ai.id);
+            selectTextarea(document.getElementById("promptPreview"), `${ai.name} 질문`);
+          });
+        };
+
+        head.appendChild(headText);
+        head.appendChild(copyQ);
+
+        const vGroup = document.createElement("div");
+        vGroup.className = "verdict-group";
+        VERDICTS.forEach(v => {
+          const vb = document.createElement("button");
+          vb.type = "button";
+          vb.className = "v-btn" + (rev.verdict === v ? " active" : "");
+          vb.dataset.v = v;
+          vb.textContent = v;
+          vb.onclick = () => {
+            item.reviews[ai.id].verdict = rev.verdict === v ? "" : v;
+            saveItem(item);
+            renderArena(item);
+            renderSummary(item);
+            refreshStagePrompts(item);
+            renderStepStates(item);
+            updateDownloadHref(item);
+          };
+          vGroup.appendChild(vb);
+        });
+
+        const ta = document.createElement("textarea");
+        ta.className = "ai-notes";
+        ta.placeholder = `${ai.name}의 검토 답변을 그대로 붙여넣으세요.`;
+        ta.value = rev.text || "";
+        ta.oninput = () => {
+          item.reviews[ai.id].text = ta.value;
+          const guessed = inferVerdict(ta.value);
+          if (guessed && !item.reviews[ai.id].verdict) {
+            item.reviews[ai.id].verdict = guessed;
+            vGroup.querySelectorAll(".v-btn").forEach(b => {
+              b.classList.toggle("active", b.dataset.v === guessed);
+            });
+            renderSummary(item);
+          }
+          saveItem(item);
+          refreshStagePrompts(item);
+          renderStepStates(item);
+          updateDownloadHref(item);
+        };
+
+        card.appendChild(head);
+        card.appendChild(vGroup);
+        card.appendChild(ta);
+
+        if (ai.id === "pickle") {
+          const pickleBtn = document.createElement("button");
+          pickleBtn.type = "button";
+          pickleBtn.className = "pickle-request-btn";
+          pickleBtn.textContent = "📋 피클에게 보낼 검토 요청 문구 복사";
+          pickleBtn.onclick = () => {
+            copyText(buildPrompt(item, "pickle"), "피클에게 보낼 검토 요청 문구", () => {
+              promptMode = "pickle";
+              syncPromptModeButtons();
+              document.getElementById("promptPreview").value = buildPrompt(item, "pickle");
+              selectTextarea(document.getElementById("promptPreview"), "피클에게 보낼 문구");
+            });
+          };
+          card.appendChild(pickleBtn);
+
+          const note = document.createElement("p");
+          note.className = "hint";
+          note.style.margin = "0";
+          note.textContent = "복사한 문구를 피클 채팅에 붙여넣으면 피클이 검토해 주고, 답변을 위 칸에 붙여넣으면 판정이 자동 입력돼요.";
+          card.appendChild(note);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function refreshStagePrompts(item) {
+      const p2 = document.getElementById("stage2Prompt");
+      const p3 = document.getElementById("stage3Prompt");
+      if (p2) p2.value = buildStage2Prompt(item);
+      if (p3) p3.value = buildStage3Prompt(item);
+    }
+
+    function renderStageResults(item) {
+      const r2 = document.getElementById("stage2Result");
+      const r3 = document.getElementById("stage3Result");
+      if (r2 && r2.value !== (item.stage2 || "")) r2.value = item.stage2 || "";
+      if (r3 && r3.value !== (item.stage3 || "")) r3.value = item.stage3 || "";
+    }
+
+    function renderStepStates(item) {
+      const done1 = AI_META.filter(ai => {
+        const r = item.reviews[ai.id];
+        return !!(r.verdict || (r.text || "").trim());
+      }).length;
+      const s1 = document.getElementById("step1State");
+      s1.textContent = `${done1}/4`;
+      s1.classList.toggle("done", done1 === 4);
+
+      const s2 = document.getElementById("step2State");
+      s2.textContent = (item.stage2 || "").trim() ? "저장됨" : "대기";
+      s2.classList.toggle("done", !!(item.stage2 || "").trim());
+
+      const s3 = document.getElementById("step3State");
+      s3.textContent = (item.stage3 || "").trim() ? "저장됨" : "대기";
+      s3.classList.toggle("done", !!(item.stage3 || "").trim());
+    }
+
+    function toMarkdown(item) {
+      const done1 = AI_META.filter(ai => {
+        const r = item.reviews[ai.id];
+        return !!(r.verdict || (r.text || "").trim());
+      }).length;
+      const lines = [
+        `## 🏟️ AI 경기장 검토 결과 · ${item.title || "(제목 없음)"}`,
+        `- 유형: ${item.category} | 날짜: ${item.updatedAt || "-"}`,
+        `- 작업물 요약: ${item.content || "-"}`,
+        `- 진행: 1차 ${done1}/4 · 2차 ${(item.stage2 || "").trim() ? "완료" : "미완"} · 3차 ${(item.stage3 || "").trim() ? "완료" : "미완"}`,
+        "",
+        "### 1차 · AI별 개별 검토",
+        ""
+      ];
+      AI_META.forEach(ai => {
+        const rev = item.reviews[ai.id] || {};
+        lines.push(`#### ${ai.name} (${rev.verdict || "미입력"})`);
+        lines.push(rev.text || "(아직 입력되지 않음)");
+        lines.push("");
+      });
+      lines.push("### 2차 · 통합 검토 (합의 / 충돌 / 우선 보완)");
+      lines.push((item.stage2 || "").trim() || "(아직 입력되지 않음)");
+      lines.push("");
+      lines.push("### 3차 · 최종 개선안");
+      lines.push((item.stage3 || "").trim() || "(아직 입력되지 않음)");
+      lines.push("");
+      return lines.join("\n");
+    }
+
+    function updateDownloadHref(item) {
+      const btn = document.getElementById("downloadBtn");
+      const md = toMarkdown(item);
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+      if (updateDownloadHref._url) URL.revokeObjectURL(updateDownloadHref._url);
+      updateDownloadHref._url = URL.createObjectURL(blob);
+      btn.href = updateDownloadHref._url;
+      const safeName = (item.title || "ai-arena").replace(/[^\w가-힣-]+/g, "_").slice(0, 60);
+      btn.download = `${safeName || "ai-arena"}.md`;
+    }
+
+    function renderAll() {
+      let item = getItem(activeId);
+      if (!item && itemsIndex.length > 0) {
+        activeId = itemsIndex[0];
+        storeSet(SLOT_ACTIVE, activeId);
+        item = getItem(activeId);
+      }
+      if (!item) {
+        createNewProject("새 검토 작업");
+        return;
+      }
+      renderProjectBar();
+      renderLeftPanel(item);
+      renderSummary(item);
+      renderArena(item);
+      refreshStagePrompts(item);
+      renderStageResults(item);
+      renderStepStates(item);
+      updateDownloadHref(item);
+    }
+
+    function createNewProject(defaultTitle) {
+      const id = "p_" + Date.now();
+      const item = normalizeItem({
+        id,
+        title: defaultTitle || "새 작업 검토",
+        category: "수업/안내문",
+        content: "",
+        updatedAt: new Date().toISOString().slice(0, 10),
+        reviews: {},
+        stage2: "",
+        stage3: ""
+      });
+      itemsIndex.unshift(id);
+      activeId = id;
+      storeSet(SLOT_INDEX, JSON.stringify(itemsIndex));
+      storeSet(SLOT_ACTIVE, id);
+      storeSet(SLOT_ITEM + id, JSON.stringify(item));
+      promptMode = "all";
+      renderAll();
+      showToast("새 검토 카드를 만들었어요");
+    }
+
+    function currentItem() {
+      return getItem(activeId);
+    }
+
+    function setActiveStep(step) {
+      activeStep = String(step);
+      document.querySelectorAll(".step-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.step === activeStep);
+      });
+    }
+
+    function goToStep(step) {
+      setActiveStep(step);
+      const target = document.getElementById("step" + step);
+      if (target && target.scrollIntoView) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    document.querySelectorAll(".step-btn").forEach(b => {
+      b.onclick = () => goToStep(b.dataset.step);
+    });
+
+    document.getElementById("jumpStep2Btn").onclick = () => goToStep("2");
+    document.getElementById("jumpStep3Btn").onclick = () => goToStep("3");
+
+    document.getElementById("newProjectBtn").onclick = () => createNewProject("");
+
+    document.getElementById("copyNotionBtn").onclick = () => {
+      const item = currentItem();
+      const drawer = document.getElementById("notionDrawer");
+      const out = document.getElementById("notionOutput");
+      if (!item) return;
+      const show = !drawer.classList.contains("show");
+      drawer.classList.toggle("show", show);
+      if (show) {
+        out.value = toMarkdown(item);
+        copyText(out.value, "노션용 요약", () => selectTextarea(out, "노션용 요약"));
+      }
+    };
+
+    document.getElementById("copyNotionInsideBtn").onclick = () => {
+      const item = currentItem();
+      if (!item) return;
+      const out = document.getElementById("notionOutput");
+      out.value = toMarkdown(item);
+      copyText(out.value, "노션용 요약", () => selectTextarea(out, "노션용 요약"));
+    };
+
+    document.getElementById("selectNotionBtn").onclick = () => {
+      const out = document.getElementById("notionOutput");
+      selectTextarea(out, "노션용 요약");
+    };
+
+    document.getElementById("selectPromptBtn").onclick = () => {
+      const box = document.getElementById("promptPreview");
+      selectTextarea(box, "프롬프트");
+    };
+
+    document.getElementById("copyPromptBtn").onclick = () => {
+      const item = currentItem();
+      if (!item) return;
+      const box = document.getElementById("promptPreview");
+      const text = buildPrompt(item, promptMode);
+      box.value = text;
+      copyText(text, promptMode === "all" ? "공통 프롬프트" : `${promptMode.toUpperCase()}용 프롬프트`, () => selectTextarea(box, "프롬프트"));
+    };
+
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.onclick = () => {
+        const item = currentItem();
+        if (!item) return;
+        promptMode = btn.dataset.copy;
+        syncPromptModeButtons();
+        const box = document.getElementById("promptPreview");
+        const text = buildPrompt(item, promptMode);
+        box.value = text;
+        copyText(text, promptMode === "all" ? "공통 프롬프트" : `${promptMode.toUpperCase()}용 프롬프트`, () => selectTextarea(box, "프롬프트"));
+      };
+    });
+
+    // 2차 통합 검토
+    document.getElementById("copyStage2Btn").onclick = () => {
+      const item = currentItem();
+      if (!item) return;
+      const box = document.getElementById("stage2Prompt");
+      const text = buildStage2Prompt(item);
+      box.value = text;
+      copyText(text, "2차 통합 검토 프롬프트", () => selectTextarea(box, "2차 통합 검토 프롬프트"));
+    };
+    document.getElementById("selectStage2Btn").onclick = () => {
+      selectTextarea(document.getElementById("stage2Prompt"), "2차 통합 검토 프롬프트");
+    };
+    document.getElementById("stage2Result").oninput = (e) => {
+      const item = currentItem();
+      if (!item) return;
+      item.stage2 = e.target.value;
+      saveItem(item);
+      refreshStagePrompts(item);
+      renderStepStates(item);
+      updateDownloadHref(item);
+    };
+
+    // 3차 최종 개선안
+    document.getElementById("copyStage3Btn").onclick = () => {
+      const item = currentItem();
+      if (!item) return;
+      const box = document.getElementById("stage3Prompt");
+      const text = buildStage3Prompt(item);
+      box.value = text;
+      copyText(text, "3차 최종 개선안 프롬프트", () => selectTextarea(box, "3차 최종 개선안 프롬프트"));
+    };
+    document.getElementById("selectStage3Btn").onclick = () => {
+      selectTextarea(document.getElementById("stage3Prompt"), "3차 최종 개선안 프롬프트");
+    };
+    document.getElementById("stage3Result").oninput = (e) => {
+      const item = currentItem();
+      if (!item) return;
+      item.stage3 = e.target.value;
+      saveItem(item);
+      renderStepStates(item);
+      updateDownloadHref(item);
+    };
+
+    const delAsk = document.getElementById("deleteAskBtn");
+    const delConf = document.getElementById("deleteConfirm");
+    delAsk.onclick = () => { delAsk.style.display = "none"; delConf.classList.add("show"); };
+    document.getElementById("deleteNoBtn").onclick = () => { delConf.classList.remove("show"); delAsk.style.display = "inline-flex"; };
+    document.getElementById("deleteYesBtn").onclick = () => {
+      delConf.classList.remove("show");
+      delAsk.style.display = "inline-flex";
+      if (!activeId) return;
+      storeRemove(SLOT_ITEM + activeId);
+      itemsIndex = itemsIndex.filter(id => id !== activeId);
+      activeId = itemsIndex[0] || null;
+      storeSet(SLOT_INDEX, JSON.stringify(itemsIndex));
+      if (activeId) storeSet(SLOT_ACTIVE, activeId);
+      else storeRemove(SLOT_ACTIVE);
+      renderAll();
+      showToast("삭제했어요");
+    };
+
+    loadInitialData();
+    setActiveStep("1");
+    renderAll();
+  </script>
+</body>
+</html>
