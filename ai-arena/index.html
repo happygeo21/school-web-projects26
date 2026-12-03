@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="한 작업물을 ChatGPT·Claude·Gemini·피클 네 관점으로 교차 검토하고, 통합 검토와 최종 개선안까지 3단계로 이어 가는 AI 경기장. 입력은 이 브라우저에만 자동 저장됩니다." />
+  <meta name="description" content="한 작업물을 ChatGPT·Claude·Gemini·피클 네 관점으로 교차 검토하고, 통합 검토와 최종 개선안까지 3단계로 이어 가는 AI 회의실. 입력은 이 브라우저에만 자동 저장됩니다." />
   <meta name="color-scheme" content="light dark" />
-  <title>AI 경기장 · 4대 AI 교차 검토</title>
+  <title>AI 회의실 · 4대 AI 교차 검토</title>
   <style>
     :root {
       --bg: #f6f7fb;
@@ -557,9 +557,9 @@
   <div class="app">
     <header>
       <div class="brand">
-        <div class="brand-icon">🏟️</div>
+        <div class="brand-icon">💬</div>
         <div>
-          <h1>AI 경기장 · 4대 AI 교차 검토</h1>
+          <h1>AI 회의실 · 4대 AI 교차 검토</h1>
           <div class="subtitle">1차 개별 검토 → 2차 통합 검토 → 3차 최종 개선안 · 입력은 이 브라우저에 자동 저장</div>
         </div>
       </div>
@@ -638,11 +638,14 @@
               <button type="button" class="small" id="selectNotionBtn">전체 선택</button>
             </span>
           </div>
+          <div class="copy-row" style="margin-bottom: 8px; justify-content: flex-end;">
+            <button type="button" class="small" id="copyNotionRequestBtn" title="복사한 문구를 피클 채팅에 붙여넣으면 노션 공용 칠판에 저장해 드려요">📋 피클에게 노션 저장 요청 문구 복사</button>
+          </div>
           <textarea class="prompt-box" id="notionOutput" readonly aria-label="노션 공용 칠판용 마크다운 요약"></textarea>
         </div>
       </section>
 
-      <!-- 오른쪽: 1차 경기장 → 2차 통합 → 3차 최종 -->
+      <!-- 오른쪽: 1차 회의실 → 2차 통합 → 3차 최종 -->
       <section>
         <!-- 1차 -->
         <div class="card summary-strip step-card step-first" id="step1">
@@ -869,7 +872,7 @@
         ? `너는 [${targetAi.name}] 관점(${targetAi.focus})으로 검토해 줘.`
         : "너만의 AI 관점으로 냉정하게 검토해 줘.";
       return [
-        `[AI 경기장 1차 교차 검토 · ${item.category}]`,
+        `[AI 회의실 1차 교차 검토 · ${item.category}]`,
         `제목: ${item.title || "(제목 없음)"}`,
         "",
         "아래 작업물을 검토해 줘. (불필요한 칭찬이나 인사말은 생략해.)",
@@ -895,7 +898,7 @@
 
     function buildStage2Prompt(item) {
       return [
-        `[AI 경기장 2차 통합 검토 · ${item.category}]`,
+        `[AI 회의실 2차 통합 검토 · ${item.category}]`,
         `제목: ${item.title || "(제목 없음)"}`,
         "",
         "너는 서로 다른 4개 AI(ChatGPT·Claude·Gemini·피클)의 검토 의견을 수합하는 편집자다.",
@@ -930,7 +933,7 @@
             reviewBlock(item)
           ];
       return [
-        `[AI 경기장 3차 최종 개선안 · ${item.category}]`,
+        `[AI 회의실 3차 최종 개선안 · ${item.category}]`,
         `제목: ${item.title || "(제목 없음)"}`,
         "",
         "아래 원본 작업물과 검토 결과를 모두 반영해 '최종 개선안'을 만들어 줘.",
@@ -1253,7 +1256,7 @@
         return !!(r.verdict || (r.text || "").trim());
       }).length;
       const lines = [
-        `## 🏟️ AI 경기장 검토 결과 · ${item.title || "(제목 없음)"}`,
+        `## 💬 AI 회의실 검토 결과 · ${item.title || "(제목 없음)"}`,
         `- 유형: ${item.category} | 날짜: ${item.updatedAt || "-"}`,
         `- 작업물 요약: ${item.content || "-"}`,
         `- 진행: 1차 ${done1}/4 · 2차 ${(item.stage2 || "").trim() ? "완료" : "미완"} · 3차 ${(item.stage3 || "").trim() ? "완료" : "미완"}`,
@@ -1384,6 +1387,18 @@
     document.getElementById("selectNotionBtn").onclick = () => {
       const out = document.getElementById("notionOutput");
       selectTextarea(out, "노션용 요약");
+    };
+
+    // PC 웹은 노션 계정에 직접 연결할 수 없어서, 피클에게 저장을 부탁하는 문구를 만들어 복사한다.
+    const NOTION_REQUEST_HEADER = "아래 AI 회의실(1~3차) 검토 결과를 내 노션 공용 칠판의 적절한 위치에 저장해 줘.\n\n";
+
+    document.getElementById("copyNotionRequestBtn").onclick = () => {
+      const item = currentItem();
+      if (!item) return;
+      const out = document.getElementById("notionOutput");
+      const text = NOTION_REQUEST_HEADER + toMarkdown(item);
+      out.value = text;
+      copyText(text, "피클에게 노션 저장 요청 문구", () => selectTextarea(out, "피클에게 노션 저장 요청 문구"));
     };
 
     document.getElementById("selectPromptBtn").onclick = () => {
