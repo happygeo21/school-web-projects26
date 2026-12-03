@@ -1,110 +1,76 @@
-name: AI Arena PR47 one-off browser validation
+name: AI Arena PR47 post-deployment verification
 on:
   push:
     branches: ["test/ai-arena-pr47-browser-20261203"]
 permissions:
   contents: read
 jobs:
-  browser:
+  public-site:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install browser test runner
+      - name: Verify public URL and exact deployed bytes
+        run: |
+          python - <<'PY'
+          import urllib.request, hashlib, time
+          url="https://happygeo21.github.io/school-web-projects26/ai-arena/"
+          expected="6a495273b666f0f484166216c946f6e5c975c309"
+          for i in range(20):
+              try:
+                  req=urllib.request.Request(url+"?verify=8fe4bdd-"+str(i),headers={"Cache-Control":"no-cache"})
+                  with urllib.request.urlopen(req,timeout=15) as res:
+                      b=res.read()
+                      blob=hashlib.sha1(("blob "+str(len(b))+"\0").encode()+b).hexdigest()
+                      print("HTTP",res.status,"URL",res.url,"bytes",len(b),"blob",blob,flush=True)
+                      if res.status==200 and blob==expected:
+                          print("PASS: existing public URL HTTP 200 and exact approved HTML blob",flush=True)
+                          break
+              except Exception as e:
+                  print(type(e).__name__, str(e), flush=True)
+              time.sleep(5)
+          else:
+              raise SystemExit("FAIL: published file did not match expected approved blob")
+          PY
+      - name: Install browser
         run: |
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium
-      - name: Validate pinned application in isolated browser
-        shell: bash
+      - name: Check legacy data in isolated browser on production origin
         run: |
-          test "$(git hash-object ai-arena/index.html)" = "6a495273b666f0f484166216c946f6e5c975c309"
-          python -m http.server 8765 --bind 127.0.0.1 >/tmp/arena-http.log 2>&1 &
-          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ai-arena/ >/dev/null && break; sleep 1; done
           python - <<'PY'
-          import json, tempfile, pathlib
+          import json
           from playwright.sync_api import sync_playwright, expect
-          URL="http://127.0.0.1:8765/ai-arena/"
-          def check(name, f):
-              f()
-              print("PASS: "+name, flush=True)
+          url="https://happygeo21.github.io/school-web-projects26/ai-arena/"
+          fake={"id":"p_validation_only","title":"가상 이전 기록","content":"가상 원본 데이터","category":"04","version":2,"selectedAis":["gpt","claude"],"reviews":{"gpt":{"text":"가상 이전 의견","verdict":"동의"}},"stage2":"가상 통합 기록","stage3":"가상 최종 기록","decisions":[{"id":"d1","text":"가상 개선","status":"반영"}]}
           with sync_playwright() as p:
               browser=p.chromium.launch()
-              context=browser.new_context(viewport={"width":1280,"height":900},accept_downloads=True,permissions=["clipboard-read","clipboard-write"])
+              context=browser.new_context()
               page=context.new_page()
               errors=[]
-              page.on("pageerror", lambda e: errors.append(str(e)))
-              page.on("dialog",lambda d:d.accept())
-              page.goto(URL,wait_until="domcontentloaded")
-              check("initial rendering",lambda:expect(page.locator("#contentInput")).to_be_visible())
-              page.locator("#newProjectBtn").click()
-              check("empty original guard",lambda:expect(page.locator("#stage2Prompt")).to_have_value("원본 내용 또는 URL을 먼저 입력하세요."))
-              page.locator("#titleInput").fill("가상 검증 작업")
-              page.locator("#contentInput").fill("가상 안내문 검증용 텍스트")
-              page.locator("#categoryPills button").filter(has_text="04.").click()
-              page.locator('[data-copy="gpt"]').click()
-              token=page.locator("#promptPreview").input_value().splitlines()
-              token=next(x for x in token if x.startswith("검토 식별자: "))
-              page.locator('.ai-card[data-ai="gpt"] .ai-notes').fill("1. 판정: 동의\n7. 통합 지침 열람: 열람함\n"+token)
-              check("review token confirmation",lambda:expect(page.locator('[data-badge="review-gpt"]')).to_contain_text("v1 기준"))
-              page.locator("#contentInput").fill("가상 안내문 수정")
-              check("old review marked stale",lambda:expect(page.locator('[data-badge="review-gpt"]')).to_contain_text("재검토 필요"))
-              page.reload()
-              check("reload preserves changed original",lambda:expect(page.locator("#contentInput")).to_have_value("가상 안내문 수정"))
-              check("reload preserves stale review",lambda:expect(page.locator('[data-badge="review-gpt"]')).to_contain_text("재검토 필요"))
-              page.locator('[data-copy="gpt"]').click()
-              token=next(x for x in page.locator("#promptPreview").input_value().splitlines() if x.startswith("검토 식별자: "))
-              page.locator('.ai-card[data-ai="gpt"] .ai-notes').fill("1. 판정: 동의\n"+token)
-              page.locator("#jumpStep2Btn").click()
-              page.locator("#copyStage2Btn").click()
-              token2=next(x for x in page.locator("#stage2Prompt").input_value().splitlines() if x.startswith("검토 식별자: "))
-              page.locator("#stage2Result").fill("6) 반드시 개선할 사항\n| 번호 | 개선 항목 | 완료 기준 |\n| --- | --- | --- |\n| 01 | 가상 안내 개선 | 확인 |\n7) 선택적으로 개선할 사항\n- 가상 설명 추가\n"+token2)
-              check("stage2 confirmed",lambda:expect(page.locator("#stage2Badge")).to_contain_text("기준"))
-              page.locator("#jumpStep3Btn").click()
-              page.locator("#extractDecisionsBtn").click()
-              check("table/list extraction",lambda:expect(page.locator("#decisionList .dec-row")).to_have_count(2))
-              page.locator('#decisionList .dec-btn[data-s="반영"]').first.click()
-              page.locator("#copyStage3Btn").click()
-              token3=next(x for x in page.locator("#stage3Prompt").input_value().splitlines() if x.startswith("검토 식별자: "))
-              page.locator("#stage3Result").fill("가상 최종안\n"+token3)
-              check("stage3 confirmed",lambda:expect(page.locator("#stage3Badge")).to_contain_text("기준"))
-              page.locator('#decisionList .dec-btn[data-s="보류"]').first.click()
-              check("teacher change marks final stale",lambda:expect(page.locator("#stage3Badge")).to_have_text(__import__("re").compile("재검토 필요|교사 반영 판단 없음")))
-              page.locator("#contentInput").fill("학번: 1234")
-              check("local privacy warning",lambda:expect(page.locator("#privacyHint")).to_be_visible())
-              page.locator("#contentInput").fill("가상 안내문 검증 완료")
-              page.locator("#advancedBtn").click()
-              with page.expect_download() as dl:
-                  page.locator("#backupExportBtn").click()
-              backup=dl.value.path()
-              data=json.loads(backup.read_text())
-              assert data["items"] and data["schemaVersion"]==3
-              print("PASS: JSON real download",flush=True)
-              before=page.evaluate("JSON.parse(localStorage.getItem('aiArenaV1.list')).length")
-              with page.expect_download() as auto:
-                  page.locator("#importFile").set_input_files(str(backup))
-              auto.value.path()
-              page.wait_for_function("(n)=>JSON.parse(localStorage.getItem('aiArenaV1.list')).length>n",arg=before)
-              print("PASS: duplicate restore and automatic backup download",flush=True)
-              page.evaluate("window.print=()=>{window.__printRequested=true}")
-              page.locator("#printReportBtn").click()
-              assert page.evaluate("window.__printRequested===true")
-              page.emulate_media(media="print")
-              pdf=page.pdf()
-              assert pdf.startswith(b"%PDF") and len(pdf)>1000
-              print("PASS: print layout PDF generation",flush=True)
-              page.emulate_media(media="screen")
-              for width in [390,820,1280]:
-                  page.set_viewport_size({"width":width,"height":900})
-                  page.wait_for_timeout(100)
-                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"),width
-                  print(f"PASS: responsive viewport {width}px",flush=True)
+              page.on("pageerror",lambda e:errors.append(str(e)))
+              # Separate browser context, synthetic legacy records only. No existing user data is accessed or changed.
+              page.add_init_script(script="if (!sessionStorage.getItem('validation_seeded')) {sessionStorage.setItem('validation_seeded','yes'); localStorage.setItem('aiArenaV1.list',JSON.stringify(['p_validation_only']));localStorage.setItem('aiArenaV1.active','p_validation_only');localStorage.setItem('aiArenaV1.item.p_validation_only',"+json.dumps(json.dumps(fake,ensure_ascii=False))+");}")
+              res=page.goto(url,wait_until="domcontentloaded")
+              assert res.status==200
+              expect(page.locator("#titleInput")).to_have_value("가상 이전 기록")
+              expect(page.locator("#contentInput")).to_have_value("가상 원본 데이터")
+              expect(page.locator('.ai-card[data-ai="gpt"] .ai-notes')).to_have_value("가상 이전 의견")
+              expect(page.locator("#stage2Result")).to_have_value("가상 통합 기록")
+              expect(page.locator("#stage3Result")).to_have_value("가상 최종 기록")
+              expect(page.locator("#decisionList input")).to_have_value("가상 개선")
+              print("PASS: legacy title, original, individual review, integrated review, final draft and teacher decision preserved",flush=True)
+              expect(page.locator('[data-badge="review-gpt"]')).to_contain_text("검토 기준 미확인")
+              print("PASS: old review provenance explicitly unconfirmed",flush=True)
+              page.reload(wait_until="domcontentloaded")
+              expect(page.locator("#contentInput")).to_have_value("가상 원본 데이터")
+              expect(page.locator("#stage3Result")).to_have_value("가상 최종 기록")
+              assert page.evaluate("JSON.parse(localStorage.getItem('aiArenaV1.list')).includes('p_validation_only')")
+              print("PASS: reload preserves synthetic legacy record at actual public origin",flush=True)
               assert not errors,errors
-              print("PASS: zero page errors",flush=True)
+              print("PASS: no page execution errors",flush=True)
               context.close()
               browser.close()
           PY
