@@ -867,7 +867,7 @@
     }
 
     function rawRemove(name) {
-      try { localStorage.removeItem(name); } catch { /* ignore */ }
+      try {localStorage.removeItem(name);return true;}catch{reportSaveFailure(false);return false;}
     }
 
     function reportSaveFailure(quota) {
@@ -993,7 +993,7 @@
       it.stage2 = typeof it.stage2 === "string" ? it.stage2 : "";
       it.stage3 = typeof it.stage3 === "string" ? it.stage3 : "";
 
-      it.contentSig = typeof it.contentSig === "string" && it.contentSig ? it.contentSig : contentSig(it);
+      it.contentSig = contentSig(it);
       AI_META.forEach(ai => {
         if (!it.reviews[ai.id].basedOnSig) it.reviews[ai.id].basedOnSig = it.contentSig;
       });
@@ -1082,7 +1082,7 @@
 
     function savePrefs() {
       if (!prefs.autoSave) return;
-      rawSet(SLOT_PREFS, JSON.stringify({ autoSave: prefs.autoSave }));
+      const r=rawSet(SLOT_PREFS,JSON.stringify({autoSave:prefs.autoSave}));if(!r.ok)reportSaveFailure(r.quota);return r.ok;
     }
 
     function sampleItem() {
@@ -1140,8 +1140,10 @@
         } catch { /* ignore */ }
       }
 
-      const rawIdx = rawGet(SLOT_INDEX);
-      if (!rawIdx) {
+      const rawIdx=rawGet(SLOT_INDEX);
+      let recovered=[];
+      try { for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(SLOT_ITEM)){const id=k.slice(SLOT_ITEM.length);try{const v=JSON.parse(localStorage.getItem(k));if(v&&typeof v==="object")recovered.push(id);}catch{/* 손상 자료는 삭제하지 않는다 */}}} }catch{/* 저장 실패는 새 기록 저장 시 알림 */}
+      if (!rawIdx && !recovered.length) {
         const sample = sampleItem();
         itemsIndex = [sample.id];
         activeId = sample.id;
@@ -1150,7 +1152,8 @@
         return;
       }
       try { itemsIndex = JSON.parse(rawIdx) || []; } catch { itemsIndex = []; }
-      itemsIndex = itemsIndex.filter(id => typeof id === "string");
+      if(!Array.isArray(itemsIndex))itemsIndex=[];
+      itemsIndex=[...new Set([...itemsIndex.filter(id=>typeof id==="string"),...recovered])];
       const stored = rawGet(SLOT_ACTIVE);
       activeId = (stored && itemsIndex.includes(stored)) ? stored : (itemsIndex[0] || null);
     }
@@ -1194,6 +1197,7 @@
     }
 
     function buildPrompt(item, aiId) {
+      if(!item.content.trim())return "원본 내용 또는 URL을 먼저 입력하세요.";
       const cat = categoryById(item.category);
       const target = AI_META.find(a => a.id === aiId);
       const roleLine = target
@@ -1280,6 +1284,24 @@
         "--- 1차 검토 의견 ---",
         reviewBlock(item)
       ].join("\n");
+    }
+
+    function extractImprovementItems(src) {
+      let section=0;const picked=[];
+      for(const raw of String(src||"").split(/\r?\n/)){
+        const line=raw.trim(),plain=line.replace(/[#*]/g,"").trim();
+        const header=plain.match(/^(\d+)\s*[.)]\s*(공통 합의점|의견 충돌|사실과 추정|소수 의견|개인정보·보안·법령|반드시 개선|선택적으로 개선|기존 상태|추가 검증)/);
+        if(header){section=Number(header[1]);continue;}
+        if(section!==6&&section!==7)continue;
+        let value="";
+        if(line.startsWith("|")){
+          const cells=line.split("|").slice(1,-1).map(x=>x.trim().replace(/^\*\*|\*\*$/g,""));
+          if(cells.length<2||cells.every(x=>/^[-:\s]+$/.test(x))||/^(번호|개선 제안|개선 항목|제안|항목)$/.test(cells[0])||/^(개선 항목|권장 판단|완료 기준)$/.test(cells[1]))continue;
+          const numbered=/^\d+$/.test(cells[0]);value=numbered?cells[1]:cells[0];if(numbered&&cells[2])value+=" — "+cells[2];
+        }else{const m=line.match(/^(?:[①-⑳]|[-•*]|\d+\s*[.)])\s*(.+)$/);if(m)value=m[1].trim();}
+        if(value&&!/^없음[.\s]*$/.test(value))picked.push(value.slice(0,240));
+      }
+      return [...new Set(picked)];
     }
 
     function decisionLines(item) {
@@ -1395,6 +1417,7 @@
       else out.stage2 = { kind: "ok", text: "v" + item.stage2Version + " 기준" };
 
       if (!(item.stage3 || "").trim()) out.stage3 = { kind: "muted", text: "대기" };
+      else if (!item.decisions.some(d=>d.status==="반영"&&String(d.text||"").trim())) out.stage3={kind:"warn",text:"교사 반영 판단 없음"};
       else if (!item.stage3Confirmed) out.stage3 = {kind:"warn",text:"검토 기준 미확인"};
       else if (item.stage3DecisionSig !== decisionSig(item)) out.stage3 = {kind:"warn",text:"재검토 필요 · 교사 판단 변경"};
       else if (item.stage3Version !== item.version || item.stage3ContentSig !== curSig) out.stage3 = { kind: "warn", text: "재검토 필요 · 원본 변경" };
@@ -1969,7 +1992,7 @@
       const lines = [
         "## 💬 AI 회의실 2.0 검토 보고서 · " + (item.title || "(제목 없음)"),
         "- 유형: " + cat.label + " | 모드: " + (item.mode === "custom" ? "직접 선택" : MODES[item.mode].label) + " | 날짜: " + (item.updatedAt || "-"),
-        "- 원본 버전: v" + item.version + " | 1차 " + done1 + "/" + ais.length + " · 2차 " + ((item.stage2 || "").trim() ? "완료" : "미완") + " · 3차 " + ((item.stage3 || "").trim() ? "완료" : "미완"),
+        "- 원본 버전: v" + item.version + " | 1차 " + done1 + "/" + ais.length + " · 2차 " + badgeStates(item).stage2.text + " · 3차 " + badgeStates(item).stage3.text,
         "- 작업물 요약: " + (item.content || "-"),
         "",
         "### 1차 · AI별 개별 검토"
@@ -1978,7 +2001,7 @@
         if (!ais.includes(ai.id)) return;
         const r = item.reviews[ai.id];
         lines.push("");
-        lines.push("#### " + ai.name + " (" + (r.verdict || "미입력") + " · 지침 " + (r.guide || "미확인") + " · v" + r.basedOnVersion + " 기준)");
+        lines.push("#### " + ai.name + " (" + (r.verdict || "미입력") + " · 지침 " + (r.guide || "미확인") + " · " + badgeStates(item).reviews[ai.id].text + ")");
         lines.push((r.text || "").trim() || "(아직 입력되지 않음)");
       });
       lines.push("");
@@ -1996,7 +2019,7 @@
       if (ais.some(id => st.reviews[id].kind === "warn")) stale.push("1차");
       if (st.stage2.kind === "warn") stale.push("2차");
       if (st.stage3.kind === "warn") stale.push("3차");
-      if (stale.length) lines.push("> ⚠ 원본이 바뀐 뒤 재검토가 필요한 단계: " + stale.join(" · "));
+      if (stale.length) lines.push("> ⚠ 기준 변경 또는 미확인으로 재검토가 필요한 단계: " + stale.join(" · "));
       lines.push("> 이 보고서는 검토 초안입니다. 실제 GitHub·Notion·운영 사이트 반영은 별도 승인 후 진행합니다.");
       return lines.join("\n");
     }
@@ -2008,7 +2031,7 @@
       const verdicts = ais.map(id => {
         const r = item.reviews[id];
         const ai = AI_META.find(a => a.id === id);
-        return ai.name + " " + (r.verdict || "미입력");
+        return ai.name+" "+(r.verdict||"미입력")+" ("+badgeStates(item).reviews[id].text+")";
       });
       const guides = ais.map(id => {
         const r = item.reviews[id];
@@ -2030,7 +2053,7 @@
         "## 💬 AI 회의실 2.0 검토 요약 · " + (item.title || "(제목 없음)"),
         "- 유형: " + cat.label + " | 모드: " + (item.mode === "custom" ? "직접 선택" : MODES[item.mode].label) + " | 원본 v" + item.version,
         "- 진행: 1차 " + ais.filter(id => { const r = item.reviews[id]; return !!(r && (r.verdict || (r.text || "").trim())); }).length + "/" + ais.length +
-          " · 2차 " + ((item.stage2 || "").trim() ? "완료" : "미완") + " · 3차 " + ((item.stage3 || "").trim() ? "완료" : "미완"),
+          " · 2차 " + badgeStates(item).stage2.text + " · 3차 " + badgeStates(item).stage3.text,
         "- 1차 판정: " + (verdicts.join(" · ") || "-"),
         "- 지침 열람: " + (guides.join(" · ") || "-")
       ];
@@ -2177,11 +2200,11 @@
       document.getElementById("saveStateLabel").textContent = prefs.autoSave ? "자동 저장 ON" : "자동 저장 OFF";
 
       if (prefs.autoSave) {
-        savePrefs();
         // 지금 화면의 작업을 그대로 저장한다.
-        let ok = true;
+        let ok = savePrefs()===true;
         mem.forEach(it => { if (!persistItem(it)) ok = false; });
-        saveIndex();
+        ok=(saveIndex()===true)&&ok;
+        if(ok)clearSaveFailure();
         updateSaveUI();
         showToast(ok ? "지금 화면의 작업을 이 브라우저에 저장했어요" : "일부 저장에 실패했어요 — JSON 백업을 권장합니다");
       } else {
@@ -2191,13 +2214,13 @@
         updateSaveUI();
         showToast("자동 저장을 껐어요 — 이번 화면에서만 유지됩니다");
       }
-      if (prev !== prefs.autoSave && origin === "ui") clearSaveFailure();
+      // 실패 경고는 실제 저장 성공 전까지 지우지 않는다.
     }
 
     function deleteCurrent() {
       if (!activeId) return;
+      if(!rawRemove(SLOT_ITEM+activeId)){showToast("저장 기록 삭제 실패 — 브라우저 설정에서 확인하세요");return;}
       mem.delete(activeId);
-      rawRemove(SLOT_ITEM + activeId);
       itemsIndex = itemsIndex.filter(id => id !== activeId);
       activeId = itemsIndex[0] || null;
       saveIndex();
@@ -2213,10 +2236,11 @@
           const k = localStorage.key(i);
           if (k && k.indexOf(SLOT_ITEM) === 0) keys.push(k);
         }
-      } catch { /* ignore */ }
-      keys.forEach(rawRemove);
-      rawRemove(SLOT_INDEX);
-      rawRemove(SLOT_ACTIVE);
+      } catch {showToast("저장 기록을 확인하지 못해 전체 삭제를 중단했어요");return;}
+      const failed=keys.filter(k=>!rawRemove(k));
+      if(failed.length){showToast("일부 저장 기록 삭제 실패 — 브라우저 설정에서 직접 확인하세요");return;}
+      const indexRemoved=rawRemove(SLOT_INDEX), activeRemoved=rawRemove(SLOT_ACTIVE);
+      if(!indexRemoved||!activeRemoved){showToast("기록 목록 삭제 실패 — 브라우저 설정을 확인하세요");return;}
       mem.clear();
       itemsIndex = [];
       activeId = null;
@@ -2284,8 +2308,9 @@
 
         const exists = itemsIndex.includes(it.id) || rawGet(SLOT_ITEM + it.id) !== null;
         if (exists) {
-          it.id = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          do {it.id="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,10);} while(itemsIndex.includes(it.id)||mem.has(it.id)||rawGet(SLOT_ITEM+it.id)!==null);
           it.title = (it.title || "제목 없는 작업") + " (복원)";
+          it.contentSig=contentSig(it);
           renamed += 1;
         }
         const ok=persistItem(it);if(!prefs.autoSave)temporary++;else if(ok)saved++;else failed++;itemsIndex.unshift(it.id);added++;
@@ -2333,6 +2358,7 @@
 
     // PC 브라우저: navigator.clipboard 우선 → execCommand → textarea 선택 순서로 폴백
     async function copyText(text, label, fallbackFn) {
+      if(privacyRisk(text)&&!window.confirm("개인정보·비밀키 의심 패턴이 있습니다. 민감정보가 없는 자료임을 확인하고 복사할까요?"))return false;
       if (navigator.clipboard && window.isSecureContext) {
         try {
           await navigator.clipboard.writeText(text);
@@ -2526,22 +2552,7 @@
         showToast("2차 통합 검토 결과가 비어 있어요 — 먼저 붙여넣어 주세요");
         return;
       }
-      const lines = src.split(/\n/).map(l => l.trim()).filter(Boolean);
-      const picked=[];let section=0;
-      lines.forEach(line=>{
-        const plain=line.replace(/[#*]/g,"").trim();const header=plain.match(/^(\d+)\s*[.)]\s*(공통 합의점|의견 충돌|사실과 추정|소수 의견|개인정보|반드시 개선|선택적으로 개선|기존 상태|추가 검증)/);if(header){section=Number(header[1]);return;}if(section!==6&&section!==7)return;
-        if(line.startsWith("|")){const cells=line.split("|").slice(1,-1).map(x=>x.trim());if(cells.length>=2&&!cells.every(x=>/^[-:\s]+$/.test(x))&&!/^(번호|개선 제안|개선 항목|제안|항목)$/.test(cells[0])&&!/^(개선 항목|권장 판단|완료 기준)$/.test(cells[1])){const name=/^\d+$/.test(cells[0])?cells[1]:cells[0];if(name&&name!=="없음")picked.push(name);}return;}
-        let m = line.match(/^(?:[①-⑳]|[-•*]|\d+\s*[.)])\s*(.+)$/);
-        if (!m) return;
-        const text = m[1].trim();
-        // 분석용 항목(합의점·충돌)은 판단 목록에서 뺀다. 나머지는 제목만 있는 줄만 건너뛴다.
-        if (/^(공통 합의점|의견 충돌)/.test(text)) return;
-        const HEADING = /^(공통 합의점|의견 충돌[^:：]*|사실과 추정[^:：]*|소수 의견[^:：]*|개인정보[^:：]*|반드시 개선[^:：]*|선택적으로 개선[^:：]*|기존 상태[^:：]*|추가 검증[^:：]*)\s*[:：]?\s*/;
-        const rest = text.replace(HEADING, "").trim();
-        if (!rest || /^없음[.\s]*$/.test(rest)) return;
-        if (text.length > 160) text = text.slice(0, 160) + "…";
-        picked.push(text);
-      });
+      const picked=extractImprovementItems(src);
       const existing = new Set(item.decisions.map(d => (d.text || "").trim()));
       let added = 0;
       picked.forEach(text => {
