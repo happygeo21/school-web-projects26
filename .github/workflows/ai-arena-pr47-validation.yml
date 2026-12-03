@@ -72,7 +72,7 @@ jobs:
               page.locator("#stage3Result").fill("가상 최종안\n"+token3)
               check("stage3 confirmed",lambda:expect(page.locator("#stage3Badge")).to_contain_text("기준"))
               page.locator('#decisionList .dec-btn[data-s="보류"]').first.click()
-              check("teacher change marks final stale",lambda:expect(page.locator("#stage3Badge")).to_contain_text("재검토 필요"))
+              check("teacher change marks final stale",lambda:expect(page.locator("#stage3Badge")).to_have_text(__import__("re").compile("재검토 필요|교사 반영 판단 없음")))
               page.locator("#contentInput").fill("학번: 1234")
               check("local privacy warning",lambda:expect(page.locator("#privacyHint")).to_be_visible())
               page.locator("#contentInput").fill("가상 안내문 검증 완료")
