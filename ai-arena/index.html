@@ -757,6 +757,9 @@
 
     let itemsIndex = [];
     let activeId = null;
+    // 화면에 그려 둔 작업물은 항상 이 한 객체만 수정한다.
+    // (저장소를 다시 읽어 만든 다른 복사본을 수정하면 2·3차 기록이 덮어써진다)
+    let doc = null;
     let promptMode = "all";
     let activeStep = "1";
 
@@ -1031,47 +1034,49 @@
     }
 
     function renderLeftPanel(item) {
+      doc = item;
       const titleEl = document.getElementById("titleInput");
       const contentEl = document.getElementById("contentInput");
       const pillsEl = document.getElementById("categoryPills");
       const promptEl = document.getElementById("promptPreview");
 
-      titleEl.value = item.title || "";
-      contentEl.value = item.content || "";
-      promptEl.value = buildPrompt(item, promptMode);
+      titleEl.value = doc.title || "";
+      contentEl.value = doc.content || "";
+      promptEl.value = buildPrompt(doc, promptMode);
       syncPromptModeButtons();
 
       pillsEl.innerHTML = "";
       CATEGORIES.forEach(cat => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "cat-pill" + (item.category === cat ? " active" : "");
+        b.className = "cat-pill" + (doc.category === cat ? " active" : "");
         b.textContent = cat;
         b.onclick = () => {
-          item.category = cat;
-          saveItem(item);
-          renderLeftPanel(item);
-          refreshStagePrompts(item);
-          updateDownloadHref(item);
+          doc.category = cat;
+          saveItem(doc);
+          renderLeftPanel(doc);
+          refreshStagePrompts(doc);
+          updateDownloadHref(doc);
         };
         pillsEl.appendChild(b);
       });
 
       titleEl.oninput = () => {
-        item.title = titleEl.value;
-        saveItem(item);
+        doc.title = titleEl.value;
+        saveItem(doc);
         renderProjectBar();
-        promptEl.value = buildPrompt(item, promptMode);
-        refreshStagePrompts(item);
-        updateDownloadHref(item);
+        promptEl.value = buildPrompt(doc, promptMode);
+        refreshStagePrompts(doc);
+        renderStepStates(doc);
+        updateDownloadHref(doc);
       };
 
       contentEl.oninput = () => {
-        item.content = contentEl.value;
-        saveItem(item);
-        promptEl.value = buildPrompt(item, promptMode);
-        refreshStagePrompts(item);
-        updateDownloadHref(item);
+        doc.content = contentEl.value;
+        saveItem(doc);
+        promptEl.value = buildPrompt(doc, promptMode);
+        refreshStagePrompts(doc);
+        updateDownloadHref(doc);
       };
     }
 
@@ -1104,11 +1109,12 @@
     }
 
     function renderArena(item) {
+      doc = item;
       const grid = document.getElementById("arenaGrid");
       grid.innerHTML = "";
 
       AI_META.forEach(ai => {
-        const rev = item.reviews[ai.id];
+        const rev = doc.reviews[ai.id];
         const card = document.createElement("div");
         card.className = "ai-card";
         card.dataset.ai = ai.id;
@@ -1128,10 +1134,10 @@
         copyQ.textContent = "질문 복사";
         copyQ.title = `${ai.name} 관점 질문을 복사합니다`;
         copyQ.onclick = () => {
-          copyText(buildPrompt(item, ai.id), `${ai.name} 질문`, () => {
+          copyText(buildPrompt(doc, ai.id), `${ai.name} 질문`, () => {
             promptMode = ai.id;
             syncPromptModeButtons();
-            document.getElementById("promptPreview").value = buildPrompt(item, ai.id);
+            document.getElementById("promptPreview").value = buildPrompt(doc, ai.id);
             selectTextarea(document.getElementById("promptPreview"), `${ai.name} 질문`);
           });
         };
@@ -1148,13 +1154,13 @@
           vb.dataset.v = v;
           vb.textContent = v;
           vb.onclick = () => {
-            item.reviews[ai.id].verdict = rev.verdict === v ? "" : v;
-            saveItem(item);
-            renderArena(item);
-            renderSummary(item);
-            refreshStagePrompts(item);
-            renderStepStates(item);
-            updateDownloadHref(item);
+            doc.reviews[ai.id].verdict = rev.verdict === v ? "" : v;
+            saveItem(doc);
+            renderArena(doc);
+            renderSummary(doc);
+            refreshStagePrompts(doc);
+            renderStepStates(doc);
+            updateDownloadHref(doc);
           };
           vGroup.appendChild(vb);
         });
@@ -1164,19 +1170,19 @@
         ta.placeholder = `${ai.name}의 검토 답변을 그대로 붙여넣으세요.`;
         ta.value = rev.text || "";
         ta.oninput = () => {
-          item.reviews[ai.id].text = ta.value;
+          doc.reviews[ai.id].text = ta.value;
           const guessed = inferVerdict(ta.value);
-          if (guessed && !item.reviews[ai.id].verdict) {
-            item.reviews[ai.id].verdict = guessed;
+          if (guessed && !doc.reviews[ai.id].verdict) {
+            doc.reviews[ai.id].verdict = guessed;
             vGroup.querySelectorAll(".v-btn").forEach(b => {
               b.classList.toggle("active", b.dataset.v === guessed);
             });
-            renderSummary(item);
+            renderSummary(doc);
           }
-          saveItem(item);
-          refreshStagePrompts(item);
-          renderStepStates(item);
-          updateDownloadHref(item);
+          saveItem(doc);
+          refreshStagePrompts(doc);
+          renderStepStates(doc);
+          updateDownloadHref(doc);
         };
 
         card.appendChild(head);
@@ -1189,10 +1195,10 @@
           pickleBtn.className = "pickle-request-btn";
           pickleBtn.textContent = "📋 피클에게 보낼 검토 요청 문구 복사";
           pickleBtn.onclick = () => {
-            copyText(buildPrompt(item, "pickle"), "피클에게 보낼 검토 요청 문구", () => {
+            copyText(buildPrompt(doc, "pickle"), "피클에게 보낼 검토 요청 문구", () => {
               promptMode = "pickle";
               syncPromptModeButtons();
-              document.getElementById("promptPreview").value = buildPrompt(item, "pickle");
+              document.getElementById("promptPreview").value = buildPrompt(doc, "pickle");
               selectTextarea(document.getElementById("promptPreview"), "피클에게 보낼 문구");
             });
           };
@@ -1292,14 +1298,15 @@
         createNewProject("새 검토 작업");
         return;
       }
+      doc = item;
       renderProjectBar();
-      renderLeftPanel(item);
-      renderSummary(item);
-      renderArena(item);
-      refreshStagePrompts(item);
-      renderStageResults(item);
-      renderStepStates(item);
-      updateDownloadHref(item);
+      renderLeftPanel(doc);
+      renderSummary(doc);
+      renderArena(doc);
+      refreshStagePrompts(doc);
+      renderStageResults(doc);
+      renderStepStates(doc);
+      updateDownloadHref(doc);
     }
 
     function createNewProject(defaultTitle) {
@@ -1325,7 +1332,8 @@
     }
 
     function currentItem() {
-      return getItem(activeId);
+      if (!doc) doc = getItem(activeId);
+      return doc;
     }
 
     function setActiveStep(step) {
