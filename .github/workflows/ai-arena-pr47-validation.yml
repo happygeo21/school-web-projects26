@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +24,7 @@ jobs:
         run: |
           test "$(git hash-object ai-arena/index.html)" = "6a495273b666f0f484166216c946f6e5c975c309"
           python -m http.server 8765 --bind 127.0.0.1 >/tmp/arena-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ai-arena/ >/dev/null && break; sleep 1; done
           python - <<'PY'
           import json, tempfile, pathlib
           from playwright.sync_api import sync_playwright, expect
