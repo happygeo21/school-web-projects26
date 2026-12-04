@@ -392,8 +392,21 @@
 
     /* 교사 판단 */
     .decision-list { display: flex; flex-direction: column; gap: 7px; }
-    .dec-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .dec-row input[type="text"] { width: auto; flex: 1 1 170px; font-size: 12.5px; padding: 6px 9px; }
+    .dec-row { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+    /* 항목 문장이 잘리지 않도록: 한 줄 input 대신 줄바꿈되는 자동 높이 textarea */
+    .dec-text {
+      flex: 1 1 220px; width: auto; min-width: 0;
+      font-family: inherit; font-size: 12.5px; line-height: 1.5; color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 9px; min-height: 34px; height: auto;
+      resize: vertical; overflow: hidden;
+      white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .dec-text:focus { border-color: var(--accent); }
+    .dec-actions {
+      display: flex; align-items: center; gap: 4px; flex: 0 0 auto;
+      margin-left: auto; padding-top: 2px; flex-wrap: wrap;
+    }
     .dec-btn {
       font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
@@ -1299,7 +1312,7 @@
           if(cells.length<2||cells.every(x=>/^[-:\s]+$/.test(x))||/^(번호|개선 제안|개선 항목|제안|항목)$/.test(cells[0])||/^(개선 항목|권장 판단|완료 기준)$/.test(cells[1]))continue;
           const numbered=/^\d+$/.test(cells[0]);value=numbered?cells[1]:cells[0];if(numbered&&cells[2])value+=" — "+cells[2];
         }else{const m=line.match(/^(?:[①-⑳]|[-•*]|\d+\s*[.)])\s*(.+)$/);if(m)value=m[1].trim();}
-        if(value&&!/^없음[.\s]*$/.test(value))picked.push(value.slice(0,240));
+        if(value&&!/^없음[.\s]*$/.test(value))picked.push(value);
       }
       return [...new Set(picked)];
     }
@@ -1849,6 +1862,18 @@
       refreshBadges();
     }
 
+    // 교사 판단 항목: rows=1로 시작해 내용 길이에 맞춰 높이가 늘어난다.
+    function autoGrowDecision(ta) {
+      if (!ta) return;
+      if (ta.offsetParent === null) return; // 접힌 카드에서는 측정할 수 없다
+      ta.style.height = "auto";
+      const border = ta.offsetHeight - ta.clientHeight; // 테두리 두께(border-box)
+      ta.style.height = Math.max(34, ta.scrollHeight + Math.max(0, border)) + "px";
+    }
+    function autoGrowAllDecisions() {
+      document.querySelectorAll("#decisionList .dec-text").forEach(autoGrowDecision);
+    }
+
     function renderDecisions(item) {
       const list = document.getElementById("decisionList");
       list.textContent = "";
@@ -1863,14 +1888,22 @@
         const row = document.createElement("div");
         row.className = "dec-row";
 
-        const input = document.createElement("input");
-        input.type = "text";
+        const input = document.createElement("textarea");
+        input.rows = 1;
+        input.className = "dec-text";
         input.value = d.text;
-        input.placeholder = "개선 항목을 한 줄로";
+        input.placeholder = "개선 항목 (줄바꿈 가능)";
         input.setAttribute("aria-label", "교사 판단 항목");
-        input.oninput = () => { d.text = input.value; saveItem(item); refreshStagePrompts(item); updateDownloadHref(item); };
+        input.oninput = () => {
+          d.text = input.value;
+          autoGrowDecision(input);
+          saveItem(item); refreshStagePrompts(item); updateDownloadHref(item);
+        };
 
         row.appendChild(input);
+
+        const actions = document.createElement("div");
+        actions.className = "dec-actions";
 
         DECISION_STATUS.forEach(s => {
           const b = document.createElement("button");
@@ -1886,7 +1919,7 @@
             refreshStagePrompts(item);
             updateDownloadHref(item);
           };
-          row.appendChild(b);
+          actions.appendChild(b);
         });
 
         const del = document.createElement("button");
@@ -1902,9 +1935,11 @@
           refreshStagePrompts(item);
           updateDownloadHref(item);
         };
-        row.appendChild(del);
+        actions.appendChild(del);
+        row.appendChild(actions);
 
         list.appendChild(row);
+        autoGrowDecision(input);
       });
 
       renderDecisionSummary(item);
@@ -2097,6 +2132,7 @@
       const f3 = document.getElementById("fold3Btn");
       if (b2) b2.classList.toggle("folded", foldState[2]);
       if (b3) b3.classList.toggle("folded", foldState[3]);
+      if (!foldState[3]) autoGrowAllDecisions();
       if (f2) { f2.textContent = foldState[2] ? "펼치기" : "접기"; f2.setAttribute("aria-expanded", String(!foldState[2])); }
       if (f3) { f3.textContent = foldState[3] ? "펼치기" : "접기"; f3.setAttribute("aria-expanded", String(!foldState[3])); }
     }
@@ -2540,7 +2576,7 @@
       renderDecisions(item);
       refreshStagePrompts(item);
       updateDownloadHref(item);
-      const inputs = document.querySelectorAll("#decisionList input");
+      const inputs = document.querySelectorAll("#decisionList .dec-text");
       if (inputs.length) inputs[inputs.length - 1].focus();
     };
 
@@ -2633,6 +2669,13 @@
     setActiveStep("1");
     renderAll();
     resetFold();
+
+    // 창 너비가 바뀌면 줄바꿈 위치가 달라지므로 줄 높이를 다시 맞춘다.
+    let decisionResizeTimer = 0;
+    window.addEventListener("resize", () => {
+      window.clearTimeout(decisionResizeTimer);
+      decisionResizeTimer = window.setTimeout(autoGrowAllDecisions, 120);
+    });
   </script>
 </body>
 </html>
