@@ -1,6 +1,21 @@
-# Happy GEO — 공통 AI 제작·검수 지침 v1.1
+# Happy GEO — 공통 AI 제작·검수 지침 v1.2
 
-확정: 2026-11-06 (Asia/Seoul) · 기준 원본: [Notion 교사용 AI 공통 지침](https://app.notion.com/p/84e05f165f29470a9cf15123ac1ff02b)
+최초 확정: 2026-11-06 (Asia/Seoul) · 기준 원본: [Notion 교사용 AI 공통 지침](https://app.notion.com/p/84e05f165f29470a9cf15123ac1ff02b)
+
+개정: 2026-12-04 (Asia/Seoul) · 현행 HTML 기준: [Notion 04](https://app.notion.com/p/eec1ca4038f84a7685d55afb48ef6a5e)
+
+## 2026-12-04 보완 · 디자인·편집·참고사이트 및 Aside 적용
+
+12/03 현행 기준을 유지하며 다음을 추가 적용한다. 별도 Aside 전용 원본을 만들지 않는다.
+
+- 학습지·보고서: 글·표·이미지·블록 편집, 행열 추가/삭제·셀 병합/분할, A4 인쇄. 발표·포스터: 16:9 기본(발표), 요소 이동·크기·복제·정렬, 슬라이드 관리와 보기/편집 분리. 학생 앱: 간결한 단계별 활동, 교사용 편집 분리. 안내 페이지: 최소 기능. 필요한 기능만 선택하고 제외 사유를 기록한다.
+- 디자인: 정보 위계·여백·정렬·일관성·한국어 가독성·접근성·터치 조작 우선. 과도한 장식·카드·애니메이션 지양. 색상은 목적에 맞게 선택하며 고정 테마는 강제하지 않는다.
+- 이미지·폰트·외부 링크의 저작권과 의존성을 확인하고 허용된 자산은 로컬 또는 내장 방식 우선. 저장한 HTML 재열기, JSON 복원, 실제 PDF 페이지 잘림·이미지 누락, 콘솔 오류를 검증한다. localStorage는 보조 저장이며 영구 백업이 아니다.
+- 기존 프로젝트 우선 참고: [e-GIS 10차시](https://happygeo21.github.io/school-web-projects26/egis-student-guide/10-lessons.html), [KOSIS 변환 스튜디오](https://happygeo21.github.io/school-web-projects26/kosis-egis/), [고령화 실습](https://happygeo21.github.io/school-web-projects26/kosis-egis/aging-practice.html), [피쓰크래프트](https://happygeo21.github.io/peacecraft-geography/).
+- 선택형 디자인 참고: [토스](https://toss.im/) 학생 안내·단계 흐름, [Linear](https://linear.app/) 교사 관리 화면, [Apple](https://www.apple.com/) 발표·정보 위계, [Mobbin](https://mobbin.com/) UI 패턴. 교육·지리: [Our World in Data](https://ourworldindata.org/) 지도·그래프·출처, [The Pudding](https://pudding.cool/) 시각적 이야기, [Nicky Case](https://ncase.me/) 시뮬레이션, [peace-graphics](https://shineonyou1274.github.io/peace-graphics/) 교육 콘텐츠. 기술: [MDN](https://developer.mozilla.org/), [web.dev](https://web.dev/), [Observable Plot](https://observablehq.com/plot/), [Leaflet](https://leafletjs.com/), [W3C Validator](https://validator.w3.org/), [OWASP](https://cheatsheetseries.owasp.org/). 참고사이트는 작업 시 접근·라이선스·적합성을 확인하고 그대로 복제하지 않는다.
+- Aside 포함 모든 AI는 HTML 신규 제작·실질 개편 전에 이 페이지 및 상세 원본을 직접 읽고 적용 기준과 조회 여부를 보고한다. 접근 불가 시 추측하지 않고 현재 제공된 지침으로 작업하며 미확인을 명시한다. 실제 독립 QA·실기기 검증과 모의 검증을 구분한다. 자동 동기화·사무실 재개·무승인 배포 금지.
+
+- 현행 Notion 기준: [04. HTML·웹앱 개발](https://app.notion.com/p/eec1ca4038f84a7685d55afb48ef6a5e). 2026-12-03 이후 AI 사무실·자동 라우팅 종료; 과거 역할 분담은 기술 참고로만 유지하며 직접 요청 방식 적용.
 
 ## 모든 작업
 1. 목적·대상·기준 원본·변경 허용 범위·산출물·완료 조건부터 확인한다. 지난 대화의 완료 보고와 현재 실행 상태를 구분한다.
@@ -79,3 +94,7 @@
 - 개발 완료·PR 성공·CI 통과·운영 배포 성공·Notion 갱신·실사용 성공을 각각 별도로 보고한다.
 - 학생 자료·점수는 비공개, 공개 페이지에는 가상 데이터만 사용한다. 학생 성적·제출 조회는 학교 인증·본인/교사별 권한 검증 후 별도 승인한다.
 - 사용자 확인 전 원본 삭제·데이터/권한 변경·운영 main 병합·운영 배포·외부 발송·평가 확정 금지.
+
+## 개정 기록
+- 2026-11-06 | v1.1 | 공통 제작·검수 및 자연어 라우팅 기준 (기존 내용 보존).
+- 2026-12-04 | v1.2 | Notion 04 보완 반영: 유형별 편집, UI/UX, 이미지·PDF 검증, 참고사이트, Aside 공통 참조, 직접 요청 방식. 문서만 개정; 운영 배포 및 데이터 변경 없음.
