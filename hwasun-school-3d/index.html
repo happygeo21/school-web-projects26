@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e5eef2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>화순고 3D 학교 모형</title>
+<style>
+  :root{
+    --ink:#16242c;
+    --muted:#69798a;
+    --line:rgba(18,40,58,.11);
+    --glass:rgba(255,255,255,.90);
+    --glass2:rgba(255,255,255,.72);
+    --accent:#2b8aa6;
+    --accent-soft:#e2f3f8;
+    --shadow:0 8px 26px rgba(18,42,62,.14);
+    --shadow-sm:0 2px 8px rgba(18,42,62,.10);
+    --r:16px;
+    --cat-general:#8fc9e6;
+    --cat-special:#ffd08a;
+    --cat-admin:#bdb0ea;
+    --cat-board:#8fdcb8;
+    --cat-common:#d6dce3;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  /* 모바일 브라우저(주소창·하단 툴바)에 컨트롤이 가려지지 않도록 동적 뷰포트 높이를 쓴다. */
+  @supports (height: 100dvh){ html,body{height:100dvh} }
+  body{
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(125% 85% at 50% 2%, #d9e7f1 0%, #e5eef2 42%, #eef1ea 78%, #f2f2ea 100%);
+    overflow:hidden;overscroll-behavior:none;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-font-smoothing:antialiased;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  #stage{position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden}
+  #c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #c.dragging{cursor:grabbing}
+
+  /* ---------- label layer ---------- */
+  #labels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+  .lbl{
+    position:absolute;left:0;top:0;
+    font-size:11px;line-height:1;
+    padding:4px 7px;border-radius:8px;
+    background:rgba(255,255,255,.86);
+    border:1px solid rgba(20,45,65,.10);
+    color:#26343d;
+    white-space:nowrap;
+    box-shadow:0 1px 4px rgba(20,45,65,.10);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    will-change:transform;
+    transition:opacity .18s;
+  }
+  .lbl.room{
+    padding:3px 6px;font-size:10px;font-weight:600;letter-spacing:-.01em;
+    background:rgba(255,255,255,.78);box-shadow:none;border-color:rgba(20,45,65,.08);
+  }
+  .lbl.room.big{font-size:11px;padding:4px 8px}
+  .lbl.room.sel{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(43,138,166,.45);z-index:5}
+  .lbl.bldg{
+    display:flex;align-items:center;gap:6px;
+    padding:6px 10px;font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+    background:rgba(255,255,255,.94);
+    box-shadow:0 4px 14px rgba(18,42,62,.18);
+    pointer-events:auto;cursor:pointer;
+  }
+  .lbl.bldg .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .lbl.bldg .fl{font-weight:500;color:var(--muted);font-size:10px}
+  .lbl.site{
+    font-size:10.5px;font-weight:600;color:#3f5563;background:rgba(255,255,255,.66);
+    box-shadow:none;padding:3px 7px;
+  }
+
+  /* ---------- header ---------- */
+  #top{
+    position:absolute;left:0;right:0;top:0;z-index:20;
+    padding:calc(10px + env(safe-area-inset-top)) 12px 0;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+    pointer-events:none;
+  }
+  .brand{
+    pointer-events:auto;
+    display:flex;align-items:center;gap:10px;
+    background:var(--glass);border:1px solid var(--line);
+    border-radius:var(--r);padding:9px 13px 9px 10px;
+    box-shadow:var(--shadow-sm);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    min-width:0;
+  }
+  .brand .em{font-size:22px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+  .brand b{display:block;font-size:13.5px;letter-spacing:-.02em;white-space:nowrap}
+  .brand small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56vw}
+  #topRight{display:flex;gap:8px;align-items:center;pointer-events:auto}
+  .iconbtn{
+    width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+    background:var(--glass);box-shadow:var(--shadow-sm);color:var(--ink);
+    font-size:16px;display:grid;place-items:center;cursor:pointer;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    transition:transform .15s,background .15s;
+  }
+  .iconbtn:active{transform:scale(.94)}
+  #compass{
+    position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(58px + env(safe-area-inset-top));z-index:20;
+    width:38px;height:38px;border-radius:50%;
+    background:var(--glass);border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);display:grid;place-items:center;
+    pointer-events:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  #compass .rose{position:relative;width:22px;height:22px;transition:transform .1s linear}
+  #compass .n{position:absolute;left:50%;top:-1px;transform:translateX(-50%);font-size:8.5px;font-weight:800;color:#c0553f}
+  #compass .needle{
+    position:absolute;left:50%;top:50%;width:2px;height:15px;margin-left:-1px;margin-top:-7.5px;
+    background:linear-gradient(to bottom,#c0553f 0 50%,#9fb0bd 50% 100%);
+    border-radius:2px;
+  }
+
+  /* ---------- floor rail ---------- */
+  #floors{
+    position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(50% - var(--floors-shift, 0px));transform:translateY(-50%);z-index:20;
+    display:flex;flex-direction:column;gap:6px;align-items:stretch;
+    padding:6px;border-radius:14px;
+    background:var(--glass);border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  #floors .cap{font-size:9px;font-weight:700;color:var(--muted);text-align:center;letter-spacing:.08em}
+  #floors button{
+    width:42px;height:32px;border-radius:9px;border:none;background:transparent;
+    font-size:12px;font-weight:700;color:#43555f;cursor:pointer;
+    font-family:inherit;transition:background .15s,color .15s,transform .1s;
+  }
+  #floors button:active{transform:scale(.94)}
+  #floors button.on{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(43,138,166,.35)}
+  #floors button[data-floor="all"]{width:42px;font-size:10.5px}
+  /* 휴대폰 폭에서 상세 카드가 열리면 층 버튼을 카드 위로 비켜 둔다(--floors-shift는 JS가 카드 높이로 계산). */
+  @media (max-width: 899px){ #floors{transition:top .2s ease} }
+  /* 짧은 화면: 층 버튼을 조금 더 촘촘하게 */
+  @media (max-height: 700px){
+    #floors{gap:5px;padding:5px}
+    #floors button{height:28px}
+    #floors .cap{font-size:8.5px}
+  }
+
+  /* ---------- zoom ---------- */
+  #zoom{
+    position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom));z-index:20;
+    display:flex;flex-direction:column;gap:6px;
+    transition:opacity .18s ease,transform .18s ease;
+  }
+  /* 상세 카드가 열리면 카드와 겹치지 않도록 줌 버튼을 잠시 숨긴다(핀치 줌은 그대로 사용 가능). */
+  @media (max-width: 899px){
+    body.card-open #zoom{opacity:0;pointer-events:none;transform:translateX(8px)}
+  }
+  #zoom button{
+    width:38px;height:38px;border-radius:12px;border:1px solid var(--line);
+    background:var(--glass);box-shadow:var(--shadow-sm);
+    font-size:18px;font-weight:600;color:#33454f;cursor:pointer;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    display:grid;place-items:center;transition:transform .12s;
+  }
+  #zoom button:active{transform:scale(.93)}
+
+  /* ---------- dock ---------- */
+  #dock{
+    position:absolute;left:0;right:0;bottom:0;z-index:30;
+    padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    display:flex;flex-direction:column;gap:0;
+    pointer-events:none;
+  }
+  #dockInner{
+    pointer-events:auto;
+    background:var(--glass);
+    border-top:1px solid var(--line);
+    box-shadow:0 -6px 24px rgba(18,42,62,.10);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    padding:10px 12px 10px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .row{display:flex;align-items:center;gap:8px;min-width:0}
+  .row .rlab{
+    flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);
+    width:26px;
+  }
+  .chips{
+    display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+    padding:1px 0;min-width:0;flex:1;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;padding:7px 11px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;
+    font-family:inherit;font-size:11.5px;font-weight:600;color:#3c4f5a;
+    cursor:pointer;white-space:nowrap;transition:all .15s;
+    display:flex;align-items:center;gap:5px;
+  }
+  .chip:active{transform:scale(.96)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(43,138,166,.30)}
+  .chip .sw{width:7px;height:7px;border-radius:2px;flex:0 0 auto}
+  .chip.on .sw{outline:1px solid rgba(255,255,255,.7)}
+
+  /* ---------- card ---------- */
+  #card{
+    pointer-events:auto;
+    background:var(--glass);border:1px solid var(--line);border-bottom:none;
+    border-radius:18px 18px 0 0;
+    padding:12px 15px 10px;
+    box-shadow:0 -8px 30px rgba(18,42,62,.16);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    display:none;max-height:46dvh;overflow:auto;-webkit-overflow-scrolling:touch;
+  }
+  #card.show{display:block;animation:up .26s cubic-bezier(.2,.8,.3,1)}
+  @keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  #card .chead{display:flex;align-items:flex-start;gap:10px}
+  #card .cbody{min-width:0;flex:1}
+  #card .cbadge{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:9.5px;font-weight:800;letter-spacing:.02em;
+    padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:#1f6e86;
+  }
+  #card .cbadge .sw{width:6px;height:6px;border-radius:2px}
+  #card h2{margin:6px 0 2px;font-size:17px;letter-spacing:-.03em;line-height:1.2}
+  #card .cpos{font-size:11px;color:var(--muted);font-weight:600}
+  #card p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#3b4d57;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  #card .cfoot{display:flex;gap:8px;margin-top:9px}
+  #card .cbtn{
+    padding:8px 12px;border-radius:10px;border:1px solid var(--line);
+    background:#fff;font-family:inherit;font-size:11.5px;font-weight:600;color:#33454f;cursor:pointer;
+  }
+  #card .cbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  #cardClose{
+    width:30px;height:30px;flex:0 0 auto;border-radius:9px;border:1px solid var(--line);
+    background:#fff;font-size:15px;color:#5a6b75;cursor:pointer;display:grid;place-items:center;
+    line-height:1;
+  }
+  #card ul.rooms{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
+  #card ul.rooms li{font-size:10.5px;padding:4px 8px;border-radius:7px;background:#f1f5f7;color:#3a4d58;font-weight:600}
+
+  /* ---------- modal ---------- */
+  #modal{
+    position:fixed;inset:0;z-index:40;display:none;
+    background:rgba(12,28,40,.34);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+    overflow:auto;
+  }
+  #modal.show{display:flex;align-items:center;justify-content:center}
+  #modal .panel{
+    width:100%;max-width:620px;max-height:100%;
+    background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(10,25,40,.35);
+    overflow:auto;animation:pop .25s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  #modal .phead{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:18px 20px 10px;position:sticky;top:0;background:#fff;z-index:2;
+    border-bottom:1px solid #f0f3f5;
+  }
+  #modal h3{margin:0;font-size:16px;letter-spacing:-.02em}
+  #modal .pbody{padding:14px 20px 22px;font-size:12.8px;line-height:1.62;color:#3b4d57}
+  #modal .pbody h4{margin:16px 0 6px;font-size:12px;letter-spacing:.01em;color:#1f6e86}
+  #modal .pbody p{margin:0 0 8px}
+  #modal .pbody ul{margin:0 0 8px;padding-left:16px}
+  #modal .pbody li{margin:3px 0}
+  #modal .pbody a{color:#1f6e86;text-decoration:none;border-bottom:1px solid rgba(31,110,134,.3);word-break:break-all}
+  #modal .src{font-size:11px;color:#6b7a85;line-height:1.6}
+  #modal .lg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+  #modal .lg span{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#3b4d57;
+    background:#f6f9fa;border:1px solid #e8eef1;padding:4px 9px;border-radius:999px}
+  #modal .lg i{width:9px;height:9px;border-radius:3px;display:block}
+  #modal .note{background:#f7fafb;border:1px solid #e6eef1;border-radius:12px;padding:10px 12px;font-size:11.8px;color:#4a5c66}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:absolute;left:50%;top:calc(78px + env(safe-area-inset-top));z-index:35;
+    transform:translate(-50%,-8px);
+    background:rgba(20,42,58,.90);color:#fff;font-size:11.5px;font-weight:600;
+    padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- wide ---------- */
+  @media (min-width: 900px){
+    #top{padding:18px 20px 0}
+    .brand{padding:11px 16px 11px 12px;border-radius:18px}
+    .brand b{font-size:15px}
+    .brand small{font-size:11.5px;max-width:none}
+    .brand .em{font-size:26px}
+    #compass{right:20px;top:78px;width:44px;height:44px}
+    #floors{right:20px;padding:8px;gap:7px;border-radius:16px}
+    #floors button{width:50px;height:36px;font-size:13px}
+    /* 넓은 화면에서는 도크가 왼쪽 아래에 있으므로 줌은 오른쪽 아래에 둔다(층 버튼과 겹치지 않게). */
+    #zoom{right:20px;top:auto;bottom:20px;margin-top:0}
+    #zoom button{width:42px;height:42px}
+    #dock{left:20px;right:auto;bottom:20px;width:620px;max-width:calc(100vw - 120px);padding:0}
+    #dockInner{border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px}
+    #card{border:1px solid var(--line);border-radius:18px;margin-bottom:10px}
+    #card h2{font-size:20px}
+    #card p{font-size:13px}
+    .row .rlab{width:34px;font-size:10px}
+  }
+  @media (max-width: 380px){
+    .brand small{max-width:46vw}
+    #floors button{width:38px;height:30px}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="labels"></div>
+
+  <header id="top">
+    <div class="brand">
+      <span class="em">🏫</span>
+      <div>
+        <b>화순고 3D 학교 모형</b>
+        <small id="caption">전남 화순군 화순읍 진각로 31-9 · 전체 보기</small>
+      </div>
+    </div>
+    <div id="topRight">
+      <button class="iconbtn" id="btnInfo" aria-label="모형 정보">ⓘ</button>
+    </div>
+  </header>
+
+  <div id="compass" aria-hidden="true">
+    <div class="rose"><span class="n">N</span><span class="needle"></span></div>
+  </div>
+
+  <div id="floors" role="group" aria-label="층 선택">
+    <span class="cap">층</span>
+    <button data-floor="4">4F</button>
+    <button data-floor="3">3F</button>
+    <button data-floor="2">2F</button>
+    <button data-floor="1">1F</button>
+    <button data-floor="all" class="on">전체</button>
+  </div>
+
+  <div id="zoom">
+    <button id="zin" aria-label="확대">+</button>
+    <button id="zout" aria-label="축소">−</button>
+  </div>
+
+  <div id="dock">
+    <section id="card" aria-live="polite">
+      <div class="chead">
+        <div class="cbody">
+          <span class="cbadge" id="cBadge"><i class="sw"></i><span id="cCat">공간</span></span>
+          <h2 id="cName">공간</h2>
+          <div class="cpos" id="cPos"></div>
+        </div>
+        <button id="cardClose" aria-label="닫기">✕</button>
+      </div>
+      <p id="cDesc"></p>
+      <ul class="rooms" id="cRooms"></ul>
+      <div class="cfoot" id="cFoot"></div>
+    </section>
+
+    <div id="dockInner">
+      <div class="row">
+        <span class="rlab">시점</span>
+        <div class="chips" id="viewChips"></div>
+      </div>
+      <div class="row" id="bldgRow" style="display:none">
+        <span class="rlab">건물</span>
+        <div class="chips" id="bldgChips"></div>
+      </div>
+      <div class="row">
+        <span class="rlab">공간</span>
+        <div class="chips" id="filterChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="modal" role="dialog" aria-modal="true" aria-label="모형 정보">
+    <div class="panel">
+      <div class="phead">
+        <h3>화순고 3D 학교 모형</h3>
+        <button class="iconbtn" id="btnCloseInfo" aria-label="닫기" style="width:32px;height:32px;border-radius:10px">✕</button>
+      </div>
+      <div class="pbody">
+        <p>2027학년도 수능 시험장 배치도(화순고)를 기준으로 <b>모든 건물·층·공간</b>을 옮겨 만든 3D 모식도입니다. 층 버튼으로 층별 실내 구획을, 공간 칩으로 교실·특별실·행정·기숙사만 골라 볼 수 있고, 공간을 누르면 설명이 나옵니다.</p>
+
+        <h4>반영한 외관 특징</h4>
+        <ul>
+          <li><b>본관</b> — 1~3층은 구관, 4층은 증축된 신관이라 4층 교실이 더 넓습니다. 층마다 도는 청록(민트) 띠, 푸른 유리창, 중앙의 청색 현관 포털, 평평한 옥상. 실제 건물은 완만히 휘어진 곡면이지만 모형에서는 직선으로 단순화했습니다.</li>
+          <li><b>기숙사동</b> — 붉은 벽돌 벽과 붉은 기와의 4층 건물. 한 건물을 내벽으로 정확히 절반씩 나눠 여 기숙사(서)와 남 기숙사(동)로 씁니다.</li>
+          <li><b>다목적 강당</b> — 구리빛으로 크게 휘어진 지붕과 유리 커튼월의 2층 강당, 서쪽에 붙은 급식실.</li>
+          <li><b>교과교실동·과학실동</b> — 본관 뒤(북쪽)의 1~3층/1~2층 백색 건물, 붉은 벽돌 하부와 청록 띠.</li>
+          <li><b>운동장</b> — 트랙과 중앙 잔디, 운동장 주변 사선 주차, 북측 구령대.</li>
+        </ul>
+
+        <h4>공간 색 구분</h4>
+        <div class="lg">
+          <span><i style="background:var(--cat-general)"></i>일반 교실</span>
+          <span><i style="background:var(--cat-special)"></i>도서관·특별실</span>
+          <span><i style="background:var(--cat-admin)"></i>교무·행정</span>
+          <span><i style="background:var(--cat-board)"></i>기숙사·강당</span>
+          <span><i style="background:var(--cat-common)"></i>공용·기타</span>
+        </div>
+
+        <h4>참고 자료</h4>
+        <p class="src">
+          · 배치도: 「2027학년도 수능 시험장 배치도(화순고)」 HWPX·이미지 (성민 님 제공)<br>
+          · 외관 360° 파노라마: <a href="https://www.360cities.net/image/hwasun-12073434" target="_blank" rel="noopener">360Cities — 화순고등학교 (이병순, 2012)</a><br>
+          · 학교 홈페이지: <a href="https://hwasun.hs.jne.kr/hwasun_hs/main.do?sysId=hwasun_hs" target="_blank" rel="noopener">hwasun.hs.jne.kr</a><br>
+          · 학교 정보: <a href="https://ko.wikipedia.org/wiki/%ED%99%94%EC%88%9C%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90" target="_blank" rel="noopener">위키백과 — 화순고등학교</a><br>
+          · 교정 풍경 기록: <a href="https://papapa1019.tistory.com/16521623" target="_blank" rel="noopener">「화순고를 소개합니다」(2011)</a>
+        </p>
+
+        <h4>모형에 대해</h4>
+        <div class="note">실내 구획과 가구는 배치도 비율을 따른 <b>모식도</b>이며 실제 치수와는 차이가 있습니다. 교실·특별실의 평면 형태는 단순화했습니다. 외관 색은 2012년 촬영 파노라마를 기준으로 했으므로 현재 도장 상태와 다를 수 있습니다. 게임 모드는 넣지 않고 학교 모형 보기만 담았습니다.</div>
+        <p class="src" style="margin-top:12px">전체 7개 동 · 4개 층 · 150여 개 공간 · 조작: 드래그 회전, 두 손가락/휠 확대·축소, 공간 클릭</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
