@@ -26,7 +26,7 @@
       style: { body: 0xe4d7c0, top: 0xf2e9d6, band: 0x74bfc6, roof: 0xc9c1b2, parapet: 0x9fb0b8 },
       volumes: [
         { x0: -32, x1: 32, z0: 7, z1: 18, floors: 4, body: 0xe4d7c0, top: 0xf2e9d6 },
-        { x0: -30, x1: -2, z0: 2.2, z1: 7, floors: 1, body: 0xdfd2bd, top: 0xdfd2bd }
+        { x0: -32, x1: -2, z0: 2.2, z1: 7, floors: 1, body: 0xdfd2bd, top: 0xdfd2bd }
       ]
     },
     west: {
@@ -48,6 +48,11 @@
       name: '음악미술동', floors: 2,
       style: { body: 0xe7d9c2, band: 0x74bfc6, roof: 0xc9c1b2, parapet: 0x9fb0b8 },
       volumes: [{ x0: -54, x1: -36, z0: 60, z1: 78, floors: 2, body: 0xe7d9c2, top: 0xe7d9c2, base: 0xb97a5f }]
+    },
+    audi: {
+      name: '시청각실', floors: 1,
+      style: { body: 0xf1ece0, band: 0x74bfc6, roof: 0x8fae90, parapet: 0x9fb0b8 },
+      volumes: [{ x0: -54, x1: -38, z0: 38, z1: 56, floors: 1, body: 0xf1ece0, top: 0xe9e4d6, base: 0xb97a5f }]
     },
     dorm: {
       name: '기숙사동', floors: 4,
@@ -102,7 +107,7 @@
   }
 
   var NOTES = {
-    '도서관': '본관 1층 서쪽의 개방형 도서관. 이름은 「꿈별서재」. 교실과 복도에서 가까운 학교의 독서 중심 공간입니다.',
+    '도서관': '본관 1층 서쪽의 개방형 도서관. 이름은 「꿈별서재」. 복도를 사이에 두고 (비움)과 마주 보고 있습니다.',
     '교장실·관리실': '본관 1층 중앙부. 교장실과 관리실을 함께 쓰는 공간입니다.',
     '행정실': '본관 1층 현관 옆. 교무 행정과 학교 회계를 담당합니다.',
     '현관': '본관 1층 정면의 주 출입구. 남쪽 운동장을 향해 열려 있고, 위로 청색 포털이 서 있습니다.',
@@ -119,9 +124,9 @@
     '학생부': '본관 2층 중앙. 1학년 학생 생활과 학적을 담당합니다.',
     '학생회의실': '본관 3층 중앙. 학생회 회의와 자치 활동 공간입니다.',
     '면학실': '본관 4층 중앙. 3학년 자율 학습 공간입니다.',
-    '서버실': '서편 1층. 학교 전산 서버와 네트워크 장비가 있습니다.',
-    '샤워실(여)': '서편 1층 여자 샤워실.',
-    '출입문': '서편 1층의 출입구. 운동장 쪽으로 이어집니다.',
+    '교사용 화장실': '서편 1층의 교사용 화장실. 서편 계단 바로 옆에 있습니다.',
+    '채움(다목적실)': '배치도에 채움으로 표시된 다목적실 구간. 서편 2층에서 1층 출입문 쪽까지 이어집니다.',
+    '시청각실': '운동장 서쪽, 음악미술동 북쪽의 시청각실. 영상 시청과 강의에 쓰는 단층 건물입니다.',
     '멀티미디어실': '서편 2층. 시청각 수업과 연수에 쓰는 멀티미디어실입니다.',
     '교사연구실': '서편 2층. 교과 연구와 자료 제작 공간입니다.',
     '스터디카페': '서편 3층. 카페형 자율 학습 공간입니다.',
@@ -168,8 +173,9 @@
     '매점': '교과교실동 서쪽의 매점.',
     '구령대': '운동장 북측 구령대. 조회와 체육 수업에 씁니다.',
     '운동장': '트랙과 중앙 잔디, 운동장 주변 사선 주차 공간이 있는 운동장.',
-    '교문': '동남측 정문. 진각로에서 학교로 들어오는 주 출입구입니다.',
-    '후문': '동북측 후문. 과학실동 뒤편으로 이어집니다.',
+    '정문': '동측 일직선 울타리의 남쪽 진입구. 진입 직후 바로 오른쪽(북쪽)으로 돌아 울타리 안쪽 교내 도로를 따라 올라가면 본관 후면 주차장에 닿습니다.',
+    '후문': '동측 울타리 북쪽의 개방 구간으로, 방문 안내도에서는 후문(북측 출입구)으로 부릅니다. 진입하면 교내 도로를 따라 본관 후면 주차장으로 곧바로 이어집니다.',
+    '본관 후면 주차장': '본관 뒤편, 교과교실동과 과학실동 사이의 주차장. 정문·후문 어느 쪽으로 들어와도 이곳으로 이어지고, 주차한 뒤 본관 중앙입구로 들어갑니다.',
     '지킴이실': '후문 인근의 지킴이실.',
     '변전실': '교과교실동과 과학실동 사이의 변전실.',
     '재활용창고': '교과교실동 북측 재활용 창고.',
@@ -186,13 +192,11 @@
     };
   }
 
-  /* ---- 본관 : 1층 ---- */
+  /* ---- 본관 : 1층 (남쪽 도서관·행정 줄 / 복도 / 북쪽 부속 줄) ---- */
   var main1 = { x0: -32, x1: 32, z0: 9.4, z1: 18 };
   row('main', 1, main1, [
-    { n: '창고', w: 3, cat: 'common', furn: 'boxes' },
-    { n: '화장실(남)', w: 2.6, cat: 'common', furn: 'cubicles' },
-    { n: '화장실(여)', w: 2.6, cat: 'common', furn: 'cubicles' },
-    { n: '도서관', full: '도서관 (꿈별서재)', w: 9, cat: 'special', furn: 'library' },
+    // 서쪽 끝 창고·화장실 구역까지 도서관으로 확장(복도를 사이에 두고 (비움)과 마주 봄)
+    { n: '도서관', full: '도서관 (꿈별서재)', w: 17.2, cat: 'special', furn: 'library' },
     { n: '교장실·관리실', w: 4, cat: 'admin', furn: 'office' },
     { n: '행정실', w: 5, cat: 'admin', furn: 'office' },
     { n: '현관', w: 3.6, cat: 'common', furn: 'entrance' },
@@ -204,14 +208,16 @@
     { n: '화장실(남)', w: 2.4, cat: 'common', furn: 'cubicles' },
     { n: '계단', w: 2.8, cat: 'common', furn: 'stairs' }
   ]);
-  // 본관 1층 북측 부속(학부모실·평가실·인쇄실·문서고)
-  row('main', 1, { x0: -30, x1: -2, z0: 2.2, z1: 7 }, [
-    { n: '(비움)', w: 7, cat: 'common', furn: 'none' },
+  // 본관 1층 복도 (도서관과 (비움) 사이)
+  row('main', 1, { x0: -32, x1: 32, z0: 7, z1: 9.4 }, [{ n: '복도', cat: 'common', furn: 'corridor' }]);
+  // 본관 1층 북측 부속((비움)·학부모실·평가실·인쇄실·문서고)
+  row('main', 1, { x0: -32, x1: -2, z0: 2.2, z1: 7 }, [
+    { n: '(비움)', w: 10, cat: 'common', furn: 'none' },
     { n: '학부모실', w: 6, cat: 'admin', furn: 'office' },
     { n: '평가실', w: 6, cat: 'admin', furn: 'office' },
-    { n: '인쇄실', w: 5, cat: 'admin', furn: 'boxes' },
-    { n: '계단', w: 4, cat: 'common', furn: 'stairs' },
-    { n: '문서고', w: 6, cat: 'admin', furn: 'shelves' }
+    { n: '인쇄실', w: 4.5, cat: 'admin', furn: 'boxes' },
+    { n: '계단', w: 3.5, cat: 'common', furn: 'stairs' },
+    { n: '문서고', w: 5, cat: 'admin', furn: 'shelves' }
   ]);
 
   /* ---- 본관 : 2·3·4층 (남쪽 교실 줄 + 북쪽 복도) ---- */
@@ -253,16 +259,15 @@
   /* ---- 서편 ---- */
   row('west', 1, { x0: -46, x1: -32, z0: 7, z1: 36 }, [
     { n: '계단', w: 2.6, cat: 'common', furn: 'stairs' },
-    { n: '서버실', w: 5, cat: 'special', furn: 'racks' },
-    { n: '샤워실(여)', w: 4, cat: 'common', furn: 'cubicles' },
-    { n: '출입문', w: 3, cat: 'common', furn: 'entrance' },
+    { n: '교사용 화장실', w: 5, cat: 'common', furn: 'cubicles' },
+    { n: '채움(다목적실)', w: 7, cat: 'common', furn: 'none' },
     { n: '복도', w: 8, cat: 'common', furn: 'corridor' }
   ], 'z');
   row('west', 2, { x0: -46, x1: -32, z0: 7, z1: 36 }, [
     { n: '계단', w: 2.6, cat: 'common', furn: 'stairs' },
     { n: '멀티미디어실', w: 12, cat: 'special', furn: 'desks' },
     { n: '교사연구실', w: 6, cat: 'special', furn: 'office' },
-    { n: '(채움)', w: 7, cat: 'common', furn: 'none' }
+    { n: '채움(다목적실)', w: 7, cat: 'common', furn: 'none' }
   ], 'z');
   row('west', 3, { x0: -46, x1: -32, z0: 7, z1: 36 }, [
     { n: '계단', w: 2.6, cat: 'common', furn: 'stairs' },
@@ -327,6 +332,11 @@
   ]);
   row('science', 2, { x0: 6, x1: 36, z0: -9, z1: -6 }, [{ n: '복도', cat: 'common', furn: 'corridor' }]);
 
+  /* ---- 시청각실 (운동장 서쪽, 음악미술동 북쪽) ---- */
+  row('audi', 1, { x0: -53, x1: -39, z0: 40, z1: 54 }, [
+    { n: '시청각실', w: 1, cat: 'special', furn: 'desks' }
+  ]);
+
   /* ---- 음악미술동 ---- */
   row('music', 1, { x0: -54, x1: -36, z0: 60, z1: 78 }, [
     { n: '화장실(여)', w: 2.4, cat: 'common', furn: 'cubicles' },
@@ -384,8 +394,10 @@
     store: { x0: -41, x1: -31, z0: -28, z1: -21.5, h: 5, name: '창고' },
     recycle: { x0: -30, x1: -24, z0: -28, z1: -21.5, h: 3.6, name: '재활용창고' },
     guard: { x0: 40, x1: 44.5, z0: -25, z1: -20, h: 3.4, name: '지킴이실' },
-    gate: { x: 44, z: 133 },
-    backgate: { x: 47, z: -27 },
+    fence: { x: 70, z0: -30, z1: 136 },
+    mainGate: { x: 70, z: 56, open: 10, title: '화순고등학교', sub: '정문 · 차량 진입', bg: '#1d3b56', beam: 0x2b4c66 },
+    backGate: { x: 70, z: 2.5, open: 7, title: '후문', sub: '북측 출입구', bg: '#1f4e8c', beam: 0x24487c },
+    rearPark: { x0: -5.8, x1: 5.8, z0: -10.4, z1: 0 },
     parking: { x0: 42, x1: 56, z0: 38, z1: 82 }
   };
   var siteItems = [];   // 클릭 가능한 야외 공간
@@ -599,21 +611,24 @@
     var asphalt = new T.MeshStandardMaterial({ color: 0x8d9598, roughness: 0.98 });
     var lineMat = new T.MeshBasicMaterial({ color: 0xf4f1e4, transparent: true, opacity: 0.55 });
 
-    function road(w, d, x, z) {
+    function road(w, d, x, z, ns) {
       var m = new T.Mesh(new T.PlaneGeometry(w, d), asphalt);
       m.rotation.x = -Math.PI / 2;
       m.position.set(x, 0.02, z);
       m.receiveShadow = true;
       siteGroup.add(m);
-      var l = new T.Mesh(new T.PlaneGeometry(w, 0.22), lineMat);
+      var l = new T.Mesh(new T.PlaneGeometry(ns ? 0.22 : w, ns ? d : 0.22), lineMat);
       l.rotation.x = -Math.PI / 2;
       l.position.set(x, 0.035, z);
       siteGroup.add(l);
     }
-    road(240, 11, 0, 146);          // 진각로
-    road(7, 50, 47, 109);           // 진입로
-    road(150, 8, 0, -36);           // 북측 도로
-    road(10, 26, 52, -24);
+    road(240, 12, 0, 146);            // 진각로 (남측 도로)
+    road(180, 9, 3, -36);             // 북측 도로 (회전교차로 방면)
+    road(8, 186, 78, 53, true);       // 동측 도로 (울타리 바깥, 남북)
+    road(8, 62, 65, 30, true);        // 교내 도로 (울타리 안쪽, 정문↔후문)
+    road(9, 10, 73.5, 56);            // 정문 진입 광장
+    road(9, 7, 73.5, 2.5);            // 후문 진입 광장
+    road(67, 6, 27.5, 3);             // 본관 후면 주차장 연결로
 
     // 주차장
     var P = SITE.parking;
@@ -650,11 +665,14 @@
 
   /* ---- 우천로 (지붕 있는 연결 통로) ---- */
   (function walkways() {
+    // 본관 후면 주차장 진입로가 지나가는 자리는 통로를 끊어 둔다.
     var segs = [
       { x0: -49.5, x1: -46.5, z0: 36, z1: 60 },
       { x0: -24, x1: 34, z0: 83, z1: 86 },
-      { x0: 38, x1: 41, z0: -4, z1: 86 },
-      { x0: -44, x1: 34, z0: -4.4, z1: -1.4 }
+      { x0: 38, x1: 41, z0: -4, z1: 0 },
+      { x0: 38, x1: 41, z0: 6, z1: 86 },
+      { x0: -44, x1: -6.6, z0: -4.4, z1: -1.4 },
+      { x0: 6.6, x1: 34, z0: -4.4, z1: -1.4 }
     ];
     var pick = null;
     segs.forEach(function (s) {
@@ -700,30 +718,179 @@
     });
   })();
 
-  /* ---- 교문 / 후문 ---- */
-  (function gates() {
-    function gate(x, z, name, rot) {
-      var g = new T.Group();
-      g.position.set(x, 0, z);
-      g.rotation.y = rot || 0;
-      var postMat = solid(0xd0cabb);
-      g.add(mesh(B(1.1, 5.4, 1.1), postMat, -6, 2.7, 0));
-      g.add(mesh(B(1.1, 5.4, 1.1), postMat, 6, 2.7, 0));
-      g.add(mesh(B(13, 0.9, 1.1), solid(0xb9c2c8), 0, 5.1, 0));
-      var signMat = new T.MeshStandardMaterial({ color: 0x2e7f9a, roughness: 0.7 });
-      var sign = mesh(B(6.4, 1.6, 0.18), signMat, 0, 4.0, 0.6);
-      g.add(sign);
-      g.castShadow = true;
-      siteGroup.add(g);
-      var pick = mesh(B(14, 5.5, 2), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }), x, 2.7, z, false, false);
-      siteGroup.add(pick);
-      siteItems.push({
-        id: 'site-' + name, name: name, bname: '야외', cat: 'common', desc: NOTES[name],
-        pick: pick, pos: new T.Vector3(x, 7.4, z), site: true
-      });
+  /* ---- 동측 울타리 · 정문·후문 · 본관 후면 주차장 · 차량 동선 ---- */
+  function signTexture(title, sub, bg) {
+    var c = document.createElement('canvas');
+    c.width = 1024; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = bg; g.fillRect(0, 0, 1024, 256);
+    g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 6;
+    g.strokeRect(14, 14, 996, 228);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
+    if (sub) {
+      g.font = '700 104px "NanumGothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+      g.fillText(title, 512, 98);
+      g.font = '600 56px "NanumGothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+      g.fillStyle = 'rgba(255,255,255,.90)';
+      g.fillText(sub, 512, 192);
+    } else {
+      g.font = '800 150px "NanumGothic","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+      g.fillText(title, 512, 132);
     }
-    gate(SITE.gate.x, SITE.gate.z, '교문', 0);
-    gate(SITE.backgate.x, SITE.backgate.z, '후문', Math.PI / 2);
+    var t = new T.CanvasTexture(c);
+    t.encoding = T.sRGBEncoding;
+    t.anisotropy = 4;
+    return t;
+  }
+
+  function pTexture() {
+    var c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    var g = c.getContext('2d');
+    g.fillStyle = '#2563eb'; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.strokeRect(8, 8, 112, 112);
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 92px "NanumGothic","Malgun Gothic",sans-serif';
+    g.fillText('P', 64, 70);
+    var t = new T.CanvasTexture(c);
+    t.encoding = T.sRGBEncoding;
+    return t;
+  }
+
+  (function fence() {
+    var F = SITE.fence;
+    var postMat = solid(0x9fa9b0);
+    var railMat = solid(0xaab4ba);
+    var baseMat = solid(0xd6d1c5);
+    var segs = [
+      [F.z0, SITE.backGate.z - SITE.backGate.open / 2],
+      [SITE.backGate.z + SITE.backGate.open / 2, SITE.mainGate.z - SITE.mainGate.open / 2],
+      [SITE.mainGate.z + SITE.mainGate.open / 2, F.z1]
+    ];
+    segs.forEach(function (s) {
+      var d = s[1] - s[0], cz = (s[0] + s[1]) / 2;
+      siteGroup.add(mesh(B(0.46, 0.34, d), baseMat, F.x, 0.17, cz, false, true));
+      [0.9, 1.62].forEach(function (y) {
+        siteGroup.add(mesh(B(0.1, 0.12, d), railMat, F.x, y, cz));
+      });
+      var n = Math.max(1, Math.round(d / 4.2));
+      for (var i = 0; i <= n; i++) {
+        siteGroup.add(mesh(B(0.16, 1.78, 0.16), postMat, F.x, 0.92, s[0] + d * i / n));
+      }
+    });
+  })();
+
+  function buildGate(cfg) {
+    var g = new T.Group();
+    g.position.set(cfg.x, 0, cfg.z);
+    var w = cfg.open;
+    var postMat = solid(0xd8d2c4);
+    [-w / 2, w / 2].forEach(function (dz) {
+      g.add(mesh(B(1.5, 0.3, 1.5), solid(0xcfc9bb), 0, 0.15, dz));
+      g.add(mesh(B(1.0, 5.0, 1.0), postMat, 0, 2.65, dz));
+      g.add(mesh(B(1.3, 0.24, 1.3), solid(0xbdb6a8), 0, 5.27, dz));
+    });
+    g.add(mesh(B(0.5, 1.4, w + 2.2), solid(cfg.beam), 0, 4.6, 0));
+    var tex = signTexture(cfg.title, cfg.sub, cfg.bg);
+    [-1, 1].forEach(function (s) {
+      var sign = new T.Mesh(new T.PlaneGeometry(5.2, 1.3), new T.MeshBasicMaterial({ map: tex }));
+      sign.rotation.y = s * Math.PI / 2;
+      sign.position.set(0.27 * s, 4.6, 0);
+      g.add(sign);
+    });
+    // 차단기 (올린 상태) + 차단기 함
+    g.add(mesh(B(0.5, 1.0, 0.5), solid(0x99a5ac), 0, 0.5, -w / 2 + 0.55));
+    var arm = new T.Group();
+    arm.position.set(0, 0.95, -w / 2 + 0.55);
+    arm.rotation.x = -0.85;
+    arm.add(mesh(B(0.13, 0.13, w * 0.45), solid(0xe9edf0), 0, 0, w * 0.225));
+    g.add(arm);
+    siteGroup.add(g);
+    var pick = mesh(B(6, 5.4, w + 2.6), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }), cfg.x, 2.7, cfg.z, false, false);
+    pick.material.visible = false;
+    siteGroup.add(pick);
+    return pick;
+  }
+
+  (function gates() {
+    var mainPick = buildGate(SITE.mainGate);
+    var backPick = buildGate(SITE.backGate);
+    siteItems.push({
+      id: 'site-maingate', name: '정문', label: '정문', gate: true,
+      bname: '동측 울타리 · 남쪽 차량 진입구', cat: 'common',
+      desc: '외부 도로에서 바로 들어서는 차량 진입 정문입니다. 진입 직후 오른쪽(북쪽)으로 돌아 울타리 안쪽 교내 도로를 따라 올라가면 본관 후면 주차장에 닿습니다.',
+      steps: ['외부 도로에서 정문으로 진입', '진입 직후 바로 우회전(북쪽)', '울타리 안쪽 교내 도로를 따라 북진', '본관 후면 주차장에 주차', '본관 중앙입구로 들어가 1층 꿈별서재로 이동'],
+      focus: { x: SITE.mainGate.x, z: SITE.mainGate.z },
+      pick: mainPick, pos: new T.Vector3(SITE.mainGate.x, 6.9, SITE.mainGate.z), site: true
+    });
+    siteItems.push({
+      id: 'site-backgate', name: '후문', label: '후문', gate: true,
+      bname: '동측 울타리 · 북측 출입구', cat: 'common',
+      desc: '동측 울타리 북쪽의 개방 구간으로, 방문 안내도에서는 후문(북측 출입구)으로 부릅니다. 진입하면 교내 도로를 따라 본관 후면 주차장으로 곧바로 이어집니다.',
+      steps: ['북측 도로·회전교차로에서 동측 도로로 진입', '후문(북측 출입구) 통과', '교내 도로를 따라 서쪽으로', '본관 후면 주차장에 바로 연결'],
+      focus: { x: SITE.backGate.x, z: SITE.backGate.z },
+      pick: backPick, pos: new T.Vector3(SITE.backGate.x, 6.9, SITE.backGate.z), site: true
+    });
+  })();
+
+  (function rearParking() {
+    var P = SITE.rearPark;
+    var w = P.x1 - P.x0, d = P.z1 - P.z0;
+    var cx = (P.x0 + P.x1) / 2, cz = (P.z0 + P.z1) / 2;
+    var pad = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ color: 0xc4c9cc, roughness: 1 }));
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(cx, 0.03, cz);
+    pad.receiveShadow = true;
+    siteGroup.add(pad);
+    var lineMat = new T.MeshBasicMaterial({ color: 0xf7f5ec, transparent: true, opacity: 0.85 });
+    for (var i = 0; i <= 4; i++) {
+      var l = new T.Mesh(new T.PlaneGeometry(0.14, 5.0), lineMat);
+      l.rotation.x = -Math.PI / 2;
+      l.position.set(P.x0 + (w * i) / 4, 0.05, P.z0 + 2.5);
+      siteGroup.add(l);
+    }
+    siteGroup.add(mesh(B(0.14, 2.6, 0.14), solid(0x9aa5ac), P.x1 - 0.4, 1.3, P.z1 - 0.7));
+    var sign = new T.Mesh(new T.PlaneGeometry(1.3, 1.3), new T.MeshBasicMaterial({ map: pTexture() }));
+    sign.position.set(P.x1 - 0.4, 2.55, P.z1 - 0.7);
+    sign.rotation.y = Math.PI / 2;
+    siteGroup.add(sign);
+    var pick = mesh(B(w, 3.4, d), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0 }), cx, 1.4, cz, false, false);
+    pick.material.visible = false;
+    siteGroup.add(pick);
+    siteItems.push({
+      id: 'site-rearpark', name: '본관 후면 주차장', label: '본관 후면 주차장',
+      bname: '교과교실동·과학실동 사이', cat: 'common',
+      desc: NOTES['본관 후면 주차장'],
+      steps: ['정문·후문 어느 쪽으로 들어와도 이곳으로 연결', '본관 뒤편에 주차', '남쪽 본관 중앙입구로 입장'],
+      focus: { x: cx, z: cz },
+      pick: pick, pos: new T.Vector3(6, 4.5, -2), site: true
+    });
+  })();
+
+  (function gateRoutes() {
+    var coral = new T.MeshBasicMaterial({ color: 0xe8836f, transparent: true, opacity: 0.62, depthWrite: false });
+    var blue = new T.MeshBasicMaterial({ color: 0x5b8fd6, transparent: true, opacity: 0.62, depthWrite: false });
+    function seg(mat, x0, z0, x1, z1, wid) {
+      var dx = x1 - x0, dz = z1 - z0;
+      var len = Math.sqrt(dx * dx + dz * dz);
+      if (len < 0.2) return;
+      var grp = new T.Group();
+      grp.position.set((x0 + x1) / 2, 0.055, (z0 + z1) / 2);
+      grp.rotation.y = Math.atan2(dx, dz);
+      var m = new T.Mesh(new T.PlaneGeometry(wid, len), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 2;
+      grp.add(m);
+      siteGroup.add(grp);
+    }
+    // 정문 → 우회전 → 교내 도로 북진 → 본관 후면 주차장
+    seg(coral, SITE.mainGate.x - 0.5, SITE.mainGate.z, 65, SITE.mainGate.z, 1.5);
+    seg(coral, 65, SITE.mainGate.z, 65, 4.6, 1.5);
+    seg(coral, 65, 4.6, 0, 4.6, 1.5);
+    seg(coral, 0, 4.6, 0, -4.6, 1.5);
+    // 후문 → 본관 후면 주차장
+    seg(blue, SITE.backGate.x - 0.5, SITE.backGate.z, 9, SITE.backGate.z, 1.5);
+    seg(blue, 9, SITE.backGate.z, 3.2, -4.6, 1.5);
   })();
 
   /* ---- 나무 ---- */
@@ -739,7 +906,11 @@
     // 과학실동·교과교실동 뒤
     for (i = 0; i < 8; i++) spots.push([-40 + i * 6, -24, 1.0]);
     // 운동장 가장자리
-    for (i = 0; i < 7; i++) spots.push([-40, 30 + i * 9, 0.9]);
+    for (i = 0; i < 7; i++) {
+      var tz = 30 + i * 9;
+      if (tz > 36 && tz <= 58) continue;   // 시청각실 자리 비우기
+      spots.push([-40, tz, 0.9]);
+    }
     for (i = 0; i < 5; i++) spots.push([-58 + i * 6, 52, 1.0]);
     // 급식실·기숙사 앞 벚꽃
     for (i = 0; i < 6; i++) spots.push([36 + i * 5, 86, 1.15, 'c']);
@@ -1204,9 +1375,10 @@
   });
 
   var siteLabels = {};
-  var MINOR = { 'site-store': 150, 'site-recycle': 150, 'site-power': 150, 'site-shop': 170, 'site-guard': 170, 'site-rain': 1e9 };
+  var MINOR = { 'site-store': 150, 'site-recycle': 150, 'site-power': 150, 'site-shop': 170, 'site-guard': 170, 'site-rain': 1e9, 'site-rearpark': 430 };
   siteItems.forEach(function (k) {
-    siteLabels[k.id] = mkLabel(k.name, 'site', k.pos, function () { selectSite(k); }, { minR: MINOR[k.id] || 230 });
+    if (k.pick) k.pick.userData.pick = { type: 'site', site: k };
+    siteLabels[k.id] = mkLabel(k.label || k.name, 'site', k.pos, function () { selectSite(k); }, { minR: MINOR[k.id] || (k.gate ? 430 : 230) });
   });
 
   var MINOR_ROOMS = { '화장실(남)': 1, '화장실(여)': 1, '계단': 1, '승강기': 1, '복도': 1, '창고': 1, '재활용창고': 1, '(비움)': 1, '(채움)': 1 };
@@ -1485,6 +1657,7 @@
     if (!meta) return;
     if (meta.type === 'room') selectRoom(meta.room);
     else if (meta.type === 'building') selectBuilding(meta.key);
+    else if (meta.type === 'site') selectSite(meta.site);
   }
 
   function markSelection(rect, floor, visible) {
@@ -1528,6 +1701,7 @@
   var cPos = document.getElementById('cPos');
   var cDesc = document.getElementById('cDesc');
   var cRooms = document.getElementById('cRooms');
+  var cSteps = document.getElementById('cSteps');
   var cFoot = document.getElementById('cFoot');
 
   function swatch(cat) {
@@ -1769,6 +1943,7 @@
     cPos.textContent = BLDS[r.b].name + ' · ' + r.f + '층 · ' + posWord(r);
     cDesc.textContent = r.desc || '';
     cRooms.innerHTML = '';
+    cSteps.innerHTML = '';
     cFoot.innerHTML = '';
     var b1 = document.createElement('button');
     b1.className = 'cbtn primary';
@@ -1807,15 +1982,17 @@
     cPos.textContent = b.floors + '층 · 공간 ' + list.length + '곳';
     var descMap = {
       main: '1~3층은 구관, 4층은 증축된 신관이라 4층 교실이 더 넓습니다. 층마다 도는 청록 띠와 중앙의 청색 현관 포털이 특징입니다.',
-      west: '본관 서쪽에 붙은 3층 서편. 1층 서버실·샤워실, 2층 멀티미디어실·교사연구실, 3층 스터디카페.',
+      west: '본관 서쪽에 붙은 3층 서편. 1층 교사용 화장실·채움(다목적실), 2층 멀티미디어실·교사연구실, 3층 스터디카페.',
       curric: '본관 북서측 3층 교과교실동. 1층 영어·상담, 2층 수학 교과교실, 3층 야구부 기숙사.',
       science: '본관 북동측 2층 과학실동. 과학1·2실과 과학과연구실, 진로실·ESD 교실.',
       music: '운동장 남서측 2층 음악미술동. 음악실·관악부와 미술실.',
+      audi: '운동장 서쪽, 음악미술동 북쪽의 단층 시청각실. 영상 시청과 강의 공간입니다.',
       dorm: '붉은 벽돌과 붉은 기와지붕의 4층 기숙사. 한 동을 내벽으로 절반씩 나눠 여 기숙사를 서쪽, 남 기숙사를 동쪽에 둡니다.',
       hall: '구리빛 곡면 지붕의 2층 다목적 강당과 1층 급식실. 무대·탈의실·샤워실을 갖췄습니다.'
     };
     cDesc.textContent = descMap[key] || '';
     cRooms.innerHTML = '';
+    cSteps.innerHTML = '';
     Object.keys(counts).sort().forEach(function (f) {
       var li = document.createElement('li');
       li.textContent = f + '층 ' + counts[f] + '실';
@@ -1842,20 +2019,54 @@
     cBadge.querySelector('.sw') && cBadge.querySelector('.sw').remove();
     var sw = document.createElement('i');
     sw.className = 'sw';
-    sw.style.background = '#9aa7b0';
+    sw.style.background = s.gate ? '#e8836f' : '#9aa7b0';
     cBadge.insertBefore(sw, cCat);
-    cCat.textContent = '야외';
+    cCat.textContent = s.gate ? '출입구' : '야외';
     cName.textContent = s.name;
     cPos.textContent = s.bname || '야외';
     cDesc.textContent = s.desc || '';
     cRooms.innerHTML = '';
+    cSteps.innerHTML = '';
+    if (s.steps && s.steps.length) {
+      var cap = document.createElement('div');
+      cap.className = 'scap';
+      cap.textContent = s.gate ? '차량 진입 동선' : '이용 순서';
+      cSteps.appendChild(cap);
+      var ol = document.createElement('ol');
+      s.steps.forEach(function (t, i) {
+        var li = document.createElement('li');
+        li.setAttribute('data-n', String(i + 1));
+        li.textContent = t;
+        ol.appendChild(li);
+      });
+      cSteps.appendChild(ol);
+    }
     cFoot.innerHTML = '';
+    if (s.focus) {
+      var b0 = document.createElement('button');
+      b0.className = 'cbtn primary';
+      b0.textContent = '이곳 보기';
+      b0.addEventListener('click', function () { focusSite(s); });
+      cFoot.appendChild(b0);
+    }
     var b = document.createElement('button');
     b.className = 'cbtn';
     b.textContent = '전체 보기';
     b.addEventListener('click', function () { setFloor('all'); gotoView('overview'); });
     cFoot.appendChild(b);
     showCard();
+  }
+
+  function focusSite(s) {
+    var f = s.focus;
+    // 카드가 아래쪽을 가리므로 시선 중심을 남쪽으로 두어 출입구가 화면 위쪽에 오게 한다.
+    var tgt = new T.Vector3(f.x, 3.2, f.z + 9);
+    var r = camera.aspect >= 0.85
+      ? Math.max(44, Math.min(420, fitArea(tgt, 34, 34, 12, 0.86, 1.02, 0.94, 0.80)))
+      : 112;
+    animateCam(tgt, r, 0.86, 1.02);
+    state.view = '';
+    updateViewChips();
   }
 
   function focusBuilding(key) {
@@ -2015,6 +2226,11 @@
     rooms: rooms, state: state, cam: cam, camera: camera, renderer: renderer, scene: scene,
     setFloor: setFloor, setFilter: setFilter, gotoView: gotoView, selectRoom: selectRoom,
     selectBuilding: selectBuilding, labels: labels, portalX: portalX,
+    siteItems: siteItems, selectSite: selectSite,
+    project: function (x, y, z) {
+      var v = new T.Vector3(x, y, z).project(camera);
+      return { x: (v.x * 0.5 + 0.5) * canvas.clientWidth, y: (-v.y * 0.5 + 0.5) * canvas.clientHeight };
+    },
     stats: function () { return renderer.info.render; }
   };
 })();

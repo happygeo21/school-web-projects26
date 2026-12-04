@@ -241,6 +241,12 @@
   }
   #card ul.rooms{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
   #card ul.rooms li{font-size:10.5px;padding:4px 8px;border-radius:7px;background:#f1f5f7;color:#3a4d58;font-weight:600}
+  #card .steps:empty{display:none}
+  #card .steps{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+  #card .steps .scap{font-size:9.5px;font-weight:800;letter-spacing:.03em;color:var(--muted);margin-bottom:5px}
+  #card .steps ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+  #card .steps li{position:relative;font-size:11.5px;line-height:1.35;color:#3b4d57;padding-left:20px;font-weight:500}
+  #card .steps li::before{content:attr(data-n);position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;background:var(--accent);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center}
 
   /* ---------- modal ---------- */
   #modal{
@@ -360,6 +366,7 @@
       </div>
       <p id="cDesc"></p>
       <ul class="rooms" id="cRooms"></ul>
+      <div class="steps" id="cSteps"></div>
       <div class="cfoot" id="cFoot"></div>
     </section>
 
@@ -397,7 +404,16 @@
           <li><b>다목적 강당</b> — 구리빛으로 크게 휘어진 지붕과 유리 커튼월의 2층 강당, 서쪽에 붙은 급식실.</li>
           <li><b>교과교실동·과학실동</b> — 본관 뒤(북쪽)의 1~3층/1~2층 백색 건물, 붉은 벽돌 하부와 청록 띠.</li>
           <li><b>운동장</b> — 트랙과 중앙 잔디, 운동장 주변 사선 주차, 북측 구령대.</li>
+          <li><b>시청각실</b> — 운동장 서쪽, 음악미술동 북쪽의 단층 건물. 배치도의 짙은 초록 영역을 시청각실로 표기했습니다.</li>
         </ul>
+
+        <h4>출입구와 차량 진입 동선 (방문 안내도 기준)</h4>
+        <ul>
+          <li><b>정문</b> — 동측 일직선 울타리의 남쪽 진입구. 진입 직후 바로 오른쪽(북쪽)으로 돌아 울타리 안쪽 교내 도로를 따라 북진하면 본관 후면 주차장에 닿습니다.</li>
+          <li><b>후문(북측 출입구)</b> — 같은 울타리의 북쪽 개방 구간. 진입하면 교내 도로를 따라 본관 후면 주차장으로 곧바로 이어집니다.</li>
+          <li><b>본관 후면 주차장</b> — 본관 뒤편 교과교실동·과학실동 사이. 정문·후문 어느 쪽으로 들어와도 이곳으로 연결되고, 주차 후 남쪽 본관 중앙입구로 들어갑니다.</li>
+        </ul>
+        <p class="src">3D 모형의 정문·후문·울타리·교내 도로·주차장은 「지리쌤테이블 × 화순고등학교 방문 안내도」(2026. 12. 19.)의 교내 상세 안내도 B — 동측 일직선 울타리, 정문·후문 위치, 교내 도로, 본관 후면 주차장 배치를 기준으로 삼았습니다.</p>
 
         <h4>공간 색 구분</h4>
         <div class="lg">
@@ -411,6 +427,7 @@
         <h4>참고 자료</h4>
         <p class="src">
           · 배치도: 「2027학년도 수능 시험장 배치도(화순고)」 HWPX·이미지 (성민 님 제공)<br>
+          · 방문 안내도: <a href="https://happygeo21.github.io/school-web-projects26/jirissam-20261219/" target="_blank" rel="noopener">지리쌤테이블 × 화순고등학교 방문 안내도 (2026. 12. 19.)</a><br>
           · 외관 360° 파노라마: <a href="https://www.360cities.net/image/hwasun-12073434" target="_blank" rel="noopener">360Cities — 화순고등학교 (이병순, 2012)</a><br>
           · 학교 홈페이지: <a href="https://hwasun.hs.jne.kr/hwasun_hs/main.do?sysId=hwasun_hs" target="_blank" rel="noopener">hwasun.hs.jne.kr</a><br>
           · 학교 정보: <a href="https://ko.wikipedia.org/wiki/%ED%99%94%EC%88%9C%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90" target="_blank" rel="noopener">위키백과 — 화순고등학교</a><br>
@@ -419,7 +436,7 @@
 
         <h4>모형에 대해</h4>
         <div class="note">실내 구획과 가구는 배치도 비율을 따른 <b>모식도</b>이며 실제 치수와는 차이가 있습니다. 교실·특별실의 평면 형태는 단순화했습니다. 외관 색은 2012년 촬영 파노라마를 기준으로 했으므로 현재 도장 상태와 다를 수 있습니다. 게임 모드는 넣지 않고 학교 모형 보기만 담았습니다.</div>
-        <p class="src" style="margin-top:12px">전체 7개 동 · 4개 층 · 150여 개 공간 · 조작: 드래그 회전, 두 손가락/휠 확대·축소, 공간 클릭</p>
+        <p class="src" style="margin-top:12px">전체 8개 동(시청각실 포함) · 4개 층 · 150여 개 공간 · 정문·후문 2개 출입구 · 조작: 드래그 회전, 두 손가락/휠 확대·축소, 공간 클릭</p>
       </div>
     </div>
   </div>
