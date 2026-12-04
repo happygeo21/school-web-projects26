@@ -326,6 +326,101 @@
     }
     .hidden-view { display: none !important; }
 
+    /* ===== Campus view switch: 2D 교내 상세 안내도 / 3D 학교 모형 ===== */
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .view-tab {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      border: 1.4px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .view-tab:hover { background: #F1F5F9; border-color: #B8C5D4; }
+    .view-tab[aria-selected="true"] {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(27, 50, 82, 0.18);
+    }
+    .view-tab .tab-sub { font-size: 11px; font-weight: 600; opacity: 0.72; }
+    .view-tab[aria-selected="true"] .tab-sub { opacity: 0.85; }
+    /* 3D 보기에서는 2D 지도 전용 도구(확대·SVG/PNG 저장)를 숨긴다 */
+    #section-map-b[data-campus-view="3d"] .only-2d { display: none !important; }
+
+    /* ===== 3D 학교 모형 ===== */
+    .model3d-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F8FAFC;
+      border: 1.3px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .model3d-bar-main {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      min-width: 0;
+    }
+    .model3d-bar-main span {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .model3d-stage {
+      position: relative;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #E5EEF2;
+    }
+    .model3d-frame {
+      display: block;
+      width: 100%;
+      height: clamp(400px, 64vh, 640px);
+      border: 0;
+      background: #E5EEF2;
+    }
+    .model3d-skeleton {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 8px;
+      padding: 24px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      background: radial-gradient(125% 85% at 50% 2%, #D9E7F1 0%, #E5EEF2 42%, #EEF1EA 78%, #F2F2EA 100%);
+    }
+    .model3d-skeleton small { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .model3d-foot {
+      margin: 10px 2px 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
     /* Venue Key Banner */
     .venue-callout {
       background: var(--amber-bg);
@@ -475,6 +570,11 @@
       .hero-right { margin-left: 0; width: 100%; justify-content: flex-start; }
       .section { padding: 14px; }
       .scale-slider { width: 110px; }
+      .view-tab { font-size: 13px; padding: 8px 13px; }
+      .view-tab .tab-sub { display: none; }
+      .model3d-frame { height: clamp(360px, 56vh, 520px); }
+      .model3d-bar { padding: 10px 12px; }
+      .model3d-bar .btn { width: 100%; }
     }
 
     @media print {
@@ -493,6 +593,11 @@
       .section-page-break { page-break-before: always; break-before: page; }
       .map-stage { overflow: visible; border: none; }
       .map-inner { width: 100% !important; }
+      /* 인쇄물에는 2D 안내도를 그대로 싣는다 */
+      .view-tabs, .model3d-bar, #pane-campus-3d { display: none !important; }
+      #pane-campus-2d { display: block !important; }
+      #section-map-b .only-2d,
+      #section-map-b[data-campus-view="3d"] .only-2d { display: revert !important; }
     }
   </style>
 </head>
@@ -540,8 +645,8 @@
       </div>
       <div class="info-card">
         <div class="info-label">차량 진입 · 주차</div>
-        <div class="info-value">본관 후면 주차장</div>
-        <div class="info-sub">정문·후문(북측 출입구) 모두 차량 진입 가능</div>
+        <div class="info-value">본관 뒤쪽 주차 구역</div>
+        <div class="info-sub">정문·후문(북측 출입구) 모두 진입 · 본관 북측 뒤편 전 구간</div>
       </div>
     </section>
 
@@ -567,7 +672,7 @@
         <button class="region-tab" type="button" data-region="yeosu">여수·순천에서 오실 때</button>
       </div>
       <div class="region-banner" id="region-banner">
-        <strong>전체 진입 안내:</strong> 남측 주요 도로(동진) 이용 시 <strong>동측 교차로 직전 유턴 1회 → 서진 후 우회전 북진 → 정문 진입</strong>하거나, <strong>동측 교차로 좌회전</strong> 또는 <strong>북서쪽 회전교차로 경유</strong>로 <strong>후문(북측 출입구)</strong>에서 본관 후면 주차장으로 바로 진입할 수 있습니다.
+        <strong>전체 진입 안내:</strong> 남측 주요 도로(동진) 이용 시 <strong>동측 교차로 직전 유턴 1회 → 서진 후 우회전 북진 → 정문 진입</strong>하거나, <strong>동측 교차로 좌회전</strong> 또는 <strong>북서쪽 회전교차로 경유</strong>로 <strong>후문(북측 출입구)</strong>에서 본관 뒤쪽 주차 구역으로 바로 진입할 수 있습니다.
       </div>
 
       <!-- Interactive Scale / Semantic Zoom Controls -->
@@ -894,7 +999,7 @@
       <polygon points="34,3 44,9 34,15" fill="#2563EB"/>
       <text x="54" y="8" class="body-bold" fill="#1D4ED8">후문(북측 출입구) 접근 경로</text>
       <text x="54" y="25" class="body-txt">남측 도로 동측 교차로 좌회전 또는</text>
-      <text x="54" y="40" class="body-txt">북서쪽 회전교차로 경유 → 본관 후면 주차장</text>
+      <text x="54" y="40" class="body-txt">북서쪽 회전교차로 경유 → 본관 뒤쪽 주차</text>
     </g>
 
     <!-- School Boundary Legend -->
@@ -946,7 +1051,7 @@
     <line x1="20" y1="654" x2="308" y2="654" stroke="#FDE68A" stroke-width="1.2"/>
     <text x="20" y="676" class="body-bold">① 정문·후문 모두 차량 진입 가능</text>
     <text x="20" y="696" class="body-txt">· 정문 진입 직후 바로 우회전해 교내 도로로 북진</text>
-    <text x="20" y="715" class="body-txt">· 후문(북측 출입구)은 본관 후면 주차장 바로 연결</text>
+    <text x="20" y="715" class="body-txt">· 후문(북측 출입구)은 본관 뒤쪽 주차 바로 연결</text>
     <text x="20" y="738" class="body-bold">② 행사 장소: 본관 1층 꿈별서재(도서관)</text>
     <text x="20" y="758" class="body-txt">· 본관 중앙입구 진입 후 바로 우회전하면 보입니다.</text>
   </g>
@@ -1189,7 +1294,7 @@
     <text x="20" y="642" class="body-txt">  접근 안내도로 즉시 전환됩니다.</text>
     <rect x="20" y="676" width="288" height="84" rx="10" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2"/>
     <text x="34" y="700" class="body-bold">주차 및 행사 장소 요약</text>
-    <text x="34" y="722" class="body-txt">· 주차: 본관 후면 주차장 (정문·후문 진입)</text>
+    <text x="34" y="722" class="body-txt">· 주차: 본관 뒤쪽 주차 구역 (전 구간)</text>
     <text x="34" y="742" class="body-txt">· 장소: 본관 1층 꿈별서재(도서관)</text>
   </g>
 
@@ -1206,11 +1311,11 @@
     <section class="section section-page-break" id="section-map-b">
       <div class="section-head">
         <div>
-          <span class="section-badge">B. 대축척 지도 · 2D 벡터 캠퍼스 안내도</span>
+          <span class="section-badge">B. 대축척 지도 · 2D 벡터 캠퍼스 안내도 · 3D 학교 모형</span>
           <h2 class="section-title">화순고 교내 상세 안내도</h2>
-          <p class="section-desc">실제 건물 배치·동측 일직선 울타리·출입구를 벡터로 추적 · 정문 진입 직후 우회전하여 본관 후면 주차장으로 이동합니다.</p>
+          <p class="section-desc">실제 건물 배치·동측 일직선 울타리·출입구를 벡터로 추적 · 정문 진입 직후 우회전하여 본관 뒤쪽 주차 구역으로 이동합니다.</p>
         </div>
-        <div class="toolbar no-print">
+        <div class="toolbar no-print only-2d">
           <button class="btn btn-subtle" type="button" id="btn-b-zoom-100">100%</button>
           <button class="btn btn-subtle" type="button" id="btn-b-zoom-140">확대 (140%)</button>
           <button class="btn btn-subtle" type="button" onclick="downloadSvg('map-b-campus', '화순고등학교_안내도_B_교내상세.svg')">SVG 저장</button>
@@ -1218,11 +1323,18 @@
         </div>
       </div>
 
+      <!-- 2D 평면 안내도 / 3D 학교 모형 전환 -->
+      <div class="view-tabs no-print" role="tablist" aria-label="교내 안내 보기 방식">
+        <button class="view-tab" type="button" role="tab" id="tab-campus-2d" aria-selected="true" aria-controls="pane-campus-2d" data-campus-view="2d">🗺️ 2D 교내 상세 안내도 <span class="tab-sub">평면 배치·차량 동선</span></button>
+        <button class="view-tab" type="button" role="tab" id="tab-campus-3d" aria-selected="false" aria-controls="pane-campus-3d" data-campus-view="3d" tabindex="-1">🏫 3D 학교 모형 <span class="tab-sub">건물·층·교실 입체</span></button>
+      </div>
+
+      <div class="campus-pane" id="pane-campus-2d" role="tabpanel" aria-labelledby="tab-campus-2d">
       <!-- Exact Venue Callout -->
       <div class="venue-callout">
         <div>
           <div class="venue-callout-main">본관 중앙입구 진입 후 바로 우회전하면 꿈별서재가 보입니다.</div>
-          <div class="venue-callout-sub">본관 후면 주차장(북쪽)에서 본관 중앙입구로 들어오면 방문객 기준 바로 오른쪽(지도상 왼쪽·서쪽)이 1층 꿈별서재(도서관)입니다.</div>
+          <div class="venue-callout-sub">본관 뒤쪽 주차 구역에서 본관 중앙입구로 들어오면 방문객 기준 바로 오른쪽(지도상 왼쪽·서쪽)이 1층 꿈별서재(도서관)입니다.</div>
         </div>
       </div>
 
@@ -1391,7 +1503,7 @@
         </g>
       </g>
 
-      <!-- REAR PARKING LOT (본관 후면 주차장) -->
+      <!-- REAR PARKING LOT (본관 뒤쪽 주차 구역) -->
       <g id="campus-parking-lot">
         <!-- Center parking bay between 교과교실동 & 과학동 -->
         <rect x="242" y="42" width="176" height="106" rx="8" fill="#DCE4EE" stroke="#94A3B8" stroke-width="1.5"/>
@@ -1405,11 +1517,12 @@
           <line x1="398" y1="44" x2="398" y2="74"/>
         </g>
         <!-- Parking Badge -->
-        <g transform="translate(254, 78)" filter="url(#tag-shadow)">
-          <rect x="0" y="0" width="152" height="28" rx="14" fill="#1B3252"/>
-          <circle cx="16" cy="14" r="9.5" fill="#2563EB"/>
-          <text x="16" y="18" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:#FFFFFF;">P</text>
-          <text x="87" y="18.5" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#FFFFFF;">본관 후면 주차장</text>
+        <g transform="translate(250, 74)" filter="url(#tag-shadow)">
+          <rect x="0" y="0" width="160" height="46" rx="12" fill="#1B3252"/>
+          <circle cx="18" cy="23" r="9.5" fill="#2563EB"/>
+          <text x="18" y="27" text-anchor="middle" style="font-size:11.5px;font-weight:900;fill:#FFFFFF;">P</text>
+          <text x="96" y="20" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#FFFFFF;">본관 뒤쪽 주차</text>
+          <text x="96" y="35" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:#BFDBFE;">본관 북측 뒤편 전 구간</text>
         </g>
       </g>
     </g>
@@ -1600,7 +1713,7 @@
         <circle cx="615" cy="292" r="13" fill="#E05246" stroke="#FFFFFF" stroke-width="2.2"/>
         <text x="615" y="296.5" text-anchor="middle" class="step-num">3</text>
 
-        <!-- ④ 본관 후면 주차장 주차 -->
+        <!-- ④ 본관 뒤쪽 주차 구역 주차 -->
         <circle cx="362" cy="138" r="13" fill="#E05246" stroke="#FFFFFF" stroke-width="2.2"/>
         <text x="362" y="142.5" text-anchor="middle" class="step-num">4</text>
 
@@ -1695,8 +1808,8 @@
     <g transform="translate(20, 336)">
       <circle cx="13" cy="13" r="12" fill="#E05246"/>
       <text x="13" y="17.5" text-anchor="middle" class="step-num">4</text>
-      <text x="34" y="12" class="step-title">본관 후면 주차장에 주차</text>
-      <text x="34" y="28" class="step-desc">본관 뒤편(교과교실동·과학동 사이) 주차 구역</text>
+      <text x="34" y="12" class="step-title">본관 뒤쪽 주차 구역에 주차</text>
+      <text x="34" y="28" class="step-desc">본관 북측 뒤편 전 구간 주차 가능</text>
     </g>
     <!-- Step 5 -->
     <g transform="translate(20, 388)">
@@ -1720,7 +1833,7 @@
       <polygon points="28,3 38,8 28,13" fill="#2563EB"/>
       <text x="48" y="12" class="sec-title" fill="#1D4ED8">후문(북측 출입구) 진입 동선</text>
       <text x="0" y="38" class="step-desc">· 후문(북측 출입구)으로 진입하면</text>
-      <text x="0" y="56" class="step-desc">  본관 후면 주차장으로 바로 연결됩니다.</text>
+      <text x="0" y="56" class="step-desc">  본관 뒤쪽 주차 구역으로 바로 연결됩니다.</text>
       <text x="0" y="74" class="step-desc">· 주차 후 ④→⑤→⑥ 순서로 꿈별서재 이동</text>
     </g>
 
@@ -1768,15 +1881,15 @@
         <div class="step-card">
           <div class="step-num-dot">4</div>
           <div>
-            <h4>본관 후면 주차장에 주차</h4>
-            <p>본관 뒤편(교과교실동·과학동 사이) 주차 공간에 주차합니다.</p>
+            <h4>본관 뒤쪽 주차 구역에 주차</h4>
+            <p>본관 북측 뒤편 전 구간(교과교실동·과학동 사이 중앙부 포함)에 주차합니다. 어느 쪽에 세워도 본관 중앙입구로 바로 이어집니다.</p>
           </div>
         </div>
         <div class="step-card">
           <div class="step-num-dot">5</div>
           <div>
             <h4>본관 중앙입구 통해 1층 진입</h4>
-            <p>본관 후면 주차장에서 본관 중앙입구로 바로 들어옵니다.</p>
+            <p>본관 뒤쪽 주차 구역에서 본관 중앙입구로 바로 들어옵니다.</p>
           </div>
         </div>
         <div class="step-card venue-step">
@@ -1790,9 +1903,29 @@
           <div class="step-num-dot">후문(북측 출입구)</div>
           <div>
             <h4>후문(북측 출입구) 이용 시</h4>
-            <p>후문(북측 출입구)으로 진입하면 본관 후면 주차장으로 바로 연결됩니다. 주차 후 ④→⑤→⑥ 순서로 꿈별서재로 이동해 주세요.</p>
+            <p>후문(북측 출입구)으로 진입하면 본관 뒤쪽 주차 구역으로 바로 연결됩니다. 주차 후 ④→⑤→⑥ 순서로 꿈별서재로 이동해 주세요.</p>
           </div>
         </div>
+      </div>
+      </div>
+
+      <!-- 3D 학교 모형 (탭을 눌렀을 때만 불러온다) -->
+      <div class="campus-pane hidden-view" id="pane-campus-3d" role="tabpanel" aria-labelledby="tab-campus-3d">
+        <div class="model3d-bar">
+          <div class="model3d-bar-main">
+            🏫 화순고 3D 학교 모형
+            <span>드래그로 회전 · 두 손가락이나 휠로 확대·축소 · 공간을 누르면 설명이 나옵니다.</span>
+          </div>
+          <a class="btn btn-subtle no-print" href="../hwasun-school-3d/" target="_blank" rel="noopener">전체 화면으로 열기 ↗</a>
+        </div>
+        <div class="model3d-stage">
+          <iframe id="frame-campus-3d" class="model3d-frame" title="화순고 3D 학교 모형" data-src="../hwasun-school-3d/" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="model3d-skeleton" id="model3d-skeleton">
+            <div>3D 모형을 불러오는 중입니다…</div>
+            <small>로딩이 끝나지 않으면 위의 <strong>전체 화면으로 열기</strong>를 눌러 주세요.</small>
+          </div>
+        </div>
+        <p class="model3d-foot">2D 안내도와 같은 배치(동측 울타리 · 정문 · 후문(북측 출입구) · 본관 뒤쪽 주차 구역 · 꿈별서재)를 3차원으로 옮긴 모형입니다. 본관 뒤쪽 주차 구역은 교과교실동·과학실동 사이 중앙부뿐 아니라 본관 북측 뒤편을 서쪽 끝에서 동쪽 끝까지 전 구간 이용할 수 있습니다. 모형 안에서 손가락을 움직이면 페이지가 스크롤되지 않으니, 화면을 넘길 때는 모형 바깥 여백을 밀어 주세요.</p>
       </div>
     </section>
 
@@ -1818,7 +1951,7 @@
         </div>
         <div class="amenity-card">
           <h4>주차 및 현장 유의사항</h4>
-          <p>정문 및 후문(북측 출입구) 모두 차량 진입이 가능하며, <strong>본관 후면 주차장</strong>을 이용해 주세요.</p>
+          <p>정문 및 후문(북측 출입구) 모두 차량 진입이 가능하며, <strong>본관 뒤쪽 주차 구역</strong>을 이용해 주세요 — 본관 북측 뒤편 전 구간에 주차할 수 있습니다.</p>
         </div>
       </div>
     </section>
@@ -1846,6 +1979,67 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
       }
+
+      // ===== 교내 안내 보기 전환: 2D 상세 안내도 ↔ 3D 학교 모형 =====
+      // 3D 모형(WebGL)은 탭을 처음 눌렀을 때만 iframe으로 불러와
+      // 첫 화면 로딩과 모바일 스크롤 부담을 줄인다.
+      (function initCampusView() {
+        const section = document.getElementById('section-map-b');
+        if (!section) return;
+        const tabs = Array.prototype.slice.call(section.querySelectorAll('.view-tab'));
+        const pane2d = document.getElementById('pane-campus-2d');
+        const pane3d = document.getElementById('pane-campus-3d');
+        const frame = document.getElementById('frame-campus-3d');
+        const skeleton = document.getElementById('model3d-skeleton');
+        if (!tabs.length || !pane2d || !pane3d || !frame) return;
+
+        let loadTimer = null;
+
+        function loadModel() {
+          if (frame.getAttribute('src')) return;
+          frame.addEventListener('load', function () {
+            clearTimeout(loadTimer);
+            if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
+          }, { once: true });
+          frame.setAttribute('src', frame.getAttribute('data-src'));
+          loadTimer = setTimeout(function () {
+            if (!skeleton || !skeleton.parentNode) return;
+            skeleton.innerHTML = '<div>3D 모형을 불러오지 못했습니다.</div>' +
+              '<small>네트워크 상태를 확인하신 뒤 <strong>전체 화면으로 열기</strong>를 눌러 주세요.</small>';
+          }, 15000);
+        }
+
+        function setView(view) {
+          const is3d = view === '3d';
+          section.setAttribute('data-campus-view', view);
+          tabs.forEach(function (tab) {
+            const on = tab.getAttribute('data-campus-view') === view;
+            tab.setAttribute('aria-selected', on ? 'true' : 'false');
+            tab.tabIndex = on ? 0 : -1;
+          });
+          pane2d.classList.toggle('hidden-view', is3d);
+          pane3d.classList.toggle('hidden-view', !is3d);
+          if (is3d) loadModel();
+        }
+
+        tabs.forEach(function (tab, idx) {
+          tab.addEventListener('click', function () {
+            setView(tab.getAttribute('data-campus-view'));
+          });
+          tab.addEventListener('keydown', function (ev) {
+            if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+            ev.preventDefault();
+            const step = ev.key === 'ArrowRight' ? 1 : -1;
+            const next = tabs[(idx + step + tabs.length) % tabs.length];
+            setView(next.getAttribute('data-campus-view'));
+            next.focus();
+          });
+        });
+
+        // 3D 탭을 연 채 인쇄해도 종이에는 2D 안내도가 실린다(인쇄용 CSS 처리).
+
+        setView('2d');
+      })();
 
       // ===== WGS84 -> EPSG:3857 (Web Mercator for Naver Map v5 /p/directions) =====
       function toEpsg3857(lng, lat) {
@@ -1906,9 +2100,9 @@
 
       // ===== Region Tabs =====
       const REGION_INFO = {
-        all: '<strong>전체 진입 안내:</strong> 남측 주요 도로(동진) 이용 시 <strong>동측 교차로 직전 유턴 1회 → 서진 후 우회전 북진 → 정문 진입</strong>하거나, <strong>동측 교차로 좌회전</strong> 또는 <strong>북서쪽 회전교차로 경유</strong>로 <strong>후문(북측 출입구)</strong>에서 본관 후면 주차장으로 바로 진입할 수 있습니다.',
+        all: '<strong>전체 진입 안내:</strong> 남측 주요 도로(동진) 이용 시 <strong>동측 교차로 직전 유턴 1회 → 서진 후 우회전 북진 → 정문 진입</strong>하거나, <strong>동측 교차로 좌회전</strong> 또는 <strong>북서쪽 회전교차로 경유</strong>로 <strong>후문(북측 출입구)</strong>에서 본관 뒤쪽 주차 구역으로 바로 진입할 수 있습니다.',
         gwangju: '<strong>광주 방면 (약 20~30분):</strong> 제2순환도로 소태IC·너릿재터널(국도 22·29호선)을 지나 화순읍으로 진입합니다. <strong>북서쪽 회전교차로 → 동측 도로 → 후문(북측 출입구)</strong> 경로가 간편하며, 남측 주요 도로 이용 시 동측 교차로 직전에서 <strong>유턴 1회 후 정문</strong>으로 진입합니다.',
-        jeonbuk: '<strong>전북 방면 (전주·익산·정읍 등):</strong> 호남고속도로(광주 경유) 또는 순천완주고속도로·국도 29호선으로 화순읍 북서쪽에 진입합니다. <strong>북서쪽 회전교차로 → 동측 교차로 우회전 → 후문(북측 출입구)</strong>으로 진입하면 본관 후면 주차장으로 바로 연결됩니다.',
+        jeonbuk: '<strong>전북 방면 (전주·익산·정읍 등):</strong> 호남고속도로(광주 경유) 또는 순천완주고속도로·국도 29호선으로 화순읍 북서쪽에 진입합니다. <strong>북서쪽 회전교차로 → 동측 교차로 우회전 → 후문(북측 출입구)</strong>으로 진입하면 본관 뒤쪽 주차 구역으로 바로 연결됩니다.',
         yeosu: '<strong>여수·순천 방면 (보성·주암·동복 경유):</strong> 순천완주·남해고속도로 또는 국도 22호선으로 화순읍 동측으로 진입합니다. 남측 주요 도로를 <strong>서쪽으로 진행하면 유턴 없이 바로 우회전하여 정문</strong> 진입이 가능하며, 동측 교차로에서 우회전 북진 후 <strong>후문(북측 출입구)</strong>도 이용할 수 있습니다.'
       };
 
