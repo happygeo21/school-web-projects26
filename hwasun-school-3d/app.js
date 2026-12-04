@@ -1219,13 +1219,13 @@
     // 외벽 간판 — 나무 줄기 위로 보이도록 조금 높게 단다.
     var sign = new T.Mesh(new T.PlaneGeometry(Math.min(w - 2.4, 10.2), 1.9),
       new T.MeshBasicMaterial({ map: librarySignTexture() }));
-    sign.position.set(cx, 4.55, 18.42);
+    sign.position.set(cx, 5.35, 18.42);
     sign.castShadow = false;
     g.add(sign);
     // 간판 받침 (양쪽 기둥)
     [-1, 1].forEach(function (s) {
       var bx = cx + s * Math.min(w - 2.4, 10.2) / 2;
-      g.add(mesh(B(0.18, 0.9, 0.18), solid(0x9a6a33), bx, 3.85, 18.38));
+      g.add(mesh(B(0.18, 0.9, 0.18), solid(0x9a6a33), bx, 4.6, 18.38));
     });
     // 1층 입구 쪽 작은 책 표식
     g.add(mesh(B(1.0, 1.5, 0.18), solid(0xf3c169, { roughness: 0.7 }), cx - Math.min(w - 2.4, 10.2) / 2 - 1.4, 1.5, 18.2));
@@ -1533,7 +1533,7 @@
     var isLib = r.name === '도서관';
     var y = (r.f - 1) * FLOOR_H + 2.1;
     var L = mkLabel(isLib ? '📚 <b>도서관 · 꿈별서재</b>' : r.name, isLib ? 'room libpin' : 'room',
-      new T.Vector3((r.x0 + r.x1) / 2, isLib ? 3.6 : y, (r.z0 + r.z1) / 2), function () { selectRoom(r); },
+      new T.Vector3((r.x0 + r.x1) / 2, isLib ? 2.4 : y, (r.z0 + r.z1) / 2), function () { selectRoom(r); },
       { minR: isLib ? 1e9 : (MINOR_ROOMS[r.name] ? 135 : 1e9) });
     if (isLib) { L.prio = true; L.always = true; }
     L.room = r;
