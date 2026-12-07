@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080f15">
+<title>세계 도시 3D 위성 지형 지도 | G20·명소 지리 수업</title>
+<meta name="description" content="G20 19개국과 주요 관광·항구·공업 거점 28개국 104곳을 위성 3D·지형 모드로 살펴보는 지리 수업용 지도.">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root{
+    --bg:#080f15; --glass:rgba(11,20,28,.88); --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
+    --txt:#e9f0f6; --muted:#93a7b7; --dim:#6d8294;
+    --accent:#43d6a4; --accent-ink:#06231a;
+    --cap:#ffc247; --city:#43d6a4; --ind:#ff8a5c; --tour:#b98cff;
+    --shadow:0 18px 46px rgba(0,0,0,.48); --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    -webkit-font-smoothing:antialiased;font-size:14px}
+  button,input,select{font-family:inherit}
+  #app{display:flex;height:100%;width:100%}
+
+  /* ================= 좌측 패널 (데스크톱) ================= */
+  #panel{width:356px;flex:0 0 356px;height:100%;display:flex;flex-direction:column;z-index:30;
+    background:linear-gradient(180deg,#0c1720,#0a1219);border-right:1px solid var(--line)}
+  #panel header{padding:18px 18px 10px}
+  .kicker{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:7px}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  #panel h1{font-size:18px;line-height:1.32;margin:0 0 5px;letter-spacing:-.02em;font-weight:800}
+  #panel h1 .em{color:var(--accent)}
+  #panel .sub{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  #panel .sub b{color:#cfdbe5}
+
+  .searchbox{position:relative;padding:2px 18px 8px}
+  .searchbox svg{position:absolute;left:31px;top:calc(50% - 3px);transform:translateY(-50%);width:15px;height:15px;
+    stroke:var(--dim);fill:none;stroke-width:2}
+  .searchbox input{width:100%;height:40px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--txt);padding:0 12px 0 34px;font-size:13.5px;outline:none;transition:.18s}
+  .searchbox input::placeholder{color:var(--dim)}
+  .searchbox input:focus{border-color:rgba(67,214,164,.55);background:rgba(67,214,164,.07);box-shadow:0 0 0 3px rgba(67,214,164,.10)}
+
+  .filters{padding:0 18px 8px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .selwrap{position:relative}
+  .selwrap select{width:100%;height:36px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2393a7b7' stroke-width='1.5'/></svg>") no-repeat right 10px center;
+    color:var(--txt);padding:0 26px 0 10px;font-size:12.5px;appearance:none;outline:none;cursor:pointer}
+  .selwrap select:focus{border-color:rgba(67,214,164,.55)}
+  .selwrap option{background:#0d1922;color:#e9f0f6}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 9px}
+  .chip{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);border-radius:999px;
+    padding:6px 10px;font-size:11.5px;cursor:pointer;transition:.15s;line-height:1;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:5px}
+  .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .chip:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.07)}
+  .chip.active{background:rgba(67,214,164,.16);border-color:rgba(67,214,164,.6);color:#dcfff2;font-weight:800}
+
+  .countbar{padding:0 18px 6px;font-size:10.5px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+  .countbar b{color:var(--accent);font-weight:800}
+
+  .listwrap{flex:1;overflow-y:auto;padding:0 10px 14px;scrollbar-width:thin;overscroll-behavior:contain}
+  .listwrap::-webkit-scrollbar{width:8px}
+  .listwrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.10);border-radius:8px}
+  .group{margin-bottom:3px}
+  .group-h{display:flex;align-items:center;gap:6px;padding:10px 10px 4px;font-size:10.5px;letter-spacing:.05em;color:var(--dim);font-weight:800;
+    position:sticky;top:0;background:linear-gradient(180deg,#0b151d 70%,rgba(11,21,29,0));z-index:2;backdrop-filter:blur(4px)}
+  .group-h .flag{font-size:13px}
+  .group-h .cnt{margin-left:auto;font-weight:700;color:var(--dim)}
+  .city-item{width:100%;display:flex;align-items:center;gap:9px;text-align:left;background:transparent;
+    border:0;border-radius:11px;padding:8px 9px;color:var(--txt);cursor:pointer;transition:.14s;position:relative}
+  .city-item:hover{background:rgba(255,255,255,.055)}
+  .city-item.active{background:rgba(67,214,164,.13);box-shadow:inset 0 0 0 1px rgba(67,214,164,.35)}
+  .city-item .pin{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,255,255,.06);font-size:9px;color:var(--muted);font-weight:800;transition:.14s}
+  .city-item.t-cap .pin{background:rgba(255,194,71,.18);color:var(--cap)}
+  .city-item.t-city .pin{background:rgba(67,214,164,.16);color:var(--city)}
+  .city-item.t-ind .pin{background:rgba(255,138,92,.18);color:var(--ind)}
+  .city-item.t-tour .pin{background:rgba(185,140,255,.18);color:var(--tour)}
+  .city-item.active .pin{background:var(--accent);color:var(--accent-ink)}
+  .ci-main{min-width:0;flex:1}
+  .ci-name{display:block;font-size:14px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-name em{font-style:normal;font-weight:500;font-size:10px;color:var(--dim);margin-left:5px}
+  .ci-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
+  .badge.cap{background:rgba(255,194,71,.15);color:var(--cap);border-color:rgba(255,194,71,.32)}
+  .badge.sec{background:rgba(67,214,164,.14);color:var(--city);border-color:rgba(67,214,164,.28)}
+  .badge.third{background:rgba(67,214,164,.10);color:#9fe8cd;border-color:rgba(67,214,164,.20)}
+  .badge.ind{background:rgba(255,138,92,.15);color:var(--ind);border-color:rgba(255,138,92,.32)}
+  .badge.tour{background:rgba(185,140,255,.15);color:var(--tour);border-color:rgba(185,140,255,.32)}
+  .empty{padding:22px 12px;font-size:12px;color:var(--dim);text-align:center;line-height:1.6}
+  #panel footer{padding:9px 18px 12px;border-top:1px solid var(--line);font-size:9.5px;line-height:1.6;color:var(--dim)}
+  #panel footer b{color:var(--muted);font-weight:600}
+
+  /* ================= 지도 ================= */
+  #mapWrap{position:relative;flex:1;min-width:0;height:100%;background:#08121a}
+  #map{position:absolute;inset:0}
+  .maplibregl-canvas{outline:none}
+
+  /* ================= 마커 ================= */
+  #markerLayer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  #map .maplibregl-control-container{z-index:6}
+  .city-marker{position:absolute;left:0;top:0;transform:translate(var(--mx,0px),var(--my,0px)) translate(-50%,-50%);
+    background:none;border:0;padding:0;cursor:pointer;pointer-events:auto;line-height:0;transition:opacity .2s;
+    display:block}
+  .city-marker.hide{display:none}
+  .city-marker::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
+  .cm-dot{display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--city);
+    border:2px solid rgba(255,255,255,.92);box-shadow:0 0 0 3px rgba(67,214,164,.20),0 2px 7px rgba(0,0,0,.65);
+    transition:transform .18s;font-size:9px;color:#06231a;line-height:1;font-weight:900}
+  .city-marker.cap .cm-dot{width:19px;height:19px;background:var(--cap);
+    box-shadow:0 0 0 3px rgba(255,194,71,.26),0 2px 8px rgba(0,0,0,.7)}
+  .city-marker.cap .cm-dot::before{content:"★";position:relative;top:-.5px;font-size:10px;color:#3b2600}
+  .city-marker.ind .cm-dot{width:15px;height:15px;border-radius:4px;background:var(--ind);color:#3a1405;
+    box-shadow:0 0 0 3px rgba(255,138,92,.20),0 2px 7px rgba(0,0,0,.65)}
+  .city-marker.ind .cm-dot::before{content:"⚓";font-size:9px}
+  .city-marker.tour .cm-dot{width:15px;height:15px;background:var(--tour);color:#241038;
+    box-shadow:0 0 0 3px rgba(185,140,255,.20),0 2px 7px rgba(0,0,0,.65)}
+  .city-marker.tour .cm-dot::before{content:"▲";font-size:8px}
+  .city-marker:hover .cm-dot{transform:scale(1.18)}
+  .city-marker.active .cm-dot{transform:scale(1.32);box-shadow:0 0 0 5px rgba(255,255,255,.38),0 2px 10px rgba(0,0,0,.7)}
+  body.world .cm-dot{width:10px;height:10px;border-width:1.5px}
+  body.world .city-marker.cap .cm-dot{width:16px;height:16px}
+  body.world .city-marker.ind .cm-dot,
+  body.world .city-marker.tour .cm-dot{width:13px;height:13px}
+  .city-marker.dim{opacity:.34}
+  .city-marker.dim:hover{opacity:.9}
+  .cm-label{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;
+    font-size:10.5px;font-weight:800;color:#fff;display:none;pointer-events:none;
+    text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.95),0 0 2px #000}
+  .city-marker.show-label .cm-label{display:block}
+
+  /* 시설(POI) 마커 */
+  .poi-marker{position:absolute;left:0;top:0;transform:translate(var(--mx,0px),var(--my,0px)) translate(-50%,-50%);
+    background:none;border:0;padding:0;display:none;cursor:pointer;pointer-events:auto;line-height:0}
+  body.zoomed .poi-marker{display:block}
+  .pm-dot{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+    background:#f7fbff;border:1.6px solid rgba(255,255,255,.95);font-size:13px;line-height:1;
+    box-shadow:0 3px 10px rgba(0,0,0,.6);transition:transform .15s}
+  .poi-marker:hover .pm-dot{transform:scale(1.12)}
+  .poi-marker.active .pm-dot{border-color:var(--accent);background:#e9fff7;box-shadow:0 0 0 4px rgba(67,214,164,.42),0 3px 12px rgba(0,0,0,.6)}
+
+  /* ================= 상단 플로팅 ================= */
+  #topbar{position:absolute;top:16px;left:16px;z-index:21;display:flex;align-items:center;gap:7px;
+    width:max-content;pointer-events:none}
+  #topbar > *{pointer-events:auto}
+  #topbar .modeSwitchMini,#topbar #settingsBtn{display:none}
+  #worldBtn{position:static;height:38px;padding:0 14px;border-radius:11px;
+    border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(16px) saturate(140%);
+    -webkit-backdrop-filter:blur(16px) saturate(140%);color:var(--txt);font-size:12.5px;font-weight:800;cursor:pointer;
+    box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+  #worldBtn:hover{background:rgba(67,214,164,.16);border-color:rgba(67,214,164,.5)}
+  #legend{position:absolute;top:62px;left:16px;z-index:19;display:inline-flex;align-items:center;gap:11px;
+    background:rgba(8,17,24,.74);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;
+    padding:7px 11px;font-size:10.5px;color:#cfdbe5;box-shadow:0 8px 22px rgba(0,0,0,.35);flex-wrap:wrap;max-width:calc(100% - 300px)}
+  #legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  #legend i{width:10px;height:10px;border-radius:50%;display:inline-block;font-style:normal;font-size:8px;line-height:10px;text-align:center}
+  #legend i.cap{width:12px;height:12px;background:var(--cap);font-size:8px;color:#3b2600;font-weight:900}
+  #legend i.city{background:var(--city)}
+  #legend i.ind{background:var(--ind);border-radius:3px}
+  #legend i.tour{background:var(--tour)}
+
+  /* ================= 컨트롤 ================= */
+  /* 세계 보기에서는 지도를 가리지 않도록 접고, 도시 보기에서 자동으로 편다 */
+  #controls{position:absolute;top:16px;right:16px;width:252px;z-index:20;padding:11px;
+    background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  #ctrlBtn{position:absolute;top:16px;right:16px;z-index:23;height:38px;padding:0 13px;border-radius:11px;
+    border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(16px);color:var(--txt);
+    font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;gap:6px}
+  body.world #ctrlBtn{display:inline-flex}
+  body.world:not(.ctrl-open) #controls{display:none}
+  body.world.ctrl-open #ctrlBtn{display:none}
+  .modeSwitch{display:flex;gap:5px;margin-bottom:10px}
+  .modeBtn{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    border-radius:11px;padding:8px 4px 7px;cursor:pointer;transition:.16s;line-height:1.2;text-align:center}
+  .modeBtn .mi{display:block;font-size:15px;margin-bottom:2px}
+  .modeBtn .mt{display:block;font-size:11.5px;font-weight:800}
+  .modeBtn .ms{display:block;font-size:9px;color:var(--dim);margin-top:2px;letter-spacing:-.01em}
+  .modeBtn:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+  .modeBtn.active{background:linear-gradient(180deg,rgba(67,214,164,.22),rgba(67,214,164,.10));
+    border-color:rgba(67,214,164,.6);color:var(--txt);box-shadow:0 0 0 1px rgba(67,214,164,.2)}
+  .modeBtn.active .ms{color:var(--accent)}
+  .ctrl-label{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;letter-spacing:.08em;
+    color:var(--dim);font-weight:800;padding:2px 3px 5px;text-transform:uppercase}
+  .ctrl-label span.val{color:var(--accent);letter-spacing:0;text-transform:none;font-size:11px}
+  .seg{display:flex;gap:4px;background:rgba(255,255,255,.05);padding:4px;border-radius:10px;margin-bottom:8px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;
+    padding:7px 3px;border-radius:7px;cursor:pointer;transition:.15s;line-height:1;white-space:nowrap}
+  .seg button:hover{color:var(--txt);background:rgba(255,255,255,.06)}
+  .seg button.active{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 14px rgba(67,214,164,.26)}
+  .row-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 4px;border:0;
+    background:transparent;color:var(--txt);font-size:12px;cursor:pointer;border-radius:8px;width:100%;text-align:left;transition:.14s}
+  .row-toggle:hover{background:rgba(255,255,255,.05)}
+  .row-toggle .rt-left{display:flex;align-items:center;gap:7px;font-weight:600}
+  .row-toggle .ico{width:15px;text-align:center;font-size:12px}
+  .sw{width:32px;height:18px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;transition:.2s;flex:0 0 32px}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#e6eef5;transition:.2s}
+  .row-toggle[aria-pressed="true"] .sw{background:var(--accent)}
+  .row-toggle[aria-pressed="true"] .sw::after{transform:translateX(14px);background:#05231a}
+
+  /* ================= 하단 카드 ================= */
+  #cityCard{position:absolute;left:16px;bottom:16px;z-index:15;max-width:min(640px,calc(100% - 32px));
+    background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:13px 15px;display:flex;gap:12px;align-items:flex-start}
+  #cityCard .cc-main{min-width:0;flex:1}
+  .cc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cc-name{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .cc-en{font-size:10px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+  .cc-country{font-size:11px;color:var(--muted);margin-top:3px}
+  .cc-note{margin:7px 0 0;font-size:12.5px;line-height:1.55;color:#cfdbe5}
+  .cc-legend{display:flex;gap:11px;margin-top:8px;font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+  .cc-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;font-style:normal}
+  .cc-legend i.cap{width:12px;height:12px;background:var(--cap);color:#3b2600;font-size:8px;text-align:center;line-height:12px;font-weight:900}
+  .cc-legend i.city{background:var(--city)}
+  .cc-legend i.ind{background:var(--ind);border-radius:2px}
+  .cc-legend i.tour{background:var(--tour)}
+  .cc-credit{margin-top:7px;font-size:8.5px;line-height:1.4;color:var(--dim);letter-spacing:.01em}
+  #poiRow{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .poi-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(255,255,255,.06);
+    color:var(--txt);border-radius:9px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+  .poi-chip:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.32)}
+  .poi-chip.active{background:rgba(67,214,164,.2);border-color:var(--accent);color:#d9fff2}
+  .poi-chip .pi{font-size:12px;line-height:1}
+  .cc-nav{display:flex;flex-direction:column;gap:6px;flex:0 0 30px}
+  .navbtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--txt);cursor:pointer;font-size:11px;display:grid;place-items:center;transition:.14s;padding:0}
+  .navbtn:hover{background:rgba(255,255,255,.13)}
+  #listBtn{display:none}
+
+  /* ================= 모바일 ================= */
+  #mobileTop{display:none} #sheet,#scrim{display:none}
+  #loader{position:absolute;inset:0;z-index:60;background:#081017;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:15px;transition:opacity .45s}
+  #loader .ring{width:40px;height:40px;border-radius:50%;border:3px solid rgba(67,214,164,.18);border-top-color:var(--accent);animation:spin 1s linear infinite}
+  #loader p{font-size:12px;color:var(--muted);letter-spacing:.03em;margin:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loader.hide{opacity:0;pointer-events:none}
+
+  @media (max-width:900px){
+    #panel{display:none}
+    #mobileTop{display:block;position:absolute;top:0;left:0;right:0;z-index:22;
+      padding:calc(env(safe-area-inset-top,0px) + 7px) 11px 6px;
+      background:linear-gradient(180deg,rgba(6,12,18,.95),rgba(6,12,18,.74) 68%,rgba(6,12,18,0))}
+    .mt-title{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.05em;margin-bottom:5px}
+    .mt-title .mt-count{margin-left:auto;color:var(--muted);font-weight:700;letter-spacing:0}
+    #mobileTop .searchbox{padding:0 0 6px}
+    #mobileTop .searchbox svg{left:11px;top:16px}
+    #mobileTop .searchbox input{height:34px;font-size:13px;background:rgba(10,19,27,.92);backdrop-filter:blur(10px)}
+    #mobileTop .filters{padding:0 0 6px;gap:6px}
+    #mobileTop .selwrap select{height:32px;font-size:11.5px;background-color:rgba(10,19,27,.92)}
+    #mobileTop .chips{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:0;scrollbar-width:none}
+    #mobileTop .chips::-webkit-scrollbar{display:none}
+    #mobileTop .chip{font-size:10.5px;padding:6px 9px;background:rgba(10,19,27,.92)}
+
+    #topbar{display:flex;position:absolute;left:10px;right:10px;z-index:21;gap:7px;align-items:center;width:auto;
+      top:calc(env(safe-area-inset-top,0px) + 148px)}
+    #topbar .modeSwitchMini{display:flex}
+    #worldBtn{position:static;top:auto;left:auto;height:34px;padding:0 10px;font-size:11px;border-radius:10px}
+    #legend{display:none}
+    #ctrlBtn{display:none !important}
+    #controls{display:none;top:calc(env(safe-area-inset-top,0px) + 192px);right:10px;left:10px;width:auto;max-width:340px;margin-left:auto}
+    #controls.open{display:block}
+    #settingsBtn{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;
+      border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(14px);color:var(--txt);font-size:15px;cursor:pointer}
+    #topbar #settingsBtn{display:grid}
+    #settingsBtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+    .modeSwitchMini{display:flex;gap:3px;flex:1;background:rgba(11,20,28,.9);backdrop-filter:blur(14px);
+      border:1px solid var(--line2);border-radius:10px;padding:3px;box-shadow:var(--shadow)}
+    .modeSwitchMini .modeBtn{border:0;background:transparent;padding:6px 2px;border-radius:8px;font-size:11px}
+    .modeSwitchMini .modeBtn.active{background:rgba(67,214,164,.22);box-shadow:none}
+    .modeSwitchMini .modeBtn .mi{display:inline;font-size:12px;margin:0 3px 0 0}
+    .modeSwitchMini .modeBtn .mt{display:inline;font-size:11px}
+    .modeSwitchMini .modeBtn .ms{display:none}
+
+    #cityCard{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-width:none;
+      padding:11px 12px;gap:9px;border-radius:15px;flex-wrap:wrap}
+    .cc-name{font-size:16.5px}
+    .cc-note{font-size:11px;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    #poiRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:1px}
+    #poiRow::-webkit-scrollbar{display:none}
+    .poi-chip{font-size:10.5px;padding:6px 9px;border-radius:8px}
+    .cc-nav{flex-direction:row;flex:0 0 auto;align-items:center;gap:5px}
+    .navbtn{width:30px;height:30px;border-radius:9px}
+    #listBtn{display:grid}
+    .cc-legend{font-size:10px;gap:9px;margin-top:6px}
+    #attrib{left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 130px);font-size:8.5px}
+    #scrim{display:block;position:absolute;inset:0;z-index:28;background:rgba(3,7,11,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+    #scrim.show{opacity:1;pointer-events:auto}
+    #sheet{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:0;z-index:29;max-height:76vh;
+      background:linear-gradient(180deg,#0d1822,#0a1219);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;
+      transform:translateY(101%);transition:transform .3s cubic-bezier(.4,0,.2,1);padding-bottom:env(safe-area-inset-bottom,0px);
+      box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+    #sheet.open{transform:translateY(0)}
+    .sh-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 9px}
+    .sh-head h2{font-size:14px;margin:0;font-weight:800}
+    .sh-head small{display:block;font-size:10px;color:var(--dim);font-weight:500;margin-top:2px}
+    .sh-close{width:29px;height:29px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);cursor:pointer;font-size:12px}
+    #sheet .listwrap{padding:0 8px 10px}
+  }
+  @media (max-width:900px) and (max-height:700px){
+    #attrib{bottom:calc(env(safe-area-inset-bottom,0px) + 116px)}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <div class="kicker">지리 수업 · v1.0</div>
+      <h1>세계 도시 <span class="em">3D 위성 지형</span> 지도</h1>
+      <p class="sub"><b>G20 19개국 + 9개국</b> · 수도와 제2·3도시, 공업·항구, 관광·지형까지 <b>104곳</b>을 하늘에서 내려다봅니다.</p>
+    </header>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+      <input id="searchDesktop" type="search" placeholder="도시·명소·국가 검색 (예: 울산, 피오르)" autocomplete="off">
+    </div>
+    <div class="filters">
+      <div class="selwrap"><select id="continentDesktop" aria-label="대륙 선택"></select></div>
+      <div class="selwrap"><select id="countryDesktop" aria-label="국가 선택"></select></div>
+    </div>
+    <div class="chips" id="chipsDesktop"></div>
+    <div class="countbar"><span>표시 <b id="countDesktop">0</b>곳</span><span id="hintDesktop">목록에서 골라 이동</span></div>
+    <div class="listwrap" id="listDesktop"></div>
+    <footer><b>위성</b> Esri World Imagery · <b>지형</b> OpenTopoMap + AWS Terrarium · <b>지명</b> Esri Reference<br>
+      엔진 MapLibre GL JS 4.7.1 · API 키 없이 동작합니다.</footer>
+  </aside>
+
+  <main id="mapWrap">
+    <div id="map" aria-label="세계 도시 3D 위성 지형 지도"></div>
+
+    <div id="mobileTop">
+      <div class="mt-title">🌍 세계 도시 위성 지형<span class="mt-count" id="mtCount">0곳</span></div>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+        <input id="searchMobile" type="search" placeholder="도시·명소 검색" autocomplete="off">
+      </div>
+      <div class="filters">
+        <div class="selwrap"><select id="continentMobile" aria-label="대륙 선택"></select></div>
+        <div class="selwrap"><select id="countryMobile" aria-label="국가 선택"></select></div>
+      </div>
+      <div class="chips" id="chipsMobile"></div>
+    </div>
+
+    <div id="topbar">
+      <button id="worldBtn">🌍 전체 지도 보기</button>
+      <div class="modeSwitchMini" id="modeMini">
+        <button class="modeBtn active" data-mode="sat"><span class="mi">🛰️</span><span class="mt">위성 3D</span></button>
+        <button class="modeBtn" data-mode="terrain"><span class="mi">⛰️</span><span class="mt">지형</span></button>
+      </div>
+      <button id="settingsBtn" aria-expanded="false" aria-label="지도 설정">⚙</button>
+    </div>
+
+    <div id="legend">
+      <span><i class="cap">★</i>수도</span>
+      <span><i class="city"></i>제2·3도시</span>
+      <span><i class="ind"></i>공업·항구</span>
+      <span><i class="tour"></i>관광·지형</span>
+    </div>
+
+    <button id="ctrlBtn">⚙ 지도 설정</button>
+    <div id="controls">
+      <div class="modeSwitch" id="modeDesktop">
+        <button class="modeBtn active" data-mode="sat"><span class="mi">🛰️</span><span class="mt">위성 3D</span><span class="ms">실제 위성사진</span></button>
+        <button class="modeBtn" data-mode="terrain"><span class="mi">⛰️</span><span class="mt">지형 모드</span><span class="ms">등고선·음영</span></button>
+      </div>
+      <div class="ctrl-label">시점 <span class="val" id="viewVal">3D 하늘뷰</span></div>
+      <div class="seg" id="viewSeg">
+        <button data-view="3d" class="active">3D 하늘뷰</button>
+        <button data-view="2d">2D 수직뷰</button>
+      </div>
+      <div class="ctrl-label">지형 과장 <span class="val" id="exVal">2.0x</span></div>
+      <div class="seg" id="exSeg">
+        <button data-ex="1">1.0x</button>
+        <button data-ex="2" class="active">2.0x</button>
+        <button data-ex="3.5">3.5x</button>
+      </div>
+      <button class="row-toggle" id="labelsToggle" aria-pressed="true">
+        <span class="rt-left"><span class="ico">🏷️</span>지명·국경 라벨</span><span class="sw"></span>
+      </button>
+      <button class="row-toggle" id="rotateToggle" aria-pressed="false">
+        <span class="rt-left"><span class="ico">🔄</span>자동 천천히 회전</span><span class="sw"></span>
+      </button>
+    </div>
+
+    <div id="cityCard">
+      <div class="cc-main">
+        <div class="cc-top">
+          <span class="cc-name" id="cardName">🌍 세계 지도</span>
+          <span class="cc-en" id="cardEn"></span>
+          <span class="badge" id="cardBadge" style="display:none"></span>
+        </div>
+        <div class="cc-country" id="cardCountry"></div>
+        <p class="cc-note" id="cardNote"></p>
+        <div class="cc-legend" id="cardLegend">
+          <span><i class="cap">★</i>수도</span><span><i class="city"></i>제2·3도시</span>
+          <span><i class="ind"></i>공업·항구</span><span><i class="tour"></i>관광·지형</span>
+          <span><i style="background:#fff"></i>현장 포인트</span>
+        </div>
+        <div id="poiRow"></div>
+        <div class="cc-credit">© Esri World Imagery · © OpenTopoMap (CC-BY-SA) · AWS Terrarium · Esri Reference · MapLibre GL JS</div>
+      </div>
+      <div class="cc-nav">
+        <button class="navbtn" id="listBtn" aria-label="목록">☰</button>
+        <button class="navbtn" id="prevBtn" aria-label="이전">▲</button>
+        <button class="navbtn" id="nextBtn" aria-label="다음">▼</button>
+      </div>
+    </div>
+
+    <div id="scrim"></div>
+    <div id="sheet" role="dialog" aria-label="도시 목록">
+      <div class="sh-head">
+        <div><h2>도시·명소 목록</h2><small id="sheetSub">28개국 · 104곳</small></div>
+        <button class="sh-close" id="sheetClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="listwrap" id="listSheet"></div>
+    </div>
+
+    <div id="loader"><div class="ring"></div><p>위성 영상과 지형을 불러오는 중…</p></div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+/* =====================================================================
+   1. 데이터 — 28개국 104곳 + 현장 포인트 312개 (좌표는 maps geocode로 확인)
+   ===================================================================== */
+const DATA = {"countries":[{"code":"KR","name":"대한민국","en":"South Korea","flag":"🇰🇷","continent":"asia"},{"code":"JP","name":"일본","en":"Japan","flag":"🇯🇵","continent":"asia"},{"code":"CN","name":"중국","en":"China","flag":"🇨🇳","continent":"asia"},{"code":"IN","name":"인도","en":"India","flag":"🇮🇳","continent":"asia"},{"code":"ID","name":"인도네시아","en":"Indonesia","flag":"🇮🇩","continent":"asia"},{"code":"SA","name":"사우디아라비아","en":"Saudi Arabia","flag":"🇸🇦","continent":"asia"},{"code":"TR","name":"튀르키예","en":"Türkiye","flag":"🇹🇷","continent":"asia"},{"code":"AU","name":"호주","en":"Australia","flag":"🇦🇺","continent":"oceania"},{"code":"US","name":"미국","en":"United States","flag":"🇺🇸","continent":"namerica"},{"code":"CA","name":"캐나다","en":"Canada","flag":"🇨🇦","continent":"namerica"},{"code":"MX","name":"멕시코","en":"Mexico","flag":"🇲🇽","continent":"namerica"},{"code":"BR","name":"브라질","en":"Brazil","flag":"🇧🇷","continent":"samerica"},{"code":"AR","name":"아르헨티나","en":"Argentina","flag":"🇦🇷","continent":"samerica"},{"code":"GB","name":"영국","en":"United Kingdom","flag":"🇬🇧","continent":"europe"},{"code":"FR","name":"프랑스","en":"France","flag":"🇫🇷","continent":"europe"},{"code":"DE","name":"독일","en":"Germany","flag":"🇩🇪","continent":"europe"},{"code":"IT","name":"이탈리아","en":"Italy","flag":"🇮🇹","continent":"europe"},{"code":"RU","name":"러시아","en":"Russia","flag":"🇷🇺","continent":"europe"},{"code":"ZA","name":"남아프리카공화국","en":"South Africa","flag":"🇿🇦","continent":"africa"},{"code":"CH","name":"스위스","en":"Switzerland","flag":"🇨🇭","continent":"europe"},{"code":"NL","name":"네덜란드","en":"Netherlands","flag":"🇳🇱","continent":"europe"},{"code":"SG","name":"싱가포르","en":"Singapore","flag":"🇸🇬","continent":"asia"},{"code":"AE","name":"아랍에미리트","en":"United Arab Emirates","flag":"🇦🇪","continent":"asia"},{"code":"EG","name":"이집트","en":"Egypt","flag":"🇪🇬","continent":"africa"},{"code":"GR","name":"그리스","en":"Greece","flag":"🇬🇷","continent":"europe"},{"code":"PE","name":"페루","en":"Peru","flag":"🇵🇪","continent":"samerica"},{"code":"NO","name":"노르웨이","en":"Norway","flag":"🇳🇴","continent":"europe"},{"code":"VN","name":"베트남","en":"Vietnam","flag":"🇻🇳","continent":"asia"}],"continents":[{"k":"asia","name":"아시아"},{"k":"europe","name":"유럽"},{"k":"africa","name":"아프리카"},{"k":"namerica","name":"북아메리카"},{"k":"samerica","name":"남아메리카"},{"k":"oceania","name":"오세아니아"}],"items":[{"id":"seoul","c":"KR","name":"서울","en":"Seoul","type":"cap","badge":"수도","short":"한강 · 분지형 수도","note":"한강이 도시를 동서로 가르고 북한산·관악산이 사방을 둘러싼 분지형 수도입니다. 인구 약 940만의 단핵 도시입니다.","zoom":11.6,"bearing":22,"lat":37.550263,"lng":126.997083,"pois":[{"id":"seoul-1","name":"여의도 금융가","icon":"🏙️","lat":37.526275,"lng":126.922813,"zoom":15.2,"src":"Yeouido Park, 68 Yeouigongwon-ro, Yeongdeungpo District, Seoul, South Korea"},{"id":"seoul-2","name":"구로디지털단지","icon":"🏭","lat":37.485215,"lng":126.901594,"zoom":15.0,"src":"Guro Digital Complex, Seoul, South Korea"},{"id":"seoul-3","name":"잠실 롯데타워","icon":"🏙️","lat":37.512464,"lng":127.102543,"zoom":15.2,"src":"300 Olympic-ro, Songpa District, Seoul, South Korea"}]},{"id":"busan","c":"KR","name":"부산","en":"Busan","type":"sec","badge":"제2도시","short":"산과 바다 · 관문 항구","note":"산지가 바다에 바로 닿는 항구도시로, 부산신항·북항과 녹산산단이 해안 지형을 따라 이어집니다.","zoom":11.8,"bearing":-30,"lat":35.173112,"lng":129.071412,"pois":[{"id":"busan-1","name":"부산신항","icon":"⚓","lat":35.078173,"lng":128.833,"zoom":14.2,"src":"부산광역시 부산신항"},{"id":"busan-2","name":"녹산국가산단","icon":"🏭","lat":35.116667,"lng":128.883333,"zoom":14.2,"src":"Noksan, Noksan-dong, Gangseo-gu, Busan, South Korea"},{"id":"busan-3","name":"부산 북항(자성대)","icon":"⚓","lat":35.106839,"lng":129.04677,"zoom":15.0,"src":"South Korea, 부산광역시 동구 초량제3동"}]},{"id":"daegu","c":"KR","name":"대구","en":"Daegu","type":"third","badge":"제3도시","short":"대표적 분지 · 고온","note":"사방이 산으로 둘러싸인 대표적 분지 도시입니다. 여름 기온이 매우 높은 이유이기도 합니다.","zoom":11.5,"bearing":15,"lat":35.850103,"lng":128.520619,"pois":[{"id":"daegu-1","name":"성서산업단지","icon":"🏭","lat":35.851824,"lng":128.50635,"zoom":14.4,"src":"South Korea, Daegu, 성서산업단지"},{"id":"daegu-2","name":"서문시장","icon":"🏙️","lat":35.868887,"lng":128.580795,"zoom":15.5,"src":"45 Keunjang-ro 26-gil, Jung-gu, Daegu, South Korea"},{"id":"daegu-3","name":"동대구역","icon":"🏙️","lat":35.879667,"lng":128.628476,"zoom":15.2,"src":"Dongdaegu, 550 Dongdaegu-ro, Dong-gu, Daegu, South Korea"}]},{"id":"ulsan","c":"KR","name":"울산","en":"Ulsan","type":"ind","badge":"공업·항구","short":"자동차·조선 · 석유화학","note":"현대자동차·현대중공업과 온산 석유화학단지가 모인 대한민국 대표 공업도시입니다. 공장과 부두가 바다를 따라 길게 늘어섭니다.","zoom":11.3,"bearing":-10,"lat":35.53768,"lng":129.328012,"pois":[{"id":"ulsan-1","name":"현대자동차 울산공장","icon":"🏭","lat":35.53313,"lng":129.389602,"zoom":14.2,"src":"South Korea, 울산광역시 북구 염포동"},{"id":"ulsan-2","name":"현대중공업(HD현대중공업)","icon":"🏭","lat":35.481776,"lng":129.408227,"zoom":14.6,"src":"1009-7 Bangeo-dong, Dong-gu, Ulsan, South Korea"},{"id":"ulsan-3","name":"온산국가산업단지","icon":"🏭","lat":35.430143,"lng":129.330869,"zoom":13.6,"src":"Onsan-eup, Ulju-gun, Ulsan, South Korea"}]},{"id":"yeosu","c":"KR","name":"여수","en":"Yeosu","type":"ind","badge":"공업·항구","short":"여수 국가산단 · 석유화학","note":"여수국가산업단지와 GS칼텍스·여천NCC 공장이 반도 지형을 따라 들어선 석유화학 거점입니다.","zoom":11.9,"bearing":25,"lat":34.761047,"lng":127.662908,"pois":[{"id":"yeosu-1","name":"여수국가산업단지","icon":"🏭","lat":34.728246,"lng":127.716115,"zoom":13.6,"src":"South Korea, Jeollanam-do, Yeosu, Guk-dong, Sinwol-ro, 648 임시별관 1층"},{"id":"yeosu-2","name":"GS칼텍스 여수공장","icon":"🏭","lat":34.850572,"lng":127.706575,"zoom":14.4,"src":"918 Yeosusandan-ro, Yeosu, Jeollanam-do, South Korea"},{"id":"yeosu-3","name":"여수 오동도","icon":"🏙️","lat":34.744666,"lng":127.766498,"zoom":14.8,"src":"여수시 오동도"}]},{"id":"jeju","c":"KR","name":"제주","en":"Jeju","type":"tour","badge":"관광·지형","short":"성산일출봉 · 한라산","note":"한라산을 중심으로 한 화산섬입니다. 성산일출봉은 분화구가 바다에 드러난 응회구입니다.","zoom":10.9,"bearing":-20,"lat":33.504278,"lng":126.519838,"pois":[{"id":"jeju-1","name":"성산일출봉","icon":"⛰️","lat":33.458056,"lng":126.9425,"zoom":15.0,"src":"Seongsan Ilchulbong, Seogwipo-si, South Korea"},{"id":"jeju-2","name":"한라산 백록담","icon":"⛰️","lat":33.362247,"lng":126.533422,"zoom":13.4,"src":"Baengnokdam Lake, San15-1, 토평동 서귀포시 제주특별자치도 South Korea"},{"id":"jeju-3","name":"제주항","icon":"⚓","lat":33.520539,"lng":126.536641,"zoom":14.8,"src":"Port of Jeju, Jeju-si"}]},{"id":"tokyo","c":"JP","name":"도쿄","en":"Tokyo","type":"cap","badge":"수도","short":"간토평야 · 세계 최대 도시권","note":"간토평야 위에 자리한 세계 최대 도시권입니다. 도쿄만을 따라 매립지와 컨테이너 부두가 이어집니다.","zoom":10.9,"bearing":-18,"lat":35.676423,"lng":139.650027,"pois":[{"id":"tokyo-1","name":"도쿄항 오이 컨테이너부두","icon":"⚓","lat":35.592222,"lng":139.740825,"zoom":14.6,"src":"2-chōme-1-2 Katsushima, Shinagawa City, Tokyo 140-0012, Japan"},{"id":"tokyo-2","name":"가와사키 임해공업지대","icon":"🏭","lat":35.530833,"lng":139.702912,"zoom":14.0,"src":"Kawasaki, Kanagawa, Japan"},{"id":"tokyo-3","name":"오다이바 매립지","icon":"🏙️","lat":35.630049,"lng":139.775691,"zoom":15.0,"src":"Odaiba Marine Park, 1-chōme-4-4 Daiba, Minato City, Tokyo 135-0091, Japan"}]},{"id":"osaka","c":"JP","name":"오사카","en":"Osaka","type":"sec","badge":"제2도시","short":"오사카만 · 상공업 평야","note":"오사카만에 접한 항만 도시입니다. 남쪽으로 사카이·센보쿠 임해공업지대가 이어집니다.","zoom":11.5,"bearing":28,"lat":34.695247,"lng":135.501208,"pois":[{"id":"osaka-1","name":"오사카항(난코)","icon":"⚓","lat":34.655909,"lng":135.429565,"zoom":14.6,"src":"1-chōme-1-1 Kaigandōri, Minato Ward, Osaka, 552-0022, Japan"},{"id":"osaka-2","name":"사카이·센보쿠 공업지대","icon":"🏭","lat":34.511515,"lng":135.477303,"zoom":13.6,"src":"Sakai-Semboku Rd, Sakai, Osaka, Japan"},{"id":"osaka-3","name":"우메다 도심","icon":"🏙️","lat":34.705027,"lng":135.498427,"zoom":15.2,"src":"Osaka-umeda Station, 1-chōme Shibata, Kita Ward, Osaka, 530-0012, Japan"}]},{"id":"kyoto","c":"JP","name":"교토","en":"Kyoto","type":"third","badge":"제3도시","short":"교토 분지 · 옛 수도","note":"삼면이 산지로 둘러싸인 분지에 자리한 옛 수도입니다. 산지가 곧 교토 분지의 경계입니다.","zoom":11.9,"bearing":-8,"lat":35.011564,"lng":135.768149,"pois":[{"id":"kyoto-1","name":"후시미 이나리","icon":"🏛️","lat":34.967695,"lng":135.779188,"zoom":15.0,"src":"68 Fukakusa Yabunouchichō, Fushimi Ward, Kyoto, 612-0882, Japan"},{"id":"kyoto-2","name":"교토역","icon":"🏙️","lat":34.985849,"lng":135.758767,"zoom":15.2,"src":"Kyoto Station, Higashishiokōji Kamadonochō, Shimogyo Ward, Kyoto, 600-8216, Japan"},{"id":"kyoto-3","name":"니시진 직물지구","icon":"🏭","lat":35.028844,"lng":135.751646,"zoom":15.0,"src":"414 Tatemonzenchō, Kamigyo Ward, Kyoto, 602-8216, Japan"}]},{"id":"fuji","c":"JP","name":"후지산","en":"Mount Fuji","type":"tour","badge":"관광·지형","short":"화산 원뿔 · 후지오코","note":"판의 충돌대 위에 솟은 성층화산입니다. 화구호 후지오코와 삼림대가 산기슭을 이룹니다.","zoom":10.8,"bearing":35,"lat":35.360625,"lng":138.727363,"pois":[{"id":"fuji-1","name":"후지산 정상","icon":"⛰️","lat":35.360625,"lng":138.727363,"zoom":13.0,"src":"Mount Fuji, Kitayama, Fujinomiya, Shizuoka 418-0112, Japan"},{"id":"fuji-2","name":"가와구치호","icon":"🏞️","lat":35.517095,"lng":138.751779,"zoom":13.8,"src":"Lake Kawaguchi, Fujikawaguchiko, Minamitsuru District, Yamanashi, Japan"},{"id":"fuji-3","name":"아오키가하라","icon":"🌲","lat":35.475218,"lng":138.640501,"zoom":13.6,"src":"Aokigahara Forest, Narusawa, Fujikawaguchiko, Minamitsuru District, Yamanashi 401-0300, Japan"}]},{"id":"beijing","c":"CN","name":"베이징","en":"Beijing","type":"cap","badge":"수도","short":"화북평야 · 계획 수도","note":"화북평야 북단에 자리한 수도입니다. 도시 축이 남북으로 곧게 뻗은 계획 구조가 위성에서도 드러납니다.","zoom":11.0,"bearing":0,"lat":39.904211,"lng":116.407395,"pois":[{"id":"beijing-1","name":"톈안먼 광장","icon":"🏛️","lat":39.90549,"lng":116.397632,"zoom":15.0,"src":"前门 Dongcheng, China, 100051"},{"id":"beijing-2","name":"중관촌","icon":"🏭","lat":39.979966,"lng":116.316088,"zoom":14.8,"src":"Zhongguancun, Haidian District, Beijing, China, 100086"},{"id":"beijing-3","name":"베이징 CBD","icon":"🏙️","lat":39.904211,"lng":116.407395,"zoom":14.8,"src":"Beijing, China"}]},{"id":"shanghai","c":"CN","name":"상하이","en":"Shanghai","type":"sec","badge":"제2도시","short":"창장 하구 · 세계 최대 항만","note":"창장(양쯔강) 하구에 자리한 중국 최대 경제도시입니다. 양산심수항이 외해에 떠 있는 컨테이너 거점입니다.","zoom":11.2,"bearing":-20,"lat":31.230416,"lng":121.473701,"pois":[{"id":"shanghai-1","name":"양산심수항","icon":"⚓","lat":31.230416,"lng":121.473701,"zoom":13.6,"src":"Shanghai, China"},{"id":"shanghai-2","name":"루자쭈이","icon":"🏙️","lat":31.236357,"lng":121.505596,"zoom":15.0,"src":"Lujiazui, Pudong, Shanghai, China"},{"id":"shanghai-3","name":"와이가오차오 자유무역구","icon":"🏭","lat":31.321589,"lng":121.601947,"zoom":14.4,"src":"Waigaoqiao Free Trade Zone South, Pu Dong Xin Qu, Shang Hai Shi, China, 200137"}]},{"id":"shenzhen","c":"CN","name":"선전","en":"Shenzhen","type":"third","badge":"제3도시","short":"개혁개방 · 전자산업","note":"홍콩과 맞닿은 경제특구로, 40여 년 만에 전자·IT 산업의 거대 도시로 성장했습니다.","zoom":11.6,"bearing":-15,"lat":22.54286,"lng":114.05956,"pois":[{"id":"shenzhen-1","name":"옌톈항","icon":"⚓","lat":22.57334,"lng":114.26461,"zoom":14.0,"src":"Yantian Port, Yantian District, Shenzhen, China"},{"id":"shenzhen-2","name":"화창베이","icon":"🏭","lat":22.545189,"lng":114.096619,"zoom":15.2,"src":"Huaqiangbei, Futian District, Shenzhen, Guangdong Province, China, 518027"},{"id":"shenzhen-3","name":"첸하이","icon":"🏙️","lat":22.524945,"lng":113.879294,"zoom":14.8,"src":"Qianhai Bay, Shenzhen, China"}]},{"id":"ningbo","c":"CN","name":"닝보-저우산항","en":"Ningbo-Zhoushan","type":"ind","badge":"공업·항구","short":"세계 최대 화물 처리 항만","note":"닝보와 저우산 섬들이 만든 심수 갑만을 이용한 항만입니다. 화물 처리량 세계 1위를 다투는 거점입니다.","zoom":10.6,"bearing":10,"lat":29.98539,"lng":122.20778,"pois":[{"id":"ningbo-1","name":"닝보항(전하이)","icon":"⚓","lat":29.951599,"lng":121.722868,"zoom":13.2,"src":"XP2F+J4Q, Yan Jiang Dong Lu, Zhen Hai Qu, Ning Bo Shi, Zhe Jiang Sheng, China, 315200"},{"id":"ningbo-2","name":"베이룬 컨테이너부두","icon":"⚓","lat":29.89889,"lng":121.84431,"zoom":14.2,"src":"Beilun District, Ningbo, Zhejiang, China"},{"id":"ningbo-3","name":"메이산항·보세구","icon":"🏭","lat":29.82293,"lng":122.02136,"zoom":14.2,"src":"Meishan Port, Beilun District, Ningbo, China, 315832"}]},{"id":"zhangjiajie","c":"CN","name":"장자제","en":"Zhangjiajie","type":"tour","badge":"관광·지형","short":"사암 봉우리 · 카르스트","note":"사암이 오랜 침식으로 잘려 만들어진 수천 개의 봉우리가 숲처럼 솟은 지형입니다. 영화 아바타의 배경으로 알려졌습니다.","zoom":11.6,"bearing":60,"lat":29.11667,"lng":110.47839,"pois":[{"id":"zhangjiajie-1","name":"장자제 국가삼림공원","icon":"⛰️","lat":29.315305,"lng":110.434767,"zoom":13.2,"src":"Zhangjiajie National Forest Park, Wu Ling Yuan Qu, Zhang Jia Jie Shi, Hu Nan Sheng, China, 427403"},{"id":"zhangjiajie-2","name":"톈먼산","icon":"⛰️","lat":29.046809,"lng":110.482084,"zoom":13.4,"src":"Tianmen Mountain, Yongding District, Zhangjiajie, China, 427302"},{"id":"zhangjiajie-3","name":"우링위안","icon":"🏞️","lat":29.34589,"lng":110.55042,"zoom":12.6,"src":"Wulingyuan District, Zhangjiajie, Hunan, China"}]},{"id":"newdelhi","c":"IN","name":"뉴델리","en":"New Delhi","type":"cap","badge":"수도","short":"야무나강 · 계획 수도","note":"야무나강 서안에 방사형 도로로 계획된 수도입니다. 델리 구시가지와 새 시가지가 대조를 이룹니다.","zoom":11.4,"bearing":0,"lat":28.61393,"lng":77.208828,"pois":[{"id":"newdelhi-1","name":"인디아 게이트","icon":"🏛️","lat":28.611089,"lng":77.234518,"zoom":15.0,"src":"India Gate, New Delhi, Delhi, India"},{"id":"newdelhi-2","name":"구르가온 사이버시티","icon":"🏭","lat":28.496098,"lng":77.093136,"zoom":14.4,"src":"Cyber City, DLF Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India"},{"id":"newdelhi-3","name":"인디라간디 국제공항","icon":"✈️","lat":28.556144,"lng":77.099962,"zoom":13.6,"src":"Indira Gandhi Int'l Airport (DEL), New Delhi, Delhi 110037, India"}]},{"id":"mumbai","c":"IN","name":"뭄바이","en":"Mumbai","type":"sec","badge":"제2도시","short":"아라비아해 · 인도 경제수도","note":"아라비아해에 돌출한 반도에 자리한 인도 최대 항만·금융 도시입니다. 매립과 간척으로 도시가 계속 넓어졌습니다.","zoom":11.6,"bearing":-25,"lat":18.958235,"lng":72.831951,"pois":[{"id":"mumbai-1","name":"자와할랄네루항(JNPT)","icon":"⚓","lat":18.949936,"lng":72.951188,"zoom":13.8,"src":"Navi Mumbai, Maharashtra 400707, India"},{"id":"mumbai-2","name":"반드라쿠를라 컴플렉스","icon":"🏙️","lat":19.068789,"lng":72.870265,"zoom":14.8,"src":"Bandra Kurla Complex, Bandra East, Mumbai, Maharashtra, India"},{"id":"mumbai-3","name":"마린드라이브","icon":"🏖️","lat":18.943994,"lng":72.822581,"zoom":15.2,"src":"Marine Dr, Mumbai, Maharashtra, India"}]},{"id":"bengaluru","c":"IN","name":"벵갈루루","en":"Bengaluru","type":"third","badge":"제3도시","short":"데칸고원 · IT 산업","note":"해발 900m 데칸고원 위의 소프트웨어 산업 중심지입니다. 고원 지형 덕에 위도에 비해 서늘합니다.","zoom":11.6,"bearing":20,"lat":12.962896,"lng":77.57754,"pois":[{"id":"bengaluru-1","name":"일렉트로닉시티","icon":"🏭","lat":12.845215,"lng":77.660169,"zoom":14.2,"src":"Electronic City, Bengaluru, Karnataka, India"},{"id":"bengaluru-2","name":"화이트필드","icon":"🏙️","lat":12.96982,"lng":77.749972,"zoom":14.2,"src":"Whitefield, Bengaluru, Karnataka, India"},{"id":"bengaluru-3","name":"켐페고다 국제공항","icon":"✈️","lat":13.198909,"lng":77.706893,"zoom":13.6,"src":"Kempegowda International Airport Bengaluru (BLR), Devanahalli, Bengaluru, Karnataka 560300, India"}]},{"id":"jakarta","c":"ID","name":"자카르타","en":"Jakarta","type":"cap","badge":"수도","short":"자바섬 북안 · 거대 도시","note":"자바섬 북안의 하구 습지에 발달한 인도네시아 최대 도시입니다. 지반 침하와 홍수가 큰 과제입니다.","zoom":11.4,"bearing":-15,"lat":-6.194449,"lng":106.82292,"pois":[{"id":"jakarta-1","name":"탄중프리옥항","icon":"⚓","lat":-6.091944,"lng":106.881667,"zoom":13.8,"src":"Port of Tanjung Priok, Indonesia"},{"id":"jakarta-2","name":"자카르타 CBD(SCBD)","icon":"🏙️","lat":-6.227284,"lng":106.809215,"zoom":14.8,"src":"Sudirman Central Business District, RT.5/RW.3, Senayan, Kebayoran Baru, South Jakarta City, Jakarta, Indonesia"},{"id":"jakarta-3","name":"수카르노하타 공항","icon":"✈️","lat":-6.124843,"lng":106.660103,"zoom":13.4,"src":"Soekarno–Hatta International Airport, Jl. Raya Bandara Soekarno Hatta, RT.001/RW.010, Pajang, Kec. Benda, Kota Tangerang, Banten 15125, Indonesia"}]},{"id":"surabaya","c":"ID","name":"수라바야","en":"Surabaya","type":"sec","badge":"제2도시","short":"마두라 해협 · 무역항","note":"마두라 해협을 낀 동자바의 무역·공업 중심지입니다. 탄중페락항이 동부 인도네시아의 관문입니다.","zoom":11.8,"bearing":30,"lat":-7.257472,"lng":112.752088,"pois":[{"id":"surabaya-1","name":"탄중페락항","icon":"⚓","lat":-7.22195,"lng":112.73213,"zoom":14.4,"src":"Tanjung Perak, West Perak, Krembangan, Surabaya, East Java, Indonesia"},{"id":"surabaya-2","name":"SIER 수라바야 산업단지","icon":"🏭","lat":-7.330833,"lng":112.758275,"zoom":14.0,"src":"Jl. Rungkut Industri Raya No.10, Rungkut Tengah, Kec. Gn. Anyar, Surabaya, Jawa Timur 60293, Indonesia"},{"id":"surabaya-3","name":"수라마두 대교","icon":"🌉","lat":-7.208544,"lng":112.778679,"zoom":13.8,"src":"QQRH+HFM Suramadu Bridge, Jl. Tol Suramadu, Tambak Wedi, Kec. Kenjeran, Surabaya, Jawa Timur 60126, Indonesia"}]},{"id":"bali","c":"ID","name":"발리","en":"Bali","type":"tour","badge":"관광·지형","short":"화산섬 · 해안 관광","note":"화산이 만든 섬으로, 아궁산 같은 성층화산과 해안 단구가 어우러진 관광지입니다.","zoom":11.2,"bearing":-35,"lat":-8.409518,"lng":115.188916,"pois":[{"id":"bali-1","name":"아궁산","icon":"⛰️","lat":-8.343311,"lng":115.507058,"zoom":13.0,"src":"Mount Agung, Jungutan, Bebandem, Karangasem Regency, Bali, Indonesia"},{"id":"bali-2","name":"우붓","icon":"🏖️","lat":-8.506854,"lng":115.262478,"zoom":14.2,"src":"Ubud, Gianyar Regency, Bali, Indonesia"},{"id":"bali-3","name":"응우라라이 공항","icon":"✈️","lat":-8.746993,"lng":115.168166,"zoom":14.4,"src":"I Gusti Ngurah Rai International Airport (DPS), Jl. Airport Ngurah Rai, Tuban, Kec. Kuta Sel., Kabupaten Badung, Bali 80361, Indonesia"}]},{"id":"riyadh","c":"SA","name":"리야드","en":"Riyadh","type":"cap","badge":"수도","short":"아라비아고원 · 사막 수도","note":"아라비아고원의 와디 위에 세워진 사막의 수도입니다. 최근 금융지구가 급격히 확장되고 있습니다.","zoom":11.3,"bearing":0,"lat":24.713552,"lng":46.675296,"pois":[{"id":"riyadh-1","name":"킹 압둘라 금융지구","icon":"🏙️","lat":24.765867,"lng":46.643387,"zoom":14.6,"src":"KAFD, Al Aqiq, Riyadh Saudi Arabia"},{"id":"riyadh-2","name":"마스막 요새","icon":"🏛️","lat":24.631215,"lng":46.71338,"zoom":15.2,"src":"Masmak Fortress, Al Imam Turki Ibn Abd Allah Ibn Muhammad, Ad Dirah, Riyadh 12634, Saudi Arabia"},{"id":"riyadh-3","name":"킹 칼리드 국제공항","icon":"✈️","lat":24.959443,"lng":46.701083,"zoom":13.6,"src":"King Khalid International Airport (RUH), Airport Rd, King Khalid International Airport, Riyadh Saudi Arabia"}]},{"id":"jeddah","c":"SA","name":"제다","en":"Jeddah","type":"sec","badge":"제2도시","short":"홍해 항구 · 메카 관문","note":"홍해에 면한 항구로, 메카 성지순례의 관문입니다. 이슬람항은 홍해 최대 컨테이너 항만입니다.","zoom":11.6,"bearing":-25,"lat":21.529107,"lng":39.161062,"pois":[{"id":"jeddah-1","name":"제다 이슬람항","icon":"⚓","lat":21.483902,"lng":39.172644,"zoom":13.8,"src":"Al Kurnaysh Br Rd, Jeddah Islamic Seaport, Jeddah 22311, Saudi Arabia"},{"id":"jeddah-2","name":"알발라드 구시가지","icon":"🏛️","lat":21.486034,"lng":39.185422,"zoom":15.0,"src":"Historic Jeddah, Jeddah Saudi Arabia"},{"id":"jeddah-3","name":"킹 압둘아지즈 공항","icon":"✈️","lat":21.682999,"lng":39.166715,"zoom":13.6,"src":"M5M8+5M King Abdulaziz International Airport, King Abdulaziz International Airport, Jeddah 23635, Saudi Arabia"}]},{"id":"jubail","c":"SA","name":"주바일","en":"Jubail","type":"ind","badge":"공업·항구","short":"걸프만 석유화학 · 산업도시","note":"걸프만 연안에 조성된 세계 최대급 석유화학 산업도시입니다. 산업항과 플랜트가 해안을 따라 배열됩니다.","zoom":11.4,"bearing":15,"lat":26.959771,"lng":49.568742,"pois":[{"id":"jubail-1","name":"주바일 산업도시","icon":"🏭","lat":26.959771,"lng":49.568742,"zoom":13.2,"src":"Al Jubail Saudi Arabia"},{"id":"jubail-2","name":"킹파드 산업항","icon":"⚓","lat":27.005204,"lng":49.62499,"zoom":13.8,"src":"King Fahd Industrial Port, Al Jubail Saudi Arabia"},{"id":"jubail-3","name":"SABIC 주바일","icon":"🏭","lat":26.959771,"lng":49.568742,"zoom":14.0,"src":"Al Jubail Saudi Arabia"}]},{"id":"alula","c":"SA","name":"알울라","en":"AlUla","type":"tour","badge":"관광·지형","short":"사암 절벽 · 헤그라 유적","note":"사암 단애와 사막이 맞닿은 고대 나바테아 유적지입니다. 침식이 만든 바위 지형이 이어집니다.","zoom":11.4,"bearing":45,"lat":26.603139,"lng":37.929482,"pois":[{"id":"alula-1","name":"헤그라 유적","icon":"🏛️","lat":26.804012,"lng":37.95727,"zoom":13.8,"src":"Hegra Saudi Arabia"},{"id":"alula-2","name":"엘리펀트 락","icon":"🪨","lat":26.689195,"lng":37.981603,"zoom":14.4,"src":"Elephant Mountain 43539, Saudi Arabia"},{"id":"alula-3","name":"알울라 구시가지","icon":"🏜️","lat":26.603139,"lng":37.929482,"zoom":14.8,"src":"AlUla Saudi Arabia"}]},{"id":"ankara","c":"TR","name":"앙카라","en":"Ankara","type":"cap","badge":"수도","short":"아나톨리아 고원 · 계획 수도","note":"아나톨리아 고원 한가운데 자리한 수도입니다. 건조한 고원 기후와 넓은 신시가지가 특징입니다.","zoom":11.4,"bearing":0,"lat":39.933363,"lng":32.859742,"pois":[{"id":"ankara-1","name":"아느트카비르","icon":"🏛️","lat":39.924883,"lng":32.837079,"zoom":15.0,"src":"Mebusevleri, Anıttepe, Anıtkabir, 06570 Çankaya/Ankara, Türkiye"},{"id":"ankara-2","name":"크즐라이 광장","icon":"🏙️","lat":39.920722,"lng":32.853622,"zoom":15.2,"src":"Kızılay Meydanı, Devlet, 06420 Çankaya/Ankara, Türkiye"},{"id":"ankara-3","name":"에센보아 공항","icon":"✈️","lat":40.114946,"lng":32.992673,"zoom":13.6,"src":"Ankara Esenboga Airport (ESB), Esenboğa Merkez, Özal Bulvarı, 06750 Çubuk/Ankara, Türkiye"}]},{"id":"istanbul","c":"TR","name":"이스탄불","en":"Istanbul","type":"sec","badge":"제2도시","short":"보스포루스 해협 · 두 대륙","note":"보스포루스 해협을 사이에 두고 유럽과 아시아에 걸친 도시입니다. 해협이 흑해와 지중해를 잇습니다.","zoom":11.5,"bearing":-30,"lat":41.008238,"lng":28.978359,"pois":[{"id":"istanbul-1","name":"보스포루스 대교","icon":"🌉","lat":41.045549,"lng":29.034024,"zoom":14.0,"src":"Bosphorus Bridge, Kuzguncuk, 15 Temmuz Şehitler Köprüsü, 34000 Üsküdar/İstanbul, Türkiye"},{"id":"istanbul-2","name":"하이데르파샤항","icon":"⚓","lat":41.005368,"lng":29.011491,"zoom":14.6,"src":"Selimiye, 34668 Üsküdar/İstanbul, Türkiye"},{"id":"istanbul-3","name":"그랜드 바자르","icon":"🏛️","lat":41.010685,"lng":28.968068,"zoom":15.2,"src":"Beyazıt, 34126 Fatih/İstanbul, Türkiye"}]},{"id":"cappadocia","c":"TR","name":"카파도키아","en":"Cappadocia","type":"tour","badge":"관광·지형","short":"화산재 응회암 · 버섯바위","note":"화산재가 굳은 응회암이 침식되어 만들어진 기둥·계곡 지형입니다. 지하도시도 이 연약한 암석을 파서 만들었습니다.","zoom":11.5,"bearing":55,"lat":38.658664,"lng":34.85316,"pois":[{"id":"cappadocia-1","name":"괴레메 계곡","icon":"🪨","lat":38.643056,"lng":34.828889,"zoom":14.4,"src":"Göreme, Aydınlı - Orta, 50180 Göreme/Nevşehir Merkez/Nevşehir, Türkiye"},{"id":"cappadocia-2","name":"우치히사르 성","icon":"🏛️","lat":38.629906,"lng":34.805403,"zoom":14.8,"src":"Tekelli, 50240 Uçhisar/Nevşehir Merkez/Nevşehir, Türkiye"},{"id":"cappadocia-3","name":"데브렌트 계곡","icon":"🏞️","lat":38.658664,"lng":34.85316,"zoom":14.4,"src":"Cappadocia, Türkiye"}]},{"id":"canberra","c":"AU","name":"캔버라","en":"Canberra","type":"cap","badge":"수도","short":"계획 수도 · 인공호","note":"시드니와 멜버른 사이에 계획된 수도입니다. 몰런글로강을 막아 만든 인공호가 도시 중심을 가릅니다.","zoom":11.6,"bearing":0,"lat":-35.280185,"lng":149.131032,"pois":[{"id":"canberra-1","name":"호주 국회의사당","icon":"🏛️","lat":-35.308061,"lng":149.124504,"zoom":14.8,"src":"Parliament Dr, Canberra ACT 2600, Australia"},{"id":"canberra-2","name":"레이크 벌리 그리핀","icon":"🏞️","lat":-35.295121,"lng":149.114222,"zoom":13.6,"src":"Lake Burley Griffin, Australian Capital Territory, Australia"},{"id":"canberra-3","name":"캔버라 공항","icon":"✈️","lat":-35.305303,"lng":149.193307,"zoom":13.8,"src":"Canberra Airport (CBR), 21 Terminal Ave, Canberra Airport ACT 2609, Australia"}]},{"id":"sydney","c":"AU","name":"시드니","en":"Sydney","type":"sec","badge":"제2도시","short":"포트잭슨만 · 최대 도시","note":"포트잭슨만의 깊은 침수 골짜기를 끼고 발달한 호주 최대 도시입니다. 해안선이 매우 복잡합니다.","zoom":11.4,"bearing":-20,"lat":-33.86225,"lng":151.207684,"pois":[{"id":"sydney-1","name":"포트보타니 컨테이너항","icon":"⚓","lat":-33.975946,"lng":151.215461,"zoom":14.0,"src":"Port Botany NSW 2036, Australia"},{"id":"sydney-2","name":"시드니 오페라하우스","icon":"🏛️","lat":-33.856784,"lng":151.215297,"zoom":15.0,"src":"Bennelong Point, Sydney NSW 2000, Australia"},{"id":"sydney-3","name":"본다이 비치","icon":"🏖️","lat":-33.88912,"lng":151.270399,"zoom":14.8,"src":"Bondi Beach NSW 2026, Australia"}]},{"id":"melbourne","c":"AU","name":"멜버른","en":"Melbourne","type":"third","badge":"제3도시","short":"포트필립만 · 계획 도시","note":"포트필립만 북단에 자리한 호주 제2의 도시입니다. 격자형 도심과 넓은 항만이 특징입니다.","zoom":11.4,"bearing":15,"lat":-37.813628,"lng":144.963058,"pois":[{"id":"melbourne-1","name":"멜버른항","icon":"⚓","lat":-37.836843,"lng":144.927988,"zoom":13.8,"src":"Port Melbourne VIC 3207, Australia"},{"id":"melbourne-2","name":"페더레이션 스퀘어","icon":"🏙️","lat":-37.817979,"lng":144.969058,"zoom":15.2,"src":"Swanston St & Flinders St, Melbourne VIC 3000, Australia"},{"id":"melbourne-3","name":"세인트킬다 비치","icon":"🏖️","lat":-37.867877,"lng":144.974005,"zoom":14.8,"src":"St Kilda beach, Victoria, Australia"}]},{"id":"porthedland","c":"AU","name":"포트헤들랜드","en":"Port Hedland","type":"ind","badge":"공업·항구","short":"철광석 수출 · 필바라","note":"필바라 철광석을 실어 내는 세계 최대 벌크 수출항입니다. 인구는 적지만 처리 물동량이 막대합니다.","zoom":11.4,"bearing":10,"lat":-20.311052,"lng":118.609443,"pois":[{"id":"porthedland-1","name":"포트헤들랜드항","icon":"⚓","lat":-20.311052,"lng":118.609443,"zoom":13.4,"src":"Port Hedland WA 6721, Australia"},{"id":"porthedland-2","name":"넬슨포인트 철광석 터미널","icon":"🏭","lat":-20.31588,"lng":118.591212,"zoom":14.4,"src":"Lot 6254 Wilson St, Port Hedland WA 6721, Australia"},{"id":"porthedland-3","name":"피누케인섬","icon":"⚓","lat":-20.304189,"lng":118.559371,"zoom":14.2,"src":"Finucane Island, Western Australia, Australia"}]},{"id":"gbr","c":"AU","name":"그레이트배리어리프","en":"Great Barrier Reef","type":"tour","badge":"관광·지형","short":"세계 최대 산호초","note":"산호 폴립이 만든 세계 최대 산호초 지대입니다. 수심과 수온 변화에 따라 산호 지형이 달라집니다.","zoom":10.8,"bearing":30,"lat":-20.351882,"lng":148.957251,"pois":[{"id":"gbr-1","name":"하트리프","icon":"🌊","lat":-20.607986,"lng":147.825395,"zoom":14.0,"src":"Whitsunday, QLD, Australia"},{"id":"gbr-2","name":"화이트헤이븐 비치","icon":"🏝️","lat":-20.282432,"lng":149.038854,"zoom":14.4,"src":"Whitehaven Beach, Queensland, Australia"},{"id":"gbr-3","name":"에어리비치","icon":"⛵","lat":-20.267753,"lng":148.715563,"zoom":14.2,"src":"Airlie Beach QLD 4802, Australia"}]},{"id":"washington","c":"US","name":"워싱턴 D.C.","en":"Washington D.C.","type":"cap","badge":"수도","short":"포토맥강 · 계획 수도","note":"포토맥강이 곡류하는 곳에 계획된 수도입니다. 강 건너편과 서쪽에 완만한 구릉이 펼쳐집니다.","zoom":11.7,"bearing":0,"lat":38.907287,"lng":-77.036927,"pois":[{"id":"washington-1","name":"내셔널몰","icon":"🏛️","lat":38.887514,"lng":-77.036393,"zoom":14.6,"src":"National Mall, Washington, DC, USA"},{"id":"washington-2","name":"조지타운 워터프런트","icon":"⚓","lat":38.901209,"lng":-77.06014,"zoom":15.2,"src":"The Georgetown Waterfront, 2900 K St NW #509, Washington, DC 20037, USA"},{"id":"washington-3","name":"K스트리트 업무지구","icon":"🏙️","lat":38.902527,"lng":-77.032019,"zoom":15.2,"src":"K St NW, Washington, DC, USA"}]},{"id":"newyork","c":"US","name":"뉴욕","en":"New York","type":"sec","badge":"제2도시","short":"맨해튼 섬 · 하구 항만","note":"맨해튼 섬과 허드슨강 하구에 발달한 세계 금융 중심지입니다. 항만은 뉴저지 쪽에 펼쳐집니다.","zoom":11.9,"bearing":-25,"lat":40.712775,"lng":-74.005973,"pois":[{"id":"newyork-1","name":"포트 뉴어크-엘리자베스","icon":"⚓","lat":40.69001,"lng":-74.151753,"zoom":14.0,"src":"241 Calcutta St, Newark, NJ 07114, USA"},{"id":"newyork-2","name":"타임스퀘어","icon":"🏙️","lat":40.757975,"lng":-73.985543,"zoom":15.2,"src":"Manhattan, NY 10036, USA"},{"id":"newyork-3","name":"레드훅 컨테이너터미널","icon":"⚓","lat":40.683972,"lng":-74.006243,"zoom":14.8,"src":"Red Hook Terminal, 70 Hamilton Ave, Brooklyn, NY 11231, USA"}]},{"id":"losangeles","c":"US","name":"로스앤젤레스","en":"Los Angeles","type":"third","badge":"제3도시","short":"분지 · 태평양 항만","note":"산지와 바다 사이 넓은 분지에 펼쳐진 도시입니다. 항만은 남쪽 샌피드로만에 이어집니다.","zoom":11.2,"bearing":-20,"lat":34.054908,"lng":-118.242643,"pois":[{"id":"losangeles-1","name":"LA항","icon":"⚓","lat":33.739546,"lng":-118.259969,"zoom":13.4,"src":"Port of Los Angeles, Los Angeles, CA, USA"},{"id":"losangeles-2","name":"롱비치항","icon":"⚓","lat":33.754185,"lng":-118.216458,"zoom":13.4,"src":"Port of Long Beach, Long Beach, CA 90802, USA"},{"id":"losangeles-3","name":"다운타운 LA","icon":"🏙️","lat":34.055691,"lng":-118.24877,"zoom":15.0,"src":"Downtown Los Angeles, Los Angeles, CA, USA"}]},{"id":"houston","c":"US","name":"휴스턴","en":"Houston","type":"ind","badge":"공업·항구","short":"석유화학 · 걸프만","note":"멕시코만으로 이어지는 선박운하를 따라 석유화학 단지가 늘어선 미국 최대 석유화학 도시입니다.","zoom":11.4,"bearing":10,"lat":29.760077,"lng":-95.370111,"pois":[{"id":"houston-1","name":"휴스턴항(선박운하)","icon":"⚓","lat":29.575621,"lng":-95.044788,"zoom":13.4,"src":"Houston Ship Channel, Texas, USA"},{"id":"houston-2","name":"베이타운 정유단지","icon":"🏭","lat":29.745041,"lng":-95.001213,"zoom":13.8,"src":"P2V2+XVW, 3525 Decker Dr, Baytown, TX 77520, USA"},{"id":"houston-3","name":"휴스턴 선박운하","icon":"🏭","lat":29.575621,"lng":-95.044788,"zoom":13.2,"src":"Houston Ship Channel, Texas, USA"}]},{"id":"grandcanyon","c":"US","name":"그랜드캐니언","en":"Grand Canyon","type":"tour","badge":"관광·지형","short":"콜로라도강 · 대협곡","note":"콜로라도강이 콜로라도고원을 600만 년 넘게 깎아 만든 대협곡입니다. 지층이 수평으로 드러납니다.","zoom":11.0,"bearing":20,"lat":36.055443,"lng":-112.138358,"pois":[{"id":"grandcanyon-1","name":"사우스림","icon":"⛰️","lat":36.055443,"lng":-112.138358,"zoom":13.6,"src":"Grand Canyon Village, AZ 86023, USA"},{"id":"grandcanyon-2","name":"매더포인트","icon":"⛰️","lat":36.061715,"lng":-112.107722,"zoom":14.6,"src":"Rim Trail, Grand Canyon Village, AZ 86023, USA"},{"id":"grandcanyon-3","name":"데저트뷰","icon":"🏞️","lat":36.041083,"lng":-111.827727,"zoom":14.0,"src":"Desert Vw Rd, Arizona 86023, USA"}]},{"id":"ottawa","c":"CA","name":"오타와","en":"Ottawa","type":"cap","badge":"수도","short":"오타와강 · 국경 수도","note":"오타와강을 사이에 두고 퀘벡주와 마주한 수도입니다. 리도운하가 도시를 남북으로 가릅니다.","zoom":11.7,"bearing":0,"lat":45.420057,"lng":-75.70034,"pois":[{"id":"ottawa-1","name":"팔러먼트힐","icon":"🏛️","lat":45.423594,"lng":-75.700929,"zoom":15.0,"src":"Wellington St, Ottawa, ON K1A 0A9, Canada"},{"id":"ottawa-2","name":"리도운하","icon":"🏞️","lat":45.396437,"lng":-75.692058,"zoom":13.8,"src":"Rideau Canal, Ottawa, ON, Canada"},{"id":"ottawa-3","name":"오타와 공항","icon":"✈️","lat":45.320169,"lng":-75.665622,"zoom":13.8,"src":"Ottawa International Airport (YOW), 1000 Airport Parkway Private, Ottawa, ON K1V 9B4, Canada"}]},{"id":"toronto","c":"CA","name":"토론토","en":"Toronto","type":"sec","badge":"제2도시","short":"온타리오호 · 최대 도시","note":"온타리오호 북안에 자리한 캐나다 최대 도시입니다. 호안 매립지에 항만과 섬이 있습니다.","zoom":11.6,"bearing":-15,"lat":43.654825,"lng":-79.388447,"pois":[{"id":"toronto-1","name":"토론토항","icon":"⚓","lat":43.654825,"lng":-79.388447,"zoom":14.2,"src":"Toronto, ON, Canada"},{"id":"toronto-2","name":"CN타워","icon":"🏙️","lat":43.642566,"lng":-79.387057,"zoom":15.2,"src":"290 Bremner Blvd, Toronto, ON M5V 3L9, Canada"},{"id":"toronto-3","name":"토론토 아일랜즈","icon":"🏝️","lat":43.621413,"lng":-79.378841,"zoom":14.2,"src":"Toronto Islands, St Lawrence-East Bayfront-The Islands, ON, Canada"}]},{"id":"vancouver","c":"CA","name":"밴쿠버","en":"Vancouver","type":"third","badge":"제3도시","short":"태평양 연안 · 산과 바다","note":"해안 산지와 만이 맞닿은 태평양 항구 도시입니다. 아시아와 북미를 잇는 물류 거점입니다.","zoom":11.6,"bearing":-30,"lat":49.282729,"lng":-123.120738,"pois":[{"id":"vancouver-1","name":"밴쿠버항","icon":"⚓","lat":49.31126,"lng":-123.109428,"zoom":13.6,"src":"W 1st St, North Vancouver, BC V7P 1A9, Canada"},{"id":"vancouver-2","name":"캐나다 플레이스","icon":"🏙️","lat":49.288174,"lng":-123.115711,"zoom":15.0,"src":"Canada Pl, Vancouver, BC, Canada"},{"id":"vancouver-3","name":"스탠리파크","icon":"🌲","lat":49.304258,"lng":-123.144252,"zoom":14.2,"src":"Stanley Park, Vancouver, BC V6G 1Z4, Canada"}]},{"id":"mexicocity","c":"MX","name":"멕시코시티","en":"Mexico City","type":"cap","badge":"수도","short":"고원 분지 · 거대 도시","note":"해발 2,240m의 멕시코고원 분지에 자리한 거대 도시입니다. 주변 화산이 분지를 둘러쌉니다.","zoom":11.4,"bearing":-10,"lat":19.432608,"lng":-99.133208,"pois":[{"id":"mexicocity-1","name":"소칼로 광장","icon":"🏛️","lat":19.432642,"lng":-99.133321,"zoom":15.0,"src":"Pl. de la Constitución S/N, Centro Histórico de la Cdad. de México, Centro, Cuauhtémoc, 06010 Ciudad de México, CDMX, Mexico"},{"id":"mexicocity-2","name":"파세오 데 라 레포르마","icon":"🏙️","lat":19.42597,"lng":-99.193699,"zoom":14.8,"src":"Av. P.º de la Reforma, Ciudad de México, CDMX, Mexico"},{"id":"mexicocity-3","name":"베니토후아레스 공항","icon":"✈️","lat":19.436076,"lng":-99.071908,"zoom":13.6,"src":"Mexico City International Airport Benito Juárez (MEX), Av. Capitán Carlos León S/N, Peñón de los Baños, Venustiano Carranza, 15620 Ciudad de México, CDMX, Mexico"}]},{"id":"monterrey","c":"MX","name":"몬테레이","en":"Monterrey","type":"sec","badge":"제2도시","short":"철강 · 산업 도시","note":"시에라마드레 오리엔탈 산기슭에 자리한 멕시코의 철강·산업 중심지입니다.","zoom":11.6,"bearing":15,"lat":25.686614,"lng":-100.316113,"pois":[{"id":"monterrey-1","name":"테르니움 몬테레이 철강","icon":"🏭","lat":25.686614,"lng":-100.316113,"zoom":13.8,"src":"Monterrey, Nuevo Leon, Mexico"},{"id":"monterrey-2","name":"아포다카 산업단지","icon":"🏭","lat":25.76534,"lng":-100.163832,"zoom":13.8,"src":"66603, Av. Parque Industrial Monterrey 13, Parque Industrial Monterrey, 66603 Cdad. Apodaca, N.L., Mexico"},{"id":"monterrey-3","name":"마크로플라자","icon":"🏙️","lat":25.669229,"lng":-100.309919,"zoom":15.0,"src":"Centro, 64000 Monterrey, N.L., Mexico"}]},{"id":"cancun","c":"MX","name":"칸쿤","en":"Cancún","type":"tour","badge":"관광·지형","short":"카리브해 · 산호초 해안","note":"유카탄반도 북동단의 모래섬 위에 만든 관광지입니다. 앞바다에 산호초와 지하수 동굴(세노테)이 있습니다.","zoom":11.8,"bearing":40,"lat":21.161908,"lng":-86.851528,"pois":[{"id":"cancun-1","name":"칸쿤 호텔지대","icon":"🏖️","lat":21.134237,"lng":-86.746181,"zoom":14.2,"src":"Hotel Zone, Cancún, Quintana Roo, Mexico"},{"id":"cancun-2","name":"이슬라 무헤레스","icon":"🏝️","lat":21.236644,"lng":-86.73578,"zoom":14.0,"src":"Isla Mujeres, Q.R., Mexico"},{"id":"cancun-3","name":"푸에르토 후아레스","icon":"🌊","lat":21.182353,"lng":-86.808626,"zoom":14.8,"src":"Puerto Juarez, Juárez, 77525 Cancún, Q.R., Mexico"}]},{"id":"brasilia","c":"BR","name":"브라질리아","en":"Brasília","type":"cap","badge":"수도","short":"항공기 모양 계획도시","note":"1950년대 항공기 모양으로 계획된 내륙의 수도입니다. 고원 위에 인공 호수가 함께 조성되었습니다.","zoom":11.3,"bearing":0,"lat":-15.797515,"lng":-47.891887,"pois":[{"id":"brasilia-1","name":"삼권광장","icon":"🏙️","lat":-15.800305,"lng":-47.86268,"zoom":15.0,"src":"Praça dos Três Poderes - Plano Piloto, Brasília - DF, Brazil"},{"id":"brasilia-2","name":"파라노아호","icon":"🏞️","lat":-15.832551,"lng":-47.847669,"zoom":14.0,"src":"Paranoá Lake - Brasilia, Brasília - Federal District, Brazil"},{"id":"brasilia-3","name":"브라질리아 공항","icon":"✈️","lat":-15.870691,"lng":-47.919348,"zoom":13.8,"src":"Aeroporto Internacional de Brasília Presidente Juscelino Kubitschek (BSB) - Lago Sul, Brasília - DF, 71608-900, Brazil"}]},{"id":"saopaulo","c":"BR","name":"상파울루","en":"São Paulo","type":"sec","badge":"제2도시","short":"남미 최대 도시 · 고원","note":"브라질 고원에 자리한 남미 최대 도시입니다. 관문 항만인 산투스항과 ABC 산업지대가 함께 움직입니다.","zoom":11.1,"bearing":15,"lat":-23.555771,"lng":-46.639557,"pois":[{"id":"saopaulo-1","name":"파울리스타 대로","icon":"🏙️","lat":-23.561355,"lng":-46.656494,"zoom":15.2,"src":"Av. Paulista, São Paulo - SP, Brazil"},{"id":"saopaulo-2","name":"ABC 산업지대(상투안드레)","icon":"🏭","lat":-23.687669,"lng":-46.493085,"zoom":13.8,"src":"Santo André, São Paulo, Brazil"},{"id":"saopaulo-3","name":"그루 공항","icon":"✈️","lat":-23.430218,"lng":-46.471671,"zoom":13.6,"src":"São Paulo/Guarulhos–Governor André Franco Montoro Int'l Airport (GRU) - Rod. Hélio Smidt, s/nº - Aeroporto, Guarulhos - SP, 07190-100, Brazil"}]},{"id":"rio","c":"BR","name":"리우데자네이루","en":"Rio de Janeiro","type":"third","badge":"제3도시","short":"화강암 돔 · 과나바라만","note":"화강암 돔 산지(슈가로프·코르코바두)와 과나바라만이 만나는 세계적인 경관 도시입니다.","zoom":11.9,"bearing":-18,"lat":-22.906847,"lng":-43.172897,"pois":[{"id":"rio-1","name":"리우항","icon":"⚓","lat":-22.898082,"lng":-43.180809,"zoom":14.6,"src":"Porto do Rio de Janeiro - R. Acre, 21 - Centro, Rio de Janeiro - RJ, 20081-000, Brazil"},{"id":"rio-2","name":"슈가로프산","icon":"⛰️","lat":-22.949259,"lng":-43.154576,"zoom":14.4,"src":"Sugarloaf Mountain - Urca, Rio de Janeiro, Brazil"},{"id":"rio-3","name":"코파카바나 해변","icon":"🏖️","lat":-22.973873,"lng":-43.18531,"zoom":15.0,"src":"Copacabana Beach, Rio de Janeiro, Brazil"}]},{"id":"santos","c":"BR","name":"산투스","en":"Santos","type":"ind","badge":"공업·항구","short":"남미 최대 항만 · 코상 산단","note":"상파울루의 관문 항구이자 브라질 최대 컨테이너 항만입니다. 뒤편 코상에는 석유화학·철강 단지가 있습니다.","zoom":11.8,"bearing":20,"lat":-23.95922,"lng":-46.331779,"pois":[{"id":"santos-1","name":"산투스항","icon":"⚓","lat":-23.964183,"lng":-46.302296,"zoom":13.8,"src":"Avenida Conselheiro Rodrigues Alves, S/N - Porto Macuco, Santos - SP, 11015-900, Brazil"},{"id":"santos-2","name":"코상 산업단지","icon":"🏭","lat":-23.891821,"lng":-46.424839,"zoom":13.8,"src":"Cubatão, São Paulo, Brazil"},{"id":"santos-3","name":"폰타다프라이아","icon":"🏖️","lat":-23.982137,"lng":-46.299935,"zoom":15.0,"src":"Ponta da Praia, Santos - São Paulo, Brazil"}]},{"id":"iguazu","c":"BR","name":"이구아수 폭포","en":"Iguazu Falls","type":"tour","badge":"관광·지형","short":"현무암 대지 · 거대 폭포","note":"현무암 지대를 깎은 이구아수강이 2.7km에 걸쳐 270여 개 폭포로 떨어지는 지형입니다.","zoom":11.0,"bearing":45,"lat":-25.51651,"lng":-54.585403,"pois":[{"id":"iguazu-1","name":"이구아수 폭포(악마의 목구멍)","icon":"🌊","lat":-25.695259,"lng":-54.436666,"zoom":14.0,"src":"Devil's Throat, Misiones Province, Argentina"},{"id":"iguazu-2","name":"이타이푸 댐","icon":"🏭","lat":-25.408056,"lng":-54.588889,"zoom":13.6,"src":"Usina Hidrelétrica de Itaipu - Itaipu Binacional, Foz do Iguaçu - PR, Brazil"},{"id":"iguazu-3","name":"폭스두이구아수","icon":"🏞️","lat":-25.51651,"lng":-54.585403,"zoom":13.6,"src":"Foz do Iguaçu, Paraná, Brazil"}]},{"id":"buenosaires","c":"AR","name":"부에노스아이레스","en":"Buenos Aires","type":"cap","badge":"수도","short":"라플라타 하구 · 항만 수도","note":"라플라타강 하구 서안에 자리한 수도입니다. 넓은 평야 팜파스의 농산물이 이 항구로 모입니다.","zoom":11.5,"bearing":-20,"lat":-34.603674,"lng":-58.382121,"pois":[{"id":"buenosaires-1","name":"푸에르토 마데로","icon":"⚓","lat":-34.617719,"lng":-58.362056,"zoom":14.8,"src":"Puerto Madero, Buenos Aires, Argentina"},{"id":"buenosaires-2","name":"오벨리스코","icon":"🏛️","lat":-34.6037,"lng":-58.381621,"zoom":15.2,"src":"9JW9+G9, C1010 Buenos Aires, Argentina"},{"id":"buenosaires-3","name":"에세이사 공항","icon":"✈️","lat":-34.81647,"lng":-58.537242,"zoom":13.4,"src":"Ezeiza International Airport (EZE), AU Tte. Gral. Pablo Riccheri Km 33,5, B1802 Ezeiza, Provincia de Buenos Aires, Argentina"}]},{"id":"cordoba","c":"AR","name":"코르도바","en":"Córdoba","type":"sec","badge":"제2도시","short":"팜파스 · 내륙 산업도시","note":"팜파스 북서쪽에 자리한 아르헨티나 제2의 도시입니다. 자동차·농기계 산업이 발달했습니다.","zoom":11.6,"bearing":10,"lat":-31.420083,"lng":-64.188776,"pois":[{"id":"cordoba-1","name":"코르도바 도심","icon":"🏙️","lat":-31.414849,"lng":-64.179218,"zoom":15.0,"src":"Center, X5000 Córdoba, Córdoba Province, Argentina"},{"id":"cordoba-2","name":"르노 코르도바 공장","icon":"🏭","lat":-31.356922,"lng":-64.251223,"zoom":14.0,"src":"Carlos Federico Gauss 5649, X5000 Córdoba, Argentina"},{"id":"cordoba-3","name":"파하스블랑카스 공항","icon":"✈️","lat":-31.315515,"lng":-64.21366,"zoom":13.6,"src":"Ingeniero Aeronáutico Ambrosio L.V. Taravella International Airport, Av. La Voz del Interior 8500, Córdoba, Argentina"}]},{"id":"elcalafate","c":"AR","name":"엘칼라파테","en":"El Calafate","type":"tour","badge":"관광·지형","short":"파타고니아 빙하","note":"파타고니아 남부 빙원에서 흘러나온 페리토모레노 빙하의 관문 도시입니다. 빙하가 호수까지 밀려옵니다.","zoom":11.2,"bearing":-40,"lat":-50.337969,"lng":-72.264798,"pois":[{"id":"elcalafate-1","name":"페리토모레노 빙하","icon":"🧊","lat":-50.49673,"lng":-73.137661,"zoom":13.4,"src":"Perito Moreno Glacier, Santa Cruz Province, Argentina"},{"id":"elcalafate-2","name":"로스글라시아레스 국립공원","icon":"🏞️","lat":-50.330556,"lng":-73.234167,"zoom":11.8,"src":"Parque Nacional Los Glaciares, Santa Cruz, Argentina"},{"id":"elcalafate-3","name":"엘칼라파테 공항","icon":"✈️","lat":-50.283891,"lng":-72.053669,"zoom":13.8,"src":"Aeropuerto Internacional Comandante Armando Tola de El Calafate, Estancia Quien Sabe, Santa Cruz, Argentina"}]},{"id":"london","c":"GB","name":"런던","en":"London","type":"cap","badge":"수도","short":"템스강 · 세계 금융도시","note":"템스강이 곡류하며 흐르는 분지에 발달한 세계적 금융도시입니다. 대도시권이 넓게 퍼져 있습니다.","zoom":11.5,"bearing":-12,"lat":51.507218,"lng":-0.127586,"pois":[{"id":"london-1","name":"틸버리항","icon":"⚓","lat":51.457327,"lng":0.35232,"zoom":13.8,"src":"Port of Tilbury, Tilbury Docks, Tilbury RM18 7LA, UK"},{"id":"london-2","name":"카나리워프","icon":"🏙️","lat":51.505622,"lng":-0.026413,"zoom":15.2,"src":"Canary Wharf Estate, London, UK"},{"id":"london-3","name":"시티 오브 런던","icon":"🏛️","lat":51.513407,"lng":-0.089044,"zoom":15.2,"src":"City of London, London, UK"}]},{"id":"birmingham","c":"GB","name":"버밍엄","en":"Birmingham","type":"sec","badge":"제2도시","short":"산업혁명 · 공업 도시","note":"인구 기준 영국의 제2도시입니다. 산업혁명을 이끈 공업 도시들의 중심지였습니다.","zoom":11.9,"bearing":20,"lat":52.482269,"lng":-1.890008,"pois":[{"id":"birmingham-1","name":"불링","icon":"🏙️","lat":52.477404,"lng":-1.893755,"zoom":15.2,"src":"Bullring, Birmingham, UK"},{"id":"birmingham-2","name":"롱브리지 자동차 공장터","icon":"🏭","lat":52.388445,"lng":-1.977676,"zoom":14.8,"src":"Longbridge, Birmingham, UK"},{"id":"birmingham-3","name":"버밍엄 공항·NEC","icon":"✈️","lat":52.452374,"lng":-1.743508,"zoom":14.0,"src":"Birmingham Airport (BHX), Birmingham B26 3QJ, UK"}]},{"id":"edinburgh","c":"GB","name":"에든버러","en":"Edinburgh","type":"third","badge":"제3도시","short":"화산암 언덕 · 해안 수도","note":"화산 활동으로 만들어진 언덕(아서스 시트)과 포스만 해안이 어우러진 스코틀랜드의 옛 수도입니다.","zoom":12.0,"bearing":150,"lat":55.953252,"lng":-3.188267,"pois":[{"id":"edinburgh-1","name":"에든버러성","icon":"🏛️","lat":55.948595,"lng":-3.199914,"zoom":15.2,"src":"Castlehill, Edinburgh EH1 2NG, UK"},{"id":"edinburgh-2","name":"리스항","icon":"⚓","lat":55.978123,"lng":-3.166358,"zoom":14.8,"src":"Port of Leith, Leith, Edinburgh EH6 7BF, UK"},{"id":"edinburgh-3","name":"아서스 시트","icon":"⛰️","lat":55.944083,"lng":-3.161832,"zoom":14.6,"src":"Arthur's Seat, Edinburgh EH15 3PY, UK"}]},{"id":"paris","c":"FR","name":"파리","en":"Paris","type":"cap","badge":"수도","short":"센강 곡류 · 파리 분지","note":"센강이 곡류하며 지나는 파리 분지의 중심입니다. 방사형 도로 구조가 지도에서도 뚜렷합니다.","zoom":11.6,"bearing":-20,"lat":48.857548,"lng":2.351377,"pois":[{"id":"paris-1","name":"라데팡스","icon":"🏙️","lat":48.889736,"lng":2.241843,"zoom":15.0,"src":"La Défense, France"},{"id":"paris-2","name":"에펠탑","icon":"🏛️","lat":48.85837,"lng":2.294481,"zoom":15.2,"src":"Av. Gustave Eiffel, 75007 Paris, France"},{"id":"paris-3","name":"주네빌리에 항만","icon":"⚓","lat":48.936533,"lng":2.26652,"zoom":14.4,"src":"62 Rte Principale du Port, 92230 Gennevilliers, France"}]},{"id":"marseille","c":"FR","name":"마르세유","en":"Marseille","type":"sec","badge":"제2도시","short":"지중해 석회암 해안","note":"지중해 석회암 해안(칼랑크)과 항만이 발달한 프랑스 남부 최대 도시입니다. 항만은 서쪽 포스까지 이어집니다.","zoom":12.0,"bearing":60,"lat":43.302574,"lng":5.369074,"pois":[{"id":"marseille-1","name":"포스 항만·석유화학단지","icon":"🏭","lat":43.437882,"lng":4.945711,"zoom":13.3,"src":"Fos-sur-Mer, France"},{"id":"marseille-2","name":"라베라 석유화학단지","icon":"🏭","lat":43.388073,"lng":5.030569,"zoom":14.0,"src":"Lavéra, 13117 Martigues, France"},{"id":"marseille-3","name":"마르세유 구항","icon":"⚓","lat":43.294465,"lng":5.364515,"zoom":15.0,"src":"Old Port of Marseille, France"}]},{"id":"lyon","c":"FR","name":"리옹","en":"Lyon","type":"third","badge":"제3도시","short":"론강·손강 합류","note":"론강과 손강이 합류하는 지점에 자리한 교통·산업 중심지입니다. 두 강 사이에 구시가지가 있습니다.","zoom":12.3,"bearing":-30,"lat":45.764043,"lng":4.835659,"pois":[{"id":"lyon-1","name":"콩플루언스","icon":"🏙️","lat":45.739769,"lng":4.818331,"zoom":15.0,"src":"La Confluence, Lyon, France"},{"id":"lyon-2","name":"페장 정유공장","icon":"🏭","lat":45.673026,"lng":4.860246,"zoom":14.4,"src":"69320 Feyzin, France"},{"id":"lyon-3","name":"벨쿠르 광장","icon":"🏙️","lat":45.757746,"lng":4.832148,"zoom":15.4,"src":"Place Bellecour, Pl. Bellecour, 69002 Lyon, France"}]},{"id":"berlin","c":"DE","name":"베를린","en":"Berlin","type":"cap","badge":"수도","short":"슈프레강 · 분단의 수도","note":"슈프레강과 슈판다우 운하가 지나는 평야에 자리한 수도입니다. 냉전 분단의 흔적이 도시 구조에 남아 있습니다.","zoom":11.5,"bearing":0,"lat":52.520007,"lng":13.404954,"pois":[{"id":"berlin-1","name":"브란덴부르크문","icon":"🏛️","lat":52.516275,"lng":13.377704,"zoom":15.2,"src":"Pariser Platz, 10117 Berlin, Germany"},{"id":"berlin-2","name":"베를린 중앙역","icon":"🏙️","lat":52.525084,"lng":13.369402,"zoom":15.0,"src":"Berlin Hauptbahnhof, Hauptbahnhof, Europaplatz 1, 10557 Berlin, Germany"},{"id":"berlin-3","name":"베를린 브란덴부르크 공항","icon":"✈️","lat":52.364964,"lng":13.501047,"zoom":13.6,"src":"Berlin Brandenburg Airport (BER), Melli-Beese-Ring 1, 12529 Schönefeld, Germany"}]},{"id":"hamburg","c":"DE","name":"함부르크","en":"Hamburg","type":"sec","badge":"제2도시","short":"엘베강 하구 · 독일 최대 항만","note":"엘베강 하구에서 북해로 나가는 독일 최대 항만 도시입니다. 창고지구와 갑문이 도시 경관을 이룹니다.","zoom":11.6,"bearing":-20,"lat":53.548828,"lng":9.98717,"pois":[{"id":"hamburg-1","name":"함부르크항","icon":"⚓","lat":53.50943,"lng":9.965477,"zoom":13.6,"src":"Port of Hamburg, Hamburg, Germany"},{"id":"hamburg-2","name":"하펜시티","icon":"🏙️","lat":53.539536,"lng":10.005129,"zoom":15.0,"src":"HafenCity, Hamburg-Mitte, Hamburg, Germany"},{"id":"hamburg-3","name":"엘베 터널","icon":"⚓","lat":53.545886,"lng":9.966588,"zoom":14.8,"src":"Bei den St. Pauli-Landungsbrücken, 20359 Hamburg, Germany"}]},{"id":"munich","c":"DE","name":"뮌헨","en":"Munich","type":"third","badge":"제3도시","short":"알프스 북단 · 금융 산업","note":"알프스 북쪽 빙하 평야에 자리한 바이에른의 중심 도시입니다. 제조업과 금융이 발달했습니다.","zoom":11.6,"bearing":15,"lat":48.135125,"lng":11.581981,"pois":[{"id":"munich-1","name":"마리엔플라츠","icon":"🏙️","lat":48.137034,"lng":11.575813,"zoom":15.2,"src":"Marienplatz, 80331 München-Altstadt-Lehel, Germany"},{"id":"munich-2","name":"BMW 벨트","icon":"🏭","lat":48.177198,"lng":11.556296,"zoom":14.8,"src":"Am Olympiapark 1, 80809 München, Germany"},{"id":"munich-3","name":"뮌헨 공항","icon":"✈️","lat":48.353641,"lng":11.783185,"zoom":13.6,"src":"Munich International Airport (MUC), Nordallee 25, 85356 Oberding, Germany"}]},{"id":"duisburg","c":"DE","name":"뒤스부르크","en":"Duisburg","type":"ind","badge":"공업·항구","short":"루르 지대 · 세계 최대 내륙항","note":"라인강과 루르강이 만나는 세계 최대 내륙 항만 도시입니다. 철강·화학 공업이 집중되어 있습니다.","zoom":11.7,"bearing":20,"lat":51.434408,"lng":6.762329,"pois":[{"id":"duisburg-1","name":"뒤스부르크항","icon":"⚓","lat":51.44988,"lng":6.74291,"zoom":13.4,"src":"Alte Ruhrorter Str. 42-52, 47119 Duisburg, Germany"},{"id":"duisburg-2","name":"티센크루프 후텐베르케","icon":"🏭","lat":51.495565,"lng":6.749411,"zoom":14.2,"src":"FPWX+8V, Hamborn, 47166 Duisburg, Germany"},{"id":"duisburg-3","name":"뒤스부르크 노르트 공원","icon":"🏭","lat":51.480612,"lng":6.783789,"zoom":14.6,"src":"Landschaftspark Duisburg-Nord, Emscherstraße 71, 47137 Duisburg, Germany"}]},{"id":"wolfsburg","c":"DE","name":"볼프스부르크","en":"Wolfsburg","type":"ind","badge":"공업·항구","short":"폭스바겐 · 자동차 도시","note":"폭스바겐 본사와 대규모 공장이 도시 전체를 이끄는 자동차 산업도시입니다. 미텔란트 운하에 접합니다.","zoom":11.8,"bearing":10,"lat":52.42265,"lng":10.786546,"pois":[{"id":"wolfsburg-1","name":"폭스바겐 공장","icon":"🏭","lat":52.42265,"lng":10.786546,"zoom":14.2,"src":"Wolfsburg, Germany"},{"id":"wolfsburg-2","name":"아우토슈타트","icon":"🏙️","lat":52.432667,"lng":10.794205,"zoom":14.8,"src":"Stadtbrücke, 38440 Wolfsburg, Germany"},{"id":"wolfsburg-3","name":"볼프스부르크 중앙역","icon":"🏙️","lat":52.429156,"lng":10.787879,"zoom":15.0,"src":"Wolfsburg Central Station, Stadtmitte, 38440 Wolfsburg, Germany"}]},{"id":"rome","c":"IT","name":"로마","en":"Rome","type":"cap","badge":"수도","short":"일곱 언덕 · 티베르강","note":"일곱 언덕 위에 세워진 옛 제국의 수도입니다. 티베르강이 도시 안을 곡류합니다.","zoom":12.0,"bearing":-15,"lat":41.896707,"lng":12.482202,"pois":[{"id":"rome-1","name":"콜로세움","icon":"🏛️","lat":41.89021,"lng":12.492231,"zoom":15.2,"src":"P.za del Colosseo, 1, 00184 Roma RM, Italy"},{"id":"rome-2","name":"바티칸","icon":"🏛️","lat":41.87194,"lng":12.56738,"zoom":15.2,"src":"Italy"},{"id":"rome-3","name":"오스티아항","icon":"⚓","lat":41.738834,"lng":12.251496,"zoom":14.4,"src":"V. del Porto di Roma, 00121 Lido di Ostia RM, Italy"}]},{"id":"milan","c":"IT","name":"밀라노","en":"Milan","type":"sec","badge":"제2도시","short":"롬바르디아 평야 · 알프스 남단","note":"알프스 남단 롬바르디아 평야의 중심으로 이탈리아 경제의 핵심 도시입니다.","zoom":11.8,"bearing":10,"lat":45.468503,"lng":9.182403,"pois":[{"id":"milan-1","name":"두오모","icon":"🏛️","lat":45.464098,"lng":9.191926,"zoom":15.4,"src":"P.za del Duomo, 20122 Milano MI, Italy"},{"id":"milan-2","name":"포르타 누오바","icon":"🏙️","lat":45.477718,"lng":9.19533,"zoom":15.2,"src":"Porta Nuova, Milano MI, Italy"},{"id":"milan-3","name":"세스토 산 조반니 공업지대","icon":"🏭","lat":45.528728,"lng":9.23721,"zoom":14.6,"src":"20099 Sesto San Giovanni, Metropolitan City of Milan, Italy"}]},{"id":"naples","c":"IT","name":"나폴리","en":"Naples","type":"third","badge":"제3도시","short":"베수비오 화산 · 나폴리만","note":"베수비오 화산 기슭과 나폴리만을 끼고 있는 항만 도시입니다. 화산 지형이 곧 도시의 배경입니다.","zoom":11.9,"bearing":-45,"lat":40.851798,"lng":14.26812,"pois":[{"id":"naples-1","name":"나폴리항","icon":"⚓","lat":40.844326,"lng":14.263332,"zoom":15.0,"src":"Piazzale Molo Carlo Pisacane, 1, 80133 Napoli NA, Italy"},{"id":"naples-2","name":"베수비오 화산","icon":"⛰️","lat":40.822383,"lng":14.428906,"zoom":13.4,"src":"Mount Vesuvius, 80044 Ottaviano, Metropolitan City of Naples, Italy"},{"id":"naples-3","name":"폼페이 유적","icon":"🏛️","lat":40.749658,"lng":14.505312,"zoom":14.6,"src":"80045 Pompei, Metropolitan City of Naples, Italy"}]},{"id":"moscow","c":"RU","name":"모스크바","en":"Moscow","type":"cap","badge":"수도","short":"모스크바강 · 방사형 구조","note":"모스크바강을 중심으로 한 바퀴씩 도는 방사형 도시 구조가 특징인 수도입니다.","zoom":10.9,"bearing":0,"lat":55.756872,"lng":37.615053,"pois":[{"id":"moscow-1","name":"크렘린","icon":"🏛️","lat":55.751557,"lng":37.618048,"zoom":14.6,"src":"Moscow Kremlin, Moscow, Russia"},{"id":"moscow-2","name":"모스크바 시티","icon":"🏙️","lat":55.756872,"lng":37.615053,"zoom":14.8,"src":"Moscow, Russia"},{"id":"moscow-3","name":"도모데도보 공항","icon":"✈️","lat":55.410307,"lng":37.902451,"zoom":13.4,"src":"Moscow Domodedovo Mikhail Lomonosov Airport (DME), Moskovskaya oblast', Russia"}]},{"id":"stpetersburg","c":"RU","name":"상트페테르부르크","en":"St. Petersburg","type":"sec","badge":"제2도시","short":"네바강 하구 · 발트해 항구","note":"네바강 하구 습지에 계획된 발트해 항구 도시입니다. 운하가 도시를 격자로 가릅니다.","zoom":11.4,"bearing":-20,"lat":59.931058,"lng":30.36091,"pois":[{"id":"stpetersburg-1","name":"상트페테르부르크 대항","icon":"⚓","lat":59.957388,"lng":30.212091,"zoom":13.4,"src":"Morskaya Naberezhnaya, 26, Sankt-Peterburg, Russia, 199155"},{"id":"stpetersburg-2","name":"넵스키 대로","icon":"🏙️","lat":59.931178,"lng":30.360544,"zoom":15.0,"src":"Nevsky pr., Sankt-Peterburg, Russia"},{"id":"stpetersburg-3","name":"풀코보 공항","icon":"✈️","lat":59.802913,"lng":30.267839,"zoom":13.6,"src":"Pulkovo Airport (LED), лит. ЗА, Pulkovskoe sh., д. 41, Sankt-Peterburg, Russia, 196140"}]},{"id":"novosibirsk","c":"RU","name":"노보시비르스크","en":"Novosibirsk","type":"third","badge":"제3도시","short":"시베리아 · 오비강","note":"오비강을 가로지르는 대교를 중심으로 성장한 시베리아 최대 도시입니다. 철도가 도시를 만들었습니다.","zoom":10.8,"bearing":10,"lat":54.983269,"lng":82.896383,"pois":[{"id":"novosibirsk-1","name":"노보시비르스크 메트로교","icon":"🌉","lat":55.003929,"lng":82.930921,"zoom":14.2,"src":"Metromost, Коммунальный Мост, Novosibirsk, Novosibirskaya oblast', Russia, 630102"},{"id":"novosibirsk-2","name":"아카뎀고로독","icon":"🏭","lat":54.847501,"lng":83.109497,"zoom":13.8,"src":"Akademgorodok, Novosibirsk, Novosibirsk Oblast, Russia, 630090"},{"id":"novosibirsk-3","name":"톨마체보 공항","icon":"✈️","lat":55.011354,"lng":82.652163,"zoom":13.4,"src":"Novosibirsk International Airport (Tolmachevo) (OVB), Ob', Novosibirskaya oblast', Russia, 633104"}]},{"id":"baikal","c":"RU","name":"바이칼호","en":"Lake Baikal","type":"tour","badge":"관광·지형","short":"세계 최고령·최심호","note":"지구에서 가장 오래되고 깊은 담수호입니다. 지각 열곡대에 생긴 좁고 긴 호수입니다.","zoom":10.4,"bearing":30,"lat":53.156668,"lng":107.383612,"pois":[{"id":"baikal-1","name":"바이칼호 올혼섬","icon":"🏞️","lat":53.156668,"lng":107.383612,"zoom":12.6,"src":"Olkhon Island, Irkutsk Oblast, Russia"},{"id":"baikal-2","name":"리스트뱐카","icon":"🏞️","lat":51.858121,"lng":104.862639,"zoom":13.4,"src":"Listvyanka, Irkutsk Oblast, Russia"},{"id":"baikal-3","name":"바이칼 호수","icon":"🌊","lat":53.5587,"lng":108.164996,"zoom":9.6,"src":"Lake Baikal, Russia"}]},{"id":"pretoria","c":"ZA","name":"프리토리아","en":"Pretoria","type":"cap","badge":"수도","short":"행정 수도 · 고원","note":"해발 1,300m 고원에 자리한 남아프리카공화국의 행정 수도입니다. 자카란다 가로수가 유명합니다.","zoom":11.6,"bearing":0,"lat":-25.756572,"lng":28.191381,"pois":[{"id":"pretoria-1","name":"유니언 빌딩","icon":"🏛️","lat":-25.740207,"lng":28.211991,"zoom":14.8,"src":"Government Ave, Pretoria, 0002, South Africa"},{"id":"pretoria-2","name":"처치 스퀘어","icon":"🏙️","lat":-25.745838,"lng":28.188004,"zoom":15.2,"src":"Church Square, Pretoria Central, Pretoria, 0001, South Africa"},{"id":"pretoria-3","name":"원더붐 공항","icon":"✈️","lat":-25.657482,"lng":28.214756,"zoom":13.8,"src":"Wonderboom National Airport, Lintvelt Road, Doornpoort, Pretoria, 0110, South Africa"}]},{"id":"capetown","c":"ZA","name":"케이프타운","en":"Cape Town","type":"sec","badge":"제2도시","short":"테이블마운틴 · 희망봉","note":"테이블마운틴 아래 대서양에 면한 입법 수도입니다. 두 대양이 만나는 해역이 가깝습니다.","zoom":11.7,"bearing":-20,"lat":-33.922087,"lng":18.423142,"pois":[{"id":"capetown-1","name":"케이프타운항","icon":"⚓","lat":-33.90428,"lng":18.43006,"zoom":14.2,"src":"Cape Town Harbour, S Arm Rd, Victoria & Alfred Waterfront, Cape Town, 8001, South Africa"},{"id":"capetown-2","name":"테이블마운틴","icon":"⛰️","lat":-33.966825,"lng":18.425563,"zoom":13.8,"src":"Maclear's Beacon, Table Mountain (Nature Reserve), Cape Town, South Africa"},{"id":"capetown-3","name":"케이프포인트","icon":"🏞️","lat":-34.250014,"lng":18.415736,"zoom":13.6,"src":"Cape Point, Cape Town, South Africa"}]},{"id":"johannesburg","c":"ZA","name":"요하네스버그","en":"Johannesburg","type":"third","badge":"제3도시","short":"금광 · 내륙 대도시","note":"1886년 금광 발견으로 탄생한 아프리카 최대 내륙 도시입니다. 광맥을 따라 도시가 남북으로 길게 뻗었습니다.","zoom":11.5,"bearing":10,"lat":-26.205647,"lng":28.033718,"pois":[{"id":"johannesburg-1","name":"샌튼 CBD","icon":"🏙️","lat":-26.09103,"lng":28.085532,"zoom":14.8,"src":"Sandton, South Africa"},{"id":"johannesburg-2","name":"골드리프시티(금광)","icon":"🏭","lat":-26.236033,"lng":28.013167,"zoom":14.6,"src":"Northern Pkwy & Data Cres, Ormonde 99-Ir, Johannesburg, 2159, South Africa"},{"id":"johannesburg-3","name":"OR탐보 국제공항","icon":"✈️","lat":-26.139391,"lng":28.246795,"zoom":13.4,"src":"O.R. Tambo International Airport (JNB), 1 Jones Rd, Kempton Park, Johannesburg, 1632, South Africa"}]},{"id":"bern","c":"CH","name":"베른","en":"Bern","type":"cap","badge":"수도","short":"아레강 곡류 · 구시가지","note":"아레강이 크게 곡류하며 감싸는 구시가지가 있는 스위스의 수도입니다.","zoom":12.3,"bearing":-30,"lat":46.947974,"lng":7.447447,"pois":[{"id":"bern-1","name":"베른 구시가지","icon":"🏙️","lat":46.947974,"lng":7.447447,"zoom":15.4,"src":"Bern, Switzerland"},{"id":"bern-2","name":"아레강 곡류","icon":"🏞️","lat":47.089444,"lng":7.768297,"zoom":15.0,"src":"Aare, Switzerland"},{"id":"bern-3","name":"연방궁","icon":"🏛️","lat":46.946561,"lng":7.444256,"zoom":15.6,"src":"Bundesplatz 3, 3003 Bern, Switzerland"}]},{"id":"zurich","c":"CH","name":"취리히","en":"Zürich","type":"sec","badge":"제2도시","short":"취리히호 · 금융도시","note":"빙하가 만든 취리히호에서 흘러나온 리마트강 기슭에 자리한 스위스 최대 도시입니다.","zoom":12.1,"bearing":20,"lat":47.376887,"lng":8.541694,"pois":[{"id":"zurich-1","name":"취리히 중앙역","icon":"🏙️","lat":47.378036,"lng":8.540377,"zoom":15.2,"src":"Zürich HB, Bahnhofplatz, 8001 Zürich, Switzerland"},{"id":"zurich-2","name":"취리히호 유출부","icon":"🏞️","lat":47.222522,"lng":8.752711,"zoom":14.6,"src":"Lake Zurich, Switzerland"},{"id":"zurich-3","name":"취리히 공항","icon":"✈️","lat":47.461714,"lng":8.55086,"zoom":14.0,"src":"Zurich Airport (ZRH), Switzerland"}]},{"id":"geneva","c":"CH","name":"제네바","en":"Geneva","type":"third","badge":"제3도시","short":"레만호 서단 · 국제기구","note":"레만호 서단과 알프스 산지 사이에 자리한 국제기구 도시입니다.","zoom":12.0,"bearing":-60,"lat":46.204391,"lng":6.143158,"pois":[{"id":"geneva-1","name":"제트도 분수","icon":"🏙️","lat":46.207389,"lng":6.155903,"zoom":15.4,"src":"Quai Gustave-Ador, 1207 Genève, Switzerland"},{"id":"geneva-2","name":"국제연합 유럽본부","icon":"🏛️","lat":46.226605,"lng":6.140481,"zoom":15.2,"src":"8, Av. de la Paix 14, 1202 Genève, Switzerland"},{"id":"geneva-3","name":"제네바 공항","icon":"✈️","lat":46.236979,"lng":6.109089,"zoom":14.0,"src":"Geneva Airport (GVA), Rte de l'Aéroport 21, 1215 Genève 15 Aéroport, Switzerland"}]},{"id":"jungfrau","c":"CH","name":"융프라우","en":"Jungfrau","type":"tour","badge":"관광·지형","short":"알프스 · 빙하 계곡","note":"알프스 최전선의 빙하 지형이 남아 있는 지역입니다. U자곡과 빙퇴석이 뚜렷합니다.","zoom":11.4,"bearing":60,"lat":46.536784,"lng":7.962595,"pois":[{"id":"jungfrau-1","name":"융프라우요흐","icon":"⛰️","lat":46.548308,"lng":7.983151,"zoom":13.4,"src":"Jungfraujoch, 3801 Lauterbrunnen, Switzerland"},{"id":"jungfrau-2","name":"라우터브루넨 계곡","icon":"🏞️","lat":46.593506,"lng":7.909098,"zoom":13.8,"src":"Lauterbrunnen, Switzerland"},{"id":"jungfrau-3","name":"그린델발트","icon":"🏔️","lat":46.624164,"lng":8.041396,"zoom":13.6,"src":"Grindelwald, Switzerland"}]},{"id":"amsterdam","c":"NL","name":"암스테르담","en":"Amsterdam","type":"cap","badge":"수도","short":"간척지 · 운하 도시","note":"간척지 아래쪽 해수면보다 낮은 땅에 운하를 격자로 파서 만든 수도입니다.","zoom":12.0,"bearing":-15,"lat":52.367573,"lng":4.904139,"pois":[{"id":"amsterdam-1","name":"담 광장","icon":"🏙️","lat":52.373031,"lng":4.893253,"zoom":15.2,"src":"Dam, Amsterdam, Netherlands"},{"id":"amsterdam-2","name":"암스테르담 중앙역","icon":"⚓","lat":52.367592,"lng":4.904147,"zoom":15.0,"src":"Amsterdam-Centrum, Amsterdam, Netherlands"},{"id":"amsterdam-3","name":"스키폴 공항","icon":"✈️","lat":52.31618,"lng":4.745037,"zoom":13.8,"src":"Amsterdam Airport Schiphol (AMS), Schiphol, Netherlands"}]},{"id":"thehague","c":"NL","name":"헤이그","en":"The Hague","type":"sec","badge":"제2도시","short":"정부 소재지 · 북해 해안","note":"정부와 의회가 있는 네덜란드의 행정 중심지입니다. 북해 해안 사구 지대에 자리합니다.","zoom":12.0,"bearing":10,"lat":52.070498,"lng":4.3007,"pois":[{"id":"thehague-1","name":"빈넨호프","icon":"🏛️","lat":52.079954,"lng":4.313488,"zoom":15.2,"src":"Het Binnenhof, Den Haag, Netherlands"},{"id":"thehague-2","name":"스헤베닝겐 해변","icon":"🏖️","lat":52.102271,"lng":4.300801,"zoom":14.6,"src":"Scheveningen, The Hague, Netherlands"},{"id":"thehague-3","name":"헤이그 중앙역","icon":"🏙️","lat":52.08108,"lng":4.32412,"zoom":15.0,"src":"Den Haag Centraal, Kon. Julianaplein 10, 2595 AA Den Haag, Netherlands"}]},{"id":"rotterdam","c":"NL","name":"로테르담","en":"Rotterdam","type":"ind","badge":"공업·항구","short":"유로포트 · 유럽 최대 항만","note":"라인강 하구 삼각주를 따라 40km 넘게 이어지는 유럽 최대 항만입니다. 마스블라크테가 최신 매립 항만입니다.","zoom":11.4,"bearing":20,"lat":51.92442,"lng":4.477733,"pois":[{"id":"rotterdam-1","name":"로테르담항","icon":"⚓","lat":51.949601,"lng":4.145263,"zoom":12.8,"src":"Port of Rotterdam, 3198 LK Europoort Rotterdam, Netherlands"},{"id":"rotterdam-2","name":"마스블라크테","icon":"⚓","lat":51.963279,"lng":4.031126,"zoom":13.4,"src":"Maasvlakte Rotterdam, Netherlands"},{"id":"rotterdam-3","name":"에라스무스 다리","icon":"🌉","lat":51.909004,"lng":4.487123,"zoom":14.8,"src":"Erasmusbrug, Erasmusbrug, 3011 BN Rotterdam, Netherlands"}]},{"id":"singapore","c":"SG","name":"싱가포르","en":"Singapore","type":"cap","badge":"수도","short":"도시국가 · 말라카 해협","note":"말라카 해협의 동쪽 출구에 자리한 도시국가입니다. 좁은 국토에 항만과 금융 기능이 압축되어 있습니다.","zoom":12.2,"bearing":-20,"lat":1.352083,"lng":103.819836,"pois":[{"id":"singapore-1","name":"마리나베이","icon":"🏙️","lat":1.287794,"lng":103.866555,"zoom":15.0,"src":"Marina Bay, Singapore"},{"id":"singapore-2","name":"창이 공항","icon":"✈️","lat":1.358604,"lng":103.989944,"zoom":14.0,"src":"60 Airport Blvd., Singapore Changi Airport (SIN), Singapore 819643"},{"id":"singapore-3","name":"탄종파가르 터미널","icon":"⚓","lat":1.267043,"lng":103.841438,"zoom":14.8,"src":"Tanjong Pagar Terminal Rd J, Singapore 089055"}]},{"id":"jurong","c":"SG","name":"주롱섬","en":"Jurong Island","type":"ind","badge":"공업·항구","short":"석유화학 · 매립 산업섬","note":"여러 작은 섬을 매립해 하나로 만든 석유화학 산업섬입니다. 세계 3대 정유·화학 거점 중 하나입니다.","zoom":12.6,"bearing":15,"lat":1.275963,"lng":103.676796,"pois":[{"id":"jurong-1","name":"주롱섬","icon":"🏭","lat":1.275963,"lng":103.676796,"zoom":14.0,"src":"Jurong Island, Singapore"},{"id":"jurong-2","name":"주롱항","icon":"⚓","lat":1.303462,"lng":103.724312,"zoom":14.6,"src":"Jurong Port, Singapore 619110"},{"id":"jurong-3","name":"주롱 호수 지구","icon":"🏭","lat":1.333978,"lng":103.734459,"zoom":14.8,"src":"Jurong Lake District, Singapore 609433"}]},{"id":"tuas","c":"SG","name":"투아스","en":"Tuas","type":"ind","badge":"공업·항구","short":"초대형 자동화 항만","note":"매립으로 조성 중인 세계 최대 규모 단일 컨테이너 항만입니다. 대부분 무인 자동화로 운영됩니다.","zoom":12.6,"bearing":0,"lat":1.294947,"lng":103.630483,"pois":[{"id":"tuas-1","name":"투아스항","icon":"⚓","lat":1.242032,"lng":103.612053,"zoom":13.8,"src":"Tuas S Blvd, Singapore 637060"},{"id":"tuas-2","name":"투아스 남부 산업지대","icon":"🏭","lat":1.307079,"lng":103.626147,"zoom":14.4,"src":"Tuas South Ave 3, Singapore"},{"id":"tuas-3","name":"투아스 검문소","icon":"🌉","lat":1.347324,"lng":103.635733,"zoom":14.6,"src":"Tuas Checkpoint Viaduct, Singapore 639937"}]},{"id":"abudhabi","c":"AE","name":"아부다비","en":"Abu Dhabi","type":"cap","badge":"수도","short":"섬 수도 · 걸프만","note":"페르시아만의 섬에 자리한 수도입니다. 매립과 다리로 본토와 이어져 있습니다.","zoom":11.8,"bearing":10,"lat":24.453884,"lng":54.377344,"pois":[{"id":"abudhabi-1","name":"칼리파항","icon":"⚓","lat":24.453884,"lng":54.377344,"zoom":13.6,"src":"Abu Dhabi - United Arab Emirates"},{"id":"abudhabi-2","name":"코르니시","icon":"🏙️","lat":24.453884,"lng":54.377344,"zoom":15.0,"src":"Abu Dhabi - United Arab Emirates"},{"id":"abudhabi-3","name":"자이드 국제공항","icon":"✈️","lat":24.451426,"lng":54.642122,"zoom":13.6,"src":"Zayed International Airport (AUH), Terminal A - Al Matar - Zayed International Airport - Abu Dhabi - United Arab Emirates"}]},{"id":"dubai","c":"AE","name":"두바이","en":"Dubai","type":"sec","badge":"제2도시","short":"걸프만 · 물류·금융 허브","note":"걸프만 연안의 자유무역·물류 허브입니다. 인공 섬과 초고층 빌딩이 바다로 뻗어 있습니다.","zoom":12.0,"bearing":-25,"lat":25.204849,"lng":55.270783,"pois":[{"id":"dubai-1","name":"부르즈 할리파","icon":"🏙️","lat":25.194985,"lng":55.278414,"zoom":15.0,"src":"Burj Khalifa - Dubai - United Arab Emirates"},{"id":"dubai-2","name":"제벨알리항","icon":"⚓","lat":25.023611,"lng":55.040278,"zoom":13.6,"src":"Port of Jebel Ali - Jabal Ali Third - Dubai - United Arab Emirates"},{"id":"dubai-3","name":"주메이라 비치","icon":"🏖️","lat":25.193956,"lng":55.231618,"zoom":14.6,"src":"Jumeirah Beach - Jumeira Third - Jumeirah - Dubai - United Arab Emirates"}]},{"id":"jebelali","c":"AE","name":"제벨알리","en":"Jebel Ali","type":"ind","badge":"공업·항구","short":"세계 최대 인공항 · 자유무역지대","note":"준설과 매립으로 만든 인공 항만과 자유무역지대가 결합한 중동 최대 물류 거점입니다.","zoom":12.2,"bearing":10,"lat":24.985715,"lng":55.02729,"pois":[{"id":"jebelali-1","name":"제벨알리 자유무역지대","icon":"⚓","lat":24.984977,"lng":55.043825,"zoom":14.0,"src":"Mena Jabal Ali - Jebel Ali Freezone - Dubai - United Arab Emirates"},{"id":"jebelali-2","name":"제벨알리 컨테이너터미널","icon":"⚓","lat":24.985715,"lng":55.02729,"zoom":14.2,"src":"Mena Jabal Ali - Dubai - United Arab Emirates"},{"id":"jebelali-3","name":"알막툼 국제공항","icon":"✈️","lat":24.88595,"lng":55.158802,"zoom":13.2,"src":"Al Maktoum International Airport (DWC) (DWC) - Emirates Rd - Madinat Al Mataar - Dubai South - Dubai - United Arab Emirates"}]},{"id":"cairo","c":"EG","name":"카이로","en":"Cairo","type":"cap","badge":"수도","short":"나일강 삼각주 · 사막 수도","note":"나일강이 삼각주로 갈라지는 지점에 자리한 아프리카 최대 도시권입니다. 서쪽으로 사막이 펼쳐집니다.","zoom":11.5,"bearing":0,"lat":30.04442,"lng":31.235712,"pois":[{"id":"cairo-1","name":"타흐리르 광장","icon":"🏛️","lat":30.044539,"lng":31.235266,"zoom":15.0,"src":"El-Tahrir Square, Cairo Governorate, Egypt"},{"id":"cairo-2","name":"칼릴 시장","icon":"🏙️","lat":30.047355,"lng":31.262066,"zoom":15.2,"src":"Khan Al Khalili, El-Gamaleya, El Gamaliya, Cairo Governorate, Egypt"},{"id":"cairo-3","name":"카이로 국제공항","icon":"✈️","lat":30.116034,"lng":31.417173,"zoom":13.4,"src":"Cairo International Airport (CAI), Oruba Road, Sheraton Al Matar, El Nozha, Cairo Governorate 4475001, Egypt"}]},{"id":"alexandria","c":"EG","name":"알렉산드리아","en":"Alexandria","type":"sec","badge":"제2도시","short":"지중해 · 나일 하구 서쪽","note":"나일강 하구 서쪽 지중해 연안에 자리한 이집트 제2의 도시이자 최대 항구입니다.","zoom":11.9,"bearing":-30,"lat":31.200092,"lng":29.918739,"pois":[{"id":"alexandria-1","name":"알렉산드리아항","icon":"⚓","lat":31.174515,"lng":29.862716,"zoom":14.2,"src":"Alexandria Port, Egypt"},{"id":"alexandria-2","name":"카이트베이 요새","icon":"🏛️","lat":31.213699,"lng":29.885392,"zoom":15.0,"src":"السيالة شرق، قسم الجمرك،، As Sayalah Sharq, Al Gomrok, Alexandria Governorate 5321431, Egypt"},{"id":"alexandria-3","name":"알렉산드리아 도서관","icon":"🏛️","lat":31.208903,"lng":29.909159,"zoom":15.0,"src":"الأزاريطة والشاطبي، باب شرق، محافظة الإسكندرية 21526, Egypt"}]},{"id":"giza","c":"EG","name":"기자","en":"Giza","type":"tour","badge":"관광·지형","short":"피라미드 · 사막 고원","note":"카이로 서남쪽 사막 고원에 세 개의 대피라미드가 남아 있습니다. 나일강 서안의 석회암 대지입니다.","zoom":12.4,"bearing":20,"lat":30.013056,"lng":31.208853,"pois":[{"id":"giza-1","name":"기자 피라미드","icon":"🏛️","lat":29.979237,"lng":31.134201,"zoom":14.6,"src":"Al Haram, Nazlet El-Semman, Al Haram, Giza Governorate 3512201, Egypt"},{"id":"giza-2","name":"스핑크스","icon":"🏛️","lat":29.975269,"lng":31.137567,"zoom":15.2,"src":"Al Haram, Giza Governorate 3512201, Egypt"},{"id":"giza-3","name":"기자 고원","icon":"🏜️","lat":29.976935,"lng":31.132651,"zoom":14.0,"src":"Giza Plateau, Al Haram, Giza Governorate 3512201, Egypt"}]},{"id":"suez","c":"EG","name":"수에즈 운하","en":"Suez Canal","type":"ind","badge":"공업·항구","short":"인공 운하 · 두 바다 연결","note":"지중해와 홍해를 잇는 193km의 인공 운하입니다. 운하 연안에 항만과 산업단지가 조성되어 있습니다.","zoom":10.8,"bearing":30,"lat":30.566672,"lng":32.446567,"pois":[{"id":"suez-1","name":"수에즈 운하","icon":"⚓","lat":30.566672,"lng":32.446567,"zoom":11.6,"src":"Suez Canal, Egypt"},{"id":"suez-2","name":"이스마일리아","icon":"🏙️","lat":30.596492,"lng":32.271459,"zoom":13.8,"src":"Ismailia, Ismailia Governorate, Egypt"},{"id":"suez-3","name":"포트사이드","icon":"⚓","lat":31.265289,"lng":32.301866,"zoom":13.4,"src":"Port Said, Port Fouad City, Port Said Governorate, Egypt"}]},{"id":"athens","c":"GR","name":"아테네","en":"Athens","type":"cap","badge":"수도","short":"아티카 분지 · 에게해","note":"사방이 산으로 둘러싸인 아티카 분지에 자리한 수도입니다. 항구 피레우스가 도시의 관문입니다.","zoom":11.9,"bearing":-20,"lat":37.98381,"lng":23.727539,"pois":[{"id":"athens-1","name":"아크로폴리스","icon":"🏛️","lat":37.971532,"lng":23.725749,"zoom":15.2,"src":"Athens 105 58, Greece"},{"id":"athens-2","name":"피레우스항","icon":"⚓","lat":37.940556,"lng":23.633333,"zoom":14.2,"src":"Piraeus Harbour, Greece"},{"id":"athens-3","name":"신타그마 광장","icon":"🏙️","lat":37.975593,"lng":23.73404,"zoom":15.2,"src":"Pl. Sintagmatos, Athina 105 63, Greece"}]},{"id":"thessaloniki","c":"GR","name":"테살로니키","en":"Thessaloniki","type":"sec","badge":"제2도시","short":"에게해 북안 · 항구","note":"에게해 북안 테르마이코스만에 면한 그리스 제2의 도시입니다. 발칸반도로 통하는 관문입니다.","zoom":11.9,"bearing":10,"lat":40.640063,"lng":22.944419,"pois":[{"id":"thessaloniki-1","name":"테살로니키항","icon":"⚓","lat":40.634854,"lng":22.923044,"zoom":14.4,"src":"Port of Thessaloniki, Thessaloniki 546 27, Greece"},{"id":"thessaloniki-2","name":"아리스토텔레스 광장","icon":"🏙️","lat":40.632644,"lng":22.94053,"zoom":15.2,"src":"Aristotelous Sq, Thessaloniki, Greece"},{"id":"thessaloniki-3","name":"백탑","icon":"🏛️","lat":40.626448,"lng":22.948381,"zoom":15.0,"src":"Thessaloniki 546 21, Greece"}]},{"id":"santorini","c":"GR","name":"산토리니","en":"Santorini","type":"tour","badge":"관광·지형","short":"칼데라 · 화산섬","note":"화산이 폭발하며 함몰되어 만들어진 칼데라 위에 마을이 매달려 있습니다. 절벽과 바다색이 대비를 이룹니다.","zoom":12.6,"bearing":45,"lat":36.393156,"lng":25.461509,"pois":[{"id":"santorini-1","name":"이아 마을","icon":"🏖️","lat":36.46182,"lng":25.37531,"zoom":14.6,"src":"Oia 847 02, Greece"},{"id":"santorini-2","name":"칼데라 피라","icon":"⛰️","lat":36.418268,"lng":25.432321,"zoom":14.6,"src":"Fira 847 00, Greece"},{"id":"santorini-3","name":"산토리니 공항","icon":"✈️","lat":36.402427,"lng":25.47296,"zoom":14.2,"src":"Αεροδρόμιο Σαντορίνης (Santorini Airport) (JTR), Thira 847 00, Greece"}]},{"id":"lima","c":"PE","name":"리마","en":"Lima","type":"cap","badge":"수도","short":"안데스 서사면 · 해안 사막","note":"안데스 산맥 서사면과 태평양 사이 사막 해안에 자리한 수도입니다. 강수량이 매우 적습니다.","zoom":11.9,"bearing":-20,"lat":-12.046689,"lng":-77.043089,"pois":[{"id":"lima-1","name":"칼라오항","icon":"⚓","lat":-12.053926,"lng":-77.146425,"zoom":14.0,"src":"WVW4+P2X, C. 2, Callao 07021, Peru"},{"id":"lima-2","name":"미라플로레스","icon":"🏙️","lat":-12.12249,"lng":-77.03135,"zoom":14.8,"src":"Miraflores, Peru"},{"id":"lima-3","name":"리마 역사지구","icon":"🏛️","lat":-12.04599,"lng":-77.030622,"zoom":15.0,"src":"Plaza Mayor de Lima, Lima 15001, Peru"}]},{"id":"arequipa","c":"PE","name":"아레키파","en":"Arequipa","type":"sec","badge":"제2도시","short":"화산 아래 백색도시","note":"미스티 화산 기슭 해발 2,300m에 자리한 도시입니다. 화산석(시야르)으로 지은 건물이 하얗게 빛납니다.","zoom":11.8,"bearing":20,"lat":-16.4057,"lng":-71.540099,"pois":[{"id":"arequipa-1","name":"아레키파 광장","icon":"🏛️","lat":-16.399262,"lng":-71.537099,"zoom":15.0,"src":"Pl. de Armas, Arequipa 04001, Peru"},{"id":"arequipa-2","name":"산타카탈리나 수도원","icon":"🏛️","lat":-16.39611,"lng":-71.536577,"zoom":15.0,"src":"Santa Catalina 301, Arequipa 04001, Peru"},{"id":"arequipa-3","name":"로드리게스바욘 공항","icon":"✈️","lat":-16.344557,"lng":-71.568187,"zoom":13.8,"src":"Alfredo Rodriguez Ballon International Airport, Av. Aeropuerto S/N, Cerro Colorado 04017, Peru"}]},{"id":"cusco","c":"PE","name":"쿠스코","en":"Cusco","type":"third","badge":"제3도시","short":"안데스 고산 · 잉카 수도","note":"해발 3,400m 안데스 산지의 좁은 골짜기에 자리한 잉카 제국의 옛 수도입니다.","zoom":11.9,"bearing":-15,"lat":-13.53195,"lng":-71.967463,"pois":[{"id":"cusco-1","name":"쿠스코 광장","icon":"🏛️","lat":-13.516757,"lng":-71.978813,"zoom":15.0,"src":"Plaza de Armas, Cusco 08000, Peru"},{"id":"cusco-2","name":"사크사이와만","icon":"🏛️","lat":-13.505034,"lng":-71.980144,"zoom":14.8,"src":"Sacsayhuaman, Peru"},{"id":"cusco-3","name":"쿠스코 공항","icon":"✈️","lat":-13.538202,"lng":-71.94377,"zoom":14.2,"src":"Alejandro Velasco Astete International Airport, Av. Velasco Astete, Cusco 08006, Peru"}]},{"id":"machupicchu","c":"PE","name":"마추픽추","en":"Machu Picchu","type":"tour","badge":"관광·지형","short":"안데스 절벽 · 잉카 유적","note":"우루밤바강이 감싸 도는 산등성이에 세워진 잉카 도시입니다. 급한 절벽과 안개림이 어우러집니다.","zoom":11.6,"bearing":30,"lat":-13.155017,"lng":-72.525729,"pois":[{"id":"machupicchu-1","name":"마추픽추","icon":"🏛️","lat":-13.155017,"lng":-72.525729,"zoom":14.4,"src":"Aguas Calientes 08681, Peru"},{"id":"machupicchu-2","name":"우루밤바 계곡","icon":"🏞️","lat":-13.332816,"lng":-72.084465,"zoom":12.8,"src":"Sacred Valley, 08670, Peru"},{"id":"machupicchu-3","name":"아구아스칼리엔테스","icon":"🏙️","lat":-13.155017,"lng":-72.525729,"zoom":14.6,"src":"Aguas Calientes 08681, Peru"}]},{"id":"oslo","c":"NO","name":"오슬로","en":"Oslo","type":"cap","badge":"수도","short":"오슬로피오르 · 해안 수도","note":"오슬로피오르 안쪽 골짜기 끝에 자리한 수도입니다. 빙하가 파낸 U자곡이 바다로 이어집니다.","zoom":11.9,"bearing":-15,"lat":59.912175,"lng":10.73127,"pois":[{"id":"oslo-1","name":"오슬로항","icon":"⚓","lat":59.904043,"lng":10.738311,"zoom":14.2,"src":"Akershusstranda 19, 0150 Oslo, Norway"},{"id":"oslo-2","name":"오슬로 오페라하우스","icon":"🏛️","lat":59.907489,"lng":10.753127,"zoom":15.0,"src":"Kirsten Flagstads plass 1, 0150 Oslo, Norway"},{"id":"oslo-3","name":"가르데르모엔 공항","icon":"✈️","lat":60.197845,"lng":11.09637,"zoom":13.4,"src":"Oslo lufthavn (OSL), Edvard Munchs veg, 2061 Gardermoen, Norway"}]},{"id":"bergen","c":"NO","name":"베르겐","en":"Bergen","type":"sec","badge":"제2도시","short":"피오르 관문 · 항구","note":"산지에 둘러싸인 항구 도시로, 서노르웨이 피오르 관광의 관문입니다. 강수량이 많은 편입니다.","zoom":11.9,"bearing":20,"lat":60.391263,"lng":5.322054,"pois":[{"id":"bergen-1","name":"베르겐항","icon":"⚓","lat":60.396832,"lng":5.31788,"zoom":14.4,"src":"Bergenhus, 5003 Bergen, Norway"},{"id":"bergen-2","name":"브뤼겐","icon":"🏙️","lat":60.397077,"lng":5.324383,"zoom":15.2,"src":"Bryggen, Bergen, Norway"},{"id":"bergen-3","name":"플뢰옌산","icon":"⛰️","lat":60.398251,"lng":5.345852,"zoom":14.4,"src":"Fløyen, Bergen, Norway"}]},{"id":"geiranger","c":"NO","name":"게이랑에르","en":"Geiranger","type":"tour","badge":"관광·지형","short":"피오르 · 빙하 U자곡","note":"빙하가 깎아 만든 깊은 U자곡에 바닷물이 들어온 피오르입니다. 급한 절벽과 폭포가 이어집니다.","zoom":11.4,"bearing":40,"lat":62.100844,"lng":7.205894,"pois":[{"id":"geiranger-1","name":"게이랑에르 피오르","icon":"🏞️","lat":62.100844,"lng":7.205894,"zoom":13.4,"src":"Geiranger, Norway"},{"id":"geiranger-2","name":"세븐시스터스 폭포","icon":"🌊","lat":62.107115,"lng":7.094185,"zoom":14.0,"src":"Seven Sisters Waterfall, Stranda Municipality, Norway"},{"id":"geiranger-3","name":"게이랑에르 마을","icon":"🏙️","lat":62.100844,"lng":7.205894,"zoom":14.4,"src":"Geiranger, Norway"}]},{"id":"hanoi","c":"VN","name":"하노이","en":"Hanoi","type":"cap","badge":"수도","short":"홍강 삼각주 · 수도","note":"홍강 삼각주 안쪽에 자리한 수도입니다. 호안끼엠호를 중심으로 옛 시가지가 형성되었습니다.","zoom":11.8,"bearing":-10,"lat":21.027764,"lng":105.83416,"pois":[{"id":"hanoi-1","name":"호안끼엠호","icon":"🏞️","lat":21.028667,"lng":105.852148,"zoom":15.2,"src":"Hoàn Kiếm Lake, Hoan Kiem, Ha Noi, Vietnam"},{"id":"hanoi-2","name":"노이바이 국제공항","icon":"✈️","lat":21.2178,"lng":105.802551,"zoom":13.6,"src":"Noi Bai International Airport (HAN), Nội Bài, Hà Nội, Vietnam"},{"id":"hanoi-3","name":"탕롱 산업단지","icon":"🏭","lat":21.123843,"lng":105.778448,"zoom":14.2,"src":"Thien Loc, Ha Noi, Vietnam"}]},{"id":"hochiminh","c":"VN","name":"호치민","en":"Ho Chi Minh City","type":"sec","badge":"제2도시","short":"메콩 하구 · 최대 도시","note":"메콩강 하구 북쪽 사에곤강 기슭에 자리한 베트남 최대 도시입니다. 운하와 수로가 밀집합니다.","zoom":11.7,"bearing":-15,"lat":10.823099,"lng":106.629664,"pois":[{"id":"hochiminh-1","name":"카트라이항","icon":"⚓","lat":10.760025,"lng":106.787024,"zoom":14.0,"src":"Nguyễn Thị Định, Cát Lái, Hồ Chí Minh, Vietnam"},{"id":"hochiminh-2","name":"벤탄시장","icon":"🏙️","lat":10.772517,"lng":106.698021,"zoom":15.2,"src":"Ben Thanh, Ho Chi Minh, Vietnam"},{"id":"hochiminh-3","name":"떤선녓 공항","icon":"✈️","lat":10.816983,"lng":106.656581,"zoom":14.0,"src":"Tan Son Nhat International Airport (SGN), Trường Sơn, Tân Sơn Hòa, Hồ Chí Minh 705000, Vietnam"}]},{"id":"danang","c":"VN","name":"다낭","en":"Da Nang","type":"third","badge":"제3도시","short":"중부 해안 · 항만","note":"베트남 중부 해안의 항만·산업 도시입니다. 한강 하구와 동해안 모래 해변이 만납니다.","zoom":11.9,"bearing":15,"lat":16.054456,"lng":108.071722,"pois":[{"id":"danang-1","name":"다낭항","icon":"⚓","lat":16.059969,"lng":108.211111,"zoom":14.4,"src":"Da Nang, Hai Chau, Da Nang, Vietnam"},{"id":"danang-2","name":"미케 해변","icon":"🏖️","lat":16.061694,"lng":108.246935,"zoom":14.6,"src":"My Khe Beach, Da Nang 550000, Vietnam"},{"id":"danang-3","name":"용다리","icon":"🌉","lat":16.061104,"lng":108.227693,"zoom":15.0,"src":"Dragon Bridge, Cầu Rồng, An Hải, Đà Nẵng 550000, Vietnam"}]},{"id":"halong","c":"VN","name":"하롱베이","en":"Ha Long Bay","type":"tour","badge":"관광·지형","short":"석회암 카르스트 · 만","note":"석회암이 오랜 침식으로 깎여 만들어진 1,600여 개의 섬이 만을 가득 채운 지형입니다.","zoom":11.4,"bearing":35,"lat":20.910051,"lng":107.183902,"pois":[{"id":"halong-1","name":"하롱베이","icon":"🏞️","lat":20.910051,"lng":107.183902,"zoom":12.4,"src":"Hạ Long Bay, Vietnam"},{"id":"halong-2","name":"티톱섬","icon":"🏝️","lat":20.910051,"lng":107.183902,"zoom":13.8,"src":"Hạ Long Bay, Vietnam"},{"id":"halong-3","name":"숭솟 동굴(보혼섬)","icon":"🕳️","lat":20.861788,"lng":107.131098,"zoom":14.2,"src":"Bo Cau Island, Quang Ninh, Vietnam"}]}]};
+const COUNTRIES = DATA.countries;
+const CONTINENTS = DATA.continents;
+const ITEMS = DATA.items;
+const ITEM_BY_ID = Object.fromEntries(ITEMS.map(c => [c.id, c]));
+const COUNTRY_BY_CODE = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
+const CONTINENT_NAME = Object.fromEntries(CONTINENTS.map(c => [c.k, c.name]));
+
+/* =====================================================================
+   2. 상태
+   ===================================================================== */
+const state = {
+  continent:'all', country:'all', type:'all', query:'',
+  selected:null, poi:null,
+  view:'3d', mode:'sat', exaggeration:2.0, labels:true, rotate:false
+};
+window.__mapState = { ready:false, idle:false, flying:false, mode:'sat', selected:null, zoom:null,
+                      items:ITEMS.length, filtered:ITEMS.length, markersVisible:0 };
+
+/* 세계 전체 보기: 현재 필터에 맞는 항목이 모두 들어오는 범위 */
+function itemBounds (items) {
+  const b = new maplibregl.LngLatBounds();
+  items.forEach(c => { b.extend([c.lng, c.lat]); (c.pois || []).forEach(p => b.extend([p.lng, p.lat])); });
+  return b;
+}
+function worldView (items) {
+  const list = (items && items.length) ? items : ITEMS;
+  const mobile = document.getElementById('map').clientWidth < 700;
+  try {
+    const cam = map.cameraForBounds(itemBounds(list), {
+      padding: mobile ? { top:150, bottom:170, left:14, right:14 } : { top:96, bottom:200, left:16, right:16 },
+      maxZoom: 2.2
+    });
+    if (cam && typeof cam.zoom === 'number') {
+      const c = cam.center;
+      const center = Array.isArray(c) ? c : [c.lng, c.lat];
+      return { center, zoom: Math.max(0, cam.zoom), pitch:0, bearing:0 };
+    }
+  } catch (e) { /* fall through */ }
+  return mobile ? { center:[105, 18], zoom:0.35, pitch:0, bearing:0 }
+                : { center:[22, 18], zoom:1.2, pitch:0, bearing:0 };
+}
+const W0 = { center:[22, 18], zoom:1.2 };   /* 지도 생성용 초기값, load 후 필터 기준으로 재설정 */
+
+/* =====================================================================
+   3. 지도
+   ===================================================================== */
+const SAT_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const DEM_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{y}/{x}.png';
+const LBL_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+const TOPO_OTM  = 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
+const TOPO_ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+
+const map = new maplibregl.Map({
+  container:'map',
+  style:{
+    version:8,
+    sources:{
+      satellite:{ type:'raster', tiles:[SAT_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri World Imagery' },
+      topo:{ type:'raster', tiles:[TOPO_OTM], tileSize:256, minzoom:0, maxzoom:17, attribution:'© OpenTopoMap (CC-BY-SA)' },
+      labels:{ type:'raster', tiles:[LBL_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri — Boundaries and Places' },
+      terrainSource:{ type:'raster-dem', tiles:[DEM_TILES], tileSize:256, encoding:'terrarium', minzoom:0, maxzoom:15, attribution:'Terrain: Mapzen / AWS' },
+      hillshadeSource:{ type:'raster-dem', tiles:[DEM_TILES], tileSize:256, encoding:'terrarium', minzoom:0, maxzoom:15 },
+      relief:{ type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'],
+               tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri World Hillshade' }
+    },
+    layers:[
+      { id:'bg', type:'background', paint:{ 'background-color':'#08121a' } },
+      { id:'satellite', type:'raster', source:'satellite', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':150 } },
+      { id:'topo', type:'raster', source:'topo', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':150 } },
+      { id:'relief', type:'raster', source:'relief', layout:{ visibility:'none' },
+        paint:{ 'raster-opacity':0.55, 'raster-fade-duration':150, 'raster-resampling':'linear' } },
+      { id:'hillshade', type:'hillshade', source:'hillshadeSource', layout:{ visibility:'none' },
+        paint:{ 'hillshade-exaggeration':0.45, 'hillshade-shadow-color':'#20303f', 'hillshade-highlight-color':'#ffffff', 'hillshade-accent-color':'#5b7a92' } },
+      { id:'labels', type:'raster', source:'labels', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':0.92, 'raster-fade-duration':150 } }
+    ]
+  },
+  center:W0.center, zoom:W0.zoom, pitch:0, bearing:0, renderWorldCopies:false,
+  maxPitch:78, minZoom:0, maxZoom:17, antialias:true, attributionControl:false, fadeDuration:100
+});
+window.__map = map;
+
+map.addControl(new maplibregl.NavigationControl({ visualizePitch:true, showZoom:true, showCompass:true }), 'bottom-right');
+map.addControl(new maplibregl.ScaleControl({ maxWidth:110, unit:'metric' }), 'bottom-right');
+
+function applyAtmosphere () {
+  if (typeof map.setSky === 'function') {
+    try {
+      map.setSky({ 'sky-color':'#6ea8dd', 'sky-horizon-blend':0.5,
+        'horizon-color':'#e6f1fa', 'horizon-fog-blend':0.55,
+        'fog-color':'#cfe0ee', 'fog-ground-blend':0.1 });
+      window.__mapState.sky = 'setSky';
+    } catch (e) { console.warn('setSky:', e.message); window.__mapState.sky = 'error'; }
+  } else { window.__mapState.sky = 'unsupported'; }
+  if (typeof map.setFog === 'function') {
+    try {
+      map.setFog({ color:'#cfe0ee', 'high-color':'#3f74a8', 'horizon-blend':0.35, 'space-color':'#0b1626', 'star-intensity':0 });
+    } catch (e) { console.warn('fog:', e.message); }
+  }
+}
+
+function checkTopoFallback () {
+  const probe = new Image();
+  probe.onerror = () => {
+    console.warn('OpenTopoMap 사용 불가 → Esri World_Topo_Map으로 대체');
+    try { map.getSource('topo').setTiles([TOPO_ESRI]); window.__mapState.topo = 'esri'; } catch (e) {}
+  };
+  probe.onload = () => { window.__mapState.topo = 'opentopomap'; };
+  probe.src = 'https://tile.opentopomap.org/10/850/410.png?probe=1';
+}
+
+map.on('load', () => {
+  const wv = worldView(ITEMS);
+  map.jumpTo({ center:wv.center, zoom:wv.zoom });
+  applyAtmosphere();
+  try { map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration }); }
+  catch (e) { console.error('terrain:', e); }
+  checkTopoFallback();
+  buildMarkers();
+  buildUI();
+  renderCard();
+  updateLOD();
+  map.once('idle', () => {
+    window.__mapState.idle = true;
+    document.getElementById('loader').classList.add('hide');
+    window.__ready = true;
+  });
+});
+
+map.on('error', e => {
+  const msg = String((e && e.error && e.error.message) || 'map error');
+  window.__mapErrors = (window.__mapErrors || []).concat([msg]);
+  console.error('maplibre:', msg);
+});
+
+/* =====================================================================
+   4. 마커 — 유형별 색·아이콘, 필터 반영, 겹침 완화
+   ===================================================================== */
+const markerLayer = document.createElement('div');
+markerLayer.id = 'markerLayer';
+document.getElementById('map').appendChild(markerLayer);
+const cityMarkers = {};
+let poiMarkers = [];
+
+const TYPE_GROUP = { cap:'cap', sec:'city', third:'city', ind:'ind', tour:'tour' };
+const PRIORITY = { cap:1, ind:2, tour:3, sec:4, third:5 };
+
+function matches (c) {
+  if (state.continent !== 'all' && COUNTRY_BY_CODE[c.c].continent !== state.continent) return false;
+  if (state.country !== 'all' && c.c !== state.country) return false;
+  if (state.type !== 'all' && TYPE_GROUP[c.type] !== state.type) return false;
+  const q = state.query.trim().toLowerCase();
+  if (!q) return true;
+  const co = COUNTRY_BY_CODE[c.c];
+  return c.name.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) ||
+    c.short.toLowerCase().includes(q) || c.note.toLowerCase().includes(q) ||
+    co.name.toLowerCase().includes(q) || co.en.toLowerCase().includes(q);
+}
+
+function buildMarkers () {
+  ITEMS.forEach(city => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'city-marker ' + TYPE_GROUP[city.type] + ' t-' + city.type;
+    el.dataset.id = city.id;
+    el.dataset.type = city.type;
+    el.setAttribute('aria-label', `${city.name} ${city.badge}`);
+    el.innerHTML = `<span class="cm-dot"></span><span class="cm-label">${city.name}</span>`;
+    el.addEventListener('click', ev => { ev.stopPropagation(); selectCity(city.id); });
+    markerLayer.appendChild(el);
+    cityMarkers[city.id] = { el, lngLat:[city.lng, city.lat], type:city.type, id:city.id };
+  });
+  placeMarkers();
+}
+
+function project2D (ll) {
+  try {
+    const p = map.transform.locationPoint(new maplibregl.LngLat(ll[0], ll[1]));
+    if (p && isFinite(p.x) && isFinite(p.y)) return p;
+  } catch (e) { /* fallback */ }
+  return map.project(ll);
+}
+
+const MIN_WORLD = 26;   /* 세계 보기에서 마커 최소 간격(px) */
+const MIN_MID   = 30;   /* 대륙 보기 */
+
+function placeMarkers () {
+  const z = map.getZoom();
+  const vis = [];
+  Object.values(cityMarkers).forEach(o => {
+    const show = matches(ITEM_BY_ID[o.id]) || o.id === state.selected;
+    o.el.classList.toggle('hide', !show);
+    if (!show) return;
+    const p = project2D(o.lngLat);
+    vis.push({ o, p, x:p.x, y:p.y, ax:p.x, ay:p.y, pr:o.id === state.selected ? 0 : PRIORITY[o.type] });
+  });
+
+  /* 겹침 완화: 가까운 곳은 우선순위가 높은 마커만 남긴다 */
+  let shown = vis;
+  if (z < 6.2) {
+    const MIN = z < 3.2 ? MIN_WORLD : MIN_MID;
+    const ordered = vis.slice().sort((a, b) => a.pr - b.pr);
+    const keep = [];
+    ordered.forEach(c => {
+      if (keep.some(k => Math.abs(k.ax - c.ax) < MIN && Math.abs(k.ay - c.ay) < MIN)) {
+        c.hidden = true;
+      } else keep.push(c);
+    });
+    shown = keep;
+    vis.forEach(c => c.o.el.classList.toggle('hide', !!c.hidden));
+  }
+  shown.forEach(c => {
+    c.o.el.style.setProperty('--mx', c.ax.toFixed(1) + 'px');
+    c.o.el.style.setProperty('--my', c.ay.toFixed(1) + 'px');
+  });
+
+  poiMarkers.forEach(o => {
+    const p = project2D(o.lngLat);
+    o.el.style.setProperty('--mx', p.x.toFixed(1) + 'px');
+    o.el.style.setProperty('--my', p.y.toFixed(1) + 'px');
+  });
+  window.__mapState.markersVisible = shown.length;
+}
+
+map.on('move', placeMarkers);
+map.on('resize', placeMarkers);
+
+function clearPoiMarkers () {
+  poiMarkers.forEach(o => o.el.remove());
+  poiMarkers = [];
+}
+
+function drawPoiMarkers (city) {
+  clearPoiMarkers();
+  if (!city || !city.pois) return;
+  city.pois.forEach(p => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'poi-marker' + (state.poi === p.id ? ' active' : '');
+    el.dataset.poi = p.id;
+    el.title = p.name;
+    el.setAttribute('aria-label', p.name);
+    el.innerHTML = `<span class="pm-dot">${p.icon}</span>`;
+    el.addEventListener('click', ev => { ev.stopPropagation(); selectPoi(p.id); });
+    markerLayer.appendChild(el);
+    poiMarkers.push({ el, lngLat:[p.lng, p.lat] });
+  });
+  placeMarkers();
+}
+
+function refreshMarkerState () {
+  Object.entries(cityMarkers).forEach(([id, o]) => {
+    o.el.classList.toggle('active', id === state.selected);
+  });
+  document.querySelectorAll('.poi-marker').forEach(el => {
+    el.classList.toggle('active', el.dataset.poi === state.poi);
+  });
+}
+
+function updateLOD () {
+  const z = map.getZoom();
+  window.__mapState.zoom = z;
+  document.querySelectorAll('.city-marker').forEach(el => {
+    const cap = el.dataset.type === 'cap';
+    el.classList.toggle('show-label', (z >= 5.2) || (z >= 3.4 && cap));
+    el.classList.toggle('dim', z >= 8.2 && el.dataset.id !== state.selected);
+  });
+  document.body.classList.toggle('zoomed', z >= 8.2);
+  document.body.classList.toggle('world', z < 3);
+  if (z >= 3) document.body.classList.remove('ctrl-open');
+}
+map.on('zoom', updateLOD);
+map.on('moveend', updateLOD);
+
+/* =====================================================================
+   5. 도시 / 현장 이동
+   ===================================================================== */
+let flying = false;
+let rotateRAF = null;
+
+function flyTo ({ center, zoom, pitch, bearing, duration }) {
+  flying = true;
+  window.__mapState.flying = true;
+  stopRotate();
+  map.flyTo({ center, zoom, pitch, bearing, duration, essential:true, curve:1.4 });
+  map.once('moveend', () => {
+    flying = false;
+    window.__mapState.flying = false;
+    window.__mapState.zoom = map.getZoom();
+    updateLOD();
+    scheduleTerrainCheck();
+    if (state.rotate) startRotate();
+  });
+}
+
+function cityCamera (city) {
+  try {
+    const b = new maplibregl.LngLatBounds();
+    b.extend([city.lng, city.lat]);
+    (city.pois || []).forEach(p => b.extend([p.lng, p.lat]));
+    const cam = map.cameraForBounds(b, { padding:{ top:90, bottom:210, left:60, right:60 }, maxZoom:city.zoom });
+    if (cam && typeof cam.zoom === 'number') {
+      const c = cam.center;
+      const center = Array.isArray(c) ? c : [c.lng, c.lat];
+      return { center, zoom: Math.max(9.0, cam.zoom - 0.45) };
+    }
+  } catch (e) { /* fall through */ }
+  return { center:[city.lng, city.lat], zoom:city.zoom };
+}
+
+function selectCity (id, opts) {
+  const o = opts || {};
+  const city = ITEM_BY_ID[id];
+  if (!city) return;
+  state.selected = id;
+  state.poi = null;
+  window.__mapState.selected = id;
+
+  const cam = cityCamera(city);
+  flyTo({
+    center: cam.center,
+    zoom: cam.zoom,
+    pitch: state.view === '3d' ? 60 : 0,
+    bearing: state.view === '3d' ? city.bearing : 0,
+    duration: o.instant ? 0 : 1900
+  });
+
+  drawPoiMarkers(city);
+  refreshMarkerState();
+  renderCard();
+  renderPanelActive();
+  closeSheet();
+}
+
+function selectPoi (poiId) {
+  const city = ITEM_BY_ID[state.selected];
+  if (!city) return;
+  const p = city.pois.find(x => x.id === poiId);
+  if (!p) return;
+  state.poi = poiId;
+  if (state.view === '2d') { state.view = '3d'; syncViewUI(); }
+  window.__mapState.poi = poiId;
+
+  flyTo({ center:[p.lng, p.lat], zoom:p.zoom, pitch:55, bearing: city.bearing * 0.6, duration:1800 });
+  refreshMarkerState();
+  renderCard();
+}
+
+function selectWorld () {
+  state.selected = null;
+  state.poi = null;
+  window.__mapState.selected = null;
+  clearPoiMarkers();
+  refreshMarkerState();
+  const wv = worldView(filtered());
+  flyTo({ center:wv.center, zoom:wv.zoom, pitch:0, bearing:0, duration:1700 });
+  renderCard();
+  renderPanelActive();
+  closeSheet();
+}
+
+/* 고도 타일이 깨진 지역(음수 고도 등)에서는 3D 지형 대신 음영기복으로 대체
+   — 타일 로딩 직후의 잘못된 값을 피하려고 idle을 기다리고, 이상값이면 몇 번 더 확인한다 */
+function scheduleTerrainCheck () {
+  const center = map.getCenter();
+  map.once('idle', () => setTimeout(() => checkTerrain(center, 0), 350));
+}
+function checkTerrain (center, tries) {
+  const attempt = tries || 0;
+  let e = null;
+  try { e = map.queryTerrainElevation(center); } catch (err) { e = null; }
+  const bad = (e === null || e === undefined || e < -60 || e > 6000);
+  if (bad && attempt < 3) {
+    return setTimeout(() => checkTerrain(center, attempt + 1), 900);
+  }
+  if (e === null || e === undefined) e = 0;
+  const ok = !(e < -60 || e > 6000);
+  state.terrainOK = ok;
+  try {
+    if (ok) map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration });
+    else map.setTerrain(null);
+  } catch (err) {}
+  try {
+    map.setLayoutProperty('relief', 'visibility', (!ok && state.mode === 'sat') ? 'visible' : 'none');
+    if (ok) map.setLayoutProperty('hillshade', 'visibility', state.mode === 'terrain' ? 'visible' : 'none');
+  } catch (err) {}
+  const ex = document.getElementById('exVal');
+  if (ex) ex.textContent = ok ? state.exaggeration.toFixed(1) + 'x' : '음영 대체';
+  window.__mapState.terrainOK = ok;
+  window.__mapState.terrainElev = Math.round(e);
+}
+
+/* 자동 회전 */
+function startRotate () {
+  if (rotateRAF || !state.rotate) return;
+  const step = () => {
+    if (!state.rotate || flying) { rotateRAF = null; return; }
+    map.setBearing(map.getBearing() + 0.09);
+    rotateRAF = requestAnimationFrame(step);
+  };
+  rotateRAF = requestAnimationFrame(step);
+}
+function stopRotate () {
+  if (rotateRAF) cancelAnimationFrame(rotateRAF);
+  rotateRAF = null;
+}
+
+/* =====================================================================
+   6. UI
+   ===================================================================== */
+const chipsDesktop = document.getElementById('chipsDesktop');
+const chipsMobile = document.getElementById('chipsMobile');
+const listDesktop = document.getElementById('listDesktop');
+const listSheet = document.getElementById('listSheet');
+const poiRow = document.getElementById('poiRow');
+
+const TYPE_FILTERS = [
+  { k:'all',  t:'전체',    color:'' },
+  { k:'cap',  t:'수도',    color:'var(--cap)' },
+  { k:'city', t:'제2·3도시', color:'var(--city)' },
+  { k:'ind',  t:'공업·항구', color:'var(--ind)' },
+  { k:'tour', t:'관광·지형', color:'var(--tour)' }
+];
+
+function chipHTML () {
+  return TYPE_FILTERS.map(f => `<button class="chip ${state.type === f.k ? 'active' : ''}" data-type="${f.k}">${
+    f.color ? `<span class="dot" style="background:${f.color}"></span>` : ''}${f.t}</button>`).join('');
+}
+
+function buildChips () {
+  chipsDesktop.innerHTML = chipHTML();
+  chipsMobile.innerHTML = chipHTML();
+  [chipsDesktop, chipsMobile].forEach(box => {
+    box.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
+      state.type = btn.dataset.type; buildChips(); buildList(); placeMarkers();
+    }));
+  });
+}
+
+function fillSelect (sel, items, value, allLabel) {
+  sel.innerHTML = `<option value="all">${allLabel}</option>` +
+    items.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+  sel.value = value;
+}
+
+function buildSelects () {
+  const cont = CONTINENTS.map(c => ({ v:c.k, t:c.name }));
+  const ctry = COUNTRIES.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+    .map(c => ({ v:c.code, t:`${c.flag} ${c.name}` }));
+  [['continentDesktop','continentMobile'], ['countryDesktop','countryMobile']].forEach(([a, b]) => {
+    [a, b].forEach(id => {
+      const el = document.getElementById(id);
+      if (id.startsWith('continent')) fillSelect(el, cont, state.continent, '모든 대륙');
+      else fillSelect(el, ctry, state.country, '모든 국가');
+    });
+  });
+  const onCont = (src) => {
+    state.continent = src.value;
+    if (state.country !== 'all' && COUNTRY_BY_CODE[state.country].continent !== state.continent && state.continent !== 'all') {
+      state.country = 'all';
+    }
+    buildSelects(); buildList(); placeMarkers();
+  };
+  const onCtry = (src) => {
+    state.country = src.value;
+    if (state.country !== 'all') state.continent = 'all';
+    buildSelects(); buildList(); placeMarkers();
+  };
+  document.getElementById('continentDesktop').addEventListener('change', e => onCont(e.target));
+  document.getElementById('continentMobile').addEventListener('change', e => onCont(e.target));
+  document.getElementById('countryDesktop').addEventListener('change', e => onCtry(e.target));
+  document.getElementById('countryMobile').addEventListener('change', e => onCtry(e.target));
+}
+
+function filtered () {
+  return ITEMS.filter(matches);
+}
+
+function visibleCountries (items) {
+  const codes = new Set(items.map(i => i.c));
+  return COUNTRIES.filter(c => codes.has(c.code));
+}
+
+function listHTML () {
+  const items = filtered();
+  const total = document.getElementById('countDesktop');
+  if (total) total.textContent = items.length;
+  const mt = document.getElementById('mtCount');
+  if (mt) mt.textContent = items.length + '곳';
+  window.__mapState.filtered = items.length;
+  if (!items.length) return `<div class="empty">조건에 맞는 곳이 없습니다.<br>검색어나 필터를 바꿔 보세요.</div>`;
+  return visibleCountries(items).map(co => {
+    const group = items.filter(c => c.c === co.code);
+    return `<div class="group"><div class="group-h"><span class="flag">${co.flag}</span>${co.name}
+      <span style="color:var(--dim);font-weight:600">· ${co.en}</span><span class="cnt">${group.length}</span></div>` +
+      group.map(c => `<button class="city-item t-${c.type} ${state.selected === c.id ? 'active' : ''}" data-city="${c.id}">
+        <span class="pin"></span>
+        <span class="ci-main"><span class="ci-name">${c.name}<em>${c.en}</em></span><span class="ci-sub">${c.short}</span></span>
+        <span class="badge ${c.type}">${c.badge}</span></button>`).join('') + `</div>`;
+  }).join('');
+}
+
+function buildList () {
+  const html = listHTML();
+  listDesktop.innerHTML = html;
+  listSheet.innerHTML = html;
+  [listDesktop, listSheet].forEach(box => {
+    box.querySelectorAll('.city-item').forEach(btn => btn.addEventListener('click', () => selectCity(btn.dataset.city)));
+  });
+  const sub = document.getElementById('sheetSub');
+  if (sub) sub.textContent = `${visibleCountries(filtered()).length}개국 · ${filtered().length}곳`;
+}
+
+function renderPanelActive () {
+  document.querySelectorAll('.city-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.city === state.selected);
+  });
+}
+
+function renderCard () {
+  const nameEl = document.getElementById('cardName');
+  const enEl = document.getElementById('cardEn');
+  const badge = document.getElementById('cardBadge');
+  const country = document.getElementById('cardCountry');
+  const note = document.getElementById('cardNote');
+  const legend = document.getElementById('cardLegend');
+  poiRow.innerHTML = '';
+
+  const city = state.selected ? ITEM_BY_ID[state.selected] : null;
+  if (!city) {
+    nameEl.textContent = '🌍 세계 지도';
+    enEl.textContent = '';
+    badge.style.display = 'none';
+    country.textContent = `${COUNTRIES.length}개국 ${ITEMS.length}곳 · 필터로 수도·공업항구·관광지를 골라 보세요`;
+    note.textContent = '지도 위의 점을 누르면 그곳으로 날아가 하늘에서 내려다봅니다. 도시를 고르면 항구·산업단지·지형 같은 현장 포인트가 나타납니다.';
+    legend.style.display = 'flex';
+    return;
+  }
+  const co = COUNTRY_BY_CODE[city.c];
+  nameEl.textContent = city.name;
+  enEl.textContent = city.en.toUpperCase();
+  badge.style.display = '';
+  badge.textContent = city.badge;
+  badge.className = 'badge ' + (city.type === 'sec' ? 'sec' : city.type === 'third' ? 'third' : city.type);
+  country.textContent = `${co.flag} ${co.name} · ${CONTINENT_NAME[co.continent]} · ${city.short}`;
+  note.textContent = city.note;
+  legend.style.display = 'none';
+
+  const chips = [`<button class="poi-chip ${state.poi ? '' : 'active'}" data-poi="__city"><span class="pi">🏙️</span>도시 전경</button>`]
+    .concat(city.pois.map(p => `<button class="poi-chip ${state.poi === p.id ? 'active' : ''}" data-poi="${p.id}">
+      <span class="pi">${p.icon}</span>${p.name}</button>`));
+  poiRow.innerHTML = chips.join('');
+  poiRow.querySelectorAll('.poi-chip').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.dataset.poi === '__city') { state.poi = null; selectCity(state.selected); }
+    else selectPoi(btn.dataset.poi);
+  }));
+}
+
+function syncViewUI () {
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+  document.getElementById('viewVal').textContent = state.view === '3d' ? '3D 하늘뷰' : '2D 수직뷰';
+}
+
+function applyLabels () {
+  const show = state.labels && state.mode === 'sat';
+  map.setLayoutProperty('labels', 'visibility', show ? 'visible' : 'none');
+}
+
+function setMode (mode) {
+  state.mode = mode;
+  window.__mapState.mode = mode;
+  map.setLayoutProperty('satellite', 'visibility', mode === 'sat' ? 'visible' : 'none');
+  map.setLayoutProperty('topo', 'visibility', mode === 'terrain' ? 'visible' : 'none');
+  map.setLayoutProperty('hillshade', 'visibility', mode === 'terrain' ? 'visible' : 'none');
+  map.setLayoutProperty('relief', 'visibility', (mode === 'sat' && state.terrainOK === false) ? 'visible' : 'none');
+  applyLabels();
+  document.querySelectorAll('.modeBtn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+
+function buildUI () {
+  buildSelects(); buildChips(); buildList(); renderCard();
+
+  const sD = document.getElementById('searchDesktop');
+  const sM = document.getElementById('searchMobile');
+  const onSearch = (src, other) => {
+    state.query = src.value;
+    if (other.value !== src.value) other.value = src.value;
+    buildList(); placeMarkers();
+  };
+  sD.addEventListener('input', () => onSearch(sD, sM));
+  sM.addEventListener('input', () => onSearch(sM, sD));
+
+  document.querySelectorAll('.modeBtn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  document.getElementById('viewSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-view]');
+    if (!b) return;
+    state.view = b.dataset.view;
+    syncViewUI();
+    const city = ITEM_BY_ID[state.selected];
+    if (!city) return;
+    const poi = state.poi ? city.pois.find(p => p.id === state.poi) : null;
+    const target = poi ? [poi.lng, poi.lat] : [city.lng, city.lat];
+    const z = poi ? poi.zoom : (state.view === '3d' ? city.zoom : Math.max(city.zoom - 0.6, 3));
+    flyTo({ center:target, zoom:z, pitch: state.view === '3d' ? (poi ? 55 : 60) : 0,
+      bearing: state.view === '3d' ? (poi ? city.bearing * 0.6 : city.bearing) : 0, duration:1400 });
+  });
+
+  document.getElementById('exSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ex]');
+    if (!b) return;
+    state.exaggeration = parseFloat(b.dataset.ex);
+    document.querySelectorAll('#exSeg button').forEach(x => x.classList.toggle('active', x === b));
+    document.getElementById('exVal').textContent = state.exaggeration.toFixed(1) + 'x';
+    if (state.terrainOK !== false) map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration });
+  });
+
+  document.getElementById('labelsToggle').addEventListener('click', e => {
+    state.labels = !state.labels;
+    e.currentTarget.setAttribute('aria-pressed', String(state.labels));
+    applyLabels();
+  });
+
+  document.getElementById('rotateToggle').addEventListener('click', e => {
+    state.rotate = !state.rotate;
+    e.currentTarget.setAttribute('aria-pressed', String(state.rotate));
+    if (state.rotate) startRotate(); else stopRotate();
+  });
+
+  document.getElementById('worldBtn').addEventListener('click', selectWorld);
+
+  const step = dir => {
+    const pool = filtered().length ? filtered() : ITEMS;
+    const idx = pool.findIndex(c => c.id === state.selected);
+    const next = pool[(idx + dir + pool.length) % pool.length];
+    selectCity(next.id);
+  };
+  document.getElementById('prevBtn').addEventListener('click', () => step(-1));
+  document.getElementById('nextBtn').addEventListener('click', () => step(1));
+
+  const sheet = document.getElementById('sheet');
+  const scrim = document.getElementById('scrim');
+  const openSheet = () => { sheet.classList.add('open'); scrim.classList.add('show'); toggleSettings(false); };
+  const closeSheetFn = () => { sheet.classList.remove('open'); scrim.classList.remove('show'); };
+  window.closeSheet = closeSheetFn;
+  document.getElementById('listBtn').addEventListener('click', openSheet);
+  document.getElementById('sheetClose').addEventListener('click', closeSheetFn);
+  scrim.addEventListener('click', closeSheetFn);
+
+  document.getElementById('ctrlBtn').addEventListener('click', () => document.body.classList.add('ctrl-open'));
+
+  const sBtn = document.getElementById('settingsBtn');
+  const controls = document.getElementById('controls');
+  function toggleSettings (force) {
+    const open = typeof force === 'boolean' ? force : !controls.classList.contains('open');
+    controls.classList.toggle('open', open);
+    sBtn.setAttribute('aria-expanded', String(open));
+  }
+  window.toggleSettings = toggleSettings;
+  sBtn.addEventListener('click', () => toggleSettings());
+
+  map.on('dragstart', () => {
+    if (state.rotate) {
+      state.rotate = false;
+      document.getElementById('rotateToggle').setAttribute('aria-pressed', 'false');
+      stopRotate();
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeSheetFn(); toggleSettings(false); }
+  });
+}
+function closeSheet () { if (window.closeSheet) window.closeSheet(); }
+</script>
+</body>
+</html>
