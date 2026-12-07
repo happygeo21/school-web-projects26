@@ -73,3 +73,11 @@ CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executableP
 첫 화면의 전국 시도 / 전국 시군구 / 특정 시도 / 자동 추천으로 시작합니다. `spatial.js`가 기존 `core.js` 앞에서 단위를 분석하고 학생 확인·불일치 차단·시도 직접 결합·안전한 집계를 처리합니다. 기존 시군구 엔진은 그대로 유지합니다.
 
 실제 e-GIS 배포 시도17 경계·기준표와 원본 provenance를 포함했습니다. 통계청 출처는 e-GIS 카탈로그 표기를 확인한 것으로 원기관 파일 독립 대조와 실제 지도 UI는 미검증입니다. 상세 [공간 단위·집계·검증 구분](../docs/kosis-egis/spatial-units.md)을 참고하세요. `node tests/kosis-egis/spatial.test.cjs`로 공간 단위27개 검사를 실행합니다. 실제 KOSIS 원본과 실제 지도 제작 성공을 합성·로컬 화면 테스트로 대신하지 않습니다.
+
+
+## 2026-12-07 교사용 화면 분리 (검토 브랜치)
+
+- 학생용 `/kosis-egis/` 및 `/kosis-egis-tool/`에서는 교사용 기준표 교체·API 호출 화면과 핸들러를 제외했습니다. 공통 변환 엔진과 기존 학생 주소는 유지합니다.
+- 교사용 원본은 `kosis-egis-tool/teacher-local.html`과 `teacher-local.js`로 이동했습니다. 두 파일은 `scripts/public-files.json`에 넣지 않습니다. 교사가 저장소 로컬 복제본에서만 localhost 정적 서버로 확인하는 방식입니다. 저장소 자체의 공개 여부와 Pages allowlist는 별개이며, 이 파일 분리가 인증이나 접근 제어를 대신하지 않습니다.
+- Worker 인증·호출 제한·CORS의 운영 상태는 확인되지 않았습니다. 실제 권한·Worker 설정은 변경하지 않았습니다. 기존 legacy 주소는 보존하며 별도 검토가 필요합니다.
+- 고령인구 원본 기술 보고는 `docs/kosis-egis/aging-practice-teacher-20261030.html`에 보존합니다. 실제 학생 기기·로컬 교사 화면·Worker 통합 검증 전 배포 승인 금지.
