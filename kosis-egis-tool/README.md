@@ -79,5 +79,5 @@ CHROMIUM_PATH="$(node -e "console.log(require('playwright').chromium.executableP
 
 - 학생용 `/kosis-egis/` 및 `/kosis-egis-tool/`에서는 교사용 기준표 교체·API 호출 화면과 핸들러를 제외했습니다. 공통 변환 엔진과 기존 학생 주소는 유지합니다.
 - 교사용 원본은 `kosis-egis-tool/teacher-local.html`과 `teacher-local.js`로 이동했습니다. 두 파일은 `scripts/public-files.json`에 넣지 않습니다. 교사가 저장소 로컬 복제본에서만 localhost 정적 서버로 확인하는 방식입니다. 저장소 자체의 공개 여부와 Pages allowlist는 별개이며, 이 파일 분리가 인증이나 접근 제어를 대신하지 않습니다.
-- Worker 인증·호출 제한·CORS의 운영 상태는 확인되지 않았습니다. 실제 권한·Worker 설정은 변경하지 않았습니다. 기존 legacy 주소는 보존하며 별도 검토가 필요합니다.
+- Worker 인증·호출 제한·CORS의 운영 상태는 확인되지 않았습니다. 실제 권한·Worker 설정은 변경하지 않았습니다. legacy 원본은 GitHub에 그대로 보존하고, 이번 후속 변경에서는 Pages 배포 목록에서만 제외합니다. 실제 공개 경로 차단은 후속 PR 병합 및 배포 후 확인합니다.
 - 고령인구 원본 기술 보고는 `docs/kosis-egis/aging-practice-teacher-20261030.html`에 보존합니다. 실제 학생 기기·로컬 교사 화면·Worker 통합 검증 전 배포 승인 금지.
