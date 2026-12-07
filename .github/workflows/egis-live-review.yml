@@ -1,0 +1,25 @@
+name: Review e-GIS live checks without deploying
+on:
+  pull_request:
+    paths:
+      - 'tests/kosis-egis/live-pages.cjs'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/egis-live-review.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tests/kosis-egis/live-pages.cjs
+      - working-directory: tests/kosis-egis
+        run: npm ci --ignore-scripts
+      - working-directory: tests/kosis-egis
+        run: npx playwright install --with-deps chromium
+      - name: Read-only checks against current production (no deploy or submissions)
+        run: node tests/kosis-egis/live-pages.cjs
