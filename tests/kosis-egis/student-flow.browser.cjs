@@ -24,5 +24,42 @@ try{
  await test('G seven map steps and exact official/practice links work on the alternate URL',async()=>{await fresh('/kosis-egis-tool/');await page.locator('#startSido').click();await next();await next();await page.locator('#confirmUnit').check();await next();await readyResult();const[d]=await Promise.all([page.waitForEvent('download'),next()]);assert(d.suggestedFilename().endsWith('.csv'));await step(4);assert.equal(await page.locator('#mapGuideSteps button').count(),7);const titles=['e-GIS','경계','CSV','code','단계구분도','범례','내보내기'];for(let i=0;i<7;i++){await page.locator('#mapGuideSteps button').nth(i).click();assert((await page.locator('#mapGuideTitle').textContent()).includes(titles[i]));assert.equal(await page.locator('#mapGuideSteps button[aria-pressed=true]').count(),1);}assert(await page.locator('#mapGuideNext').isDisabled());await page.locator('#mapGuidePrev').click();assert.match(await page.locator('#mapGuideTitle').textContent(),/범례/);assert.equal(await page.locator('#simpleMapGuide a').first().getAttribute('href'),'https://www.e-gis.kr/');assert.equal(await page.locator('#simpleMapGuide a').nth(1).getAttribute('href'),'../kosis-egis/aging-practice.html');assert.equal(await page.locator('#simpleMapGuide a').nth(1).getAttribute('rel'),'noopener');assert.equal(await page.locator('#simpleMapGuide a').nth(1).evaluate(e=>new URL(e.href).pathname),'/kosis-egis/aging-practice.html');await page.screenshot({path:path.join(out,'map-guide.png'),fullPage:true});});
  await test('F PC tablet and mobile retain one active step, readable navigation and no page overflow',async()=>{for(const width of [1365,834,390,320]){await page.setViewportSize({width,height:900});for(const view of ['easy','detailed']){await page.locator(view==='easy'?'#modeEasy':'#modeDetailed').click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),view+' '+width);if(view==='easy'){assert((await page.locator('#flowNext').boundingBox()).height>=44);assert(await page.locator('#mapGuidePanel').isVisible());}}}await page.setViewportSize({width:390,height:844});await page.locator('#modeEasy').click();await page.screenshot({path:path.join(out,'mobile-map.png'),fullPage:true});});
  await test('Teacher controls absent from both student URLs; preserved in local teacher page',async()=>{for(const url of ['/kosis-egis/','/kosis-egis-tool/']){await fresh(url);await page.locator('#modeDetailed').click();assert(!(await page.locator('#teacher').isVisible()));assert.equal(await page.locator('#reference,#worker,#fetch,#downloadRef').count(),0);assert.equal(await page.locator('script[src*="teacher-local.js"]').count(),0);}await fresh('/kosis-egis-tool/teacher-local.html');await page.locator('#modeDetailed').click();assert(await page.locator('#teacher').isVisible());await page.locator('#teacher summary').click();assert(await page.locator('#reference').isVisible());assert(await page.locator('#worker').isVisible());const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadRef').click()]);assert.equal(d.suggestedFilename(),'egis_reference.csv');assert(C.parseDelimited(C.decode(fs.readFileSync(await d.path()))).length>1);});
+
+ await test('Assessment self-check: max scores, separate Q&A, JSON file round-trip and invalid JSON rejection',async()=>{
+  await page.setViewportSize({width:1365,height:900});
+  await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');
+  await page.locator('#score0').waitFor({state:'attached'});
+  await page.locator('[data-course-button="korea"]').click();
+  assert.equal(await page.locator('[data-course-button="korea"]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-course-button="urban"]').click();
+  assert.equal(await page.locator('[data-course-button="urban"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#check1').check();
+  await page.locator('#memo1').fill('가상 검증용 메모');
+  const max=[15,20,30,35,25,15,30,15,15];
+  for(let i=0;i<max.length;i++) await page.locator('#score'+i).selectOption(String(max[i]));
+  assert.match(await page.locator('#scoreResult').textContent(),/결과물 100\/100 \+ 발표 100\/100 = 200\/200/);
+  await page.locator('#score8').selectOption('0');
+  assert.match(await page.locator('#scoreResult').textContent(),/발표 85\/100 = 185\/200/);
+  const [downloaded]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]').click()]);
+  const bytes=fs.readFileSync(await downloaded.path()),saved=JSON.parse(bytes.toString('utf8'));
+  assert.equal(saved.version,'2027-v3');assert.equal(saved.fields.check1,true);assert.equal(saved.fields.memo1,'가상 검증용 메모');assert.equal(String(saved.scores[8]),'0');
+  await page.reload();assert.equal(await page.locator('#memo1').inputValue(),'');
+  await page.locator('#restoreFile').setInputFiles({name:'round-trip.json',mimeType:'application/json',buffer:bytes});
+  await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');
+  assert.equal(await page.locator('#memo1').inputValue(),'가상 검증용 메모');assert(await page.locator('#check1').isChecked());assert.match(await page.locator('#scoreResult').textContent(),/185\/200/);
+  await page.locator('#restoreFile').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{broken')});
+  await page.waitForFunction(()=>document.getElementById('status').textContent.includes('올바른'));
+  assert.equal(await page.locator('#memo1').inputValue(),'가상 검증용 메모');
+  await page.reload();
+  await page.locator('#restoreFile').setInputFiles({name:'legacy-v2.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:'2027-v2',fields:{memo1:'가상 v2',check1:true}}))});
+  await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');
+  assert.equal(await page.locator('#memo1').inputValue(),'가상 v2');assert(await page.locator('#check1').isChecked());
+ });
+ await test('Assessment report download and Chromium PDF generation',async()=>{
+  const [d]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
+  const content=fs.readFileSync(await d.path(),'utf8');assert.match(content,/<!doctype html>/i);assert.match(content,/data:image\//);
+  const pdf=await page.pdf({path:path.join(out,'assessment-check-print.pdf'),format:'A4',printBackground:true});
+  assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert(pdf.length>1000);
+ });
  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:results.length,results,artifacts:out}));
 }finally{fs.writeFileSync(path.join(out,'ui-results.json'),JSON.stringify({results,errors,scope:'local UI; synthetic workbook values; no official KOSIS or e-GIS map verification'},null,2));await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
