@@ -147,7 +147,7 @@
   #topbar{position:absolute;top:16px;left:16px;z-index:21;display:flex;align-items:center;gap:7px;
     width:max-content;pointer-events:none}
   #topbar > *{pointer-events:auto}
-  #topbar .modeSwitchMini,#topbar #settingsBtn{display:none}
+  #topbar .baseMobileWrap,#topbar #settingsBtn{display:none}
   #worldBtn{position:static;height:38px;padding:0 14px;border-radius:11px;
     border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(16px) saturate(140%);
     -webkit-backdrop-filter:blur(16px) saturate(140%);color:var(--txt);font-size:12.5px;font-weight:800;cursor:pointer;
@@ -172,18 +172,23 @@
     border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(16px);color:var(--txt);
     font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;gap:6px}
   body.world #ctrlBtn{display:inline-flex}
-  body.world:not(.ctrl-open) #controls{display:none}
   body.world.ctrl-open #ctrlBtn{display:none}
-  .modeSwitch{display:flex;gap:5px;margin-bottom:10px}
-  .modeBtn{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
-    border-radius:11px;padding:8px 4px 7px;cursor:pointer;transition:.16s;line-height:1.2;text-align:center}
-  .modeBtn .mi{display:block;font-size:15px;margin-bottom:2px}
-  .modeBtn .mt{display:block;font-size:11.5px;font-weight:800}
-  .modeBtn .ms{display:block;font-size:9px;color:var(--dim);margin-top:2px;letter-spacing:-.01em}
-  .modeBtn:hover{color:var(--txt);background:rgba(255,255,255,.08)}
-  .modeBtn.active{background:linear-gradient(180deg,rgba(67,214,164,.22),rgba(67,214,164,.10));
-    border-color:rgba(67,214,164,.6);color:var(--txt);box-shadow:0 0 0 1px rgba(67,214,164,.2)}
-  .modeBtn.active .ms{color:var(--accent)}
+  /* 세계 보기에서 지도를 가리지 않게 접기 — 단, 모바일은 ⚙로 언제든 열 수 있어야 하므로 데스크톱에서만 */
+  @media (min-width:901px){
+    body.world:not(.ctrl-open) #controls{display:none}
+  }
+  .baseGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+  .baseBtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--muted);border-radius:9px;padding:7px 7px;font-size:11px;font-weight:700;cursor:pointer;
+    transition:.15s;text-align:left;line-height:1.2;min-height:35px}
+  .baseBtn .bi{font-size:12px;line-height:1;flex:0 0 auto}
+  .baseBtn:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+  .baseBtn.active{background:rgba(67,214,164,.18);border-color:rgba(67,214,164,.62);color:#dcfff2;
+    box-shadow:0 0 0 1px rgba(67,214,164,.18)}
+  .baseBtn.wide{grid-column:1 / -1}
+  .baseNote{font-size:9.5px;line-height:1.45;color:var(--dim);padding:0 2px 9px}
+  .baseNote b{color:var(--muted);font-weight:700}
+  #baseVal{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .ctrl-label{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;letter-spacing:.08em;
     color:var(--dim);font-weight:800;padding:2px 3px 5px;text-transform:uppercase}
   .ctrl-label span.val{color:var(--accent);letter-spacing:0;text-transform:none;font-size:11px}
@@ -259,7 +264,7 @@
 
     #topbar{display:flex;position:absolute;left:10px;right:10px;z-index:21;gap:7px;align-items:center;width:auto;
       top:calc(env(safe-area-inset-top,0px) + 148px)}
-    #topbar .modeSwitchMini{display:flex}
+    #topbar .baseMobileWrap{display:block;flex:1;min-width:0}
     #worldBtn{position:static;top:auto;left:auto;height:34px;padding:0 10px;font-size:11px;border-radius:10px}
     #legend{display:none}
     #ctrlBtn{display:none !important}
@@ -269,13 +274,9 @@
       border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(14px);color:var(--txt);font-size:15px;cursor:pointer}
     #topbar #settingsBtn{display:grid}
     #settingsBtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-    .modeSwitchMini{display:flex;gap:3px;flex:1;background:rgba(11,20,28,.9);backdrop-filter:blur(14px);
-      border:1px solid var(--line2);border-radius:10px;padding:3px;box-shadow:var(--shadow)}
-    .modeSwitchMini .modeBtn{border:0;background:transparent;padding:6px 2px;border-radius:8px;font-size:11px}
-    .modeSwitchMini .modeBtn.active{background:rgba(67,214,164,.22);box-shadow:none}
-    .modeSwitchMini .modeBtn .mi{display:inline;font-size:12px;margin:0 3px 0 0}
-    .modeSwitchMini .modeBtn .mt{display:inline;font-size:11px}
-    .modeSwitchMini .modeBtn .ms{display:none}
+    #topbar .baseMobileWrap select{height:34px;font-size:11.5px;font-weight:700;border-radius:10px;
+      background-color:rgba(11,20,28,.92);backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:0 24px 0 10px}
+    #controls .baseGrid{grid-template-columns:1fr 1fr}
 
     #cityCard{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-width:none;
       padding:11px 12px;gap:9px;border-radius:15px;flex-wrap:wrap}
@@ -311,9 +312,9 @@
 <div id="app">
   <aside id="panel">
     <header>
-      <div class="kicker">지리 수업 · v1.0</div>
+      <div class="kicker">지리 수업 · v1.1</div>
       <h1>세계 도시 <span class="em">3D 위성 지형</span> 지도</h1>
-      <p class="sub"><b>G20 19개국 + 9개국</b> · 수도와 제2·3도시, 공업·항구, 관광·지형까지 <b>104곳</b>을 하늘에서 내려다봅니다.</p>
+      <p class="sub"><b>배경지도 5종</b>(e-GIS 세계) · 수도·제2·3도시·공업항구·관광지형 <b>28개국 104곳</b>, 현장 포인트 <b>312개</b></p>
     </header>
     <div class="searchbox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
@@ -326,8 +327,8 @@
     <div class="chips" id="chipsDesktop"></div>
     <div class="countbar"><span>표시 <b id="countDesktop">0</b>곳</span><span id="hintDesktop">목록에서 골라 이동</span></div>
     <div class="listwrap" id="listDesktop"></div>
-    <footer><b>위성</b> Esri World Imagery · <b>지형</b> OpenTopoMap + AWS Terrarium · <b>지명</b> Esri Reference<br>
-      엔진 MapLibre GL JS 4.7.1 · API 키 없이 동작합니다.</footer>
+    <footer><b>배경지도</b> e-GIS 세계 5종 — OSM 표준 · OpenTopoMap · Esri 위성<br>
+      위성+라벨 · 어두운 지도 · 엔진 MapLibre GL JS 4.7.1 (타일 256px, API 키 없이 동작)</footer>
   </aside>
 
   <main id="mapWrap">
@@ -348,10 +349,7 @@
 
     <div id="topbar">
       <button id="worldBtn">🌍 전체 지도 보기</button>
-      <div class="modeSwitchMini" id="modeMini">
-        <button class="modeBtn active" data-mode="sat"><span class="mi">🛰️</span><span class="mt">위성 3D</span></button>
-        <button class="modeBtn" data-mode="terrain"><span class="mi">⛰️</span><span class="mt">지형</span></button>
-      </div>
+      <div class="selwrap baseMobileWrap"><select id="baseMobile" aria-label="배경지도 선택"></select></div>
       <button id="settingsBtn" aria-expanded="false" aria-label="지도 설정">⚙</button>
     </div>
 
@@ -364,14 +362,13 @@
 
     <button id="ctrlBtn">⚙ 지도 설정</button>
     <div id="controls">
-      <div class="modeSwitch" id="modeDesktop">
-        <button class="modeBtn active" data-mode="sat"><span class="mi">🛰️</span><span class="mt">위성 3D</span><span class="ms">실제 위성사진</span></button>
-        <button class="modeBtn" data-mode="terrain"><span class="mi">⛰️</span><span class="mt">지형 모드</span><span class="ms">등고선·음영</span></button>
-      </div>
-      <div class="ctrl-label">시점 <span class="val" id="viewVal">3D 하늘뷰</span></div>
+      <div class="ctrl-label">배경지도 <span class="val" id="baseVal">위성 + 라벨</span></div>
+      <div class="baseGrid" id="baseGrid"></div>
+      <div class="baseNote"><b>e-GIS 『세계』 5종</b>과 같습니다. <b>한국 지도(VWorld)</b>는 API 키를 등록하면 켜지도록 자리만 잡아 두었습니다.</div>
+      <div class="ctrl-label">시점 <span class="val" id="viewVal">수직뷰(선명)</span></div>
       <div class="seg" id="viewSeg">
-        <button data-view="3d" class="active">3D 하늘뷰</button>
-        <button data-view="2d">2D 수직뷰</button>
+        <button data-view="2d" class="active">수직뷰(선명)</button>
+        <button data-view="3d">3D 하늘뷰</button>
       </div>
       <div class="ctrl-label">지형 과장 <span class="val" id="exVal">2.0x</span></div>
       <div class="seg" id="exSeg">
@@ -379,9 +376,6 @@
         <button data-ex="2" class="active">2.0x</button>
         <button data-ex="3.5">3.5x</button>
       </div>
-      <button class="row-toggle" id="labelsToggle" aria-pressed="true">
-        <span class="rt-left"><span class="ico">🏷️</span>지명·국경 라벨</span><span class="sw"></span>
-      </button>
       <button class="row-toggle" id="rotateToggle" aria-pressed="false">
         <span class="rt-left"><span class="ico">🔄</span>자동 천천히 회전</span><span class="sw"></span>
       </button>
@@ -402,7 +396,7 @@
           <span><i style="background:#fff"></i>현장 포인트</span>
         </div>
         <div id="poiRow"></div>
-        <div class="cc-credit">© Esri World Imagery · © OpenTopoMap (CC-BY-SA) · AWS Terrarium · Esri Reference · MapLibre GL JS</div>
+        <div class="cc-credit" id="creditLine">© Esri World Imagery + Reference · MapLibre GL JS</div>
       </div>
       <div class="cc-nav">
         <button class="navbtn" id="listBtn" aria-label="목록">☰</button>
@@ -443,10 +437,10 @@ const CONTINENT_NAME = Object.fromEntries(CONTINENTS.map(c => [c.k, c.name]));
 const state = {
   continent:'all', country:'all', type:'all', query:'',
   selected:null, poi:null,
-  view:'3d', mode:'sat', exaggeration:2.0, labels:true, rotate:false
+  view:'2d', basemap:'satlabel', exaggeration:2.0, rotate:false
 };
-window.__mapState = { ready:false, idle:false, flying:false, mode:'sat', selected:null, zoom:null,
-                      items:ITEMS.length, filtered:ITEMS.length, markersVisible:0 };
+window.__mapState = { ready:false, idle:false, flying:false, basemap:'satlabel', view:'2d', selected:null, zoom:null,
+                      pixelRatio:null, items:ITEMS.length, filtered:ITEMS.length, markersVisible:0 };
 
 /* 세계 전체 보기: 현재 필터에 맞는 항목이 모두 들어오는 범위 */
 function itemBounds (items) {
@@ -474,40 +468,63 @@ function worldView (items) {
 const W0 = { center:[22, 18], zoom:1.2 };   /* 지도 생성용 초기값, load 후 필터 기준으로 재설정 */
 
 /* =====================================================================
-   3. 지도
+   3. 배경지도 — e-GIS 『배경지도 선택 · 세계』 5종과 같은 구성
+   ---------------------------------------------------------------------
+   · 해상도 원칙 ①: 모든 래스터 타일은 실제 크기가 256px이다.
+     tileSize:256 을 반드시 명시한다 (기본값 512로 두면 타일을 2배로 늘려 그려서 심하게 흐려진다).
+   · 해상도 원칙 ②: 기울인 3D 시점은 먼쪽 타일을 낮은 단계로 불러와 뭉개진다.
+     그래서 기본은 수직뷰(pitch 0)이고, 기울여 볼 때는 '3D 하늘뷰' 토글로 전환한다.
+   · 해상도 원칙 ③: 화면 배율만큼 더 촘촘하게 그린다 (pixelRatio 2~3).
+   · 한국 지도(VWorld)는 인증키가 있어야 해서 넣지 않았다. 키가 생기면
+     아래 sources 에 vworld 항목을 추가하고 BASEMAPS 에 한 줄 넣으면 된다
+     (예: tiles:['https://api.vworld.kr/req/wmts/1.0.0/{KEY}/Base/{z}/{y}/{x}.png'], maxzoom:19).
    ===================================================================== */
 const SAT_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const DEM_TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{y}/{x}.png';
 const LBL_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
 const TOPO_OTM  = 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
 const TOPO_ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const DARK_BASE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const DARK_REF  = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+
+const BASEMAPS = [
+  { id:'osm',      label:'OSM 표준',             icon:'🗺️', layers:['osm'],                 maxzoom:19, credit:'© OpenStreetMap contributors' },
+  { id:'topo',     label:'지형도 (OpenTopoMap)', icon:'⛰️', layers:['topo'],                maxzoom:17, credit:'© OpenTopoMap (CC-BY-SA)' },
+  { id:'sat',      label:'위성 (Esri)',          icon:'🛰️', layers:['satellite'],           maxzoom:19, credit:'© Esri World Imagery' },
+  { id:'satlabel', label:'위성 + 라벨',          icon:'🏷️', layers:['satellite','labels'],   maxzoom:19, credit:'© Esri World Imagery + Reference' },
+  { id:'dark',     label:'어두운 지도 (Esri)',   icon:'🌙', layers:['darkBase','darkRef'],  maxzoom:16, credit:'© Esri World Dark Gray Canvas' }
+];
+const BASEMAP_BY_ID = Object.fromEntries(BASEMAPS.map(b => [b.id, b]));
+const BASEMAP_LAYERS = ['osm', 'topo', 'satellite', 'labels', 'darkBase', 'darkRef'];
 
 const map = new maplibregl.Map({
   container:'map',
   style:{
     version:8,
     sources:{
-      satellite:{ type:'raster', tiles:[SAT_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri World Imagery' },
+      osm:{ type:'raster', tiles:[OSM_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'© OpenStreetMap contributors' },
       topo:{ type:'raster', tiles:[TOPO_OTM], tileSize:256, minzoom:0, maxzoom:17, attribution:'© OpenTopoMap (CC-BY-SA)' },
+      satellite:{ type:'raster', tiles:[SAT_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri World Imagery' },
       labels:{ type:'raster', tiles:[LBL_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri — Boundaries and Places' },
-      terrainSource:{ type:'raster-dem', tiles:[DEM_TILES], tileSize:256, encoding:'terrarium', minzoom:0, maxzoom:15, attribution:'Terrain: Mapzen / AWS' },
-      hillshadeSource:{ type:'raster-dem', tiles:[DEM_TILES], tileSize:256, encoding:'terrarium', minzoom:0, maxzoom:15 },
-      relief:{ type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}'],
-               tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri World Hillshade' }
+      darkBase:{ type:'raster', tiles:[DARK_BASE], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri — Dark Gray Canvas' },
+      darkRef:{ type:'raster', tiles:[DARK_REF], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri — Dark Gray Reference' },
+      terrainSource:{ type:'raster-dem', tiles:[DEM_TILES], tileSize:256, encoding:'terrarium', minzoom:0, maxzoom:15, attribution:'Terrain: Mapzen / AWS' }
     },
     layers:[
       { id:'bg', type:'background', paint:{ 'background-color':'#08121a' } },
-      { id:'satellite', type:'raster', source:'satellite', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':150 } },
-      { id:'topo', type:'raster', source:'topo', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':150 } },
-      { id:'relief', type:'raster', source:'relief', layout:{ visibility:'none' },
-        paint:{ 'raster-opacity':0.55, 'raster-fade-duration':150, 'raster-resampling':'linear' } },
-      { id:'hillshade', type:'hillshade', source:'hillshadeSource', layout:{ visibility:'none' },
-        paint:{ 'hillshade-exaggeration':0.45, 'hillshade-shadow-color':'#20303f', 'hillshade-highlight-color':'#ffffff', 'hillshade-accent-color':'#5b7a92' } },
-      { id:'labels', type:'raster', source:'labels', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':0.92, 'raster-fade-duration':150 } }
+      { id:'osm', type:'raster', source:'osm', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'topo', type:'raster', source:'topo', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'satellite', type:'raster', source:'satellite', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'labels', type:'raster', source:'labels', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
+      { id:'darkBase', type:'raster', source:'darkBase', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'darkRef', type:'raster', source:'darkRef', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } }
     ]
   },
   center:W0.center, zoom:W0.zoom, pitch:0, bearing:0, renderWorldCopies:false,
-  maxPitch:78, minZoom:0, maxZoom:17, antialias:true, attributionControl:false, fadeDuration:100
+  maxPitch:78, minZoom:0, maxZoom:19, antialias:true, attributionControl:false, fadeDuration:80,
+  /* 화면 배율(DIP)보다 더 촘촘하게 그려 고해상도 기기에서도 선명하게 */
+  pixelRatio: Math.min(Math.max(window.devicePixelRatio || 1, 2), 3)
 });
 window.__map = map;
 
@@ -518,14 +535,14 @@ function applyAtmosphere () {
   if (typeof map.setSky === 'function') {
     try {
       map.setSky({ 'sky-color':'#6ea8dd', 'sky-horizon-blend':0.5,
-        'horizon-color':'#e6f1fa', 'horizon-fog-blend':0.55,
-        'fog-color':'#cfe0ee', 'fog-ground-blend':0.1 });
+        'horizon-color':'#e6f1fa', 'horizon-fog-blend':0.45,
+        'fog-color':'#dcebf7', 'fog-ground-blend':0.05 });
       window.__mapState.sky = 'setSky';
     } catch (e) { console.warn('setSky:', e.message); window.__mapState.sky = 'error'; }
   } else { window.__mapState.sky = 'unsupported'; }
   if (typeof map.setFog === 'function') {
     try {
-      map.setFog({ color:'#cfe0ee', 'high-color':'#3f74a8', 'horizon-blend':0.35, 'space-color':'#0b1626', 'star-intensity':0 });
+      map.setFog({ color:'#c9dcea', 'high-color':'#3f74a8', 'horizon-blend':0.18, 'space-color':'#0b1626', 'star-intensity':0 });
     } catch (e) { console.warn('fog:', e.message); }
   }
 }
@@ -544,13 +561,14 @@ map.on('load', () => {
   const wv = worldView(ITEMS);
   map.jumpTo({ center:wv.center, zoom:wv.zoom });
   applyAtmosphere();
-  try { map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration }); }
-  catch (e) { console.error('terrain:', e); }
   checkTopoFallback();
   buildMarkers();
   buildUI();
+  setBasemap(state.basemap);
+  applyTerrain();
   renderCard();
   updateLOD();
+  window.__mapState.pixelRatio = (typeof map.getPixelRatio === 'function') ? map.getPixelRatio() : null;
   map.once('idle', () => {
     window.__mapState.idle = true;
     document.getElementById('loader').classList.add('hide');
@@ -769,10 +787,12 @@ function selectPoi (poiId) {
   const p = city.pois.find(x => x.id === poiId);
   if (!p) return;
   state.poi = poiId;
-  if (state.view === '2d') { state.view = '3d'; syncViewUI(); }
   window.__mapState.poi = poiId;
 
-  flyTo({ center:[p.lng, p.lat], zoom:p.zoom, pitch:55, bearing: city.bearing * 0.6, duration:1800 });
+  /* 현장은 한 단계 더 당겨서 본다 — 타일이 제 해상도로 그려지는 줌(15 이상)에서 가장 선명하다 */
+  const z = Math.min(Math.max(p.zoom, 15.2), 16.6);
+  flyTo({ center:[p.lng, p.lat], zoom:z, pitch: state.view === '3d' ? 55 : 0,
+    bearing: state.view === '3d' ? city.bearing * 0.6 : 0, duration:1800 });
   refreshMarkerState();
   renderCard();
 }
@@ -790,9 +810,10 @@ function selectWorld () {
   closeSheet();
 }
 
-/* 고도 타일이 깨진 지역(음수 고도 등)에서는 3D 지형 대신 음영기복으로 대체
+/* 고도 타일이 깨진 지역(음수 고도 등)에서는 3D 지형을 끄고 수직뷰 그대로 보여 준다
    — 타일 로딩 직후의 잘못된 값을 피하려고 idle을 기다리고, 이상값이면 몇 번 더 확인한다 */
 function scheduleTerrainCheck () {
+  if (state.view !== '3d') return;
   const center = map.getCenter();
   map.once('idle', () => setTimeout(() => checkTerrain(center, 0), 350));
 }
@@ -808,15 +829,11 @@ function checkTerrain (center, tries) {
   const ok = !(e < -60 || e > 6000);
   state.terrainOK = ok;
   try {
-    if (ok) map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration });
+    if (ok && state.view === '3d') map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration });
     else map.setTerrain(null);
   } catch (err) {}
-  try {
-    map.setLayoutProperty('relief', 'visibility', (!ok && state.mode === 'sat') ? 'visible' : 'none');
-    if (ok) map.setLayoutProperty('hillshade', 'visibility', state.mode === 'terrain' ? 'visible' : 'none');
-  } catch (err) {}
   const ex = document.getElementById('exVal');
-  if (ex) ex.textContent = ok ? state.exaggeration.toFixed(1) + 'x' : '음영 대체';
+  if (ex) ex.textContent = ok ? state.exaggeration.toFixed(1) + 'x' : '음영 없이 2D';
   window.__mapState.terrainOK = ok;
   window.__mapState.terrainElev = Math.round(e);
 }
@@ -989,27 +1006,47 @@ function renderCard () {
 
 function syncViewUI () {
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
-  document.getElementById('viewVal').textContent = state.view === '3d' ? '3D 하늘뷰' : '2D 수직뷰';
+  document.getElementById('viewVal').textContent = state.view === '3d' ? '3D 하늘뷰' : '수직뷰(선명)';
+  window.__mapState.view = state.view;
 }
 
-function applyLabels () {
-  const show = state.labels && state.mode === 'sat';
-  map.setLayoutProperty('labels', 'visibility', show ? 'visible' : 'none');
+/* 3D 지형은 3D 하늘뷰일 때만 켠다 — 수직뷰에서는 높이 정보가 화면을 흐리게만 한다 */
+function applyTerrain () {
+  try {
+    if (state.view === '3d') map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration });
+    else map.setTerrain(null);
+  } catch (e) { console.warn('terrain:', e.message); }
 }
 
-function setMode (mode) {
-  state.mode = mode;
-  window.__mapState.mode = mode;
-  map.setLayoutProperty('satellite', 'visibility', mode === 'sat' ? 'visible' : 'none');
-  map.setLayoutProperty('topo', 'visibility', mode === 'terrain' ? 'visible' : 'none');
-  map.setLayoutProperty('hillshade', 'visibility', mode === 'terrain' ? 'visible' : 'none');
-  map.setLayoutProperty('relief', 'visibility', (mode === 'sat' && state.terrainOK === false) ? 'visible' : 'none');
-  applyLabels();
-  document.querySelectorAll('.modeBtn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+/* 배경지도 전환 — e-GIS 세계 5종 */
+function setBasemap (id) {
+  const bm = BASEMAP_BY_ID[id] || BASEMAP_BY_ID.satlabel;
+  state.basemap = bm.id;
+  window.__mapState.basemap = bm.id;
+  BASEMAP_LAYERS.forEach(l => {
+    try { map.setLayoutProperty(l, 'visibility', bm.layers.indexOf(l) >= 0 ? 'visible' : 'none'); } catch (e) {}
+  });
+  /* 타일 원본 해상도보다 더 당기지 않게 막아 흐려지는 것을 방지 */
+  try { map.setMaxZoom(bm.maxzoom); } catch (e) {}
+  document.querySelectorAll('#baseGrid .baseBtn').forEach(b => b.classList.toggle('active', b.dataset.base === bm.id));
+  const sel = document.getElementById('baseMobile'); if (sel) sel.value = bm.id;
+  const val = document.getElementById('baseVal'); if (val) val.textContent = bm.label;
+  const cr = document.getElementById('creditLine'); if (cr) cr.textContent = bm.credit + ' · MapLibre GL JS';
+}
+
+function buildBaseUI () {
+  const grid = document.getElementById('baseGrid');
+  if (!grid) return;
+  grid.innerHTML = BASEMAPS.map((b, i) => `<button class="baseBtn${i === BASEMAPS.length - 1 ? ' wide' : ''}" data-base="${b.id}" title="${b.label}"><span class="bi">${b.icon}</span>${b.label}</button>`).join('');
+  grid.querySelectorAll('.baseBtn').forEach(btn => btn.addEventListener('click', () => setBasemap(btn.dataset.base)));
+  const sel = document.getElementById('baseMobile');
+  sel.innerHTML = BASEMAPS.map(b => `<option value="${b.id}">${b.icon} ${b.label}</option>`).join('');
+  sel.addEventListener('change', e => setBasemap(e.target.value));
+  setBasemap(state.basemap);
 }
 
 function buildUI () {
-  buildSelects(); buildChips(); buildList(); renderCard();
+  buildBaseUI(); buildSelects(); buildChips(); buildList(); renderCard();
 
   const sD = document.getElementById('searchDesktop');
   const sM = document.getElementById('searchMobile');
@@ -1021,18 +1058,17 @@ function buildUI () {
   sD.addEventListener('input', () => onSearch(sD, sM));
   sM.addEventListener('input', () => onSearch(sM, sD));
 
-  document.querySelectorAll('.modeBtn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-
   document.getElementById('viewSeg').addEventListener('click', e => {
     const b = e.target.closest('button[data-view]');
     if (!b) return;
     state.view = b.dataset.view;
     syncViewUI();
+    applyTerrain();
     const city = ITEM_BY_ID[state.selected];
     if (!city) return;
     const poi = state.poi ? city.pois.find(p => p.id === state.poi) : null;
     const target = poi ? [poi.lng, poi.lat] : [city.lng, city.lat];
-    const z = poi ? poi.zoom : (state.view === '3d' ? city.zoom : Math.max(city.zoom - 0.6, 3));
+    const z = poi ? Math.min(Math.max(poi.zoom, 15.2), 16.6) : (state.view === '3d' ? city.zoom : Math.max(city.zoom - 0.2, 3));
     flyTo({ center:target, zoom:z, pitch: state.view === '3d' ? (poi ? 55 : 60) : 0,
       bearing: state.view === '3d' ? (poi ? city.bearing * 0.6 : city.bearing) : 0, duration:1400 });
   });
@@ -1043,13 +1079,7 @@ function buildUI () {
     state.exaggeration = parseFloat(b.dataset.ex);
     document.querySelectorAll('#exSeg button').forEach(x => x.classList.toggle('active', x === b));
     document.getElementById('exVal').textContent = state.exaggeration.toFixed(1) + 'x';
-    if (state.terrainOK !== false) map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration });
-  });
-
-  document.getElementById('labelsToggle').addEventListener('click', e => {
-    state.labels = !state.labels;
-    e.currentTarget.setAttribute('aria-pressed', String(state.labels));
-    applyLabels();
+    if (state.view === '3d') applyTerrain();
   });
 
   document.getElementById('rotateToggle').addEventListener('click', e => {
