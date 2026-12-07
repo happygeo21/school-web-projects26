@@ -35,7 +35,7 @@ for(const file of files){
   if(exists)assert(allowed.has(target),`Local link omitted from artifact: ${file} -> ${target}`);
  }
 }
-for(const internal of ['.git','.github','docs','wedding-planner/worker','wedding-planner/functions','wedding-planner/firestore.rules']){
+for(const internal of ['.git','.github','docs','wedding-planner/worker','wedding-planner/functions','wedding-planner/firestore.rules','kosis-egis-tool/legacy','kosis-egis-tool/worker','kosis-egis-tool/teacher-local.html','kosis-egis-tool/teacher-local.js']){
  assert(!files.some(file=>file===internal||file.startsWith(internal+'/')),`Internal path published: ${internal}`);
 }
 console.log(`Verified ${files.length} public files: exact manifest, byte equality and bundled HTML references.`);
