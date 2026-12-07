@@ -46,3 +46,23 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked browser test dependencies
+        working-directory: tests/kosis-egis
+        run: npm ci --ignore-scripts
+      - name: Install Chromium
+        working-directory: tests/kosis-egis
+        run: npx playwright install --with-deps chromium
+      - name: Verify live HTTP boundaries and student flows
+        run: node tests/kosis-egis/live-pages.cjs
