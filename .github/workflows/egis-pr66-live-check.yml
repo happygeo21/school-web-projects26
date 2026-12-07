@@ -1,0 +1,92 @@
+name: Verify deployed e-GIS PR 66 without changes
+on:
+  push:
+    branches: ['test/egis-pr66-live-20261207']
+permissions:
+  contents: read
+jobs:
+  public-http:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b90414749d79cd94c84113c6c748eb239dcdd20d
+      - name: Live HTTP and exact file checks
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error, hashlib, pathlib, time
+          base = 'https://happygeo21.github.io/school-web-projects26/'
+          allowed = ['egis-student-guide/10-lessons.html','egis-student-guide/assessment-2027.html','egis-student-guide/beginner.html','egis-student-guide/index.html','kosis-egis-tool/index.html','kosis-egis/index.html','kosis-egis/aging-practice.html','egis-student-guide/assessment-2027-urban-example.html','egis-student-guide/assessment-2027-urban-presentation.html','egis-student-guide/assessment-2027-report-example.html','egis-student-guide/assessment-2027-presentation-example.html','kosis-egis-tool/app.js']
+          blocked = ['kosis-egis-tool/teacher-local.html','kosis-egis-tool/teacher-local.js','docs/kosis-egis/aging-practice-teacher-20261030.html']
+          failed = []
+          def get(path):
+              try:
+                  req=urllib.request.Request(base+path+'?qa=pr66-b904147',headers={'Cache-Control':'no-cache','User-Agent':'HappyGEO-release-check'})
+                  with urllib.request.urlopen(req,timeout=20) as resp:
+                      return resp.status,resp.read()
+              except urllib.error.HTTPError as e:
+                  return e.code,b''
+          for path in allowed+blocked:
+              expected=404 if path in blocked else 200
+              for attempt in range(3):
+                  code,body=get(path)
+                  match=code==expected and (expected==404 or body==pathlib.Path(path).read_bytes())
+                  if match: break
+                  if attempt<2: time.sleep(3)
+              print(f'{path}: HTTP {code}; expected={expected}; exact={match}; bytes={len(body)}',flush=True)
+              if not match: failed.append(path)
+          for path in ['kosis-egis-tool/legacy/2026-10-12-api-first/index.html','kosis-egis-tool/legacy/2026-10-12-uploaded-studio/index.html']:
+              code,body=get(path)
+              print(f'LEGACY {path}: HTTP {code}; teacher/API markers={any(x.encode() in body for x in ["교사용 고급 설정","Worker URL"])}',flush=True)
+          assert not failed, failed
+          PY
+  public-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b90414749d79cd94c84113c6c748eb239dcdd20d
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+        working-directory: tests/kosis-egis
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests/kosis-egis
+      - name: Public page browser smoke test
+        working-directory: tests/kosis-egis
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try {
+              const page=await browser.newPage({viewport:{width:1280,height:900}});
+              const base='https://happygeo21.github.io/school-web-projects26/';
+              for(const path of ['egis-student-guide/10-lessons.html','egis-student-guide/assessment-2027.html','kosis-egis-tool/index.html','kosis-egis/index.html','kosis-egis/aging-practice.html']){
+                const response=await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:30000});
+                assert.equal(response.status(),200);
+                const title=await page.title();
+                assert.ok(title);
+                console.log('LIVE PAGE',path,title);
+                if(path==='egis-student-guide/assessment-2027.html'){
+                  await page.locator('[data-course-button="korea"]').click();
+                  assert.equal(await page.locator('[data-course-button="korea"]').getAttribute('aria-pressed'),'true');
+                  await page.locator('[data-course-button="urban"]').click();
+                  assert.equal(await page.locator('[data-course-button="urban"]').getAttribute('aria-pressed'),'true');
+                  const body=await page.locator('body').innerText();
+                  assert.ok(body.includes('200점'));
+                  console.log('COURSE SWITCH AND 200 POINTS PASS');
+                }
+                if(path==='kosis-egis-tool/index.html'||path==='kosis-egis/index.html'){
+                  await page.locator('#modeDetailed').click();
+                  assert.equal(await page.locator('#reference,#worker,#fetch,#downloadRef,script[src*="teacher-local.js"]').count(),0);
+                  console.log('TEACHER CONTROLS ABSENT',path);
+                }
+              }
+              console.log('LIVE BROWSER PASS');
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
