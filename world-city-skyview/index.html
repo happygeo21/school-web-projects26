@@ -578,9 +578,16 @@ const map = new maplibregl.Map({
       { id:'labels', type:'raster', source:'labels', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
       { id:'darkBase', type:'raster', source:'darkBase', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
       { id:'darkRef', type:'raster', source:'darkRef', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
-      { id:'terrainPhys', type:'raster', source:'terrainPhys', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.9, 'raster-fade-duration':80 } },
-      { id:'terrainRelief', type:'raster', source:'terrainRelief', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.9, 'raster-fade-duration':80, 'raster-contrast':0.12, 'raster-saturation':0.18 } },
-      { id:'terrainHill', type:'raster', source:'terrainHill', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.4, 'raster-fade-duration':80, 'raster-contrast':0.1 } }
+      /* 무라벨 지형도: 세계~지역은 Physical(색), 시·군 단위는 Relief(표고색)+Hillshade(음영)로 이어 붙인다.
+         8단계 부근에서 Physical이 서서히 사라지고 Relief가 나타나 색이 튀지 않는다. */
+      { id:'terrainPhys', type:'raster', source:'terrainPhys', layout:{ visibility:'none' },
+        paint:{ 'raster-opacity':['interpolate',['linear'],['zoom'],0,1,7,1,8.5,0], 'raster-fade-duration':80 } },
+      { id:'terrainRelief', type:'raster', source:'terrainRelief', layout:{ visibility:'none' },
+        paint:{ 'raster-opacity':['interpolate',['linear'],['zoom'],0,0,7,0,8.5,1], 'raster-fade-duration':80,
+                'raster-contrast':0.22, 'raster-saturation':0.45 } },
+      { id:'terrainHill', type:'raster', source:'terrainHill', layout:{ visibility:'none' },
+        paint:{ 'raster-opacity':['interpolate',['linear'],['zoom'],0,0,8,0,9.5,0.32,13,0.30], 'raster-fade-duration':80,
+                'raster-contrast':0.1 } }
     ]
   },
   center:W0.center, zoom:W0.zoom, pitch:0, bearing:0, renderWorldCopies:false,
