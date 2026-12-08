@@ -3,16 +3,23 @@
 지리 수업·학생 활동·교사업무를 위해 만든 웹도구 모음입니다.  
 **Notion은 안내와 수업자료**, **GitHub는 프로그램 원본과 버전관리**에 사용합니다.
 
-## 프로젝트 바로가기
+## 학교 웹 허브 안내
 
-| 프로젝트 | 용도 | 폴더 |
+[공개 허브 홈](./) · [보관 목록](./archive/)
+
+| 구분 | 자료 | 운영 상태 |
 |---|---|---|
-| 🧭 **기억의 좌표 LIVE** | 7개 학교 공동 보훈·장소 탐구, 학생 입력·교사 검토·공개지도 | [`veteransgeo/`](./veteransgeo/) |
-| 🌍 **KOSIS → e-GIS 변환 스튜디오** | KOSIS Excel/CSV를 e-GIS 결합용 자료로 정리·검증 | [`kosis-egis/`](./kosis-egis/) |
-| 🖨️ **Notion A4 Print Studio** | Notion 내용을 A4에 맞춰 편집·자동맞춤·인쇄 | [`notion-print/`](./notion-print/) |
+| 수업 | [e-GIS 10차시](./egis-student-guide/10-lessons.html), [KOSIS 변환 스튜디오](./kosis-egis/), [세계 도시 3D 지도](./world-city-skyview/) | 공개 운영 |
+| 학교 안내·발표 | [화순고 3D 안내도](./hwasun-school-3d/), [지리쌤테이블 발표](./jirissam-20261219/) | 공개 운영 |
+| 보관 | [피쓰크래프트 게임과 안내](./archive/peacecraft-geography/), [부다페스트 여행 회화집](./archive/budapest-phrasebook/), [Notion A4 Print Studio](./archive/notion-print/), [기억의 좌표 LIVE 지도](./veteransgeo/public.html) | 보관 목록에서 접근 |
+| 발표 링크 | [에너지 결정사 수업 사례](./happygeo/index.html) | 앱 운영 종료, 읽기 전용 사례 안내 |
 
+### 링크와 원본 관리
 
-[보관](./archive/) · [부다페스트 여행 회화집](./archive/budapest-phrasebook/) · [피쓰크래프트](./archive/peacecraft-geography/)
+- 피쓰크래프트의 기존 독립 주소는 유지합니다. 부다페스트와 Notion Print의 이전 허브 주소는 각각 새 보관 주소로 연결합니다.
+- 기억의 좌표 LIVE는 보관 목록에서 찾을 수 있습니다. 기존 학생용·공개지도·교사용 주소와 Cloudflare 공개지도 주소는 기존 경로를 사용합니다.
+- 에너지 결정사 발표자료의 직접 링크는 사례 안내로 열립니다. 수업 앱과 학생용·교사용 경로는 배포 대상에서 제거했습니다.
+- 새 공개 수업 자료는 프로젝트 폴더 하나와 대표 주소 하나로 관리합니다. 재사용할 공개 자료는 보관 목록에 추가하고, 개인 웹앱은 비공개 저장소에서 운영합니다.
 
 ## 2026-10-19 AI 도구·배포 업데이트 (KST)
 
@@ -40,7 +47,7 @@ GitHub Pages가 활성화되면 아래 주소를 기본 공개 주소로 사용�
 - 기억의 좌표 교사용: https://happygeo21.github.io/school-web-projects26/veteransgeo/teacher.html
 - 기억의 좌표 공개지도: https://happygeo21.github.io/school-web-projects26/veteransgeo/public.html
 - KOSIS → e-GIS 변환 스튜디오: https://happygeo21.github.io/school-web-projects26/kosis-egis/
-- Notion A4 Print Studio: https://happygeo21.github.io/school-web-projects26/notion-print/
+- Notion A4 Print Studio: https://happygeo21.github.io/school-web-projects26/archive/notion-print/
 
 > Netlify는 삭제하지 않고 기존 주소를 유지합니다. GitHub Pages는 별도의 공개 경로로 추가되며, `main` 브랜치에 커밋되면 GitHub Actions를 통해 자동 배포되도록 구성합니다.
 
@@ -81,7 +88,7 @@ Firebase (필요한 프로젝트만)
 - 브라우저에서 파일을 처리하며 원본 파일은 서버에 업로드하지 않습니다.
 
 ### 🖨️ Notion A4 Print Studio
-- 실행 파일: `notion-print/index.html`
+- 실행 파일: `archive/notion-print/index.html`
 - Notion 본문을 복사·붙여넣어 글자 크기, 여백, 줄간격, 이미지 크기, 목표 페이지 수를 조절합니다.
 
 ---

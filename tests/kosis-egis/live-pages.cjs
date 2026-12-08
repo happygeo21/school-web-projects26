@@ -7,8 +7,8 @@ assert.equal(base.pathname,'/school-web-projects26/');
 const good=['egis-student-guide/10-lessons.html','egis-student-guide/index.html','egis-student-guide/beginner.html','egis-student-guide/assessment-2027.html','egis-student-guide/assessment-2027-urban-example.html','egis-student-guide/assessment-2027-urban-presentation.html','egis-student-guide/assessment-2027-report-example.html','egis-student-guide/assessment-2027-presentation-example.html','kosis-egis/','kosis-egis-tool/','kosis-egis/aging-practice.html','kosis-egis-tool/app.js','kosis-egis-tool/core.js','kosis-egis-tool/spatial.js','kosis-egis-tool/student-flow.js','kosis-egis-tool/conversion-worker.js'];
 const blocked=['kosis-egis-tool/legacy/2026-10-12-api-first/index.html','kosis-egis-tool/legacy/2026-10-12-api-first/app.js','kosis-egis-tool/legacy/2026-10-12-uploaded-studio/index.html','kosis-egis-tool/teacher-local.html','kosis-egis-tool/teacher-local.js','kosis-egis-tool/worker/index.js','docs/kosis-egis/aging-practice-teacher-20261030.html'];
 if(process.argv.includes('--deployed-hub')){
- good.push('archive/peacecraft-geography/','archive/peacecraft-geography/guide.html','archive/peacecraft-geography/quickstart.pdf','archive/','archive/budapest-phrasebook/','budapest-phrasebook/');
- blocked.push('happygeo/','happygeo/student.html','happygeo/teacher.html');
+ good.push('archive/peacecraft-geography/','archive/peacecraft-geography/guide.html','archive/peacecraft-geography/quickstart.pdf','archive/','archive/budapest-phrasebook/','budapest-phrasebook/','archive/notion-print/','notion-print/','veteransgeo/public.html','happygeo/index.html');
+ blocked.push('happygeo/student.html','happygeo/teacher.html');
 }
 const url=p=>new URL(p,base).href;
 async function statuses(){
