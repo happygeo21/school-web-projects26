@@ -13,7 +13,6 @@ Use `.gitignore` only to prevent *future accidental commits*. Ignoring or deleti
 - Client Firebase `apiKey`, `projectId`, `databaseURL` are **public project configuration**, not equivalent to a service-account private key. Do not rely on their secrecy.
 - Keep Realtime Database Rules restricted by authenticated user UID and explicitly approved teacher privileges.
 - For `memoryTemperature2026/submissions`, only approved teachers should list everyone's submissions; students should be allowed to write only their own UID path. Public map should read only `published`.
-- For `energyMatchV10_3`, do not use unconditional read/write permissions. The [security guide](./happygeo/FIREBASE_SECURITY_GUIDE.md) is an example, not evidence that live rules are deployed.
 - Confirm in **Firebase Console → Realtime Database → Rules** using the Rules Playground or Emulator Suite. The actual rules were **not verified by this GitHub audit**.
 - Ensure public submissions exclude unnecessary personal details and are approved before public-map display.
 

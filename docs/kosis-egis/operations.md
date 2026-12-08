@@ -25,7 +25,7 @@ Node.js22+, Python3는 키트 재생성 담당자만 필요합니다. 교사는 
 npm ci --ignore-scripts --prefix tests/kosis-egis
 npm --prefix tests/kosis-egis test
 npm --prefix tests/kosis-egis audit --ignore-scripts
-node --test scripts/happygeo-fixture.test.cjs scripts/happygeo-content.test.cjs scripts/public-boundary.test.mjs
+node --test scripts/public-boundary.test.mjs
 # 기존 _site는 보존해서 옮긴 뒤 새 폴더에서만 빌드
 node scripts/build-public-site.mjs
 node scripts/verify-public-site.mjs

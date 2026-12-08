@@ -8,10 +8,12 @@
 | 프로젝트 | 용도 | 폴더 |
 |---|---|---|
 | 🧭 **기억의 좌표 LIVE** | 7개 학교 공동 보훈·장소 탐구, 학생 입력·교사 검토·공개지도 | [`veteransgeo/`](./veteransgeo/) |
-| 💘 **에너지 결정사** | 에너지 자원 소개팅형 수업, 학생 활동·교사 대시보드 | [`happygeo/`](./happygeo/) |
+| 🕊️ **피쓰크래프트** | 공존과 평화 탐구·모둠 협상 게임 | [게임](./peacecraft-geography/) · [활동 안내](./peacecraft-geography/guide.html) |
 | 🌍 **KOSIS → e-GIS 변환 스튜디오** | KOSIS Excel/CSV를 e-GIS 결합용 자료로 정리·검증 | [`kosis-egis/`](./kosis-egis/) |
 | 🖨️ **Notion A4 Print Studio** | Notion 내용을 A4에 맞춰 편집·자동맞춤·인쇄 | [`notion-print/`](./notion-print/) |
 
+
+[보관](./archive/) · [부다페스트 여행 회화집](./archive/budapest-phrasebook/)
 
 ## 2026-10-19 AI 도구·배포 업데이트 (KST)
 
@@ -38,9 +40,6 @@ GitHub Pages가 활성화되면 아래 주소를 기본 공개 주소로 사용�
 - 기억의 좌표 LIVE 학생용: https://happygeo21.github.io/school-web-projects26/veteransgeo/
 - 기억의 좌표 교사용: https://happygeo21.github.io/school-web-projects26/veteransgeo/teacher.html
 - 기억의 좌표 공개지도: https://happygeo21.github.io/school-web-projects26/veteransgeo/public.html
-- 에너지 결정사 시작화면: https://happygeo21.github.io/school-web-projects26/happygeo/
-- 에너지 결정사 학생용: https://happygeo21.github.io/school-web-projects26/happygeo/student.html
-- 에너지 결정사 교사용: https://happygeo21.github.io/school-web-projects26/happygeo/teacher.html
 - KOSIS → e-GIS 변환 스튜디오: https://happygeo21.github.io/school-web-projects26/kosis-egis/
 - Notion A4 Print Studio: https://happygeo21.github.io/school-web-projects26/notion-print/
 
@@ -78,13 +77,6 @@ Firebase (필요한 프로젝트만)
 - 학교·지역 설정: `veteransgeo/project-config.js`
 - Firebase 연결: `veteransgeo/firebase-config.js`
 
-### 💘 에너지 결정사
-- 시작화면: `happygeo/index.html`
-- 학생용: `happygeo/student.html`
-- 교사용: `happygeo/teacher.html`
-- Firebase 연결: `happygeo/firebase-config.js`
-- 업데이트 안내: `happygeo/GITHUB_UPDATE_GUIDE.md`
-
 ### 🌍 KOSIS → e-GIS
 - 실행 파일: `kosis-egis/index.html`
 - 브라우저에서 파일을 처리하며 원본 파일은 서버에 업로드하지 않습니다.
@@ -98,8 +90,6 @@ Firebase (필요한 프로젝트만)
 ### 앞으로의 수정 요청 예시
 
 > `GitHub school-web-projects26의 kosis-egis 현재 버전을 기준으로 ○○ 기능만 수정해줘.`
-
-> `happygeo/student.html은 유지하고 캐릭터 이름과 결과 화면만 업데이트해줘.`
 
 이 방식으로 요청하면 현재 GitHub 파일을 기준으로 수정하고, 변경 내용은 Commit 기록으로 남기는 것을 원칙으로 합니다.
 
