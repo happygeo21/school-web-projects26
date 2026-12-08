@@ -55,6 +55,35 @@ try{
   await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');
   assert.equal(await page.locator('#memo1').inputValue(),'가상 v2');assert(await page.locator('#check1').isChecked());
  });
+ await test('Assessment v3 course-aware examples and explanatory wording',async()=>{
+  await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');
+  await page.locator('#score0').waitFor({state:'attached'});
+  assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
+  assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
+  await page.locator('#examples details').first().locator('summary').click();
+  await page.frameLocator('iframe[data-urban-example="report"]').locator('h2').first().waitFor();
+  assert.match(await page.frameLocator('iframe[data-urban-example="report"]').locator('h2').first().textContent(),/고령친화도시/);
+  const [urbanDownload]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
+  const urbanHtml=fs.readFileSync(await urbanDownload.path(),'utf8');assert.match(urbanHtml,/고령친화도시/);assert.match(urbanHtml,/data:image\//);
+  const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('button[onclick="printExample(\'report\')"]').click()]);
+  await popup.locator('article.exdoc h2').first().waitFor();assert.match(await popup.title(),/도시의 미래 탐구/);await popup.close();
+  await page.locator('[data-course-button="korea"]').click();
+  assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/assessment-2027-report-example\.html$/);
+  assert(await page.locator('#examples details').first().locator('article.exdoc').isVisible());
+  assert.match(await page.locator('#six-cases').textContent(),/범례·수치의 의미 설명이 일부 부족/);
+  await page.goto(origin+'/egis-student-guide/beginner.html');assert.match(await page.locator('#submit').textContent(),/기준 변경은 선택/);
+  await page.goto(origin+'/egis-student-guide/');assert.match(await page.locator('#submit').textContent(),/2027 중간·최종 설문 안내/);
+ });
+ await test('Assessment JSON rejects malformed states atomically and preserves legacy files',async()=>{
+  await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');await page.locator('#score0').waitFor({state:'attached'});
+  await page.locator('#check1').check();await page.locator('#memo1').fill('가상 원본');await page.locator('#score0').selectOption('15');await page.locator('#score8').selectOption('0');
+  const [d]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]') .click()]);const bytes=fs.readFileSync(await d.path());const saved=JSON.parse(bytes.toString('utf8'));assert.equal(saved.course,'urban');assert.equal(saved.scores[8],'0');
+  await page.locator('[data-course-button="korea"]').click();await page.locator('#memo1').fill('다른 값');await page.locator('#restoreFile').setInputFiles({name:'v3.json',mimeType:'application/json',buffer:bytes});await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#memo1').inputValue(),'가상 원본');assert.equal(await page.locator('#score8').inputValue(),'0');assert.equal(await page.locator('[data-course-button="urban"]').getAttribute('aria-pressed'),'true');assert.match(page.url(),/course=urban/);
+  const snapshotState=()=>page.evaluate(()=>({memo:document.querySelector('#memo1').value,check:document.querySelector('#check1').checked,scores:[...document.querySelectorAll('#scoreInputs select')].map(x=>x.value),course:document.querySelector('[data-course-button="urban"]').getAttribute('aria-pressed'),url:location.search,storage:localStorage.getItem('happygeo-egis-subject-v1')}));const before=await snapshotState();
+  const invalid=[{version:'2027-v3',fields:[]},{version:'2027-v3',fields:{memo1:'덮어쓰기',check1:false},scores:[15,{toString:null},...Array(7).fill('')],course:'korea'},{version:'2027-v3',fields:{memo1:'덮어쓰기'},course:'wrong'}];
+  for(let i=0;i<invalid.length;i++){await page.evaluate(()=>document.getElementById('status').textContent='검사 중');await page.locator('#restoreFile').setInputFiles({name:'invalid-'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid[i]))});await page.waitForFunction(()=>document.getElementById('status').textContent.includes('올바른'));assert.deepEqual(await snapshotState(),before)}
+  await page.locator('[data-course-button="korea"]').click();await page.locator('#restoreFile').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:'2027-v2',fields:{memo1:'가상 v2',check1:true}}))});await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#memo1').inputValue(),'가상 v2');assert.equal(await page.locator('[data-course-button="korea"]').getAttribute('aria-pressed'),'true');
+ });
  await test('Assessment report download and Chromium PDF generation',async()=>{
   const [d]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
   const content=fs.readFileSync(await d.path(),'utf8');assert.match(content,/<!doctype html>/i);assert.match(content,/data:image\//);
