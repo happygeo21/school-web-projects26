@@ -8,12 +8,11 @@
 | 프로젝트 | 용도 | 폴더 |
 |---|---|---|
 | 🧭 **기억의 좌표 LIVE** | 7개 학교 공동 보훈·장소 탐구, 학생 입력·교사 검토·공개지도 | [`veteransgeo/`](./veteransgeo/) |
-| 🕊️ **피쓰크래프트** | 공존과 평화 탐구·모둠 협상 게임 | [게임](./peacecraft-geography/) · [활동 안내](./peacecraft-geography/guide.html) |
 | 🌍 **KOSIS → e-GIS 변환 스튜디오** | KOSIS Excel/CSV를 e-GIS 결합용 자료로 정리·검증 | [`kosis-egis/`](./kosis-egis/) |
 | 🖨️ **Notion A4 Print Studio** | Notion 내용을 A4에 맞춰 편집·자동맞춤·인쇄 | [`notion-print/`](./notion-print/) |
 
 
-[보관](./archive/) · [부다페스트 여행 회화집](./archive/budapest-phrasebook/)
+[보관](./archive/) · [부다페스트 여행 회화집](./archive/budapest-phrasebook/) · [피쓰크래프트](./archive/peacecraft-geography/)
 
 ## 2026-10-19 AI 도구·배포 업데이트 (KST)
 
