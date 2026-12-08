@@ -26,7 +26,7 @@
 - 학습지·보고서: 글·표·이미지·블록 편집, 행열 추가/삭제·셀 병합/분할, A4 인쇄. 발표·포스터: 16:9 기본(발표), 요소 이동·크기·복제·정렬, 슬라이드 관리와 보기/편집 분리. 학생 앱: 간결한 단계별 활동, 교사용 편집 분리. 안내 페이지: 최소 기능. 필요한 기능만 선택하고 제외 사유를 기록한다.
 - 디자인: 정보 위계·여백·정렬·일관성·한국어 가독성·접근성·터치 조작 우선. 과도한 장식·카드·애니메이션 지양. 색상은 목적에 맞게 선택하며 고정 테마는 강제하지 않는다.
 - 이미지·폰트·외부 링크의 저작권과 의존성을 확인하고 허용된 자산은 로컬 또는 내장 방식 우선. 저장한 HTML 재열기, JSON 복원, 실제 PDF 페이지 잘림·이미지 누락, 콘솔 오류를 검증한다. localStorage는 보조 저장이며 영구 백업이 아니다.
-- 기존 프로젝트 우선 참고: [e-GIS 10차시](https://happygeo21.github.io/school-web-projects26/egis-student-guide/10-lessons.html), [KOSIS 변환 스튜디오](https://happygeo21.github.io/school-web-projects26/kosis-egis/), [고령화 실습](https://happygeo21.github.io/school-web-projects26/kosis-egis/aging-practice.html), [피쓰크래프트](https://happygeo21.github.io/peacecraft-geography/).
+- 기존 프로젝트 우선 참고: [e-GIS 10차시](https://happygeo21.github.io/school-web-projects26/egis-student-guide/10-lessons.html), [KOSIS 변환 스튜디오](https://happygeo21.github.io/school-web-projects26/kosis-egis/), [고령화 실습](https://happygeo21.github.io/school-web-projects26/kosis-egis/aging-practice.html), [피쓰크래프트](https://happygeo21.github.io/school-web-projects26/archive/peacecraft-geography/).
 - 선택형 디자인 참고: [토스](https://toss.im/) 학생 안내·단계 흐름, [Linear](https://linear.app/) 교사 관리 화면, [Apple](https://www.apple.com/) 발표·정보 위계, [Mobbin](https://mobbin.com/) UI 패턴. 교육·지리: [Our World in Data](https://ourworldindata.org/) 지도·그래프·출처, [The Pudding](https://pudding.cool/) 시각적 이야기, [Nicky Case](https://ncase.me/) 시뮬레이션, [peace-graphics](https://shineonyou1274.github.io/peace-graphics/) 교육 콘텐츠. 기술: [MDN](https://developer.mozilla.org/), [web.dev](https://web.dev/), [Observable Plot](https://observablehq.com/plot/), [Leaflet](https://leafletjs.com/), [W3C Validator](https://validator.w3.org/), [OWASP](https://cheatsheetseries.owasp.org/). 참고사이트는 작업 시 접근·라이선스·적합성을 확인하고 그대로 복제하지 않는다.
 - Aside 포함 모든 AI는 HTML 신규 제작·실질 개편 전에 이 페이지 및 상세 원본을 직접 읽고 적용 기준과 조회 여부를 보고한다. 접근 불가 시 추측하지 않고 현재 제공된 지침으로 작업하며 미확인을 명시한다. 실제 독립 QA·실기기 검증과 모의 검증을 구분한다. 자동 동기화·사무실 재개·무승인 배포 금지.
 
@@ -102,7 +102,7 @@
 | CSV 읽기 | Papa Parse |
 
 - 지도·그래프는 시각적 화려함보다 **자료·좌표·도법·단위·범례의 사실 정확성**, 학생 수준, 탐구 질문과 평가의 연결을 우선한다. CDN/라이선스/브라우저/오프라인 의존을 실제 확인한다.
-- 기존 e-GIS/KOSIS 도구, 기억의 좌표, 기후리그·에너지 결정사, 수행평가 관리에 **적용 가능성부터 진단**한다. 이미 존재하는 DB·코드·학습 흐름을 중복 생성하지 않는다.
+- 기존 e-GIS/KOSIS 도구, 기억의 좌표, 기후리그, 수행평가 관리에 **적용 가능성부터 진단**한다. 이미 존재하는 DB·코드·학습 흐름을 중복 생성하지 않는다.
 
 ### 4. HTML 편집·웹 참조 이미지 추가 원칙
 - 검증된 기존 편집 엔진과 템플릿 재사용: 보고서·학습지(A4/문단/표), 발표·포스터(객체 이동·크기·복제·슬라이드), 학생 웹앱(학습 UI·교사 콘텐츠 편집 분리) 중 목적에 맞게 선택한다.

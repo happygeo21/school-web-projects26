@@ -8,6 +8,7 @@ const out=path.join(root,'_site');
 const {files}=JSON.parse(await readFile(path.join(root,'scripts/public-files.json'),'utf8'));
 const allowed=new Set(files);
 assert.deepEqual(files.filter(file=>file.startsWith('wedding-planner/')).sort(),[],'Wedding planner pages must not be published');
+assert.deepEqual(files.filter(file=>file.startsWith('happygeo/')),['happygeo/index.html'],'Only the presentation case page can be published');
 async function walk(dir,prefix=''){
  const result=[];
  for(const name of await readdir(dir)){
