@@ -7,7 +7,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'_site');
 const {files}=JSON.parse(await readFile(path.join(root,'scripts/public-files.json'),'utf8'));
 const allowed=new Set(files);
-assert.deepEqual(files.filter(file=>file.startsWith('wedding-planner/')).sort(),['wedding-planner/guide.html','wedding-planner/home-dashboard.html','wedding-planner/index.html'],'Only login portals may be published for the planner');
+assert.deepEqual(files.filter(file=>file.startsWith('wedding-planner/')).sort(),[],'Wedding planner pages must not be published');
 async function walk(dir,prefix=''){
  const result=[];
  for(const name of await readdir(dir)){
@@ -35,7 +35,7 @@ for(const file of files){
   if(exists)assert(allowed.has(target),`Local link omitted from artifact: ${file} -> ${target}`);
  }
 }
-for(const internal of ['.git','.github','docs','wedding-planner/worker','wedding-planner/functions','wedding-planner/firestore.rules','kosis-egis-tool/legacy','kosis-egis-tool/worker','kosis-egis-tool/teacher-local.html','kosis-egis-tool/teacher-local.js']){
+for(const internal of ['.git','.github','docs','wedding-planner','kosis-egis-tool/legacy','kosis-egis-tool/worker','kosis-egis-tool/teacher-local.html','kosis-egis-tool/teacher-local.js']){
  assert(!files.some(file=>file===internal||file.startsWith(internal+'/')),`Internal path published: ${internal}`);
 }
 console.log(`Verified ${files.length} public files: exact manifest, byte equality and bundled HTML references.`);
