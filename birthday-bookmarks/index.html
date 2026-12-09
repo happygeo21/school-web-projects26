@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f3ec">
-<title>생일 책갈피 | Happy GEO</title>
+<title>너의 날, 한 장의 책갈피 | Happy GEO</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -15,9 +15,9 @@ body[data-mode="daily"]{--accent:#725022;--pale:#f8ebce}
 body[data-mode="authors"]{--accent:#394778;--pale:#e2e7f5}
 body[data-mode="geo"]{--accent:#25554d;--pale:#deeee6}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}
-button,select,input{font:inherit;color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 a{color:var(--accent)}
 header{max-width:1152px;margin:auto;padding:22px 28px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:750}
 .brand{display:flex;align-items:center;gap:9px}
@@ -36,7 +36,7 @@ fieldset{border:0;padding:0;margin:0;min-inline-size:0}
 legend{padding:0;margin-bottom:12px;font-size:1.13rem;font-weight:750}
 .date{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{display:block;font-weight:650;font-size:.9rem}
-select,input{width:100%;border:1px solid var(--line);border-radius:10px;background:white;min-height:46px;padding:8px 12px;margin-top:4px}
+select,input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:white;min-height:46px;padding:8px 12px;margin-top:4px}
 select{appearance:none;padding-right:34px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='m1 2 6 6 6-6' stroke='%23594e5e' fill='none' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center}
 .hint,.source,.spec,.status{color:var(--muted);font-size:.875rem}
 .hint{margin:6px 0 20px}
@@ -48,13 +48,16 @@ select{appearance:none;padding-right:34px;background:white url("data:image/svg+x
 .choice[aria-pressed=true]{background:var(--pale);border-color:var(--accent)}
 .choice[aria-pressed=true]::after{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--pale)}
 .source{margin:-9px 0 15px;min-height:1.4em}
-.history,.gift,.artwork{border-top:1px solid var(--line);margin:16px 0 0;padding:14px 0 0}
+.history,.gift,.artwork,.daily-editor{border-top:1px solid var(--line);margin:16px 0 0;padding:14px 0 0}
 .history h2,.gift h2{margin-bottom:6px}
 .history p{margin:0 0 5px}
 .history label{display:flex;align-items:center;gap:7px;margin-top:7px;min-height:36px}
 .history input{width:18px;min-height:0;height:18px;margin:0}
 .history .source{margin:0}
 .gift input{margin-bottom:8px}
+.daily-editor{margin:0 0 14px}
+.daily-editor textarea{display:block;min-height:80px;resize:vertical}
+.daily-editor .hint{margin-bottom:5px}
 .artwork h2{margin-bottom:6px}
 .artwork-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .artwork .hint{margin-bottom:10px}
@@ -93,7 +96,7 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <header><span class="brand">Happy GEO</span><span>책갈피 공방</span></header>
 <main>
 <section class="hero">
-<h1>생일을 책 사이에</h1>
+<h1>너의 날, 한 장의 책갈피</h1>
 <p>문장, 지리, 우주와 꽃 중 마음에 드는 이야기를 고르고 사진을 더해 생일 책갈피를 만들어 보세요.</p>
 </section>
 <div class="switch" role="group" aria-label="책갈피 종류">
@@ -118,6 +121,12 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <div id="options" class="options" role="group" aria-labelledby="choices-title"></div>
 <div id="source" class="source"></div>
 <p id="choice-detail" hidden></p>
+<div class="daily-editor" id="daily-editor" hidden>
+<label>담임이 직접 쓰는 한 문장
+<textarea id="daily-line" maxlength="100" rows="2" autocomplete="off" aria-describedby="daily-line-help" placeholder="예: 서두르지 않아도 좋아. 네가 걷는 길을 응원해."></textarea>
+</label>
+<p class="hint" id="daily-line-help">최대 100자 · 쓴 문장이 책갈피의 중심에 들어가요.</p>
+</div>
 <div class="appearance">
 <label>색상<select id="theme">
 <option value="auto">종류별 기본 색상</option>
@@ -138,7 +147,7 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <option value="auto">종류별 추천</option>
 <option value="stars">별빛 삽화</option>
 <option value="bloom">꽃 모티프 삽화</option>
-<option value="contour">등고선 삽화</option>
+
 <option value="world">이퀄 어스 세계지도</option>
 <option value="own">내 사진 넣기</option>
 <option value="none">이미지 없이</option>
@@ -148,12 +157,21 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <option value="cover">상단 틀 채우기</option>
 <option value="background">책갈피 전체 배경</option>
 </select></label>
+<label id="photo-size-label" hidden>사진 크기<select id="photo-size">
+<option value="small">소 · 기존 크기</option>
+<option value="medium">중</option>
+<option value="large">대</option>
+</select></label>
 </div>
 <div id="image-upload" hidden>
 <label>기기에서 사진 선택<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
 <button id="clear-image" class="action" type="button" hidden>사진 지우기</button>
 </div>
 <p id="image-status" class="hint" role="status"></p>
+<div id="flower-original-actions" hidden>
+<a id="flower-original" target="_blank" rel="noopener noreferrer">블로그 원본 사진 보기</a>
+<button type="button" class="action" id="load-flower-photo">기기에 있는 원본 사진 넣기</button>
+</div>
 </section>
 <section class="history" id="history" aria-labelledby="history-title" hidden>
 <h2 id="history-title">이날 실제로 있었던 일</h2>

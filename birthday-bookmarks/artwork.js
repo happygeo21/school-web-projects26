@@ -7,30 +7,18 @@ function paintArtwork(ctx, kind, accent, y, scale) {
   ctx.fillStyle = accent;
   ctx.lineWidth = 3;
   if (kind === "world") {
-    ctx.globalAlpha = .20;
+    ctx.fillStyle = "#235a6b";
     ctx.fill(equalEarthOutline);
-    ctx.globalAlpha = .52;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#d8eef3";
+    ctx.globalAlpha = .39;
+    ctx.lineWidth = 1.45;
     ctx.stroke(equalEarthGrid);
-    ctx.globalAlpha = .86;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#c8e9c9";
     ctx.fill(equalEarthLand, "evenodd");
+    ctx.strokeStyle = "#e5f4f1";
     ctx.lineWidth = 2;
     ctx.stroke(equalEarthOutline);
-  } else if (kind === "contour") {
-    ctx.globalAlpha = .78;
-    for (let contour = 1; contour <= 8; contour += 1) {
-      ctx.beginPath();
-      for (let step = 0; step <= 120; step += 1) {
-        const angle = step / 120 * Math.PI * 2;
-        const radius = 20 + contour * 22 + 11 * Math.sin(angle * 3 + contour * .3);
-        const x = Math.cos(angle) * radius * 1.28;
-        const py = Math.sin(angle) * radius * .7 + Math.cos(angle * 2) * 22;
-        if (step === 0) ctx.moveTo(x, py);
-        else ctx.lineTo(x, py);
-      }
-      ctx.closePath();
-      ctx.stroke();
-    }
   } else if (kind === "bloom") {
     for (let petal = 0; petal < 8; petal += 1) {
       ctx.save();
