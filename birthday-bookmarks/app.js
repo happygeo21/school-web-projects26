@@ -15,6 +15,13 @@ const includeEvent = document.querySelector("#include-event");
 const artworkSelect = document.querySelector("#artwork");
 const imageFile = document.querySelector("#image-file");
 const imageFit = document.querySelector("#image-fit");
+const photoSize = document.querySelector("#photo-size");
+const photoSizeLabel = document.querySelector("#photo-size-label");
+const dailyEditor = document.querySelector("#daily-editor");
+const dailyLine = document.querySelector("#daily-line");
+const flowerOriginalActions = document.querySelector("#flower-original-actions");
+const flowerOriginal = document.querySelector("#flower-original");
+const loadFlowerPhoto = document.querySelector("#load-flower-photo");
 const uploadPanel = document.querySelector("#image-upload");
 const fitLabel = document.querySelector("#image-fit-label");
 const clearImage = document.querySelector("#clear-image");
@@ -56,6 +63,12 @@ const defaultArt = {
 const defaultColors = {
   lit: "plum", authors: "navy", geo: "pine", hubble: "navy", flower: "plum", daily: "cream"
 };
+const artworkPreferences = {};
+const photoSizes = {
+  small: { width: 620, pocket: 176, bookmark: 344 },
+  medium: { width: 634, pocket: 218, bookmark: 406 },
+  large: { width: 644, pocket: 262, bookmark: 470 }
+};
 const hubbleBase = "https://science.nasa.gov/specials/apps/what-did-hubble-see-on-your-birthday/";
 const nasaScience = "https://science.nasa.gov/";
 const flowerSource = "https://blog.naver.com/lilylove0310/";
@@ -87,7 +100,7 @@ function dailyCards(month, day) {
     const [name, year, file, source, credit] = hubbleDays[key];
     const hash = "#" + file.match(/^[a-z]+-\d+/)[0] + "-1";
     return [{
-      title: "허블 우주망원경 · " + year + "년 " + month + "월 " + day + "일 관측",
+      title: year + "년 " + month + "월 " + day + "일 관측",
       line: name,
       kind: "NASA 허블 관측 · 생일과 같은 월·일",
       detail: "관측한 해는 생년과 다를 수 있어요." + (credit ? " 사진 크레딧 · " + credit : ""),
@@ -124,6 +137,7 @@ function dailyCards(month, day) {
         kind: "어썸의 탄생화 기준",
         detail,
         sources,
+        originalPhotoPage: flowerSource + post,
         image: photo?.[0],
         credit: photo ? photo[2] + " · " + photo[3] + " · Wikimedia Commons" : null
       };
@@ -131,11 +145,17 @@ function dailyCards(month, day) {
   }
   if (mode === "daily") {
     const first = (month * 31 + day) % dailyLines.length;
-    return [0, 7, 13].map(offset => ({
+    const suggestions = [0, 7, 13].map(offset => ({
       title: "담임이 건네는 오늘의 한 문장",
       line: dailyLines[(first + offset) % dailyLines.length],
       kind: "교실 창작 문장"
     }));
+    return [...suggestions, {
+      title: "담임이 직접 쓴 문장",
+      line: dailyLine.value.trim(),
+      kind: "직접 입력",
+      custom: true
+    }];
   }
   if (mode === "authors") {
     const offset = (month * 31 + day) % authorCards.length;
@@ -170,9 +190,12 @@ function dailyCards(month, day) {
 
 function updateSelection() {
   const card = cards[selection];
-  options.querySelectorAll("button").forEach((button, index) => {
+  options.querySelectorAll("button.choice").forEach((button, index) => {
     button.setAttribute("aria-pressed", String(selection === index));
   });
+  dailyEditor.hidden = mode !== "daily" || !card;
+  flowerOriginalActions.hidden = !card?.originalPhotoPage;
+  if (card?.originalPhotoPage) flowerOriginal.href = card.originalPhotoPage;
   sourcePanel.replaceChildren();
   if (card?.sources) {
     sourcePanel.append("출처 · ");
@@ -181,8 +204,8 @@ function updateSelection() {
       sourcePanel.append(externalLink(label, url));
     });
   }
-  if (card && artworkKind() === "world") {
-    if (card.sources) sourcePanel.append(" · ");
+  if (artworkKind() === "world") {
+    if (card?.sources) sourcePanel.append(" · ");
     sourcePanel.append(externalLink("지도: Natural Earth · Equal Earth", "https://www.naturalearthdata.com/about/terms-of-use/"));
   }
   const detail = card?.question ? "탐구 질문 · " + card.question : card?.detail;
@@ -236,12 +259,13 @@ function updateCards() {
     button.type = "button";
     button.className = "choice";
     title.textContent = card.title;
-    label.textContent = mode === "daily" ? card.line : card.kind;
+    label.textContent = card.custom ? "내 문장으로 책갈피 만들기" : mode === "daily" ? card.line : card.kind;
     button.append(title, label);
     button.addEventListener("click", () => {
       selection = index;
       status.textContent = "";
       updateSelection();
+      if (card.custom) dailyLine.focus();
     });
     if (index >= initialCount) {
       button.hidden = true;
@@ -297,7 +321,7 @@ function linesFor(text, maxWidth) {
   return lines;
 }
 
-function fittedText(text, x, top, maximum, width, maxHeight, color, family = sans, weight = 500) {
+function fittedText(text, x, top, maximum, width, maxHeight, color, family = sans, weight = 500, min = 19) {
   if (!text) return;
   let size = maximum;
   let lines;
@@ -306,7 +330,15 @@ function fittedText(text, x, top, maximum, width, maxHeight, color, family = san
     lines = linesFor(text, width);
     if (lines.length * size * 1.27 <= maxHeight) break;
     size -= 1;
-  } while (size >= 19);
+  } while (size >= min);
+  size = Math.max(min, size);
+  const capacity = Math.max(1, Math.floor(maxHeight / (size * 1.27)));
+  if (lines.length > capacity) {
+    lines = lines.slice(0, capacity);
+    let last = lines.at(-1);
+    while (last && ctx.measureText(last + "…").width > width) last = last.slice(0, -1);
+    lines[capacity - 1] = last + "…";
+  }
   ctx.fillStyle = color;
   ctx.font = weight + " " + size + "px " + family;
   for (const [index, line] of lines.entries()) ctx.fillText(line, x, top + size + index * size * 1.27);
@@ -321,6 +353,7 @@ function syncArtwork() {
   uploadPanel.hidden = kind !== "own";
   const url = kind === "hubble" || kind === "flower" ? cards[selection]?.image : null;
   fitLabel.hidden = kind === "own" ? !uploadedPhoto : !url;
+  photoSizeLabel.hidden = fitLabel.hidden || imageFit.value === "background";
   clearImage.hidden = !uploadedPhoto;
   if (url && remotePhoto.url !== url) {
     const state = { url, picture: null, pending: true, failed: false };
@@ -394,6 +427,11 @@ function render() {
   const imageLoading = matchesRemote && remotePhoto.pending;
   const imageFailed = matchesRemote && remotePhoto.failed;
   const photoCredit = matchesRemote && photo ? card.credit : "";
+  const dimensions = photoSizes[photoSize.value];
+  const photoTop = pocket ? 217 : 263;
+  const photoHeight = pocket ? dimensions.pocket : dimensions.bookmark;
+  const photoBottom = photoTop + photoHeight;
+  const canExport = Boolean(card && (!card.custom || card.line));
   const fullBackground = photo && imageFit.value === "background";
   const ink = fullBackground ? "#fffdf5" : originalInk;
   const accent = fullBackground ? "#ffe6bc" : originalAccent;
@@ -404,16 +442,16 @@ function render() {
     : matchesRemote && photo ? imageOrigin + "의 실제 사진이 들어갔어요."
     : kind === "bloom" || kind === "flower" ? "꽃 모티프 삽화예요."
     : "";
-  download.disabled = !card || exporting || imageLoading;
-  if (imageLoading) printButton.dataset.loading = "true";
+  download.disabled = !canExport || exporting || imageLoading;
+  if (imageLoading || !canExport) printButton.dataset.loading = "true";
   else delete printButton.dataset.loading;
   const queueLength = document.querySelector("#print-queue").childElementCount;
-  printButton.disabled = queueLength === 0 && (!card || imageLoading);
-  document.querySelector("#add-to-print").disabled = !card || imageLoading || queueLength >= 6;
+  printButton.disabled = queueLength === 0 && (!canExport || imageLoading);
+  document.querySelector("#add-to-print").disabled = !canExport || imageLoading || queueLength >= 6;
   [canvas.width, canvas.height] = format.pixels;
   canvas.style.setProperty("--print-width", format.mm[0] + "mm");
   canvas.style.setProperty("--print-height", format.mm[1] + "mm");
-  canvas.style.setProperty("--preview-width", format.previewWidth + "px");
+  canvas.style.setProperty("--preview-width", (mode === "geo" ? format.previewWidth + 28 : format.previewWidth) + "px");
   spec.textContent = format.mm.join(" × ") + " mm · " + format.pixels.join(" × ") + " px";
   canvas.setAttribute("aria-label", card
     ? [date, label, card.title, card.line, eventLine, encouragement, signature].filter(Boolean).join(" · ")
@@ -431,17 +469,32 @@ function render() {
   textLine(card ? "생일 축하해" : label, 360, pocket ? 112 : 135, 33, accent, sans, 700);
   textLine(date, 360, pocket ? 200 : 245, pocket ? 70 : 81, ink, serif, 750);
   if (photo && !fullBackground) {
-    paintPhoto(ctx, photo, { top: pocket ? 217 : 263, height: pocket ? 176 : 344, crop: imageFit.value === "cover" });
+    paintPhoto(ctx, photo, { left: (720 - dimensions.width) / 2, top: photoTop, width: dimensions.width, height: photoHeight, crop: imageFit.value === "cover" });
   } else if (!photo) {
     const illustration = kind === "hubble" ? "stars" : kind === "flower" ? "bloom" : kind;
-    const scale = kind === "world" ? (pocket ? .61 : .92) : (pocket ? .36 : .7);
+    const scale = kind === "world" ? (pocket ? .86 : 1.05) : (pocket ? .36 : .7);
     paintArtwork(ctx, illustration, accent, pocket ? 293 : 427, scale);
   }
-  fittedText(card?.line || "생일을 선택해 주세요.", 360, pocket ? (photo ? 399 : 361) : 620, pocket ? 48 : 58, 556, pocket ? (photo ? 122 : 149) : 249, ink, serif, 680);
+  const captionTop = photo && !fullBackground ? photoBottom + (pocket ? 9 : 16)
+    : (pocket ? (kind === "world" ? 405 : 361) : 620);
+  const captionBottom = mode === "hubble" ? (pocket ? 594 : 960) : (pocket ? 611 : 987);
+  const captionRoom = Math.max(100, captionBottom - captionTop);
   if (card) {
-    fittedText(card.title, 360, pocket ? 526 : 879, pocket ? 29 : 35, 548, pocket ? 56 : 87, accent, sans, 700);
-    if (photoCredit || card.context) {
-      fittedText(photoCredit || card.context, 360, pocket ? 570 : 947, pocket ? 16 : 23, 540, pocket ? 46 : 57, accent, sans, 600);
+    const isHubble = mode === "hubble";
+    const inlineCredit = isHubble ? "" : photoCredit || card.context;
+    const hasCredit = Boolean(inlineCredit);
+    const textRoom = Math.floor(captionRoom * (hasCredit ? .57 : .69));
+    const titleRoom = Math.floor(captionRoom * (hasCredit ? .22 : .29));
+    const creditRoom = captionRoom - textRoom - titleRoom;
+    const mainLine = card.custom && !card.line ? "담임의 한 문장을 적어 주세요." : card.line;
+    const titleLine = isHubble ? card.title + " · 허블 우주망원경" : card.title;
+    fittedText(mainLine, 360, captionTop, pocket ? (isHubble ? 35 : 48) : (isHubble ? 48 : 58), 570,
+      textRoom, ink, isHubble ? sans : serif, 680, isHubble ? 13 : 17);
+    fittedText(titleLine, 360, captionTop + textRoom, pocket ? 24 : 33, 558,
+      titleRoom, accent, sans, 700, 13);
+    if (hasCredit) {
+      fittedText(inlineCredit, 360, captionTop + textRoom + titleRoom, pocket ? 15 : 21, 559,
+        creditRoom, accent, sans, 550, 9);
     }
     if (!showEvent && card.question) {
       fittedText(card.question, 360, pocket ? 616 : 1001, pocket ? 31 : 36, 530, pocket ? 110 : 165, ink);
@@ -458,6 +511,11 @@ function render() {
     ctx.stroke();
     fittedText(encouragement, 360, pocket ? 854 : 1350, pocket ? 36 : 48, 540, pocket ? 116 : 206, ink, sans, 650);
     if (signature) textLine(signature, 360, pocket ? 1016 : 1611, pocket ? 25 : 31, accent, sans, 650);
+    if (isHubble && photoCredit) {
+      fittedText(photoCredit, 360, pocket ? 1034 : 1648, pocket ? 14 : 19, 555, pocket ? 35 : 44, accent, sans, 550, 9);
+    }
+  } else {
+    fittedText("생일을 선택해 주세요.", 360, captionTop, pocket ? 43 : 53, 550, 115, ink, serif, 680);
   }
   textLine(kind === "world" ? "EQUAL EARTH · NATURAL EARTH" : "HAPPY GEO", 360, height - (pocket ? 72 : 93), pocket ? 22 : 27, accent, sans, 750);
 }
@@ -472,7 +530,20 @@ monthSelect.addEventListener("change", () => {
 daySelect.addEventListener("change", updateCards);
 themeSelect.addEventListener("change", render);
 artworkSelect.addEventListener("change", updateSelection);
-imageFit.addEventListener("change", render);
+imageFit.addEventListener("change", syncArtwork);
+photoSize.addEventListener("change", render);
+dailyLine.addEventListener("input", () => {
+  const custom = cards.findIndex(card => card.custom);
+  if (custom < 0) return;
+  selection = custom;
+  cards[custom].line = dailyLine.value.trim();
+  updateSelection();
+});
+loadFlowerPhoto.addEventListener("click", () => {
+  artworkSelect.value = "own";
+  updateSelection();
+  imageFile.click();
+});
 imageFile.addEventListener("change", acceptPhoto);
 clearImage.addEventListener("click", () => {
   uploadRequest += 1;
@@ -494,7 +565,9 @@ signatureInput.addEventListener("input", render);
 
 modeButtons.forEach(button => button.addEventListener("click", () => {
   if (mode === button.dataset.mode) return;
+  artworkPreferences[mode] = artworkSelect.value;
   mode = button.dataset.mode;
+  artworkSelect.value = mode === "geo" ? "auto" : artworkPreferences[mode] || "auto";
   document.body.dataset.mode = mode;
   modeButtons.forEach(option => option.setAttribute("aria-pressed", String(option === button)));
   updateCards();
