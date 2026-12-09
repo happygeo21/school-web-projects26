@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생일 책갈피 · 내 생일에 태어난 문장</title>
+<meta name="description" content="생일을 고르면 그날의 문장과 탄생화로 54×86mm 책갈피를 만들어 주는 무료 웹 도구입니다.">
+<meta name="theme-color" content="#f7f1e2">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%96%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"><svg width="16" height="21" viewBox="0 0 18 22"><path d="M2.2 1.2h13.6v19.6L9 15.6l-6.8 5.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+      <span class="brand-text">생일 책갈피</span>
+    </a>
+    <span class="head-note">고전 문장 · 탄생화 에디션</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">책 속에 간직하는 나의 생일</p>
+    <h1>내 생일에 태어난 문장을 만나요.</h1>
+    <p class="lede">생일을 고르고 마음에 드는 문장을 골라, 54 × 86 mm 나만의 책갈피로.</p>
+  </section>
+
+  <div class="mode-switch" role="tablist" aria-label="책갈피 버전 선택">
+    <button class="mode-btn is-on" role="tab" data-mode="original" aria-selected="true">
+      <span class="mode-emoji">📖</span>
+      <span class="mode-body"><b>원조 · 생일 문장</b><small>그날의 고전·문학·지리 문장</small></span>
+    </button>
+    <button class="mode-btn" role="tab" data-mode="custom" aria-selected="false">
+      <span class="mode-emoji">🌸</span>
+      <span class="mode-body"><b>맞춤형 · 탄생화</b><small>탄생화 · 허블 우주 에디션</small></span>
+    </button>
+  </div>
+  <p class="mode-desc" id="modeDesc">생일을 알려 주면 그날 태어난 작가와 작품의 문장을 골라 드려요.</p>
+
+  <div class="layout">
+      <section class="card step step-1">
+        <h2><span class="num">1</span> 생일을 알려 주세요</h2>
+        <p class="hint">월과 일만 사용해요. 태어난 연도는 입력하지 않아도 됩니다.</p>
+        <div class="date-row">
+          <label class="field-inline">월
+            <select id="month" aria-label="태어난 달"></select>
+          </label>
+          <label class="field-inline">일
+            <select id="day" aria-label="태어난 날"></select>
+          </label>
+          <button class="btn primary" id="findBtn" type="button">문장 찾기</button>
+        </div>
+        <p class="date-note" id="dateNote" aria-live="polite"></p>
+      </section>
+
+      <section class="card step step-2">
+        <h2><span class="num">2</span> 마음에 드는 문장을 골라요</h2>
+        <p class="hint" id="step2Hint">그날의 문장 3편 중 하나를 골라 주세요.</p>
+        <div class="quote-list" id="quoteList"></div>
+      </section>
+
+      <section class="card step step-3">
+        <h2><span class="num">3</span> 책갈피를 어떻게 만들까요?</h2>
+        <div class="field">
+          <span class="label">스타일</span>
+          <div class="seg" id="styleSeg" role="group" aria-label="책갈피 스타일"></div>
+        </div>
+        <div class="field" id="artField">
+          <span class="label">삽화</span>
+          <div class="art-row" id="artRow"></div>
+        </div>
+        <div class="field">
+          <label class="label" for="quoteEdit">문구 다듬기</label>
+          <textarea id="quoteEdit" rows="3" spellcheck="false"></textarea>
+        </div>
+        <div class="field">
+          <label class="label" for="nameInput">이름 <span class="opt">(선택)</span></label>
+          <input id="nameInput" type="text" maxlength="12" placeholder="예: 김하늘" autocomplete="off">
+        </div>
+        <div class="field two">
+          <label class="label" for="tag1">해시태그 1 <span class="opt">(선택)</span>
+            <input id="tag1" type="text" maxlength="14" value="" placeholder="예: 우리반" autocomplete="off">
+          </label>
+          <label class="label" for="tag2">해시태그 2 <span class="opt">(선택)</span>
+            <input id="tag2" type="text" maxlength="14" value="" placeholder="예: 2026" autocomplete="off">
+          </label>
+        </div>
+      </section>
+
+      <p class="steps-foot">문장은 퍼블릭 도메인 고전·시와 이 페이지를 위해 쓴 창작 문장으로 구성했어요.</p>
+
+    <aside class="preview-col">
+      <div class="preview-card">
+        <div class="preview-head">
+          <b>나의 생일책갈피</b>
+          <span class="size-tag">54 × 86 mm</span>
+        </div>
+        <div class="preview-stage">
+          <canvas id="preview" width="1080" height="1720" aria-label="책갈피 미리보기"></canvas>
+          <div class="preview-loading" id="previewLoading">문장을 불러오는 중…</div>
+        </div>
+        <div class="preview-meta" id="previewMeta"></div>
+        <div class="actions">
+          <button class="btn primary" id="downloadBtn" type="button">이미지 저장 (PNG)</button>
+          <div class="actions-row">
+            <button class="btn" id="zoomBtn" type="button">크게 보기</button>
+            <button class="btn" id="qrBtn" type="button">QR로 열기</button>
+          </div>
+          <button class="btn ghost" id="copyBtn" type="button">이 링크 복사</button>
+        </div>
+        <p class="fineprint">1080 × 1720 px PNG · 인쇄 배율 100%로 출력하세요.</p>
+      </div>
+      <div class="tip-card">
+        <b>인쇄 팁</b>
+        <ul>
+          <li><span>컬러</span> 일반 컬러 프린터 · 54 × 86 mm · 배율 100%</li>
+          <li><span>투명</span> 투명 용지나 라벨지에 출력하면 책갈피가 됩니다</li>
+          <li><span>모바일</span> 저장한 PNG를 인쇄 앱에서 실제 크기로 열어 주세요</li>
+        </ul>
+      </div>
+      <button class="to-preview" id="toPreview" type="button">미리보기 보기</button>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>생일 책갈피 · 인쇄 접수 없이 브라우저에서 바로 만드는 공개 웹 도구</p>
+    <p class="tiny">v1 · Pickle(지리지) 제작 · 이미지는 이 페이지를 위해 새로 그린 삽화이며, 서버·외부 API 없이 동작합니다.</p>
+  </div>
+</footer>
+
+<dialog id="zoomModal" class="modal">
+  <div class="modal-head">
+    <b>책갈피 크게 보기</b>
+    <button class="icon-btn" data-close type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="zoom-stage">
+    <img id="zoomImg" alt="책갈피 큰 미리보기">
+  </div>
+  <div class="modal-foot">
+    <span class="muted" id="zoomMeta"></span>
+    <button class="btn" data-close type="button">닫기</button>
+  </div>
+</dialog>
+
+<dialog id="qrModal" class="modal">
+  <div class="modal-head">
+    <b>휴대폰에서 열기</b>
+    <button class="icon-btn" data-close type="button" aria-label="닫기">✕</button>
+  </div>
+  <div class="qr-stage">
+    <div class="qr-box" id="qrBox"></div>
+    <p class="qr-help">카메라로 스캔하면 지금 고른 버전·날짜·문장이 그대로 열려요.</p>
+    <p class="qr-url" id="qrUrl"></p>
+  </div>
+  <div class="modal-foot">
+    <button class="btn ghost" id="qrCopy" type="button">링크 복사</button>
+    <button class="btn" data-close type="button">닫기</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/qr.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
