@@ -23,6 +23,18 @@ assert.deepEqual((await walk(out)).sort(),[...allowed].sort(),'Output must exact
 for(const file of files){
  const source=await readFile(path.join(root,file)),published=await readFile(path.join(out,file));
  assert(source.equals(published),`Output changed source bytes: ${file}`);
+ // Check high-confidence secret formats across all published text, not just planner pages.
+ if(/\.(?:html?|[cm]?js|json|md|css|txt|svg|csv|ps1)$/i.test(file)){
+  const value=published.toString('utf8');
+  const patterns=[
+   /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/,
+   /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b/,
+   /\b(?:sk-proj-|sk-ant-api\d+-)[A-Za-z0-9_-]{30,}\b/,
+   /\b(?:ntn_[A-Za-z0-9]{40,}|xox[baprs]-[A-Za-z0-9-]{20,})\b/,
+   /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/
+  ];
+  assert(!patterns.some(pattern=>pattern.test(value)), 'Potential credential in public file: '+file);
+ }
  if(!file.endsWith('.html'))continue;
  const html=published.toString('utf8');
  for(const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)){
