@@ -9,6 +9,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:light;--paper:#f7f3ec;--ink:#27243d;--muted:#5c5264;--accent:#663447;--pale:#f2dfe2;--line:#dbd2c8}
+body[data-mode="hubble"]{--accent:#333c71;--pale:#e5e9fb}
+body[data-mode="flower"]{--accent:#813b57;--pale:#f8e2eb}
+body[data-mode="daily"]{--accent:#725022;--pale:#f8ebce}
 body[data-mode="authors"]{--accent:#394778;--pale:#e2e7f5}
 body[data-mode="geo"]{--accent:#25554d;--pale:#deeee6}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}
@@ -45,13 +48,19 @@ select{appearance:none;padding-right:34px;background:white url("data:image/svg+x
 .choice[aria-pressed=true]{background:var(--pale);border-color:var(--accent)}
 .choice[aria-pressed=true]::after{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--pale)}
 .source{margin:-9px 0 15px;min-height:1.4em}
-.history,.gift{border-top:1px solid var(--line);margin:16px 0 0;padding:14px 0 0}
+.history,.gift,.artwork{border-top:1px solid var(--line);margin:16px 0 0;padding:14px 0 0}
 .history h2,.gift h2{margin-bottom:6px}
 .history p{margin:0 0 5px}
 .history label{display:flex;align-items:center;gap:7px;margin-top:7px;min-height:36px}
 .history input{width:18px;min-height:0;height:18px;margin:0}
 .history .source{margin:0}
 .gift input{margin-bottom:8px}
+.artwork h2{margin-bottom:6px}
+.artwork-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.artwork .hint{margin-bottom:10px}
+.artwork button{margin-top:8px}
+#image-status{margin:4px 0 0}
+#choice-detail{margin:0 0 16px;color:var(--muted)}
 .appearance{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .preview h2{text-align:center;margin-bottom:12px}
 .stage{background:var(--pale);background-image:radial-gradient(#74647728 1px,transparent 1px);background-size:14px 14px;border-radius:16px;display:grid;place-items:center;padding:18px}
@@ -73,12 +82,15 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <main>
 <section class="hero">
 <h1>생일을 책 사이에</h1>
-<p>작가의 문장과 그날의 이야기를 골라, 생일을 축하하는 책갈피를 만들어 보세요.</p>
+<p>문장, 지리, 우주와 꽃 중 마음에 드는 이야기를 고르고 사진을 더해 생일 책갈피를 만들어 보세요.</p>
 </section>
 <div class="switch" role="group" aria-label="책갈피 종류">
 <button type="button" data-mode="lit" aria-pressed="true">문학 문장</button>
 <button type="button" data-mode="authors" aria-pressed="false">작가의 문장</button>
 <button type="button" data-mode="geo" aria-pressed="false">지리 이야기</button>
+<button type="button" data-mode="hubble" aria-pressed="false">허블 우주사진</button>
+<button type="button" data-mode="flower" aria-pressed="false">탄생화</button>
+<button type="button" data-mode="daily" aria-pressed="false">오늘의 한 문장</button>
 </div>
 <div class="layout">
 <section class="controls" aria-label="책갈피 만들기">
@@ -88,11 +100,12 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <label>월<select id="month"></select></label>
 <label>일<select id="day"></select></label>
 </div>
-<p class="hint">생일의 월·일만 사용해요. 입력한 내용은 이 화면에서만 처리돼요.</p>
+<p class="hint">생일의 월·일만 사용해요. 직접 쓴 문구와 내 사진은 이 화면에서만 처리돼요.</p>
 </fieldset>
 <h2 id="choices-title">문장 고르기</h2>
 <div id="options" class="options" role="group" aria-labelledby="choices-title"></div>
 <div id="source" class="source"></div>
+<p id="choice-detail" hidden></p>
 <div class="appearance">
 <label>색상<select id="theme">
 <option value="auto">종류별 기본 색상</option>
@@ -106,6 +119,28 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <option value="pocket">카드 54 × 86 mm</option>
 </select></label>
 </div>
+<section class="artwork" aria-labelledby="artwork-title">
+<h2 id="artwork-title">이미지 선택</h2>
+<div class="artwork-grid">
+<label>삽화 또는 사진<select id="artwork">
+<option value="auto">종류별 추천</option>
+<option value="stars">별빛 삽화</option>
+<option value="bloom">꽃 모티프 삽화</option>
+<option value="contour">등고선 삽화</option>
+<option value="own">내 사진 넣기</option>
+<option value="none">이미지 없이</option>
+</select></label>
+<label id="image-fit-label" hidden>내 사진 배치<select id="image-fit">
+<option value="contain">사진 전체 보기</option>
+<option value="cover">틀 가득 채우기</option>
+</select></label>
+</div>
+<div id="image-upload" hidden>
+<label>기기에서 사진 선택<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label>
+<button id="clear-image" class="action" type="button" hidden>사진 지우기</button>
+</div>
+<p id="image-status" class="hint" role="status"></p>
+</section>
 <section class="history" id="history" aria-labelledby="history-title" hidden>
 <h2 id="history-title">이날 실제로 있었던 일</h2>
 <p id="event-text"></p>
@@ -141,6 +176,9 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 </main>
 <script src="content.js"></script>
 <script src="history.js"></script>
+<script src="flowers.js"></script>
+<script src="hubble.js"></script>
+<script src="artwork.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
