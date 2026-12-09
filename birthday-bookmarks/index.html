@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f3ec">
+<title>생일 책갈피 | Happy GEO</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--paper:#f7f3ec;--ink:#27243d;--muted:#5c5264;--accent:#663447;--pale:#f2dfe2;--line:#dbd2c8}
+body[data-mode="authors"]{--accent:#394778;--pale:#e2e7f5}
+body[data-mode="geo"]{--accent:#25554d;--pale:#deeee6}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+a{color:var(--accent)}
+header{max-width:1152px;margin:auto;padding:22px 28px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:750}
+.brand{display:flex;align-items:center;gap:9px}
+.brand::before{content:"";width:13px;height:19px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+header span:last-child{color:var(--muted);font-size:.88rem}
+main{max-width:1152px;margin:auto;padding:36px 28px 42px}
+.hero h1{font:750 clamp(2.2rem,6vw,4.1rem)/1.13 Georgia,"Batang",serif;letter-spacing:-.075em;margin:0 0 12px}
+.hero p{margin:0 0 25px;color:var(--muted)}
+.switch{display:inline-flex;flex-wrap:wrap;gap:4px;border:1px solid var(--line);padding:5px;border-radius:999px;background:#fffdf8;margin-bottom:18px}
+.switch button{border:0;border-radius:999px;background:transparent;padding:9px 17px;font-weight:700;min-height:44px}
+.switch button[aria-pressed=true]{color:white;background:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.controls,.preview{border:1px solid var(--line);background:#fffdf8;border-radius:24px;padding:24px}
+h2{margin:0 0 13px;font-size:1.13rem}
+fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+legend{padding:0;margin-bottom:12px;font-size:1.13rem;font-weight:750}
+.date{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:650;font-size:.9rem}
+select,input{width:100%;border:1px solid var(--line);border-radius:10px;background:white;min-height:46px;padding:8px 12px;margin-top:4px}
+select{appearance:none;padding-right:34px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='m1 2 6 6 6-6' stroke='%23594e5e' fill='none' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center}
+.hint,.source,.spec,.status{color:var(--muted);font-size:.875rem}
+.hint{margin:6px 0 20px}
+.options{display:grid;gap:8px;margin:0 0 17px}
+.choice{width:100%;padding:11px 13px;border:1px solid var(--line);background:white;border-radius:12px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 10px}
+.choice strong,.choice span{grid-column:1}
+.choice span{font-size:.86rem;color:var(--muted)}
+.choice::after{content:"";width:11px;height:11px;border:1px solid #817582;border-radius:50%;grid-column:2;grid-row:1 / span 2}
+.choice[aria-pressed=true]{background:var(--pale);border-color:var(--accent)}
+.choice[aria-pressed=true]::after{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--pale)}
+.source{margin:-9px 0 15px;min-height:1.4em}
+.history,.gift{border-top:1px solid var(--line);margin:16px 0 0;padding:14px 0 0}
+.history h2,.gift h2{margin-bottom:6px}
+.history p{margin:0 0 5px}
+.history label{display:flex;align-items:center;gap:7px;margin-top:7px;min-height:36px}
+.history input{width:18px;min-height:0;height:18px;margin:0}
+.history .source{margin:0}
+.gift input{margin-bottom:8px}
+.appearance{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.preview h2{text-align:center;margin-bottom:12px}
+.stage{background:var(--pale);background-image:radial-gradient(#74647728 1px,transparent 1px);background-size:14px 14px;border-radius:16px;display:grid;place-items:center;padding:18px}
+canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-shadow:0 8px 22px #3c293348;border-radius:3px;background:#663447}
+.spec{text-align:center;margin:8px 0 10px}
+.actions{display:flex;justify-content:center;gap:9px}
+.action{border:1px solid var(--accent);border-radius:10px;padding:10px 13px;min-height:45px;font-weight:750;background:white;color:var(--accent)}
+.action.primary{background:var(--accent);color:white}
+.action:disabled{opacity:.55;cursor:wait}
+.status{margin:8px 0 0;text-align:center;min-height:1.4em}
+@media(max-width:690px){header{padding:16px}main{padding:26px 14px}.layout{grid-template-columns:1fr;gap:12px}.controls,.preview{padding:16px}.hero p{max-width:34ch}}
+@media(max-width:360px){.appearance{grid-template-columns:1fr}.switch button{padding-inline:11px}}
+@page{size:A4;margin:15mm}
+@media print{body{background:white}header,.hero,.switch,.controls,.preview h2,.spec,.actions,.status{display:none!important}main,.layout,.preview,.stage{display:block!important;max-width:none;margin:0;padding:0;border:0;background:white;border-radius:0}canvas{width:var(--print-width,50mm)!important;height:var(--print-height,125mm)!important;border:0;border-radius:0;box-shadow:none}}
+</style>
+</head>
+<body data-mode="lit">
+<header><span class="brand">Happy GEO</span><span>책갈피 공방</span></header>
+<main>
+<section class="hero">
+<h1>생일을 책 사이에</h1>
+<p>작가의 문장과 그날의 이야기를 골라, 생일을 축하하는 책갈피를 만들어 보세요.</p>
+</section>
+<div class="switch" role="group" aria-label="책갈피 종류">
+<button type="button" data-mode="lit" aria-pressed="true">문학 문장</button>
+<button type="button" data-mode="authors" aria-pressed="false">작가의 문장</button>
+<button type="button" data-mode="geo" aria-pressed="false">지리 이야기</button>
+</div>
+<div class="layout">
+<section class="controls" aria-label="책갈피 만들기">
+<fieldset>
+<legend>생일 선택</legend>
+<div class="date">
+<label>월<select id="month"></select></label>
+<label>일<select id="day"></select></label>
+</div>
+<p class="hint">생일의 월·일만 사용해요. 입력한 내용은 이 화면에서만 처리돼요.</p>
+</fieldset>
+<h2 id="choices-title">문장 고르기</h2>
+<div id="options" class="options" role="group" aria-labelledby="choices-title"></div>
+<div id="source" class="source"></div>
+<div class="appearance">
+<label>색상<select id="theme">
+<option value="auto">종류별 기본 색상</option>
+<option value="plum">자두빛</option>
+<option value="pine">솔잎빛</option>
+<option value="navy">밤하늘</option>
+<option value="cream">종이빛</option>
+</select></label>
+<label>인쇄 규격<select id="size">
+<option value="bookmark">책갈피 50 × 125 mm</option>
+<option value="pocket">카드 54 × 86 mm</option>
+</select></label>
+</div>
+<section class="history" id="history" aria-labelledby="history-title" hidden>
+<h2 id="history-title">이날 실제로 있었던 일</h2>
+<p id="event-text"></p>
+<p id="event-source" class="source"></p>
+<label id="event-option"><input id="include-event" type="checkbox" checked> 책갈피에 싣기</label>
+</section>
+<section class="gift" aria-labelledby="gift-title">
+<h2 id="gift-title">생일 축하와 격려</h2>
+<label>격려 문구<select id="encouragement">
+<option value="pace">너의 속도로</option>
+<option value="begin">다시 시작하는 용기</option>
+<option value="help">혼자서 버티지 않아도 돼</option>
+<option value="proud">네가 걸어온 길</option>
+<option value="rest">쉬어 가도 괜찮아</option>
+<option value="custom">직접 쓰기</option>
+<option value="none">격려 문구 빼기</option>
+</select></label>
+<label id="custom-label" hidden>직접 쓴 격려 문구<input id="note" type="text" maxlength="56" autocomplete="off" placeholder="학생에게 전할 한 문장"></label>
+<label>보내는 사람 (선택)<input id="signature" type="text" value="담임 선생님이" maxlength="18" autocomplete="off"></label>
+</section>
+</section>
+<section class="preview" aria-labelledby="preview-title">
+<h2 id="preview-title">책갈피 미리보기</h2>
+<div class="stage"><canvas id="card" width="720" height="1800" role="img" aria-label="책갈피 미리보기"></canvas></div>
+<p id="spec" class="spec">50 × 125 mm · 720 × 1800 px</p>
+<div class="actions">
+<button class="action primary" type="button" id="download">PNG 저장</button>
+<button class="action" type="button" id="print">인쇄 / PDF</button>
+</div>
+<p id="status" class="status" role="status"></p>
+</section>
+</div>
+</main>
+<script src="content.js"></script>
+<script src="history.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
