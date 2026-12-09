@@ -49,7 +49,8 @@ jobs:
 
   verify-live:
     needs: deploy
-    runs-on: ubuntu-latest
+    # Match the Ubuntu version supported by the locked Playwright browser dependencies.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
