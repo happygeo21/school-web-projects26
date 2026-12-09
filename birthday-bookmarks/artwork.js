@@ -6,7 +6,17 @@ function paintArtwork(ctx, kind, accent, y, scale) {
   ctx.strokeStyle = accent;
   ctx.fillStyle = accent;
   ctx.lineWidth = 3;
-  if (kind === "contour") {
+  if (kind === "world") {
+    ctx.globalAlpha = .20;
+    ctx.fill(equalEarthOutline);
+    ctx.globalAlpha = .52;
+    ctx.lineWidth = 1.5;
+    ctx.stroke(equalEarthGrid);
+    ctx.globalAlpha = .86;
+    ctx.fill(equalEarthLand, "evenodd");
+    ctx.lineWidth = 2;
+    ctx.stroke(equalEarthOutline);
+  } else if (kind === "contour") {
     ctx.globalAlpha = .78;
     for (let contour = 1; contour <= 8; contour += 1) {
       ctx.beginPath();
@@ -59,9 +69,7 @@ function paintArtwork(ctx, kind, accent, y, scale) {
   ctx.restore();
 }
 
-function paintPhoto(ctx, image, top, height, crop) {
-  const width = 540;
-  const left = 360 - width / 2;
+function paintPhoto(ctx, image, { left = 50, top, width = 620, height, crop, radius = 10 }) {
   const horizontal = width / image.naturalWidth;
   const vertical = height / image.naturalHeight;
   const scale = crop ? Math.max(horizontal, vertical) : Math.min(horizontal, vertical);
@@ -69,8 +77,19 @@ function paintPhoto(ctx, image, top, height, crop) {
   const h = image.naturalHeight * scale;
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(left, top, width, height, 8);
+  ctx.roundRect(left, top, width, height, radius);
   ctx.clip();
-  ctx.drawImage(image, 360 - w / 2, top + (height - h) / 2, w, h);
+  ctx.drawImage(image, left + (width - w) / 2, top + (height - h) / 2, w, h);
   ctx.restore();
+}
+
+function paintImageBackground(ctx, image, height) {
+  paintPhoto(ctx, image, { left: 0, top: 0, width: 720, height, crop: true, radius: 0 });
+  const overlay = ctx.createLinearGradient(0, 0, 0, height);
+  overlay.addColorStop(0, "rgba(13, 16, 31, .76)");
+  overlay.addColorStop(.24, "rgba(13, 16, 31, .22)");
+  overlay.addColorStop(.40, "rgba(13, 16, 31, .73)");
+  overlay.addColorStop(1, "rgba(13, 16, 31, .89)");
+  ctx.fillStyle = overlay;
+  ctx.fillRect(0, 0, 720, height);
 }
