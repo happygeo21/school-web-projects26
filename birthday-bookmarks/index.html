@@ -66,6 +66,13 @@ select{appearance:none;padding-right:34px;background:white url("data:image/svg+x
 .stage{background:var(--pale);background-image:radial-gradient(#74647728 1px,transparent 1px);background-size:14px 14px;border-radius:16px;display:grid;place-items:center;padding:18px}
 canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-shadow:0 8px 22px #3c293348;border-radius:3px;background:#663447}
 .spec{text-align:center;margin:8px 0 10px}
+.print-settings{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.print-settings .actions{margin-top:8px}
+.print-settings .hint{margin:6px 0}
+#print-queue{margin:6px 0 0;padding:0;list-style:none}
+#print-queue li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;font-size:.88rem}
+#print-queue button{background:none;border:0;color:var(--accent);text-decoration:underline;min-height:34px}
+#print-sheet{display:none}
 .actions{display:flex;justify-content:center;gap:9px}
 .action{border:1px solid var(--accent);border-radius:10px;padding:10px 13px;min-height:45px;font-weight:750;background:white;color:var(--accent)}
 .action.primary{background:var(--accent);color:white}
@@ -73,8 +80,13 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 .status{margin:8px 0 0;text-align:center;min-height:1.4em}
 @media(max-width:690px){header{padding:16px}main{padding:26px 14px}.layout{grid-template-columns:1fr;gap:12px}.controls,.preview{padding:16px}.hero p{max-width:34ch}}
 @media(max-width:360px){.appearance{grid-template-columns:1fr}.switch button{padding-inline:11px}}
-@page{size:A4;margin:15mm}
-@media print{body{background:white}header,.hero,.switch,.controls,.preview h2,.spec,.actions,.status{display:none!important}main,.layout,.preview,.stage{display:block!important;max-width:none;margin:0;padding:0;border:0;background:white;border-radius:0}canvas{width:var(--print-width,50mm)!important;height:var(--print-height,125mm)!important;border:0;border-radius:0;box-shadow:none}}
+@page{size:A4;margin:12mm}
+@media print{
+  body{margin:0;background:white}
+  body>header,body>main{display:none!important}
+  #print-sheet{display:grid;grid-template-columns:repeat(var(--columns,1),max-content);gap:5mm;align-items:start;justify-items:start}
+  #print-sheet img{display:block;max-width:none;break-inside:avoid}
+}
 </style>
 </head>
 <body data-mode="lit">
@@ -127,12 +139,14 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <option value="stars">별빛 삽화</option>
 <option value="bloom">꽃 모티프 삽화</option>
 <option value="contour">등고선 삽화</option>
+<option value="world">이퀄 어스 세계지도</option>
 <option value="own">내 사진 넣기</option>
 <option value="none">이미지 없이</option>
 </select></label>
-<label id="image-fit-label" hidden>내 사진 배치<select id="image-fit">
+<label id="image-fit-label" hidden>사진 배치<select id="image-fit">
 <option value="contain">사진 전체 보기</option>
-<option value="cover">틀 가득 채우기</option>
+<option value="cover">상단 틀 채우기</option>
+<option value="background">책갈피 전체 배경</option>
 </select></label>
 </div>
 <div id="image-upload" hidden>
@@ -168,17 +182,32 @@ canvas{display:block;width:min(100%,var(--preview-width,178px));height:auto;box-
 <p id="spec" class="spec">50 × 125 mm · 720 × 1800 px</p>
 <div class="actions">
 <button class="action primary" type="button" id="download">PNG 저장</button>
-<button class="action" type="button" id="print">인쇄 / PDF</button>
 </div>
+<section class="print-settings" aria-labelledby="print-settings-title">
+<h2 id="print-settings-title">A4 인쇄 / PDF</h2>
+<label>한 장에 넣을 개수<select id="print-count">
+<option value="1">1개</option><option value="2">2개</option><option value="3">3개</option><option value="6">6개</option>
+</select></label>
+<div class="actions">
+<button class="action" type="button" id="add-to-print">현재 책갈피 담기</button>
+<button class="action primary" type="button" id="print">인쇄 / PDF</button>
+</div>
+<ul id="print-queue" aria-label="인쇄할 책갈피"></ul>
+<p id="print-status" class="hint" role="status">담아 둔 책갈피가 없으면 현재 책갈피를 선택한 수만큼 인쇄해요.</p>
+</section>
 <p id="status" class="status" role="status"></p>
 </section>
 </div>
 </main>
+<section id="print-sheet" aria-label="인쇄용 책갈피"></section>
 <script src="content.js"></script>
 <script src="history.js"></script>
 <script src="flowers.js"></script>
 <script src="hubble.js"></script>
+<script src="equal-earth.js"></script>
+<script src="flower-photos.js"></script>
 <script src="artwork.js"></script>
-<script src="app.js"></script>
+<script src="app.js" defer></script>
+<script src="print-sheet.js" defer></script>
 </body>
 </html>
