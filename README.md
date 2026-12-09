@@ -14,6 +14,15 @@
 | 학교 안내 | [화순고 3D 안내도](https://happygeo21.github.io/school-web-projects26/hwasun-school-3d/) | 교내 시설 안내 |
 | 수업 나눔 | [지리쌤테이블 발표](https://happygeo21.github.io/school-web-projects26/jirissam-20261219/) | AI를 활용한 수업 그리고 성찰 |
 
+## 담임용 생일 책갈피
+
+| 버전 | 실행 | 제작·데이터 |
+| --- | --- | --- |
+| GPT v1 · 너의 날, 한 장의 책갈피 | [GPT v1 열기](https://happygeo21.github.io/school-web-projects26/birthday-bookmarks/) | 문학·지리·실제 허블 관측·탄생화·직접 쓰기. [제작 이력과 통합 기준](birthday-bookmarks/README.md) |
+| 피클 v1 · 생일 책갈피 | [피클 v1 열기](https://happygeo21.github.io/school-web-projects26/birthday-bookmark/) | 원조·맞춤형 2모드, 투명 PNG, QR. [원본 소개](birthday-bookmark/README.md) |
+
+두 실행 주소는 독립적으로 운영합니다. 탄생화 표의 공통 기준은 [어썸의 탄생화 블로그](https://blog.naver.com/lilylove0310/223063840076)를 정리한 [노션 날짜별 표](https://app.notion.com/p/429abbdcebdc81bcb116d9276ac41f6a)입니다.
+
 ## 보관
 
 - [피쓰크래프트](https://happygeo21.github.io/school-web-projects26/archive/peacecraft-geography/) · 공존과 평화 수업 게임
