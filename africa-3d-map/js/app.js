@@ -645,7 +645,7 @@ function photoPage (file) {
 function photoCredit (ph) {
   const lic = LIC_URL[ph.lic] ? '<a href="' + LIC_URL[ph.lic] + '" target="_blank" rel="noopener">' + esc(ph.lic) + '</a>' : esc(ph.lic);
   const when = ph.date ? (/^업로드/.test(ph.date) ? ph.date : '촬영 ' + ph.date) : '촬영일 정보 없음';
-  return '📷 ' + (ph.by ? esc(ph.by) : '작가는 원본 페이지 참조') + ' · ' + lic + ' · ' + esc(when) +
+  return (ph.cap ? '<b class="pl-cap">' + esc(ph.cap) + '</b> · ' : '') + '📷 ' + (ph.by ? esc(ph.by) : '작가는 원본 페이지 참조') + ' · ' + lic + ' · ' + esc(when) +
     ' · <a href="' + photoPage(ph.file) + '" target="_blank" rel="noopener">위키미디어 공용 원본</a>';
 }
 const NO_PHOTO_KIND = { hotel:1, airport:1, hub:1 };
