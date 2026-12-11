@@ -72,12 +72,16 @@
           <div class="art-row" id="artRow"></div>
         </div>
         <div class="field">
-          <label class="label" for="quoteEdit">문구 다듬기</label>
-          <textarea id="quoteEdit" rows="3" spellcheck="false"></textarea>
+          <div class="label-row">
+            <label class="label" for="quoteEdit">문구 다듬기</label>
+            <button class="mini-btn" id="resetQuote" type="button" hidden>원래 문장으로</button>
+          </div>
+          <textarea id="quoteEdit" rows="3" spellcheck="false" aria-describedby="quoteHelp"></textarea>
+          <p class="field-help" id="quoteHelp">고친 문구는 이 기기에서만 쓰이고 링크·QR에는 담기지 않아요.</p>
         </div>
         <div class="field">
           <label class="label" for="nameInput">이름 <span class="opt">(선택)</span></label>
-          <input id="nameInput" type="text" maxlength="12" placeholder="예: 김하늘" autocomplete="off">
+          <input id="nameInput" type="text" maxlength="12" placeholder="예: 김하늘" autocomplete="off" aria-describedby="privacyHelp">
         </div>
         <div class="field two">
           <label class="label" for="tag1">해시태그 1 <span class="opt">(선택)</span>
@@ -87,6 +91,7 @@
             <input id="tag2" type="text" maxlength="14" value="" placeholder="예: 2026" autocomplete="off">
           </label>
         </div>
+        <p class="field-help" id="privacyHelp">이름과 해시태그는 책갈피 그림에만 들어가요. 서버로 보내지 않고, 링크·QR에도 넣지 않아요.</p>
       </section>
 
       <p class="steps-foot">문장은 퍼블릭 도메인 고전·시와 이 페이지를 위해 쓴 창작 문장으로 구성했어요.</p>
@@ -98,29 +103,40 @@
           <span class="size-tag">54 × 86 mm</span>
         </div>
         <div class="preview-stage">
-          <canvas id="preview" width="1080" height="1720" aria-label="책갈피 미리보기"></canvas>
+          <canvas id="preview" width="1080" height="1720" role="img" aria-label="책갈피 미리보기"></canvas>
           <div class="preview-loading" id="previewLoading">문장을 불러오는 중…</div>
         </div>
         <div class="preview-meta" id="previewMeta"></div>
         <div class="actions">
           <button class="btn primary" id="downloadBtn" type="button">이미지 저장 (PNG)</button>
+          <button class="btn" id="shareBtn" type="button" hidden>사진 앱·메신저로 보내기</button>
+          <div class="print-row">
+            <label class="print-count">인쇄 개수
+              <select id="printCount" aria-label="A4 한 장에 인쇄할 개수">
+                <option value="1">1개</option>
+                <option value="3">3개</option>
+                <option value="9">9개 (A4 가득)</option>
+              </select>
+            </label>
+            <button class="btn" id="printBtn" type="button">인쇄 · PDF (실제 크기)</button>
+          </div>
           <div class="actions-row">
             <button class="btn" id="zoomBtn" type="button">크게 보기</button>
             <button class="btn" id="qrBtn" type="button">QR로 열기</button>
           </div>
           <button class="btn ghost" id="copyBtn" type="button">이 링크 복사</button>
         </div>
-        <p class="fineprint">1080 × 1720 px PNG · 인쇄 배율 100%로 출력하세요.</p>
+        <p class="fineprint">인쇄 · PDF는 A4에 54 × 86 mm 실제 크기와 자르는 선으로 나와요. 인쇄 창에서 배율은 100%(실제 크기)로 두세요.</p>
       </div>
       <div class="tip-card">
         <b>인쇄 팁</b>
         <ul>
           <li><span>컬러</span> 일반 컬러 프린터 · 54 × 86 mm · 배율 100%</li>
           <li><span>투명</span> 투명 용지나 라벨지에 출력하면 책갈피가 됩니다</li>
-          <li><span>모바일</span> 저장한 PNG를 인쇄 앱에서 실제 크기로 열어 주세요</li>
+          <li><span>모바일</span> ‘인쇄 · PDF’로 PDF를 저장하면 실제 크기 그대로 인쇄돼요</li>
         </ul>
       </div>
-      <button class="to-preview" id="toPreview" type="button">미리보기 보기</button>
+      <button class="to-preview" id="toPreview" type="button">미리보기 · 저장</button>
     </aside>
   </div>
 </main>
@@ -153,7 +169,7 @@
   </div>
   <div class="qr-stage">
     <div class="qr-box" id="qrBox"></div>
-    <p class="qr-help">카메라로 스캔하면 지금 고른 버전·날짜·문장이 그대로 열려요.</p>
+    <p class="qr-help">카메라로 스캔하면 지금 고른 버전·날짜·문장·스타일이 그대로 열려요. 이름·해시태그·고친 문구는 담기지 않아요.</p>
     <p class="qr-url" id="qrUrl"></p>
   </div>
   <div class="modal-foot">
@@ -163,6 +179,7 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<section class="print-sheet" id="printSheet" aria-hidden="true"></section>
 
 <script src="js/qr.js"></script>
 <script src="js/draw.js"></script>

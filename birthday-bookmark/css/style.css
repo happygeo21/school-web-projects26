@@ -159,6 +159,21 @@ textarea{resize:vertical;min-height:88px;line-height:1.55;font-family:var(--seri
   border:0;border-radius:99px;background:rgba(31,92,67,.94);color:#fff;padding:11px 20px;font-size:13.5px;font-weight:600;
   box-shadow:0 8px 24px -8px rgba(0,0,0,.5);cursor:pointer}
 
+/* step 3 helpers */
+.label-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.label-row .label{margin-bottom:0}
+.mini-btn{border:1px solid var(--line-2);background:#fff;border-radius:9px;padding:6px 11px;min-height:36px;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.mini-btn:hover{background:var(--accent-soft)}
+.field-help{margin:7px 2px 0;font-size:12.5px;color:#8b7f6a;line-height:1.5}
+
+/* print row */
+.print-row{display:flex;gap:8px;align-items:flex-end}
+.print-count{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--sub);flex:0 0 auto}
+.print-count select{min-width:0;width:auto;padding:11px 32px 11px 11px}
+.print-row .btn{flex:1;min-width:0;white-space:normal}
+.btn:focus-visible,.mini-btn:focus-visible,.seg button:focus-visible,.art-chip:focus-visible,.qcard:focus-visible,.mode-btn:focus-visible,.to-preview:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+.print-sheet{display:none}
+
 /* footer */
 .site-foot{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--sub);font-size:12.5px}
 .site-foot p{margin:0 0 4px}
@@ -205,12 +220,33 @@ textarea{resize:vertical;min-height:88px;line-height:1.55;font-family:var(--seri
   .art-chip .thumb{width:68px;height:auto;aspect-ratio:54/86}
   .to-preview{position:fixed;left:50%;bottom:18px}
   .to-preview.is-visible{opacity:1;pointer-events:auto}
-  .actions .btn{padding:13px 14px}
+  .actions .btn{padding:13px 14px;min-height:48px;font-size:15px}
+  select,input[type=text],textarea{font-size:16px}
+  .seg button{min-height:44px;font-size:14.5px;padding:10px 14px}
+  .art-chip span{font-size:12px}
+  .mode-body small{font-size:12px}
+  .tip-card li{font-size:13px}
+  .field-help,.hint,.date-note{font-size:13.5px}
+  .label{font-size:13.5px}
+  .qcard .qmeta{font-size:13px}
+  .to-preview{padding:13px 22px;font-size:15px;bottom:max(18px,env(safe-area-inset-bottom))}
   .zoom-stage img{max-height:70vh}
 }
 @media (max-width:390px){
   .wrap{padding:0 14px}
   .mode-body small{display:none}
+  .print-row{flex-wrap:wrap}
+  .print-row .btn{flex:1 1 100%}
   .brand-text{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 인쇄 · PDF: A4에 54 × 86 mm 실제 크기 + 자르는 선 */
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  html,body{background:#fff!important;background-image:none!important}
+  body>*:not(.print-sheet){display:none!important}
+  .print-sheet{display:grid!important;grid-template-columns:repeat(var(--cols,1),54mm);gap:6mm;justify-content:center;align-content:start}
+  .print-cell{width:54mm;height:86mm;outline:.2mm dashed #9a8d77;outline-offset:1.5mm;break-inside:avoid;page-break-inside:avoid}
+  .print-cell img{display:block;width:54mm;height:86mm;max-width:none}
+}

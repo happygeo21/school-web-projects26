@@ -109,6 +109,7 @@
       var cv = $('#preview');
       var ctx = cv.getContext('2d');
       Bookmark.draw(ctx, st);
+      cv.setAttribute('aria-label', '책갈피 미리보기: ' + state.month + '월 ' + state.day + '일, ' + styleLabel() + '. ' + st.quote.text);
       $('#previewLoading').style.display = 'none';
       updateMeta();
       syncUrl();
@@ -151,9 +152,8 @@
     p.set('s', state.style);
     if (state.mode === 'original' && state.art !== 'auto') p.set('a', state.art);
     if (state.mode === 'original' && state.art === 'auto') p.set('a', 'auto');
-    if (state.tag1.trim()) p.set('t', state.tag1.trim());
-    if (state.tag2.trim()) p.set('u', state.tag2.trim());
-    if (state.name.trim()) p.set('n', state.name.trim());
+    // 이름·해시태그·고친 문구는 주소·QR에 넣지 않는다 (주소창 기록과 공유 링크로 남지 않게).
+    // 예전 링크의 n·t·u 값은 readParams에서 한 번 읽어 화면에만 채운다.
     return p;
   }
 
@@ -230,6 +230,7 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'qcard' + (i === state.qi ? ' is-on' : '');
+        b.setAttribute('aria-pressed', i === state.qi ? 'true' : 'false');
         b.dataset.i = String(i);
         b.innerHTML =
           '<span class="kind">' + esc(q.kind) + '</span>' +
@@ -245,6 +246,7 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'qcard combo' + (i === state.qi ? ' is-on' : '');
+        b.setAttribute('aria-pressed', i === state.qi ? 'true' : 'false');
         b.dataset.i = String(i);
         b.innerHTML =
           '<span class="combo-thumb"><img src="assets/scene-' + esc(c.theme) + '.webp" alt=""></span>' +
@@ -264,8 +266,10 @@
     state.qi = i;
     state.textOverride = null;
     $('#quoteEdit').value = currentQuote().text;
+    syncResetBtn();
     $$('#quoteList .qcard').forEach(function (el, idx) {
       el.classList.toggle('is-on', idx === i);
+      el.setAttribute('aria-pressed', idx === i ? 'true' : 'false');
     });
     scheduleDraw();
   }
@@ -279,6 +283,7 @@
       b.type = 'button';
       b.textContent = s.label;
       b.className = state.style === s.id ? 'is-on' : '';
+      b.setAttribute('aria-pressed', state.style === s.id ? 'true' : 'false');
       b.addEventListener('click', function () {
         state.style = s.id;
         renderStyleSeg();
@@ -303,6 +308,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'art-chip' + (state.art === a.id ? ' is-on' : '');
+      b.setAttribute('aria-pressed', state.art === a.id ? 'true' : 'false');
       var src = a.id === 'auto' ? 'assets/scene-' + (SEASON_ART[dayData() ? dayData().season : '가을']) + '.webp' : 'assets/scene-' + a.id + '.webp';
       b.innerHTML = '<span class="thumb"><img src="' + src + '" alt=""></span><span>' + esc(a.label) + '</span>';
       b.addEventListener('click', function () {
@@ -333,13 +339,71 @@
       var a = document.createElement('a');
       var url = URL.createObjectURL(blob);
       a.href = url;
-      a.download = '생일책갈피_' + state.month + '월' + state.day + '일_' + (state.mode === 'original' ? '원조' : '맞춤형') + '_' + styleLabel().replace(/[ ()]/g, '') + '.png';
+      a.download = fileName();
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       toast('이미지를 저장했어요 (1080 × 1720 px)');
     }, 'image/png');
+  }
+
+  function fileName() {
+    return '생일책갈피_' + state.month + '월' + state.day + '일_' + (state.mode === 'original' ? '원조' : '맞춤형') + '_' + styleLabel().replace(/[ ()]/g, '') + '.png';
+  }
+
+  // 휴대폰: 공유 시트로 사진 앱·메신저에 바로 보낸다 (지원하는 브라우저에서만 버튼을 보인다)
+  function canShareFiles() {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File !== 'function') return false;
+      return navigator.canShare({ files: [new File([''], 'test.png', { type: 'image/png' })] });
+    } catch (e) { return false; }
+  }
+
+  function share() {
+    $('#preview').toBlob(function (blob) {
+      if (!blob) { toast('이미지를 만들지 못했어요. 다시 눌러 주세요'); return; }
+      var file = new File([blob], fileName(), { type: 'image/png' });
+      navigator.share({ files: [file], title: '생일 책갈피' }).then(function () {
+        toast('보냈어요');
+      }, function (err) {
+        if (err && err.name === 'AbortError') return;
+        toast('보내기가 안 되면 ‘이미지 저장’을 눌러 주세요');
+      });
+    }, 'image/png');
+  }
+
+  // A4 한 장에 54 × 86 mm 실제 크기로 1·3·9개를 놓고 자르는 선을 함께 인쇄한다
+  function buildPrintSheet() {
+    var count = parseInt($('#printCount').value, 10) || 1;
+    var src = $('#preview').toDataURL('image/png');
+    var sheet = $('#printSheet');
+    sheet.innerHTML = '';
+    sheet.style.setProperty('--cols', String(Math.min(3, count)));
+    for (var i = 0; i < count; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'print-cell';
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      cell.appendChild(img);
+      sheet.appendChild(cell);
+    }
+    return Array.prototype.slice.call(sheet.querySelectorAll('img'));
+  }
+
+  function printSheet() {
+    if (!catalog) return;
+    var imgs = buildPrintSheet();
+    var ready = imgs.map(function (img) {
+      return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+    });
+    Promise.all(ready).then(function () { window.print(); });
+  }
+
+  function syncResetBtn() {
+    var q = currentQuote();
+    $('#resetQuote').hidden = !(q && state.textOverride != null && state.textOverride !== q.text);
   }
 
   function openZoom() {
@@ -431,6 +495,7 @@
     renderArtRow();
     var q = currentQuote();
     $('#quoteEdit').value = q ? q.text : '';
+    syncResetBtn();
     updateNotes();
     scheduleDraw();
     if (opts && opts.scroll) {
@@ -448,6 +513,7 @@
       renderQuotes();
       renderArtRow();
       var q = currentQuote(); if (q) $('#quoteEdit').value = q.text;
+      syncResetBtn();
       updateNotes();
       scheduleDraw();
     });
@@ -458,6 +524,7 @@
       renderQuotes();
       renderArtRow();
       var q = currentQuote(); if (q) $('#quoteEdit').value = q.text;
+      syncResetBtn();
       updateNotes();
       scheduleDraw();
     });
@@ -474,6 +541,7 @@
     var editTimer = null;
     $('#quoteEdit').addEventListener('input', function (e) {
       state.textOverride = e.target.value;
+      syncResetBtn();
       clearTimeout(editTimer);
       editTimer = setTimeout(scheduleDraw, 220);
     });
@@ -481,6 +549,23 @@
     $('#tag1').addEventListener('input', function (e) { state.tag1 = e.target.value; scheduleDraw(); });
     $('#tag2').addEventListener('input', function (e) { state.tag2 = e.target.value; scheduleDraw(); });
     $('#downloadBtn').addEventListener('click', download);
+    if (canShareFiles()) {
+      $('#shareBtn').hidden = false;
+      $('#shareBtn').addEventListener('click', share);
+    }
+    $('#printBtn').addEventListener('click', printSheet);
+    window.addEventListener('beforeprint', function () {
+      if (catalog && !$('#printSheet').childElementCount) buildPrintSheet();
+    });
+    window.addEventListener('afterprint', function () { $('#printSheet').innerHTML = ''; });
+    $('#resetQuote').addEventListener('click', function () {
+      state.textOverride = null;
+      var q = currentQuote();
+      $('#quoteEdit').value = q ? q.text : '';
+      syncResetBtn();
+      scheduleDraw();
+      $('#quoteEdit').focus();
+    });
     $('#zoomBtn').addEventListener('click', openZoom);
     $('#qrBtn').addEventListener('click', openQr);
     $('#copyBtn').addEventListener('click', copyUrl);
