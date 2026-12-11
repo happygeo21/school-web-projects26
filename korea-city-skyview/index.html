@@ -114,6 +114,7 @@
   .badge.cat-food{background:rgba(255,209,102,.16);color:var(--food);border-color:rgba(255,209,102,.34)}
   .badge.cat-film{background:rgba(255,111,174,.16);color:var(--film);border-color:rgba(255,111,174,.34)}
   .badge.cat-ind{background:rgba(255,138,92,.16);color:#ffa27c;border-color:rgba(255,138,92,.34)}
+  .badge.cat-transit{background:rgba(127,209,255,.16);color:#9fdcff;border-color:rgba(127,209,255,.38)}
   .empty{padding:22px 12px;font-size:12px;color:var(--dim);text-align:center;line-height:1.6}
   .more-btn{width:100%;margin:6px 0 2px;padding:9px;border-radius:10px;border:1px solid var(--line);
     background:rgba(255,255,255,.05);color:var(--muted);font-size:11.5px;cursor:pointer}
@@ -147,6 +148,17 @@
   .clabel.left{padding:0 11px 0 0;text-align:right}
   .clabel.active{color:#dcfff2;font-size:13px}
 
+  /* 교통·철도 역·공항·항만 이름 (지도 위 직접 표시 — 한글 글리프 필요 없음) */
+  #tLabelLayer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .tlabel{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:9.5px;font-weight:800;
+    color:#eaf4ff;letter-spacing:-.01em;line-height:1;will-change:transform;padding:2px 4px;border-radius:4px;
+    background:rgba(4,12,18,.72);text-shadow:0 1px 2px #000}
+  .tlabel.hsr{color:#ffd8df;background:rgba(52,8,16,.78)}
+  .tlabel.airport{color:#d6f5ff;background:rgba(4,26,36,.78)}
+  .tlabel.port{color:#ffe4bb;background:rgba(40,24,4,.78)}
+  .tlabel.station{font-size:9px;font-weight:700;color:#dcecf9;background:rgba(6,16,24,.66)}
+  .tlabel.big{font-size:11px}
+
   .poi-marker{position:absolute;left:0;top:0;background:none;border:0;padding:0;display:none;cursor:pointer;pointer-events:auto;line-height:0}
   .pm-dot{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
     background:#f7fbff;border:1.6px solid rgba(255,255,255,.95);font-size:12px;line-height:1;
@@ -156,7 +168,11 @@
   .pm-dot.c-ind{background:#fff2ec;border-color:var(--ind)}
   .pm-dot.c-tour{background:#f6f0ff;border-color:var(--tour)}
   .poi-marker:hover .pm-dot{transform:scale(1.12)}
+  .pm-dot.c-transit{background:#eef8ff;border-color:#7fd1ff}
   .poi-marker.active .pm-dot{border-color:var(--accent);box-shadow:0 0 0 4px rgba(67,214,164,.42),0 3px 12px rgba(0,0,0,.6)}
+
+  /* 선택 지역 색 조절 — 선택 영역 채움만 끄거나 연하게 (경계선·이름 배지는 그대로) */
+  #selFillSeg button{font-size:11px}
 
   /* 상단 플로팅 */
   #topbar{position:absolute;top:14px;left:14px;z-index:21;display:flex;align-items:center;gap:7px;width:max-content;pointer-events:none}
@@ -172,6 +188,25 @@
     padding:6px 10px;font-size:10.5px;color:#cfdbe5;box-shadow:0 8px 22px rgba(0,0,0,.35);flex-wrap:wrap;max-width:calc(100% - 320px)}
   #legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
   #legend i{width:10px;height:10px;border-radius:50%;display:inline-block;font-style:normal}
+
+  /* 철도·공항·항구 노선 범례 (교통·철도 카테고리를 켜면 표시) */
+  #railLegend{position:absolute;top:60px;left:14px;z-index:19;display:none;flex-direction:column;gap:4px;
+    background:rgba(8,17,24,.84);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;
+    padding:8px 11px;font-size:10.5px;color:#cfdbe5;box-shadow:0 8px 22px rgba(0,0,0,.35);max-width:min(360px,calc(100% - 300px))}
+  #railLegend .rl-t{font-size:9.5px;letter-spacing:.08em;font-weight:800;color:var(--dim);text-transform:uppercase;margin-bottom:1px}
+  #railLegend .rl-row{display:flex;align-items:center;gap:6px;white-space:normal;line-height:1.35}
+  #railLegend .rl-line{width:22px;height:0;border-radius:2px;flex:0 0 22px;display:inline-block}
+  #railLegend .rl-line.hsr{border-top:4px solid #ff4f6e;box-shadow:0 0 0 1px rgba(3,10,16,.75)}
+  #railLegend .rl-line.rail{border-top:3px solid #8fb8ff;box-shadow:0 0 0 1px rgba(3,10,16,.75)}
+  #railLegend .rl-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:2px;border:1.4px solid #fff}
+  #railLegend .rl-dot.hsr{background:#ff4f6e}
+  #railLegend .rl-dot.st{background:#8fb8ff}
+  #railLegend .rl-dot.ap{background:#7fd8ff}
+  #railLegend .rl-dot.pt{background:#ffb454}
+  #railLegend .rl-src{font-size:9px;line-height:1.4;color:#8fa4b4;margin-top:2px;white-space:normal;max-width:330px}
+  body:not(.rail-on) #railLegend{display:none !important}
+  body.rail-on #railLegend{display:flex}
+  body.rail-on #legend{display:none}
 
   /* 컨트롤 */
   #controls{position:absolute;top:14px;right:14px;width:254px;z-index:20;padding:11px;
@@ -276,6 +311,9 @@
     #topbar .baseMobileWrap{display:block;flex:1;min-width:0}
     #worldBtn{position:static;top:auto;left:auto;height:34px;padding:0 10px;font-size:11px;border-radius:10px}
     #legend{display:none}
+    #railLegend{top:calc(env(safe-area-inset-top,0px) + 214px);left:10px;right:10px;max-width:none;font-size:9.5px;padding:6px 8px;gap:3px}
+    #railLegend .rl-row{white-space:normal;line-height:1.3}
+    #railLegend .rl-src{font-size:8px;max-width:none}
     #ctrlBtn{display:none !important}
     #controls{display:none;top:calc(env(safe-area-inset-top,0px) + 216px);right:10px;left:10px;width:auto;max-width:340px;margin-left:auto}
     #controls.open{display:block}
@@ -322,7 +360,7 @@
     <header>
       <div class="kicker">한국지리탐구 · 시·군·구</div>
       <h1>대한민국 <span class="em">시·군·구</span> 지도</h1>
-      <p class="sub"><b>16개 시·도</b>와 <b>230개 시·군·구</b>를 <b>5대 권역</b>으로 나눠 경계로 보여 줍니다. 배경지도 6종, 관광명소·맛집·촬영지·산업항만 <b>현장 포인트 <span id="poiTotal">0</span>곳</b></p>
+      <p class="sub"><b>16개 시·도</b>와 <b>230개 시·군·구</b>를 <b>5대 권역</b>으로 나눠 경계로 보여 줍니다. 배경지도 6종, 관광명소·맛집·촬영지·산업항만·교통철도 <b>현장 포인트 <span id="poiTotal">0</span>곳</b></p>
     </header>
     <div class="searchbox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
@@ -346,6 +384,7 @@
     <footer><b>경계</b> 행정안전부 기준 2026-10-01 · 통계청 SGIS 경계(vuski/admdongkor, CC BY 4.0) 가공<br>
       <b>시·도 경계</b> 같은 시·군·구 폴리곤의 합집합으로 생성(경계 일치)<br>
       <b>현장 포인트</b> 문화체육관광부·한국관광공사 / 해양수산부 / 산업통상자원부·한국산업단지공단 / 블루리본 서베이 / 소상공인시장진흥공단 / 한국문화정보원 · 좌표 OpenStreetMap(ODbL) 검증<br>
+      <b>철도 노선</b> OpenStreetMap 기여자 railway=rail(ODbL) 선형 · 역·공항 좌표 OSM(ODbL) · <b>항만</b> 항만법 시행령 별표1(해양수산부)<br>
       <b>엔진</b> MapLibre GL JS 4.7.1</footer>
   </aside>
 
@@ -388,6 +427,14 @@
       <span><i style="background:var(--rg-yeongnam)"></i>영남권</span>
     </div>
 
+    <div id="railLegend" aria-label="철도·공항·항구 범례">
+      <div class="rl-t">교통·철도 노선도</div>
+      <div class="rl-row"><span class="rl-line hsr"></span>고속철도 — 경부·호남·수서평택고속선</div>
+      <div class="rl-row"><span class="rl-line rail"></span>일반철도 — 경부·호남·전라·장항·충북·중앙·영동·태백·경전·동해선 등 28개 노선</div>
+      <div class="rl-row"><span class="rl-dot hsr"></span>고속철도 역 <span class="rl-dot st"></span>철도역 <span class="rl-dot ap"></span>공항 <span class="rl-dot pt"></span>항만</div>
+      <div class="rl-src">노선·역·공항 © OpenStreetMap 기여자(ODbL) · 항만 명칭·구역 해양수산부「항만법 시행령」별표1(무역항 31·연안항 31) · 아이디어 참고 rail.it.kr</div>
+    </div>
+
     <button id="ctrlBtn">⚙ 지도 설정</button>
     <div id="controls">
       <div class="ctrl-label">배경지도 <span class="val" id="baseVal">위성 + 라벨</span></div>
@@ -408,6 +455,13 @@
       <button class="row-toggle" id="rotateToggle" aria-pressed="false">
         <span class="rt-left"><span class="ico">🔄</span>자동 천천히 회전</span><span class="sw"></span>
       </button>
+      <div class="ctrl-label">선택 지역 색 <span class="val" id="selFillVal">기본</span></div>
+      <div class="seg" id="selFillSeg">
+        <button data-selfill="off">끄기</button>
+        <button data-selfill="light">연하게</button>
+        <button data-selfill="normal" class="active">기본</button>
+      </div>
+      <div class="baseNote" style="padding:0 2px 9px">선택한 시·도·시군구 안쪽 <b>채움색만</b> 조절합니다. 경계선과 이름 배지는 그대로라 위성·지형 위에서도 위치를 놓치지 않습니다.</div>
       <div class="baseNote" style="padding-top:6px">우리나라 고도(DEM) 타일이 무료로 제공되지 않아 3D는 <b>기울인 시점</b>으로 보여 줍니다. 지형 기복은 <b>지형도·음영기복</b> 배경지도에서 확인하세요.</div>
     </div>
 
@@ -452,21 +506,26 @@
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="korea-data.js"></script>
+<script src="korea-transit.js"></script>
 <script>
 /* =====================================================================
    1. 데이터
    ===================================================================== */
 const SIDO = KOREA.sido;
 const SGG = KOREA.sgg;
-const POIS = KOREA.pois;
+/* 교통·철도 현장 포인트 — korea-transit.js(철도역·공항·항만, OSM·항만법 기반)를 현장 포인트로 합칩니다 */
+const TRANSIT_POINTS = (typeof KOREA_TRANSIT !== 'undefined' && KOREA_TRANSIT.points) ? KOREA_TRANSIT.points : [];
+const POIS = KOREA.pois.concat(TRANSIT_POINTS.map(p => Object.assign({}, p, { cat:'transit' })));
 const SIDO_BY_CODE = Object.fromEntries(SIDO.map(s => [s.code, s]));
 const SGG_BY_CODE = Object.fromEntries(SGG.map(u => [u.code, u]));
 const POI_BY_ID = Object.fromEntries(POIS.map(p => [p.id, p]));
 const POIS_BY_SGG = {};
 POIS.forEach(p => { (POIS_BY_SGG[p.code] = POIS_BY_SGG[p.code] || []).push(p); });
 
-const CAT_NAME = { tour:'관광명소', food:'맛집·시장', film:'영화·드라마 촬영지', ind:'산업·항구' };
-const CAT_COLOR = { tour:'#b98cff', food:'#ffd166', film:'#ff6fae', ind:'#ff8a5c' };
+const CAT_NAME = { tour:'관광명소', food:'맛집·시장', film:'영화·드라마 촬영지', ind:'산업·항구', transit:'교통·철도' };
+const CAT_COLOR = { tour:'#b98cff', food:'#ffd166', film:'#ff6fae', ind:'#ff8a5c', transit:'#7fd1ff' };
+/* 교통·철도 세부 유형 — 점 색과 아이콘 */
+const TRANSIT_COLOR = { hsr:'#ff4f6e', station:'#8fb8ff', airport:'#7fd8ff', port:'#ffb454' };
 /* 한국지리 5대 권역 — 시·도를 묶는 분류 단위 (지도 경계·칩·목록 배지·범례 색상 통일) */
 const REGIONS = [
   { k:'sudogwon',    name:'수도권',             short:'수도권', color:'#ffc247', sidos:['11','28','41'] },
@@ -505,7 +564,7 @@ ITEMS.forEach(it => {
 const state = {
   sido:'all', region:'all', poiCat:'all', query:'',
   selected:null, poi:null,
-  view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true,
+  view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true, selFill:'normal',
   items: ITEMS.slice(), listVersion:0
 };
 window.__mapState = { ready:false, idle:false, selected:null, poi:null, basemap:'sat', view:'2d',
@@ -639,8 +698,8 @@ function regionColorExpr () {
 function addSourceOnce (id, spec) {
   try { if (!map.getSource(id)) map.addSource(id, spec); } catch (e) { console.warn('source', id, e.message); }
 }
-function addLayerOnce (spec) {
-  try { if (!map.getLayer(spec.id)) map.addLayer(spec); } catch (e) { window.__mapErrors = (window.__mapErrors || []).concat(['layer ' + spec.id + ': ' + e.message]); }
+function addLayerOnce (spec, before) {
+  try { if (!map.getLayer(spec.id)) map.addLayer(spec, before); } catch (e) { window.__mapErrors = (window.__mapErrors || []).concat(['layer ' + spec.id + ': ' + e.message]); }
 }
 
 function addRegionSources () {
@@ -699,20 +758,99 @@ function addRegionSources () {
               'circle-stroke-width':1.4, 'circle-stroke-color':'rgba(4,12,18,.75)' } });
   });
 
-  /* 현장 포인트 점 */
+  /* 현장 포인트 점 (교통·철도는 아래 전용 레이어로 따로 그립니다) */
   const pf = { type:'FeatureCollection', features: POIS.map(p => ({
     type:'Feature', id:p.id,
-    properties:{ id:p.id, name:p.name, cat:p.cat, code:p.code, icon:p.icon },
+    properties:{ id:p.id, name:p.name, cat:p.cat, code:p.code, icon:p.icon, sub:p.sub || '', rank:p.rank || 3 },
     geometry:{ type:'Point', coordinates:[p.lng, p.lat] }
   })) };
   addSourceOnce('pois', { type:'geojson', data:pf, promoteId:'id' });
   addLayerOnce({ id:'poi-dots', type:'circle', source:'pois',
+    filter:['!=', ['get','cat'], 'transit'],
     paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 9,3.4, 12,5.4, 15,7],
-            'circle-color':['match',['get','cat'], 'food',CAT_COLOR.food, 'film',CAT_COLOR.film, 'ind',CAT_COLOR.ind, CAT_COLOR.tour],
+            'circle-color':['match',['get','cat'],
+              'food',CAT_COLOR.food, 'film',CAT_COLOR.film, 'ind',CAT_COLOR.ind, CAT_COLOR.tour],
             'circle-stroke-width':1.4, 'circle-stroke-color':'#ffffff', 'circle-opacity':0.95 } });
 
   updateRegionFilter();
   updatePoiFilter();
+}
+
+/* =====================================================================
+   4-b. 교통·철도 — 고속철도·일반철도 노선도 + 역·공항·항만
+   ===================================================================== */
+const RAIL_LAYER_IDS = ['rail-casing','rail-line','rail-hsr-casing','rail-hsr','transit-dots-major','transit-dots-station'];
+let railLoaded = false;
+
+async function loadRailLines () {
+  try {
+    const fc = await fetch('korea-rail-lines.geojson?v=20261211').then(r => r.json());
+    addSourceOnce('rail', { type:'geojson', data:fc });
+    const cap = { 'line-cap':'round', 'line-join':'round' };
+    addLayerOnce({ id:'rail-casing', type:'line', source:'rail', filter:['==',['get','kind'],'rail'], layout:cap,
+      paint:{ 'line-color':'rgba(3,10,16,.78)', 'line-width':['interpolate',['linear'],['zoom'], 5,1.9, 8,2.4, 11,3.3, 14,4.6], 'line-opacity':['interpolate',['linear'],['zoom'], 5,0.55, 9,0.85] } }, 'poi-dots');
+    addLayerOnce({ id:'rail-line', type:'line', source:'rail', filter:['==',['get','kind'],'rail'], layout:cap,
+      paint:{ 'line-color':'#8fb8ff', 'line-width':['interpolate',['linear'],['zoom'], 5,0.8, 8,1.1, 11,1.7, 14,2.6], 'line-opacity':['interpolate',['linear'],['zoom'], 5,0.62, 8,0.8, 10,0.95] } }, 'poi-dots');
+    addLayerOnce({ id:'rail-hsr-casing', type:'line', source:'rail', filter:['==',['get','kind'],'hsr'], layout:cap,
+      paint:{ 'line-color':'rgba(3,10,16,.82)', 'line-width':['interpolate',['linear'],['zoom'], 5,4.4, 8,5.8, 11,7.4, 14,9.4], 'line-opacity':0.9 } }, 'poi-dots');
+    addLayerOnce({ id:'rail-hsr', type:'line', source:'rail', filter:['==',['get','kind'],'hsr'], layout:cap,
+      paint:{ 'line-color':'#ff4f6e', 'line-width':['interpolate',['linear'],['zoom'], 5,2.4, 8,3.4, 11,4.8, 14,6.4], 'line-opacity':0.98 } }, 'poi-dots');
+    /* 역·공항·항만 점 — 고속철도역·공항·항만은 전국 배율에서도, 일반 철도역은 확대하면 */
+    addLayerOnce({ id:'transit-dots-major', type:'circle', source:'pois',
+      filter:['all', ['==',['get','cat'],'transit'], ['!=',['get','sub'],'station']],
+      paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 5,3.4, 8,4.6, 12,6.2, 15,7.6],
+              'circle-color':['match',['get','sub'], 'hsr',TRANSIT_COLOR.hsr, 'airport',TRANSIT_COLOR.airport,
+                              'port',TRANSIT_COLOR.port, TRANSIT_COLOR.station],
+              'circle-stroke-width':1.6, 'circle-stroke-color':'#ffffff', 'circle-opacity':0.98 } });
+    addLayerOnce({ id:'transit-dots-station', type:'circle', source:'pois', minzoom:9.2,
+      filter:['all', ['==',['get','cat'],'transit'], ['==',['get','sub'],'station']],
+      paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 9,2.2, 12,3.4, 15,5],
+              'circle-color':TRANSIT_COLOR.station, 'circle-stroke-width':1.1,
+              'circle-stroke-color':'rgba(4,12,18,.85)', 'circle-opacity':0.95 } });
+    railLoaded = true;
+    window.__mapState.railLoaded = true;
+    window.__mapState.railLines = fc.features.length;
+    window.__mapState.railKm = Math.round(fc.features.reduce((s, f) => s + lineKm(f.geometry.coordinates), 0));
+    ['rail-hsr','rail-line'].forEach(id => {
+      map.on('click', id, e => {
+        const f = e.features && e.features[0];
+        if (!f) return;
+        const nm = String(f.properties.name || '').replace(/[<>&]/g, '');
+        new maplibregl.Popup({ closeButton:true, offset:8 })
+          .setLngLat(e.lngLat)
+          .setHTML(`<div style="font:600 12.5px/1.4 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#0c1720">${nm}</div>`)
+          .addTo(map);
+      });
+      map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+    });
+    applyTransitLayers();
+  } catch (e) {
+    window.__mapErrors = (window.__mapErrors || []).concat(['rail: ' + (e && e.message)]);
+    window.__mapState.railLoaded = false;
+  }
+}
+function lineKm (c) { let s = 0; for (let i = 1; i < c.length; i++) s += mapLineHav(c[i - 1], c[i]); return s; }
+function mapLineHav (a, b) {
+  const dLat = (b[1] - a[1]) * Math.PI / 180, dLon = (b[0] - a[0]) * Math.PI / 180;
+  const la1 = a[1] * Math.PI / 180, la2 = b[1] * Math.PI / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+/* 교통·철도 카테고리를 켜면 노선도·역 이름이 함께 나타난다 */
+function applyTransitLayers () {
+  const on = state.poiCat === 'transit';
+  document.body.classList.toggle('rail-on', on);
+  RAIL_LAYER_IDS.forEach(id => {
+    try { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'); } catch (e) {}
+  });
+  /* 노선도 보기에서는 시·군·구 대표점을 숨겨 역·공항·항만이 묻히지 않게 한다 */
+  ['reg-r2','reg-r3','reg-r4'].forEach(id => {
+    try { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'none' : 'visible'); } catch (e) {}
+  });
+  updateTransitLabels();
+  scheduleLabels();
+  window.__mapState.railOn = on;
 }
 
 /* 시·도/권역/검색 필터를 경계·점 레이어에 적용 (GPU 필터) */
@@ -759,13 +897,14 @@ function updateRegionFilter () {
 function updatePoiFilter () {
   if (!map.getLayer('poi-dots')) return;
   const codes = new Set(derivedCodes());
-  const f = ['all', ['in',['get','code'],['literal', [...codes]]]];
+  const f = ['all', ['!=',['get','cat'],'transit'], ['in',['get','code'],['literal', [...codes]]]];
   if (state.poiCat !== 'all') f.push(['==', ['get','cat'], state.poiCat]);
   map.setFilter('poi-dots', f);
   /* 카테고리를 고르면 전국에서 보이게, 아니면 확대했을 때만 */
   try {
     map.setLayerZoomRange('poi-dots', state.poiCat === 'all' ? 9 : 5.6, 24);
   } catch (e) {}
+  applyTransitLayers();
 }
 
 /* ---- 지명 라벨 ---- */
@@ -794,6 +933,7 @@ function visibleSido () {
 
 function updateLabels () {
   labelRAF = null;
+  updateTransitLabels();
   if (!state.labels) { LABEL_POOL.forEach(el => { el.style.display = 'none'; }); return; }
   if (typeof map.getLayer !== 'function' || !map.getLayer('sgg-fill')) return;
   const z = map.getZoom();
@@ -821,9 +961,9 @@ function updateLabels () {
   });
 
   /* 2) 시·군·구 이름 — 확대 정도에 따라. 선택한 시·도·권역의 하위 지역은 낮은 배율에서도 이름을 보여 준다 */
-  const showRankMax = z < 7.2 ? 0 : z < 8.6 ? 2 : z < 10.4 ? 3 : 4;
+  const showRankMax = state.poiCat === 'transit' ? 0 : (z < 7.2 ? 0 : z < 8.6 ? 2 : z < 10.4 ? 3 : 4);
   const selSido = state.selected && state.selected.startsWith('sido-') ? state.selected.slice(5) : null;
-  const focusSidos = selSido ? [selSido] : regionSidoCodes();
+  const focusSidos = state.poiCat === 'transit' ? null : (selSido ? [selSido] : regionSidoCodes());
   const expand = z >= 6.3;
   /* 넓게 보는 배율에서는 작은 구(서울·인천 구 등) 이름을 빼서 라벨이 뒤엉키지 않게 한다 */
   const skipSmall = z < 8.6 && !(focusSidos && z >= 7.8);
@@ -857,6 +997,76 @@ function updateLabels () {
   }
   for (let i = n; i < LABEL_POOL.length; i++) LABEL_POOL[i].style.display = 'none';
   window.__mapState.labels = n;
+}
+/* ---- 교통·철도 역·공항·항만 이름 — 지도 위 DOM 라벨 ---- */
+const tLabelLayer = document.createElement('div');
+tLabelLayer.id = 'tLabelLayer';
+tLabelLayer.setAttribute('aria-hidden', 'true');
+document.getElementById('map').appendChild(tLabelLayer);
+const T_POOL = [];
+function tLabelEl (i) {
+  if (T_POOL[i]) return T_POOL[i];
+  const el = document.createElement('div');
+  el.className = 'tlabel';
+  tLabelLayer.appendChild(el);
+  T_POOL[i] = el;
+  return el;
+}
+function updateTransitLabels () {
+  if (!tLabelLayer) return;
+  const on = state.poiCat === 'transit' && state.labels;
+  if (!on) { T_POOL.forEach(el => { el.style.display = 'none'; }); window.__mapState.tLabels = 0; return; }
+  const z = map.getZoom();
+  const cw = map.getCanvas().clientWidth, chh = map.getCanvas().clientHeight;
+  const b = map.getBounds();
+  const west = b.getWest(), east = b.getEast(), south = b.getSouth(), north = b.getNorth();
+  const placed = [];
+  let n = 0;
+  const maxMajor = z < 7.4 ? 20 : z < 9 ? 28 : z < 11 ? 36 : 48;
+  const maxStation = z < 10 ? 0 : z < 11.5 ? 16 : 40;
+  const vis = p => p.lat >= south && p.lat <= north && p.lng >= west && p.lng <= east;
+  const HUB = ['서울','부산','대전','동대구','광주송정','익산','목포','강릉','수서','오송','천안아산','여수엑스포','청량리','제천'];
+  const prio = p => p.sub === 'airport' ? 0 : (p.sub === 'hsr' && HUB.indexOf(p.name) >= 0) ? 1 : p.sub === 'port' ? 2 : 3;
+  const majors = TRANSIT_POINTS.filter(p => p.sub !== 'station' && vis(p))
+    .sort((a, b2) => prio(a) - prio(b2));
+  for (const p of majors) {
+    if (n >= maxMajor) break;
+    const pt = map.project([p.lng, p.lat]);
+    if (pt.x < -30 || pt.y < -20 || pt.x > cw + 30 || pt.y > chh + 20) continue;
+    const w = p.name.length * (p.sub === 'station' ? 9 : 10) + 8;
+    let clash = false;
+    for (const q of placed) if (Math.abs(q.y - pt.y) < 12 && Math.abs(q.x - pt.x) < Math.max(q.w, w) + 6) { clash = true; break; }
+    if (clash) continue;
+    const el = tLabelEl(n);
+    el.textContent = p.name;
+    el.className = 'tlabel ' + p.sub + (p.sub === 'hsr' ? ' big' : '');
+    el.style.transform = `translate(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px) translate(-50%,-100%) translateY(-9px)`;
+    el.style.display = 'block';
+    placed.push({ x: pt.x, y: pt.y, w });
+    n++;
+  }
+  if (maxStation) {
+    const sts = TRANSIT_POINTS.filter(p => p.sub === 'station' && vis(p));
+    let sc = 0;
+    for (const p of sts) {
+      if (sc >= maxStation) break;
+      const pt = map.project([p.lng, p.lat]);
+      if (pt.x < -30 || pt.y < -20 || pt.x > cw + 30 || pt.y > chh + 20) continue;
+      const w = p.name.length * 9 + 6;
+      let clash = false;
+      for (const q of placed) if (Math.abs(q.y - pt.y) < 11 && Math.abs(q.x - pt.x) < Math.max(q.w, w) + 5) { clash = true; break; }
+      if (clash) continue;
+      const el = tLabelEl(n);
+      el.textContent = p.name;
+      el.className = 'tlabel station';
+      el.style.transform = `translate(${pt.x.toFixed(1)}px,${pt.y.toFixed(1)}px) translate(-50%,-100%) translateY(-7px)`;
+      el.style.display = 'block';
+      placed.push({ x: pt.x, y: pt.y, w });
+      n++; sc++;
+    }
+  }
+  for (let i = n; i < T_POOL.length; i++) T_POOL[i].style.display = 'none';
+  window.__mapState.tLabels = n;
 }
 function scheduleLabels () { if (!labelRAF) labelRAF = requestAnimationFrame(updateLabels); }
 map.on('move', scheduleLabels);
@@ -1116,7 +1326,7 @@ REGIONS.forEach(r => { REGION_COUNTS[r.k] = SGG.filter(u => u.region === r.k).le
 const REGION_FILTERS = [{ k:'all', t:'전체' }].concat(REGIONS.map(r => ({ k:r.k, t:r.short, color:r.color, n:REGION_COUNTS[r.k] })));
 const POI_FILTERS = [
   { k:'all', t:'현장 전체' }, { k:'tour', t:'🏛️ 관광명소' }, { k:'food', t:'🍜 맛집·시장' },
-  { k:'film', t:'🎬 촬영지' }, { k:'ind', t:'🏭 산업·항구' }
+  { k:'film', t:'🎬 촬영지' }, { k:'ind', t:'🏭 산업·항구' }, { k:'transit', t:'🚄 교통·철도' }
 ];
 
 function buildChips () {
@@ -1139,11 +1349,18 @@ function buildChips () {
       state.poiCat = b.dataset.poiCat;
       state.poi = null;
       window.__mapState.poi = null;
+      window.__mapState.poiCat = state.poiCat;
       buildChips(); refreshAll();
       if (!changed) return;
       const unit = state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : null;
       const hasHere = unit && (POIS_BY_SGG[unit] || []).some(p => state.poiCat === 'all' || p.cat === state.poiCat);
       if (state.poiCat === 'all' && unit) drawPoiMarkers(unit);
+      else if (state.poiCat === 'transit') {
+        /* 교통·철도는 노선도가 전국에 깔리므로 화면을 그대로 두고, 고른 지역 현장 포인트만 마커로 */
+        if (unit && hasHere) drawPoiMarkers(unit); else clearPoiMarkers();
+        renderCard();
+        return;
+      }
       else if (!hasHere) { selectNation(); return; }
       else drawPoiMarkers(unit);
       renderCard();
@@ -1333,10 +1550,11 @@ function renderCard () {
     badge.style.display = 'none';
     country.textContent = `16개 시·도 · 230개 시·군·구 · 5대 권역 · 현장 포인트 ${POIS.length}곳`;
     const nTour = POIS.filter(p => p.cat === 'tour').length, nFood = POIS.filter(p => p.cat === 'food').length,
-          nFilm = POIS.filter(p => p.cat === 'film').length, nInd = POIS.filter(p => p.cat === 'ind').length;
+          nFilm = POIS.filter(p => p.cat === 'film').length, nInd = POIS.filter(p => p.cat === 'ind').length,
+          nTr = POIS.filter(p => p.cat === 'transit').length;
     facts.innerHTML = REGIONS.map(r => `<span>${r.short} <b>${REGION_COUNTS[r.k]}</b></span>`).join('') +
-      `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span>`;
-    note.textContent = '230곳 = 기초자치단체 227곳(시 70·특례시 5·군 82·구 70) + 세종특별자치시 1곳 + 제주 행정시 2곳(제주·서귀포). 위쪽 5대 권역 칩을 누르면 그 권역의 시·군·구가 목록과 지도 경계에 함께 나타나고, 지도에서 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 보입니다.';
+      `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span><span>교통·철도 <b>${nTr}</b></span>`;
+    note.textContent = '230곳 = 기초자치단체 227곳(시 70·특례시 5·군 82·구 70) + 세종특별자치시 1곳 + 제주 행정시 2곳(제주·서귀포). 위쪽 5대 권역 칩을 누르면 그 권역의 시·군·구가 목록과 지도 경계에 함께 나타나고, 지도에서 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 보입니다. ‘🚄 교통·철도’를 누르면 고속철도·일반철도 노선도 위에 역·공항·항만이 함께 나타납니다.';
     legend.style.display = 'flex';
     return;
   }
@@ -1380,7 +1598,8 @@ function renderCard () {
       : '이 지역에는 등록된 현장 포인트가 없습니다.'}</span>`;
     return;
   }
-  poiRow.innerHTML = list.map(p => `<button class="poi-chip ${p.cat}" data-poi="${p.id}">
+  const sorted = list.slice().sort((a, b) => (a.rank || 3) - (b.rank || 3));
+  poiRow.innerHTML = sorted.map(p => `<button class="poi-chip ${p.cat}" data-poi="${p.id}">
       <span class="pi">${p.icon}</span>${p.name}</button>`).join('');
   poiRow.querySelectorAll('.poi-chip').forEach(btn => btn.addEventListener('click', () => selectPoi(btn.dataset.poi)));
 }
@@ -1388,6 +1607,17 @@ function renderCard () {
 /* =====================================================================
    7. UI
    ===================================================================== */
+/* 선택 지역 채움색 조절 — 끄기 / 연하게 / 기본. 경계선·이름 배지는 그대로 둔다 */
+const SEL_FILL = { off:{ sgg:0, sido:0 }, light:{ sgg:0.10, sido:0.05 }, normal:{ sgg:0.30, sido:0.14 } };
+function applySelFill () {
+  const v = SEL_FILL[state.selFill] || SEL_FILL.normal;
+  try { map.setPaintProperty('sgg-sel', 'fill-opacity', v.sgg); } catch (e) {}
+  try { map.setPaintProperty('sido-sel', 'fill-opacity', v.sido); } catch (e) {}
+  document.querySelectorAll('#selFillSeg button').forEach(b => b.classList.toggle('active', b.dataset.selfill === state.selFill));
+  const lab = document.getElementById('selFillVal');
+  if (lab) lab.textContent = state.selFill === 'off' ? '끄기' : state.selFill === 'light' ? '연하게' : '기본';
+  window.__mapState.selFill = state.selFill;
+}
 function syncViewUI () {
   document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
   const v = document.getElementById('viewVal');
@@ -1497,6 +1727,13 @@ function buildUI () {
     state.boundsFill = !state.boundsFill;
     boundToggle.setAttribute('aria-pressed', String(state.boundsFill));
     try { map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? ['interpolate',['linear'],['zoom'], 5,0.2, 9,0.14, 13,0.07] : 0); } catch (e) {}
+  });
+  const selFillSeg = document.getElementById('selFillSeg');
+  if (selFillSeg) selFillSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-selfill]');
+    if (!b) return;
+    state.selFill = b.dataset.selfill;
+    applySelFill();
   });
   const labelToggle = document.getElementById('labelToggle');
   labelToggle.addEventListener('click', () => {
@@ -1617,6 +1854,8 @@ map.on('load', async () => {
     addRegionSources();
     buildUI();
     syncViewUI();
+    applySelFill();
+    loadRailLines();
     updateLOD();
     updateLabels();
     window.__mapState.pixelRatio = (typeof map.getPixelRatio === 'function') ? map.getPixelRatio() : null;
