@@ -24,6 +24,7 @@ const KIND_NAME = {
   mountain:'산', hub:'환승'
 };
 const WEEKDAY = ['일','월','화','수','목','금','토'];
+const PHOTOS = window.AFRICA_PHOTOS || {};
 
 /* ══════════════════ 1. 기하 도우미 ══════════════════ */
 const R = Math.PI / 180;
@@ -183,7 +184,25 @@ const BASEMAPS = [
 ];
 const BASE_LAYERS = ['osm','topo','phys','relief','hill','satellite','labels','darkB','darkR'];
 
-const map = new maplibregl.Map({
+/* 지도를 못 그리는 기기(WebGL 꺼짐·엔진 차단)에서도 일정 목록·상세는 쓰도록 빈 지도 대역을 둔다 */
+let MAP_LIVE = false;
+let MAP_FAIL = '';
+function mapStub () {
+  const fixed = { getLayer:() => null, getSource:() => null, getBearing:() => 0, getZoom:() => 2.8,
+    getPitch:() => 0, getTerrain:() => null, getContainer:() => document.getElementById('map') };
+  return new Proxy({}, { get:(t, k) => (k in fixed ? fixed[k] : () => undefined) });
+}
+function webglOK () {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+const map = (function makeMap () {
+  if (typeof maplibregl === 'undefined') { MAP_FAIL = 'lib'; return mapStub(); }
+  if (!webglOK()) { MAP_FAIL = 'webgl'; return mapStub(); }
+  try {
+  const m = new maplibregl.Map({
   container: 'map',
   style: {
     version: 8,
@@ -220,9 +239,18 @@ const map = new maplibregl.Map({
   maxPitch:78, minZoom:0, maxZoom:17, renderWorldCopies:false,
   antialias:true, attributionControl:false, fadeDuration:80,
   pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
-});
+  });
+  MAP_LIVE = true;
+  return m;
+  } catch (e) {
+    MAP_FAIL = 'webgl';
+    window.__mapErrors = [String((e && e.message) || e)];
+    return mapStub();
+  }
+})();
 window.__map = map;
-map.addControl(new maplibregl.NavigationControl({ visualizePitch:true }), 'bottom-left');
+window.__mapState.mapFail = MAP_FAIL;
+if (MAP_LIVE) map.addControl(new maplibregl.NavigationControl({ showCompass:false }), 'bottom-left');
 
 /* ══════════════════ 5. 레이어 ══════════════════ */
 function chevronImage () {
@@ -345,7 +373,7 @@ function clearMarkers () {
 
 function renderMarkers () {
   clearMarkers();
-  if (state.view !== 'day') return;
+  if (!MAP_LIVE || state.view !== 'day') return;
   const day = DAY_BY_N[state.day];
   if (!day) return;
   const isStay = id => id === day.stayPlace;
@@ -377,6 +405,7 @@ function shortName (n) {
 }
 
 function updateMarkerSides () {
+  if (!MAP_LIVE || !markers.length) return;
   const box = map.getContainer().getBoundingClientRect();
   const w = box.width;
   const card = document.getElementById('dayCard');
@@ -418,6 +447,8 @@ function updateMarkerSides () {
 function focusPlace (id) {
   const p = PLACES[id];
   if (!p) return;
+  if (!MAP_LIVE) { toast(p.name + ' · 지도를 그릴 수 없는 기기라 위치 이동은 쉬어요'); return; }
+  if (isMobile()) closeSheet();
   state.focusPlace = id;
   activeMarkerId = id;
   updateMarkerSides();
@@ -432,8 +463,12 @@ function focusPlace (id) {
     '<div class="pp-meta">' + (c ? '<span class="pp-tag">' + c.flag + ' ' + esc(c.short) + '</span>' : '') +
       '<span class="pp-tag">' + (KIND_ICON[p.kind] || '📍') + ' ' + esc(KIND_NAME[p.kind] || '지점') + '</span></div>' +
     (days ? '<div class="pp-days">방문 ' + esc(days) + '</div>' : '') +
+    '<div class="pp-coord">📍 ' + dmLatLng(p.lat, p.lng) + ' <small>(' + decLatLng(p.lat, p.lng) + ')</small></div>' +
+    (PHOTOS[id] && PHOTOS[id].file ? '<img class="pp-img" loading="lazy" decoding="async" width="320" height="200" alt="' + esc(p.name) + ' 사진" src="' + photoSrc(PHOTOS[id].file, 400) + '">' +
+      '<div class="pp-credit">' + photoCredit(PHOTOS[id]) + '</div>' : '') +
+    '<a class="pp-gm" href="' + gmapURL(id) + '" target="_blank" rel="noopener">구글 지도에서 보기 ↗</a>' +
     '</div>';
-  new maplibregl.Popup({ closeButton:true, offset:18, maxWidth:'280px', className:'trip-pop' })
+  new maplibregl.Popup({ closeButton:true, offset:18, maxWidth:'300px', className:'trip-pop' })
     .setLngLat([p.lng, p.lat]).setHTML(html).addTo(map);
 }
 
@@ -450,10 +485,10 @@ function wd (d) { return WEEKDAY[d.getDay()]; }
 function setStart (v) {
   state.startDate = v || '';
   try { v ? localStorage.setItem('africa25.start', v) : localStorage.removeItem('africa25.start'); } catch (e) {}
-  const a = document.getElementById('startDate'), b = document.getElementById('mStart');
-  if (a) a.value = state.startDate;
-  if (b) b.value = state.startDate;
+  ['startDate', 'mStart', 'sStart'].forEach(id => { const el = document.getElementById(id); if (el) el.value = state.startDate; });
   renderDateBits();
+  const sb = document.getElementById('sched');
+  if (sb && !sb.hidden) renderSched();
 }
 function renderDateBits () {
   const first = dayDate(1), last = dayDate(25);
@@ -484,7 +519,8 @@ function renderChips () {
   const counts = {};
   DAYS.forEach(d => d.countries.forEach(c => { counts[c] = (counts[c] || 0) + 1; }));
   const make = (id, name, flag, cnt) =>
-    '<button class="chip' + (state.country === id ? ' active' : '') + '" data-c="' + id + '" type="button">' +
+    '<button class="chip' + (state.country === id ? ' active' : '') + '" data-c="' + id + '" type="button"' +
+      (id === 'zn' ? ' title="잔지바르는 탄자니아의 반자치 지역(국가 아님)"' : '') + '>' +
       (flag ? '<span>' + flag + '</span>' : '') + esc(name) + '<span class="cnt">' + cnt + '</span></button>';
   let h = make('all', '전체', '', 25);
   TRIP.countries.forEach(c => { if (counts[c.id]) h += make(c.id, c.short, c.flag, counts[c.id]); });
@@ -577,15 +613,69 @@ function legsHTML (day) {
     }).join('') + '</ol></div>';
 }
 
-function poiChips (day) {
-  return '<div class="dc-sec"><h3>지점 · ' + day._pins.length + '</h3><div class="poi-chips">' +
-    day._pins.map(id => {
-      const p = PLACES[id];
-      if (!p) return '';
-      const isStay = id === day.stayPlace;
-      return '<button class="poi-chip' + (isStay ? ' stay' : '') + '" type="button" data-place="' + id + '">' +
-        (isStay ? '🛏️' : (KIND_ICON[p.kind] || '📍')) + ' ' + esc(shortName(p.name)) + '</button>';
-    }).join('') + '</div></div>';
+/* ══════════════════ 좌표 · 사진 · 구글 지도 ══════════════════ */
+/* 도·분 표기: 앱 좌표가 약 0.01° 근사치라 초(″)는 쓰지 않는다 */
+function dm (v, pos, neg) {
+  const a = Math.abs(v);
+  let d = Math.floor(a), m = Math.round((a - d) * 60);
+  if (m === 60) { d += 1; m = 0; }
+  return d + '°' + (m < 10 ? '0' : '') + m + '′' + (v >= 0 ? pos : neg);
+}
+function dmLatLng (lat, lng) { return dm(lat, 'N', 'S') + ' ' + dm(lng, 'E', 'W'); }
+function decLatLng (lat, lng) { return lat.toFixed(3) + ', ' + lng.toFixed(3); }
+function gmapURL (id) {
+  const p = PLACES[id], ph = PHOTOS[id];
+  const q = ph && ph.q ? ph.q : p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+const LIC_URL = {
+  'CC BY 2.0':'https://creativecommons.org/licenses/by/2.0/',
+  'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/',
+  'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/',
+  'CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/',
+  'CC0':'https://creativecommons.org/publicdomain/zero/1.0/'
+};
+function photoSrc (file, w) {
+  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=' + w;
+}
+function photoPage (file) {
+  return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_'));
+}
+function photoCredit (ph) {
+  const lic = LIC_URL[ph.lic] ? '<a href="' + LIC_URL[ph.lic] + '" target="_blank" rel="noopener">' + esc(ph.lic) + '</a>' : esc(ph.lic);
+  const when = ph.date ? (/^업로드/.test(ph.date) ? ph.date : '촬영 ' + ph.date) : '촬영일 정보 없음';
+  return (ph.cap ? '<b class="pl-cap">' + esc(ph.cap) + '</b> · ' : '') + '📷 ' + (ph.by ? esc(ph.by) : '작가는 원본 페이지 참조') + ' · ' + lic + ' · ' + esc(when) +
+    ' · <a href="' + photoPage(ph.file) + '" target="_blank" rel="noopener">위키미디어 공용 원본</a>';
+}
+const NO_PHOTO_KIND = { hotel:1, airport:1, hub:1 };
+function placeRow (id, isStay) {
+  const p = PLACES[id];
+  const ph = PHOTOS[id];
+  const icon = isStay ? '🛏️' : (KIND_ICON[p.kind] || '📍');
+  const coord = '<span class="pl-coord" title="위도·경도 (지도 시각화용 근사치)">📍 ' + dmLatLng(p.lat, p.lng) +
+    ' <small>(' + decLatLng(p.lat, p.lng) + ')</small></span>';
+  const acts = '<div class="pl-acts">' +
+      '<button class="pl-btn" type="button" data-place="' + id + '">지도에서 보기</button>' +
+      '<a class="pl-btn gm" href="' + gmapURL(id) + '" target="_blank" rel="noopener" ' +
+        'aria-label="' + esc(p.name) + ' 구글 지도 새 탭으로 열기">구글 지도 ↗</a>' +
+    '</div>';
+  const photo = ph && ph.file && !p.virtual ?
+    '<figure class="pl-fig"><img loading="lazy" decoding="async" width="640" height="400" alt="' + esc(p.name) + ' 사진" ' +
+      'src="' + photoSrc(ph.file, 640) + '"><figcaption>' + photoCredit(ph) + '</figcaption></figure>' : '';
+  return '<div class="pl-card' + (photo ? ' has-photo' : '') + '">' + photo +
+    '<div class="pl-body"><b class="pl-name">' + icon + ' ' + esc(p.name) + '</b>' +
+      (p.sub ? '<small class="pl-sub">' + esc(p.sub) + '</small>' : '') + coord + acts + '</div></div>';
+}
+function placesHTML (day) {
+  const pins = day._pins.filter(id => PLACES[id]);
+  const sights = pins.filter(id => !NO_PHOTO_KIND[PLACES[id].kind] && id !== day.stayPlace);
+  const others = pins.filter(id => sights.indexOf(id) < 0);
+  return '<div class="dc-sec"><h3>명소 사진 · 위치 · ' + pins.length + '곳</h3>' +
+    (sights.length ? '<div class="pl-list">' + sights.map(id => placeRow(id, false)).join('') + '</div>' : '') +
+    (others.length ? '<div class="pl-list compact">' + others.map(id => placeRow(id, id === day.stayPlace)).join('') + '</div>' : '') +
+    '<p class="pl-note">좌표는 지도 시각화용 근사치(약 0.01°)입니다. 사진은 위키미디어 공용의 재사용 허용 사진이며, ' +
+      '구글 지도는 새 탭에서 열립니다.</p></div>';
 }
 
 function cardHTML (day) {
@@ -598,6 +688,8 @@ function cardHTML (day) {
       (dlabel ? '<span class="dc-date">' + dlabel + '</span>' : '') +
       '<span class="dc-flags">' + flagsOf(day) + '</span>' +
       '<button class="dc-hd-play" type="button" data-play="1">▶ 이 날 이동 재생</button>' +
+      '<button class="dc-hd-btn" type="button" data-share="1" title="이 일차를 바로 여는 링크">🔗 링크</button>' +
+      '<button class="dc-hd-btn m-only" type="button" data-all="1">☰ 전체</button>' +
     '</div>' +
     '<h2 class="dc-title">' + esc(day.title) + '</h2>' +
     '<div class="dc-route">' + esc(day.route) + '</div>' +
@@ -614,7 +706,7 @@ function cardHTML (day) {
       '</div></div>' +
       (tips.length ? '<div class="dc-sec"><h3>준비물 · 유의사항</h3><ul class="tips">' +
         tips.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
-      poiChips(day) +
+      placesHTML(day) +
     '</div>' +
     '<div class="dc-foot-note">' + c.map(x => x.flag + ' ' + esc(x.name)).join(' · ') +
       ' · 좌표는 근사치입니다.</div>';
@@ -636,6 +728,7 @@ function overviewHTML () {
       '<span class="dc-badge">전체</span>' +
       '<span class="dc-date">24박 25일</span>' +
       '<span class="dc-flags">🌍</span>' +
+      '<button class="dc-hd-btn" type="button" data-sched="1" style="margin-left:auto">📋 25일 일정표</button>' +
     '</div>' +
     '<h2 class="dc-title">아프리카 7개국 25일 세미프리</h2>' +
     '<div class="dc-route">인천 → 케냐 → 탄자니아 → 잔지바르 → 짐바브웨 → 보츠와나 → 나미비아 → 남아공 → 인천</div>' +
@@ -645,10 +738,13 @@ function overviewHTML () {
     }).join('') + '</div>' +
     '<div class="dc-secs">' +
       '<div class="dc-sec"><h3>한눈에</h3><div class="kv">' +
-        '<div><span>기간</span><b>25일 · 24박 (8개 지역)</b></div>' +
+        '<div><span>기간</span><b>25일 · 24박</b></div>' +
+        '<div><span>나라</span><b>6개국 + 잔지바르</b></div>' +
         '<div><span>이동</span><b>' + SEG_COUNT + '개 구간 · 약 ' + Math.round(TOTAL_KM).toLocaleString('ko-KR') + ' km</b></div>' +
         '<div><span>지점</span><b>' + Object.keys(TRIP.places).length + '곳 (공항·숙소·국립공원·폭포·사구)</b></div>' +
       '</div></div>' +
+      '<div class="dc-note">상품명은 ‘7개국’이지만 <b>잔지바르는 탄자니아에 속한 반자치 지역</b>이에요. ' +
+        '국가 기준으로는 케냐·탄자니아·짐바브웨·보츠와나·나미비아·남아공 6개국입니다.</div>' +
       '<div class="dc-sec"><h3>나라별 일정</h3><ul class="ctry-list">' +
         TRIP.countries.map(c => '<li><span class="cflag">' + c.flag + '</span>' +
           '<b style="color:' + c.color + '">' + esc(c.short) + '</b>' +
@@ -658,6 +754,8 @@ function overviewHTML () {
         '<li>목록에서 일차를 고르면 그날의 이동 구간이 지도에 강조됩니다.</li>' +
         '<li><b>▶ 이동 재생</b>을 누르면 이동 순서대로 3D 지형 위를 따라갑니다.</li>' +
         '<li>출발일을 넣으면 25일 전체에 실제 날짜·요일이 붙습니다.</li>' +
+        '<li><b>📋 25일 일정표</b>에서 전체 일정을 표로 보고 인쇄할 수 있습니다.</li>' +
+        '<li><b>🔗 링크</b>로 보고 있는 일차를 바로 여는 주소를 보낼 수 있습니다.</li>' +
       '</ul></div>' +
     '</div>';
 }
@@ -665,9 +763,16 @@ function overviewHTML () {
 function bindCardActions (root) {
   if (!root) return;
   root.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => startPlayback()));
+  root.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', shareLink));
+  root.querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', () => selectAll({ keepSheet:true })));
+  root.querySelectorAll('[data-sched]').forEach(b => b.addEventListener('click', openSched));
   root.querySelectorAll('.leg-btn').forEach(b => b.addEventListener('click', () =>
     focusSegment(+b.dataset.day, +b.dataset.seg)));
-  root.querySelectorAll('.poi-chip').forEach(b => b.addEventListener('click', () => focusPlace(b.dataset.place)));
+  root.querySelectorAll('.poi-chip, .pl-btn[data-place]').forEach(b => b.addEventListener('click', () => focusPlace(b.dataset.place)));
+  root.querySelectorAll('.pl-fig img').forEach(img => img.addEventListener('error', () => {
+    const f = img.closest('.pl-fig');
+    if (f) { img.remove(); f.classList.add('broken'); f.insertAdjacentHTML('afterbegin', '<span class="pl-broken">사진을 불러오지 못했어요. 아래 원본 링크로 볼 수 있어요.</span>'); }
+  }, { once:true }));
 }
 
 function renderCard () {
@@ -694,8 +799,16 @@ function renderSheet () {
 
 /* ══════════════════ 9. 카메라 ══════════════════ */
 function isMobile () { return window.matchMedia('(max-width: 1024px)').matches; }
+function mtH () {
+  const el = document.getElementById('mobileTop');
+  return el && el.offsetHeight ? el.offsetHeight : 150;
+}
+function peekH () {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek'));
+  return isFinite(v) && v > 0 ? v : 176;
+}
 function pad () {
-  if (isMobile()) return { top:126, bottom:252, left:34, right:34 };
+  if (isMobile()) return { top:mtH() + 10, bottom:peekH() + 66, left:34, right:34 };
   return { top:86, bottom:74, left:48, right:452 };
 }
 function boundsOf (pts) {
@@ -708,7 +821,7 @@ function boundsOf (pts) {
    중심을 옮기고 줌을 줄이는 일을 몇 번 반복해 화면 안에 꼭 맞춘다. */
 function fitCamera (pts, opts) {
   const o = opts || {};
-  if (!pts.length) return null;
+  if (!MAP_LIVE || !pts.length) return null;
   const b = boundsOf(pts);
   const padding = o.padding || pad();
   const maxZoom = o.maxZoom || 11.5;
@@ -778,7 +891,7 @@ function flyDay (day) {
 function flyAll () {
   const pts = Object.values(PLACES).filter(p => !p.virtual);
   const cam = fitCamera(pts, { maxZoom:2.7, pitch:0, padding: isMobile()
-    ? { top:130, bottom:250, left:16, right:16 } : { top:84, bottom:110, left:48, right:476 } });
+    ? { top:mtH() + 4, bottom:peekH() + 60, left:16, right:16 } : { top:84, bottom:110, left:48, right:476 } });
   if (!cam) return;
   map.flyTo({ center:cam.center, zoom:cam.zoom, pitch:0, bearing:0, duration:1100, essential:true });
 }
@@ -812,6 +925,7 @@ function selectDay (n, opts) {
   if (allBtn) allBtn.classList.remove('active');
   if (!o.silent) flyDay(DAY_BY_N[n]);
   if (!o.keepSheet) closeSheet();
+  writeHash();
 }
 
 function selectAll (opts) {
@@ -829,6 +943,7 @@ function selectAll (opts) {
   const allBtn = document.getElementById('allRoute');
   if (allBtn) allBtn.classList.add('active');
   if (!o.silent) flyAll();
+  writeHash();
 }
 
 /* ══════════════════ 11. 이동 재생 ══════════════════ */
@@ -880,6 +995,8 @@ function banner (show, day, title, note, progress) {
 }
 
 function startPlayback (mode) {
+  if (!MAP_LIVE) { toast('지도를 그릴 수 없는 기기라 이동 재생은 쓸 수 없어요'); return; }
+  closeSheet();
   let m = mode || (state.view === 'day' ? 'day' : 'all');
   if (m === 'day' && !state.day) m = 'all';
   const seq = buildSeq(m === 'day' ? 'day' : 'all');
@@ -899,7 +1016,7 @@ function startPlayback (mode) {
 function playCamera (s) {
   const b = new maplibregl.LngLatBounds();
   s.path.forEach(c => b.extend(c));
-  const padding = isMobile() ? { top:150, bottom:250, left:30, right:30 }
+  const padding = isMobile() ? { top:mtH() + 70, bottom:peekH() + 60, left:30, right:30 }
                              : { top:112, bottom:112, left:56, right:456 };
   const cam = map.cameraForBounds(b, { padding, maxZoom:11.4 });
   if (!cam) return { center:s.path[0], zoom:8 };
@@ -920,6 +1037,7 @@ function runStep (i) {
     player.day = item.day;
     state.view = 'day'; state.day = item.day;
     setRouteFilter(); renderMarkers(); renderList(); renderCard(); renderSheet(); renderMobileSelect();
+    writeHash();
   }
   ensurePlayMarker(s.seg.mode);
   player.marker.setLngLat(s.path[0]);
@@ -1058,6 +1176,143 @@ function setView (mode) {
     setTimeout(() => { if (!state.camera3d) map.easeTo({ pitch:0, bearing:0, duration:700, essential:true }); }, 60);
   }
 }
+/* ══════════════════ 위선·경선 격자 · 좌표 표시 ══════════════════
+   적도·남북회귀선·본초자오선은 색을 달리해 구분한다.
+   회귀선 위도는 23°26′(23.436°)로 둔다(자전축 기울기에 따라 해마다 아주 조금 변함). */
+const TROPIC = 23.436;
+const GRAT_SPECIAL = [
+  { k:'eq',  lat:0,        name:'적도 0°' },
+  { k:'trn', lat:TROPIC,   name:'북회귀선 23°26′N' },
+  { k:'trs', lat:-TROPIC,  name:'남회귀선 23°26′S' }
+];
+let gratOn = false, gratStep = 0, gratMarkers = [];
+function gratStepFor (z) { return z < 3.6 ? 10 : z < 5.6 ? 5 : z < 7.6 ? 1 : 0.5; }
+function gratFC () {
+  const z = map.getZoom();
+  let step = gratStepFor(z);
+  let w = -180, e = 180, sLat = -80, nLat = 80;
+  if (step < 10) {
+    const b = map.getBounds();
+    const dx = (b.getEast() - b.getWest()) * 0.5, dy = (b.getNorth() - b.getSouth()) * 0.5;
+    w = Math.max(-180, b.getWest() - dx); e = Math.min(180, b.getEast() + dx);
+    sLat = Math.max(-80, b.getSouth() - dy); nLat = Math.min(80, b.getNorth() + dy);
+    while (((e - w) / step + (nLat - sLat) / step) > 160) step *= 2;
+  }
+  gratStep = step;
+  const f = [];
+  const lng0 = Math.ceil(w / step) * step, lat0 = Math.ceil(sLat / step) * step;
+  for (let x = lng0; x <= e + 1e-9; x += step) {
+    const lng = +x.toFixed(4), pts = [];
+    for (let y = sLat; y < nLat; y += Math.min(step, 5)) pts.push([lng, y]);
+    pts.push([lng, nLat]);
+    f.push({ type:'Feature', properties:{ k: lng === 0 ? 'pm' : 'g' }, geometry:{ type:'LineString', coordinates:pts } });
+  }
+  for (let y = lat0; y <= nLat + 1e-9; y += step) {
+    const lat = +y.toFixed(4); if (lat === 0) continue;
+    const pts = [];
+    for (let x = w; x < e; x += Math.min(step, 5)) pts.push([x, lat]);
+    pts.push([e, lat]);
+    f.push({ type:'Feature', properties:{ k:'g' }, geometry:{ type:'LineString', coordinates:pts } });
+  }
+  GRAT_SPECIAL.forEach(sp => {
+    const pts = []; for (let x = -180; x < 180; x += 5) pts.push([x, sp.lat]); pts.push([180, sp.lat]);
+    f.push({ type:'Feature', properties:{ k:sp.k }, geometry:{ type:'LineString', coordinates:pts } });
+  });
+  return { type:'FeatureCollection', features:f };
+}
+function buildGratLayers () {
+  if (map.getSource('grat')) return;
+  map.addSource('grat', { type:'geojson', data:{ type:'FeatureCollection', features:[] } });
+  const before = map.getLayer('r-dim') ? 'r-dim' : undefined;
+  map.addLayer({ id:'grat-line', type:'line', source:'grat', filter:['==', ['get', 'k'], 'g'],
+    layout:{ visibility:'none' },
+    paint:{ 'line-color':'#ffffff', 'line-opacity':0.32, 'line-width':0.8 } }, before);
+  map.addLayer({ id:'grat-special', type:'line', source:'grat', filter:['!=', ['get', 'k'], 'g'],
+    layout:{ visibility:'none' },
+    paint:{
+      'line-color':['match', ['get', 'k'], 'eq', '#ff6b5e', 'pm', '#7fc8ff', '#ffd36b'],
+      'line-opacity':0.9,
+      'line-width':['match', ['get', 'k'], 'eq', 2, 1.6],
+      'line-dasharray':['match', ['get', 'k'], 'eq', ['literal', [1, 0]], 'pm', ['literal', [1, 0]], ['literal', [4, 3]]]
+    } }, before);
+}
+function gratLabel (txt, cls) {
+  const el = document.createElement('div');
+  el.className = 'grat-lbl' + (cls ? ' ' + cls : '');
+  el.textContent = txt;
+  return el;
+}
+function fmtDeg (v, pos, neg) {
+  if (v === 0) return '0°';
+  const a = Math.abs(v);
+  return (a % 1 ? a.toFixed(1) : a) + '°' + (v > 0 ? pos : neg);
+}
+function updateGrat () {
+  if (!MAP_LIVE || !gratOn || !map.getSource('grat')) return;
+  map.getSource('grat').setData(gratFC());
+  gratMarkers.forEach(m => m.remove()); gratMarkers = [];
+  const c = map.getCenter(), b = map.getBounds(), step = gratStep;
+  const add = (lng, lat, txt, cls) => {
+    const vert = cls === 'lng' || cls === 'sp-pm';
+    gratMarkers.push(new maplibregl.Marker({ element:gratLabel(txt, cls), anchor: vert ? 'bottom' : 'left',
+      offset: vert ? [0, -3] : [4, 0] }).setLngLat([lng, lat]).addTo(map));
+  };
+  for (let y = Math.ceil(b.getSouth() / step) * step; y <= b.getNorth() + 1e-9; y += step) {
+    const lat = +y.toFixed(4);
+    if (lat === 0 || Math.abs(lat) > 80) continue;
+    add(c.lng, lat, fmtDeg(lat, 'N', 'S'));
+  }
+  GRAT_SPECIAL.forEach(sp => { if (sp.lat >= b.getSouth() && sp.lat <= b.getNorth()) add(c.lng, sp.lat, sp.name, 'sp-' + sp.k); });
+  for (let x = Math.ceil(b.getWest() / step) * step; x <= b.getEast() + 1e-9; x += step) {
+    const lng = +x.toFixed(4);
+    if (lng === 0) { add(0, c.lat, '본초자오선 0°', 'sp-pm'); continue; }
+    if (Math.abs(lng) > 180) continue;
+    add(lng, c.lat, fmtDeg(lng, 'E', 'W'), 'lng');
+  }
+}
+function setGrat (on) {
+  gratOn = !!on && MAP_LIVE;
+  const btn = document.getElementById('gratBtn');
+  if (btn) btn.setAttribute('aria-pressed', String(gratOn));
+  if (MAP_LIVE) {
+    buildGratLayers();
+    ['grat-line', 'grat-special'].forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', gratOn ? 'visible' : 'none'); });
+  }
+  if (gratOn) updateGrat(); else { gratMarkers.forEach(m => m.remove()); gratMarkers = []; }
+  const pill = document.getElementById('coordPill');
+  if (pill) pill.hidden = !gratOn;
+  document.body.classList.toggle('grat-on', gratOn);
+  updateCoordPill();
+  try { localStorage.setItem('africa25.grat', gratOn ? '1' : '0'); } catch (e) {}
+}
+let pillCursor = null, pillRAF = 0;
+function updateCoordPill () {
+  if (pillRAF) return;
+  pillRAF = requestAnimationFrame(() => {
+    pillRAF = 0;
+    const pill = document.getElementById('coordPill');
+    if (!pill || pill.hidden || !MAP_LIVE) return;
+    const ll = pillCursor || map.getCenter();
+    pill.innerHTML = '<b>' + (pillCursor ? '커서' : '중심') + '</b> ' + dmLatLng(ll.lat, ll.lng) +
+      ' <small>' + decLatLng(ll.lat, ll.lng) + '</small>';
+  });
+}
+/* 나침반: 지도의 방위각만큼 바늘을 반대로 돌려 빨간 쪽이 늘 북쪽을 가리키게 한다 */
+function updateCompass () {
+  const svg = document.getElementById('northNeedle'), btn = document.getElementById('northBtn');
+  if (!svg || !btn) return;
+  const b = MAP_LIVE ? map.getBearing() : 0;
+  svg.style.transform = 'rotate(' + (-b) + 'deg)';
+  const d = ((b % 360) + 360) % 360;
+  const off = d > 0.5 && d < 359.5;
+  btn.classList.toggle('off-north', off);
+  btn.title = off ? '누르면 위쪽이 정북이 됩니다 (지금 ' + Math.round(d) + '° 회전)' : '위쪽이 정북입니다';
+}
+function resetNorth () {
+  if (!MAP_LIVE) return;
+  if (state.rotate) stopRotate();
+  map.easeTo({ bearing:0, duration:600, essential:true });
+}
 let rotateRAF = null;
 function startRotate () {
   if (rotateRAF) return;
@@ -1076,15 +1331,140 @@ function stopRotate () {
 }
 
 /* ══════════════════ 13. 시트(모바일) ══════════════════ */
+function sheetLabel (open) {
+  const b = document.getElementById('shClose'), h = document.getElementById('shHint');
+  if (b) { b.textContent = open ? '▾ 접기' : '▴ 펼치기'; b.setAttribute('aria-expanded', String(open)); }
+  if (h) h.textContent = !MAP_LIVE ? '지도 없이 일정 목록과 상세를 보여 드려요'
+    : open ? '아래로 밀거나 ‘접기’를 누르면 지도가 보여요' : '위로 밀거나 ‘펼치기’를 누르면 상세가 보여요';
+}
 function openSheet () {
   const sh = document.getElementById('sheet'), sc = document.getElementById('scrim');
   sh.classList.add('open');
   if (sc) sc.classList.add('show');
+  sheetLabel(true);
 }
 function closeSheet () {
+  if (!MAP_LIVE) return;               /* 지도가 없으면 시트가 곧 본문이라 접지 않는다 */
   const sh = document.getElementById('sheet'), sc = document.getElementById('scrim');
+  if (!sh) return;
   sh.classList.remove('open');
   if (sc) sc.classList.remove('show');
+  sheetLabel(false);
+}
+
+/* ══════════════════ 13-1. 링크 · 알림 ══════════════════ */
+let hashReady = false;
+function hashString () { return state.view === 'day' && state.day ? 'day=' + state.day : ''; }
+function writeHash () {
+  if (!hashReady) return;
+  const h = hashString();
+  const url = location.pathname + location.search + (h ? '#' + h : '');
+  try { history.replaceState(null, '', url); } catch (e) {}
+}
+function readHash () {
+  const m = /(?:^|[#&])day=(\d{1,2})/.exec(location.hash || '');
+  const n = m ? +m[1] : null;
+  return n && DAY_BY_N[n] ? n : null;
+}
+function applyHash (fly) {
+  const n = readHash();
+  if (n) { if (state.view !== 'day' || state.day !== n) selectDay(n, { silent:!fly }); }
+  else if (state.view === 'day' && /^#?$/.test(location.hash)) selectAll({ silent:!fly });
+}
+function linkURL () {
+  const h = hashString();
+  return location.origin + location.pathname + (h ? '#' + h : '');
+}
+let toastT = null;
+function toast (msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function shareLink () {
+  const url = linkURL();
+  const day = state.view === 'day' ? DAY_BY_N[state.day] : null;
+  const title = day ? '아프리카 25일 · ' + day.n + '일차 ' + day.title : '아프리카 25일 3D 일정 지도';
+  if (isMobile() && navigator.share) {
+    navigator.share({ title, url }).catch(() => {});
+    return;
+  }
+  const done = () => toast('링크를 복사했어요' + (day ? ' · ' + day.n + '일차가 바로 열립니다' : ''));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, () => window.prompt('이 주소를 복사하세요', url));
+  } else {
+    window.prompt('이 주소를 복사하세요', url);
+  }
+}
+
+/* ══════════════════ 13-2. 25일 일정표 ══════════════════ */
+let schedReturn = null;
+function schedHTML () {
+  let prevC = null;
+  const rows = DAYS.map(d => {
+    const dt = dayDate(d.n);
+    const we = dt && (dt.getDay() === 0 || dt.getDay() === 6);
+    const main = d.countries[d.countries.length - 1];
+    const brk = prevC !== null && main !== prevC;
+    prevC = main;
+    const modes = d._modes.map(m => '<span title="' + esc(MODES[m].label) + '">' + MODES[m].icon + ' ' + esc(MODES[m].label) + '</span>').join('<br>');
+    return '<tr data-day="' + d.n + '" tabindex="0" class="' + (brk ? 'ctry-break' : '') +
+        (state.view === 'day' && state.day === d.n ? ' active' : '') + '">' +
+      '<td class="sc-no">' + d.n + '일차' + (dt ? '<small class="' + (we ? 'we' : '') + '">' + md(dt) + ' (' + wd(dt) + ')</small>' : '') + '</td>' +
+      '<td class="sc-flags" data-k="나라">' + flagsOf(d) + ' ' + esc(d.countries.map(c => COUNTRY[c] ? COUNTRY[c].short : '').join('→')) + '</td>' +
+      '<td><span class="sc-title">' + esc(d.title) + '</span><span class="sc-route">' + esc(d.route) + '</span></td>' +
+      '<td class="sc-modes" data-k="이동">' + (modes || '이동 없음') + '</td>' +
+      '<td class="sc-stay" data-k="숙소">' + esc(d.stay) + '</td>' +
+      '<td class="sc-meal" data-k="식사">조 ' + esc(d.meals.b) + ' · 중 ' + esc(d.meals.l) + ' · 석 ' + esc(d.meals.d) + '</td>' +
+    '</tr>';
+  }).join('');
+  const first = dayDate(1), last = dayDate(25);
+  return '<table class="sc-table"><thead><tr><th>일차</th><th>나라</th><th>주요 일정 · 이동 경로</th><th>이동 수단</th><th>숙소</th><th>식사</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>' +
+    '<p class="sc-print-note">' + esc(TRIP.meta.route) + (first ? ' · ' + md(first) + '(' + wd(first) + ') 출발 → ' + md(last) + '(' + wd(last) + ') 귀국' : '') +
+    ' · 출처: ' + esc(TRIP.meta.source) + ' · 숙소는 ‘또는 동급’ 기준</p>';
+}
+function renderSched () {
+  const box = document.getElementById('schedBody');
+  if (!box) return;
+  box.innerHTML = schedHTML();
+  box.querySelectorAll('tr[data-day]').forEach(tr => {
+    const go = () => { closeSched(true); selectDay(+tr.dataset.day); };
+    tr.addEventListener('click', go);
+    tr.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  });
+}
+function openSched () {
+  const box = document.getElementById('sched');
+  if (!box) return;
+  stopPlayback();
+  schedReturn = document.activeElement;
+  const s3 = document.getElementById('sStart');
+  if (s3) s3.value = state.startDate;
+  renderSched();
+  box.hidden = false;
+  document.body.classList.add('sched-open');
+  const act = box.querySelector('tr.active');
+  if (act) act.scrollIntoView({ block:'center' });
+  const x = document.getElementById('schedClose');
+  if (x) x.focus();
+}
+function closeSched (skipFocus) {
+  const box = document.getElementById('sched');
+  if (!box || box.hidden) return;
+  box.hidden = true;
+  document.body.classList.remove('sched-open');
+  if (!skipFocus && schedReturn && schedReturn.focus) schedReturn.focus();
+}
+function printSched () {
+  renderSched();
+  document.body.classList.add('printing');
+  const off = () => { document.body.classList.remove('printing'); window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off);
+  setTimeout(() => { window.print(); setTimeout(off, 1500); }, 60);
 }
 
 /* ══════════════════ 14. 이벤트 ══════════════════ */
@@ -1103,6 +1483,14 @@ function wire () {
     state.rotate ? startRotate() : stopRotate();
   });
 
+  document.getElementById('northBtn').addEventListener('click', resetNorth);
+  document.getElementById('gratBtn').addEventListener('click', () => setGrat(!gratOn));
+  map.on('move', updateCoordPill);
+  map.on('moveend', updateGrat);
+  map.on('mousemove', ev => { if (!isMobile()) { pillCursor = ev.lngLat; updateCoordPill(); } });
+  map.on('mouseout', () => { pillCursor = null; updateCoordPill(); });
+  map.on('rotate', updateCompass);
+  map.on('moveend', updateCompass);
   document.getElementById('prevDay').addEventListener('click', () => stepDay(-1));
   document.getElementById('nextDay').addEventListener('click', () => stepDay(1));
   document.getElementById('mPrev').addEventListener('click', () => stepDay(-1));
@@ -1112,11 +1500,20 @@ function wire () {
   document.getElementById('mPlay').addEventListener('click', togglePlay);
   document.getElementById('bnStop').addEventListener('click', () => stopPlayback());
 
-  const s1 = document.getElementById('startDate'), s2 = document.getElementById('mStart');
-  [s1, s2].forEach(inp => {
+  ['startDate', 'mStart', 'sStart'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
     inp.value = state.startDate;
     inp.addEventListener('change', () => setStart(inp.value));
   });
+  ['openSched', 'mSched'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', openSched);
+  });
+  document.getElementById('schedClose').addEventListener('click', () => closeSched());
+  document.getElementById('schedPrint').addEventListener('click', printSched);
+  document.getElementById('sched').addEventListener('click', ev => { if (ev.target.id === 'sched') closeSched(); });
+  window.addEventListener('hashchange', () => applyHash(true));
   document.getElementById('clearDate').addEventListener('click', () => setStart(''));
 
   document.getElementById('mDay').addEventListener('change', ev => {
@@ -1151,7 +1548,9 @@ function wire () {
       head.addEventListener('touchend', up);
     }
   })();
-  document.getElementById('shClose').addEventListener('click', closeSheet);
+  document.getElementById('shClose').addEventListener('click', () => {
+    document.getElementById('sheet').classList.contains('open') ? closeSheet() : openSheet();
+  });
   document.getElementById('scrim').addEventListener('click', closeSheet);
 
   /* 지도 조작을 시작하면 자동 회전은 멈춘다 */
@@ -1164,7 +1563,11 @@ function wire () {
 
   window.addEventListener('resize', () => { updateMarkerSides(); });
   document.addEventListener('keydown', ev => {
+    const sb = document.getElementById('sched');
+    if (sb && !sb.hidden) { if (ev.key === 'Escape') closeSched(); return; }
     if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+    /* 버튼에 초점이 있을 때 스페이스는 그 버튼을 누르는 키로 둔다 */
+    if (ev.key === ' ' && ev.target && /BUTTON|A|TR/.test(ev.target.tagName)) return;
     if (ev.key === 'ArrowLeft') stepDay(-1);
     else if (ev.key === 'ArrowRight') stepDay(1);
     else if (ev.key === ' ') { ev.preventDefault(); togglePlay(); }
@@ -1224,13 +1627,53 @@ window.__verify = function () {
 function initialFrame () {
   const pts = Object.values(PLACES).filter(p => !p.virtual && p.id !== 'icn');
   const cam = fitCamera(pts, { maxZoom:3.0, pitch: state.camera3d ? 38 : 0,
-    padding: isMobile() ? { top:130, bottom:250, left:26, right:26 } : { top:92, bottom:118, left:56, right:452 } });
+    padding: isMobile() ? { top:mtH() + 4, bottom:peekH() + 60, left:26, right:26 } : { top:92, bottom:118, left:56, right:452 } });
   if (!cam) return;
   map.jumpTo({ center:cam.center, zoom:cam.zoom, pitch:cam.pitch, bearing:0 });
 }
 
 /* ══════════════════ 16. 시작 ══════════════════ */
+const LOADER_HELP = {
+  webgl: '<b>이 기기·브라우저에서는 3D 지도를 그릴 수 없어요.</b><br>그래픽 기능(WebGL)이 꺼져 있거나 지원되지 않습니다. ' +
+         '크롬·엣지·삼성 인터넷 최신 버전으로 열거나, PC 크롬은 <b>설정 → 시스템 → ‘그래픽 가속 사용’</b>을 켜 주세요.<br>' +
+         '일정 목록·상세·일정표는 지금도 볼 수 있습니다.',
+  lib:   '<b>지도 엔진을 불러오지 못했어요.</b><br>인터넷이 끊겼거나 학교·회사망에서 막혀 있을 수 있습니다. ' +
+         '다른 네트워크(휴대폰 데이터 등)로 다시 열어 주세요.<br>일정 목록·상세·일정표는 지금도 볼 수 있습니다.',
+  slow:  '<b>지도를 불러오는 데 오래 걸리고 있어요.</b><br>와이파이가 느리면 위성 영상이 늦게 나옵니다. ' +
+         '일정을 먼저 보면서 기다려도 됩니다.'
+};
+function hideLoader () {
+  const loader = document.getElementById('loader');
+  if (!loader || loader.classList.contains('hide')) return;
+  loader.classList.add('hide');
+  setTimeout(() => { loader.style.display = 'none'; }, 500);
+}
+function showLoaderHelp (kind) {
+  const box = document.getElementById('loaderHelp'), loader = document.getElementById('loader');
+  if (!box || !loader || loader.classList.contains('hide')) return;
+  box.innerHTML = LOADER_HELP[kind] + '<div class="lh-actions">' +
+    '<button type="button" class="primary" data-lh="list">' + (kind === 'slow' ? '일정 먼저 보기' : '일정 목록 보기') + '</button>' +
+    '<button type="button" data-lh="sched">📋 일정표</button>' +
+    '<button type="button" data-lh="retry">다시 시도</button></div>';
+  box.hidden = false;
+  if (kind !== 'slow') { const r = loader.querySelector('.ring'); if (r) r.style.display = 'none'; }
+  const t = document.getElementById('loaderText');
+  if (t && kind !== 'slow') t.style.display = 'none';
+  box.querySelector('[data-lh="list"]').addEventListener('click', hideLoader);
+  box.querySelector('[data-lh="sched"]').addEventListener('click', () => { hideLoader(); openSched(); });
+  box.querySelector('[data-lh="retry"]').addEventListener('click', () => location.reload());
+}
+function watchTopHeight () {
+  const el = document.getElementById('mobileTop');
+  const set = () => { if (el && el.offsetHeight) document.documentElement.style.setProperty('--mt-h', el.offsetHeight + 'px'); };
+  set();
+  if (el && window.ResizeObserver) new ResizeObserver(set).observe(el);
+  window.addEventListener('resize', set);
+}
+
 function boot () {
+  watchTopHeight();
+  if (!MAP_LIVE) document.body.classList.add('no-map');
   renderChips();
   renderList();
   renderMobileSelect();
@@ -1239,18 +1682,32 @@ function boot () {
   renderCard();
   renderSheet();
 
+  /* 주소 끝 #day=5 로 그 일차를 바로 연다 */
+  const startDay = readHash();
+  if (startDay) selectDay(startDay, { silent:true });
+  hashReady = true;
+
+  if (!MAP_LIVE) {
+    openSheet();
+    showLoaderHelp(MAP_FAIL || 'webgl');
+  } else {
+    setTimeout(() => { if (!window.__mapState.ready) showLoaderHelp('slow'); }, 15000);
+  }
+
   map.on('load', () => {
     buildLayers();
+    buildGratLayers();
     setBasemap('satlabel');
+    { let g = null; try { g = localStorage.getItem('africa25.grat'); } catch (e) {}
+      setGrat(g === null ? !isMobile() : g === '1'); }
     setRouteFilter();
     window.__mapState.ready = true;
-    const loader = document.getElementById('loader');
-    loader.classList.add('hide');
-    setTimeout(() => { loader.style.display = 'none'; }, 500);
+    hideLoader();
     setTimeout(() => {
       try { map.setTerrain({ source:'terrainSource', exaggeration:1.35 }); window.__mapState.terrain = true; }
       catch (e) { window.__mapState.terrain = false; }
       initialFrame();
+      if (state.view === 'day' && state.day) { renderMarkers(); flyDay(DAY_BY_N[state.day]); }
     }, 500);
   });
   map.on('idle', () => { window.__mapState.idle = true; });
@@ -1259,7 +1716,8 @@ function boot () {
   window.__app = {
     selectDay, selectAll, startPlayback, stopPlayback, togglePlay,
     pause: pausePlayback, resume: resumePlayback,
-    setView, setBasemap, setStart, focusPlace, focusSegment,
+    setView, setBasemap, setStart, focusPlace, setGrat, dmLatLng, placesHTML, focusSegment, openSched, closeSched, shareLink,
+    linkURL, mapLive: MAP_LIVE,
     state, player, days: DAYS, places: PLACES
   };
 }
