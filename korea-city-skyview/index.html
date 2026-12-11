@@ -227,6 +227,8 @@
   .cc-note{margin:7px 0 0;font-size:12px;line-height:1.55;color:#cfdbe5}
   .cc-legend{display:flex;gap:10px;margin-top:7px;font-size:10px;color:var(--muted);flex-wrap:wrap}
   .cc-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;font-style:normal}
+  .cc-src{margin-top:4px;font-size:9.5px;line-height:1.45;color:#8fa4b4}
+  .cc-src b{color:#b9c9d6;font-weight:700}
   .cc-credit{margin-top:7px;font-size:8.5px;line-height:1.4;color:var(--dim)}
   #poiRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
   .poi-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(255,255,255,.06);
@@ -342,7 +344,9 @@
     <div class="countbar"><span>표시 <b id="countDesktop">0</b>곳</span><span id="hintDesktop">검색창을 누르면 전체 목록</span></div>
     <div class="listwrap" id="listDesktop"></div>
     <footer><b>경계</b> 행정안전부 기준 2026-10-01 · 통계청 SGIS 경계(vuski/admdongkor, CC BY 4.0) 가공<br>
-      <b>현장 포인트</b> OpenStreetMap 기여자(ODbL) 좌표 검증 · 엔진 MapLibre GL JS 4.7.1</footer>
+      <b>시·도 경계</b> 같은 시·군·구 폴리곤의 합집합으로 생성(경계 일치)<br>
+      <b>현장 포인트</b> 문화체육관광부·한국관광공사 / 해양수산부 / 산업통상자원부·한국산업단지공단 / 블루리본 서베이 / 소상공인시장진흥공단 / 한국문화정보원 · 좌표 OpenStreetMap(ODbL) 검증<br>
+      <b>엔진</b> MapLibre GL JS 4.7.1</footer>
   </aside>
 
   <main id="mapWrap">
@@ -417,6 +421,7 @@
         <div class="cc-country" id="cardCountry"></div>
         <div class="cc-facts" id="cardFacts"></div>
         <p class="cc-note" id="cardNote"></p>
+        <div class="cc-src" id="cardSrc"></div>
         <div class="cc-legend" id="cardLegend">
           <span><i style="background:var(--rg-sudogwon)"></i>수도권</span><span><i style="background:var(--rg-gangwon)"></i>강원권</span>
           <span><i style="background:var(--rg-chungcheong)"></i>충청권</span><span><i style="background:var(--rg-honam)"></i>호남권(제주 포함)</span>
@@ -481,7 +486,7 @@ const ITEMS = SIDO.map(s => ({ id:'sido-' + s.code, code:s.code, level:'sido', n
                                kind:s.kind }))
   .concat(SGG.map(u => ({ id:'u-' + u.code, code:u.code, level:'sgg', name:u.name, short:SIDO_BY_CODE[u.si] ? SIDO_BY_CODE[u.si].short : '',
                           sido:u.sido, si:u.si, region:u.region, area:u.area, lng:u.cx, lat:u.cy,
-                          rank:u.rank, kind:u.kind, gu:u.gu })));
+                          rank:u.rank, kind:u.kind, gu:u.gu, alias:u.alias || [] })));
 const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
 /* 검색 색인 — 이름·시도·현장 포인트 이름·설명 */
@@ -489,7 +494,7 @@ const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s·.,\-_()
 const SEARCH = {};
 ITEMS.forEach(it => {
   const pois = it.level === 'sgg' ? (POIS_BY_SGG[it.code] || []) : [];
-  SEARCH[it.id] = norm([it.name, it.short, it.sido, (regionOf(it) || {}).name, (regionOf(it) || {}).short,
+  SEARCH[it.id] = norm([it.name, it.short, it.sido, (it.alias || []).join(' '), (regionOf(it) || {}).name, (regionOf(it) || {}).short,
                         it.gu ? it.gu.join(' ') : '',
                         pois.map(p => p.name + ' ' + p.note).join(' ')].join(' '));
 });
@@ -1272,6 +1277,8 @@ function renderCard () {
   const country = document.getElementById('cardCountry');
   const facts = document.getElementById('cardFacts');
   const note = document.getElementById('cardNote');
+  const srcEl = document.getElementById('cardSrc');
+  if (srcEl) srcEl.textContent = '';
   const legend = document.getElementById('cardLegend');
   const poiRow = document.getElementById('poiRow');
   poiRow.innerHTML = '';
@@ -1285,8 +1292,11 @@ function renderCard () {
     badge.textContent = CAT_NAME[poi.cat];
     badge.className = 'badge cat-' + poi.cat;
     country.textContent = `${SIDO_BY_CODE[unit.si].name} ${unit.name} · ${poi.addr || ''}`;
-    facts.innerHTML = `<span>유형 <b>${CAT_NAME[poi.cat]}</b></span><span>좌표 ${poi.lat.toFixed(4)}, ${poi.lng.toFixed(4)}</span>`;
+    facts.innerHTML = `<span>유형 <b>${CAT_NAME[poi.cat]}</b></span>` +
+      (poi.grade ? `<span>등급 <b>${poi.grade}</b></span>` : '') +
+      `<span>좌표 ${poi.lat.toFixed(4)}, ${poi.lng.toFixed(4)}</span>`;
     note.textContent = poi.note || '';
+    if (srcEl) srcEl.innerHTML = poi.src ? `출처 · <b>${poi.src}</b>` : '';
     legend.style.display = 'none';
     poiRow.innerHTML = `<button class="poi-chip active" data-poi="__back"><span class="pi">↩</span>${unit.name} 현장 목록</button>`;
     poiRow.querySelector('[data-poi="__back"]').addEventListener('click', () => {
@@ -1326,7 +1336,7 @@ function renderCard () {
           nFilm = POIS.filter(p => p.cat === 'film').length, nInd = POIS.filter(p => p.cat === 'ind').length;
     facts.innerHTML = REGIONS.map(r => `<span>${r.short} <b>${REGION_COUNTS[r.k]}</b></span>`).join('') +
       `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span>`;
-    note.textContent = '230곳 = 기초자치단체 227곳(75시·82군·70구) + 세종특별자치시 1곳 + 제주 행정시 2곳(제주·서귀포). 위쪽 5대 권역 칩을 누르면 그 권역의 시·군·구가 목록과 지도 경계에 함께 나타나고, 지도에서 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 보입니다.';
+    note.textContent = '230곳 = 기초자치단체 227곳(시 70·특례시 5·군 82·구 70) + 세종특별자치시 1곳 + 제주 행정시 2곳(제주·서귀포). 위쪽 5대 권역 칩을 누르면 그 권역의 시·군·구가 목록과 지도 경계에 함께 나타나고, 지도에서 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 보입니다.';
     legend.style.display = 'flex';
     return;
   }
@@ -1360,6 +1370,7 @@ function renderCard () {
     (it.gu && it.gu.length ? `<span>일반구 <b>${it.gu.join('·')}</b></span>` : '');
   note.textContent = '';
   legend.style.display = 'none';
+  if (srcEl) srcEl.innerHTML = '출처 · <b>문화체육관광부·한국관광공사 · 해양수산부 · 산업통상자원부·한국산업단지공단 · 블루리본 서베이 · 소상공인시장진흥공단 · 한국문화정보원</b>';
 
   const all = POIS_BY_SGG[it.code] || [];
   const list = all.filter(p => state.poiCat === 'all' || p.cat === state.poiCat);
