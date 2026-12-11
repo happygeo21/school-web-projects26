@@ -1744,7 +1744,7 @@ function buildUI () {
   const sheet = document.getElementById('sheet');
   const scrim = document.getElementById('scrim');
   const openSheet = () => { sheet.classList.add('open'); scrim.classList.add('show'); toggleSettings(false); };
-  const closeSheetFn = () => { sheet.classList.remove('open'); scrim.classList.remove('show'); };
+  const closeSheetFn = () => { const back = sheet.contains(document.activeElement); sheet.classList.remove('open'); scrim.classList.remove('show'); if (back) { const lb = document.getElementById('listBtn'); if (lb) lb.focus({preventScroll:true}); } };
   window.closeSheet = closeSheetFn;
   document.getElementById('listBtn').addEventListener('click', openSheet);
   document.getElementById('sheetClose').addEventListener('click', closeSheetFn);
