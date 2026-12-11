@@ -884,17 +884,18 @@ function itemCamera (it) {
     } catch (e) {}
     return { center:[it.lng, it.lat], zoom:7.6 };
   }
-  const bounds = new maplibregl.LngLatBounds();
-  bounds.extend([it.lng, it.lat]);
-  (POIS_BY_SGG[it.code] || []).forEach(p => bounds.extend([p.lng, p.lat]));
-  try {
-    const cam = map.cameraForBounds(bounds, { padding:{ top:90, bottom:210, left:60, right:60 }, maxZoom:13.2 });
-    if (cam && typeof cam.zoom === 'number') {
-      const c = cam.center;
-      return { center: Array.isArray(c) ? c : [c.lng, c.lat], zoom: Math.max(9.2, Math.min(cam.zoom, 12.6)) };
-    }
-  } catch (e) {}
-  return { center:[it.lng, it.lat], zoom:10.4 };
+  const bb = DERIVED.bbox && DERIVED.bbox[it.code];
+  if (bb) {
+    const bounds = new maplibregl.LngLatBounds([bb[0], bb[1]], [bb[2], bb[3]]);
+    try {
+      const cam = map.cameraForBounds(bounds, { padding:{ top:80, bottom:200, left:50, right:50 }, maxZoom:12.4 });
+      if (cam && typeof cam.zoom === 'number') {
+        const c = cam.center;
+        return { center: Array.isArray(c) ? c : [c.lng, c.lat], zoom: Math.max(9.0, Math.min(cam.zoom, 12.0)) };
+      }
+    } catch (e) {}
+  }
+  return { center:[it.lng, it.lat], zoom:10.2 };
 }
 
 function selectItem (id, opts) {
@@ -1391,6 +1392,21 @@ async function loadBounds () {
     fetch(`korea-sido.geojson?v=${bust}`).then(r => r.json()).catch(() => null)
   ]);
   DERIVED.sgg = sgg; DERIVED.sido = sido;
+  /* 각 시·군·구 폴리곤의 경계 상자 — 선택 시 그 지역 전체가 화면에 들어오게 한다 */
+  DERIVED.bbox = {};
+  (sgg.features || []).forEach(f => {
+    const c = f.geometry && f.geometry.coordinates;
+    if (!c) return;
+    let w = 999, s2 = 999, e = -999, n = -999;
+    const flat = (arr) => {
+      if (typeof arr[0] === 'number') {
+        w = Math.min(w, arr[0]); e = Math.max(e, arr[0]);
+        s2 = Math.min(s2, arr[1]); n = Math.max(n, arr[1]);
+      } else arr.forEach(flat);
+    };
+    flat(c);
+    if (w < 999) DERIVED.bbox[f.properties.code] = [w, s2, e, n];
+  });
   boundsLoaded = 2;
 }
 
