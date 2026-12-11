@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08121a">
+<title>대한민국 시·군·구 3D 위성·지형 지도 · 한국지리탐구 | 지리 수업</title>
+<meta name="description" content="대한민국 16개 시·도와 230개 시·군·구를 위성·지형 배경지도로 살펴보는 한국지리 수업용 지도. 시·군·구 경계와 함께 관광명소·맛집·영화 드라마 촬영지·산업 항만 현장 포인트를 보여 줍니다.">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root{
+    --bg:#08121a; --glass:rgba(11,20,28,.9); --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
+    --txt:#e9f0f6; --muted:#93a7b7; --dim:#6d8294;
+    --accent:#43d6a4; --accent-ink:#06231a;
+    --cap:#ffc247; --sec:#ff7d7d; --third:#ffa86b; --met:#5aa9ff; --ind:#ff8a5c; --tour:#b98cff;
+    --food:#ffd166; --film:#ff6fae; --shadow:0 18px 46px rgba(0,0,0,.48); --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    -webkit-font-smoothing:antialiased;font-size:14px}
+  button,input,select{font-family:inherit}
+  #app{display:flex;height:100%;width:100%}
+
+  /* ================= 좌측 패널 ================= */
+  #panel{width:368px;flex:0 0 368px;height:100%;display:flex;flex-direction:column;z-index:30;
+    background:linear-gradient(180deg,#0c1720,#0a1219);border-right:1px solid var(--line)}
+  #panel header{padding:16px 16px 8px}
+  .kicker{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:6px}
+  .kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  #panel h1{font-size:18px;line-height:1.3;margin:0 0 5px;letter-spacing:-.02em;font-weight:800}
+  #panel h1 .em{color:var(--accent)}
+  #panel .sub{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+  #panel .sub b{color:#cfdbe5}
+
+  .searchbox{position:relative;padding:2px 16px 8px}
+  .searchbox svg{position:absolute;left:29px;top:calc(50% - 3px);transform:translateY(-50%);width:15px;height:15px;
+    stroke:var(--dim);fill:none;stroke-width:2}
+  .searchbox input{width:100%;height:40px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--txt);padding:0 12px 0 33px;font-size:13.5px;outline:none;transition:.18s}
+  .searchbox input::placeholder{color:var(--dim)}
+  .searchbox input:focus{border-color:rgba(67,214,164,.55);background:rgba(67,214,164,.07);box-shadow:0 0 0 3px rgba(67,214,164,.10)}
+
+  .searchdrop{position:absolute;left:16px;right:16px;top:50px;z-index:75;display:none;flex-direction:column;
+    background:linear-gradient(180deg,#0e1b25,#0a141c);border:1px solid var(--line2);border-radius:14px;
+    box-shadow:0 26px 60px rgba(0,0,0,.62);max-height:min(62vh,540px);overflow:hidden}
+  .searchdrop.open{display:flex}
+  .sd-head{display:flex;align-items:center;gap:6px;padding:9px 11px 8px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .sd-title{font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sd-title b{color:var(--accent)}
+  .sd-count{font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .sd-close{margin-left:auto;width:26px;height:26px;flex:0 0 26px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--muted);font-size:11px;line-height:1;cursor:pointer;display:grid;place-items:center}
+  .sd-list{overflow-y:auto;padding:3px 6px 8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .sd-list::-webkit-scrollbar{width:8px}
+  .sd-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
+  .sd-empty{padding:20px 10px;font-size:11.5px;color:var(--dim);text-align:center;line-height:1.6}
+
+  .filters{padding:0 16px 7px;display:grid;grid-template-columns:1fr;gap:6px}
+  .selwrap{position:relative}
+  .selwrap select{width:100%;height:36px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2393a7b7' stroke-width='1.5'/></svg>") no-repeat right 10px center;
+    color:var(--txt);padding:0 26px 0 10px;font-size:12.5px;appearance:none;outline:none;cursor:pointer}
+  .selwrap select:focus{border-color:rgba(67,214,164,.55)}
+  .selwrap option{background:#0d1922;color:#e9f0f6}
+
+  .chiprow{display:flex;gap:5px;padding:0 16px 6px;flex-wrap:wrap;align-items:center}
+  .chiprow .lab{font-size:9.5px;letter-spacing:.08em;color:var(--dim);font-weight:800;padding-right:2px}
+  .chip{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);border-radius:999px;
+    padding:5px 9px;font-size:11px;cursor:pointer;transition:.15s;line-height:1;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:5px}
+  .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .chip:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.07)}
+  .chip.active{background:rgba(67,214,164,.16);border-color:rgba(67,214,164,.6);color:#dcfff2;font-weight:800}
+  .chip.active.poi{background:rgba(255,111,174,.16);border-color:rgba(255,111,174,.6);color:#ffe3ef}
+
+  .countbar{padding:2px 16px 4px;font-size:10.5px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+  .countbar b{color:var(--accent);font-weight:800}
+
+  .listwrap{flex:1;overflow-y:auto;padding:0 9px 14px;overscroll-behavior:contain}
+  .listwrap::-webkit-scrollbar{width:8px}
+  .listwrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,.10);border-radius:8px}
+  .group{margin-bottom:2px}
+  .group-h{display:flex;align-items:center;gap:6px;padding:9px 9px 3px;font-size:10.5px;letter-spacing:.04em;color:var(--dim);font-weight:800;
+    position:sticky;top:0;background:linear-gradient(180deg,#0b151d 70%,rgba(11,21,29,0));z-index:2;backdrop-filter:blur(4px)}
+  .group-h .cnt{margin-left:auto;font-weight:700;color:var(--dim)}
+  .city-item{width:100%;display:flex;align-items:center;gap:8px;text-align:left;background:transparent;
+    border:0;border-radius:11px;padding:7px 8px;color:var(--txt);cursor:pointer;transition:.14s;position:relative}
+  .city-item:hover{background:rgba(255,255,255,.055)}
+  .city-item.active{background:rgba(67,214,164,.13);box-shadow:inset 0 0 0 1px rgba(67,214,164,.35)}
+  .city-item .pin{width:20px;height:20px;flex:0 0 20px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(255,255,255,.06);font-size:8px;color:var(--muted);font-weight:800}
+  .city-item.t-cap .pin{background:rgba(255,194,71,.2);color:var(--cap)}
+  .city-item.t-sec .pin{background:rgba(255,125,125,.2);color:var(--sec)}
+  .city-item.t-third .pin{background:rgba(255,168,107,.2);color:var(--third)}
+  .city-item.t-met .pin{background:rgba(90,169,255,.18);color:var(--met)}
+  .city-item.t-ind .pin{background:rgba(255,138,92,.18);color:var(--ind)}
+  .city-item.t-tour .pin{background:rgba(185,140,255,.18);color:var(--tour)}
+  .ci-main{min-width:0;flex:1}
+  .ci-name{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ci-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:3px 6px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
+  .badge.cap{background:rgba(255,194,71,.15);color:var(--cap);border-color:rgba(255,194,71,.32)}
+  .badge.sec{background:rgba(255,125,125,.15);color:var(--sec);border-color:rgba(255,125,125,.32)}
+  .badge.third{background:rgba(255,168,107,.15);color:var(--third);border-color:rgba(255,168,107,.32)}
+  .badge.met{background:rgba(90,169,255,.15);color:var(--met);border-color:rgba(90,169,255,.32)}
+  .badge.ind{background:rgba(255,138,92,.15);color:var(--ind);border-color:rgba(255,138,92,.32)}
+  .badge.tour{background:rgba(185,140,255,.15);color:var(--tour);border-color:rgba(185,140,255,.32)}
+  .empty{padding:22px 12px;font-size:12px;color:var(--dim);text-align:center;line-height:1.6}
+  .more-btn{width:100%;margin:6px 0 2px;padding:9px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--muted);font-size:11.5px;cursor:pointer}
+  .more-btn:hover{color:var(--txt);background:rgba(255,255,255,.1)}
+  #panel footer{padding:8px 16px 11px;border-top:1px solid var(--line);font-size:9px;line-height:1.55;color:var(--dim)}
+  #panel footer b{color:var(--muted);font-weight:600}
+
+  /* ================= 지도 ================= */
+  #mapWrap{position:relative;flex:1;min-width:0;height:100%;background:#08121a}
+  #map{position:absolute;inset:0}
+  .maplibregl-canvas{outline:none}
+
+  #labelLayer,#poiLayer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  #map .maplibregl-control-container{z-index:6}
+  .clabel{position:absolute;left:0;top:0;background:none;border:0;padding:0 0 0 11px;margin:0;
+    cursor:pointer;color:#fff;font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap;
+    pointer-events:auto;text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.95),0 0 2px #000;
+    letter-spacing:-.01em;will-change:transform}
+  .clabel.big{font-size:12.5px}
+  .clabel.sido{font-size:13px;color:#dcfff2;letter-spacing:.02em}
+  .clabel.left{padding:0 11px 0 0;text-align:right}
+  .clabel.active{color:#dcfff2;font-size:13px}
+
+  .poi-marker{position:absolute;left:0;top:0;background:none;border:0;padding:0;display:none;cursor:pointer;pointer-events:auto;line-height:0}
+  .pm-dot{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+    background:#f7fbff;border:1.6px solid rgba(255,255,255,.95);font-size:12px;line-height:1;
+    box-shadow:0 3px 10px rgba(0,0,0,.6);transition:transform .15s}
+  .pm-dot.c-food{background:#fff8e6;border-color:var(--food)}
+  .pm-dot.c-film{background:#fff1f7;border-color:var(--film)}
+  .pm-dot.c-ind{background:#fff2ec;border-color:var(--ind)}
+  .pm-dot.c-tour{background:#f6f0ff;border-color:var(--tour)}
+  .poi-marker:hover .pm-dot{transform:scale(1.12)}
+  .poi-marker.active .pm-dot{border-color:var(--accent);box-shadow:0 0 0 4px rgba(67,214,164,.42),0 3px 12px rgba(0,0,0,.6)}
+
+  /* 상단 플로팅 */
+  #topbar{position:absolute;top:14px;left:14px;z-index:21;display:flex;align-items:center;gap:7px;width:max-content;pointer-events:none}
+  #topbar > *{pointer-events:auto}
+  #topbar .baseMobileWrap,#topbar #settingsBtn{display:none}
+  #worldBtn{position:static;height:38px;padding:0 14px;border-radius:11px;
+    border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(16px) saturate(140%);
+    -webkit-backdrop-filter:blur(16px) saturate(140%);color:var(--txt);font-size:12.5px;font-weight:800;cursor:pointer;
+    box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+  #worldBtn:hover{background:rgba(67,214,164,.16);border-color:rgba(67,214,164,.5)}
+  #legend{position:absolute;top:60px;left:14px;z-index:19;display:inline-flex;align-items:center;gap:10px;
+    background:rgba(8,17,24,.76);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;
+    padding:6px 10px;font-size:10.5px;color:#cfdbe5;box-shadow:0 8px 22px rgba(0,0,0,.35);flex-wrap:wrap;max-width:calc(100% - 320px)}
+  #legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  #legend i{width:10px;height:10px;border-radius:50%;display:inline-block;font-style:normal}
+
+  /* 컨트롤 */
+  #controls{position:absolute;top:14px;right:14px;width:254px;z-index:20;padding:11px;
+    background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);max-height:calc(100% - 28px);overflow-y:auto}
+  #ctrlBtn{position:absolute;top:14px;right:14px;z-index:23;height:38px;padding:0 13px;border-radius:11px;
+    border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(16px);color:var(--txt);
+    font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;gap:6px}
+  body.world #ctrlBtn{display:inline-flex}
+  body.world.ctrl-open #ctrlBtn{display:none}
+  @media (min-width:901px){ body.world:not(.ctrl-open) #controls{display:none} }
+  .baseGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+  .baseBtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--muted);border-radius:9px;padding:7px;font-size:11px;font-weight:700;cursor:pointer;
+    transition:.15s;text-align:left;line-height:1.2;min-height:35px}
+  .baseBtn .bi{font-size:12px;line-height:1;flex:0 0 auto}
+  .baseBtn:hover{color:var(--txt);background:rgba(255,255,255,.08)}
+  .baseBtn.active{background:rgba(67,214,164,.18);border-color:rgba(67,214,164,.62);color:#dcfff2;box-shadow:0 0 0 1px rgba(67,214,164,.18)}
+  .baseBtn.wide{grid-column:1 / -1}
+  .baseNote{font-size:9.5px;line-height:1.45;color:var(--dim);padding:0 2px 9px}
+  .baseNote b{color:var(--muted);font-weight:700}
+  #baseVal{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctrl-label{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;letter-spacing:.08em;
+    color:var(--dim);font-weight:800;padding:2px 3px 5px;text-transform:uppercase}
+  .ctrl-label span.val{color:var(--accent);letter-spacing:0;text-transform:none;font-size:11px}
+  .seg{display:flex;gap:4px;background:rgba(255,255,255,.05);padding:4px;border-radius:10px;margin-bottom:8px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;
+    padding:7px 3px;border-radius:7px;cursor:pointer;transition:.15s;line-height:1;white-space:nowrap}
+  .seg button:hover{color:var(--txt);background:rgba(255,255,255,.06)}
+  .seg button.active{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 14px rgba(67,214,164,.26)}
+  .row-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 4px;border:0;
+    background:transparent;color:var(--txt);font-size:12px;cursor:pointer;border-radius:8px;width:100%;text-align:left;transition:.14s}
+  .row-toggle:hover{background:rgba(255,255,255,.05)}
+  .row-toggle .rt-left{display:flex;align-items:center;gap:7px;font-weight:600}
+  .row-toggle .ico{width:15px;text-align:center;font-size:12px}
+  .sw{width:32px;height:18px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;transition:.2s;flex:0 0 32px}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#e6eef5;transition:.2s}
+  .row-toggle[aria-pressed="true"] .sw{background:var(--accent)}
+  .row-toggle[aria-pressed="true"] .sw::after{transform:translateX(14px);background:#05231a}
+
+  /* 하단 카드 */
+  #cityCard{position:absolute;left:14px;bottom:14px;z-index:15;max-width:min(680px,calc(100% - 28px));
+    background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+  #cityCard .cc-main{min-width:0;flex:1}
+  .cc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cc-name{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .cc-en{font-size:10px;color:var(--dim);font-weight:700;letter-spacing:.05em}
+  .cc-country{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+  .cc-facts{display:flex;gap:12px;margin-top:6px;font-size:11px;color:#cfdbe5;flex-wrap:wrap}
+  .cc-facts b{color:var(--accent);font-weight:800}
+  .cc-note{margin:7px 0 0;font-size:12px;line-height:1.55;color:#cfdbe5}
+  .cc-legend{display:flex;gap:10px;margin-top:7px;font-size:10px;color:var(--muted);flex-wrap:wrap}
+  .cc-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;font-style:normal}
+  .cc-credit{margin-top:7px;font-size:8.5px;line-height:1.4;color:var(--dim)}
+  #poiRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .poi-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(255,255,255,.06);
+    color:var(--txt);border-radius:9px;padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+  .poi-chip:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.32)}
+  .poi-chip.active{background:rgba(67,214,164,.2);border-color:var(--accent);color:#d9fff2}
+  .poi-chip .pi{font-size:12px;line-height:1}
+  .poi-chip.food{border-color:rgba(255,209,102,.5)}
+  .poi-chip.film{border-color:rgba(255,111,174,.5)}
+  .cc-nav{display:flex;flex-direction:column;gap:6px;flex:0 0 30px}
+  .navbtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--txt);cursor:pointer;font-size:11px;display:grid;place-items:center;transition:.14s;padding:0}
+  .navbtn:hover{background:rgba(255,255,255,.13)}
+  #listBtn{display:none}
+
+  /* 모바일 */
+  #mobileTop{display:none} #sheet,#scrim{display:none}
+  #loader{position:absolute;inset:0;z-index:60;background:#081017;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:15px;transition:opacity .45s}
+  #loader .ring{width:40px;height:40px;border-radius:50%;border:3px solid rgba(67,214,164,.18);border-top-color:var(--accent);animation:spin 1s linear infinite}
+  #loader p{font-size:12px;color:var(--muted);letter-spacing:.03em;margin:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loader.hide{opacity:0;pointer-events:none}
+
+  @media (max-width:900px){
+    #panel{display:none}
+    #mobileTop{display:block;position:absolute;top:0;left:0;right:0;z-index:22;
+      padding:calc(env(safe-area-inset-top,0px) + 7px) 11px 6px;
+      background:linear-gradient(180deg,rgba(6,12,18,.96),rgba(6,12,18,.78) 70%,rgba(6,12,18,0))}
+    .mt-title{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--accent);letter-spacing:.05em;margin-bottom:5px}
+    .mt-title .mt-count{margin-left:auto;color:var(--muted);font-weight:700;letter-spacing:0}
+    #mobileTop .searchbox{padding:0 0 6px}
+    #mobileTop .searchbox svg{left:11px;top:16px}
+    #mobileTop .searchbox input{height:34px;font-size:13px;background:rgba(10,19,27,.92);backdrop-filter:blur(10px)}
+    #mobileTop .searchdrop{left:0;right:0;top:40px;max-height:min(56vh,470px);border-radius:13px}
+    #mobileTop .filters{padding:0 0 6px;gap:6px}
+    #mobileTop .selwrap select{height:32px;font-size:11.5px;background-color:rgba(10,19,27,.92)}
+    #mobileTop .chiprow{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:0 0 5px;scrollbar-width:none}
+    #mobileTop .chiprow::-webkit-scrollbar{display:none}
+    #mobileTop .chip{font-size:10.5px;padding:5px 8px;background:rgba(10,19,27,.92)}
+    #mobileTop .chiprow .lab{display:none}
+
+    #topbar{display:flex;position:absolute;left:10px;right:10px;z-index:21;gap:7px;align-items:center;width:auto;
+      top:calc(env(safe-area-inset-top,0px) + 176px)}
+    #topbar .baseMobileWrap{display:block;flex:1;min-width:0}
+    #worldBtn{position:static;top:auto;left:auto;height:34px;padding:0 10px;font-size:11px;border-radius:10px}
+    #legend{display:none}
+    #ctrlBtn{display:none !important}
+    #controls{display:none;top:calc(env(safe-area-inset-top,0px) + 216px);right:10px;left:10px;width:auto;max-width:340px;margin-left:auto}
+    #controls.open{display:block}
+    #settingsBtn{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;
+      border:1px solid var(--line2);background:var(--glass);backdrop-filter:blur(14px);color:var(--txt);font-size:15px;cursor:pointer}
+    #topbar #settingsBtn{display:grid}
+    #settingsBtn[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+    #topbar .baseMobileWrap select{height:34px;font-size:11.5px;font-weight:700;border-radius:10px;
+      background-color:rgba(11,20,28,.92);backdrop-filter:blur(14px);box-shadow:var(--shadow);padding:0 24px 0 10px}
+    #controls .baseGrid{grid-template-columns:1fr 1fr}
+
+    #cityCard{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-width:none;
+      padding:10px 11px;gap:8px;border-radius:15px;flex-wrap:wrap}
+    .cc-name{font-size:16.5px}
+    .cc-note{font-size:11px;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .cc-facts{font-size:10px;gap:9px;margin-top:4px}
+    #poiRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:7px;padding-bottom:1px}
+    #poiRow::-webkit-scrollbar{display:none}
+    .poi-chip{font-size:10.5px;padding:6px 8px;border-radius:8px}
+    .cc-nav{flex-direction:row;flex:0 0 auto;align-items:center;gap:5px}
+    .navbtn{width:30px;height:30px;border-radius:9px}
+    #listBtn{display:grid}
+    .cc-legend{display:none}
+    #scrim{display:block;position:absolute;inset:0;z-index:28;background:rgba(3,7,11,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+    #scrim.show{opacity:1;pointer-events:auto}
+    #sheet{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:0;z-index:29;max-height:76vh;
+      background:linear-gradient(180deg,#0d1822,#0a1219);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;
+      transform:translateY(101%);transition:transform .3s cubic-bezier(.4,0,.2,1);padding-bottom:env(safe-area-inset-bottom,0px);
+      box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+    #sheet.open{transform:translateY(0)}
+    .sh-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px 9px}
+    .sh-head h2{font-size:14px;margin:0;font-weight:800}
+    .sh-head small{display:block;font-size:10px;color:var(--dim);font-weight:500;margin-top:2px}
+    .sh-close{width:29px;height:29px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);cursor:pointer;font-size:12px}
+    #sheet .listwrap{padding:0 8px 10px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <div class="kicker">한국지리탐구 · 시·군·구</div>
+      <h1>대한민국 <span class="em">시·군·구</span> 지도</h1>
+      <p class="sub"><b>16개 시·도</b>와 <b>230개 시·군·구</b>를 경계로 보여 줍니다. 배경지도 6종, 관광명소·맛집·촬영지·산업항만 <b>현장 포인트 <span id="poiTotal">0</span>곳</b></p>
+    </header>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+      <input id="searchDesktop" type="search" placeholder="시·도·시군구·명소 검색 (예: 화순, 경주, 촬영지)" autocomplete="off">
+      <div class="searchdrop" id="sdDesktop" role="listbox" aria-label="시·군·구 목록 펼침">
+        <div class="sd-head">
+          <span class="sd-title" id="sdTitleDesktop">전체 목록</span>
+          <span class="sd-count" id="sdCountDesktop"></span>
+          <button class="sd-close" type="button" data-sd-close="1" aria-label="목록 접기">✕</button>
+        </div>
+        <div class="sd-list" id="sdListDesktop"></div>
+      </div>
+    </div>
+    <div class="filters">
+      <div class="selwrap"><select id="sidoDesktop" aria-label="시·도 선택"></select></div>
+    </div>
+    <div class="chiprow" id="chipsDesktop"></div>
+    <div class="chiprow" id="poiChipsDesktop"></div>
+    <div class="countbar"><span>표시 <b id="countDesktop">0</b>곳</span><span id="hintDesktop">검색창을 누르면 전체 목록</span></div>
+    <div class="listwrap" id="listDesktop"></div>
+    <footer><b>경계</b> 행정안전부 기준 2026-10-01 · 통계청 SGIS 경계(vuski/admdongkor, CC BY 4.0) 가공<br>
+      <b>현장 포인트</b> OpenStreetMap 기여자(ODbL) 좌표 검증 · 엔진 MapLibre GL JS 4.7.1</footer>
+  </aside>
+
+  <main id="mapWrap">
+    <div id="map" aria-label="대한민국 시·군·구 지도"></div>
+
+    <div id="mobileTop">
+      <div class="mt-title">🗺️ 대한민국 시·군·구<span class="mt-count" id="mtCount">0곳</span></div>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+        <input id="searchMobile" type="search" placeholder="시·도·시군구·명소 검색" autocomplete="off">
+        <div class="searchdrop" id="sdMobile" role="listbox" aria-label="시·군·구 목록 펼침">
+          <div class="sd-head">
+            <span class="sd-title" id="sdTitleMobile">전체 목록</span>
+            <span class="sd-count" id="sdCountMobile"></span>
+            <button class="sd-close" type="button" data-sd-close="1" aria-label="목록 접기">✕</button>
+          </div>
+          <div class="sd-list" id="sdListMobile"></div>
+        </div>
+      </div>
+      <div class="filters">
+        <div class="selwrap"><select id="sidoMobile" aria-label="시·도 선택"></select></div>
+      </div>
+      <div class="chiprow" id="chipsMobile"></div>
+      <div class="chiprow" id="poiChipsMobile"></div>
+    </div>
+
+    <div id="topbar">
+      <button id="worldBtn">🇰🇷 전국 보기</button>
+      <div class="selwrap baseMobileWrap"><select id="baseMobile" aria-label="배경지도 선택"></select></div>
+      <button id="settingsBtn" aria-expanded="false" aria-label="지도 설정">⚙</button>
+    </div>
+
+    <div id="legend">
+      <span><i style="background:var(--cap)"></i>수도</span>
+      <span><i style="background:var(--sec)"></i>제2도시</span>
+      <span><i style="background:var(--third)"></i>제3도시</span>
+      <span><i style="background:var(--met)"></i>주요 도시</span>
+      <span><i style="background:var(--ind)"></i>공업·항구</span>
+      <span><i style="background:var(--tour)"></i>관광·지형</span>
+    </div>
+
+    <button id="ctrlBtn">⚙ 지도 설정</button>
+    <div id="controls">
+      <div class="ctrl-label">배경지도 <span class="val" id="baseVal">위성 + 라벨</span></div>
+      <div class="baseGrid" id="baseGrid"></div>
+      <div class="baseNote"><b>e-GIS 『세계』 5종</b>에 <b>지형도(라벨 없음)</b>을 더했습니다. 라벨 지형도는 지명·도로가 보이고, 무라벨 지형도는 확대해도 지명이 나오지 않습니다.</div>
+      <div class="ctrl-label">시점 <span class="val" id="viewVal">수직뷰(선명)</span></div>
+      <div class="seg" id="viewSeg">
+        <button data-view="2d" class="active">수직뷰(선명)</button>
+        <button data-view="3d">3D 하늘뷰</button>
+      </div>
+      <div class="ctrl-label">표시</div>
+      <button class="row-toggle" id="boundsToggle" aria-pressed="true">
+        <span class="rt-left"><span class="ico">🗺️</span>시·군·구 경계 채우기</span><span class="sw"></span>
+      </button>
+      <button class="row-toggle" id="labelToggle" aria-pressed="true">
+        <span class="rt-left"><span class="ico">🔤</span>지명 라벨</span><span class="sw"></span>
+      </button>
+      <button class="row-toggle" id="rotateToggle" aria-pressed="false">
+        <span class="rt-left"><span class="ico">🔄</span>자동 천천히 회전</span><span class="sw"></span>
+      </button>
+      <div class="baseNote" style="padding-top:6px">우리나라 고도(DEM) 타일이 무료로 제공되지 않아 3D는 <b>기울인 시점</b>으로 보여 줍니다. 지형 기복은 <b>지형도·음영기복</b> 배경지도에서 확인하세요.</div>
+    </div>
+
+    <div id="cityCard">
+      <div class="cc-main">
+        <div class="cc-top">
+          <span class="cc-name" id="cardName">🇰🇷 대한민국</span>
+          <span class="cc-en" id="cardEn"></span>
+          <span class="badge" id="cardBadge" style="display:none"></span>
+        </div>
+        <div class="cc-country" id="cardCountry"></div>
+        <div class="cc-facts" id="cardFacts"></div>
+        <p class="cc-note" id="cardNote"></p>
+        <div class="cc-legend" id="cardLegend">
+          <span><i style="background:var(--cap)"></i>수도</span><span><i style="background:var(--sec)"></i>제2도시</span>
+          <span><i style="background:var(--third)"></i>제3도시</span><span><i style="background:var(--met)"></i>주요 도시</span>
+          <span><i style="background:var(--ind)"></i>공업·항구</span><span><i style="background:var(--tour)"></i>관광·지형</span>
+        </div>
+        <div id="poiRow"></div>
+        <div class="cc-credit" id="creditLine">© Esri World Imagery + Reference · MapLibre GL JS</div>
+      </div>
+      <div class="cc-nav">
+        <button class="navbtn" id="listBtn" aria-label="목록">☰</button>
+        <button class="navbtn" id="prevBtn" aria-label="이전">▲</button>
+        <button class="navbtn" id="nextBtn" aria-label="다음">▼</button>
+      </div>
+    </div>
+
+    <div id="scrim"></div>
+    <div id="sheet" role="dialog" aria-label="시·군·구 목록">
+      <div class="sh-head">
+        <div><h2>시·군·구 목록</h2><small id="sheetSub">16개 시·도 · 230곳</small></div>
+        <button class="sh-close" id="sheetClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="listwrap" id="listSheet"></div>
+    </div>
+
+    <div id="loader"><div class="ring"></div><p>행정구역 경계와 지도를 불러오는 중…</p></div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="korea-data.js"></script>
+<script>
+/* =====================================================================
+   1. 데이터
+   ===================================================================== */
+const SIDO = KOREA.sido;
+const SGG = KOREA.sgg;
+const POIS = KOREA.pois;
+const SIDO_BY_CODE = Object.fromEntries(SIDO.map(s => [s.code, s]));
+const SGG_BY_CODE = Object.fromEntries(SGG.map(u => [u.code, u]));
+const POI_BY_ID = Object.fromEntries(POIS.map(p => [p.id, p]));
+const POIS_BY_SGG = {};
+POIS.forEach(p => { (POIS_BY_SGG[p.code] = POIS_BY_SGG[p.code] || []).push(p); });
+
+const TYPE_NAME = { cap:'수도', sec:'제2도시', third:'제3도시', met:'주요 도시', ind:'공업·항구', tour:'관광·지형' };
+const TYPE_COLOR = { cap:'#ffc247', sec:'#ff7d7d', third:'#ffa86b', met:'#5aa9ff', ind:'#ff8a5c', tour:'#b98cff' };
+const CAT_NAME = { tour:'관광명소', food:'맛집·시장', film:'영화·드라마 촬영지', ind:'산업·항구' };
+const CAT_COLOR = { tour:'#b98cff', food:'#ffd166', film:'#ff6fae', ind:'#ff8a5c' };
+
+/* 필터에 쓰는 항목 — 시·도 + 시·군·구 */
+const ITEMS = SIDO.map(s => ({ id:'sido-' + s.code, code:s.code, level:'sido', name:s.name, short:s.short,
+                               sido:s.name, type:s.type, badge:s.badge, area:s.area, lng:s.cx, lat:s.cy, rank:1 }))
+  .concat(SGG.map(u => ({ id:'u-' + u.code, code:u.code, level:'sgg', name:u.name, short:SIDO_BY_CODE[u.si] ? SIDO_BY_CODE[u.si].short : '',
+                          sido:u.sido, type:u.type, badge:u.badge, area:u.area, lng:u.cx, lat:u.cy,
+                          rank:u.rank, kind:u.kind, gu:u.gu })));
+const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+
+/* 검색 색인 — 이름·시도·현장 포인트 이름·설명 */
+const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s·.,\-_()\[\]{}'"’`~!?/:;+&|<>]+/g, '');
+const SEARCH = {};
+ITEMS.forEach(it => {
+  const pois = it.level === 'sgg' ? (POIS_BY_SGG[it.code] || []) : [];
+  SEARCH[it.id] = norm([it.name, it.short, it.sido, it.badge, it.gu ? it.gu.join(' ') : '',
+                        pois.map(p => p.name + ' ' + p.note).join(' '), CAT_NAME[it.type] || ''].join(' '));
+});
+
+/* =====================================================================
+   2. 상태
+   ===================================================================== */
+const state = {
+  sido:'all', type:'all', poiCat:'all', query:'',
+  selected:null, poi:null,
+  view:'2d', basemap:'satlabel', rotate:false, boundsFill:true, labels:true,
+  items: ITEMS.slice(), listVersion:0
+};
+window.__mapState = { ready:false, idle:false, selected:null, poi:null, basemap:'satlabel', view:'2d',
+                      zoom:null, units:SGG.length, sido:SIDO.length, pois:POIS.length, filtered:ITEMS.length,
+                      labels:0, markersVisible:0 };
+
+function itemBounds (items) {
+  const b = new maplibregl.LngLatBounds();
+  items.forEach(c => b.extend([c.lng, c.lat]));
+  return b;
+}
+function worldView (items) {
+  const list = (items && items.length) ? items : ITEMS;
+  const mobile = document.getElementById('map').clientWidth < 700;
+  try {
+    const cam = map.cameraForBounds(itemBounds(list), {
+      padding: mobile ? { top:150, bottom:180, left:12, right:12 } : { top:80, bottom:190, left:20, right:20 },
+      maxZoom: 7.4
+    });
+    if (cam && typeof cam.zoom === 'number') {
+      const c = cam.center;
+      const center = Array.isArray(c) ? c : [c.lng, c.lat];
+      return { center, zoom: Math.max(4.9, cam.zoom) };
+    }
+  } catch (e) {}
+  return mobile ? { center:[127.6, 36.1], zoom:6.1 } : { center:[127.7, 36.2], zoom:6.7 };
+}
+const W0 = { center:[127.8, 36.2], zoom:6.6 };
+
+/* =====================================================================
+   3. 배경지도
+   ===================================================================== */
+const SAT_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const LBL_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+const TOPO_OTM  = 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
+const TOPO_ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const DARK_BASE = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const DARK_REF  = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+const TERRAIN_PHYS   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}';
+const TERRAIN_RELIEF = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}';
+const TERRAIN_HILL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}';
+const KOREA_TOPO = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+
+const BASEMAPS = [
+  { id:'satlabel', label:'위성 + 라벨',        icon:'🏷️', layers:['satellite','labels'], maxzoom:19, bg:'#08121a', credit:'© Esri World Imagery + Reference' },
+  { id:'sat',      label:'위성 (Esri)',        icon:'🛰️', layers:['satellite'],          maxzoom:19, bg:'#08121a', credit:'© Esri World Imagery' },
+  { id:'topo',     label:'지형도 (OpenTopoMap)', icon:'⛰️', layers:['topo'],             maxzoom:17, bg:'#dfe7e2', credit:'© OpenTopoMap (CC-BY-SA)' },
+  { id:'terrain',  label:'지형도 (라벨 없음)',  icon:'🏔️', layers:['terrainPhys','terrainRelief','terrainHill'], maxzoom:12.5, bg:'#a9c7dc', credit:'© Esri World Physical Map · Shaded Relief · Hillshade' },
+  { id:'osm',      label:'OSM 표준',           icon:'🗺️', layers:['osm'],                maxzoom:19, bg:'#dfe7e2', credit:'© OpenStreetMap contributors' },
+  { id:'dark',     label:'어두운 지도 (Esri)',  icon:'🌙', layers:['darkBase','darkRef'], maxzoom:16, bg:'#0b1220', credit:'© Esri World Dark Gray Canvas' }
+];
+const BASEMAP_BY_ID = Object.fromEntries(BASEMAPS.map(b => [b.id, b]));
+const BASEMAP_LAYERS = ['osm','topo','terrainPhys','terrainRelief','terrainHill','satellite','labels','darkBase','darkRef'];
+
+const map = new maplibregl.Map({
+  container:'map',
+  style:{
+    version:8,
+    sources:{
+      osm:{ type:'raster', tiles:[OSM_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'© OpenStreetMap contributors' },
+      topo:{ type:'raster', tiles:[TOPO_OTM], tileSize:256, minzoom:0, maxzoom:17, attribution:'© OpenTopoMap (CC-BY-SA)' },
+      satellite:{ type:'raster', tiles:[SAT_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri World Imagery' },
+      labels:{ type:'raster', tiles:[LBL_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri — Boundaries and Places' },
+      darkBase:{ type:'raster', tiles:[DARK_BASE], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri — Dark Gray Canvas' },
+      darkRef:{ type:'raster', tiles:[DARK_REF], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri — Dark Gray Reference' },
+      terrainPhys:{ type:'raster', tiles:[TERRAIN_PHYS], tileSize:256, minzoom:0, maxzoom:8, attribution:'Esri — World Physical Map' },
+      terrainRelief:{ type:'raster', tiles:[TERRAIN_RELIEF], tileSize:256, minzoom:0, maxzoom:10, attribution:'Esri — World Shaded Relief' },
+      terrainHill:{ type:'raster', tiles:[TERRAIN_HILL], tileSize:256, minzoom:0, maxzoom:13, attribution:'Esri — World Hillshade' }
+    },
+    layers:[
+      { id:'bg', type:'background', paint:{ 'background-color':'#08121a' } },
+      { id:'satellite', type:'raster', source:'satellite', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'labels', type:'raster', source:'labels', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
+      { id:'osm', type:'raster', source:'osm', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'topo', type:'raster', source:'topo', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'darkBase', type:'raster', source:'darkBase', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
+      { id:'darkRef', type:'raster', source:'darkRef', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
+      { id:'terrainPhys', type:'raster', source:'terrainPhys', layout:{ visibility:'none' },
+        paint:{ 'raster-opacity':['interpolate',['linear'],['zoom'],0,1,7,1,8.5,0], 'raster-fade-duration':80 } },
+      { id:'terrainRelief', type:'raster', source:'terrainRelief', layout:{ visibility:'none' },
+        paint:{ 'raster-opacity':['interpolate',['linear'],['zoom'],0,0,7,0,8.5,1], 'raster-fade-duration':80,
+                'raster-contrast':0.22, 'raster-saturation':0.45 } },
+      { id:'terrainHill', type:'raster', source:'terrainHill', layout:{ visibility:'none' },
+        paint:{ 'raster-opacity':['interpolate',['linear'],['zoom'],0,0,8,0,9.5,0.32,13,0.3], 'raster-fade-duration':80, 'raster-contrast':0.1 } }
+    ]
+  },
+  center:W0.center, zoom:W0.zoom, pitch:0, bearing:0, renderWorldCopies:false,
+  maxPitch:78, minZoom:5, maxZoom:18, antialias:true, attributionControl:false, fadeDuration:80,
+  pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+});
+window.__map = map;
+
+map.addControl(new maplibregl.NavigationControl({ visualizePitch:true, showZoom:true, showCompass:true }), 'bottom-right');
+map.addControl(new maplibregl.ScaleControl({ maxWidth:110, unit:'metric' }), 'bottom-right');
+
+function applyAtmosphere () {
+  if (typeof map.setSky === 'function') {
+    try {
+      map.setSky({ 'sky-color':'#6ea8dd', 'sky-horizon-blend':0.5, 'horizon-color':'#e6f1fa',
+                   'horizon-fog-blend':0.45, 'fog-color':'#dcebf7', 'fog-ground-blend':0.05 });
+      window.__mapState.sky = 'setSky';
+    } catch (e) { window.__mapState.sky = 'error'; }
+  }
+  if (typeof map.setFog === 'function') {
+    try { map.setFog({ color:'#c9dcea', 'high-color':'#3f74a8', 'horizon-blend':0.18, 'space-color':'#0b1626', 'star-intensity':0 }); } catch (e) {}
+  }
+}
+
+function checkTopoFallback () {
+  const probe = new Image();
+  probe.onerror = () => { try { map.getSource('topo').setTiles([TOPO_ESRI]); window.__mapState.topo = 'esri'; } catch (e) {} };
+  probe.onload = () => { window.__mapState.topo = 'opentopomap'; };
+  probe.src = 'https://tile.opentopomap.org/7/54/24.png?probe=1';
+}
+
+/* =====================================================================
+   4. 행정구역 경계 + 지점 레이어
+   ===================================================================== */
+const DERIVED = {};
+let boundsLoaded = 0;
+
+function typeColorExpr () {
+  return ['match', ['get', 'type'], 'cap', TYPE_COLOR.cap, 'sec', TYPE_COLOR.sec, 'third', TYPE_COLOR.third,
+          'ind', TYPE_COLOR.ind, 'tour', TYPE_COLOR.tour, TYPE_COLOR.met];
+}
+
+function addRegionSources () {
+  /* 시·군·구 폴리곤 */
+  map.addSource('sgg', { type:'geojson', data:DERIVED.sgg, promoteId:'code' });
+  map.addLayer({ id:'sgg-fill', type:'fill', source:'sgg',
+    paint:{ 'fill-color':typeColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.20, 9,0.13, 13,0.07] } });
+  map.addLayer({ id:'sgg-line', type:'line', source:'sgg',
+    paint:{ 'line-color':'rgba(255,255,255,.55)', 'line-width':['interpolate',['linear'],['zoom'], 5,0.5, 10,1.0, 14,1.6] } });
+  map.addLayer({ id:'sgg-sel', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
+    paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.26 } });
+  map.addLayer({ id:'sgg-sel-line', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
+    paint:{ 'line-color':'#43d6a4', 'line-width':2.6, 'line-opacity':0.95 } });
+  map.addLayer({ id:'sgg-hover', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
+    paint:{ 'fill-color':'#ffffff', 'fill-opacity':0.10 } });
+
+  /* 시·도 선 */
+  if (DERIVED.sido) {
+    map.addSource('sido', { type:'geojson', data:DERIVED.sido, promoteId:'code' });
+    map.addLayer({ id:'sido-line', type:'line', source:'sido',
+      paint:{ 'line-color':'rgba(255,255,255,.85)', 'line-width':['interpolate',['linear'],['zoom'], 5,1.4, 9,2.0, 13,2.6], 'line-opacity':0.9 } });
+  }
+
+  /* 시·군·구 대표점 */
+  const fc = { type:'FeatureCollection', features: ITEMS.filter(i => i.level === 'sgg').map(i => ({
+    type:'Feature', id:i.code,
+    properties:{ code:i.code, name:i.name, type:i.type, rank:i.rank, sido:i.sido },
+    geometry:{ type:'Point', coordinates:[i.lng, i.lat] }
+  })) };
+  map.addSource('regions', { type:'geojson', data:fc, promoteId:'code' });
+  map.addLayer({ id:'reg-sel', type:'circle', source:'regions', filter:['==',['get','code'],'__none__'],
+    paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 5,9, 11,13], 'circle-color':typeColorExpr(),
+            'circle-stroke-width':2.4, 'circle-stroke-color':'#fff' } });
+  [['reg-r2',2,7.2],['reg-r3',3,8.4],['reg-r4',4,9.6]].forEach(([id, rank, minzoom]) => {
+    map.addLayer({ id, type:'circle', source:'regions', minzoom, filter:['==',['get','rank'],rank],
+      paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 6,3.4, 10,5.2, 14,6.4],
+              'circle-color':typeColorExpr(), 'circle-opacity':0.95,
+              'circle-stroke-width':1.1, 'circle-stroke-color':'rgba(255,255,255,.92)' } });
+  });
+
+  /* 현장 포인트 점 */
+  const pf = { type:'FeatureCollection', features: POIS.map(p => ({
+    type:'Feature', id:p.id,
+    properties:{ id:p.id, name:p.name, cat:p.cat, code:p.code, icon:p.icon },
+    geometry:{ type:'Point', coordinates:[p.lng, p.lat] }
+  })) };
+  map.addSource('pois', { type:'geojson', data:pf, promoteId:'id' });
+  map.addLayer({ id:'poi-dots', type:'circle', source:'pois',
+    paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 9,3.4, 12,5.4, 15,7],
+            'circle-color':['match',['get','cat'], 'food',CAT_COLOR.food, 'film',CAT_COLOR.film, 'ind',CAT_COLOR.ind, CAT_COLOR.tour],
+            'circle-stroke-width':1.4, 'circle-stroke-color':'#ffffff', 'circle-opacity':0.95 } });
+
+  updateRegionFilter();
+  updatePoiFilter();
+}
+
+/* 시·도/유형/검색 필터를 경계·점 레이어에 적용 (GPU 필터) */
+function derivedCodes () {
+  return state.items.filter(i => i.level === 'sgg').map(i => i.code);
+}
+function updateRegionFilter () {
+  if (!map.getLayer('sgg-fill')) return;
+  const codes = derivedCodes();
+  const f = ['in', ['get','code'], ['literal', codes]];
+  map.setFilter('sgg-fill', f);
+  map.setFilter('sgg-line', f);
+  map.setFilter('reg-r2', ['all', ['==',['get','rank'],2], f]);
+  map.setFilter('reg-r3', ['all', ['==',['get','rank'],3], f]);
+  map.setFilter('reg-r4', ['all', ['==',['get','rank'],4], f]);
+  if (map.getLayer('sido-line')) {
+    const s = state.sido === 'all' ? null : ['==', ['get','code'], state.sido];
+    map.setFilter('sido-line', s || null);
+  }
+  map.setFilter('sgg-sel', ['==',['get','code'], state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : '__none__']);
+  map.setFilter('sgg-sel-line', ['==',['get','code'], state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : '__none__']);
+  map.setFilter('reg-sel', ['==',['get','code'], state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : '__none__']);
+}
+function updatePoiFilter () {
+  if (!map.getLayer('poi-dots')) return;
+  const codes = new Set(derivedCodes());
+  const f = ['all', ['in',['get','code'],['literal', [...codes]]]];
+  if (state.poiCat !== 'all') f.push(['==', ['get','cat'], state.poiCat]);
+  map.setFilter('poi-dots', f);
+  /* 카테고리를 고르면 전국에서 보이게, 아니면 확대했을 때만 */
+  try {
+    map.setLayerZoomRange('poi-dots', state.poiCat === 'all' ? 9 : 5.6, 24);
+  } catch (e) {}
+}
+
+/* ---- 지명 라벨 ---- */
+const labelLayer = document.createElement('div');
+labelLayer.id = 'labelLayer';
+labelLayer.setAttribute('aria-hidden', 'true');
+document.getElementById('map').appendChild(labelLayer);
+const LABEL_POOL = [];
+let labelRAF = null;
+
+function labelEl (i) {
+  if (LABEL_POOL[i]) return LABEL_POOL[i];
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'clabel';
+  el.tabIndex = -1;
+  el.addEventListener('click', ev => { ev.stopPropagation(); selectItem(el.dataset.id); });
+  labelLayer.appendChild(el);
+  LABEL_POOL[i] = el;
+  return el;
+}
+
+function visibleSido () {
+  return state.sido === 'all' ? SIDO : SIDO.filter(s => s.code === state.sido);
+}
+
+function updateLabels () {
+  labelRAF = null;
+  if (!state.labels) { LABEL_POOL.forEach(el => { el.style.display = 'none'; }); return; }
+  if (typeof map.getLayer !== 'function' || !map.getLayer('sgg-fill')) return;
+  const z = map.getZoom();
+  const mobile = document.getElementById('map').clientWidth < 700;
+  const cw = map.getCanvas().clientWidth, chh = map.getCanvas().clientHeight;
+  const b = map.getBounds();
+  const west = b.getWest(), east = b.getEast(), south = b.getSouth(), north = b.getNorth();
+  const placed = [];
+  let n = 0;
+
+  /* 1) 시·도 이름은 항상 */
+  const sidos = visibleSido();
+  const maxSido = mobile ? 8 : 16;
+  sidos.slice(0, maxSido).forEach(s => {
+    if (s.cx < west || s.cx > east || s.cy < south || s.cy > north) return;
+    const p = map.project([s.cx, s.cy]);
+    const el = labelEl(n);
+    el.textContent = s.short;
+    el.dataset.id = 'sido-' + s.code;
+    el.className = 'clabel sido' + (state.selected === 'sido-' + s.code ? ' active' : '');
+    el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`;
+    el.style.display = 'block';
+    placed.push({ x:p.x, y:p.y, w:60 });
+    n++;
+  });
+
+  /* 2) 시·군·구 이름 — 확대 정도에 따라 */
+  const showRankMax = z < 7.2 ? 0 : z < 8.6 ? 2 : z < 10.4 ? 3 : 4;
+  if (showRankMax) {
+    const maxLabels = mobile ? 22 : 46;
+    const pool = state.items.filter(i => i.level === 'sgg' && i.rank <= showRankMax &&
+      i.lng >= west && i.lng <= east && i.lat >= south && i.lat <= north)
+      .sort((a, b2) => a.rank - b2.rank);
+    for (const c of pool) {
+      if (n >= maxLabels) break;
+      const p = map.project([c.lng, c.lat]);
+      if (p.x < -40 || p.y < -20 || p.x > cw + 40 || p.y > chh + 20) continue;
+      const w = c.name.length * 10.6 + 10;
+      let clash = false;
+      for (const q of placed) {
+        if (Math.abs(q.y - p.y) < 13 && Math.abs(q.x - p.x) < Math.max(q.w, w) + 8) { clash = true; break; }
+      }
+      if (clash) continue;
+      const el = labelEl(n);
+      el.textContent = c.name;
+      el.dataset.id = c.id;
+      const flip = p.x > cw - w - 14;
+      el.className = 'clabel' + (c.rank <= 2 ? ' big' : '') + (state.selected === c.id ? ' active' : '') + (flip ? ' left' : '');
+      el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(${flip ? '-100%' : '0'},-50%)`;
+      el.style.display = 'block';
+      placed.push({ x:p.x, y:p.y, w });
+      n++;
+    }
+  }
+  for (let i = n; i < LABEL_POOL.length; i++) LABEL_POOL[i].style.display = 'none';
+  window.__mapState.labels = n;
+}
+function scheduleLabels () { if (!labelRAF) labelRAF = requestAnimationFrame(updateLabels); }
+map.on('move', scheduleLabels);
+map.on('zoom', scheduleLabels);
+map.on('resize', scheduleLabels);
+map.on('idle', scheduleLabels);
+
+/* ---- 선택한 시·군·구의 현장 포인트 마커 ---- */
+const poiLayer = document.createElement('div');
+poiLayer.id = 'poiLayer';
+document.getElementById('map').appendChild(poiLayer);
+let poiMarkers = [];
+
+function clearPoiMarkers () { poiMarkers.forEach(o => o.el.remove()); poiMarkers = []; }
+function placePoiMarkers () {
+  poiMarkers.forEach(o => {
+    const p = map.project(o.lngLat);
+    o.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`;
+  });
+}
+function drawPoiMarkers (code) {
+  clearPoiMarkers();
+  const list = (POIS_BY_SGG[code] || []).filter(p => state.poiCat === 'all' || p.cat === state.poiCat);
+  list.forEach(p => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'poi-marker' + (state.poi === p.id ? ' active' : '');
+    el.dataset.poi = p.id;
+    el.title = p.name;
+    el.setAttribute('aria-label', p.name);
+    el.innerHTML = `<span class="pm-dot c-${p.cat}">${p.icon}</span>`;
+    el.style.display = 'block';
+    el.addEventListener('click', ev => { ev.stopPropagation(); selectPoi(p.id); });
+    poiLayer.appendChild(el);
+    poiMarkers.push({ el, lngLat:[p.lng, p.lat] });
+  });
+  placePoiMarkers();
+  window.__mapState.markersVisible = poiMarkers.length;
+}
+map.on('move', placePoiMarkers);
+map.on('zoom', placePoiMarkers);
+
+/* ---- 클릭 ---- */
+['sgg-fill'].forEach(id => {
+  map.on('click', id, e => {
+    const f = e.features && e.features[0];
+    if (f) selectItem('u-' + f.properties.code);
+  });
+  map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+});
+['reg-r2','reg-r3','reg-r4','reg-sel'].forEach(id => {
+  map.on('click', id, e => {
+    const f = e.features && e.features[0];
+    if (f) selectItem('u-' + f.properties.code);
+  });
+  map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+});
+map.on('click', 'poi-dots', e => {
+  const f = e.features && e.features[0];
+  if (f) selectPoi(f.properties.id);
+});
+
+function updateLOD () {
+  const z = map.getZoom();
+  window.__mapState.zoom = z;
+  document.body.classList.toggle('zoomed', z >= 8.6);
+  document.body.classList.toggle('world', z < 7.6);
+  if (z >= 7.6) document.body.classList.remove('ctrl-open');
+  scheduleLabels();
+}
+map.on('zoom', updateLOD);
+map.on('moveend', updateLOD);
+
+/* =====================================================================
+   5. 이동
+   ===================================================================== */
+let flying = false, rotateRAF = null;
+
+function flyTo ({ center, zoom, pitch, bearing, duration }) {
+  flying = true;
+  window.__mapState.flying = true;
+  stopRotate();
+  map.flyTo({ center, zoom, pitch, bearing, duration, essential:true, curve:1.32 });
+  map.once('moveend', () => {
+    flying = false;
+    window.__mapState.flying = false;
+    updateLOD();
+    placePoiMarkers();
+    if (state.rotate) startRotate();
+  });
+}
+
+function itemCamera (it) {
+  if (it.level === 'sido') {
+    const bounds = new maplibregl.LngLatBounds();
+    state.items.filter(x => x.level === 'sgg' && x.sido === it.sido).forEach(x => bounds.extend([x.lng, x.lat]));
+    bounds.extend([it.lng, it.lat]);
+    try {
+      const cam = map.cameraForBounds(bounds, { padding:{ top:70, bottom:200, left:40, right:40 }, maxZoom:9.4 });
+      if (cam && typeof cam.zoom === 'number') {
+        const c = cam.center;
+        return { center: Array.isArray(c) ? c : [c.lng, c.lat], zoom: Math.max(6.6, cam.zoom) };
+      }
+    } catch (e) {}
+    return { center:[it.lng, it.lat], zoom:7.6 };
+  }
+  const bounds = new maplibregl.LngLatBounds();
+  bounds.extend([it.lng, it.lat]);
+  (POIS_BY_SGG[it.code] || []).forEach(p => bounds.extend([p.lng, p.lat]));
+  try {
+    const cam = map.cameraForBounds(bounds, { padding:{ top:90, bottom:210, left:60, right:60 }, maxZoom:13.2 });
+    if (cam && typeof cam.zoom === 'number') {
+      const c = cam.center;
+      return { center: Array.isArray(c) ? c : [c.lng, c.lat], zoom: Math.max(9.2, Math.min(cam.zoom, 12.6)) };
+    }
+  } catch (e) {}
+  return { center:[it.lng, it.lat], zoom:10.4 };
+}
+
+function selectItem (id, opts) {
+  const o = opts || {};
+  const it = ITEM_BY_ID[id];
+  if (!it) return;
+  state.selected = id;
+  state.poi = null;
+  window.__mapState.selected = id;
+  window.__mapState.poi = null;
+
+  const cam = itemCamera(it);
+  flyTo({ center: cam.center, zoom: cam.zoom, pitch: state.view === '3d' ? 52 : 0, bearing: 0, duration: o.instant ? 0 : 900 });
+
+  updateRegionFilter();
+  if (it.level === 'sgg') drawPoiMarkers(it.code); else clearPoiMarkers();
+  renderCard();
+  renderPanelActive();
+  scheduleLabels();
+  closeSheet();
+}
+
+function selectPoi (poiId) {
+  const p = POI_BY_ID[poiId];
+  if (!p) return;
+  state.poi = poiId;
+  window.__mapState.poi = poiId;
+  const z = map.getZoom() > 13 ? map.getZoom() : 13.6;
+  flyTo({ center:[p.lng, p.lat], zoom: z, pitch: state.view === '3d' ? 45 : 0, bearing: 0, duration: 750 });
+  poiMarkers.forEach(o => o.el.classList.toggle('active', o.el.dataset.poi === poiId));
+  renderCard();
+}
+
+function selectNation () {
+  state.selected = null;
+  state.poi = null;
+  window.__mapState.selected = null;
+  window.__mapState.poi = null;
+  clearPoiMarkers();
+  updateRegionFilter();
+  const wv = worldView(state.items);
+  flyTo({ center: wv.center, zoom: wv.zoom, pitch: 0, bearing: 0, duration: 900 });
+  renderCard();
+  renderPanelActive();
+  scheduleLabels();
+  closeSheet();
+}
+
+function startRotate () {
+  if (rotateRAF || !state.rotate) return;
+  const step = () => {
+    if (!state.rotate || flying) { rotateRAF = null; return; }
+    map.setBearing(map.getBearing() + 0.09);
+    rotateRAF = requestAnimationFrame(step);
+  };
+  rotateRAF = requestAnimationFrame(step);
+}
+function stopRotate () { if (rotateRAF) cancelAnimationFrame(rotateRAF); rotateRAF = null; }
+
+/* =====================================================================
+   6. 검색·필터·목록
+   ===================================================================== */
+function matchQuery (it, q) {
+  const parts = String(q).trim().split(/\s+/).map(norm).filter(Boolean);
+  if (!parts.length) return true;
+  const hay = SEARCH[it.id] || '';
+  return parts.every(p => hay.indexOf(p) >= 0);
+}
+
+function matches (it) {
+  if (state.sido !== 'all' && it.sido !== SIDO_BY_CODE[state.sido].name && it.level === 'sgg') return false;
+  if (state.sido !== 'all' && it.level === 'sido' && it.code !== state.sido) return false;
+  if (state.type !== 'all' && it.type !== state.type) return false;
+  if (state.poiCat !== 'all') {
+    if (it.level === 'sido') return false;
+    const list = POIS_BY_SGG[it.code] || [];
+    if (!list.some(p => p.cat === state.poiCat)) return false;
+  }
+  return matchQuery(it, state.query);
+}
+
+function filtered () { state.items = ITEMS.filter(matches); return state.items; }
+
+/* ---- 칩 ---- */
+const TYPE_FILTERS = [
+  { k:'all', t:'전체' }, { k:'cap', t:'수도' }, { k:'sec', t:'제2도시' }, { k:'third', t:'제3도시' },
+  { k:'met', t:'주요 도시' }, { k:'ind', t:'공업·항구' }, { k:'tour', t:'관광·지형' }
+];
+const POI_FILTERS = [
+  { k:'all', t:'현장 전체' }, { k:'tour', t:'🏛️ 관광명소' }, { k:'food', t:'🍜 맛집·시장' },
+  { k:'film', t:'🎬 촬영지' }, { k:'ind', t:'🏭 산업·항구' }
+];
+
+function buildChips () {
+  const html = TYPE_FILTERS.map(f => `<button class="chip ${state.type === f.k ? 'active' : ''}" data-type="${f.k}">${
+    f.k === 'all' ? '' : `<span class="dot" style="background:${TYPE_COLOR[f.k]}"></span>`}${f.t}</button>`).join('');
+  const phtml = POI_FILTERS.map(f => `<button class="chip poi ${state.poiCat === f.k ? 'active' : ''}" data-poi-cat="${f.k}">${f.t}</button>`).join('');
+  ['chipsDesktop','chipsMobile'].forEach(id => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.innerHTML = `<span class="lab">시·군·구 유형</span>` + html;
+    box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      state.type = b.dataset.type; buildChips(); refreshAll();
+    }));
+  });
+  ['poiChipsDesktop','poiChipsMobile'].forEach(id => {
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.innerHTML = `<span class="lab">현장 포인트</span>` + phtml;
+    box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      state.poiCat = b.dataset.poiCat;
+      if (state.selected && state.selected.startsWith('u-')) drawPoiMarkers(state.selected.slice(2));
+      else clearPoiMarkers();
+      buildChips(); refreshAll(); renderCard();
+    }));
+  });
+}
+
+function buildSelects () {
+  const opts = `<option value="all">모든 시·도 (16)</option>` +
+    SIDO.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+      .map(s => `<option value="${s.code}">${s.name}</option>`).join('');
+  ['sidoDesktop','sidoMobile'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = opts;
+    el.value = state.sido;
+    el.addEventListener('change', e => {
+      state.sido = e.target.value;
+      ['sidoDesktop','sidoMobile'].forEach(x => { const n2 = document.getElementById(x); if (n2) n2.value = state.sido; });
+      refreshAll();
+      if (state.sido !== 'all') {
+        const s = SIDO_BY_CODE[state.sido];
+        selectItem('sido-' + s.code);
+      } else selectNation();
+    });
+  });
+}
+
+/* ---- 목록 ---- */
+const LIST_PAGE = 60;
+const listState = new WeakMap();
+
+function rowHTML (it) {
+  const n = it.level === 'sgg' ? (POIS_BY_SGG[it.code] || []).length : 0;
+  const sub = it.level === 'sido'
+    ? `${it.kind} · 시·군·구 ${SGG.filter(u => u.si === it.code).length}곳`
+    : `${it.gu && it.gu.length ? '일반구 ' + it.gu.join('·') : it.kind} · 면적 ${it.area.toLocaleString()}㎢${n ? ' · 현장 ' + n : ''}`;
+  return `<button class="city-item t-${it.type} ${state.selected === it.id ? 'active' : ''}" data-item="${it.id}">
+    <span class="pin"></span>
+    <span class="ci-main"><span class="ci-name">${it.name}</span><span class="ci-sub">${sub}</span></span>
+    <span class="badge ${it.type}">${it.badge}</span></button>`;
+}
+
+function listHTML (items, from, to) {
+  const out = [];
+  let count = 0;
+  SIDO.forEach(s => {
+    if (count >= to) return;
+    const group = items.filter(i => i.level === 'sgg' && i.sido === s.name);
+    const sidoRow = items.find(i => i.level === 'sido' && i.code === s.code);
+    if (!group.length && !sidoRow) return;
+    const rows = group.slice(0, Math.max(0, to - count));
+    out.push(`<div class="group"><div class="group-h">${s.short} <span style="color:#586e7e">${s.name}</span><span class="cnt">${group.length}</span></div>` +
+      (sidoRow ? rowHTML(sidoRow) : '') + rows.map(rowHTML).join('') + `</div>`);
+    count += rows.length + (sidoRow ? 1 : 0);
+  });
+  return out.join('');
+}
+
+function renderList (box, opts) {
+  const o = opts || {};
+  if (!box) return;
+  const items = state.items;
+  const per = o.page || LIST_PAGE;
+  const st = listState.get(box) || { shown: 0, version: state.listVersion };
+  if (st.version !== state.listVersion) { st.version = state.listVersion; st.shown = per; }
+  st.shown = Math.min(Math.max(per, st.shown || per), items.length || per);
+  listState.set(box, st);
+  if (!items.length) {
+    box.innerHTML = `<div class="empty">조건에 맞는 곳이 없습니다.<br>검색어나 필터를 바꿔 보세요.</div>`;
+    return;
+  }
+  let html = listHTML(items, 0, st.shown);
+  if (st.shown < items.length) html += `<button class="more-btn" data-more="1">나머지 ${items.length - st.shown}곳 더 보기</button>`;
+  box.innerHTML = html;
+  box.querySelectorAll('.city-item').forEach(btn => btn.addEventListener('click', () => selectItem(btn.dataset.item)));
+  const more = box.querySelector('.more-btn');
+  if (more) more.addEventListener('click', () => { st.shown += per * 2; renderList(box, o); });
+  if (!box.__scrollBound) {
+    box.__scrollBound = true;
+    box.addEventListener('scroll', () => {
+      const st2 = listState.get(box);
+      if (!st2 || st2.shown >= state.items.length) return;
+      if (box.scrollTop + box.clientHeight > box.scrollHeight - 240) { st2.shown += per * 2; renderList(box, o); }
+    }, { passive:true });
+  }
+}
+
+function renderPanelActive () {
+  document.querySelectorAll('.city-item').forEach(btn => btn.classList.toggle('active', btn.dataset.item === state.selected));
+}
+
+/* ---- 검색 펼침 ---- */
+const SEARCHDROPS = [];
+function sdBuild (inputId, boxId, listId, titleId, countId, fallback) {
+  const input = document.getElementById(inputId);
+  const box = document.getElementById(boxId);
+  const list = document.getElementById(listId);
+  if (!input || !box || !list) return;
+  SEARCHDROPS.push({ input, box, list, title: document.getElementById(titleId), count: document.getElementById(countId), fallback });
+}
+function sdRender () {
+  const items = state.items;
+  const q = state.query.trim();
+  SEARCHDROPS.forEach(d => {
+    renderList(d.list, { page: 50 });
+    if (d.title) d.title.innerHTML = q ? `‘<b>${q.replace(/[<>&]/g, '')}</b>’ 검색 결과` : d.fallback;
+    if (d.count) d.count.textContent = `${items.length}곳`;
+  });
+}
+function sdOpen (which) {
+  SEARCHDROPS.forEach(d => {
+    const on = !which || d.input === which;
+    d.box.classList.toggle('open', on);
+    if (on) sdRender();
+  });
+}
+function sdCloseAll () { SEARCHDROPS.forEach(d => d.box.classList.remove('open')); }
+function sdIsOpen () { return SEARCHDROPS.some(d => d.box.classList.contains('open')); }
+
+/* ---- 카드 ---- */
+function renderCard () {
+  const nameEl = document.getElementById('cardName');
+  const enEl = document.getElementById('cardEn');
+  const badge = document.getElementById('cardBadge');
+  const country = document.getElementById('cardCountry');
+  const facts = document.getElementById('cardFacts');
+  const note = document.getElementById('cardNote');
+  const legend = document.getElementById('cardLegend');
+  const poiRow = document.getElementById('poiRow');
+  poiRow.innerHTML = '';
+
+  const poi = state.poi ? POI_BY_ID[state.poi] : null;
+  if (poi) {
+    const unit = SGG_BY_CODE[poi.code];
+    nameEl.textContent = poi.name;
+    enEl.textContent = CAT_NAME[poi.cat];
+    badge.style.display = '';
+    badge.textContent = CAT_NAME[poi.cat];
+    badge.className = 'badge ' + (poi.cat === 'tour' ? 'met' : poi.cat === 'ind' ? 'ind' : 'tour');
+    country.textContent = `${SIDO_BY_CODE[unit.si].name} ${unit.name} · ${poi.addr || ''}`;
+    facts.innerHTML = `<span>유형 <b>${CAT_NAME[poi.cat]}</b></span><span>좌표 ${poi.lat.toFixed(4)}, ${poi.lng.toFixed(4)}</span>`;
+    note.textContent = poi.note || '';
+    legend.style.display = 'none';
+    poiRow.innerHTML = `<button class="poi-chip active" data-poi="__back"><span class="pi">↩</span>${unit.name} 현장 목록</button>`;
+    poiRow.querySelector('[data-poi="__back"]').addEventListener('click', () => {
+      state.poi = null; window.__mapState.poi = null;
+      poiMarkers.forEach(o => o.el.classList.remove('active'));
+      renderCard();
+    });
+    return;
+  }
+
+  const it = state.selected ? ITEM_BY_ID[state.selected] : null;
+  if (!it) {
+    nameEl.textContent = '🇰🇷 대한민국';
+    enEl.textContent = '';
+    badge.style.display = 'none';
+    country.textContent = `16개 시·도 · 230개 시·군·구 · 현장 포인트 ${POIS.length}곳`;
+    const nTour = POIS.filter(p => p.cat === 'tour').length, nFood = POIS.filter(p => p.cat === 'food').length,
+          nFilm = POIS.filter(p => p.cat === 'film').length, nInd = POIS.filter(p => p.cat === 'ind').length;
+    facts.innerHTML = `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span>`;
+    note.textContent = '지도 위 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 나타납니다. 위쪽 칩에서 현장 포인트 종류를 고르면 전국에 흩어진 촬영지·맛집을 한눈에 볼 수 있습니다.';
+    legend.style.display = 'flex';
+    return;
+  }
+
+  if (it.level === 'sido') {
+    const units = SGG.filter(u => u.si === it.code);
+    nameEl.textContent = it.name;
+    enEl.textContent = it.kind;
+    badge.style.display = '';
+    badge.textContent = it.badge;
+    badge.className = 'badge ' + it.type;
+    country.textContent = `시·도 · 시·군·구 ${units.length}곳`;
+    facts.innerHTML = `<span>면적 <b>${Math.round(it.area).toLocaleString()}</b>㎢</span><span>시·군·구 <b>${units.length}</b>곳</span>` +
+      `<span>현장 포인트 <b>${POIS.filter(p => units.some(u => u.code === p.code)).length}</b></span>`;
+    note.textContent = units.slice(0, 12).map(u => u.name).join(' · ') + (units.length > 12 ? ' …' : '');
+    legend.style.display = 'none';
+    return;
+  }
+
+  const sido = SIDO_BY_CODE[it.code.slice(0, 2)] || SIDO.find(s => s.name === it.sido);
+  nameEl.textContent = it.name;
+  enEl.textContent = it.kind || '';
+  badge.style.display = '';
+  badge.textContent = it.badge;
+  badge.className = 'badge ' + it.type;
+  country.textContent = `${it.sido}`;
+  facts.innerHTML = `<span>면적 <b>${it.area.toLocaleString()}</b>㎢</span>` +
+    `<span>유형 <b>${TYPE_NAME[it.type]}</b></span>` +
+    (it.gu && it.gu.length ? `<span>일반구 <b>${it.gu.join('·')}</b></span>` : '');
+  note.textContent = '';
+  legend.style.display = 'none';
+
+  const list = POIS_BY_SGG[it.code] || [];
+  if (!list.length) {
+    poiRow.innerHTML = `<span style="font-size:11px;color:var(--dim)">이 지역에는 등록된 현장 포인트가 없습니다.</span>`;
+    return;
+  }
+  poiRow.innerHTML = list.map(p => `<button class="poi-chip ${p.cat}" data-poi="${p.id}">
+      <span class="pi">${p.icon}</span>${p.name}</button>`).join('');
+  poiRow.querySelectorAll('.poi-chip').forEach(btn => btn.addEventListener('click', () => selectPoi(btn.dataset.poi)));
+}
+
+/* =====================================================================
+   7. UI
+   ===================================================================== */
+function syncViewUI () {
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+  const v = document.getElementById('viewVal');
+  if (v) v.textContent = state.view === '3d' ? '3D 하늘뷰' : '수직뷰(선명)';
+  window.__mapState.view = state.view;
+}
+
+function setBasemap (id) {
+  const bm = BASEMAP_BY_ID[id] || BASEMAP_BY_ID.satlabel;
+  state.basemap = bm.id;
+  window.__mapState.basemap = bm.id;
+  BASEMAP_LAYERS.forEach(l => {
+    try { map.setLayoutProperty(l, 'visibility', bm.layers.indexOf(l) >= 0 ? 'visible' : 'none'); } catch (e) {}
+  });
+  try { map.setMaxZoom(bm.maxzoom); } catch (e) {}
+  try { map.setPaintProperty('bg', 'background-color', bm.bg || '#08121a'); } catch (e) {}
+  document.querySelectorAll('#baseGrid .baseBtn').forEach(b => b.classList.toggle('active', b.dataset.base === bm.id));
+  const sel = document.getElementById('baseMobile'); if (sel) sel.value = bm.id;
+  const val = document.getElementById('baseVal'); if (val) val.textContent = bm.label;
+  const cr = document.getElementById('creditLine'); if (cr) cr.textContent = bm.credit + ' · MapLibre GL JS';
+}
+
+function buildBaseUI () {
+  const grid = document.getElementById('baseGrid');
+  if (!grid) return;
+  grid.innerHTML = BASEMAPS.map(b => `<button class="baseBtn" data-base="${b.id}" title="${b.label}"><span class="bi">${b.icon}</span>${b.label}</button>`).join('');
+  grid.querySelectorAll('.baseBtn').forEach(btn => btn.addEventListener('click', () => setBasemap(btn.dataset.base)));
+  const sel = document.getElementById('baseMobile');
+  if (sel) {
+    sel.innerHTML = BASEMAPS.map(b => `<option value="${b.id}">${b.icon} ${b.label}</option>`).join('');
+    sel.addEventListener('change', e => setBasemap(e.target.value));
+  }
+  setBasemap(state.basemap);
+}
+
+function refreshAll () {
+  state.listVersion++;
+  filtered();
+  updateRegionFilter();
+  updatePoiFilter();
+  updateCounts();
+  renderList(document.getElementById('listDesktop'));
+  renderList(document.getElementById('listSheet'), { page:60 });
+  sdRender();
+  scheduleLabels();
+}
+function updateCounts () {
+  const n = state.items.length;
+  const total = document.getElementById('countDesktop');
+  if (total) total.textContent = n;
+  const mt = document.getElementById('mtCount');
+  if (mt) mt.textContent = n + '곳';
+  const sub = document.getElementById('sheetSub');
+  if (sub) sub.textContent = `${new Set(state.items.filter(i => i.level === 'sgg').map(i => i.sido)).size}개 시·도 · ${n}곳`;
+  window.__mapState.filtered = n;
+}
+
+function buildUI () {
+  buildBaseUI(); buildSelects(); buildChips();
+  filtered(); renderList(document.getElementById('listDesktop')); updateCounts(); renderCard();
+
+  const sD = document.getElementById('searchDesktop');
+  const sM = document.getElementById('searchMobile');
+  const onSearch = (src, other) => {
+    state.query = src.value;
+    if (other && other.value !== src.value) other.value = src.value;
+    refreshAll();
+  };
+  if (sD) sD.addEventListener('input', () => onSearch(sD, sM));
+  if (sM) sM.addEventListener('input', () => onSearch(sM, sD));
+  sdBuild('searchDesktop', 'sdDesktop', 'sdListDesktop', 'sdTitleDesktop', 'sdCountDesktop', '전체 목록');
+  sdBuild('searchMobile', 'sdMobile', 'sdListMobile', 'sdTitleMobile', 'sdCountMobile', '전체 목록');
+  SEARCHDROPS.forEach(d => {
+    const open = () => sdOpen(d.input);
+    d.input.addEventListener('focus', open);
+    d.input.addEventListener('click', open);
+  });
+  document.addEventListener('click', e => {
+    if (!sdIsOpen()) return;
+    if (e.target.closest('.searchbox') || e.target.closest('.searchdrop')) return;
+    sdCloseAll();
+  });
+  document.querySelectorAll('[data-sd-close]').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); sdCloseAll(); }));
+
+  document.getElementById('viewSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-view]');
+    if (!b) return;
+    state.view = b.dataset.view;
+    syncViewUI();
+    if (state.selected) {
+      const it = ITEM_BY_ID[state.selected];
+      const cam = itemCamera(it);
+      flyTo({ center: cam.center, zoom: cam.zoom, pitch: state.view === '3d' ? 52 : 0, bearing: 0, duration: 800 });
+    } else {
+      flyTo({ center: map.getCenter().toArray(), zoom: map.getZoom(), pitch: state.view === '3d' ? 45 : 0, bearing: 0, duration: 800 });
+    }
+  });
+
+  const boundToggle = document.getElementById('boundsToggle');
+  boundToggle.addEventListener('click', () => {
+    state.boundsFill = !state.boundsFill;
+    boundToggle.setAttribute('aria-pressed', String(state.boundsFill));
+    try { map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? ['interpolate',['linear'],['zoom'], 5,0.20, 9,0.13, 13,0.07] : 0); } catch (e) {}
+  });
+  const labelToggle = document.getElementById('labelToggle');
+  labelToggle.addEventListener('click', () => {
+    state.labels = !state.labels;
+    labelToggle.setAttribute('aria-pressed', String(state.labels));
+    scheduleLabels();
+  });
+  document.getElementById('rotateToggle').addEventListener('click', e => {
+    state.rotate = !state.rotate;
+    e.currentTarget.setAttribute('aria-pressed', String(state.rotate));
+    if (state.rotate) startRotate(); else stopRotate();
+  });
+  document.getElementById('worldBtn').addEventListener('click', selectNation);
+
+  const step = dir => {
+    const pool = state.items.length ? state.items : ITEMS;
+    const idx = pool.findIndex(c => c.id === state.selected);
+    const next = pool[(idx + dir + pool.length) % pool.length];
+    if (next) selectItem(next.id);
+  };
+  document.getElementById('prevBtn').addEventListener('click', () => step(-1));
+  document.getElementById('nextBtn').addEventListener('click', () => step(1));
+
+  const sheet = document.getElementById('sheet');
+  const scrim = document.getElementById('scrim');
+  const openSheet = () => { sheet.classList.add('open'); scrim.classList.add('show'); toggleSettings(false); };
+  const closeSheetFn = () => { sheet.classList.remove('open'); scrim.classList.remove('show'); };
+  window.closeSheet = closeSheetFn;
+  document.getElementById('listBtn').addEventListener('click', openSheet);
+  document.getElementById('sheetClose').addEventListener('click', closeSheetFn);
+  scrim.addEventListener('click', closeSheetFn);
+  document.getElementById('ctrlBtn').addEventListener('click', () => document.body.classList.add('ctrl-open'));
+
+  const sBtn = document.getElementById('settingsBtn');
+  const controls = document.getElementById('controls');
+  function toggleSettings (force) {
+    const open = typeof force === 'boolean' ? force : !controls.classList.contains('open');
+    controls.classList.toggle('open', open);
+    sBtn.setAttribute('aria-expanded', String(open));
+  }
+  window.toggleSettings = toggleSettings;
+  sBtn.addEventListener('click', () => toggleSettings());
+
+  map.on('dragstart', () => {
+    if (state.rotate) {
+      state.rotate = false;
+      document.getElementById('rotateToggle').setAttribute('aria-pressed', 'false');
+      stopRotate();
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { sdCloseAll(); closeSheetFn(); toggleSettings(false); }
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.type === 'search' && sdIsOpen()) {
+      const first = document.querySelector('.searchdrop.open .city-item');
+      if (first) { e.preventDefault(); selectItem(first.dataset.item); sdCloseAll(); }
+    }
+  });
+
+  const pt = document.getElementById('poiTotal');
+  if (pt) pt.textContent = POIS.length.toLocaleString();
+}
+function closeSheet () { if (window.closeSheet) window.closeSheet(); }
+
+/* =====================================================================
+   8. 시작
+   ===================================================================== */
+async function loadBounds () {
+  const bust = '20261211';
+  const [sgg, sido] = await Promise.all([
+    fetch(`korea-sgg.geojson?v=${bust}`).then(r => r.json()),
+    fetch(`korea-sido.geojson?v=${bust}`).then(r => r.json()).catch(() => null)
+  ]);
+  DERIVED.sgg = sgg; DERIVED.sido = sido;
+  boundsLoaded = 2;
+}
+
+map.on('load', async () => {
+  const wv = worldView(ITEMS);
+  map.jumpTo({ center:wv.center, zoom:wv.zoom });
+  applyAtmosphere();
+  checkTopoFallback();
+  try { await loadBounds(); } catch (e) {
+    window.__mapErrors = (window.__mapErrors || []).concat(['bounds: ' + (e && e.message)]);
+    DERIVED.sgg = { type:'FeatureCollection', features:[] };
+  }
+  addRegionSources();
+  buildUI();
+  syncViewUI();
+  updateLOD();
+  updateLabels();
+  window.__mapState.pixelRatio = (typeof map.getPixelRatio === 'function') ? map.getPixelRatio() : null;
+  map.once('idle', () => {
+    window.__mapState.idle = true;
+    document.getElementById('loader').classList.add('hide');
+    updateLabels();
+    window.__ready = true;
+  });
+});
+
+map.on('error', e => {
+  const msg = String((e && e.error && e.error.message) || 'map error');
+  window.__mapErrors = (window.__mapErrors || []).concat([msg]);
+  console.error('maplibre:', msg);
+});
+</script>
+</body>
+</html>
