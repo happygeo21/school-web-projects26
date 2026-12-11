@@ -18,8 +18,7 @@ window.AFRICA_PHOTOS = {
   rift:        { q:'Great Rift Valley viewpoint Limuru Kenya' },
   naivasha:    { q:'Lake Naivasha, Kenya', cap:'나이바샤 호수 보트',
                  file:'Boat on Lake Naivasha.jpg', by:'Sabina Müller', lic:'CC BY-SA 4.0', date:'2020-01' },
-  crescent:    { q:'Crescent Island Game Sanctuary, Naivasha', cap:'크레센트 섬으로 가는 보트',
-                 file:'Morning visit to Crescent Island (13855175483).jpg', by:'Peter Dowley', lic:'CC BY 2.0', date:'2014-04' },
+  crescent:    { q:'Crescent Island Game Sanctuary, Naivasha' },   /* 공용 사진에 탑승객(어린이) 얼굴이 보여 넣지 않음 */
   nmuseum:     { q:'Nairobi National Museum', cap:'나이로비 국립박물관 정문',
                  file:'The National Museums of Kenya - Nairobi 02.jpg', by:'KeMang??', lic:'CC BY 4.0', date:'2025-08' },
   kicc:        { q:'Kenyatta International Convention Centre, Nairobi',
