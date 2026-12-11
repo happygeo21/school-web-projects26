@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080f15">
+<title>아프리카 7개국 25일 3D 여행 일정 지도 | 오지투어 세미프리</title>
+<meta name="description" content="인천을 출발해 케냐·탄자니아·잔지바르·짐바브웨·보츠와나·나미비아·남아공을 도는 24박 25일 세미프리 일정을 위성 3D 지형 위에서 일차별 이동 경로와 함께 보는 지도.">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════════ 데스크톱 좌측 패널 ══════════════════ -->
+  <aside id="panel">
+    <header>
+      <div class="kicker">오지투어 · 세미프리</div>
+      <h1>아프리카 <span class="em">7개국 25일</span></h1>
+      <p class="sub">인천 출발 · 케냐 · 탄자니아 · 잔지바르 · 짐바브웨 · 보츠와나 · 나미비아 · 남아공<br>
+        <b>24박 25일</b> · <b>일차별 이동 경로 · 3D 위성 지형</b></p>
+    </header>
+
+    <div class="depart">
+      <div class="depart-row">
+        <label for="startDate">출발일</label>
+        <input type="date" id="startDate" autocomplete="off">
+        <button id="clearDate" type="button" title="출발일 지우기" aria-label="출발일 지우기">✕</button>
+      </div>
+      <div class="depart-note" id="departNote">출발일을 고르면 25일 전체에 날짜·요일이 붙습니다</div>
+    </div>
+
+    <div class="daynav">
+      <button id="prevDay" class="navstep" type="button" aria-label="이전 일차">◀</button>
+      <button id="playBtn" class="playbtn" type="button"><span class="pi">▶</span><span id="playLabel">이동 재생</span></button>
+      <button id="nextDay" class="navstep" type="button" aria-label="다음 일차">▶</button>
+    </div>
+
+    <button id="allRoute" class="allroute" type="button">🧭 전체 25일 루트 보기</button>
+
+    <div class="chips" id="countryChips"></div>
+    <div class="countbar"><span id="countText">25일 전체</span><span id="distText"></span></div>
+    <div class="listwrap" id="dayList"></div>
+    <footer>
+      <b>지도</b> Esri World Imagery · <b>지형</b> AWS Terrarium DEM · MapLibre GL JS 4.7.1<br>
+      좌표는 공항·호텔·게이트 기준 근사치이며, 환승 지점은 항공편에 따라 달라 대권 중간점으로 표시합니다.
+    </footer>
+  </aside>
+
+  <!-- ══════════════════ 지도 ══════════════════ -->
+  <main id="mapWrap">
+    <div id="map" aria-label="아프리카 25일 여행 3D 지도"></div>
+
+    <div id="loader">
+      <div class="ring"></div>
+      <p id="loaderText">3D 위성 지형을 불러오는 중…</p>
+    </div>
+
+    <!-- 상단 플로팅 -->
+    <div id="topbar">
+      <div class="selwrap"><select id="baseSel" aria-label="배경지도 선택"></select></div>
+      <div class="seg" id="viewSeg" role="group" aria-label="시점 전환">
+        <button type="button" data-view="2d">2D</button>
+        <button type="button" data-view="3d" class="active">3D</button>
+      </div>
+      <button id="rotateBtn" class="iconbtn" type="button" aria-pressed="false" title="자동 회전">🔄</button>
+    </div>
+
+    <div id="legend">
+      <span><i class="lg-flight"></i>항공</span>
+      <span><i class="lg-vehicle"></i>전용차량</span>
+      <span><i class="lg-safari"></i>사파리 4WD</span>
+      <span><i class="lg-boat"></i>보트·페리</span>
+    </div>
+
+    <!-- 재생 배너 -->
+    <div id="banner" aria-live="polite">
+      <div class="bn-main">
+        <span class="bn-day" id="bnDay">전체 루트</span>
+        <span class="bn-title" id="bnTitle">이동 재생 준비</span>
+        <span class="bn-note" id="bnNote"></span>
+      </div>
+      <div class="bn-bar"><i id="bnBar"></i></div>
+      <button id="bnStop" class="bn-stop" type="button" aria-label="재생 멈추기">✕</button>
+    </div>
+
+    <!-- 데스크톱 상세 카드 -->
+    <div id="dayCard"></div>
+
+    <!-- 모바일 상단 -->
+    <div id="mobileTop">
+      <div class="mt-title">🌍 아프리카 7개국 25일
+        <input type="date" class="mt-dateinput" id="mStart" aria-label="출발일 선택" autocomplete="off">
+      </div>
+      <div class="mt-row">
+        <button id="mPrev" class="navstep sm" type="button" aria-label="이전 일차">◀</button>
+        <div class="selwrap mt-sel"><select id="mDay" aria-label="일차 선택"></select></div>
+        <button id="mNext" class="navstep sm" type="button" aria-label="다음 일차">▶</button>
+        <button id="mPlay" class="mplay" type="button" aria-label="이동 재생">▶</button>
+      </div>
+      <div class="chips mt-chips" id="mChips"></div>
+    </div>
+
+    <!-- 모바일 바텀시트 -->
+    <div id="scrim"></div>
+    <div id="sheet">
+      <button class="sh-grab" id="shGrab" type="button" aria-label="상세 펼치기"><span></span></button>
+      <div class="sh-head">
+        <span class="sh-hint" id="shHint">끌어 올리거나 ▾ 를 누르면 상세가 펼쳐집니다</span>
+        <button class="sh-close" id="shClose" type="button" aria-label="접기">▾</button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+
+    <div id="attrib">지도 © Esri · 지형 Mapzen/AWS · MapLibre</div>
+  </main>
+</div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="data/itinerary.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
