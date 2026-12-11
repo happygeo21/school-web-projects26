@@ -421,6 +421,32 @@
     .maplibregl-ctrl-group button{width:38px;height:38px}
     body.no-map #viewBtn{display:none}
   }
+
+  /* ================= v2.2 북쪽 나침반 · 구글 지도 연결 (2026-12-11) ================= */
+  .north-ctrl.maplibregl-ctrl{background:none;box-shadow:none;border-radius:50%}
+  .maplibregl-ctrl .north-btn{display:grid;place-items:center;width:42px;height:42px;padding:0;margin:0;border-radius:50%;
+    border:1px solid rgba(255,255,255,.3);background:rgba(8,17,24,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .maplibregl-ctrl .north-btn:not(:disabled):hover{background:rgba(14,30,40,.92);border-color:rgba(67,214,164,.75)}
+  .maplibregl-ctrl .north-btn.is-north{border-color:rgba(67,214,164,.55)}
+  .maplibregl-ctrl .north-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .north-btn svg{width:36px;height:36px;display:block;overflow:visible;pointer-events:none}
+  .north-btn .nc-n{font:900 9px/1 system-ui,-apple-system,sans-serif;fill:#ff6b6b}
+  a.navbtn{text-decoration:none;color:var(--txt)}
+  #gmapBtn[hidden]{display:none !important}
+  @media (max-width:900px){
+    .maplibregl-ctrl .north-btn{width:46px;height:46px}
+    .north-btn svg{width:38px;height:38px}
+  }
+  @media (max-width:900px){
+    /* 휴대폰: 버튼 줄을 설명 아래 한 줄로 내려 글이 좁아지지 않게 하고, 버튼은 줄 폭을 나눠 크게 누르게 한다 */
+    #cityCard .cc-main{flex:1 1 100%}
+    #cityCard .cc-nav{width:100%;gap:6px}
+    #cityCard .cc-nav .navbtn{flex:1 1 0;width:auto;min-width:0}
+    /* 구글 지도 버튼은 글자를 붙여 무엇인지 바로 알게 한다 */
+    #gmapBtn{padding:0 6px;display:flex;align-items:center;justify-content:center;gap:3px}
+    #gmapBtn::after{content:'구글';font-size:12px;font-weight:800}
+  }
 </style>
 </head>
 <body>
@@ -565,6 +591,7 @@
         <button class="navbtn" id="prevBtn" aria-label="목록의 이전 지역" title="이전 지역">▲</button>
         <button class="navbtn" id="nextBtn" aria-label="목록의 다음 지역" title="다음 지역">▼</button>
         <button class="navbtn" id="shareBtn" aria-label="지금 보는 화면 링크 복사" title="링크 복사 — 학생에게 보내면 같은 지역이 바로 열립니다">🔗</button>
+        <a class="navbtn" id="gmapBtn" target="_blank" rel="noopener noreferrer" hidden>📍</a>
       </div>
     </div>
 
@@ -817,9 +844,95 @@ const map = (function makeMap () {
 window.__map = map;
 window.__mapState.mapFail = MAP_FAIL;
 
+/* ---- v2.2 북쪽 나침반: 지도가 돌아가거나 기울어도 N이 늘 북쪽을 가리키고, 누르면 위쪽을 정북으로 되돌린다 ---- */
+function northUp () {
+  if (!MAP_LIVE) return;
+  if (state.rotate) {
+    state.rotate = false;
+    const t = document.getElementById('rotateToggle');
+    if (t) t.setAttribute('aria-pressed', 'false');
+    stopRotate();
+  }
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* 기울기(3D 하늘뷰)는 그대로 두고 방향만 정북으로 — 2D·3D 전환은 기존 시점 버튼이 맡는다 */
+  map.easeTo({ bearing:0, duration: reduce ? 0 : 600 });
+}
+class NorthControl {
+  onAdd (m) {
+    this._map = m;
+    const wrap = document.createElement('div');
+    wrap.className = 'maplibregl-ctrl north-ctrl';
+    wrap.innerHTML = '<button class="north-btn" id="northBtn" type="button">' +
+      '<svg viewBox="0 0 40 40" aria-hidden="true"><g class="nc-dial">' +
+      '<circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>' +
+      '<text class="nc-n" x="20" y="9.8" text-anchor="middle">N</text>' +
+      '<path d="M20 11.5 L24.2 20 L15.8 20 Z" fill="#ff5b5b"/>' +
+      '<path d="M20 28.5 L24.2 20 L15.8 20 Z" fill="#e9f0f6"/>' +
+      '<circle cx="20" cy="20" r="1.7" fill="#0b1620"/></g></svg></button>';
+    this._wrap = wrap;
+    this._btn = wrap.querySelector('button');
+    this._dial = wrap.querySelector('.nc-dial');
+    this._deg = null;
+    this._sync = () => this.sync();
+    this._btn.addEventListener('click', northUp);
+    m.on('rotate', this._sync);
+    this.sync();
+    return wrap;
+  }
+  onRemove () {
+    this._map.off('rotate', this._sync);
+    if (this._wrap.parentNode) this._wrap.parentNode.removeChild(this._wrap);
+  }
+  sync () {
+    const b = this._map.getBearing() || 0;
+    this._dial.setAttribute('transform', 'rotate(' + (-b).toFixed(2) + ' 20 20)');
+    let deg = Math.round(((b % 360) + 360) % 360);
+    if (deg === 360) deg = 0;
+    window.__mapState.bearing = deg;
+    if (deg === this._deg) return;
+    this._deg = deg;
+    this._btn.classList.toggle('is-north', deg === 0);
+    const label = deg === 0
+      ? '나침반 — 지금 위쪽이 정북(N)입니다'
+      : '나침반 — 지도가 ' + deg + '° 돌아가 있어요. 누르면 위쪽을 정북으로 맞춥니다';
+    this._btn.setAttribute('aria-label', label);
+    this._btn.title = label;
+  }
+}
+
+/* ---- v2.2 구글 지도 연결: API 키 없는 공개 주소, 이름 대신 좌표로 열어 같은 이름의 다른 곳이 열리지 않게 한다 ---- */
+function gmapUrl (lat, lng, zoom) {
+  const ll = Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6);
+  if (zoom == null) return 'https://www.google.com/maps/search/?api=1&query=' + ll;   /* 현장 포인트: 그 자리에 핀 */
+  return 'https://www.google.com/maps/@?api=1&map_action=map&center=' + ll + '&zoom=' + zoom;   /* 도시·지역: 그 범위를 보여 줌 */
+}
+function syncGmap (place) {
+  const a = document.getElementById('gmapBtn');
+  if (!a) return;
+  if (!place || !isFinite(place.lat) || !isFinite(place.lng)) {
+    a.hidden = true;
+    a.removeAttribute('href');
+    window.__mapState.gmap = null;
+    return;
+  }
+  a.hidden = false;
+  a.href = gmapUrl(place.lat, place.lng, place.zoom);
+  const label = '구글 지도에서 ‘' + place.name + '’ 열기 (새 탭)';
+  a.title = label;
+  a.setAttribute('aria-label', label);
+  window.__mapState.gmap = a.href;
+}
+
+/* 시·도·시·군·구 면적으로 구글 지도 확대 수준을 고른다 — 휴대폰 화면에 그 지역이 대략 다 들어오게 */
+function gmapZoomForArea (area) {
+  const side = Math.sqrt(Math.max(1, Number(area) || 400));
+  return Math.min(14, Math.max(7, Math.floor(Math.log2(41200 / side))));
+}
 if (MAP_LIVE) {
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch:true, showZoom:true, showCompass:true }), 'bottom-right');
+  /* 오른쪽 아래 위에서부터: 북쪽 나침반 → 확대·축소 → 축척 (bottom 위치는 나중에 넣은 것이 위로 쌓인다) */
   map.addControl(new maplibregl.ScaleControl({ maxWidth:110, unit:'metric' }), 'bottom-right');
+  map.addControl(new maplibregl.NavigationControl({ showZoom:true, showCompass:false }), 'bottom-right');
+  map.addControl(new NorthControl(), 'bottom-right');
 }
 
 function applyAtmosphere () {
@@ -1759,6 +1872,7 @@ function renderCard () {
       renderCard();
       writeHash();
     });
+    syncGmap({ name: poiLabel(poi), lat: poi.lat, lng: poi.lng, zoom: null });
     return;
   }
 
@@ -1780,6 +1894,7 @@ function renderCard () {
       `<span>면적 <b>${Math.round(areaAll).toLocaleString()}</b>㎢</span><span>현장 포인트 <b>${nPoi}</b></span>`;
     note.textContent = `${rg.name}에서 지금 조건에 맞는 ${units.length}곳의 경계가 지도에 표시됩니다. 왼쪽 목록에서 시·도를 누르거나 지도에서 시·군·구를 눌러 들어가 보세요.`;
     legend.style.display = 'flex';
+    syncGmap(null);
     return;
   }
   if (!it) {
@@ -1794,6 +1909,7 @@ function renderCard () {
       `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span><span>교통·철도 <b>${nTr}</b></span>`;
     note.textContent = '230곳 = 기초자치단체 227곳(시 70·특례시 5·군 82·구 70) + 세종특별자치시 1곳 + 제주 행정시 2곳(제주·서귀포). 위쪽 5대 권역 칩을 누르면 그 권역의 시·군·구가 목록과 지도 경계에 함께 나타나고, 지도에서 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 보입니다. ‘🚄 교통·철도’를 누르면 고속철도·일반철도 노선도 위에 역·공항·항만이 함께 나타납니다.';
     legend.style.display = 'flex';
+    syncGmap(null);
     return;
   }
 
@@ -1810,6 +1926,7 @@ function renderCard () {
       `<span>현장 포인트 <b>${POIS.filter(p => units.some(u => u.code === p.code)).length}</b></span>`;
     note.textContent = units.slice(0, 12).map(u => u.name).join(' · ') + (units.length > 12 ? ' …' : '');
     legend.style.display = 'none';
+    syncGmap({ name: it.name, lat: it.lat, lng: it.lng, zoom: gmapZoomForArea(it.area) });
     return;
   }
 
@@ -1826,6 +1943,7 @@ function renderCard () {
     (it.gu && it.gu.length ? `<span>일반구 <b>${it.gu.join('·')}</b></span>` : '');
   note.textContent = '';
   legend.style.display = 'none';
+  syncGmap({ name: it.sido + ' ' + it.name, lat: it.lat, lng: it.lng, zoom: gmapZoomForArea(it.area) });
   if (srcEl) srcEl.innerHTML = '출처 · <b>문화체육관광부·한국관광공사 · 해양수산부 · 산업통상자원부·한국산업단지공단 · 블루리본 서베이 · 소상공인시장진흥공단 · 한국문화정보원</b>';
 
   const all = POIS_BY_SGG[it.code] || [];

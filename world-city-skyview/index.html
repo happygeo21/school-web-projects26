@@ -375,6 +375,28 @@
     #toast{top:calc(var(--mt-h,148px) + 54px);bottom:auto;transform:translate(-50%,-8px)}
     #toast.show{transform:translate(-50%,0)}
   }
+
+  /* ================= v2.2 북쪽 나침반 · 구글 지도 연결 (2026-12-11) ================= */
+  .north-ctrl.maplibregl-ctrl{background:none;box-shadow:none;border-radius:50%}
+  .maplibregl-ctrl .north-btn{display:grid;place-items:center;width:42px;height:42px;padding:0;margin:0;border-radius:50%;
+    border:1px solid rgba(255,255,255,.3);background:rgba(8,17,24,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .maplibregl-ctrl .north-btn:not(:disabled):hover{background:rgba(14,30,40,.92);border-color:rgba(67,214,164,.75)}
+  .maplibregl-ctrl .north-btn.is-north{border-color:rgba(67,214,164,.55)}
+  .maplibregl-ctrl .north-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .north-btn svg{width:36px;height:36px;display:block;overflow:visible;pointer-events:none}
+  .north-btn .nc-n{font:900 9px/1 system-ui,-apple-system,sans-serif;fill:#ff6b6b}
+  a.navbtn{text-decoration:none;color:var(--txt)}
+  #gmapBtn[hidden]{display:none !important}
+  @media (max-width:900px){
+    .maplibregl-ctrl .north-btn{width:46px;height:46px}
+    .north-btn svg{width:38px;height:38px}
+  }
+  @media (max-width:900px){
+    /* 휴대폰: 나침반·확대 버튼이 설명 카드 밑에 가리지 않게 카드 위로 올린다 */
+    .maplibregl-ctrl-bottom-right{bottom:calc(var(--card-h,180px) + 14px)}
+    .maplibregl-ctrl-group button{width:38px;height:38px}
+  }
 </style>
 </head>
 <body>
@@ -490,6 +512,7 @@
         <button class="navbtn" id="prevBtn" data-label="이전" aria-label="이전 도시" title="이전 도시">▲</button>
         <button class="navbtn" id="nextBtn" data-label="다음" aria-label="다음 도시" title="다음 도시">▼</button>
         <button class="navbtn" id="shareBtn" data-label="링크" aria-label="지금 보는 화면 링크 복사" title="링크 복사 — 학생에게 보내면 같은 도시가 바로 열립니다">🔗</button>
+        <a class="navbtn" id="gmapBtn" data-label="구글" target="_blank" rel="noopener noreferrer" hidden>📍</a>
       </div>
     </div>
 
@@ -876,9 +899,90 @@ const map = (function makeMap () {
 window.__map = map;
 window.__mapState.mapFail = MAP_FAIL;
 
+/* ---- v2.2 북쪽 나침반: 지도가 돌아가거나 기울어도 N이 늘 북쪽을 가리키고, 누르면 위쪽을 정북으로 되돌린다 ---- */
+function northUp () {
+  if (!MAP_LIVE) return;
+  if (state.rotate) {
+    state.rotate = false;
+    const t = document.getElementById('rotateToggle');
+    if (t) t.setAttribute('aria-pressed', 'false');
+    stopRotate();
+  }
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* 기울기(3D 하늘뷰)는 그대로 두고 방향만 정북으로 — 2D·3D 전환은 기존 시점 버튼이 맡는다 */
+  map.easeTo({ bearing:0, duration: reduce ? 0 : 600 });
+}
+class NorthControl {
+  onAdd (m) {
+    this._map = m;
+    const wrap = document.createElement('div');
+    wrap.className = 'maplibregl-ctrl north-ctrl';
+    wrap.innerHTML = '<button class="north-btn" id="northBtn" type="button">' +
+      '<svg viewBox="0 0 40 40" aria-hidden="true"><g class="nc-dial">' +
+      '<circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>' +
+      '<text class="nc-n" x="20" y="9.8" text-anchor="middle">N</text>' +
+      '<path d="M20 11.5 L24.2 20 L15.8 20 Z" fill="#ff5b5b"/>' +
+      '<path d="M20 28.5 L24.2 20 L15.8 20 Z" fill="#e9f0f6"/>' +
+      '<circle cx="20" cy="20" r="1.7" fill="#0b1620"/></g></svg></button>';
+    this._wrap = wrap;
+    this._btn = wrap.querySelector('button');
+    this._dial = wrap.querySelector('.nc-dial');
+    this._deg = null;
+    this._sync = () => this.sync();
+    this._btn.addEventListener('click', northUp);
+    m.on('rotate', this._sync);
+    this.sync();
+    return wrap;
+  }
+  onRemove () {
+    this._map.off('rotate', this._sync);
+    if (this._wrap.parentNode) this._wrap.parentNode.removeChild(this._wrap);
+  }
+  sync () {
+    const b = this._map.getBearing() || 0;
+    this._dial.setAttribute('transform', 'rotate(' + (-b).toFixed(2) + ' 20 20)');
+    let deg = Math.round(((b % 360) + 360) % 360);
+    if (deg === 360) deg = 0;
+    window.__mapState.bearing = deg;
+    if (deg === this._deg) return;
+    this._deg = deg;
+    this._btn.classList.toggle('is-north', deg === 0);
+    const label = deg === 0
+      ? '나침반 — 지금 위쪽이 정북(N)입니다'
+      : '나침반 — 지도가 ' + deg + '° 돌아가 있어요. 누르면 위쪽을 정북으로 맞춥니다';
+    this._btn.setAttribute('aria-label', label);
+    this._btn.title = label;
+  }
+}
+
+/* ---- v2.2 구글 지도 연결: API 키 없는 공개 주소, 이름 대신 좌표로 열어 같은 이름의 다른 곳이 열리지 않게 한다 ---- */
+function gmapUrl (lat, lng, zoom) {
+  const ll = Number(lat).toFixed(6) + ',' + Number(lng).toFixed(6);
+  if (zoom == null) return 'https://www.google.com/maps/search/?api=1&query=' + ll;   /* 현장 포인트: 그 자리에 핀 */
+  return 'https://www.google.com/maps/@?api=1&map_action=map&center=' + ll + '&zoom=' + zoom;   /* 도시·지역: 그 범위를 보여 줌 */
+}
+function syncGmap (place) {
+  const a = document.getElementById('gmapBtn');
+  if (!a) return;
+  if (!place || !isFinite(place.lat) || !isFinite(place.lng)) {
+    a.hidden = true;
+    a.removeAttribute('href');
+    window.__mapState.gmap = null;
+    return;
+  }
+  a.hidden = false;
+  a.href = gmapUrl(place.lat, place.lng, place.zoom);
+  const label = '구글 지도에서 ‘' + place.name + '’ 열기 (새 탭)';
+  a.title = label;
+  a.setAttribute('aria-label', label);
+  window.__mapState.gmap = a.href;
+}
+
 if (MAP_LIVE) {
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch:true, showZoom:true, showCompass:true }), 'bottom-right');
+  /* 오른쪽 아래 위에서부터: 북쪽 나침반 → 확대·축소 → 축척 (bottom 위치는 나중에 넣은 것이 위로 쌓인다) */
   map.addControl(new maplibregl.ScaleControl({ maxWidth:110, unit:'metric' }), 'bottom-right');
+  map.addControl(new maplibregl.NavigationControl({ showZoom:true, showCompass:false }), 'bottom-right');
+  map.addControl(new NorthControl(), 'bottom-right');
 }
 
 function applyAtmosphere () {
@@ -1538,6 +1642,7 @@ function renderCard () {
     country.textContent = `${COUNTRIES.length}개국 ${ITEMS.length}곳 · 필터로 수도·공업항구·관광지를 골라 보세요`;
     note.textContent = '지도 위의 점을 누르면 그곳으로 날아가 하늘에서 내려다봅니다. 도시를 고르면 항구·산업단지·지형 같은 현장 포인트가 나타납니다.';
     legend.style.display = 'flex';
+    syncGmap(null);
     return;
   }
   const co = COUNTRY_BY_CODE[city.c];
@@ -1549,6 +1654,9 @@ function renderCard () {
   country.textContent = `${co.flag} ${co.name} · ${CONTINENT_NAME[co.continent]} · ${city.short}`;
   note.textContent = city.note;
   legend.style.display = 'none';
+  const selPoi = state.poi ? city.pois.find(x => x.id === state.poi) : null;
+  syncGmap(selPoi ? { name: selPoi.name, lat: selPoi.lat, lng: selPoi.lng, zoom: null }
+                  : { name: city.name, lat: city.lat, lng: city.lng, zoom: Math.min(15, Math.max(4, Math.round(city.zoom || 11))) });
 
   const chips = [`<button class="poi-chip ${state.poi ? '' : 'active'}" data-poi="__city"><span class="pi">🏙️</span>도시 전경</button>`]
     .concat(city.pois.map(p => `<button class="poi-chip ${state.poi === p.id ? 'active' : ''}" data-poi="${p.id}">
@@ -1856,6 +1964,12 @@ function initMobile () {
     if (h) root.style.setProperty('--mt-h', h + 'px');
   };
   if (window.ResizeObserver && top) new ResizeObserver(measure).observe(top);
+  /* 설명 카드 높이 — 휴대폰에서 나침반·확대 버튼을 카드 위로 올리는 데 쓴다 */
+  const cardEl = document.getElementById('cityCard');
+  const measureCard = () => { if (cardEl) root.style.setProperty('--card-h', Math.round(cardEl.getBoundingClientRect().height) + 'px'); };
+  if (window.ResizeObserver && cardEl) new ResizeObserver(measureCard).observe(cardEl);
+  window.addEventListener('resize', measureCard);
+  measureCard();
   window.addEventListener('resize', measure);
   window.addEventListener('orientationchange', () => setTimeout(() => { measure(); mapResize(); }, 250));
 
