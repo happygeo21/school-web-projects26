@@ -24,6 +24,7 @@ const KIND_NAME = {
   mountain:'산', hub:'환승'
 };
 const WEEKDAY = ['일','월','화','수','목','금','토'];
+const PHOTOS = window.AFRICA_PHOTOS || {};
 
 /* ══════════════════ 1. 기하 도우미 ══════════════════ */
 const R = Math.PI / 180;
@@ -462,8 +463,12 @@ function focusPlace (id) {
     '<div class="pp-meta">' + (c ? '<span class="pp-tag">' + c.flag + ' ' + esc(c.short) + '</span>' : '') +
       '<span class="pp-tag">' + (KIND_ICON[p.kind] || '📍') + ' ' + esc(KIND_NAME[p.kind] || '지점') + '</span></div>' +
     (days ? '<div class="pp-days">방문 ' + esc(days) + '</div>' : '') +
+    '<div class="pp-coord">📍 ' + dmLatLng(p.lat, p.lng) + ' <small>(' + decLatLng(p.lat, p.lng) + ')</small></div>' +
+    (PHOTOS[id] && PHOTOS[id].file ? '<img class="pp-img" loading="lazy" decoding="async" width="320" height="200" alt="' + esc(p.name) + ' 사진" src="' + photoSrc(PHOTOS[id].file, 400) + '">' +
+      '<div class="pp-credit">' + photoCredit(PHOTOS[id]) + '</div>' : '') +
+    '<a class="pp-gm" href="' + gmapURL(id) + '" target="_blank" rel="noopener">구글 지도에서 보기 ↗</a>' +
     '</div>';
-  new maplibregl.Popup({ closeButton:true, offset:18, maxWidth:'280px', className:'trip-pop' })
+  new maplibregl.Popup({ closeButton:true, offset:18, maxWidth:'300px', className:'trip-pop' })
     .setLngLat([p.lng, p.lat]).setHTML(html).addTo(map);
 }
 
@@ -608,15 +613,69 @@ function legsHTML (day) {
     }).join('') + '</ol></div>';
 }
 
-function poiChips (day) {
-  return '<div class="dc-sec"><h3>지점 · ' + day._pins.length + '</h3><div class="poi-chips">' +
-    day._pins.map(id => {
-      const p = PLACES[id];
-      if (!p) return '';
-      const isStay = id === day.stayPlace;
-      return '<button class="poi-chip' + (isStay ? ' stay' : '') + '" type="button" data-place="' + id + '">' +
-        (isStay ? '🛏️' : (KIND_ICON[p.kind] || '📍')) + ' ' + esc(shortName(p.name)) + '</button>';
-    }).join('') + '</div></div>';
+/* ══════════════════ 좌표 · 사진 · 구글 지도 ══════════════════ */
+/* 도·분 표기: 앱 좌표가 약 0.01° 근사치라 초(″)는 쓰지 않는다 */
+function dm (v, pos, neg) {
+  const a = Math.abs(v);
+  let d = Math.floor(a), m = Math.round((a - d) * 60);
+  if (m === 60) { d += 1; m = 0; }
+  return d + '°' + (m < 10 ? '0' : '') + m + '′' + (v >= 0 ? pos : neg);
+}
+function dmLatLng (lat, lng) { return dm(lat, 'N', 'S') + ' ' + dm(lng, 'E', 'W'); }
+function decLatLng (lat, lng) { return lat.toFixed(3) + ', ' + lng.toFixed(3); }
+function gmapURL (id) {
+  const p = PLACES[id], ph = PHOTOS[id];
+  const q = ph && ph.q ? ph.q : p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+const LIC_URL = {
+  'CC BY 2.0':'https://creativecommons.org/licenses/by/2.0/',
+  'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/',
+  'CC BY-SA 3.0':'https://creativecommons.org/licenses/by-sa/3.0/',
+  'CC BY-SA 4.0':'https://creativecommons.org/licenses/by-sa/4.0/',
+  'CC0':'https://creativecommons.org/publicdomain/zero/1.0/'
+};
+function photoSrc (file, w) {
+  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=' + w;
+}
+function photoPage (file) {
+  return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_'));
+}
+function photoCredit (ph) {
+  const lic = LIC_URL[ph.lic] ? '<a href="' + LIC_URL[ph.lic] + '" target="_blank" rel="noopener">' + esc(ph.lic) + '</a>' : esc(ph.lic);
+  const when = ph.date ? (/^업로드/.test(ph.date) ? ph.date : '촬영 ' + ph.date) : '촬영일 정보 없음';
+  return '📷 ' + (ph.by ? esc(ph.by) : '작가는 원본 페이지 참조') + ' · ' + lic + ' · ' + esc(when) +
+    ' · <a href="' + photoPage(ph.file) + '" target="_blank" rel="noopener">위키미디어 공용 원본</a>';
+}
+const NO_PHOTO_KIND = { hotel:1, airport:1, hub:1 };
+function placeRow (id, isStay) {
+  const p = PLACES[id];
+  const ph = PHOTOS[id];
+  const icon = isStay ? '🛏️' : (KIND_ICON[p.kind] || '📍');
+  const coord = '<span class="pl-coord" title="위도·경도 (지도 시각화용 근사치)">📍 ' + dmLatLng(p.lat, p.lng) +
+    ' <small>(' + decLatLng(p.lat, p.lng) + ')</small></span>';
+  const acts = '<div class="pl-acts">' +
+      '<button class="pl-btn" type="button" data-place="' + id + '">지도에서 보기</button>' +
+      '<a class="pl-btn gm" href="' + gmapURL(id) + '" target="_blank" rel="noopener" ' +
+        'aria-label="' + esc(p.name) + ' 구글 지도 새 탭으로 열기">구글 지도 ↗</a>' +
+    '</div>';
+  const photo = ph && ph.file && !p.virtual ?
+    '<figure class="pl-fig"><img loading="lazy" decoding="async" width="640" height="400" alt="' + esc(p.name) + ' 사진" ' +
+      'src="' + photoSrc(ph.file, 640) + '"><figcaption>' + photoCredit(ph) + '</figcaption></figure>' : '';
+  return '<div class="pl-card' + (photo ? ' has-photo' : '') + '">' + photo +
+    '<div class="pl-body"><b class="pl-name">' + icon + ' ' + esc(p.name) + '</b>' +
+      (p.sub ? '<small class="pl-sub">' + esc(p.sub) + '</small>' : '') + coord + acts + '</div></div>';
+}
+function placesHTML (day) {
+  const pins = day._pins.filter(id => PLACES[id]);
+  const sights = pins.filter(id => !NO_PHOTO_KIND[PLACES[id].kind] && id !== day.stayPlace);
+  const others = pins.filter(id => sights.indexOf(id) < 0);
+  return '<div class="dc-sec"><h3>명소 사진 · 위치 · ' + pins.length + '곳</h3>' +
+    (sights.length ? '<div class="pl-list">' + sights.map(id => placeRow(id, false)).join('') + '</div>' : '') +
+    (others.length ? '<div class="pl-list compact">' + others.map(id => placeRow(id, id === day.stayPlace)).join('') + '</div>' : '') +
+    '<p class="pl-note">좌표는 지도 시각화용 근사치(약 0.01°)입니다. 사진은 위키미디어 공용의 재사용 허용 사진이며, ' +
+      '구글 지도는 새 탭에서 열립니다.</p></div>';
 }
 
 function cardHTML (day) {
@@ -647,7 +706,7 @@ function cardHTML (day) {
       '</div></div>' +
       (tips.length ? '<div class="dc-sec"><h3>준비물 · 유의사항</h3><ul class="tips">' +
         tips.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
-      poiChips(day) +
+      placesHTML(day) +
     '</div>' +
     '<div class="dc-foot-note">' + c.map(x => x.flag + ' ' + esc(x.name)).join(' · ') +
       ' · 좌표는 근사치입니다.</div>';
@@ -709,7 +768,11 @@ function bindCardActions (root) {
   root.querySelectorAll('[data-sched]').forEach(b => b.addEventListener('click', openSched));
   root.querySelectorAll('.leg-btn').forEach(b => b.addEventListener('click', () =>
     focusSegment(+b.dataset.day, +b.dataset.seg)));
-  root.querySelectorAll('.poi-chip').forEach(b => b.addEventListener('click', () => focusPlace(b.dataset.place)));
+  root.querySelectorAll('.poi-chip, .pl-btn[data-place]').forEach(b => b.addEventListener('click', () => focusPlace(b.dataset.place)));
+  root.querySelectorAll('.pl-fig img').forEach(img => img.addEventListener('error', () => {
+    const f = img.closest('.pl-fig');
+    if (f) { img.remove(); f.classList.add('broken'); f.insertAdjacentHTML('afterbegin', '<span class="pl-broken">사진을 불러오지 못했어요. 아래 원본 링크로 볼 수 있어요.</span>'); }
+  }, { once:true }));
 }
 
 function renderCard () {
@@ -1113,6 +1176,127 @@ function setView (mode) {
     setTimeout(() => { if (!state.camera3d) map.easeTo({ pitch:0, bearing:0, duration:700, essential:true }); }, 60);
   }
 }
+/* ══════════════════ 위선·경선 격자 · 좌표 표시 ══════════════════
+   적도·남북회귀선·본초자오선은 색을 달리해 구분한다.
+   회귀선 위도는 23°26′(23.436°)로 둔다(자전축 기울기에 따라 해마다 아주 조금 변함). */
+const TROPIC = 23.436;
+const GRAT_SPECIAL = [
+  { k:'eq',  lat:0,        name:'적도 0°' },
+  { k:'trn', lat:TROPIC,   name:'북회귀선 23°26′N' },
+  { k:'trs', lat:-TROPIC,  name:'남회귀선 23°26′S' }
+];
+let gratOn = false, gratStep = 0, gratMarkers = [];
+function gratStepFor (z) { return z < 3.6 ? 10 : z < 5.6 ? 5 : z < 7.6 ? 1 : 0.5; }
+function gratFC () {
+  const z = map.getZoom();
+  let step = gratStepFor(z);
+  let w = -180, e = 180, sLat = -80, nLat = 80;
+  if (step < 10) {
+    const b = map.getBounds();
+    const dx = (b.getEast() - b.getWest()) * 0.5, dy = (b.getNorth() - b.getSouth()) * 0.5;
+    w = Math.max(-180, b.getWest() - dx); e = Math.min(180, b.getEast() + dx);
+    sLat = Math.max(-80, b.getSouth() - dy); nLat = Math.min(80, b.getNorth() + dy);
+    while (((e - w) / step + (nLat - sLat) / step) > 160) step *= 2;
+  }
+  gratStep = step;
+  const f = [];
+  const lng0 = Math.ceil(w / step) * step, lat0 = Math.ceil(sLat / step) * step;
+  for (let x = lng0; x <= e + 1e-9; x += step) {
+    const lng = +x.toFixed(4), pts = [];
+    for (let y = sLat; y < nLat; y += Math.min(step, 5)) pts.push([lng, y]);
+    pts.push([lng, nLat]);
+    f.push({ type:'Feature', properties:{ k: lng === 0 ? 'pm' : 'g' }, geometry:{ type:'LineString', coordinates:pts } });
+  }
+  for (let y = lat0; y <= nLat + 1e-9; y += step) {
+    const lat = +y.toFixed(4); if (lat === 0) continue;
+    const pts = [];
+    for (let x = w; x < e; x += Math.min(step, 5)) pts.push([x, lat]);
+    pts.push([e, lat]);
+    f.push({ type:'Feature', properties:{ k:'g' }, geometry:{ type:'LineString', coordinates:pts } });
+  }
+  GRAT_SPECIAL.forEach(sp => {
+    const pts = []; for (let x = -180; x < 180; x += 5) pts.push([x, sp.lat]); pts.push([180, sp.lat]);
+    f.push({ type:'Feature', properties:{ k:sp.k }, geometry:{ type:'LineString', coordinates:pts } });
+  });
+  return { type:'FeatureCollection', features:f };
+}
+function buildGratLayers () {
+  if (map.getSource('grat')) return;
+  map.addSource('grat', { type:'geojson', data:{ type:'FeatureCollection', features:[] } });
+  const before = map.getLayer('r-dim') ? 'r-dim' : undefined;
+  map.addLayer({ id:'grat-line', type:'line', source:'grat', filter:['==', ['get', 'k'], 'g'],
+    layout:{ visibility:'none' },
+    paint:{ 'line-color':'#ffffff', 'line-opacity':0.32, 'line-width':0.8 } }, before);
+  map.addLayer({ id:'grat-special', type:'line', source:'grat', filter:['!=', ['get', 'k'], 'g'],
+    layout:{ visibility:'none' },
+    paint:{
+      'line-color':['match', ['get', 'k'], 'eq', '#ff6b5e', 'pm', '#7fc8ff', '#ffd36b'],
+      'line-opacity':0.9,
+      'line-width':['match', ['get', 'k'], 'eq', 2, 1.6],
+      'line-dasharray':['match', ['get', 'k'], 'eq', ['literal', [1, 0]], 'pm', ['literal', [1, 0]], ['literal', [4, 3]]]
+    } }, before);
+}
+function gratLabel (txt, cls) {
+  const el = document.createElement('div');
+  el.className = 'grat-lbl' + (cls ? ' ' + cls : '');
+  el.textContent = txt;
+  return el;
+}
+function fmtDeg (v, pos, neg) {
+  if (v === 0) return '0°';
+  const a = Math.abs(v);
+  return (a % 1 ? a.toFixed(1) : a) + '°' + (v > 0 ? pos : neg);
+}
+function updateGrat () {
+  if (!MAP_LIVE || !gratOn || !map.getSource('grat')) return;
+  map.getSource('grat').setData(gratFC());
+  gratMarkers.forEach(m => m.remove()); gratMarkers = [];
+  const c = map.getCenter(), b = map.getBounds(), step = gratStep;
+  const add = (lng, lat, txt, cls) => {
+    const vert = cls === 'lng' || cls === 'sp-pm';
+    gratMarkers.push(new maplibregl.Marker({ element:gratLabel(txt, cls), anchor: vert ? 'bottom' : 'left',
+      offset: vert ? [0, -3] : [4, 0] }).setLngLat([lng, lat]).addTo(map));
+  };
+  for (let y = Math.ceil(b.getSouth() / step) * step; y <= b.getNorth() + 1e-9; y += step) {
+    const lat = +y.toFixed(4);
+    if (lat === 0 || Math.abs(lat) > 80) continue;
+    add(c.lng, lat, fmtDeg(lat, 'N', 'S'));
+  }
+  GRAT_SPECIAL.forEach(sp => { if (sp.lat >= b.getSouth() && sp.lat <= b.getNorth()) add(c.lng, sp.lat, sp.name, 'sp-' + sp.k); });
+  for (let x = Math.ceil(b.getWest() / step) * step; x <= b.getEast() + 1e-9; x += step) {
+    const lng = +x.toFixed(4);
+    if (lng === 0) { add(0, c.lat, '본초자오선 0°', 'sp-pm'); continue; }
+    if (Math.abs(lng) > 180) continue;
+    add(lng, c.lat, fmtDeg(lng, 'E', 'W'), 'lng');
+  }
+}
+function setGrat (on) {
+  gratOn = !!on && MAP_LIVE;
+  const btn = document.getElementById('gratBtn');
+  if (btn) btn.setAttribute('aria-pressed', String(gratOn));
+  if (MAP_LIVE) {
+    buildGratLayers();
+    ['grat-line', 'grat-special'].forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', gratOn ? 'visible' : 'none'); });
+  }
+  if (gratOn) updateGrat(); else { gratMarkers.forEach(m => m.remove()); gratMarkers = []; }
+  const pill = document.getElementById('coordPill');
+  if (pill) pill.hidden = !gratOn;
+  document.body.classList.toggle('grat-on', gratOn);
+  updateCoordPill();
+  try { localStorage.setItem('africa25.grat', gratOn ? '1' : '0'); } catch (e) {}
+}
+let pillCursor = null, pillRAF = 0;
+function updateCoordPill () {
+  if (pillRAF) return;
+  pillRAF = requestAnimationFrame(() => {
+    pillRAF = 0;
+    const pill = document.getElementById('coordPill');
+    if (!pill || pill.hidden || !MAP_LIVE) return;
+    const ll = pillCursor || map.getCenter();
+    pill.innerHTML = '<b>' + (pillCursor ? '커서' : '중심') + '</b> ' + dmLatLng(ll.lat, ll.lng) +
+      ' <small>' + decLatLng(ll.lat, ll.lng) + '</small>';
+  });
+}
 /* 나침반: 지도의 방위각만큼 바늘을 반대로 돌려 빨간 쪽이 늘 북쪽을 가리키게 한다 */
 function updateCompass () {
   const svg = document.getElementById('northNeedle'), btn = document.getElementById('northBtn');
@@ -1150,7 +1334,8 @@ function stopRotate () {
 function sheetLabel (open) {
   const b = document.getElementById('shClose'), h = document.getElementById('shHint');
   if (b) { b.textContent = open ? '▾ 접기' : '▴ 펼치기'; b.setAttribute('aria-expanded', String(open)); }
-  if (h) h.textContent = open ? '아래로 밀거나 ‘접기’를 누르면 지도가 보여요' : '위로 밀거나 ‘펼치기’를 누르면 상세가 보여요';
+  if (h) h.textContent = !MAP_LIVE ? '지도 없이 일정 목록과 상세를 보여 드려요'
+    : open ? '아래로 밀거나 ‘접기’를 누르면 지도가 보여요' : '위로 밀거나 ‘펼치기’를 누르면 상세가 보여요';
 }
 function openSheet () {
   const sh = document.getElementById('sheet'), sc = document.getElementById('scrim');
@@ -1299,6 +1484,11 @@ function wire () {
   });
 
   document.getElementById('northBtn').addEventListener('click', resetNorth);
+  document.getElementById('gratBtn').addEventListener('click', () => setGrat(!gratOn));
+  map.on('move', updateCoordPill);
+  map.on('moveend', updateGrat);
+  map.on('mousemove', ev => { if (!isMobile()) { pillCursor = ev.lngLat; updateCoordPill(); } });
+  map.on('mouseout', () => { pillCursor = null; updateCoordPill(); });
   map.on('rotate', updateCompass);
   map.on('moveend', updateCompass);
   document.getElementById('prevDay').addEventListener('click', () => stepDay(-1));
@@ -1506,7 +1696,10 @@ function boot () {
 
   map.on('load', () => {
     buildLayers();
+    buildGratLayers();
     setBasemap('satlabel');
+    { let g = null; try { g = localStorage.getItem('africa25.grat'); } catch (e) {}
+      setGrat(g === null ? !isMobile() : g === '1'); }
     setRouteFilter();
     window.__mapState.ready = true;
     hideLoader();
@@ -1523,7 +1716,7 @@ function boot () {
   window.__app = {
     selectDay, selectAll, startPlayback, stopPlayback, togglePlay,
     pause: pausePlayback, resume: resumePlayback,
-    setView, setBasemap, setStart, focusPlace, focusSegment, openSched, closeSched, shareLink,
+    setView, setBasemap, setStart, focusPlace, setGrat, dmLatLng, placesHTML, focusSegment, openSched, closeSched, shareLink,
     linkURL, mapLive: MAP_LIVE,
     state, player, days: DAYS, places: PLACES
   };

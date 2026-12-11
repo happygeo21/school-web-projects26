@@ -253,6 +253,54 @@ button,input,select{font-family:inherit}
 .pp-tag{font-size:11px;font-weight:800;border-radius:5px;padding:2px 6px;background:rgba(67,214,164,.14);color:#9fe8cd}
 .pp-days{font-size:12px;color:#cfdbe5;margin-top:6px;line-height:1.45}
 
+/* 명소 사진 · 위치 (사진: 위키미디어 공용, 지연 로딩) */
+.pl-list{display:flex;flex-direction:column;gap:8px}
+.pl-list.compact{margin-top:8px;gap:6px}
+.pl-card{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);overflow:hidden}
+.pl-fig{margin:0;background:#0b151d}
+.pl-fig img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#0b151d}
+.pl-fig figcaption{font-size:10.5px;line-height:1.45;color:var(--dim);padding:5px 9px 0}
+.pl-fig figcaption a,.pp-credit a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.pl-fig.broken{padding-top:6px}
+.pl-broken{display:block;font-size:11.5px;color:var(--muted);padding:6px 9px 0}
+.pl-body{padding:8px 9px 9px;display:flex;flex-direction:column;gap:3px}
+.pl-name{font-size:13.5px;font-weight:800;line-height:1.3}
+.pl-sub{font-size:11.5px;color:var(--muted);line-height:1.4}
+.pl-coord{font-size:11.5px;color:#cfdbe5;font-variant-numeric:tabular-nums}
+.pl-coord small{color:var(--dim);font-size:10.5px}
+.pl-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.pl-btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--txt);font-size:12px;font-weight:700;
+  cursor:pointer;text-decoration:none;white-space:nowrap}
+.pl-btn:hover{background:rgba(255,255,255,.14)}
+.pl-btn.gm{border-color:rgba(90,169,255,.45);color:#cfe4ff}
+.pl-list.compact .pl-body{padding:7px 9px}
+.pl-note{font-size:11px;color:var(--dim);line-height:1.5;margin:8px 0 0}
+.pp-coord{font-size:11.5px;color:#cfdbe5;margin-top:6px;font-variant-numeric:tabular-nums}
+.pp-coord small{color:var(--dim)}
+.pp-img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:8px;margin-top:7px;background:#0b151d}
+.pp-credit{font-size:10px;color:var(--dim);line-height:1.4;margin-top:3px}
+.pp-gm{display:inline-block;margin-top:7px;font-size:12px;font-weight:800;color:#9cc9ff}
+
+/* 위선·경선 격자 라벨 · 좌표 표시 */
+.grat-lbl{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.82);white-space:nowrap;pointer-events:none;
+  padding:0;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
+.grat-lbl.sp-eq{color:#ff8a7f;font-weight:800}
+.grat-lbl.sp-trn,.grat-lbl.sp-trs{color:#ffd36b;font-weight:800}
+.grat-lbl.sp-pm{color:#9fd4ff;font-weight:800}
+.maplibregl-marker.grat-lbl{pointer-events:none;z-index:0}
+#coordPill{position:absolute;left:14px;bottom:24px;z-index:18;pointer-events:none;
+  background:rgba(8,17,24,.78);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;
+  padding:4px 10px;font-size:12px;color:#dfe9f1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#coordPill[hidden]{display:none}
+#coordPill b{color:var(--accent);font-weight:800;margin-right:2px}
+#coordPill small{color:var(--dim);font-size:10.5px;margin-left:3px}
+body.grat-on #mapWrap::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;
+  z-index:12;pointer-events:none;
+  background:linear-gradient(#fff,#fff) center/1.5px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 1.5px no-repeat;
+  opacity:.75;filter:drop-shadow(0 0 2px #000)}
+body.no-map #coordPill,body.no-map #gratBtn,body.no-map #mapWrap::after{display:none!important}
+
 /* 로더 */
 #loader{position:absolute;inset:0;z-index:60;background:#081017;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:15px;transition:opacity .45s}
@@ -454,6 +502,8 @@ body.no-map #northBtn{display:none!important}
   .iconbtn{width:42px;height:42px;font-size:16px;border-radius:11px;flex:0 0 42px}
   .iconbtn.compass{width:46px;height:46px;flex:0 0 46px;margin-left:auto;border-radius:50%}
   .iconbtn.compass svg{width:30px;height:30px}
+  #coordPill{left:10px;bottom:calc(var(--peek) + var(--safe-b) + 64px);font-size:11.5px;padding:3px 9px}
+  #coordPill small{display:none}
 
   #banner{top:calc(var(--mt-h) + 6px);left:10px;right:10px;padding:9px 48px 12px 12px}
   .bn-day{font-size:12px}
@@ -533,3 +583,7 @@ body.no-map #northBtn{display:none!important}
 .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:invert(1) brightness(1.6)}
 .maplibregl-ctrl-scale{background:rgba(8,17,24,.6)!important;color:var(--muted)!important;
   border-color:rgba(255,255,255,.3)!important;font-size:9px!important}
+@media (max-width:400px){
+  .seg button{padding:0 10px}
+  #topbar{gap:5px}
+}
