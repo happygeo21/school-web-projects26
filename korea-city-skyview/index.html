@@ -501,7 +501,7 @@ function worldView (items) {
   } catch (e) {}
   return mobile ? { center:[127.6, 36.1], zoom:6.1 } : { center:[127.7, 36.2], zoom:6.7 };
 }
-const W0 = { center:[127.7, 36.12], zoom:6.72 };
+const W0 = { center:[127.55, 35.95], zoom:6.55 };
 const W0_MOBILE = { center:[127.62, 36.02], zoom:5.95 };
 
 /* =====================================================================
@@ -613,7 +613,7 @@ function addRegionSources () {
   /* 시·군·구 폴리곤 */
   addSourceOnce('sgg', { type:'geojson', data:DERIVED.sgg, promoteId:'code' });
   addLayerOnce({ id:'sgg-fill', type:'fill', source:'sgg',
-    paint:{ 'fill-color':typeColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.26, 9,0.16, 13,0.08] } });
+    paint:{ 'fill-color':typeColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.2, 9,0.14, 13,0.07] } });
   addLayerOnce({ id:'sgg-line', type:'line', source:'sgg',
     paint:{ 'line-color':'rgba(255,255,255,.55)', 'line-width':['interpolate',['linear'],['zoom'], 5,0.5, 10,1.0, 14,1.6] } });
   addLayerOnce({ id:'sgg-sel', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
@@ -1331,7 +1331,7 @@ function buildUI () {
   boundToggle.addEventListener('click', () => {
     state.boundsFill = !state.boundsFill;
     boundToggle.setAttribute('aria-pressed', String(state.boundsFill));
-    try { map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? ['interpolate',['linear'],['zoom'], 5,0.26, 9,0.16, 13,0.08] : 0); } catch (e) {}
+    try { map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? ['interpolate',['linear'],['zoom'], 5,0.2, 9,0.14, 13,0.07] : 0); } catch (e) {}
   });
   const labelToggle = document.getElementById('labelToggle');
   labelToggle.addEventListener('click', () => {
