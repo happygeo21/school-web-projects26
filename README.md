@@ -12,6 +12,7 @@
 | 수업 | [KOSIS → e-GIS 변환 스튜디오](https://happygeo21.github.io/school-web-projects26/kosis-egis/) | 통계표를 지도 제작용 자료로 변환 |
 | 수업 | [세계 도시 3D 위성·지형 지도](https://happygeo21.github.io/school-web-projects26/world-city-skyview/) | 세계 도시와 지형 비교. 지도가 안 열리는 기기에서도 목록·검색 사용, 도시 바로가기 링크 공유 |
 | 수업 | [대한민국 시·군·구 3D 지도](https://happygeo21.github.io/school-web-projects26/korea-city-skyview/) | 한국지리 탐구용 시·군·구 지도. 지명 검색(예: 불국사·서울역), 지역 링크 공유, 지도 없이 목록·설명 사용 |
+| 수업 | [아프리카 7개국 25일 3D 지도](https://happygeo21.github.io/school-web-projects26/africa-3d-map/) | 날짜별 이동 경로와 명소. 25일 일정표, 정북 나침반, 위선·경선 격자와 좌표, 명소 사진(출처 표시)·구글 지도 링크, 지도 없이 목록·상세 사용 |
 | 학교 안내 | [화순고 3D 안내도](https://happygeo21.github.io/school-web-projects26/hwasun-school-3d/) | 교내 시설 안내 |
 | 수업 나눔 | [지리쌤테이블 발표](https://happygeo21.github.io/school-web-projects26/jirissam-20261219/) | AI를 활용한 수업 그리고 성찰 |
 
