@@ -12,8 +12,10 @@
     --bg:#08121a; --glass:rgba(11,20,28,.9); --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
     --txt:#e9f0f6; --muted:#93a7b7; --dim:#6d8294;
     --accent:#43d6a4; --accent-ink:#06231a;
-    --cap:#ffc247; --sec:#ff7d7d; --third:#ffa86b; --met:#5aa9ff; --ind:#ff8a5c; --tour:#b98cff;
     --food:#ffd166; --film:#ff6fae; --shadow:0 18px 46px rgba(0,0,0,.48); --r:16px;
+    --tour:#b98cff; --ind:#ff8a5c;
+    --rg-sudogwon:#ffc247; --rg-gangwon:#6fdc8c; --rg-chungcheong:#5aa9ff; --rg-honam:#c084fc; --rg-yeongnam:#ff7d7d;
+    --sel:#43d6a4; --sel-line:#8dffd6;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -72,6 +74,8 @@
     padding:5px 9px;font-size:11px;cursor:pointer;transition:.15s;line-height:1;white-space:nowrap;
     display:inline-flex;align-items:center;gap:5px}
   .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .chip .cnum{font-size:9.5px;font-weight:800;color:var(--dim);letter-spacing:0}
+  .chip.active .cnum{color:inherit;opacity:.8}
   .chip:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.07)}
   .chip.active{background:rgba(67,214,164,.16);border-color:rgba(67,214,164,.6);color:#dcfff2;font-weight:800}
   .chip.active.poi{background:rgba(255,111,174,.16);border-color:rgba(255,111,174,.6);color:#ffe3ef}
@@ -92,22 +96,24 @@
   .city-item.active{background:rgba(67,214,164,.13);box-shadow:inset 0 0 0 1px rgba(67,214,164,.35)}
   .city-item .pin{width:20px;height:20px;flex:0 0 20px;border-radius:50%;display:grid;place-items:center;
     background:rgba(255,255,255,.06);font-size:8px;color:var(--muted);font-weight:800}
-  .city-item.t-cap .pin{background:rgba(255,194,71,.2);color:var(--cap)}
-  .city-item.t-sec .pin{background:rgba(255,125,125,.2);color:var(--sec)}
-  .city-item.t-third .pin{background:rgba(255,168,107,.2);color:var(--third)}
-  .city-item.t-met .pin{background:rgba(90,169,255,.18);color:var(--met)}
-  .city-item.t-ind .pin{background:rgba(255,138,92,.18);color:var(--ind)}
-  .city-item.t-tour .pin{background:rgba(185,140,255,.18);color:var(--tour)}
+  .city-item.rg-sudogwon .pin{background:rgba(255,194,71,.2);color:var(--rg-sudogwon)}
+  .city-item.rg-gangwon .pin{background:rgba(111,220,140,.2);color:var(--rg-gangwon)}
+  .city-item.rg-chungcheong .pin{background:rgba(90,169,255,.2);color:var(--rg-chungcheong)}
+  .city-item.rg-honam .pin{background:rgba(192,132,252,.2);color:var(--rg-honam)}
+  .city-item.rg-yeongnam .pin{background:rgba(255,125,125,.2);color:var(--rg-yeongnam)}
   .ci-main{min-width:0;flex:1}
   .ci-name{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ci-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .badge{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:3px 6px;border-radius:6px;white-space:nowrap;border:1px solid transparent}
-  .badge.cap{background:rgba(255,194,71,.15);color:var(--cap);border-color:rgba(255,194,71,.32)}
-  .badge.sec{background:rgba(255,125,125,.15);color:var(--sec);border-color:rgba(255,125,125,.32)}
-  .badge.third{background:rgba(255,168,107,.15);color:var(--third);border-color:rgba(255,168,107,.32)}
-  .badge.met{background:rgba(90,169,255,.15);color:var(--met);border-color:rgba(90,169,255,.32)}
-  .badge.ind{background:rgba(255,138,92,.15);color:var(--ind);border-color:rgba(255,138,92,.32)}
-  .badge.tour{background:rgba(185,140,255,.15);color:var(--tour);border-color:rgba(185,140,255,.32)}
+  .badge.rg-sudogwon{background:rgba(255,194,71,.16);color:var(--rg-sudogwon);border-color:rgba(255,194,71,.34)}
+  .badge.rg-gangwon{background:rgba(111,220,140,.16);color:var(--rg-gangwon);border-color:rgba(111,220,140,.34)}
+  .badge.rg-chungcheong{background:rgba(90,169,255,.16);color:var(--rg-chungcheong);border-color:rgba(90,169,255,.34)}
+  .badge.rg-honam{background:rgba(192,132,252,.16);color:var(--rg-honam);border-color:rgba(192,132,252,.34)}
+  .badge.rg-yeongnam{background:rgba(255,125,125,.16);color:var(--rg-yeongnam);border-color:rgba(255,125,125,.34)}
+  .badge.cat-tour{background:rgba(185,140,255,.16);color:#c8a8ff;border-color:rgba(185,140,255,.34)}
+  .badge.cat-food{background:rgba(255,209,102,.16);color:var(--food);border-color:rgba(255,209,102,.34)}
+  .badge.cat-film{background:rgba(255,111,174,.16);color:var(--film);border-color:rgba(255,111,174,.34)}
+  .badge.cat-ind{background:rgba(255,138,92,.16);color:#ffa27c;border-color:rgba(255,138,92,.34)}
   .empty{padding:22px 12px;font-size:12px;color:var(--dim);text-align:center;line-height:1.6}
   .more-btn{width:100%;margin:6px 0 2px;padding:9px;border-radius:10px;border:1px solid var(--line);
     background:rgba(255,255,255,.05);color:var(--muted);font-size:11.5px;cursor:pointer}
@@ -121,6 +127,16 @@
   .maplibregl-canvas{outline:none}
 
   #labelLayer,#poiLayer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  /* 선택한 지역 이름 배지 — 배경지도가 무엇이든 묻히지 않게 어두운 판에 권역색 테두리 */
+  #selBadge{position:absolute;left:0;top:0;z-index:3;display:none;pointer-events:none;
+    background:rgba(5,13,19,.94);border:2px solid var(--sc,#43d6a4);color:#fff;
+    padding:5px 10px 5px 8px;border-radius:10px;font-size:12.5px;font-weight:800;line-height:1.15;
+    white-space:nowrap;letter-spacing:-.01em;
+    box-shadow:0 6px 20px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.10),0 0 14px rgba(0,0,0,.5)}
+  #selBadge .sb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc,#43d6a4);margin-right:6px;vertical-align:1px}
+  #selBadge .sb-sub{display:block;font-size:9.5px;font-weight:700;color:#c8d8e4;letter-spacing:0;margin-top:1px}
+  #selBadge::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+    border:7px solid transparent;border-top-color:var(--sc,#43d6a4);border-bottom:0}
   #map .maplibregl-control-container{z-index:6}
   .clabel{position:absolute;left:0;top:0;background:none;border:0;padding:0 0 0 11px;margin:0;
     cursor:pointer;color:#fff;font-size:10.5px;font-weight:800;line-height:1;white-space:nowrap;
@@ -304,7 +320,7 @@
     <header>
       <div class="kicker">한국지리탐구 · 시·군·구</div>
       <h1>대한민국 <span class="em">시·군·구</span> 지도</h1>
-      <p class="sub"><b>16개 시·도</b>와 <b>230개 시·군·구</b>를 경계로 보여 줍니다. 배경지도 6종, 관광명소·맛집·촬영지·산업항만 <b>현장 포인트 <span id="poiTotal">0</span>곳</b></p>
+      <p class="sub"><b>16개 시·도</b>와 <b>230개 시·군·구</b>를 <b>5대 권역</b>으로 나눠 경계로 보여 줍니다. 배경지도 6종, 관광명소·맛집·촬영지·산업항만 <b>현장 포인트 <span id="poiTotal">0</span>곳</b></p>
     </header>
     <div class="searchbox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
@@ -331,6 +347,7 @@
 
   <main id="mapWrap">
     <div id="map" aria-label="대한민국 시·군·구 지도"></div>
+    <div id="selBadge" aria-hidden="true"><span class="sb-dot"></span><span id="selBadgeName"></span><span class="sb-sub" id="selBadgeSub"></span></div>
 
     <div id="mobileTop">
       <div class="mt-title">🗺️ 대한민국 시·군·구<span class="mt-count" id="mtCount">0곳</span></div>
@@ -360,12 +377,11 @@
     </div>
 
     <div id="legend">
-      <span><i style="background:var(--cap)"></i>수도</span>
-      <span><i style="background:var(--sec)"></i>제2도시</span>
-      <span><i style="background:var(--third)"></i>제3도시</span>
-      <span><i style="background:var(--met)"></i>주요 도시</span>
-      <span><i style="background:var(--ind)"></i>공업·항구</span>
-      <span><i style="background:var(--tour)"></i>관광·지형</span>
+      <span><i style="background:var(--rg-sudogwon)"></i>수도권</span>
+      <span><i style="background:var(--rg-gangwon)"></i>강원권</span>
+      <span><i style="background:var(--rg-chungcheong)"></i>충청권</span>
+      <span><i style="background:var(--rg-honam)"></i>호남권(제주 포함)</span>
+      <span><i style="background:var(--rg-yeongnam)"></i>영남권</span>
     </div>
 
     <button id="ctrlBtn">⚙ 지도 설정</button>
@@ -402,9 +418,9 @@
         <div class="cc-facts" id="cardFacts"></div>
         <p class="cc-note" id="cardNote"></p>
         <div class="cc-legend" id="cardLegend">
-          <span><i style="background:var(--cap)"></i>수도</span><span><i style="background:var(--sec)"></i>제2도시</span>
-          <span><i style="background:var(--third)"></i>제3도시</span><span><i style="background:var(--met)"></i>주요 도시</span>
-          <span><i style="background:var(--ind)"></i>공업·항구</span><span><i style="background:var(--tour)"></i>관광·지형</span>
+          <span><i style="background:var(--rg-sudogwon)"></i>수도권</span><span><i style="background:var(--rg-gangwon)"></i>강원권</span>
+          <span><i style="background:var(--rg-chungcheong)"></i>충청권</span><span><i style="background:var(--rg-honam)"></i>호남권(제주 포함)</span>
+          <span><i style="background:var(--rg-yeongnam)"></i>영남권</span>
         </div>
         <div id="poiRow"></div>
         <div class="cc-credit" id="creditLine">© Esri World Imagery + Reference · MapLibre GL JS</div>
@@ -444,17 +460,27 @@ const POI_BY_ID = Object.fromEntries(POIS.map(p => [p.id, p]));
 const POIS_BY_SGG = {};
 POIS.forEach(p => { (POIS_BY_SGG[p.code] = POIS_BY_SGG[p.code] || []).push(p); });
 
-const TYPE_NAME = { cap:'수도', sec:'제2도시', third:'제3도시', met:'주요 도시', ind:'공업·항구', tour:'관광·지형' };
-const TYPE_COLOR = { cap:'#ffc247', sec:'#ff7d7d', third:'#ffa86b', met:'#5aa9ff', ind:'#ff8a5c', tour:'#b98cff' };
 const CAT_NAME = { tour:'관광명소', food:'맛집·시장', film:'영화·드라마 촬영지', ind:'산업·항구' };
 const CAT_COLOR = { tour:'#b98cff', food:'#ffd166', film:'#ff6fae', ind:'#ff8a5c' };
+/* 한국지리 5대 권역 — 시·도를 묶는 분류 단위 (지도 경계·칩·목록 배지·범례 색상 통일) */
+const REGIONS = [
+  { k:'sudogwon',    name:'수도권',             short:'수도권', color:'#ffc247', sidos:['11','28','41'] },
+  { k:'gangwon',     name:'강원권',             short:'강원권', color:'#6fdc8c', sidos:['51'] },
+  { k:'chungcheong', name:'충청권',             short:'충청권', color:'#5aa9ff', sidos:['30','36','43','44'] },
+  { k:'honam',       name:'호남권(제주 포함)', short:'호남권', color:'#c084fc', sidos:['12','52','50'] },
+  { k:'yeongnam',    name:'영남권',             short:'영남권', color:'#ff7d7d', sidos:['26','27','31','47','48'] }
+];
+const REGION_BY_KEY = Object.fromEntries(REGIONS.map(r => [r.k, r]));
+const REGION_OF_SIDO = {};
+REGIONS.forEach(r => r.sidos.forEach(c => { REGION_OF_SIDO[c] = r.k; }));
+function regionOf (it) { return REGION_BY_KEY[it && it.region] || null; }
 
 /* 필터에 쓰는 항목 — 시·도 + 시·군·구 */
 const ITEMS = SIDO.map(s => ({ id:'sido-' + s.code, code:s.code, level:'sido', name:s.name, short:s.short,
-                               sido:s.name, type:s.type, badge:s.badge, area:s.area, lng:s.cx, lat:s.cy, rank:1,
+                               sido:s.name, region:s.region, area:s.area, lng:s.cx, lat:s.cy, rank:1,
                                kind:s.kind }))
   .concat(SGG.map(u => ({ id:'u-' + u.code, code:u.code, level:'sgg', name:u.name, short:SIDO_BY_CODE[u.si] ? SIDO_BY_CODE[u.si].short : '',
-                          sido:u.sido, type:u.type, badge:u.badge, area:u.area, lng:u.cx, lat:u.cy,
+                          sido:u.sido, si:u.si, region:u.region, area:u.area, lng:u.cx, lat:u.cy,
                           rank:u.rank, kind:u.kind, gu:u.gu })));
 const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
@@ -463,22 +489,23 @@ const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s·.,\-_()
 const SEARCH = {};
 ITEMS.forEach(it => {
   const pois = it.level === 'sgg' ? (POIS_BY_SGG[it.code] || []) : [];
-  SEARCH[it.id] = norm([it.name, it.short, it.sido, it.badge, it.gu ? it.gu.join(' ') : '',
-                        pois.map(p => p.name + ' ' + p.note).join(' '), CAT_NAME[it.type] || ''].join(' '));
+  SEARCH[it.id] = norm([it.name, it.short, it.sido, (regionOf(it) || {}).name, (regionOf(it) || {}).short,
+                        it.gu ? it.gu.join(' ') : '',
+                        pois.map(p => p.name + ' ' + p.note).join(' ')].join(' '));
 });
 
 /* =====================================================================
    2. 상태
    ===================================================================== */
 const state = {
-  sido:'all', type:'all', poiCat:'all', query:'',
+  sido:'all', region:'all', poiCat:'all', query:'',
   selected:null, poi:null,
   view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true,
   items: ITEMS.slice(), listVersion:0
 };
 window.__mapState = { ready:false, idle:false, selected:null, poi:null, basemap:'sat', view:'2d',
                       zoom:null, units:SGG.length, sido:SIDO.length, pois:POIS.length, filtered:ITEMS.length,
-                      labels:0, markersVisible:0 };
+                      labels:0, markersVisible:0, region:'all' };
 
 function itemBounds (items) {
   const b = new maplibregl.LngLatBounds();
@@ -490,7 +517,7 @@ function worldView (items) {
   const mobile = document.getElementById('map').clientWidth < 700;
   try {
     const cam = map.cameraForBounds(itemBounds(list), {
-      padding: mobile ? { top:150, bottom:180, left:12, right:12 } : { top:80, bottom:190, left:20, right:20 },
+      padding: mobile ? { top:150, bottom:190, left:12, right:12 } : { top:80, bottom:218, left:20, right:20 },
       maxZoom: 7.4
     });
     if (cam && typeof cam.zoom === 'number') {
@@ -597,9 +624,11 @@ function checkTopoFallback () {
 const DERIVED = {};
 let boundsLoaded = 0;
 
-function typeColorExpr () {
-  return ['match', ['get', 'type'], 'cap', TYPE_COLOR.cap, 'sec', TYPE_COLOR.sec, 'third', TYPE_COLOR.third,
-          'ind', TYPE_COLOR.ind, 'tour', TYPE_COLOR.tour, TYPE_COLOR.met];
+function regionColorExpr () {
+  const m = ['match', ['get', 'region']];
+  REGIONS.forEach(r => { m.push(r.k, r.color); });
+  m.push('#8fa8b8');
+  return m;
 }
 
 function addSourceOnce (id, spec) {
@@ -610,41 +639,59 @@ function addLayerOnce (spec) {
 }
 
 function addRegionSources () {
-  /* 시·군·구 폴리곤 */
+  /* 시·군·구 폴리곤 — 채움·경계 모두 권역색, 밝은 배경지도에서도 보이도록 어두운 겹선을 깖 */
   addSourceOnce('sgg', { type:'geojson', data:DERIVED.sgg, promoteId:'code' });
   addLayerOnce({ id:'sgg-fill', type:'fill', source:'sgg',
-    paint:{ 'fill-color':typeColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.2, 9,0.14, 13,0.07] } });
+    paint:{ 'fill-color':regionColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.24, 9,0.16, 13,0.09] } });
+  addLayerOnce({ id:'sgg-line-casing', type:'line', source:'sgg',
+    paint:{ 'line-color':'rgba(4,12,18,.62)', 'line-width':['interpolate',['linear'],['zoom'], 5,2.0, 10,2.6, 14,3.4], 'line-opacity':0.85 } });
   addLayerOnce({ id:'sgg-line', type:'line', source:'sgg',
-    paint:{ 'line-color':'rgba(255,255,255,.55)', 'line-width':['interpolate',['linear'],['zoom'], 5,0.5, 10,1.0, 14,1.6] } });
+    paint:{ 'line-color':regionColorExpr(), 'line-width':['interpolate',['linear'],['zoom'], 5,0.7, 10,1.2, 14,1.8], 'line-opacity':0.85 } });
   addLayerOnce({ id:'sgg-sel', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
-    paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.26 } });
+    paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.30 } });
+  addLayerOnce({ id:'sgg-sel-glow', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
+    paint:{ 'line-color':'#43d6a4', 'line-width':11, 'line-opacity':0.33, 'line-blur':3 } });
+  addLayerOnce({ id:'sgg-sel-casing', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
+    paint:{ 'line-color':'rgba(3,10,15,.92)', 'line-width':6, 'line-opacity':0.9 } });
   addLayerOnce({ id:'sgg-sel-line', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
-    paint:{ 'line-color':'#43d6a4', 'line-width':2.6, 'line-opacity':0.95 } });
+    paint:{ 'line-color':'#8dffd6', 'line-width':2.8, 'line-opacity':1 } });
   addLayerOnce({ id:'sgg-hover', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
     paint:{ 'fill-color':'#ffffff', 'fill-opacity':0.10 } });
 
   /* 시·도 선 */
   if (DERIVED.sido) {
     addSourceOnce('sido', { type:'geojson', data:DERIVED.sido, promoteId:'code' });
+    addLayerOnce({ id:'sido-line-casing', type:'line', source:'sido',
+      paint:{ 'line-color':'rgba(4,12,18,.66)', 'line-width':['interpolate',['linear'],['zoom'], 5,3.2, 9,3.8, 13,4.6], 'line-opacity':0.85 } });
     addLayerOnce({ id:'sido-line', type:'line', source:'sido',
-      paint:{ 'line-color':'rgba(255,255,255,.85)', 'line-width':['interpolate',['linear'],['zoom'], 5,1.4, 9,2.0, 13,2.6], 'line-opacity':0.9 } });
+      paint:{ 'line-color':'rgba(255,255,255,.9)', 'line-width':['interpolate',['linear'],['zoom'], 5,1.5, 9,2.1, 13,2.7], 'line-opacity':0.92 } });
+    addLayerOnce({ id:'sido-region-line', type:'line', source:'sido', filter:['==',['get','code'],'__none__'],
+      paint:{ 'line-color':regionColorExpr(), 'line-width':['interpolate',['linear'],['zoom'], 5,2.6, 9,3.4, 13,4.2], 'line-opacity':0.95 } });
+    addLayerOnce({ id:'sido-sel', type:'fill', source:'sido', filter:['==',['get','code'],'__none__'],
+      paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.14 } });
+    addLayerOnce({ id:'sido-sel-glow', type:'line', source:'sido', filter:['==',['get','code'],'__none__'],
+      paint:{ 'line-color':'#43d6a4', 'line-width':12, 'line-opacity':0.30, 'line-blur':3 } });
+    addLayerOnce({ id:'sido-sel-casing', type:'line', source:'sido', filter:['==',['get','code'],'__none__'],
+      paint:{ 'line-color':'rgba(3,10,15,.92)', 'line-width':6.5, 'line-opacity':0.9 } });
+    addLayerOnce({ id:'sido-sel-line', type:'line', source:'sido', filter:['==',['get','code'],'__none__'],
+      paint:{ 'line-color':'#8dffd6', 'line-width':3.2, 'line-opacity':1 } });
   }
 
   /* 시·군·구 대표점 */
   const fc = { type:'FeatureCollection', features: ITEMS.filter(i => i.level === 'sgg').map(i => ({
     type:'Feature', id:i.code,
-    properties:{ code:i.code, name:i.name, type:i.type, rank:i.rank, sido:i.sido },
+    properties:{ code:i.code, name:i.name, region:i.region, rank:i.rank, sido:i.sido },
     geometry:{ type:'Point', coordinates:[i.lng, i.lat] }
   })) };
   addSourceOnce('regions', { type:'geojson', data:fc, promoteId:'code' });
   addLayerOnce({ id:'reg-sel', type:'circle', source:'regions', filter:['==',['get','code'],'__none__'],
-    paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 5,9, 11,13], 'circle-color':typeColorExpr(),
+    paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 5,9, 11,13], 'circle-color':regionColorExpr(),
             'circle-stroke-width':2.4, 'circle-stroke-color':'#fff' } });
   [['reg-r2',2,7.2],['reg-r3',3,8.4],['reg-r4',4,9.6]].forEach(([id, rank, minzoom]) => {
     addLayerOnce({ id, type:'circle', source:'regions', minzoom, filter:['==',['get','rank'],rank],
       paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 6,3.4, 10,5.2, 14,6.4],
-              'circle-color':typeColorExpr(), 'circle-opacity':0.95,
-              'circle-stroke-width':1.1, 'circle-stroke-color':'rgba(255,255,255,.92)' } });
+              'circle-color':regionColorExpr(), 'circle-opacity':0.95,
+              'circle-stroke-width':1.4, 'circle-stroke-color':'rgba(4,12,18,.75)' } });
   });
 
   /* 현장 포인트 점 */
@@ -663,9 +710,18 @@ function addRegionSources () {
   updatePoiFilter();
 }
 
-/* 시·도/유형/검색 필터를 경계·점 레이어에 적용 (GPU 필터) */
+/* 시·도/권역/검색 필터를 경계·점 레이어에 적용 (GPU 필터) */
+/* 근본 수정: 필터 결과에 시·도만 남아도(예: 권역 칩·시·도만 매칭) 그 시·도의 시·군·구 경계가 비지 않게 한다 */
 function derivedCodes () {
-  return state.items.filter(i => i.level === 'sgg').map(i => i.code);
+  const out = new Set();
+  state.items.forEach(i => {
+    if (i.level === 'sgg') out.add(i.code);
+    else if (i.level === 'sido') SGG.forEach(u => { if (u.si === i.code) out.add(u.code); });
+  });
+  return [...out];
+}
+function regionSidoCodes () {
+  return state.region === 'all' ? null : REGION_BY_KEY[state.region].sidos;
 }
 function updateRegionFilter () {
   if (!map.getLayer('sgg-fill')) return;
@@ -673,16 +729,27 @@ function updateRegionFilter () {
   const f = ['in', ['get','code'], ['literal', codes]];
   map.setFilter('sgg-fill', f);
   map.setFilter('sgg-line', f);
+  map.setFilter('sgg-line-casing', f);
   map.setFilter('reg-r2', ['all', ['==',['get','rank'],2], f]);
   map.setFilter('reg-r3', ['all', ['==',['get','rank'],3], f]);
   map.setFilter('reg-r4', ['all', ['==',['get','rank'],4], f]);
   if (map.getLayer('sido-line')) {
-    const s = state.sido === 'all' ? null : ['==', ['get','code'], state.sido];
-    map.setFilter('sido-line', s || null);
+    const rg = regionSidoCodes();
+    let s = null;
+    if (state.sido !== 'all') s = ['==', ['get','code'], state.sido];
+    else if (rg) s = ['in', ['get','code'], ['literal', rg]];
+    map.setFilter('sido-line', s);
+    map.setFilter('sido-line-casing', s);
+    if (map.getLayer('sido-region-line')) map.setFilter('sido-region-line', rg ? ['in', ['get','code'], ['literal', rg]] : ['==', ['get','code'], '__none__']);
   }
-  map.setFilter('sgg-sel', ['==',['get','code'], state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : '__none__']);
-  map.setFilter('sgg-sel-line', ['==',['get','code'], state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : '__none__']);
-  map.setFilter('reg-sel', ['==',['get','code'], state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : '__none__']);
+  const selCode = state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : '__none__';
+  const selSido = state.selected && state.selected.startsWith('sido-') ? state.selected.slice(5) : '__none__';
+  ['sgg-sel','sgg-sel-glow','sgg-sel-casing','sgg-sel-line','reg-sel'].forEach(id => {
+    if (map.getLayer(id)) map.setFilter(id, ['==',['get','code'], selCode]);
+  });
+  ['sido-sel','sido-sel-glow','sido-sel-casing','sido-sel-line'].forEach(id => {
+    if (map.getLayer(id)) map.setFilter(id, ['==',['get','code'], selSido]);
+  });
 }
 function updatePoiFilter () {
   if (!map.getLayer('poi-dots')) return;
@@ -748,11 +815,18 @@ function updateLabels () {
     n++;
   });
 
-  /* 2) 시·군·구 이름 — 확대 정도에 따라 */
+  /* 2) 시·군·구 이름 — 확대 정도에 따라. 선택한 시·도·권역의 하위 지역은 낮은 배율에서도 이름을 보여 준다 */
   const showRankMax = z < 7.2 ? 0 : z < 8.6 ? 2 : z < 10.4 ? 3 : 4;
-  if (showRankMax) {
-    const maxLabels = mobile ? 22 : 46;
-    const pool = state.items.filter(i => i.level === 'sgg' && i.rank <= showRankMax &&
+  const selSido = state.selected && state.selected.startsWith('sido-') ? state.selected.slice(5) : null;
+  const focusSidos = selSido ? [selSido] : regionSidoCodes();
+  const expand = z >= 6.3;
+  /* 넓게 보는 배율에서는 작은 구(서울·인천 구 등) 이름을 빼서 라벨이 뒤엉키지 않게 한다 */
+  const skipSmall = z < 8.6 && !(focusSidos && z >= 7.8);
+  if (showRankMax || focusSidos) {
+    const maxLabels = mobile ? (focusSidos ? 20 : 22) : (focusSidos ? 54 : 46);
+    const pool = state.items.filter(i => i.level === 'sgg' &&
+      (i.rank <= showRankMax || (expand && !!focusSidos && focusSidos.indexOf(i.si) >= 0)) &&
+      (!skipSmall || (i.area || 0) >= 60) &&
       i.lng >= west && i.lng <= east && i.lat >= south && i.lat <= north)
       .sort((a, b2) => a.rank - b2.rank);
     for (const c of pool) {
@@ -784,6 +858,25 @@ map.on('move', scheduleLabels);
 map.on('zoom', scheduleLabels);
 map.on('resize', scheduleLabels);
 map.on('idle', scheduleLabels);
+
+/* 선택한 지역 이름 배지 — 어떤 배경지도·어떤 배율에서도 묻히지 않게 지도 위에 직접 얹는다 */
+const selBadgeEl = document.getElementById('selBadge');
+const selBadgeNameEl = document.getElementById('selBadgeName');
+const selBadgeSubEl = document.getElementById('selBadgeSub');
+function updateSelBadge () {
+  if (!selBadgeEl) return;
+  const it = state.selected ? ITEM_BY_ID[state.selected] : null;
+  if (!it || state.poi) { selBadgeEl.style.display = 'none'; return; }
+  const rg = regionOf(it);
+  selBadgeEl.style.setProperty('--sc', rg ? rg.color : '#43d6a4');
+  selBadgeNameEl.textContent = it.level === 'sido' ? it.short : it.name;
+  selBadgeSubEl.textContent = it.level === 'sido'
+    ? (rg ? rg.name : it.kind)
+    : `${it.sido}${it.kind ? ' ' + it.kind : ''}${rg ? ' · ' + rg.short : ''}`;
+  const p = map.project([it.lng, it.lat]);
+  selBadgeEl.style.display = 'block';
+  selBadgeEl.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%) translateY(-12px)`;
+}
 
 /* ---- 선택한 시·군·구의 현장 포인트 마커 ---- */
 const poiLayer = document.createElement('div');
@@ -819,6 +912,9 @@ function drawPoiMarkers (code) {
 }
 map.on('move', placePoiMarkers);
 map.on('zoom', placePoiMarkers);
+map.on('move', updateSelBadge);
+map.on('zoom', updateSelBadge);
+map.on('resize', updateSelBadge);
 
 /* ---- 클릭 ---- */
 ['sgg-fill'].forEach(id => {
@@ -878,7 +974,7 @@ function itemCamera (it) {
     state.items.filter(x => x.level === 'sgg' && x.sido === it.sido).forEach(x => bounds.extend([x.lng, x.lat]));
     bounds.extend([it.lng, it.lat]);
     try {
-      const cam = map.cameraForBounds(bounds, { padding:{ top:70, bottom:200, left:40, right:40 }, maxZoom:9.4 });
+      const cam = map.cameraForBounds(bounds, { padding:{ top:70, bottom:218, left:40, right:40 }, maxZoom:9.4 });
       if (cam && typeof cam.zoom === 'number') {
         const c = cam.center;
         return { center: Array.isArray(c) ? c : [c.lng, c.lat], zoom: Math.max(6.6, cam.zoom) };
@@ -890,7 +986,7 @@ function itemCamera (it) {
   if (bb) {
     const bounds = new maplibregl.LngLatBounds([bb[0], bb[1]], [bb[2], bb[3]]);
     try {
-      const cam = map.cameraForBounds(bounds, { padding:{ top:80, bottom:200, left:50, right:50 }, maxZoom:12.4 });
+      const cam = map.cameraForBounds(bounds, { padding:{ top:80, bottom:215, left:50, right:50 }, maxZoom:12.4 });
       if (cam && typeof cam.zoom === 'number') {
         const c = cam.center;
         return { center: Array.isArray(c) ? c : [c.lng, c.lat], zoom: Math.max(9.0, Math.min(cam.zoom, 12.0)) };
@@ -913,6 +1009,7 @@ function selectItem (id, opts) {
   flyTo({ center: cam.center, zoom: cam.zoom, pitch: state.view === '3d' ? 52 : 0, bearing: 0, duration: o.instant ? 0 : 900 });
 
   updateRegionFilter();
+  updateSelBadge();
   if (it.level === 'sgg') drawPoiMarkers(it.code); else clearPoiMarkers();
   renderCard();
   renderPanelActive();
@@ -929,6 +1026,7 @@ function selectPoi (poiId) {
   const z = map.getZoom() > 13 ? map.getZoom() : 13.6;
   flyTo({ center:[p.lng, p.lat], zoom: z, pitch: state.view === '3d' ? 45 : 0, bearing: 0, duration: 750 });
   poiMarkers.forEach(o => o.el.classList.toggle('active', o.el.dataset.poi === poiId));
+  updateSelBadge();
   renderCard();
 }
 
@@ -939,11 +1037,36 @@ function selectNation () {
   window.__mapState.poi = null;
   clearPoiMarkers();
   updateRegionFilter();
+  updateSelBadge();
   const wv = worldView(state.items);
   flyTo({ center: wv.center, zoom: wv.zoom, pitch: 0, bearing: 0, duration: 900 });
   renderCard();
   renderPanelActive();
   scheduleLabels();
+  closeSheet();
+}
+
+/* 권역 칩 — 그 권역의 하위 시·군·구 전체를 목록·지도 경계에 올리고 화면을 권역에 맞춘다 */
+function applyRegion (k) {
+  state.region = REGION_BY_KEY[k] ? k : 'all';
+  state.sido = 'all';
+  state.selected = null;
+  state.poi = null;
+  window.__mapState.region = state.region;
+  window.__mapState.selected = null;
+  window.__mapState.poi = null;
+  ['sidoDesktop','sidoMobile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+  clearPoiMarkers();
+  buildChips();
+  refreshAll();
+  renderCard();
+  renderPanelActive();
+  updateSelBadge();
+  scheduleLabels();
+  if (state.region === 'all') { selectNation(); return; }
+  const units = state.items.filter(i => i.level === 'sgg');
+  const cam = worldView(units);
+  flyTo({ center: cam.center, zoom: cam.zoom, pitch: 0, bearing: 0, duration: 900 });
   closeSheet();
 }
 
@@ -969,9 +1092,9 @@ function matchQuery (it, q) {
 }
 
 function matches (it) {
+  if (state.region !== 'all' && it.region !== state.region) return false;
   if (state.sido !== 'all' && it.sido !== SIDO_BY_CODE[state.sido].name && it.level === 'sgg') return false;
   if (state.sido !== 'all' && it.level === 'sido' && it.code !== state.sido) return false;
-  if (state.type !== 'all' && it.type !== state.type) return false;
   if (state.poiCat !== 'all') {
     if (it.level === 'sido') return false;
     const list = POIS_BY_SGG[it.code] || [];
@@ -983,26 +1106,24 @@ function matches (it) {
 function filtered () { state.items = ITEMS.filter(matches); return state.items; }
 
 /* ---- 칩 ---- */
-const TYPE_FILTERS = [
-  { k:'all', t:'전체' }, { k:'cap', t:'수도' }, { k:'sec', t:'제2도시' }, { k:'third', t:'제3도시' },
-  { k:'met', t:'주요 도시' }, { k:'ind', t:'공업·항구' }, { k:'tour', t:'관광·지형' }
-];
+const REGION_COUNTS = {};
+REGIONS.forEach(r => { REGION_COUNTS[r.k] = SGG.filter(u => u.region === r.k).length; });
+const REGION_FILTERS = [{ k:'all', t:'전체' }].concat(REGIONS.map(r => ({ k:r.k, t:r.short, color:r.color, n:REGION_COUNTS[r.k] })));
 const POI_FILTERS = [
   { k:'all', t:'현장 전체' }, { k:'tour', t:'🏛️ 관광명소' }, { k:'food', t:'🍜 맛집·시장' },
   { k:'film', t:'🎬 촬영지' }, { k:'ind', t:'🏭 산업·항구' }
 ];
 
 function buildChips () {
-  const html = TYPE_FILTERS.map(f => `<button class="chip ${state.type === f.k ? 'active' : ''}" data-type="${f.k}">${
-    f.k === 'all' ? '' : `<span class="dot" style="background:${TYPE_COLOR[f.k]}"></span>`}${f.t}</button>`).join('');
+  const html = REGION_FILTERS.map(f => `<button class="chip ${state.region === f.k ? 'active' : ''}" data-region="${f.k}" aria-pressed="${state.region === f.k}"${
+    state.region === f.k && f.color ? ` style="background:${f.color}26;border-color:${f.color}99;color:#fff"` : ''}>${
+    f.k === 'all' ? '' : `<span class="dot" style="background:${f.color}"></span>`}${f.t}${f.n ? `<span class="cnum">${f.n}</span>` : ''}</button>`).join('');
   const phtml = POI_FILTERS.map(f => `<button class="chip poi ${state.poiCat === f.k ? 'active' : ''}" data-poi-cat="${f.k}">${f.t}</button>`).join('');
   ['chipsDesktop','chipsMobile'].forEach(id => {
     const box = document.getElementById(id);
     if (!box) return;
-    box.innerHTML = `<span class="lab">시·군·구 유형</span>` + html;
-    box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-      state.type = b.dataset.type; buildChips(); refreshAll();
-    }));
+    box.innerHTML = `<span class="lab">5대 권역</span>` + html;
+    box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => applyRegion(b.dataset.region)));
   });
   ['poiChipsDesktop','poiChipsMobile'].forEach(id => {
     const box = document.getElementById(id);
@@ -1037,6 +1158,10 @@ function buildSelects () {
     el.addEventListener('change', e => {
       state.sido = e.target.value;
       ['sidoDesktop','sidoMobile'].forEach(x => { const n2 = document.getElementById(x); if (n2) n2.value = state.sido; });
+      /* 권역 칩과 시·도가 서로 배타적이지 않게 — 고른 시·도가 현재 권역 밖이면 권역을 전체로 폈다 */
+      if (state.sido !== 'all' && state.region !== 'all' && REGION_OF_SIDO[state.sido] !== state.region) {
+        state.region = 'all'; window.__mapState.region = 'all'; buildChips();
+      }
       refreshAll();
       if (state.sido !== 'all') {
         const s = SIDO_BY_CODE[state.sido];
@@ -1052,13 +1177,14 @@ const listState = new WeakMap();
 
 function rowHTML (it) {
   const n = it.level === 'sgg' ? (POIS_BY_SGG[it.code] || []).length : 0;
+  const rg = regionOf(it);
   const sub = it.level === 'sido'
-    ? `면적 ${Math.round(it.area).toLocaleString()}㎢ · 시·군·구 ${SGG.filter(u => u.si === it.code).length}곳`
+    ? `${rg ? rg.short + ' · ' : ''}면적 ${Math.round(it.area).toLocaleString()}㎢ · 시·군·구 ${SGG.filter(u => u.si === it.code).length}곳`
     : `${it.gu && it.gu.length ? '일반구 ' + it.gu.join('·') : it.kind} · 면적 ${it.area.toLocaleString()}㎢${n ? ' · 현장 ' + n : ''}`;
-  return `<button class="city-item t-${it.type} ${state.selected === it.id ? 'active' : ''}" data-item="${it.id}">
+  return `<button class="city-item rg-${it.region} ${state.selected === it.id ? 'active' : ''}" data-item="${it.id}">
     <span class="pin"></span>
     <span class="ci-main"><span class="ci-name">${it.name}</span><span class="ci-sub">${sub}</span></span>
-    <span class="badge ${it.type}">${it.badge}</span></button>`;
+    <span class="badge rg-${it.region}">${rg ? rg.short : ''}</span></button>`;
 }
 
 function listHTML (items, from, to) {
@@ -1157,7 +1283,7 @@ function renderCard () {
     enEl.textContent = CAT_NAME[poi.cat];
     badge.style.display = '';
     badge.textContent = CAT_NAME[poi.cat];
-    badge.className = 'badge ' + (poi.cat === 'tour' ? 'met' : poi.cat === 'ind' ? 'ind' : 'tour');
+    badge.className = 'badge cat-' + poi.cat;
     country.textContent = `${SIDO_BY_CODE[unit.si].name} ${unit.name} · ${poi.addr || ''}`;
     facts.innerHTML = `<span>유형 <b>${CAT_NAME[poi.cat]}</b></span><span>좌표 ${poi.lat.toFixed(4)}, ${poi.lng.toFixed(4)}</span>`;
     note.textContent = poi.note || '';
@@ -1172,27 +1298,48 @@ function renderCard () {
   }
 
   const it = state.selected ? ITEM_BY_ID[state.selected] : null;
+  if (!it && state.region !== 'all') {
+    /* 권역 칩이 골라진 상태 — 현재 목록·지도에 실제로 걸린 시·군·구를 그대로 요약한다 */
+    const rg = REGION_BY_KEY[state.region];
+    const units = state.items.filter(i => i.level === 'sgg');
+    const sidoNames = [...new Set(units.map(u => u.sido))];
+    const nPoi = POIS.filter(p => units.some(u => u.code === p.code)).length;
+    const areaAll = units.reduce((a, u) => a + (u.area || 0), 0);
+    nameEl.textContent = rg.name;
+    enEl.textContent = '';
+    badge.style.display = '';
+    badge.textContent = '5대 권역';
+    badge.className = 'badge rg-' + rg.k;
+    country.textContent = sidoNames.join(' · ');
+    facts.innerHTML = `<span>시·도 <b>${sidoNames.length}</b></span><span>시·군·구 <b>${units.length}</b></span>` +
+      `<span>면적 <b>${Math.round(areaAll).toLocaleString()}</b>㎢</span><span>현장 포인트 <b>${nPoi}</b></span>`;
+    note.textContent = `${rg.name}에서 지금 조건에 맞는 ${units.length}곳의 경계가 지도에 표시됩니다. 왼쪽 목록에서 시·도를 누르거나 지도에서 시·군·구를 눌러 들어가 보세요.`;
+    legend.style.display = 'flex';
+    return;
+  }
   if (!it) {
     nameEl.textContent = '🇰🇷 대한민국';
     enEl.textContent = '';
     badge.style.display = 'none';
-    country.textContent = `16개 시·도 · 230개 시·군·구 · 현장 포인트 ${POIS.length}곳`;
+    country.textContent = `16개 시·도 · 230개 시·군·구 · 5대 권역 · 현장 포인트 ${POIS.length}곳`;
     const nTour = POIS.filter(p => p.cat === 'tour').length, nFood = POIS.filter(p => p.cat === 'food').length,
           nFilm = POIS.filter(p => p.cat === 'film').length, nInd = POIS.filter(p => p.cat === 'ind').length;
-    facts.innerHTML = `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span>`;
-    note.textContent = '지도 위 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 나타납니다. 위쪽 칩에서 현장 포인트 종류를 고르면 전국에 흩어진 촬영지·맛집을 한눈에 볼 수 있습니다.';
+    facts.innerHTML = REGIONS.map(r => `<span>${r.short} <b>${REGION_COUNTS[r.k]}</b></span>`).join('') +
+      `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span>`;
+    note.textContent = '230곳 = 기초자치단체 227곳(75시·82군·70구) + 세종특별자치시 1곳 + 제주 행정시 2곳(제주·서귀포). 위쪽 5대 권역 칩을 누르면 그 권역의 시·군·구가 목록과 지도 경계에 함께 나타나고, 지도에서 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 보입니다.';
     legend.style.display = 'flex';
     return;
   }
 
   if (it.level === 'sido') {
     const units = SGG.filter(u => u.si === it.code);
+    const rg = regionOf(it);
     nameEl.textContent = it.name;
     enEl.textContent = it.kind;
     badge.style.display = '';
-    badge.textContent = it.badge;
-    badge.className = 'badge ' + it.type;
-    country.textContent = `시·도 · 시·군·구 ${units.length}곳`;
+    badge.textContent = rg ? rg.short : '';
+    badge.className = 'badge rg-' + it.region;
+    country.textContent = `시·도 · ${rg ? rg.name + ' · ' : ''}시·군·구 ${units.length}곳`;
     facts.innerHTML = `<span>면적 <b>${Math.round(it.area).toLocaleString()}</b>㎢</span><span>시·군·구 <b>${units.length}</b>곳</span>` +
       `<span>현장 포인트 <b>${POIS.filter(p => units.some(u => u.code === p.code)).length}</b></span>`;
     note.textContent = units.slice(0, 12).map(u => u.name).join(' · ') + (units.length > 12 ? ' …' : '');
@@ -1201,14 +1348,15 @@ function renderCard () {
   }
 
   const sido = SIDO_BY_CODE[it.code.slice(0, 2)] || SIDO.find(s => s.name === it.sido);
+  const rg = regionOf(it);
   nameEl.textContent = it.name;
   enEl.textContent = it.kind || '';
   badge.style.display = '';
-  badge.textContent = it.badge;
-  badge.className = 'badge ' + it.type;
-  country.textContent = `${it.sido}`;
+  badge.textContent = rg ? rg.short : '';
+  badge.className = 'badge rg-' + it.region;
+  country.textContent = `${it.sido}${rg ? ' · ' + rg.name : ''}`;
   facts.innerHTML = `<span>면적 <b>${it.area.toLocaleString()}</b>㎢</span>` +
-    `<span>유형 <b>${TYPE_NAME[it.type]}</b></span>` +
+    `<span>권역 <b>${rg ? rg.short : '-'}</b></span>` +
     (it.gu && it.gu.length ? `<span>일반구 <b>${it.gu.join('·')}</b></span>` : '');
   note.textContent = '';
   legend.style.display = 'none';
@@ -1277,13 +1425,19 @@ function refreshAll () {
 }
 function updateCounts () {
   const n = state.items.length;
+  const nSgg = state.items.filter(i => i.level === 'sgg').length;
   const total = document.getElementById('countDesktop');
-  if (total) total.textContent = n;
+  if (total) total.textContent = nSgg;
   const mt = document.getElementById('mtCount');
-  if (mt) mt.textContent = n + '곳';
+  if (mt) mt.textContent = nSgg + '곳';
   const sub = document.getElementById('sheetSub');
-  if (sub) sub.textContent = `${new Set(state.items.filter(i => i.level === 'sgg').map(i => i.sido)).size}개 시·도 · ${n}곳`;
+  if (sub) {
+    const sidos = new Set(state.items.map(i => i.level === 'sido' ? i.name : i.sido));
+    const rg = state.region !== 'all' ? REGION_BY_KEY[state.region].short + ' · ' : '';
+    sub.textContent = `${rg}${sidos.size}개 시·도 · 시·군·구 ${nSgg}곳`;
+  }
   window.__mapState.filtered = n;
+  window.__mapState.filteredUnits = nSgg;
 }
 
 function buildUI () {
@@ -1344,7 +1498,7 @@ function buildUI () {
     e.currentTarget.setAttribute('aria-pressed', String(state.rotate));
     if (state.rotate) startRotate(); else stopRotate();
   });
-  document.getElementById('worldBtn').addEventListener('click', selectNation);
+  document.getElementById('worldBtn').addEventListener('click', () => { if (state.region !== 'all') applyRegion('all'); else selectNation(); });
 
   const step = dir => {
     const pool = state.items.length ? state.items : ITEMS;
@@ -1406,6 +1560,15 @@ async function loadBounds () {
     fetch(`korea-sido.geojson?v=${bust}`).then(r => r.json()).catch(() => null)
   ]);
   DERIVED.sgg = sgg; DERIVED.sido = sido;
+  /* 경계 피처에 권역 속성 달기 — 경계·경계선 색을 권역색으로 한 번에 칠한다 */
+  ((sgg && sgg.features) || []).forEach(f => {
+    if (!f.properties) return;
+    f.properties.region = REGION_OF_SIDO[f.properties.sidocd || String(f.properties.code || '').slice(0, 2)] || null;
+  });
+  ((sido && sido.features) || []).forEach(f => {
+    if (!f.properties) return;
+    f.properties.region = REGION_OF_SIDO[f.properties.code] || null;
+  });
   /* 각 시·군·구 폴리곤의 경계 상자 — 선택 시 그 지역 전체가 화면에 들어오게 한다 */
   DERIVED.bbox = {};
   (sgg.features || []).forEach(f => {
