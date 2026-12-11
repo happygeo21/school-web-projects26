@@ -1006,10 +1006,18 @@ function buildChips () {
     if (!box) return;
     box.innerHTML = `<span class="lab">현장 포인트</span>` + phtml;
     box.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+      const changed = state.poiCat !== b.dataset.poiCat;
       state.poiCat = b.dataset.poiCat;
-      if (state.selected && state.selected.startsWith('u-')) drawPoiMarkers(state.selected.slice(2));
-      else clearPoiMarkers();
-      buildChips(); refreshAll(); renderCard();
+      state.poi = null;
+      window.__mapState.poi = null;
+      buildChips(); refreshAll();
+      if (!changed) return;
+      const unit = state.selected && state.selected.startsWith('u-') ? state.selected.slice(2) : null;
+      const hasHere = unit && (POIS_BY_SGG[unit] || []).some(p => state.poiCat === 'all' || p.cat === state.poiCat);
+      if (state.poiCat === 'all' && unit) drawPoiMarkers(unit);
+      else if (!hasHere) { selectNation(); return; }
+      else drawPoiMarkers(unit);
+      renderCard();
     }));
   });
 }
@@ -1202,9 +1210,12 @@ function renderCard () {
   note.textContent = '';
   legend.style.display = 'none';
 
-  const list = POIS_BY_SGG[it.code] || [];
+  const all = POIS_BY_SGG[it.code] || [];
+  const list = all.filter(p => state.poiCat === 'all' || p.cat === state.poiCat);
   if (!list.length) {
-    poiRow.innerHTML = `<span style="font-size:11px;color:var(--dim)">이 지역에는 등록된 현장 포인트가 없습니다.</span>`;
+    poiRow.innerHTML = `<span style="font-size:11px;color:var(--dim)">${all.length
+      ? '이 지역에는 ' + (CAT_NAME[state.poiCat] || '') + ' 현장 포인트가 없습니다.'
+      : '이 지역에는 등록된 현장 포인트가 없습니다.'}</span>`;
     return;
   }
   poiRow.innerHTML = list.map(p => `<button class="poi-chip ${p.cat}" data-poi="${p.id}">
