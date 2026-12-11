@@ -449,7 +449,8 @@ const CAT_COLOR = { tour:'#b98cff', food:'#ffd166', film:'#ff6fae', ind:'#ff8a5c
 
 /* 필터에 쓰는 항목 — 시·도 + 시·군·구 */
 const ITEMS = SIDO.map(s => ({ id:'sido-' + s.code, code:s.code, level:'sido', name:s.name, short:s.short,
-                               sido:s.name, type:s.type, badge:s.badge, area:s.area, lng:s.cx, lat:s.cy, rank:1 }))
+                               sido:s.name, type:s.type, badge:s.badge, area:s.area, lng:s.cx, lat:s.cy, rank:1,
+                               kind:s.kind }))
   .concat(SGG.map(u => ({ id:'u-' + u.code, code:u.code, level:'sgg', name:u.name, short:SIDO_BY_CODE[u.si] ? SIDO_BY_CODE[u.si].short : '',
                           sido:u.sido, type:u.type, badge:u.badge, area:u.area, lng:u.cx, lat:u.cy,
                           rank:u.rank, kind:u.kind, gu:u.gu })));
@@ -470,10 +471,10 @@ ITEMS.forEach(it => {
 const state = {
   sido:'all', type:'all', poiCat:'all', query:'',
   selected:null, poi:null,
-  view:'2d', basemap:'satlabel', rotate:false, boundsFill:true, labels:true,
+  view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true,
   items: ITEMS.slice(), listVersion:0
 };
-window.__mapState = { ready:false, idle:false, selected:null, poi:null, basemap:'satlabel', view:'2d',
+window.__mapState = { ready:false, idle:false, selected:null, poi:null, basemap:'sat', view:'2d',
                       zoom:null, units:SGG.length, sido:SIDO.length, pois:POIS.length, filtered:ITEMS.length,
                       labels:0, markersVisible:0 };
 
@@ -498,7 +499,8 @@ function worldView (items) {
   } catch (e) {}
   return mobile ? { center:[127.6, 36.1], zoom:6.1 } : { center:[127.7, 36.2], zoom:6.7 };
 }
-const W0 = { center:[127.8, 36.2], zoom:6.6 };
+const W0 = { center:[127.85, 36.35], zoom:6.95 };
+const W0_MOBILE = { center:[127.8, 36.2], zoom:6.35 };
 
 /* =====================================================================
    3. 배경지도
@@ -598,24 +600,31 @@ function typeColorExpr () {
           'ind', TYPE_COLOR.ind, 'tour', TYPE_COLOR.tour, TYPE_COLOR.met];
 }
 
+function addSourceOnce (id, spec) {
+  try { if (!map.getSource(id)) map.addSource(id, spec); } catch (e) { console.warn('source', id, e.message); }
+}
+function addLayerOnce (spec) {
+  try { if (!map.getLayer(spec.id)) map.addLayer(spec); } catch (e) { window.__mapErrors = (window.__mapErrors || []).concat(['layer ' + spec.id + ': ' + e.message]); }
+}
+
 function addRegionSources () {
   /* 시·군·구 폴리곤 */
-  map.addSource('sgg', { type:'geojson', data:DERIVED.sgg, promoteId:'code' });
-  map.addLayer({ id:'sgg-fill', type:'fill', source:'sgg',
+  addSourceOnce('sgg', { type:'geojson', data:DERIVED.sgg, promoteId:'code' });
+  addLayerOnce({ id:'sgg-fill', type:'fill', source:'sgg',
     paint:{ 'fill-color':typeColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.20, 9,0.13, 13,0.07] } });
-  map.addLayer({ id:'sgg-line', type:'line', source:'sgg',
+  addLayerOnce({ id:'sgg-line', type:'line', source:'sgg',
     paint:{ 'line-color':'rgba(255,255,255,.55)', 'line-width':['interpolate',['linear'],['zoom'], 5,0.5, 10,1.0, 14,1.6] } });
-  map.addLayer({ id:'sgg-sel', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
+  addLayerOnce({ id:'sgg-sel', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
     paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.26 } });
-  map.addLayer({ id:'sgg-sel-line', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
+  addLayerOnce({ id:'sgg-sel-line', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
     paint:{ 'line-color':'#43d6a4', 'line-width':2.6, 'line-opacity':0.95 } });
-  map.addLayer({ id:'sgg-hover', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
+  addLayerOnce({ id:'sgg-hover', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
     paint:{ 'fill-color':'#ffffff', 'fill-opacity':0.10 } });
 
   /* 시·도 선 */
   if (DERIVED.sido) {
-    map.addSource('sido', { type:'geojson', data:DERIVED.sido, promoteId:'code' });
-    map.addLayer({ id:'sido-line', type:'line', source:'sido',
+    addSourceOnce('sido', { type:'geojson', data:DERIVED.sido, promoteId:'code' });
+    addLayerOnce({ id:'sido-line', type:'line', source:'sido',
       paint:{ 'line-color':'rgba(255,255,255,.85)', 'line-width':['interpolate',['linear'],['zoom'], 5,1.4, 9,2.0, 13,2.6], 'line-opacity':0.9 } });
   }
 
@@ -625,12 +634,12 @@ function addRegionSources () {
     properties:{ code:i.code, name:i.name, type:i.type, rank:i.rank, sido:i.sido },
     geometry:{ type:'Point', coordinates:[i.lng, i.lat] }
   })) };
-  map.addSource('regions', { type:'geojson', data:fc, promoteId:'code' });
-  map.addLayer({ id:'reg-sel', type:'circle', source:'regions', filter:['==',['get','code'],'__none__'],
+  addSourceOnce('regions', { type:'geojson', data:fc, promoteId:'code' });
+  addLayerOnce({ id:'reg-sel', type:'circle', source:'regions', filter:['==',['get','code'],'__none__'],
     paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 5,9, 11,13], 'circle-color':typeColorExpr(),
             'circle-stroke-width':2.4, 'circle-stroke-color':'#fff' } });
   [['reg-r2',2,7.2],['reg-r3',3,8.4],['reg-r4',4,9.6]].forEach(([id, rank, minzoom]) => {
-    map.addLayer({ id, type:'circle', source:'regions', minzoom, filter:['==',['get','rank'],rank],
+    addLayerOnce({ id, type:'circle', source:'regions', minzoom, filter:['==',['get','rank'],rank],
       paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 6,3.4, 10,5.2, 14,6.4],
               'circle-color':typeColorExpr(), 'circle-opacity':0.95,
               'circle-stroke-width':1.1, 'circle-stroke-color':'rgba(255,255,255,.92)' } });
@@ -642,8 +651,8 @@ function addRegionSources () {
     properties:{ id:p.id, name:p.name, cat:p.cat, code:p.code, icon:p.icon },
     geometry:{ type:'Point', coordinates:[p.lng, p.lat] }
   })) };
-  map.addSource('pois', { type:'geojson', data:pf, promoteId:'id' });
-  map.addLayer({ id:'poi-dots', type:'circle', source:'pois',
+  addSourceOnce('pois', { type:'geojson', data:pf, promoteId:'id' });
+  addLayerOnce({ id:'poi-dots', type:'circle', source:'pois',
     paint:{ 'circle-radius':['interpolate',['linear'],['zoom'], 9,3.4, 12,5.4, 15,7],
             'circle-color':['match',['get','cat'], 'food',CAT_COLOR.food, 'film',CAT_COLOR.film, 'ind',CAT_COLOR.ind, CAT_COLOR.tour],
             'circle-stroke-width':1.4, 'circle-stroke-color':'#ffffff', 'circle-opacity':0.95 } });
@@ -1385,27 +1394,44 @@ async function loadBounds () {
   boundsLoaded = 2;
 }
 
+function hideLoader () {
+  const l = document.getElementById('loader');
+  if (l) l.classList.add('hide');
+}
 map.on('load', async () => {
-  const wv = worldView(ITEMS);
-  map.jumpTo({ center:wv.center, zoom:wv.zoom });
-  applyAtmosphere();
-  checkTopoFallback();
-  try { await loadBounds(); } catch (e) {
-    window.__mapErrors = (window.__mapErrors || []).concat(['bounds: ' + (e && e.message)]);
-    DERIVED.sgg = { type:'FeatureCollection', features:[] };
-  }
-  addRegionSources();
-  buildUI();
-  syncViewUI();
-  updateLOD();
-  updateLabels();
-  window.__mapState.pixelRatio = (typeof map.getPixelRatio === 'function') ? map.getPixelRatio() : null;
-  map.once('idle', () => {
-    window.__mapState.idle = true;
-    document.getElementById('loader').classList.add('hide');
+  try {
+    const w0 = document.getElementById('map').clientWidth < 700 ? W0_MOBILE : W0;
+    map.jumpTo({ center:w0.center, zoom:w0.zoom });
+    applyAtmosphere();
+    checkTopoFallback();
+    try { await loadBounds(); } catch (e) {
+      window.__mapErrors = (window.__mapErrors || []).concat(['bounds: ' + (e && e.message)]);
+      DERIVED.sgg = DERIVED.sgg || { type:'FeatureCollection', features:[] };
+    }
+    addRegionSources();
+    buildUI();
+    syncViewUI();
+    updateLOD();
     updateLabels();
+    window.__mapState.pixelRatio = (typeof map.getPixelRatio === 'function') ? map.getPixelRatio() : null;
+    window.__mapState.ready = true;
+    setTimeout(hideLoader, 2500);
+    map.once('idle', () => {
+      window.__mapState.idle = true;
+      hideLoader();
+      updateLabels();
+      window.__ready = true;
+    });
+  } catch (err) {
+    window.__mapErrors = (window.__mapErrors || []).concat(['init: ' + (err && err.message)]);
+    console.error('init', err);
+    try { buildUI(); } catch (e2) {}
+    hideLoader();
     window.__ready = true;
-  });
+  }
+});
+window.addEventListener('error', e => {
+  window.__mapErrors = (window.__mapErrors || []).concat(['window: ' + (e.message || '')]);
 });
 
 map.on('error', e => {
