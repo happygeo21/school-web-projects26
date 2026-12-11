@@ -46,12 +46,12 @@ window.AFRICA_TRIP = {
     /* ── 케냐 ── */
     nbo:            { name:'나이로비 조모 케냐타 국제공항', sub:'NBO',                 lng:36.9278, lat:-1.3192, kind:'airport', country:'ke', zoom:11 },
     rift:           { name:'리프트 밸리 전망대',          sub:'Limuru · 해발 약 2,200m', lng:36.6356, lat:-1.1065, kind:'viewpoint', country:'ke', zoom:12 },
-    naivasha:       { name:'나이바샤 호수 국립공원',      sub:'해발 1,884m · 담수호',    lng:36.3500, lat:-0.7667, kind:'lake',   country:'ke', zoom:11 },
+    naivasha:       { name:'나이바샤 호수',              sub:'해발 1,884m · 담수호 · 람사르 습지',    lng:36.3500, lat:-0.7667, kind:'lake',   country:'ke', zoom:11 },
     crescent:       { name:'크레센트 섬',                sub:'워킹 사파리 (선택)',      lng:36.3967, lat:-0.7706, kind:'island',  country:'ke', zoom:13 },
     naivasha_lodge: { name:'NAIVASHA LODGE',            sub:'2일차 숙소',              lng:36.3560, lat:-0.7170, kind:'hotel',   country:'ke', zoom:13 },
     meridian:       { name:'BEST WESTERN PLUS MERIDIAN', sub:'나이로비 · 3일차 숙소',   lng:36.8180, lat:-1.2930, kind:'hotel',   country:'ke', zoom:13 },
     nmuseum:        { name:'케냐 국립박물관',             sub:'동물의 왕국 아프리카',     lng:36.8146, lat:-1.2737, kind:'site',   country:'ke', zoom:14 },
-    kicc:           { name:'KICC 타워 전망대',           sub:'동아프리카 최대 도시 조망', lng:36.8233, lat:-1.2872, kind:'viewpoint', country:'ke', zoom:14.5 },
+    kicc:           { name:'KICC 타워 전망대',           sub:'나이로비 도심 조망',      lng:36.8233, lat:-1.2872, kind:'viewpoint', country:'ke', zoom:14.5 },
     giraffe:        { name:'기린 센터',                  sub:'기린 보호 · 먹이 체험',    lng:36.7440, lat:-1.3760, kind:'park',   country:'ke', zoom:14 },
     karen:          { name:'카렌 블릭센 기념관',          sub:'«아웃 오브 아프리카»',     lng:36.7083, lat:-1.3506, kind:'site',   country:'ke', zoom:14 },
 
@@ -68,7 +68,7 @@ window.AFRICA_TRIP = {
     lodoare:        { name:'응고롱고로 입구',            sub:'Lodoare Gate',           lng:35.6500, lat:-3.1700, kind:'park',   country:'tz', zoom:12 },
     serengeti:      { name:'세렝게티 국립공원',          sub:'세로네라 지구 · 사파리',   lng:34.8300, lat:-2.4300, kind:'park',   country:'tz', zoom:10.5 },
     serengeti_lodge:{ name:'SERENGETI CENTRAL LODGE',   sub:'6일차 숙소 (공원 내)',    lng:34.8400, lat:-2.4350, kind:'hotel',  country:'tz', zoom:12.5 },
-    ngorongoro:     { name:'응고롱고로 분화구',          sub:'해발 2,000m · 깊이 600m', lng:35.5800, lat:-3.1700, kind:'park',  country:'tz', zoom:11 },
+    ngorongoro:     { name:'응고롱고로 분화구',          sub:'칼데라 · 깊이 약 610m',   lng:35.5800, lat:-3.1700, kind:'park',  country:'tz', zoom:11 },
     ngorongoro_camp:{ name:'NGORONGORO WILD CAMP',      sub:'7일차 숙소',              lng:35.6300, lat:-3.1500, kind:'hotel',  country:'tz', zoom:12.5 },
 
     /* ── 잔지바르 ── */
@@ -86,7 +86,7 @@ window.AFRICA_TRIP = {
 
     /* ── 짐바브웨 ── */
     vfa:            { name:'빅토리아 폴스 공항',         sub:'VFA',                    lng:25.8390, lat:-18.0959, kind:'airport', country:'zw', zoom:11 },
-    vicfalls:       { name:'빅토리아 폭포',              sub:'폭 1,676m · 낙차 108m',   lng:25.8572, lat:-17.9243, kind:'waterfall', country:'zw', zoom:13.5 },
+    vicfalls:       { name:'빅토리아 폭포',              sub:'폭 약 1.7km · 낙차 108m',   lng:25.8572, lat:-17.9243, kind:'waterfall', country:'zw', zoom:13.5 },
     rainbow:        { name:'VICTORIA FALLS RAINBOW',    sub:'13·14일차 숙소',           lng:25.8300, lat:-17.9330, kind:'hotel',  country:'zw', zoom:14 },
     boma:           { name:'보마 디너쇼',                sub:'나이트 게임드라이브',      lng:25.8400, lat:-17.9250, kind:'site',   country:'zw', zoom:14.5 },
 
@@ -95,14 +95,14 @@ window.AFRICA_TRIP = {
     chobe:          { name:'초베 국립공원',              sub:'코끼리 8만+ 마리',         lng:24.9500, lat:-17.8300, kind:'park',   country:'bw', zoom:11.5 },
 
     /* ── 나미비아 ── */
-    wvb:            { name:'빈툭 국제공항',              sub:'WDH · 호세아 쿠타코',     lng:17.4709, lat:-22.4799, kind:'airport', country:'na', zoom:11 },
+    wvb:            { name:'빈트후크 국제공항',              sub:'WDH · 호세아 쿠타코',     lng:17.4709, lat:-22.4799, kind:'airport', country:'na', zoom:11 },
     windhoek:       { name:'빈트후크',                   sub:'TOWN LODGE · 17일차 숙소', lng:17.0658, lat:-22.5609, kind:'hotel',  country:'na', zoom:12.5 },
     rehoboth:       { name:'레호보스',                   sub:'식수·간식 구매',           lng:17.0833, lat:-23.3167, kind:'city',   country:'na', zoom:12 },
     solitaire:      { name:'솔리테어',                   sub:'사막 오아시스 마을',       lng:16.0000, lat:-23.8900, kind:'city',   country:'na', zoom:12.5 },
     sesriem:        { name:'세스림 캐년',                sub:'트소우찹 강 · 약 1km',     lng:15.7900, lat:-24.4800, kind:'viewpoint', country:'na', zoom:13 },
     elim_dune:      { name:'엘림 듄',                    sub:'붉은 모래사구 전망',       lng:15.8300, lat:-24.4700, kind:'desert', country:'na', zoom:14 },
     desertcamp:     { name:'DESERT CAMP',               sub:'18일차 숙소 (나미브 사막)', lng:15.8200, lat:-24.4900, kind:'hotel',  country:'na', zoom:13.5 },
-    dune45:         { name:'듄 45',                      sub:'나미브 대표 붉은 사구',    lng:15.2990, lat:-24.7340, kind:'desert', country:'na', zoom:13.5 },
+    dune45:         { name:'듄 45',                      sub:'나미브 대표 붉은 사구',    lng:15.4670, lat:-24.7170, kind:'desert', country:'na', zoom:13.5 },
     deadvlei:       { name:'데드블레이 · 소수스블레이',   sub:'4륜 셔틀 · 고목 보호',     lng:15.2900, lat:-24.7620, kind:'desert', country:'na', zoom:13 },
     swakopmund:     { name:'스와콥문트',                 sub:'PLAZA HOTEL · 19·20일차', lng:14.5272, lat:-22.6792, kind:'coast',  country:'na', zoom:12.5 },
     walvisbay:      { name:'왈비스베이 공항',            sub:'WVB · 케이프타운행',      lng:14.6453, lat:-22.9799, kind:'airport', country:'na', zoom:11.5 },
@@ -114,7 +114,7 @@ window.AFRICA_TRIP = {
     houtbay:        { name:'헛베이 물개섬',              sub:'보트 20분 · 물개 서식지',  lng:18.3500, lat:-34.0333, kind:'island', country:'za', zoom:12.5 },
     chapmans:       { name:'채프먼스 피크',              sub:'해안 절벽 드라이브',       lng:18.3800, lat:-34.0700, kind:'viewpoint', country:'za', zoom:13 },
     boulders:       { name:'볼더스 비치',                sub:'아프리카 펭귄 해변',       lng:18.4510, lat:-34.1970, kind:'coast',  country:'za', zoom:14 },
-    capepoint:      { name:'희망봉',                     sub:'대서양·인도양 경계',       lng:18.4740, lat:-34.3568, kind:'viewpoint', country:'za', zoom:12.5 },
+    capepoint:      { name:'희망봉',                     sub:'아프리카 남서단 곶', lng:18.4740, lat:-34.3568, kind:'viewpoint', country:'za', zoom:12.5 },
     tablemountain:  { name:'테이블 마운틴',              sub:'케이블카 · 남아공 랜드마크', lng:18.4030, lat:-33.9560, kind:'mountain', country:'za', zoom:13 },
     stellenbosch:   { name:'스텔렌보쉬',                 sub:'케이프 와이너리 산지',     lng:18.8602, lat:-33.9321, kind:'site',   country:'za', zoom:12 },
     kirstenbosch:   { name:'커스텐보쉬 식물원',          sub:'세계 7대 식물원',          lng:18.4330, lat:-33.9874, kind:'park',   country:'za', zoom:14 }
@@ -157,7 +157,7 @@ window.AFRICA_TRIP = {
       ],
       stay:'NAIVASHA LODGE 또는 동급', stayPlace:'naivasha_lodge',
       meals:{ b:'기내식', l:'투어식', d:'투어식' },
-      included:['리프트 밸리 전망대 조망','나이바샤 호수 국립공원 (배 사파리·트레킹)'],
+      included:['리프트 밸리 전망대 조망','나이바샤 호수 (배 사파리·트레킹)'],
       optional:[],
       tips:['비자·황열카드 개별 준비 필수','국제선 도착 시간에 따라 일정이 바뀔 수 있음','모자·선글라스·망원경·카메라 준비','해발 1,884m — 아침저녁 쌀쌀함']
     },
@@ -187,7 +187,7 @@ window.AFRICA_TRIP = {
       route:'나이로비 시티투어 → 나이로비 공항 → 킬리만자로(모시) (차량+항공)',
       segments:[
         { mode:'vehicle', from:'meridian', to:'nmuseum', label:'케냐 국립박물관', note:'아프리카 동물·인류의 보고' },
-        { mode:'vehicle', from:'nmuseum',  to:'kicc',    label:'KICC 타워 전망대', note:'동아프리카 최대 도시 조망' },
+        { mode:'vehicle', from:'nmuseum',  to:'kicc',    label:'KICC 타워 전망대', note:'나이로비 도심 조망' },
         { mode:'vehicle', from:'kicc',     to:'giraffe', label:'기린 센터', note:'기린과 눈을 맞추고 먹이 체험' },
         { mode:'vehicle', from:'giraffe',  to:'karen',   label:'카렌 블릭센 기념관', note:'영화 «아웃 오브 아프리카»의 집' },
         { mode:'vehicle', from:'karen',    to:'nbo',     label:'나이로비 공항으로 이동', note:'출국 수속' },
@@ -263,7 +263,7 @@ window.AFRICA_TRIP = {
       area:'응고롱고로 · 아루샤',
       route:'응고롱고로 분화구 게임드라이브 → 아루샤 (사파리+차량)',
       segments:[
-        { mode:'safari',  from:'ngorongoro_camp', to:'ngorongoro', label:'응고롱고로 분화구 게임드라이브', note:'해발 2,000m·깊이 600m · 빅5 사냥꾼의 낙원' },
+        { mode:'safari',  from:'ngorongoro_camp', to:'ngorongoro', label:'응고롱고로 분화구 게임드라이브', note:'칼데라·깊이 약 610m · 빅5 사냥꾼의 낙원' },
         { mode:'vehicle', from:'ngorongoro', to:'arusha', label:'아루샤로 이동', note:'약 3~4시간 · 호텔 체크인 후 자유시간' }
       ],
       stay:'PARROT HOTEL 또는 동급', stayPlace:'arusha',
@@ -365,7 +365,7 @@ window.AFRICA_TRIP = {
       area:'빅토리아 폴스',
       route:'빅토리아 폭포 관광 → 보마 디너쇼 (차량)',
       segments:[
-        { mode:'vehicle', from:'rainbow',  to:'vicfalls', label:'빅토리아 폭포 관광', note:'폭 1,676m·낙차 108m · 짐바브웨·잠비아 국경' },
+        { mode:'vehicle', from:'rainbow',  to:'vicfalls', label:'빅토리아 폭포 관광', note:'폭 약 1.7km·낙차 108m · 짐바브웨·잠비아 국경' },
         { mode:'vehicle', from:'vicfalls', to:'boma',     label:'보마 디너쇼 · 나이트 게임드라이브', note:'현지 음악·춤과 아프리카 바비큐' }
       ],
       stay:'VICTORIA FALLS RAINBOW HOTEL 또는 동급', stayPlace:'rainbow',
@@ -411,19 +411,19 @@ window.AFRICA_TRIP = {
     /* ───────────────────────── 17일차 ───────────────────────── */
     {
       n:17, countries:['bw','zw','na'],
-      title:'카사네 → 빅토리아 폴스 → 나미비아 빈툭',
+      title:'카사네 → 빅토리아 폴스 → 나미비아 빈트후크',
       area:'카사네 · 빅토리아 폴스 · 빈트후크',
-      route:'카사네 → 국경 → 빅토리아 폴스 공항 → 빈툭 (차량+항공)',
+      route:'카사네 → 국경 → 빅토리아 폴스 공항 → 빈트후크 (차량+항공)',
       segments:[
         { mode:'vehicle', from:'kasane', to:'vfa',      label:'카사네 → 국경 → 빅토리아 폴스 공항', note:'짐바브웨 싱글비자 $30 발급' },
-        { mode:'flight',  from:'vfa',    to:'wvb',      label:'빅토리아 폴스 → 빈툭', note:'나미비아 도착비자 발급 · 입국신고' },
+        { mode:'flight',  from:'vfa',    to:'wvb',      label:'빅토리아 폴스 → 빈트후크', note:'나미비아 도착비자 발급 · 입국신고' },
         { mode:'vehicle', from:'wvb',    to:'windhoek', label:'빈트후크 호텔로 이동', note:'호텔 체크인 후 휴식' }
       ],
       stay:'TOWN LODGE WINDHOEK HOTEL 또는 동급', stayPlace:'windhoek',
       meals:{ b:'롯지식', l:'불포함(현지식)', d:'불포함(현지식)' },
       included:[],
       optional:[],
-      tips:['보츠와나 출국 심사 후 짐바브웨 국경에서 싱글비자 $30 발급','카자비자는 짐바브웨·잠비아에서만 유효 (타국 1박 이상 체류 시 소멸)','빈툭 공항에서 도착비자 발급']
+      tips:['보츠와나 출국 심사 후 짐바브웨 국경에서 싱글비자 $30 발급','카자비자는 짐바브웨·잠비아에서만 유효 (타국 1박 이상 체류 시 소멸)','빈트후크 공항에서 도착비자 발급']
     },
 
     /* ───────────────────────── 18일차 ───────────────────────── */
@@ -507,7 +507,7 @@ window.AFRICA_TRIP = {
         { mode:'vehicle', from:'campsbay',  to:'houtbay',   label:'헛베이 물개섬', note:'보트 약 20분 · 물개 서식지' },
         { mode:'vehicle', from:'houtbay',   to:'chapmans',  label:'채프먼스 피크 드라이브', note:'세계적으로 손꼽히는 해안 드라이브' },
         { mode:'vehicle', from:'chapmans',  to:'boulders',  label:'볼더스 비치 펭귄 해변', note:'아프리카 펭귄 서식지' },
-        { mode:'vehicle', from:'boulders',  to:'capepoint', label:'희망봉', note:'대서양과 인도양의 경계 · 남서단 곶' }
+        { mode:'vehicle', from:'boulders',  to:'capepoint', label:'희망봉', note:'아프리카 남서단 곶 · 두 대양의 공식 경계는 동쪽 아굴라스곶' }
       ],
       stay:'HOLLOW ON THE SQUARE 또는 동급', stayPlace:'hollow',
       meals:{ b:'호텔식', l:'투어식', d:'불포함(현지식)' },
