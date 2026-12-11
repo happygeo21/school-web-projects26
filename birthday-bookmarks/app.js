@@ -81,6 +81,7 @@ let event = null;
 let selection = 0;
 let cards = [];
 let exporting = false;
+let urlReady = false;
 
 function populate(select, count, suffix, prior) {
   select.replaceChildren(new Option(suffix + " 선택", ""));
@@ -260,7 +261,15 @@ function updateCards() {
     button.className = "choice";
     title.textContent = card.title;
     label.textContent = card.custom ? "내 문장으로 책갈피 만들기" : mode === "daily" ? card.line : card.kind;
-    button.append(title, label);
+    button.append(title);
+    // 책갈피에 실제로 들어갈 문장을 선택지에서 바로 읽을 수 있게 한다
+    if (!card.custom && mode !== "daily" && card.line && card.line !== card.title) {
+      const line = document.createElement("span");
+      line.className = "choice-line";
+      line.textContent = card.line;
+      button.append(line);
+    }
+    button.append(label);
     button.addEventListener("click", () => {
       selection = index;
       status.textContent = "";
@@ -443,11 +452,12 @@ function render() {
     : kind === "bloom" || kind === "flower" ? "꽃 모티프 삽화예요."
     : "";
   download.disabled = !canExport || exporting || imageLoading;
+  document.querySelector("#share").disabled = download.disabled;
   if (imageLoading || !canExport) printButton.dataset.loading = "true";
   else delete printButton.dataset.loading;
   const queueLength = document.querySelector("#print-queue").childElementCount;
   printButton.disabled = queueLength === 0 && (!canExport || imageLoading);
-  document.querySelector("#add-to-print").disabled = !canExport || imageLoading || queueLength >= 6;
+  document.querySelector("#add-to-print").disabled = !canExport || imageLoading || queueLength >= 36;
   [canvas.width, canvas.height] = format.pixels;
   canvas.style.setProperty("--print-width", format.mm[0] + "mm");
   canvas.style.setProperty("--print-height", format.mm[1] + "mm");
@@ -518,7 +528,75 @@ function render() {
     fittedText("생일을 선택해 주세요.", 360, captionTop, pocket ? 43 : 53, 550, 115, ink, serif, 680);
   }
   textLine(kind === "world" ? "EQUAL EARTH · NATURAL EARTH" : "HAPPY GEO", 360, height - (pocket ? 72 : 93), pocket ? 22 : 27, accent, sans, 750);
+  syncUrl();
+  updateToPreview();
 }
+
+// 주소에는 종류·날짜·선택·규격·색상·삽화만 담는다. 직접 쓴 문구, 보내는 사람, 사진은 넣지 않는다.
+function syncUrl() {
+  if (!urlReady) return;
+  const params = new URLSearchParams();
+  params.set("m", mode);
+  if (monthSelect.value && daySelect.value) {
+    params.set("d", monthSelect.value.padStart(2, "0") + daySelect.value.padStart(2, "0"));
+    if (selection && !cards[selection]?.custom) params.set("c", String(selection));
+  }
+  if (sizeSelect.value !== "bookmark") params.set("size", sizeSelect.value);
+  if (themeSelect.value !== "auto") params.set("color", themeSelect.value);
+  if (artworkSelect.value !== "auto" && artworkSelect.value !== "own") params.set("art", artworkSelect.value);
+  const next = "?" + params.toString();
+  if (next !== location.search) {
+    try { history.replaceState(null, "", next + location.hash); } catch (error) { /* 파일로 열었을 때 등 */ }
+  }
+}
+
+function selectHasValue(select, value) {
+  return [...select.options].some(option => option.value === value);
+}
+
+function readUrl() {
+  const params = new URLSearchParams(location.search);
+  const nextMode = params.get("m");
+  if (nextMode && modeLabels[nextMode]) {
+    mode = nextMode;
+    document.body.dataset.mode = mode;
+    modeButtons.forEach(option => option.setAttribute("aria-pressed", String(option.dataset.mode === mode)));
+  }
+  const date = params.get("d");
+  if (date && /^\d{4}$/.test(date)) {
+    const month = Number(date.slice(0, 2));
+    const day = Number(date.slice(2));
+    if (month >= 1 && month <= 12 && day >= 1 && day <= daysByMonth[month - 1]) {
+      monthSelect.value = String(month);
+      populate(daySelect, daysByMonth[month - 1], "일", day);
+      daySelect.disabled = false;
+    }
+  }
+  const size = params.get("size");
+  if (size && formats[size]) sizeSelect.value = size;
+  const color = params.get("color");
+  if (color && selectHasValue(themeSelect, color)) themeSelect.value = color;
+  const art = params.get("art");
+  if (art && art !== "own" && selectHasValue(artworkSelect, art)) artworkSelect.value = art;
+  return Number.parseInt(params.get("c"), 10);
+}
+
+// 휴대폰: 미리보기가 화면 밖에 있으면 아래쪽에 이동 단추를 띄운다
+const toPreview = document.querySelector("#to-preview");
+const previewPanel = document.querySelector(".preview");
+let previewVisible = false;
+function updateToPreview() {
+  toPreview.hidden = previewVisible || !cards.length;
+}
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(entries => {
+    previewVisible = entries.some(entry => entry.isIntersecting);
+    updateToPreview();
+  }, { threshold: 0.15 }).observe(canvas);
+}
+toPreview.addEventListener("click", () => {
+  previewPanel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+});
 
 monthSelect.addEventListener("change", () => {
   const month = Number(monthSelect.value);
@@ -573,10 +651,43 @@ modeButtons.forEach(button => button.addEventListener("click", () => {
   updateCards();
 }));
 
+function exportName() {
+  return "HappyGEO-" + mode + "-" + monthSelect.value.padStart(2, "0") + "-" +
+    daySelect.value.padStart(2, "0") + "-" + formats[sizeSelect.value].mm.join("x") + ".png";
+}
+
+// 휴대폰 공유 시트(사진 앱 저장·메신저)로 보내기. 파일 공유를 지원하는 브라우저에서만 보인다.
+const shareButton = document.querySelector("#share");
+function canShareFiles() {
+  try {
+    return Boolean(navigator.share && navigator.canShare &&
+      navigator.canShare({ files: [new File([""], "test.png", { type: "image/png" })] }));
+  } catch (error) {
+    return false;
+  }
+}
+if (canShareFiles()) {
+  shareButton.hidden = false;
+  shareButton.addEventListener("click", () => {
+    if (download.disabled) return;
+    canvas.toBlob(async blob => {
+      if (!blob) {
+        status.textContent = "이미지를 만들지 못했어요. 다시 시도해 주세요.";
+        return;
+      }
+      try {
+        await navigator.share({ files: [new File([blob], exportName(), { type: "image/png" })], title: "생일 책갈피" });
+        status.textContent = "보내기를 마쳤어요.";
+      } catch (error) {
+        if (error?.name !== "AbortError") status.textContent = "보내기가 안 되면 ‘PNG 저장’을 눌러 주세요.";
+      }
+    }, "image/png");
+  });
+}
+
 download.addEventListener("click", () => {
   if (download.disabled) return;
-  const filename = "HappyGEO-" + mode + "-" + monthSelect.value.padStart(2, "0") + "-" +
-    daySelect.value.padStart(2, "0") + "-" + formats[sizeSelect.value].mm.join("x") + ".png";
+  const filename = exportName();
   exporting = true;
   download.disabled = true;
   status.textContent = "";
@@ -599,4 +710,16 @@ download.addEventListener("click", () => {
   }, "image/png");
 });
 
+const initialChoice = readUrl();
 updateCards();
+if (Number.isInteger(initialChoice) && initialChoice > 0 && initialChoice < cards.length && !cards[initialChoice].custom) {
+  const hidden = options.querySelector("[data-extra-author][hidden]");
+  if (hidden && options.querySelectorAll("button.choice")[initialChoice]?.hidden) {
+    options.querySelectorAll("[data-extra-author]").forEach(button => { button.hidden = false; });
+    [...options.querySelectorAll("button.action")].forEach(button => button.remove());
+  }
+  selection = initialChoice;
+  updateSelection();
+}
+urlReady = true;
+syncUrl();
