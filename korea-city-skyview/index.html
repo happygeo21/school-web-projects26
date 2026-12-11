@@ -499,7 +499,7 @@ function worldView (items) {
   } catch (e) {}
   return mobile ? { center:[127.6, 36.1], zoom:6.1 } : { center:[127.7, 36.2], zoom:6.7 };
 }
-const W0 = { center:[127.85, 36.35], zoom:6.95 };
+const W0 = { center:[127.7, 36.12], zoom:6.72 };
 const W0_MOBILE = { center:[127.8, 36.2], zoom:6.35 };
 
 /* =====================================================================
@@ -611,7 +611,7 @@ function addRegionSources () {
   /* 시·군·구 폴리곤 */
   addSourceOnce('sgg', { type:'geojson', data:DERIVED.sgg, promoteId:'code' });
   addLayerOnce({ id:'sgg-fill', type:'fill', source:'sgg',
-    paint:{ 'fill-color':typeColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.20, 9,0.13, 13,0.07] } });
+    paint:{ 'fill-color':typeColorExpr(), 'fill-opacity':['interpolate',['linear'],['zoom'], 5,0.26, 9,0.16, 13,0.08] } });
   addLayerOnce({ id:'sgg-line', type:'line', source:'sgg',
     paint:{ 'line-color':'rgba(255,255,255,.55)', 'line-width':['interpolate',['linear'],['zoom'], 5,0.5, 10,1.0, 14,1.6] } });
   addLayerOnce({ id:'sgg-sel', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
@@ -1041,7 +1041,7 @@ const listState = new WeakMap();
 function rowHTML (it) {
   const n = it.level === 'sgg' ? (POIS_BY_SGG[it.code] || []).length : 0;
   const sub = it.level === 'sido'
-    ? `${it.kind} · 시·군·구 ${SGG.filter(u => u.si === it.code).length}곳`
+    ? `면적 ${Math.round(it.area).toLocaleString()}㎢ · 시·군·구 ${SGG.filter(u => u.si === it.code).length}곳`
     : `${it.gu && it.gu.length ? '일반구 ' + it.gu.join('·') : it.kind} · 면적 ${it.area.toLocaleString()}㎢${n ? ' · 현장 ' + n : ''}`;
   return `<button class="city-item t-${it.type} ${state.selected === it.id ? 'active' : ''}" data-item="${it.id}">
     <span class="pin"></span>
@@ -1316,7 +1316,7 @@ function buildUI () {
   boundToggle.addEventListener('click', () => {
     state.boundsFill = !state.boundsFill;
     boundToggle.setAttribute('aria-pressed', String(state.boundsFill));
-    try { map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? ['interpolate',['linear'],['zoom'], 5,0.20, 9,0.13, 13,0.07] : 0); } catch (e) {}
+    try { map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? ['interpolate',['linear'],['zoom'], 5,0.26, 9,0.16, 13,0.08] : 0); } catch (e) {}
   });
   const labelToggle = document.getElementById('labelToggle');
   labelToggle.addEventListener('click', () => {
@@ -1396,7 +1396,9 @@ async function loadBounds () {
 
 function hideLoader () {
   const l = document.getElementById('loader');
-  if (l) l.classList.add('hide');
+  if (!l) return;
+  l.classList.add('hide');
+  setTimeout(() => { l.style.display = 'none'; }, 600);
 }
 map.on('load', async () => {
   try {
