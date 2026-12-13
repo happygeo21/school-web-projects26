@@ -515,7 +515,7 @@ function flagsOf (day) {
 
 function renderChips () {
   const box = document.getElementById('countryChips');
-  const mbox = document.getElementById('mChips');
+  if (!box) return;
   /* 국기 + 나라 이름만 — 숫자 카운트를 넣지 않는다(한눈에 읽히게) */
   const make = (id, name, flag) =>
     '<button class="chip' + (state.country === id ? ' active' : '') + '" data-c="' + id + '" type="button"' +
@@ -526,11 +526,7 @@ function renderChips () {
     if (DAYS.some(d => d.countries.indexOf(c.id) >= 0)) h += make(c.id, c.short, c.flag);
   });
   box.innerHTML = h;
-  if (mbox) mbox.innerHTML = h;
-  [box, mbox].forEach(b => {
-    if (!b) return;
-    b.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => setCountry(ch.dataset.c)));
-  });
+  box.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => setCountry(ch.dataset.c)));
 }
 
 function setCountry (id) {
@@ -742,12 +738,7 @@ function jumpCountry (id) {
 
 function overviewHTML () {
   const stop = (flag, name) => '<span class="ov-stop"><i>' + flag + '</i>' + esc(name) + '</span>';
-  return '<div class="dc-head">' +
-      '<span class="dc-badge">전체</span>' +
-      '<span class="dc-flags">🌍</span>' +
-      '<button class="dc-hd-btn" type="button" data-sched="1" style="margin-left:auto">📋 일정표</button>' +
-    '</div>' +
-    '<h2 class="dc-title ov-title">아프리카 7개국 25일</h2>' +
+  return '<h2 class="dc-title ov-title">아프리카 7개국 25일</h2>' +
     '<p class="ov-lead">인천에서 출발해 아프리카를 한 바퀴 돌고 다시 인천으로 오는 <b>24박 25일</b> 여행이에요.</p>' +
     '<div class="ov-route">' +
       TRIP.countries.map(c => stop(c.flag, c.short)).join('<span class="ov-arrow">→</span>') +
@@ -773,7 +764,6 @@ function bindCardActions (root) {
   root.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => startPlayback()));
   root.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', shareLink));
   root.querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', () => selectAll({ keepSheet:true })));
-  root.querySelectorAll('[data-sched]').forEach(b => b.addEventListener('click', openSched));
   root.querySelectorAll('[data-ctry]').forEach(b => b.addEventListener('click', () => jumpCountry(b.dataset.ctry)));
   root.querySelectorAll('.leg-btn').forEach(b => b.addEventListener('click', () =>
     focusSegment(+b.dataset.day, +b.dataset.seg)));
@@ -958,6 +948,8 @@ function selectAll (opts) {
   const allBtn = document.getElementById('allRoute');
   if (allBtn) allBtn.classList.add('active');
   if (!o.silent) flyAll();
+  const sh = document.getElementById('sheet');
+  if (sh && !sh.classList.contains('open')) sheetLabel(false);
   writeHash();
 }
 
@@ -1356,8 +1348,12 @@ function stopRotate () {
 function sheetLabel (open) {
   const b = document.getElementById('shClose'), h = document.getElementById('shHint');
   if (b) { b.textContent = open ? '▾ 접기' : '▴ 자세히'; b.setAttribute('aria-expanded', String(open)); }
-  if (h) h.textContent = !MAP_LIVE ? '지도 없이 일정 목록과 상세를 보여 드려요'
-    : open ? '아래로 밀면 지도가 보여요' : '위로 밀면 자세히 보여요';
+  if (!h) return;
+  if (!MAP_LIVE) { h.textContent = '지도 없이 일정 목록과 상세를 보여 드려요'; return; }
+  if (open) { h.textContent = '아래로 밀면 지도가 보여요'; return; }
+  /* 접힌 시트에는 지금 고른 일차를 한 줄로만 보여 준다 */
+  const day = state.view === 'day' ? DAY_BY_N[state.day] : null;
+  h.textContent = day ? '제' + day.n + '일차 · ' + day.title : '위로 밀면 자세히 보여요';
 }
 function openSheet () {
   const sh = document.getElementById('sheet'), sc = document.getElementById('scrim');
@@ -1491,10 +1487,14 @@ function printSched () {
 
 /* ══════════════════ 14. 이벤트 ══════════════════ */
 function wire () {
+  /* 배경지도·2D/3D 버튼은 화면에서 빠졌지만(지도는 위성+라벨 3D 고정)
+     window.__app.setBasemap·setView 로는 그대로 바꿀 수 있다 */
   const baseSel = document.getElementById('baseSel');
-  baseSel.innerHTML = BASEMAPS.map(b => '<option value="' + b.id + '">' + b.label + '</option>').join('');
-  baseSel.value = state.basemap;
-  baseSel.addEventListener('change', () => setBasemap(baseSel.value));
+  if (baseSel) {
+    baseSel.innerHTML = BASEMAPS.map(b => '<option value="' + b.id + '">' + b.label + '</option>').join('');
+    baseSel.value = state.basemap;
+    baseSel.addEventListener('change', () => setBasemap(baseSel.value));
+  }
 
   document.querySelectorAll('#viewSeg button').forEach(b =>
     b.addEventListener('click', () => setView(b.dataset.view)));
