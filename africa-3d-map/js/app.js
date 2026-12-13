@@ -1,11 +1,13 @@
 /* =====================================================================
-   아프리카 7개국 25일 3D 여행 일정 지도
+   아프리카 7개국 25일 여행 일정 지도 (2D 전용)
    ---------------------------------------------------------------------
    · world-city-skyview 와 같은 MapLibre GL JS 4.7.1 · 위성/지형 배경지도
-     6종 · AWS Terrarium DEM 3D 지형 · 2D/3D 전환 · flyTo 카메라 패턴을 잇는다.
+     6종 · flyTo 카메라 패턴을 잇는다.
+   · 지도는 2D 평면으로 고정한다 — 기복(pitch)·회전(bearing) 없이 늘 북쪽이 위.
+     처음 보는 사람이 실수로 지도를 기울이거나 돌려 길을 잃지 않게 하려는 선택이다.
    · 이동 구간은 모드별(항공·차량·사파리·보트) 색·선 스타일로 나누고,
      일차를 고르면 그 날의 구간만 발광 라인 + 방향 화살표로 강조한다.
-   · 재생은 구간 경로를 따라 마커가 움직이고 카메라가 3D로 따라간다.
+   · 재생은 구간 경로를 따라 마커가 움직이고 카메라가 같은 2D 평면으로 따라간다.
    ===================================================================== */
 (function () {
 'use strict';
@@ -155,17 +157,17 @@ const HUB_FC = { type:'FeatureCollection', features: Object.values(PLACES)
 /* ══════════════════ 3. 상태 ══════════════════ */
 const state = {
   view:'all', day:null, country:'all',
-  camera3d:true, basemap:'satlabel', rotate:false,
+  camera:'2d', camera3d:false,   /* 2D 전용 — 기복·회전 없이 늘 북쪽이 위 */
+  basemap:'satlabel',
   startDate: (function () { try { return localStorage.getItem('africa25.start') || ''; } catch (e) { return ''; } })(),
   focusPlace:null
 };
 window.__state = state;
-window.__mapState = { ready:false, idle:false, terrain:false, playing:false, zoom:null, pitch:null };
+window.__mapState = { ready:false, idle:false, terrain:false, playing:false, zoom:null, pitch:null, bearing:null, render:'2d' };
 
 /* ══════════════════ 4. 배경지도 · 지도 초기화 ══════════════════ */
 const SAT   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const LBL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
-const DEM   = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{y}/{x}.png';
 const OSM_T = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TOPO  = 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
 const DARK_B = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
@@ -216,8 +218,6 @@ const map = (function makeMap () {
       phys:{ type:'raster', tiles:[PHYS], tileSize:256, minzoom:0, maxzoom:8, attribution:'Esri Physical Map' },
       relief:{ type:'raster', tiles:[RELIEF], tileSize:256, minzoom:0, maxzoom:10, attribution:'Esri Shaded Relief' },
       hill:{ type:'raster', tiles:[HILL], tileSize:256, minzoom:0, maxzoom:13, attribution:'Esri Hillshade' },
-      terrainSource:{ type:'raster-dem', tiles:[DEM], tileSize:256, encoding:'terrarium', minzoom:0, maxzoom:15,
-        attribution:'Terrain: Mapzen / AWS' }
     },
     layers: [
       { id:'bg', type:'background', paint:{ 'background-color':'#08121a' } },
@@ -236,10 +236,16 @@ const map = (function makeMap () {
     ]
   },
   center:[21, -5], zoom:2.8, pitch:0, bearing:0,
-  maxPitch:78, minZoom:0, maxZoom:17, renderWorldCopies:false,
+  /* 2D 전용 — 기울이기·돌리기를 아예 막아 실수로 지도가 비틀리지 않게 한다 */
+  maxPitch:0, dragRotate:false, touchPitch:false, pitchWithRotate:false,
+  minZoom:0, maxZoom:17, renderWorldCopies:false,
   antialias:true, attributionControl:false, fadeDuration:80,
   pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
   });
+  /* 두 손가락 비틀기 회전도 막아 어떤 손짓에도 북쪽이 위로 유지된다 */
+  try { m.touchZoomRotate.disableRotation(); } catch (e) {}
+  try { m.dragRotate.disable(); } catch (e) {}
+  try { m.keyboard.disableRotation(); } catch (e) {}
   MAP_LIVE = true;
   return m;
   } catch (e) {
@@ -453,8 +459,8 @@ function focusPlace (id) {
   activeMarkerId = id;
   updateMarkerSides();
   const z = Math.min(12.6, Math.max(p.zoom || 12, 11.8));
-  map.flyTo({ center:[p.lng, p.lat], zoom:z, pitch: state.camera3d ? 55 : 0,
-    bearing: state.camera3d ? map.getBearing() : 0, duration:900, essential:true, curve:1.3 });
+  map.flyTo({ center:[p.lng, p.lat], zoom:z, pitch:0,
+    bearing:0, duration:900, essential:true, curve:1.3 });
   const days = (PLACE_DAYS[id] || []).map(n => n + '일차').join(' · ');
   const c = p.country ? COUNTRY[p.country] : null;
   const html = '<div class="pp-wrap">' +
@@ -739,7 +745,8 @@ function jumpCountry (id) {
 function overviewHTML () {
   const stop = (flag, name) => '<span class="ov-stop"><i>' + flag + '</i>' + esc(name) + '</span>';
   return '<h2 class="dc-title ov-title">아프리카 7개국 25일</h2>' +
-    '<p class="ov-lead">인천에서 출발해 아프리카를 한 바퀴 돌고 다시 인천으로 오는 <b>24박 25일</b> 여행이에요.</p>' +
+    '<p class="ov-lead">인천에서 출발해 아프리카를 한 바퀴 돌고 다시 인천으로 오는 <b>24박 25일</b> 여행이에요. ' +
+      '<b>위성 지도</b>에서 그날의 이동 경로를 볼 수 있어요.</p>' +
     '<div class="ov-route">' +
       TRIP.countries.map(c => stop(c.flag, c.short)).join('<span class="ov-arrow">→</span>') +
       '<span class="ov-arrow">→</span>' + stop('🇰🇷', '인천') +
@@ -753,8 +760,10 @@ function overviewHTML () {
           '<span class="cb-go">보기 ›</span></button>').join('') +
       '</div></div>' +
       '<div class="dc-sec"><h3>이렇게 보세요</h3><ul class="howto">' +
-        '<li><b>나라나 일차</b>를 누르면 그 여정이 지도에 표시돼요.</li>' +
-        '<li><b>▶ 이동 재생</b>을 누르면 이동 순서대로 지도가 따라가요.</li>' +
+        '<li><b>날짜 고르기</b> — 나라나 일차를 누르면 그날 이동 경로가 지도에 보여요.</li>' +
+        '<li><b>자동 재생</b> — 초록색 <b>▶</b>를 누르면 여행 순서대로 지도가 움직여요.</li>' +
+        '<li><b>자세히</b> — 아래 <b>자세히</b>를 위로 밀면 그날 일정·사진·숙소가 보여요.</li>' +
+        '<li><b>전체 일정표</b> — <b>📋 일정표</b>로 25일 전체를 한눈에 볼 수 있어요.</li>' +
       '</ul></div>' +
     '</div>';
 }
@@ -815,17 +824,17 @@ function boundsOf (pts) {
   pts.forEach(p => b.extend([p.lng, p.lat]));
   return b;
 }
-/* 기복(pitch)이 있는 지도는 cameraForBounds 로 한 번에 맞지 않는다.
-   평면 기준 카메라를 출발점으로 삼고, 표본점의 실제 화면 좌표를 재어
-   중심을 옮기고 줌을 줄이는 일을 몇 번 반복해 화면 안에 꼭 맞춘다. */
+/* 2D 평면 카메라 — cameraForBounds 로 한 번에 맞지 않을 때가 있어,
+   표본점의 실제 화면 좌표를 재어 중심을 옮기고 줌을 줄이는 일을 몇 번 반복해
+   화면 안에 꼭 맞춘다. 기복·회전은 언제나 0으로 둔다. */
 function fitCamera (pts, opts) {
   const o = opts || {};
   if (!MAP_LIVE || !pts.length) return null;
   const b = boundsOf(pts);
   const padding = o.padding || pad();
   const maxZoom = o.maxZoom || 11.5;
-  const pitch = o.pitch != null ? o.pitch : (state.camera3d ? 46 : 0);
-  const bearing = o.bearing || 0;
+  const pitch = 0;
+  const bearing = 0;
   const cam = map.cameraForBounds(b, { padding, maxZoom });
   if (!cam) return null;
   const c = Array.isArray(cam.center) ? cam.center : [cam.center.lng, cam.center.lat];
@@ -879,7 +888,7 @@ function flyDay (day) {
   if (!pts.length) return;
   if (pts.length === 1) {
     map.flyTo({ center:[pts[0].lng, pts[0].lat], zoom: Math.min(pts[0].zoom || 11, 11.2),
-      pitch: state.camera3d ? 48 : 0, duration:1100, essential:true, curve:1.3 });
+      pitch:0, bearing:0, duration:1100, essential:true, curve:1.3 });
     return;
   }
   const cam = fitCamera(pts, { maxZoom:11.4 });
@@ -1028,7 +1037,7 @@ function playCamera (s) {
   const cam = map.cameraForBounds(b, { padding, maxZoom:11.4 });
   if (!cam) return { center:s.path[0], zoom:8 };
   const c = Array.isArray(cam.center) ? cam.center : [cam.center.lng, cam.center.lat];
-  const zoom = Math.max(2.6, Math.min(cam.zoom, 9.2) - (state.camera3d ? 0.35 : 0));
+  const zoom = Math.max(2.6, Math.min(cam.zoom, 9.2));
   return { center:c, zoom };
 }
 
@@ -1050,15 +1059,13 @@ function runStep (i) {
   player.marker.setLngLat(s.path[0]);
 
   const zoom = zoomForKm(s.dist);
-  const pitch = state.camera3d ? (s.dist > 80 ? 60 : 56) : 0;
-  const brg = s.dist > 6 ? bearing(s.path[0], s.path[s.path.length - 1]) : map.getBearing();
   player.dur = Math.max(1300, Math.min(3800, 1000 + s.dist * 7));
   player.t0 = performance.now();
   player.step = { item, s, zoom };
 
-  /* 구간의 처음과 끝이 한 화면에 들어오도록 맞춘 뒤 그 위로 3D 비행한다 */
+  /* 구간의 처음과 끝이 한 화면에 들어오도록 맞춘 뒤 같은 2D 평면으로 이동한다 */
   const cam = playCamera(s);
-  map.easeTo({ center:cam.center, zoom:cam.zoom, pitch, bearing:brg,
+  map.easeTo({ center:cam.center, zoom:cam.zoom, pitch:0, bearing:0,
     duration: player.dur, essential:true });
 
   const total = player.seq.length;
@@ -1163,25 +1170,19 @@ function setBasemap (id) {
   state.basemap = b.id;
   window.__mapState.basemap = b.id;
 }
-function setView (mode) {
-  state.camera3d = mode === '3d';
-  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
-  /* 지형을 새로 켜면 타일이 들어오며 카메라 애니메이션이 끊길 수 있어,
-     이미 켜져 있으면 바로, 새로 켤 때는 잠깐 뒤에 기복을 올린다. */
-  if (state.camera3d) {
-    let fresh = false;
-    try { fresh = !map.getTerrain(); } catch (e) { fresh = true; }
-    if (fresh) {
-      try { map.setTerrain({ source:'terrainSource', exaggeration:1.35 }); window.__mapState.terrain = true; }
-      catch (e) { window.__mapState.terrain = false; }
-    }
-    const apply = () => { if (state.camera3d) map.easeTo({ pitch:52, duration:850, essential:true }); };
-    fresh ? setTimeout(apply, 380) : apply();
-  } else {
-    try { map.setTerrain(null); } catch (e) {}
-    window.__mapState.terrain = false;
-    setTimeout(() => { if (!state.camera3d) map.easeTo({ pitch:0, bearing:0, duration:700, essential:true }); }, 60);
-  }
+/* 2D 전용 — 어떤 경로로 불러도 지도는 기복·회전 없이 평면을 유지한다.
+   (예전의 2D/3D 버튼과 지형(terrain) 입체 효과는 화면에서 걷어 냈다) */
+let flattening = false;
+function keepFlat () {
+  state.camera = '2d';
+  state.camera3d = false;
+  window.__mapState.terrain = false;
+  if (!MAP_LIVE || flattening) return;
+  if (map.getPitch() === 0 && map.getBearing() === 0) return;
+  flattening = true;
+  const done = () => { flattening = false; map.off('moveend', done); };
+  map.once('moveend', done);
+  map.easeTo({ pitch:0, bearing:0, duration:220, essential:true });
 }
 /* ══════════════════ 위선·경선 격자 · 좌표 표시 ══════════════════
    적도·남북회귀선·본초자오선은 색을 달리해 구분한다.
@@ -1310,39 +1311,7 @@ function updateCoordPill () {
       ' <small>' + decLatLng(ll.lat, ll.lng) + '</small>';
   });
 }
-/* 나침반: 지도의 방위각만큼 바늘을 반대로 돌려 빨간 쪽이 늘 북쪽을 가리키게 한다 */
-function updateCompass () {
-  const svg = document.getElementById('northNeedle'), btn = document.getElementById('northBtn');
-  if (!svg || !btn) return;
-  const b = MAP_LIVE ? map.getBearing() : 0;
-  svg.style.transform = 'rotate(' + (-b) + 'deg)';
-  const d = ((b % 360) + 360) % 360;
-  const off = d > 0.5 && d < 359.5;
-  btn.classList.toggle('off-north', off);
-  btn.title = off ? '누르면 위쪽이 정북이 됩니다 (지금 ' + Math.round(d) + '° 회전)' : '위쪽이 정북입니다';
-}
-function resetNorth () {
-  if (!MAP_LIVE) return;
-  if (state.rotate) stopRotate();
-  map.easeTo({ bearing:0, duration:600, essential:true });
-}
-let rotateRAF = null;
-function startRotate () {
-  if (rotateRAF) return;
-  const step = () => {
-    if (!state.rotate) { rotateRAF = null; return; }
-    map.setBearing(map.getBearing() + 0.06);
-    rotateRAF = requestAnimationFrame(step);
-  };
-  rotateRAF = requestAnimationFrame(step);
-}
-function stopRotate () {
-  state.rotate = false;
-  if (rotateRAF) cancelAnimationFrame(rotateRAF);
-  rotateRAF = null;
-  const btn = document.getElementById('rotateBtn');
-  if (btn) btn.setAttribute('aria-pressed', 'false');
-}
+/* 나침반은 걷어 냈다 — 늘 북쪽이 위로 고정되니 기기를 돌려도 방향을 헷갈릴 일이 없다. */
 
 /* ══════════════════ 13. 시트(모바일) ══════════════════ */
 function sheetLabel (open) {
@@ -1405,7 +1374,7 @@ function toast (msg) {
 function shareLink () {
   const url = linkURL();
   const day = state.view === 'day' ? DAY_BY_N[state.day] : null;
-  const title = day ? '아프리카 25일 · ' + day.n + '일차 ' + day.title : '아프리카 25일 3D 일정 지도';
+  const title = day ? '아프리카 25일 · ' + day.n + '일차 ' + day.title : '아프리카 25일 일정 지도';
   if (isMobile() && navigator.share) {
     navigator.share({ title, url }).catch(() => {});
     return;
@@ -1485,10 +1454,36 @@ function printSched () {
   setTimeout(() => { window.print(); setTimeout(off, 1500); }, 60);
 }
 
+/* ══════════════════ 13-3. ? 사용법 ══════════════════ */
+/* 여경 님·60대 아버님이 한눈에 이해하도록 큰 글씨·쉬운 말 네 줄만 둔다.
+   닫기: ✕ · ‘닫기’ · 배경 누르기 · ESC */
+let helpReturn = null;
+function openHelp () {
+  const m = document.getElementById('helpModal'), sc = document.getElementById('helpScrim');
+  if (!m || m.classList.contains('open')) return;
+  stopPlayback();
+  helpReturn = document.activeElement;
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+  if (sc) sc.classList.add('show');
+  document.body.classList.add('help-open');
+  setTimeout(() => { const x = document.getElementById('helpX'); if (x) x.focus(); }, 30);
+}
+function closeHelp () {
+  const m = document.getElementById('helpModal'), sc = document.getElementById('helpScrim');
+  if (!m || !m.classList.contains('open')) return;
+  m.classList.remove('open');
+  m.setAttribute('aria-hidden', 'true');
+  if (sc) sc.classList.remove('show');
+  document.body.classList.remove('help-open');
+  if (helpReturn && helpReturn.focus) helpReturn.focus();
+  helpReturn = null;
+}
+
 /* ══════════════════ 14. 이벤트 ══════════════════ */
 function wire () {
-  /* 배경지도·2D/3D 버튼은 화면에서 빠졌지만(지도는 위성+라벨 3D 고정)
-     window.__app.setBasemap·setView 로는 그대로 바꿀 수 있다 */
+  /* 배경지도 버튼은 화면에서 빠졌지만(지도는 위성+라벨 고정, 2D 평면)
+     window.__app.setBasemap 으로는 그대로 바꿀 수 있다 */
   const baseSel = document.getElementById('baseSel');
   if (baseSel) {
     baseSel.innerHTML = BASEMAPS.map(b => '<option value="' + b.id + '">' + b.label + '</option>').join('');
@@ -1496,16 +1491,13 @@ function wire () {
     baseSel.addEventListener('change', () => setBasemap(baseSel.value));
   }
 
-  document.querySelectorAll('#viewSeg button').forEach(b =>
-    b.addEventListener('click', () => setView(b.dataset.view)));
-
-  document.getElementById('northBtn').addEventListener('click', resetNorth);
   map.on('move', updateCoordPill);
   map.on('moveend', updateGrat);
   map.on('mousemove', ev => { if (!isMobile()) { pillCursor = ev.lngLat; updateCoordPill(); } });
   map.on('mouseout', () => { pillCursor = null; updateCoordPill(); });
-  map.on('rotate', updateCompass);
-  map.on('moveend', updateCompass);
+  /* 혹시 기울기·회전이 생기면 바로 평면으로 되돌린다 */
+  map.on('rotate', keepFlat);
+  map.on('pitchend', keepFlat);
   document.getElementById('prevDay').addEventListener('click', () => stepDay(-1));
   document.getElementById('nextDay').addEventListener('click', () => stepDay(1));
   document.getElementById('mPrev').addEventListener('click', () => stepDay(-1));
@@ -1525,6 +1517,16 @@ function wire () {
     const b = document.getElementById(id);
     if (b) b.addEventListener('click', openSched);
   });
+  ['helpBtn', 'mHelp'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', openHelp);
+  });
+  ['helpX', 'helpOk'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.addEventListener('click', closeHelp);
+  });
+  const helpScrim = document.getElementById('helpScrim');
+  if (helpScrim) helpScrim.addEventListener('click', closeHelp);
   document.getElementById('schedClose').addEventListener('click', () => closeSched());
   document.getElementById('schedPrint').addEventListener('click', printSched);
   document.getElementById('sched').addEventListener('click', ev => { if (ev.target.id === 'sched') closeSched(); });
@@ -1568,8 +1570,6 @@ function wire () {
   });
   document.getElementById('scrim').addEventListener('click', closeSheet);
 
-  /* 지도 조작을 시작하면 자동 회전은 멈춘다 */
-  map.on('dragstart', () => { if (state.rotate) stopRotate(); });
   map.on('moveend', () => { updateMarkerSides(); });
   map.on('zoomend', () => {
     window.__mapState.zoom = map.getZoom();
@@ -1578,6 +1578,8 @@ function wire () {
 
   window.addEventListener('resize', () => { updateMarkerSides(); });
   document.addEventListener('keydown', ev => {
+    const hm = document.getElementById('helpModal');
+    if (hm && hm.classList.contains('open')) { if (ev.key === 'Escape') closeHelp(); return; }
     const sb = document.getElementById('sched');
     if (sb && !sb.hidden) { if (ev.key === 'Escape') closeSched(); return; }
     if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
@@ -1638,10 +1640,10 @@ window.__verify = function () {
   };
 };
 
-/* 첫 화면 — 아프리카 대륙을 3D로 내려본다(인천 구간은 동쪽 화면 밖으로 이어진다) */
+/* 첫 화면 — 아프리카 대륙을 2D 평면으로 한눈에 내려본다(인천 구간은 동쪽 화면 밖으로 이어진다) */
 function initialFrame () {
   const pts = Object.values(PLACES).filter(p => !p.virtual && p.id !== 'icn');
-  const cam = fitCamera(pts, { maxZoom:3.0, pitch: state.camera3d ? 38 : 0,
+  const cam = fitCamera(pts, { maxZoom:3.0, pitch:0,
     padding: isMobile() ? { top:mtH() + 4, bottom:peekH() + 60, left:26, right:26 } : { top:92, bottom:118, left:56, right:452 } });
   if (!cam) return;
   map.jumpTo({ center:cam.center, zoom:cam.zoom, pitch:cam.pitch, bearing:0 });
@@ -1649,7 +1651,7 @@ function initialFrame () {
 
 /* ══════════════════ 16. 시작 ══════════════════ */
 const LOADER_HELP = {
-  webgl: '<b>이 기기·브라우저에서는 3D 지도를 그릴 수 없어요.</b><br>그래픽 기능(WebGL)이 꺼져 있거나 지원되지 않습니다. ' +
+  webgl: '<b>이 기기·브라우저에서는 지도를 그릴 수 없어요.</b><br>그래픽 기능(WebGL)이 꺼져 있거나 지원되지 않습니다. ' +
          '크롬·엣지·삼성 인터넷 최신 버전으로 열거나, PC 크롬은 <b>설정 → 시스템 → ‘그래픽 가속 사용’</b>을 켜 주세요.<br>' +
          '일정 목록·상세·일정표는 지금도 볼 수 있습니다.',
   lib:   '<b>지도 엔진을 불러오지 못했어요.</b><br>인터넷이 끊겼거나 학교·회사망에서 막혀 있을 수 있습니다. ' +
@@ -1718,9 +1720,9 @@ function boot () {
     setRouteFilter();
     window.__mapState.ready = true;
     hideLoader();
+    keepFlat();
     setTimeout(() => {
-      try { map.setTerrain({ source:'terrainSource', exaggeration:1.35 }); window.__mapState.terrain = true; }
-      catch (e) { window.__mapState.terrain = false; }
+      keepFlat();
       initialFrame();
       if (state.view === 'day' && state.day) { renderMarkers(); flyDay(DAY_BY_N[state.day]); }
     }, 500);
@@ -1731,7 +1733,8 @@ function boot () {
   window.__app = {
     selectDay, selectAll, startPlayback, stopPlayback, togglePlay,
     pause: pausePlayback, resume: resumePlayback,
-    setView, setBasemap, setStart, focusPlace, setGrat, dmLatLng, placesHTML, focusSegment, openSched, closeSched, shareLink,
+    keepFlat, setBasemap, setStart, focusPlace, setGrat, dmLatLng, placesHTML, focusSegment, openSched, closeSched, shareLink,
+    openHelp, closeHelp,
     linkURL, mapLive: MAP_LIVE,
     state, player, days: DAYS, places: PLACES
   };
