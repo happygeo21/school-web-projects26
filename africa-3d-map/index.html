@@ -42,12 +42,9 @@
     </div>
 
     <div class="chips" id="countryChips"></div>
-    <div class="countbar"><span id="countText">25일 전체</span><span id="distText"></span></div>
+    <div class="countbar"><span id="countText">25일 전체</span></div>
     <div class="listwrap" id="dayList"></div>
-    <footer>
-      <b>지도</b> Esri World Imagery · <b>지형</b> AWS Terrarium DEM · MapLibre GL JS 4.7.1<br>
-      좌표는 공항·호텔·게이트 기준 근사치이며, 환승 지점은 항공편에 따라 달라 대권 중간점으로 표시합니다.
-    </footer>
+    <footer><b>지도</b> Esri 위성 · <b>지형</b> AWS · MapLibre</footer>
   </aside>
 
   <!-- ══════════════════ 지도 ══════════════════ -->
@@ -69,8 +66,6 @@
         <button type="button" data-view="2d">2D</button>
         <button type="button" data-view="3d" class="active">3D</button>
       </div>
-      <button id="rotateBtn" class="iconbtn" type="button" aria-pressed="false" title="자동 회전">🔄</button>
-      <button id="gratBtn" class="iconbtn" type="button" aria-pressed="false" title="위선·경선 격자와 좌표 보기" aria-label="위선·경선 격자와 좌표 켜기·끄기">🌐</button>
       <button id="northBtn" class="iconbtn compass" type="button" aria-label="나침반: 누르면 위쪽이 정북이 됩니다" title="누르면 위쪽이 정북이 됩니다">
         <svg id="northNeedle" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
           <polygon points="12,2.5 15.2,12 8.8,12" fill="#ff5a4f"/>
@@ -80,8 +75,6 @@
         <span class="cmp-n">N</span>
       </button>
     </div>
-
-    <div id="coordPill" hidden aria-live="off" title="지도 중심(컴퓨터에서는 마우스 위치)의 위도·경도"></div>
 
     <div id="legend">
       <span><i class="lg-flight"></i>항공</span>
@@ -109,7 +102,6 @@
       <div class="mt-title">
         <span class="mt-name">🌍 아프리카 25일</span>
         <button id="mSched" class="mt-sched" type="button" aria-haspopup="dialog">📋 일정표</button>
-        <span class="mt-datewrap"><input type="date" class="mt-dateinput" id="mStart" aria-label="출발일 선택" title="출발일" autocomplete="off"></span>
       </div>
       <div class="mt-row">
         <button id="mPrev" class="navstep sm" type="button" aria-label="이전 일차">◀</button>
@@ -125,8 +117,8 @@
     <div id="sheet">
       <button class="sh-grab" id="shGrab" type="button" aria-label="상세 펼치기"><span></span></button>
       <div class="sh-head">
-        <span class="sh-hint" id="shHint">위로 밀거나 ‘펼치기’를 누르면 상세가 보여요</span>
-        <button class="sh-close" id="shClose" type="button" aria-expanded="false">▴ 펼치기</button>
+        <span class="sh-hint" id="shHint">위로 밀면 자세히 보여요</span>
+        <button class="sh-close" id="shClose" type="button" aria-expanded="false">▴ 자세히</button>
       </div>
       <div id="sheetBody"></div>
     </div>
