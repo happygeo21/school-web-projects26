@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080f15">
-<title>아프리카 7개국 25일 3D 여행 일정 지도 | 오지투어 세미프리</title>
-<meta name="description" content="인천을 출발해 케냐·탄자니아·잔지바르·짐바브웨·보츠와나·나미비아·남아공을 도는 24박 25일 세미프리 일정을 위성 3D 지형 위에서 일차별 이동 경로와 함께 보는 지도.">
+<title>아프리카 7개국 25일 여행 일정 지도 | 오지투어 세미프리</title>
+<meta name="description" content="인천을 출발해 케냐·탄자니아·잔지바르·짐바브웨·보츠와나·나미비아·남아공을 도는 24박 25일 세미프리 일정을 위성 지도 위에서 일차별 이동 경로와 함께 보는 지도.">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -18,7 +18,7 @@
       <div class="kicker">오지투어 · 세미프리</div>
       <h1>아프리카 <span class="em">7개국 25일</span></h1>
       <p class="sub">인천 출발 · 케냐 · 탄자니아 · 잔지바르 · 짐바브웨 · 보츠와나 · 나미비아 · 남아공<br>
-        <b>24박 25일</b> · <b>일차별 이동 경로 · 3D 위성 지형</b></p>
+        <b>24박 25일</b> · <b>일차별 이동 경로 · 위성 지도</b></p>
     </header>
 
     <div class="depart">
@@ -39,37 +39,26 @@
     <div class="routerow">
       <button id="allRoute" class="allroute" type="button">🧭 전체 루트</button>
       <button id="openSched" class="allroute sched" type="button" aria-haspopup="dialog">📋 25일 일정표</button>
+      <button id="helpBtn" class="allroute help" type="button" aria-haspopup="dialog">? 사용법</button>
     </div>
 
     <div class="chips" id="countryChips"></div>
     <div class="countbar"><span id="countText">25일 전체</span></div>
     <div class="listwrap" id="dayList"></div>
-    <footer><b>지도</b> Esri 위성 · <b>지형</b> AWS · MapLibre</footer>
+    <footer><b>지도</b> Esri 위성 · MapLibre</footer>
   </aside>
 
   <!-- ══════════════════ 지도 ══════════════════ -->
   <main id="mapWrap">
-    <div id="map" aria-label="아프리카 25일 여행 3D 지도"></div>
+    <div id="map" aria-label="아프리카 25일 여행 위성 지도"></div>
 
     <div id="loader">
       <div class="ring"></div>
-      <p id="loaderText">3D 위성 지형을 불러오는 중…</p>
+      <p id="loaderText">위성 지도를 불러오는 중…</p>
       <div id="loaderHelp" hidden></div>
     </div>
-    <div class="nomap-msg" id="nomapMsg">이 기기에서는 3D 지도를 그릴 수 없어 지도 대신 일정 목록과 상세만 보여 드려요.<br>
+    <div class="nomap-msg" id="nomapMsg">이 기기에서는 지도를 그릴 수 없어 지도 대신 일정 목록과 상세만 보여 드려요.<br>
       <b>📋 25일 일정표</b>로 전체 일정을 한눈에 볼 수 있습니다.</div>
-
-    <!-- 상단 플로팅 — 지도 위에는 나침반 하나만 -->
-    <div id="topbar">
-      <button id="northBtn" class="iconbtn compass" type="button" aria-label="나침반: 누르면 위쪽이 정북이 됩니다" title="누르면 위쪽이 정북이 됩니다">
-        <svg id="northNeedle" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-          <polygon points="12,2.5 15.2,12 8.8,12" fill="#ff5a4f"/>
-          <polygon points="12,21.5 15.2,12 8.8,12" fill="#e9f0f6"/>
-          <circle cx="12" cy="12" r="1.6" fill="#0b141c"/>
-        </svg>
-        <span class="cmp-n">N</span>
-      </button>
-    </div>
 
     <div id="legend">
       <span><i class="lg-flight"></i>항공</span>
@@ -96,6 +85,7 @@
     <div id="mobileTop">
       <div class="mt-title">
         <span class="mt-name">🌍 아프리카 25일</span>
+        <button id="mHelp" class="mt-help" type="button" aria-haspopup="dialog">? 사용법</button>
         <button id="mSched" class="mt-sched" type="button" aria-haspopup="dialog">📋 일정표</button>
       </div>
       <div class="mt-row">
@@ -117,7 +107,7 @@
       <div id="sheetBody"></div>
     </div>
 
-    <div id="attrib">지도 © Esri · 지형 Mapzen/AWS · MapLibre</div>
+    <div id="attrib">지도 © Esri · MapLibre</div>
   </main>
 </div>
 
@@ -136,6 +126,27 @@
     <div class="sc-body" id="schedBody"></div>
   </div>
 </div>
+
+<!-- ══════════════════ ? 사용법 (여경 님·아버님도 한눈에) ══════════════════ -->
+<div id="helpScrim" aria-hidden="true"></div>
+<section id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-describedby="helpIntro" aria-hidden="true" tabindex="-1">
+  <div class="hm-grip" aria-hidden="true"></div>
+  <div class="hm-head">
+    <h2 id="helpTitle"><span class="hm-q" aria-hidden="true">?</span>사용법</h2>
+    <button id="helpX" class="hm-x" type="button" aria-label="사용법 닫기">✕</button>
+  </div>
+  <p class="hm-intro" id="helpIntro">네 가지만 알면 돼요.</p>
+  <ol class="hm-list">
+    <li><span class="hm-n">1</span><span><b>날짜 고르기</b><br>위쪽 일차를 고르거나 <b>◀ ▶</b>를 누르면 그날 이동 경로가 지도에 보여요.</span></li>
+    <li><span class="hm-n">2</span><span><b>자동 재생</b><br>초록색 <b>▶</b> 버튼을 누르면 여행 순서대로 지도가 움직여요.</span></li>
+    <li><span class="hm-n">3</span><span><b>자세한 일정·사진</b><br>아래 <b>자세히</b>를 위로 밀면 그날의 일정·사진·숙소를 볼 수 있어요.</span></li>
+    <li><span class="hm-n">4</span><span><b>전체 일정표</b><br>오른쪽 위 <b>📋 일정표</b>를 누르면 25일 전체 일정을 한눈에 볼 수 있어요.</span></li>
+  </ol>
+  <div class="hm-foot">
+    <button id="helpOk" class="hm-ok" type="button">닫기</button>
+    <p>언제든 <b>? 사용법</b>을 다시 누르면 이 안내가 열려요.</p>
+  </div>
+</section>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
