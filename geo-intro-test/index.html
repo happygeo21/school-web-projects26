@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>지리적 시선 테스트 · 기후·자원·인구</title>
+  <meta name="description" content="기후·자원·인구 세 단원을 2분 만에 만나는 카드형 상황 테스트. 나의 지리적 시선을 발견해 보세요." />
+  <meta name="theme-color" content="#F6F3EC" />
+  <meta name="color-scheme" content="light" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23F6F3EC'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%236D222A' stroke-width='3'/%3E%3Cpath d='M32 9v46M9 32h46' stroke='%236D222A' stroke-width='2' opacity='.35'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%236D222A'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <noscript>
+    <p style="padding:24px;font-family:sans-serif">이 테스트는 자바스크립트가 필요합니다. 브라우저 설정에서 스크립트를 허용해 주세요.</p>
+  </noscript>
+
+  <main id="app">
+    <!-- ================= 첫 화면 ================= -->
+    <section id="view-intro" class="view" aria-labelledby="intro-title">
+      <header class="brandbar">
+        <span class="brand"><span class="mark" aria-hidden="true">◈</span> 지리적 시선 테스트</span>
+        <span class="tagline">Geography &amp; Everyday Life</span>
+      </header>
+
+      <div class="intro-wrap">
+        <div class="intro-hero">
+          <p class="eyebrow">방과후 수업 · 도입 2분</p>
+          <h1 class="intro-title" id="intro-title">
+            <span class="line">당신의 선택은,</span>
+            <span class="line"><span class="accent">어떤 지리적 시선</span>인가요?</span>
+          </h1>
+          <p class="lede">
+            폭염이 온 교실, 광물이 묻힌 산, 문을 닫은 학교. 장면마다 <strong>정답은 없습니다.</strong>
+            끌리는 쪽을 고르면, 당신이 세상을 읽는 다섯 가지 시선이 보입니다.
+          </p>
+          <div class="hero-meta" aria-label="테스트 구성">
+            <span>3개 단원</span><span>18개 장면</span><span>단원당 약 2분</span>
+          </div>
+          <div class="axis-preview">
+            <span class="ap-label">결과로 만나는 다섯 시선</span>
+            <span class="ap-list">현장 감각 · 효율 설계 · 형평 시선 · 지속 선택 · 연결 사고</span>
+          </div>
+        </div>
+
+        <div class="unit-grid" id="unit-grid" aria-label="단원 선택"></div>
+
+        <div class="intro-foot">
+          <span class="quote">“지리는 교실 밖에서 이미 시작되어 있다.”</span>
+          <span>정답 없음 · 선택은 기록되지 않습니다</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 문항 화면 ================= -->
+    <section id="view-quiz" class="view" aria-labelledby="q-title" hidden>
+      <header class="quiz-header">
+        <button type="button" class="icon-btn" id="btn-home" aria-label="첫 화면으로 돌아가기">←</button>
+        <div class="quiz-unit" id="quiz-unit">
+          <span class="qu-emoji" aria-hidden="true">🌦️</span><span class="qu-name">기후</span>
+        </div>
+        <div class="quiz-count" id="quiz-count" aria-live="polite"><span class="now">1</span> <span class="total">/ 6</span></div>
+      </header>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+        <span class="progress-fill" id="progress-fill"></span>
+      </div>
+
+      <div class="quiz-stage">
+        <article class="card quiz-card" id="quiz-card">
+          <p class="scene-line">
+            <span class="no" id="q-scene">장면 01</span>
+            <span class="dot" aria-hidden="true"></span>
+            <span class="place" id="q-place">8월의 교실</span>
+          </p>
+          <h2 class="q-title" id="q-title" tabindex="-1">50년 만의 폭염, 교실은 34℃</h2>
+          <p class="q-prompt" id="q-prompt">에어컨은 세 교실에만 있습니다. 오늘 가장 먼저 무엇을 할까요?</p>
+          <div class="options" id="options" role="group" aria-label="선택지"></div>
+          <p class="quiz-hint">답을 고르면 다음 장면으로 넘어갑니다 <span class="kbd-hint">· 키보드 A / B</span></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 결과 화면 ================= -->
+    <section id="view-result" class="view" aria-labelledby="result-type-name" hidden>
+      <header class="result-header">
+        <button type="button" class="icon-btn" id="btn-result-home" aria-label="첫 화면으로 돌아가기">←</button>
+        <div class="rh-center">
+          <span class="rh-title">결과지</span>
+          <span class="rh-sep" aria-hidden="true">·</span>
+          <span class="rh-course" id="result-course">🌦️ 기후</span>
+        </div>
+        <span></span>
+      </header>
+
+      <div class="result-wrap" id="result-wrap">
+        <article class="type-card">
+          <p class="tc-eyebrow">Your Geographic Eye</p>
+          <h2 id="result-type-name">따뜻한 현장형</h2>
+          <p class="tc-tagline" id="result-tagline"></p>
+          <div class="tc-chips" id="result-chips"></div>
+          <p class="tc-desc" id="result-desc"></p>
+          <p class="tc-activity" id="result-activity"></p>
+        </article>
+
+        <section class="panel" aria-labelledby="axis-title">
+          <div class="panel-head">
+            <span class="num">Ⅱ</span>
+            <h3 id="axis-title">다섯 시선의 비율</h3>
+            <span class="hint">선택 1개 = 3점</span>
+          </div>
+          <div class="axis-list" id="axis-list"></div>
+          <p class="tie-note" id="tie-note" hidden></p>
+          <p class="grow-note" id="grow-note"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="expl-title">
+          <div class="panel-head">
+            <span class="num">Ⅲ</span>
+            <h3 id="expl-title">장면별 해설 &amp; 수업 연결 질문</h3>
+          </div>
+          <div class="expl-tools">
+            <button type="button" class="link-btn" id="btn-toggle-all" aria-expanded="false">해설 모두 펼치기</button>
+          </div>
+          <div class="expl-list" id="expl-list"></div>
+        </section>
+
+        <div class="actions">
+          <button type="button" class="btn" id="btn-other"><span class="ico" aria-hidden="true">↺</span> 다른 단원 해보기</button>
+          <button type="button" class="btn" id="btn-retry"><span class="ico" aria-hidden="true">↻</span> 다시 하기</button>
+          <button type="button" class="btn btn-primary" id="btn-copy"><span class="ico" aria-hidden="true">⧉</span> 결과 요약 복사</button>
+        </div>
+        <textarea class="copy-box" id="copy-box" readonly hidden aria-label="복사할 결과 요약"></textarea>
+
+        <p class="result-foot">
+          <span class="rf-quote">정답은 없습니다. 모든 선택에 이유가 있습니다.</span>
+          지리적 시선 테스트 · 기후 · 자원 · 인구
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/quizzes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
