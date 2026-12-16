@@ -1,0 +1,22 @@
+name: Check skyview map data without deploying
+on:
+  pull_request:
+    paths:
+      - 'korea-city-skyview/**'
+      - 'world-city-skyview/**'
+      - 'tests/skyview-data/**'
+      - '.github/workflows/skyview-data-review.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+        working-directory: tests/skyview-data
+      - run: node tests/skyview-data/check-data.mjs
