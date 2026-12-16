@@ -230,6 +230,16 @@
   .cc-legend i.ind{background:var(--ind);border-radius:2px}
   .cc-legend i.tour{background:var(--tour)}
   .cc-legend i.met{background:var(--met)}
+  /* UN 도시 인구(WUP 2025) 줄 */
+  .cc-un{margin-top:7px;font-size:12px;line-height:1.5;color:#cfdbe5}
+  .cc-un:empty{display:none}
+  .cc-un b{color:var(--accent);font-weight:800}
+  .cc-un .g{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;border:1px solid var(--line2)}
+  .cc-un .g.up{color:#9dc8f7;border-color:rgba(157,200,247,.45)}
+  .cc-un .g.flat{color:#c9d3db;border-color:rgba(201,211,219,.35)}
+  .cc-un .g.down{color:#f8b4b3;border-color:rgba(248,180,179,.45)}
+  .cc-un .un-def{display:block;font-size:10.5px;line-height:1.45;color:#8fa4b4;margin-top:1px}
+  .filters .growthWrap{grid-column:1/-1}
   .cc-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .cc-links:empty{display:none}
   .cc-links a{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);
@@ -341,7 +351,7 @@
     body.filters-folded #mobileTop .filters,body.filters-folded #mobileTop .chips{display:none}
     .cc-fold{display:inline-flex;align-items:center;margin-left:auto;height:32px;padding:0 10px;border-radius:8px;
       border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
-    #cityCard.folded .cc-country,#cityCard.folded .cc-note,#cityCard.folded .cc-legend,#cityCard.folded .cc-credit .cr-rest,#cityCard.folded .cc-links{display:none}
+    #cityCard.folded .cc-country,#cityCard.folded .cc-note,#cityCard.folded .cc-legend,#cityCard.folded .cc-credit .cr-rest,#cityCard.folded .cc-links,#cityCard.folded .cc-un{display:none}
     #cityCard.folded #poiRow{margin-top:6px}
     /* 휴대폰에서는 설명을 가로 전체로 넓히고, 이동 버튼은 아래 한 줄에 글자와 함께 */
     #cityCard .cc-main{flex:1 1 100%}
@@ -401,6 +411,8 @@
   @media (max-width:900px){
     /* 휴대폰: 나침반·확대 버튼이 설명 카드 밑에 가리지 않게 카드 위로 올린다 */
     .maplibregl-ctrl-bottom-right{bottom:calc(var(--card-h,180px) + 14px)}
+    /* 카드가 길어 위쪽 필터·버튼 줄과 겹칠 만큼 공간이 없으면 지도 버튼을 잠시 숨긴다(카드를 접으면 다시 보임) */
+    body.ctrl-tight .maplibregl-ctrl-bottom-right{visibility:hidden;pointer-events:none}
     .maplibregl-ctrl-group button{width:38px;height:38px}
   }
 
@@ -493,6 +505,7 @@
     <div class="filters">
       <div class="selwrap"><select id="continentDesktop" aria-label="대륙 선택"></select></div>
       <div class="selwrap"><select id="countryDesktop" aria-label="국가 선택"></select></div>
+      <div class="selwrap growthWrap"><select id="growthDesktop" aria-label="UN 인구 전망으로 거르기"></select></div>
     </div>
     <div class="chips" id="chipsDesktop"></div>
     <div class="countbar"><span>표시 <b id="countDesktop">0</b>곳</span><span id="hintDesktop">검색창을 누르면 전체 목록 · / 키</span><button class="resetBtn" type="button" data-reset="1" hidden>↺ 필터 초기화</button></div>
@@ -521,6 +534,7 @@
       <div class="filters" id="mobileFilters">
         <div class="selwrap"><select id="continentMobile" aria-label="대륙 선택"></select></div>
         <div class="selwrap"><select id="countryMobile" aria-label="국가 선택"></select></div>
+        <div class="selwrap growthWrap"><select id="growthMobile" aria-label="UN 인구 전망으로 거르기"></select></div>
       </div>
       <div class="chips" id="chipsMobile"></div>
     </div>
@@ -576,6 +590,7 @@
           <span><i style="background:#fff"></i>현장 포인트</span>
         </div>
         <div id="poiRow"></div>
+        <div class="cc-un" id="cardUn"></div>
         <div class="cc-links" id="cardLinks" aria-label="다른 지도와 연결"></div>
         <div class="cc-credit" id="creditLine"><span class="cr-main">Powered by Esri</span><span class="cr-rest"> · World Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community · 라벨: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community · MapLibre GL JS · 전체 출처는 ? 안내</span></div>
       </div>
@@ -626,6 +641,7 @@
           <li><b>OSM 표준</b> — © OpenStreetMap contributors (ODbL)</li>
           <li><b>3D 지형 높이 (Terrain Tiles)</b> — Mapzen, AWS Open Data. ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736; Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017; Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich; Canada terrain data contains information licensed under the Open Government Licence – Canada; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; Mexico terrain data source: INEGI, Continental relief, 2016; New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved); Norway terrain data © Kartverket; United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved; United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</li>
           <li><b>지도 엔진</b> — MapLibre GL JS (BSD-3-Clause)</li>
+          <li><b>UN 도시 인구</b> — United Nations, Department of Economic and Social Affairs, Population Division (2025). <i>World Urbanization Prospects 2025</i>, File 21(인구 밀집 시가지 기준 도시 인구, 1975–2050). 이름·위치가 맞는 306곳만 표시하고, 같은 나라 안 순위는 이 표의 2025년 값으로 셉니다.</li>
         </ul>
         <p>Esri 배경지도는 Esri 이용약관에 따라 교육용 비상업 웹 지도로 표시하며, 출처 문구는 각 지도 서비스가 제공하는 저작권 문구를 그대로 옮겼습니다(2026-12-16 확인).</p>
       </details>
@@ -903,7 +919,7 @@ CONTINENTS.forEach(c => { CODES_BY_CONTINENT[c.k] = COUNTRIES.filter(x => x.cont
    2. 상태
    ===================================================================== */
 const state = {
-  continent:'all', country:'all', type:'all', query:'',
+  continent:'all', country:'all', type:'all', growth:'all', query:'',
   selected:null, poi:null,
   view:'2d', basemap:'satlabel', exaggeration:2.0, rotate:false,
   items: ITEMS.slice(), matchedIds: null, listVersion: 0
@@ -1616,6 +1632,12 @@ function buildSelects () {
       else fillSelect(el, ctry, state.country, '모든 국가(80)');
     });
   });
+  const nUn = ITEMS.filter(c => c.un).length;
+  const gro = GROWTH.map(g => ({ v:g.k, t:`${g.t} · ${ITEMS.filter(c => growthOf(c) === g.k).length}곳` }));
+  ['growthDesktop', 'growthMobile'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) fillSelect(el, gro, state.growth, `UN 인구 전망 2025→2050: 전체 (값 있는 곳 ${nUn})`);
+  });
   const onCont = (src) => {
     state.continent = src.value;
     if (state.country !== 'all' && COUNTRY_BY_CODE[state.country].continent !== state.continent && state.continent !== 'all') {
@@ -1634,6 +1656,10 @@ function buildSelects () {
   document.getElementById('continentMobile').addEventListener('change', e => onCont(e.target));
   document.getElementById('countryDesktop').addEventListener('change', e => onCtry(e.target));
   document.getElementById('countryMobile').addEventListener('change', e => onCtry(e.target));
+  ['growthDesktop', 'growthMobile'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', e => { state.growth = e.target.value; buildSelects(); refreshAll(); });
+  });
 }
 
 /* ---- 검색: 한국어·영문·띄어쓰기 무시, 현장 포인트 이름과 키워드까지 한 번에 ---- */
@@ -1658,8 +1684,38 @@ function matchQuery (c, q) {
   const whole = SEARCH_WHOLE[c.id] || [];
   return parts.every(p => words.some(w => w.indexOf(p) >= 0) || whole.some(w => w.indexOf(p) >= 0));
 }
+/* UN 도시 인구(WUP 2025, File 21) — c.un = { n:UN 도시 이름, p25·p50:2025·2050년 인구(천 명), r:같은 나라 안 2025년 순위 }
+   2025→2050 변화율로 성장(+5% 초과)·정체(±5%)·감소(−5% 미만)를 나눈다 */
+const GROWTH = [
+  { k:'up',   t:'성장 전망 (+5% 초과)' },
+  { k:'flat', t:'정체 전망 (±5% 이내)' },
+  { k:'down', t:'감소 전망 (−5% 미만)' }
+];
+function unChange (c) { return c.un ? (c.un.p50 / c.un.p25 - 1) * 100 : null; }
+function growthOf (c) {
+  const g = unChange(c);
+  if (g == null) return '';
+  return g > 5 ? 'up' : g < -5 ? 'down' : 'flat';
+}
+function fmtUnPop (k) {
+  const n = k * 1000;
+  if (n >= 1e7) return Math.round(n / 1e4).toLocaleString() + '만';
+  if (n >= 1e6) return Math.round(n / 1e4) + '만';
+  return (Math.round(n / 1e3) / 10).toLocaleString() + '만';
+}
+function unHTML (c) {
+  if (!c.un) return '';
+  const g = unChange(c), cls = growthOf(c);
+  const gt = (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g).toFixed(1) + '%';
+  const word = cls === 'up' ? '성장' : cls === 'down' ? '감소' : '정체';
+  return `UN 도시 인구 2025년 약 <b>${fmtUnPop(c.un.p25)}</b>명 → 2050년 약 <b>${fmtUnPop(c.un.p50)}</b>명` +
+    `<span class="g ${cls}">${gt} ${word}</span> · 나라 안 <b>${c.un.r}</b>위` +
+    `<span class="un-def">유엔 「세계 도시화 전망 2025」의 도시 ‘${escHtml(c.un.n)}’ 값입니다. 사람이 빽빽하게 사는 시가지(1㎢당 1,500명 이상이 이어진 인구 5만 명 이상 지역)를 센 것이라 행정구역 인구와 다릅니다.</span>`;
+}
+
 function matches (c) {
   const co = COUNTRY_BY_CODE[c.c];
+  if (state.growth !== 'all' && growthOf(c) !== state.growth) return false;
   if (state.continent !== 'all' && co.continent !== state.continent) return false;
   if (state.country !== 'all' && c.c !== state.country) return false;
   if (state.type !== 'all' && TYPE_GROUP[c.type] !== state.type) return false;
@@ -1829,6 +1885,8 @@ function renderCard () {
   const legend = document.getElementById('cardLegend');
   poiRow.innerHTML = '';
   renderLinks(null);
+  const unBox = document.getElementById('cardUn');
+  if (unBox) unBox.innerHTML = '';
 
   const city = state.selected ? ITEM_BY_ID[state.selected] : null;
   if (!city) {
@@ -1849,6 +1907,8 @@ function renderCard () {
   badge.className = 'badge ' + (city.type === 'sec' ? 'sec' : city.type === 'third' ? 'third' : city.type);
   country.textContent = `${co.flag} ${co.name} · ${CONTINENT_NAME[co.continent]} · ${city.short}`;
   note.textContent = city.note;
+  const unEl = document.getElementById('cardUn');
+  if (unEl) unEl.innerHTML = unHTML(city);
   legend.style.display = 'none';
   const selPoi = state.poi ? city.pois.find(x => x.id === state.poi) : null;
   syncGmap(selPoi ? { name: selPoi.name, lat: selPoi.lat, lng: selPoi.lng, zoom: null }
@@ -1955,15 +2015,15 @@ function updateCounts () {
   if (hint) hint.hidden = on;
   const fc = document.getElementById('filterCount');
   if (fc) {
-    const k = (state.continent !== 'all') + (state.country !== 'all') + (state.type !== 'all');
+    const k = (state.continent !== 'all') + (state.country !== 'all') + (state.type !== 'all') + (state.growth !== 'all');
     fc.textContent = k; fc.hidden = !k;
   }
 }
 function filtersActive () {
-  return state.continent !== 'all' || state.country !== 'all' || state.type !== 'all' || state.query.trim() !== '';
+  return state.continent !== 'all' || state.country !== 'all' || state.type !== 'all' || state.growth !== 'all' || state.query.trim() !== '';
 }
 function resetFilters () {
-  state.continent = 'all'; state.country = 'all'; state.type = 'all'; state.query = '';
+  state.continent = 'all'; state.country = 'all'; state.type = 'all'; state.growth = 'all'; state.query = '';
   ['searchDesktop', 'searchMobile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   sdKbdId = '';
   buildSelects(); buildChips(); refreshAll();
@@ -2189,11 +2249,23 @@ function initMobile () {
     if (!top) return;
     const h = top.offsetHeight;
     if (h) root.style.setProperty('--mt-h', h + 'px');
+    requestAnimationFrame(() => { if (typeof tightCheck === 'function') tightCheck(); });
   };
   if (window.ResizeObserver && top) new ResizeObserver(measure).observe(top);
   /* 설명 카드 높이 — 휴대폰에서 나침반·확대 버튼을 카드 위로 올리는 데 쓴다 */
   const cardEl = document.getElementById('cityCard');
-  const measureCard = () => { if (cardEl) root.style.setProperty('--card-h', Math.round(cardEl.getBoundingClientRect().height) + 'px'); };
+  const tightCheck = () => {
+    const ctrl = document.querySelector('.maplibregl-ctrl-bottom-right');
+    const tb = document.getElementById('topbar');
+    if (!ctrl || !cardEl || !window.matchMedia('(max-width:900px)').matches) { document.body.classList.remove('ctrl-tight'); return; }
+    const topEdge = tb ? tb.getBoundingClientRect().bottom : (top ? top.getBoundingClientRect().bottom : 0);
+    const room = cardEl.getBoundingClientRect().top - 14 - topEdge - 6;
+    document.body.classList.toggle('ctrl-tight', ctrl.offsetHeight > room);
+  };
+  const measureCard = () => {
+    if (cardEl) root.style.setProperty('--card-h', Math.round(cardEl.getBoundingClientRect().height) + 'px');
+    requestAnimationFrame(tightCheck);
+  };
   if (window.ResizeObserver && cardEl) new ResizeObserver(measureCard).observe(cardEl);
   window.addEventListener('resize', measureCard);
   measureCard();

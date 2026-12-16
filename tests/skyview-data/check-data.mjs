@@ -179,6 +179,23 @@ if (!topo) {
 }
 for (const k of Object.keys(ex)) checkExceptions('world.' + k, ex[k], used[k]);
 
+// UN 도시 인구(un 필드)와 순위 배지
+{
+  let nUn = 0;
+  for (const c of W.items) {
+    if (c.un) {
+      nUn++;
+      const u = c.un;
+      if (!u.n || !(u.p25 > 0) || !(u.p50 > 0) || !(Number.isInteger(u.r) && u.r > 0)) err(`world: ${c.id} un 필드 형식 오류 ${JSON.stringify(u)}`);
+      if (u.p50 / u.p25 > 4 || u.p50 / u.p25 < 0.4) warn(`world: ${c.id} UN 2025→2050 변화가 큼(${u.p25}→${u.p50}천 명) — 대응 도시 확인`);
+    }
+    const m = /제(\d)도시/.exec(c.badge || '');
+    if (m && (!c.un || c.un.r !== Number(m[1]))) err(`world: ${c.id} 배지 '${c.badge}' 가 UN 2025 나라 안 순위(${c.un ? c.un.r : '값 없음'})와 다름`);
+    if (c.badge === '최대 도시' && c.un && c.un.r !== 1) err(`world: ${c.id} 배지 '최대 도시' 인데 UN 순위 ${c.un.r}`);
+  }
+  info.push(`world: UN 도시 인구 값 ${nUn}곳`);
+}
+
 /* ================= 2. 한국 시·군·구 지도 ================= */
 const KDIR = path.join(ROOT, 'korea-city-skyview');
 const ctx = {};
@@ -276,6 +293,35 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
       const key = p.korea + '↔' + p.world; if (seen.has(key)) err(`연결: 비교 쌍 중복 ${key}`); seen.add(key);
     }
     info.push(`연결: 한국 도시 링크 ${Object.keys(pc.L).length} · 비교 쌍 ${pc.P.length}`);
+  }
+}
+
+/* ================= 4. 한국 통계 주제도(korea-stats-2026.js) ================= */
+{
+  const SF = path.join(KDIR, 'korea-stats-2026.js');
+  const khtml = fs.readFileSync(path.join(KDIR, 'index.html'), 'utf8');
+  if (!fs.existsSync(SF)) warn('통계: korea-stats-2026.js 없음');
+  else {
+    if (!/<script src="korea-stats-2026\.js"><\/script>/.test(khtml)) err('통계: index.html 이 korea-stats-2026.js 를 불러오지 않음');
+    const sc = {}; vm.runInNewContext(fs.readFileSync(SF, 'utf8') + ';this.S=KOREA_STATS;', sc);
+    const S = sc.S, ok = (v) => Array.isArray(v) && v.length === 3 && v[0] > 0 && v[1] > 0 && v[1] < 100 && Number.isFinite(v[2]);
+    for (const k of ['date', 'base', 'src']) if (!S.meta || !S.meta[k]) err(`통계: meta.${k} 없음`);
+    let sum = 0;
+    const bySido = {};
+    for (const u of K.sgg) {
+      const v = S.sgg[u.code];
+      if (!ok(v)) { err(`통계: 시·군·구 ${u.code} ${u.name} 값 없음/이상 ${JSON.stringify(v)}`); continue; }
+      sum += v[0]; bySido[u.si] = (bySido[u.si] || 0) + v[0];
+      if (Math.abs(v[2]) > 80) warn(`통계: ${u.code} ${u.name} 증감률 ${v[2]}% — 행정구역 변경 확인`);
+    }
+    for (const c of Object.keys(S.sgg)) if (!K.sgg.some((u) => u.code === c)) err(`통계: 지도에 없는 시·군·구 코드 ${c}`);
+    for (const s of K.sido) {
+      const v = S.sido[s.code];
+      if (!ok(v)) err(`통계: 시·도 ${s.code} ${s.name} 값 없음/이상`);
+      else if (v[0] !== bySido[s.code]) err(`통계: 시·도 ${s.name} 합계 불일치 ${v[0]} ≠ ${bySido[s.code]}`);
+    }
+    if (!ok(S.nat) || S.nat[0] !== sum) err(`통계: 전국 합계 불일치 ${S.nat && S.nat[0]} ≠ ${sum}`);
+    info.push(`통계: 시·군·구 ${Object.keys(S.sgg).length} · 전국 ${sum.toLocaleString()}명 (${S.meta.date})`);
   }
 }
 
