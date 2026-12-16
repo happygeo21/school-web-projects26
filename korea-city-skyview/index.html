@@ -74,7 +74,7 @@
     padding:6px 10px;font-size:11.5px;cursor:pointer;transition:.15s;line-height:1;white-space:nowrap;
     display:inline-flex;align-items:center;gap:5px}
   .chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-  .chip .cnum{font-size:10px;font-weight:800;color:var(--dim);letter-spacing:0}
+  .chip .cnum{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:0}
   .chip.active .cnum{color:inherit;opacity:.8}
   .chip:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.07)}
   .chip.active{background:rgba(67,214,164,.16);border-color:rgba(67,214,164,.6);color:#dcfff2;font-weight:800}
@@ -329,7 +329,7 @@
       padding:10px 11px;gap:8px;border-radius:15px;flex-wrap:wrap}
     .cc-name{font-size:16.5px}
     .cc-note{font-size:12px;line-height:1.5;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .cc-credit{display:none}
+    .cc-credit{font-size:9px;line-height:1.35;margin-top:5px}
     #cityCard{max-height:44vh;overflow-y:auto}
     .cc-facts{font-size:11px;gap:9px;margin-top:4px}
     #poiRow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:7px;padding-bottom:1px}
@@ -407,7 +407,7 @@
     .navbtn{width:42px;height:42px;font-size:15px}
     #cardFold{display:grid}
     #cityCard.folded .cc-facts,#cityCard.folded .cc-note,#cityCard.folded .cc-src,#cityCard.folded #poiRow,
-    #cityCard.folded .cc-country{display:none !important}
+    #cityCard.folded .cc-country,#cityCard.folded .cc-credit .cr-rest{display:none !important}
     .sh-close,.sd-close{min-width:36px;min-height:36px;font-size:14px}
     .city-item{min-height:44px}
     .cc-note{font-size:13px}
@@ -483,6 +483,14 @@
     background:rgba(67,214,164,.16);border:1px solid rgba(67,214,164,.5);color:#9dffd9;font-size:11.5px;font-weight:900}
   .hp-list b{color:#fff;font-weight:800}
   .hp-list .eg{color:var(--dim);font-weight:600}
+
+  .hp-src{margin:10px 18px 0;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+  .hp-src summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#cfdbe5;min-height:28px;display:flex;align-items:center}
+  .hp-src ul{margin:6px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:6px}
+  .hp-src li,.hp-src p{font-size:11.5px;line-height:1.5;color:#b9c7d3;word-break:keep-all;overflow-wrap:anywhere}
+  .hp-src p{margin:8px 0 0;color:var(--muted)}
+  .hp-src b{color:#e8f0f6}
+  .cc-credit .cr-main{font-weight:700}
   .hp-foot{padding:12px 18px 16px;margin-top:8px;border-top:1px solid var(--line)}
   .hp-ok{width:100%;height:46px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);
     color:var(--accent-ink);font-size:14.5px;font-weight:900;cursor:pointer}
@@ -593,8 +601,8 @@
       <div class="rl-t">교통·철도 노선도</div>
       <div class="rl-row"><span class="rl-line hsr"></span>고속철도 전용선 — 경부·호남·수서평택고속선 (KTX는 일반선으로도 운행)</div>
       <div class="rl-row"><span class="rl-line rail"></span>일반철도 — 경부·호남·전라·장항·충북·중앙·영동·태백·경전·동해선 등 28개 노선</div>
-      <div class="rl-row"><span class="rl-dot hsr"></span>고속열차(KTX·SRT·KTX-이음) 정차역 <span class="rl-dot st"></span>철도역 <span class="rl-dot ap"></span>공항 <span class="rl-dot pt"></span>항만</div>
-      <div class="rl-src">노선·역·공항 © OpenStreetMap 기여자(ODbL) · 항만 명칭·구역 해양수산부「항만법 시행령」별표1(무역항 31·연안항 31) · 고속열차 정차역 위키백과「한국고속철도」정차역 목록(2026-12 확인) · 아이디어 참고 rail.it.kr</div>
+      <div class="rl-row"><span class="rl-dot hsr"></span>고속열차(KTX·KTX-산천·KTX-이음) 정차역 <span class="rl-dot st"></span>철도역 <span class="rl-dot ap"></span>공항 <span class="rl-dot pt"></span>항만</div>
+      <div class="rl-src">노선·역·공항 © OpenStreetMap 기여자(ODbL) · 항만 명칭·구역 해양수산부「항만법 시행령」별표1(무역항 31·연안항 31) · 고속열차 정차역 한국철도공사「KTX 정차역 최초 개통일」(공공데이터포털, 2024-02)과 이후 개통·정차 변경(2024-11~2025-12) 반영, 2026-09-01 코레일·SR 통합(SRT→KTX-산천) · 아이디어 참고 rail.it.kr</div>
     </div>
 
     <button id="ctrlBtn">⚙ 지도 설정</button>
@@ -644,7 +652,7 @@
           <span><i style="background:var(--rg-yeongnam)"></i>영남권</span>
         </div>
         <div id="poiRow"></div>
-        <div class="cc-credit" id="creditLine">© Esri World Imagery + Reference · MapLibre GL JS</div>
+        <div class="cc-credit" id="creditLine"><span class="cr-main">Powered by Esri</span><span class="cr-rest"> · World Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community · 라벨: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community · MapLibre GL JS · 전체 출처는 ? 안내</span></div>
       </div>
       <div class="cc-nav">
         <button class="navbtn" id="cardFold" aria-expanded="true" aria-label="설명 카드 접기" title="설명 접기·펴기">▾</button>
@@ -683,6 +691,18 @@
         <li><span class="hp-n">4</span><span><b>확대·3D</b> — 두 손가락으로 벌려 확대하고, 위아래로 밀면 3D 입체 시점이 됩니다.</span></li>
         <li><span class="hp-n">5</span><span><b>한국지도 더 보기</b> — <b>5대 권역</b> 칩, <b>교통·철도</b> 노선도, <b>⚙ 설정</b>의 선택 지역 채움색 조절도 써 보세요.</span></li>
       </ol>
+      <details class="hp-src" id="helpSrc">
+        <summary>지도 출처·저작권 전체 보기</summary>
+        <ul>
+          <li><b>위성 (Esri World Imagery)</b> — Powered by Esri. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community</li>
+          <li><b>라벨 (Esri World Boundaries and Places)</b> · <b>어두운 지도 (Esri Dark Gray Canvas)</b> — Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community</li>
+          <li><b>지형도 (라벨 없음)</b> — Esri World Physical Map: Source: US National Park Service · World Shaded Relief: © 2014 Esri · World Hillshade: Sources: Esri, Vantor, Airbus DS, USGS, NGA, NASA, CGIAR, N Robinson, NCEAS, NLS, OS, NMA, Geodatastyrelsen, Rijkswaterstaat, GSA, Geoland, FEMA, Intermap, and the GIS user community</li>
+          <li><b>지형도 (OpenTopoMap)</b> — 지도 데이터 © OpenStreetMap contributors, SRTM · 지도 표현 © OpenTopoMap (CC-BY-SA). 이 지도가 열리지 않으면 Esri World Topographic Map(Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), © OpenStreetMap contributors, and the GIS User Community)으로 바뀝니다.</li>
+          <li><b>OSM 표준</b> — © OpenStreetMap contributors (ODbL)</li>
+          <li><b>지도 엔진</b> — MapLibre GL JS (BSD-3-Clause)</li>
+        </ul>
+        <p>Esri 배경지도는 Esri 이용약관에 따라 교육용 비상업 웹 지도로 표시하며, 출처 문구는 각 지도 서비스가 제공하는 저작권 문구를 그대로 옮겼습니다(2026-12-16 확인).</p>
+      </details>
       <div class="hp-foot">
         <button class="hp-ok" id="helpOk" type="button">알겠어요</button>
         <p>지도 오른쪽 아래 <b>?</b> 버튼을 다시 누르면 이 안내가 언제든 열립니다.</p>
@@ -860,14 +880,35 @@ const TERRAIN_HILL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/Ele
 const KOREA_TOPO = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
 
 const BASEMAPS = [
-  { id:'satlabel', label:'위성 + 라벨',        icon:'🏷️', layers:['satellite','labels'], maxzoom:19, bg:'#08121a', credit:'© Esri World Imagery + Reference' },
-  { id:'sat',      label:'위성 (Esri)',        icon:'🛰️', layers:['satellite'],          maxzoom:19, bg:'#08121a', credit:'© Esri World Imagery' },
-  { id:'topo',     label:'지형도 (OpenTopoMap)', icon:'⛰️', layers:['topo'],             maxzoom:17, bg:'#dfe7e2', credit:'© OpenTopoMap (CC-BY-SA)' },
-  { id:'terrain',  label:'지형도 (라벨 없음)',  icon:'🏔️', layers:['terrainPhys','terrainRelief','terrainHill'], maxzoom:12.5, bg:'#a9c7dc', credit:'© Esri World Physical Map · Shaded Relief · Hillshade' },
-  { id:'osm',      label:'OSM 표준',           icon:'🗺️', layers:['osm'],                maxzoom:19, bg:'#dfe7e2', credit:'© OpenStreetMap contributors' },
-  { id:'dark',     label:'어두운 지도 (Esri)',  icon:'🌙', layers:['darkBase','darkRef'], maxzoom:16, bg:'#0b1220', credit:'© Esri World Dark Gray Canvas' }
+  { id:'satlabel', label:'위성 + 라벨',        icon:'🏷️', layers:['satellite','labels'], maxzoom:19, bg:'#08121a', credit:'satlabel' },
+  { id:'sat',      label:'위성 (Esri)',        icon:'🛰️', layers:['satellite'],          maxzoom:19, bg:'#08121a', credit:'sat' },
+  { id:'topo',     label:'지형도 (OpenTopoMap)', icon:'⛰️', layers:['topo'],             maxzoom:17, bg:'#dfe7e2', credit:'topo' },
+  { id:'terrain',  label:'지형도 (라벨 없음)',  icon:'🏔️', layers:['terrainPhys','terrainRelief','terrainHill'], maxzoom:12.5, bg:'#a9c7dc', credit:'terrain' },
+  { id:'osm',      label:'OSM 표준',           icon:'🗺️', layers:['osm'],                maxzoom:19, bg:'#dfe7e2', credit:'osm' },
+  { id:'dark',     label:'어두운 지도 (Esri)',  icon:'🌙', layers:['darkBase','darkRef'], maxzoom:16, bg:'#0b1220', credit:'dark' }
 ];
 const BASEMAP_BY_ID = Object.fromEntries(BASEMAPS.map(b => [b.id, b]));
+
+/* ---- 지도 출처 표기: 각 서비스의 공식 저작권 문구(MapServer ?f=json copyrightText, 2026-12-16 확인) ---- */
+const CREDIT_TEXT = {"osm":{"main":"© OpenStreetMap contributors","rest":""},
+  "topo":{"main":"지도 데이터 © OpenStreetMap contributors, SRTM","rest":" · 지도 표현 © OpenTopoMap (CC-BY-SA)"},
+  "topoEsri":{"main":"Powered by Esri","rest":" · Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), © OpenStreetMap contributors, and the GIS User Community"},
+  "terrain":{"main":"Powered by Esri","rest":" · World Physical Map: Source: US National Park Service · World Shaded Relief: © 2014 Esri · World Hillshade: Sources: Esri, Vantor, Airbus DS, USGS, NGA, NASA, CGIAR, N Robinson, NCEAS, NLS, OS, NMA, Geodatastyrelsen, Rijkswaterstaat, GSA, Geoland, FEMA, Intermap, and the GIS user community"},
+  "sat":{"main":"Powered by Esri","rest":" · World Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community"},
+  "satlabel":{"main":"Powered by Esri","rest":" · World Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community · 라벨: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community"},
+  "dark":{"main":"Powered by Esri","rest":" · Dark Gray Canvas: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community"}};
+const DEM_CREDIT = "3D 지형 높이: Terrain Tiles(Mapzen·AWS 공개 데이터) — USGS 3DEP·SRTM·GMTED2010, NOAA ETOPO1, EU-DEM(Copernicus) 등";
+function updateCredit () {
+  const cr = document.getElementById('creditLine'); if (!cr) return;
+  let key = state.basemap;
+  if (key === 'topo' && window.__mapState && window.__mapState.topo === 'esri') key = 'topoEsri';
+  const c = CREDIT_TEXT[key] || CREDIT_TEXT.satlabel;
+  const dem = '';
+  cr.innerHTML = '';
+  const a = document.createElement('span'); a.className = 'cr-main'; a.textContent = c.main;
+  const b = document.createElement('span'); b.className = 'cr-rest'; b.textContent = c.rest + dem + ' · MapLibre GL JS · 전체 출처는 ? 안내';
+  cr.appendChild(a); cr.appendChild(b);
+}
 const BASEMAP_LAYERS = ['osm','topo','terrainPhys','terrainRelief','terrainHill','satellite','labels','darkBase','darkRef'];
 
 /* ---- 바로가기 링크: 주소 #r=46790&cat=tour&base=topo&view=3d 로 같은 화면을 다시 연다 ----
@@ -938,14 +979,14 @@ const map = (function makeMap () {
     version:8,
     sources:{
       osm:{ type:'raster', tiles:[OSM_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'© OpenStreetMap contributors' },
-      topo:{ type:'raster', tiles:[TOPO_OTM], tileSize:256, minzoom:0, maxzoom:17, attribution:'© OpenTopoMap (CC-BY-SA)' },
-      satellite:{ type:'raster', tiles:[SAT_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri World Imagery' },
-      labels:{ type:'raster', tiles:[LBL_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri — Boundaries and Places' },
-      darkBase:{ type:'raster', tiles:[DARK_BASE], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri — Dark Gray Canvas' },
-      darkRef:{ type:'raster', tiles:[DARK_REF], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri — Dark Gray Reference' },
-      terrainPhys:{ type:'raster', tiles:[TERRAIN_PHYS], tileSize:256, minzoom:0, maxzoom:8, attribution:'Esri — World Physical Map' },
-      terrainRelief:{ type:'raster', tiles:[TERRAIN_RELIEF], tileSize:256, minzoom:0, maxzoom:10, attribution:'Esri — World Shaded Relief' },
-      terrainHill:{ type:'raster', tiles:[TERRAIN_HILL], tileSize:256, minzoom:0, maxzoom:13, attribution:'Esri — World Hillshade' }
+      topo:{ type:'raster', tiles:[TOPO_OTM], tileSize:256, minzoom:0, maxzoom:17, attribution:'© OpenStreetMap contributors, SRTM · © OpenTopoMap (CC-BY-SA)' },
+      satellite:{ type:'raster', tiles:[SAT_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community' },
+      labels:{ type:'raster', tiles:[LBL_TILES], tileSize:256, minzoom:0, maxzoom:19, attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community' },
+      darkBase:{ type:'raster', tiles:[DARK_BASE], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community' },
+      darkRef:{ type:'raster', tiles:[DARK_REF], tileSize:256, minzoom:0, maxzoom:16, attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community' },
+      terrainPhys:{ type:'raster', tiles:[TERRAIN_PHYS], tileSize:256, minzoom:0, maxzoom:8, attribution:'Source: US National Park Service' },
+      terrainRelief:{ type:'raster', tiles:[TERRAIN_RELIEF], tileSize:256, minzoom:0, maxzoom:10, attribution:'© 2014 Esri' },
+      terrainHill:{ type:'raster', tiles:[TERRAIN_HILL], tileSize:256, minzoom:0, maxzoom:13, attribution:'Sources: Esri, Vantor, Airbus DS, USGS, NGA, NASA, CGIAR, N Robinson, NCEAS, NLS, OS, NMA, Geodatastyrelsen, Rijkswaterstaat, GSA, Geoland, FEMA, Intermap, and the GIS user community' }
     },
     layers:[
       { id:'bg', type:'background', paint:{ 'background-color':'#08121a' } },
@@ -1099,7 +1140,7 @@ function applyAtmosphere () {
 
 function checkTopoFallback () {
   const probe = new Image();
-  probe.onerror = () => { try { map.getSource('topo').setTiles([TOPO_ESRI]); window.__mapState.topo = 'esri'; } catch (e) {} };
+  probe.onerror = () => { try { map.getSource('topo').setTiles([TOPO_ESRI]); window.__mapState.topo = 'esri'; updateCredit(); } catch (e) {} };
   probe.onload = () => { window.__mapState.topo = 'opentopomap'; };
   probe.src = 'https://tile.opentopomap.org/7/54/24.png?probe=1';
 }
@@ -1856,7 +1897,7 @@ function listHTML (items, from, to) {
     const sidoRow = items.find(i => i.level === 'sido' && i.code === s.code);
     if (!group.length && !sidoRow) return;
     const rows = group.slice(0, Math.max(0, to - count));
-    out.push(`<div class="group"><div class="group-h">${s.short} <span style="color:#586e7e">${s.name}</span><span class="cnt">${group.length}</span></div>` +
+    out.push(`<div class="group"><div class="group-h">${s.short} <span style="color:#93a7b7">${s.name}</span><span class="cnt">${group.length}</span></div>` +
       (sidoRow ? rowHTML(sidoRow) : '') + rows.map(rowHTML).join('') + `</div>`);
     count += rows.length + (sidoRow ? 1 : 0);
   });
@@ -2149,7 +2190,7 @@ function setBasemap (id) {
   document.querySelectorAll('#baseGrid .baseBtn').forEach(b => b.classList.toggle('active', b.dataset.base === bm.id));
   const sel = document.getElementById('baseMobile'); if (sel) sel.value = bm.id;
   const val = document.getElementById('baseVal'); if (val) val.textContent = bm.label;
-  const cr = document.getElementById('creditLine'); if (cr) cr.textContent = bm.credit + ' · MapLibre GL JS';
+  updateCredit();
 }
 
 function buildBaseUI () {
@@ -2281,6 +2322,7 @@ function buildUI () {
     const b = e.target.closest('button[data-view]');
     if (!b) return;
     state.view = b.dataset.view;
+    updateCredit();
     syncViewUI();
     writeHash();
     if (!MAP_LIVE) return;
