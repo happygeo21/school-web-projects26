@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080f15">
-<title>세계 도시 3D 위성·무라벨 지형 지도 · 80개국 408곳 | 지리 수업</title>
-<meta name="description" content="세계 80개국 408개 도시를 위성 3D·지형 모드로 살펴보는 지리 수업용 지도. 도시마다 항구·산업단지·지형 현장 포인트 1,027곳, 지명이 없는 무라벨 지형도와 한국어 검색을 지원합니다.">
+<title>세계 도시 3D 위성·무라벨 지형 지도 · 83개국·남극 418곳 | 지리 수업</title>
+<meta name="description" content="세계 83개국과 남극의 418곳을 위성 3D·지형 모드로 살펴보는 지리 수업용 지도. 도시마다 항구·산업단지·지형 현장 포인트 1,061곳, 지명이 없는 무라벨 지형도와 한국어 검색을 지원합니다.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <style>
   :root{
@@ -488,7 +488,7 @@
     <header>
       <div class="kicker">지리 수업 · v2.1</div>
       <h1>세계 도시 <span class="em">3D 위성 지형</span> 지도</h1>
-      <p class="sub"><b>배경지도 6종</b>(e-GIS 세계 5종 + 무라벨 지형도) · 수도·주요도시·제2·3도시·공업항구·관광지형 <b>80개국 408곳</b>, 현장 포인트 <b>1,027개</b></p>
+      <p class="sub"><b>배경지도 6종</b>(e-GIS 세계 5종 + 무라벨 지형도) · 수도·주요도시·제2·3도시·공업항구·관광지형 <b>83개국·남극 418곳</b>, 현장 포인트 <b>1,061개</b></p>
     </header>
     <div class="searchbox">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
@@ -607,7 +607,7 @@
     <div id="sheet" role="dialog" aria-label="도시 목록">
       <div class="sh-grip" aria-hidden="true"></div>
       <div class="sh-head" id="sheetHead">
-        <div><h2>도시·명소 목록</h2><small id="sheetSub">80개국 · 408곳</small></div>
+        <div><h2>도시·명소 목록</h2><small id="sheetSub">83개국·남극 · 418곳</small></div>
         <button class="sh-close" id="sheetClose" aria-label="닫기">✕</button>
       </div>
       <div class="listwrap" id="listSheet"></div>
@@ -713,7 +713,7 @@
 <script src="../skyview-common/skyview-pairs.js"></script>
 <script>
 /* =====================================================================
-   1. 데이터 — world-data.js 에 있음(DATA: 80개국 408곳 + 현장 포인트). 이 파일보다 먼저 읽는다.
+   1. 데이터 — world-data.js 에 있음(DATA: 83개국·남극 418곳 + 현장 포인트). 이 파일보다 먼저 읽는다.
    ===================================================================== */
 
 const SEARCH_EXTRA = {
@@ -894,7 +894,7 @@ const SEARCH_EXTRA = {
 };
 
 /* =====================================================================
-   세계 도시 위성·지형 지도 — 80개국 408곳 / 현장 포인트 1,027개
+   세계 도시 위성·지형 지도 — 83개국·남극 418곳 / 현장 포인트 1,061개
    ---------------------------------------------------------------------
    · 도시 표시는 DOM 마커 405개 대신 GeoJSON 소스 + Circle Layer(GPU)로 그린다.
      팬·줌 때 브라우저가 도형을 다시 배치하지 않으므로 60fps에 가깝게 유지된다.
@@ -1471,7 +1471,15 @@ function cityCamera (city) {
     const b = new maplibregl.LngLatBounds();
     b.extend([city.lng, city.lat]);
     (city.pois || []).forEach(p => b.extend([p.lng, p.lat]));
-    const cam = map.cameraForBounds(b, { padding:{ top:90, bottom:210, left:60, right:60 }, maxZoom:city.zoom });
+    // 데스크톱에서 오른쪽 지도 설정 창이 열려 있으면 그 너비만큼 비워, 가장자리 포인트가 창 밑에 숨지 않게 한다
+    //   (세계 보기에서는 창이 접혀 있다가 도시로 확대되면 펴지므로, 데스크톱(901px 이상)에서는 펴질 것으로 보고 계산)
+    let right = 60;
+    const ctl = document.getElementById('controls');
+    if (ctl && window.innerWidth >= 901 && !document.body.classList.contains('no-map')) {
+      const w = ctl.offsetWidth || 252;
+      right = Math.max(right, w + 16 + 16);
+    }
+    const cam = map.cameraForBounds(b, { padding:{ top:90, bottom:210, left:60, right }, maxZoom:city.zoom });
     if (cam && typeof cam.zoom === 'number') {
       const c = cam.center;
       const center = Array.isArray(c) ? c : [c.lng, c.lat];
@@ -1629,7 +1637,7 @@ function buildSelects () {
     [a, b].forEach(id => {
       const el = document.getElementById(id);
       if (id.startsWith('continent')) fillSelect(el, cont, state.continent, '모든 대륙');
-      else fillSelect(el, ctry, state.country, '모든 국가(80)');
+      else fillSelect(el, ctry, state.country, `모든 국가(${nationLabel(COUNTRIES)})`);
     });
   });
   const nUn = ITEMS.filter(c => c.un).length;
@@ -1734,6 +1742,12 @@ function countryOrder (a, b) {
 function visibleCountries (items) {
   const codes = new Set(items.map(i => i.c));
   return COUNTRIES.filter(c => codes.has(c.code)).sort(countryOrder);
+}
+/* 남극(AQ)은 나라가 아니므로 나라 수에서 빼고 ‘·남극’으로 따로 적는다 */
+function nationLabel (list) {
+  const n = list.filter(c => c.code !== 'AQ').length;
+  if (!list.some(c => c.code === 'AQ')) return `${n}개국`;
+  return n ? `${n}개국·남극` : '남극';
 }
 
 /* ---- 목록: 40~50개씩 끊어 그린다(가상 스크롤) ---- */
@@ -1853,7 +1867,7 @@ function sdBuild (inputId, boxId, listId, titleId, countId, fallback) {
 
 function sdRender () {
   const items = state.items;
-  const countries = visibleCountries(items).length;
+  const countries = nationLabel(visibleCountries(items));
   const q = state.query.trim();
   SEARCHDROPS.forEach(d => {
     renderList(d.list, { page:40, onPick: id => { selectCity(id); sdCloseAll(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } });
@@ -1862,7 +1876,7 @@ function sdRender () {
         ? `‘<b>${q.replace(/[<>&]/g, '')}</b>’ 검색 결과`
         : d.fallback;
     }
-    if (d.count) d.count.textContent = `${countries}개국 · ${items.length}곳`;
+    if (d.count) d.count.textContent = `${countries} · ${items.length}곳`;
   });
 }
 
@@ -1893,7 +1907,7 @@ function renderCard () {
     nameEl.textContent = '🌍 세계 지도';
     enEl.textContent = '';
     badge.style.display = 'none';
-    country.textContent = `${COUNTRIES.length}개국 ${ITEMS.length}곳 · 필터로 수도·공업항구·관광지를 골라 보세요`;
+    country.textContent = `${nationLabel(COUNTRIES)} ${ITEMS.length}곳 · 필터로 수도·공업항구·관광지를 골라 보세요`;
     note.textContent = '지도 위의 점을 누르면 그곳으로 날아가 하늘에서 내려다봅니다. 도시를 고르면 항구·산업단지·지형 같은 현장 포인트가 나타납니다.';
     legend.style.display = 'flex';
     syncGmap(null);
@@ -1905,7 +1919,8 @@ function renderCard () {
   badge.style.display = '';
   badge.textContent = city.badge;
   badge.className = 'badge ' + (city.type === 'sec' ? 'sec' : city.type === 'third' ? 'third' : city.type);
-  country.textContent = `${co.flag} ${co.name} · ${CONTINENT_NAME[co.continent]} · ${city.short}`;
+  const contName = CONTINENT_NAME[co.continent];
+  country.textContent = `${co.flag} ${co.name}${contName && contName !== co.name ? ' · ' + contName : ''} · ${city.short}`;
   note.textContent = city.note;
   const unEl = document.getElementById('cardUn');
   if (unEl) unEl.innerHTML = unHTML(city);
@@ -2007,7 +2022,7 @@ function updateCounts () {
   const mt = document.getElementById('mtCount');
   if (mt) mt.textContent = n + '곳';
   const sub = document.getElementById('sheetSub');
-  if (sub) sub.textContent = `${visibleCountries(state.items).length}개국 · ${n}곳`;
+  if (sub) sub.textContent = `${nationLabel(visibleCountries(state.items))} · ${n}곳`;
   window.__mapState.filtered = n;
   const on = filtersActive();
   document.querySelectorAll('.countbar .resetBtn, .mt-title .resetBtn').forEach(b => { b.hidden = !on; });
