@@ -208,6 +208,21 @@
   body.rail-on #railLegend{display:flex}
   body.rail-on #legend{display:none}
 
+  /* 통계 주제도 범례 (지도 설정 → 통계 주제도) */
+  #statLegend{position:absolute;top:60px;left:14px;z-index:19;display:none;flex-direction:column;gap:4px;
+    background:rgba(8,17,24,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;
+    padding:8px 11px;font-size:10.5px;color:#cfdbe5;box-shadow:0 8px 22px rgba(0,0,0,.35);max-width:min(300px,calc(100% - 300px))}
+  body.stat-on #statLegend{display:flex}
+  body.stat-on #legend{display:none}
+  body.rail-on #statLegend{display:none !important}
+  #statLegend .sl-t{font-size:11px;font-weight:800;color:var(--txt)}
+  #statLegend .sl-rows{display:flex;flex-direction:column;gap:2px}
+  #statLegend .sl-row{display:flex;align-items:center;gap:6px;line-height:1.3}
+  #statLegend .sl-row i{width:16px;height:10px;border-radius:2px;display:inline-block;flex:0 0 16px;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+  #statLegend .sl-row .n{color:var(--muted);margin-left:auto;padding-left:10px;font-variant-numeric:tabular-nums}
+  #statLegend .sl-note{font-size:9.5px;line-height:1.4;color:#b9c9d6}
+  #statLegend .sl-src{font-size:9px;line-height:1.4;color:#8fa4b4}
+
   /* 컨트롤 */
   #controls{position:absolute;top:14px;right:14px;width:254px;z-index:20;padding:11px;
     background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
@@ -317,6 +332,11 @@
     #topbar .baseMobileWrap{display:block;flex:1;min-width:0}
     #worldBtn{position:static;top:auto;left:auto;height:34px;padding:0 10px;font-size:11px;border-radius:10px}
     #legend{display:none}
+    #statLegend{top:calc(var(--mt-h,176px) + 46px);left:10px;right:10px;max-width:none;font-size:9.5px;padding:6px 8px;gap:3px}
+    #statLegend .sl-rows{flex-direction:row;flex-wrap:wrap;gap:2px 9px}
+    #statLegend .sl-row .n{display:none}
+    #statLegend .sl-note{display:none}
+    #statLegend .sl-src{font-size:8px}
     #railLegend{top:calc(var(--mt-h,176px) + 46px);left:10px;right:10px;max-width:none;font-size:9.5px;padding:6px 8px;gap:3px}
     #railLegend .rl-row{white-space:normal;line-height:1.3}
     #railLegend .rl-src{font-size:8px;max-width:none}
@@ -611,6 +631,8 @@
       <div class="rl-src">노선·역·공항 © OpenStreetMap 기여자(ODbL) · 항만 명칭·구역 해양수산부「항만법 시행령」별표1(무역항 31·연안항 31) · 고속열차 정차역 한국철도공사「KTX 정차역 최초 개통일」(공공데이터포털, 2024-02)과 이후 개통·정차 변경(2024-11~2025-12) 반영, 2026-09-01 코레일·SR 통합(SRT→KTX-산천) · 아이디어 참고 rail.it.kr</div>
     </div>
 
+    <div id="statLegend" aria-live="polite"></div>
+
     <button id="ctrlBtn">⚙ 지도 설정</button>
     <div id="controls">
       <div class="ctrl-label">배경지도 <span class="val" id="baseVal">위성 + 라벨</span></div>
@@ -631,6 +653,14 @@
       <button class="row-toggle" id="rotateToggle" aria-pressed="false">
         <span class="rt-left"><span class="ico">🔄</span>자동 천천히 회전</span><span class="sw"></span>
       </button>
+      <div class="ctrl-label">통계 주제도 <span class="val" id="statVal">끄기</span></div>
+      <div class="seg" id="statSeg">
+        <button data-stat="off" class="active">끄기</button>
+        <button data-stat="pop">인구</button>
+        <button data-stat="aged">고령</button>
+        <button data-stat="chg">증감</button>
+      </div>
+      <div class="baseNote" style="padding:0 2px 9px">시·군·구를 <b>주민등록 통계</b>(행정안전부, 2026-11-30)로 칠합니다. <b>고령</b>은 65세 이상 비율, <b>증감</b>은 2022-02-28과 비교한 인구 변화율입니다.</div>
       <div class="ctrl-label">선택 지역 색 <span class="val" id="selFillVal">기본</span></div>
       <div class="seg" id="selFillSeg">
         <button data-selfill="off">끄기</button>
@@ -776,6 +806,7 @@
 <script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');</script>
 <script src="korea-data.js"></script>
 <script src="korea-transit.js"></script>
+<script src="korea-stats-2026.js"></script>
 <script src="../skyview-common/skyview-pairs.js"></script>
 <script>
 /* =====================================================================
@@ -840,7 +871,7 @@ ITEMS.forEach(it => {
 const state = {
   sido:'all', region:'all', poiCat:'all', query:'',
   selected:null, poi:null,
-  view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true, selFill:'normal',
+  view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true, selFill:'normal', stat:'off',
   items: ITEMS.slice(), listVersion:0
 };
 window.__mapState = { ready:false, idle:false, selected:null, poi:null, basemap:'sat', view:'2d',
@@ -931,6 +962,97 @@ function itemIdFromKey (k) {
   const byName = ITEMS.filter(i => i.name === v || (i.level === 'sido' && i.short === v));
   return byName.length === 1 ? byName[0].id : '';
 }
+/* ---- 통계 주제도 (korea-stats-2026.js) — 값: [주민등록인구, 65세 이상 비율(%), 2022-02-28 대비 증감률(%)] ----
+   색: 어두운 화면용 단색 순차(값이 클수록 밝게), 증감은 빨강(감소)↔회색↔파랑(증가) 발산. 단계 경계는 범례에 그대로 적는다 */
+const KSTAT = window.KOREA_STATS || null;
+const STAT_DEFS = {
+  pop:  { name:'주민등록인구', idx:0, breaks:[30000, 50000, 100000, 200000, 500000],
+          colors:['#1757ac','#2370cd','#338ced','#6aabf1','#9dc8f7','#cce3fd'],
+          labels:['3만 명 미만','3만~5만 명','5만~10만 명','10만~20만 명','20만~50만 명','50만 명 이상'],
+          note:'일반구가 있는 시(수원·고양 등)는 시 전체 인구로 칠합니다.' },
+  aged: { name:'65세 이상 인구 비율', idx:1, breaks:[14, 20, 30, 40],
+          colors:['#b54a10','#e2681f','#f4924f','#f9bb88','#fde2c8'],
+          labels:['14% 미만','14~20%','20~30%','30~40%','40% 이상'],
+          note:'65세 이상 비율 7% 이상은 고령화 사회, 14% 이상은 고령 사회, 20% 이상은 초고령 사회라고 부릅니다.' },
+  chg:  { name:'인구 증감률 (2022-02 → 2026-11)', idx:2, breaks:[-8, -4, -1, 1, 5, 15],
+          colors:['#f8b4b3','#eb6263','#b03a3c','#555555','#2370cd','#6aabf1','#b6d5f8'],
+          labels:['−8% 미만 (크게 감소)','−8 ~ −4%','−4 ~ −1%','−1 ~ +1% (거의 그대로)','+1 ~ +5%','+5 ~ +15%','+15% 이상 (크게 증가)'],
+          note:'2026-07-01 새로 생긴 인천 제물포·영종·서해·검단구는 2022년 행정동 인구를 새 구역에 맞춰 더해 비교했습니다.' }
+};
+const STAT_FILL_OPACITY = ['interpolate',['linear'],['zoom'], 5,0.8, 9,0.66, 13,0.42];
+function statClass (key, v) {
+  const b = STAT_DEFS[key].breaks;
+  let i = 0;
+  while (i < b.length && v >= b[i]) i++;
+  return i;
+}
+function statOf (code) {
+  if (!KSTAT) return null;
+  return (code.length === 2 ? KSTAT.sido : KSTAT.sgg)[code] || null;
+}
+function fmtPct (v, signed) {
+  const t = Math.abs(v).toFixed(1);
+  return signed ? (v > 0 ? '+' : v < 0 ? '−' : '') + t : t;
+}
+function statFacts (code) {
+  const v = statOf(code);
+  if (!v) return '';
+  return `<span>인구 <b>${v[0].toLocaleString()}</b>명</span><span>65세 이상 <b>${fmtPct(v[1])}</b>%</span>` +
+    `<span title="2022-02-28 대비">증감 <b>${fmtPct(v[2], true)}</b>%</span>`;
+}
+function statColorExpr (key) {
+  const d = STAT_DEFS[key], m = ['match', ['get', 'code']];
+  Object.keys(KSTAT.sgg).forEach(c => { m.push(c, d.colors[statClass(key, KSTAT.sgg[c][d.idx])]); });
+  m.push('#2a3640');
+  return m;
+}
+function applyFill () {
+  if (!MAP_LIVE) return;
+  const d = STAT_DEFS[state.stat];
+  try {
+    if (d && KSTAT) {
+      map.setPaintProperty('sgg-fill', 'fill-color', statColorExpr(state.stat));
+      map.setPaintProperty('sgg-fill', 'fill-opacity', STAT_FILL_OPACITY);
+    } else {
+      map.setPaintProperty('sgg-fill', 'fill-color', regionColorExpr());
+      map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? SGG_FILL_OPACITY : 0);
+    }
+  } catch (e) {}
+}
+function renderStatUI () {
+  const d = STAT_DEFS[state.stat];
+  document.body.classList.toggle('stat-on', !!(d && KSTAT));
+  const seg = document.getElementById('statSeg');
+  if (seg) seg.querySelectorAll('button[data-stat]').forEach(b => {
+    const on = b.dataset.stat === state.stat;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const val = document.getElementById('statVal');
+  if (val) val.textContent = d ? d.name.replace(/ \(.*\)$/, '') : '끄기';
+  const box = document.getElementById('statLegend');
+  if (!box) return;
+  if (!d || !KSTAT) { box.innerHTML = ''; return; }
+  const counts = d.colors.map(() => 0);
+  Object.values(KSTAT.sgg).forEach(v => { counts[statClass(state.stat, v[d.idx])]++; });
+  const nat = KSTAT.nat;
+  const natTxt = state.stat === 'pop' ? `전국 ${nat[0].toLocaleString()}명`
+    : state.stat === 'aged' ? `전국 ${fmtPct(nat[1])}%` : `전국 ${fmtPct(nat[2], true)}%`;
+  box.innerHTML = `<div class="sl-t">${d.name} · ${natTxt}</div>` +
+    `<div class="sl-rows">${d.labels.map((l, i) => `<div class="sl-row"><i style="background:${d.colors[i]}"></i>${l}<span class="n">${counts[i]}곳</span></div>`).join('')}</div>` +
+    `<div class="sl-note">${d.note}</div>` +
+    `<div class="sl-src">출처 · 행정안전부 「지역별(행정동) 성별 연령별 주민등록 인구수」 ${KSTAT.meta.date} (공공데이터포털) · 시·군·구 230곳</div>`;
+}
+function setStat (key) {
+  state.stat = STAT_DEFS[key] && KSTAT ? key : 'off';
+  applyFill();
+  if (MAP_LIVE) applySelFill();
+  renderStatUI();
+  refreshAll();
+  renderCard();
+  writeHash();
+}
+
 function parseHash () {
   let raw = String(location.hash || '').replace(/^#/, '');
   try { raw = decodeURIComponent(raw); } catch (e) {}
@@ -943,11 +1065,13 @@ function parseHash () {
   const cat = POI_CATS.indexOf(p.get('cat')) > 0 ? p.get('cat') : '';
   const base = BASEMAP_BY_ID[p.get('base')] ? p.get('base') : '';
   const view = (p.get('view') === '3d' || p.get('view') === '2d') ? p.get('view') : '';
-  return { r, poi, rg, cat, base, view };
+  const st = STAT_DEFS[p.get('st')] && KSTAT ? p.get('st') : '';
+  return { r, poi, rg, cat, base, view, st };
 }
 const START = parseHash();
 if (START.base) state.basemap = START.base;
 if (START.view) state.view = START.view;
+if (START.st) state.stat = START.st;
 if (START.cat) state.poiCat = START.cat;
 if (START.rg && !START.r) state.region = START.rg;
 let hashReady = false;
@@ -960,6 +1084,7 @@ function hashString () {
   if (state.poiCat !== 'all') p.set('cat', state.poiCat);
   if (state.basemap !== 'sat') p.set('base', state.basemap);
   if (state.view !== '2d') p.set('view', state.view);
+  if (state.stat !== 'off') p.set('st', state.stat);
   return p.toString();
 }
 function writeHash () {
@@ -1890,9 +2015,12 @@ function rowHTML (it) {
   const sub = it.level === 'sido'
     ? `${rg ? rg.short + ' · ' : ''}면적 ${Math.round(it.area).toLocaleString()}㎢ · 시·군·구 ${SGG.filter(u => u.si === it.code).length}곳`
     : `${it.gu && it.gu.length ? '일반구 ' + it.gu.join('·') : it.kind} · 면적 ${it.area.toLocaleString()}㎢${n ? ' · 현장 ' + n : ''}`;
+  const sv = STAT_DEFS[state.stat] ? statOf(it.code) : null;
+  const sx = !sv ? '' : state.stat === 'pop' ? ` · 인구 ${sv[0].toLocaleString()}명`
+    : state.stat === 'aged' ? ` · 65세 이상 ${fmtPct(sv[1])}%` : ` · 증감 ${fmtPct(sv[2], true)}%`;
   return `<button class="city-item rg-${it.region} ${state.selected === it.id ? 'active' : ''}" data-item="${it.id}">
     <span class="pin"></span>
-    <span class="ci-main"><span class="ci-name">${it.name}</span><span class="ci-sub">${sub}</span></span>
+    <span class="ci-main"><span class="ci-name">${it.name}</span><span class="ci-sub">${sub}${sx}</span></span>
     <span class="badge rg-${it.region}">${rg ? rg.short : ''}</span></button>`;
 }
 
@@ -2104,8 +2232,10 @@ function renderCard () {
     const nTour = POIS.filter(p => p.cat === 'tour').length, nFood = POIS.filter(p => p.cat === 'food').length,
           nFilm = POIS.filter(p => p.cat === 'film').length, nInd = POIS.filter(p => p.cat === 'ind').length,
           nTr = POIS.filter(p => p.cat === 'transit').length;
-    facts.innerHTML = REGIONS.map(r => `<span>${r.short} <b>${REGION_COUNTS[r.k]}</b></span>`).join('') +
+    facts.innerHTML = (KSTAT ? `<span>인구 <b>${KSTAT.nat[0].toLocaleString()}</b>명</span><span>65세 이상 <b>${fmtPct(KSTAT.nat[1])}</b>%</span>` : '') +
+      REGIONS.map(r => `<span>${r.short} <b>${REGION_COUNTS[r.k]}</b></span>`).join('') +
       `<span>관광명소 <b>${nTour}</b></span><span>맛집·시장 <b>${nFood}</b></span><span>촬영지 <b>${nFilm}</b></span><span>산업·항구 <b>${nInd}</b></span><span>교통·철도 <b>${nTr}</b></span>`;
+    if (srcEl && KSTAT) srcEl.innerHTML = `인구 출처 · <b>행정안전부 주민등록 인구(${KSTAT.meta.date})</b>`;
     note.textContent = '230곳 = 기초자치단체 227곳(시 70·특례시 5·군 82·구 70) + 세종특별자치시 1곳 + 제주 행정시 2곳(제주·서귀포). 위쪽 5대 권역 칩을 누르면 그 권역의 시·군·구가 목록과 지도 경계에 함께 나타나고, 지도에서 시·군·구를 누르면 경계와 그 지역의 현장 포인트가 보입니다. ‘🚄 교통·철도’를 누르면 고속철도·일반철도 노선도 위에 역·공항·항만이 함께 나타납니다.';
     legend.style.display = 'flex';
     syncGmap(null);
@@ -2122,7 +2252,8 @@ function renderCard () {
     badge.className = 'badge rg-' + it.region;
     country.textContent = `시·도 · ${rg ? rg.name + ' · ' : ''}시·군·구 ${units.length}곳`;
     facts.innerHTML = `<span>면적 <b>${Math.round(it.area).toLocaleString()}</b>㎢</span><span>시·군·구 <b>${units.length}</b>곳</span>` +
-      `<span>현장 포인트 <b>${POIS.filter(p => units.some(u => u.code === p.code)).length}</b></span>`;
+      `<span>현장 포인트 <b>${POIS.filter(p => units.some(u => u.code === p.code)).length}</b></span>` + statFacts(it.code);
+    if (srcEl) srcEl.innerHTML = KSTAT ? `인구 출처 · <b>행정안전부 주민등록 인구(${KSTAT.meta.date}) · 증감은 ${KSTAT.meta.base} 대비</b>` : '';
     note.textContent = units.slice(0, 12).map(u => u.name).join(' · ') + (units.length > 12 ? ' …' : '');
     legend.style.display = 'none';
     syncGmap({ name: it.name, lat: it.lat, lng: it.lng, zoom: gmapZoomForArea(it.area) });
@@ -2140,11 +2271,12 @@ function renderCard () {
   country.textContent = `${it.sido}${rg ? ' · ' + rg.name : ''}`;
   facts.innerHTML = `<span>면적 <b>${it.area.toLocaleString()}</b>㎢</span>` +
     `<span>권역 <b>${rg ? rg.short : '-'}</b></span>` +
-    (it.gu && it.gu.length ? `<span>일반구 <b>${it.gu.join('·')}</b></span>` : '');
+    (it.gu && it.gu.length ? `<span>일반구 <b>${it.gu.join('·')}</b></span>` : '') + statFacts(it.code);
   note.textContent = '';
   legend.style.display = 'none';
   syncGmap({ name: it.sido + ' ' + it.name, lat: it.lat, lng: it.lng, zoom: gmapZoomForArea(it.area) });
-  if (srcEl) srcEl.innerHTML = '출처 · <b>문화체육관광부·한국관광공사 · 해양수산부 · 산업통상자원부·한국산업단지공단 · 블루리본 서베이 · 소상공인시장진흥공단 · 한국문화정보원</b>';
+  if (srcEl) srcEl.innerHTML = '출처 · <b>문화체육관광부·한국관광공사 · 해양수산부 · 산업통상자원부·한국산업단지공단 · 블루리본 서베이 · 소상공인시장진흥공단 · 한국문화정보원</b>' +
+    (KSTAT ? ` · 인구 <b>행정안전부 주민등록 인구(${KSTAT.meta.date}) · 증감은 ${KSTAT.meta.base} 대비</b>` : '');
   renderLinks(it);
 
   const all = POIS_BY_SGG[it.code] || [];
@@ -2189,8 +2321,10 @@ function renderLinks (it) {
 const SEL_FILL = { off:{ sgg:0, sido:0 }, light:{ sgg:0.10, sido:0.05 }, normal:{ sgg:0.30, sido:0.14 } };
 function applySelFill () {
   const v = SEL_FILL[state.selFill] || SEL_FILL.normal;
-  try { map.setPaintProperty('sgg-sel', 'fill-opacity', v.sgg); } catch (e) {}
-  try { map.setPaintProperty('sido-sel', 'fill-opacity', v.sido); } catch (e) {}
+  /* 통계 주제도를 켜면 선택 채움색이 통계 색을 덮지 않도록 채움만 끈다(경계선·배지는 그대로) */
+  const statOn = !!(STAT_DEFS[state.stat] && KSTAT);
+  try { map.setPaintProperty('sgg-sel', 'fill-opacity', statOn ? 0 : v.sgg); } catch (e) {}
+  try { map.setPaintProperty('sido-sel', 'fill-opacity', statOn ? 0 : v.sido); } catch (e) {}
   document.querySelectorAll('#selFillSeg button').forEach(b => b.classList.toggle('active', b.dataset.selfill === state.selFill));
   const lab = document.getElementById('selFillVal');
   if (lab) lab.textContent = state.selFill === 'off' ? '끄기' : state.selFill === 'light' ? '연하게' : '기본';
@@ -2371,8 +2505,15 @@ function buildUI () {
   boundToggle.addEventListener('click', () => {
     state.boundsFill = !state.boundsFill;
     boundToggle.setAttribute('aria-pressed', String(state.boundsFill));
-    try { map.setPaintProperty('sgg-fill', 'fill-opacity', state.boundsFill ? SGG_FILL_OPACITY : 0); } catch (e) {}
+    applyFill();
   });
+  const statSeg = document.getElementById('statSeg');
+  if (statSeg) statSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-stat]');
+    if (!b) return;
+    setStat(b.dataset.stat);
+  });
+  renderStatUI();
   const selFillSeg = document.getElementById('selFillSeg');
   if (selFillSeg) selFillSeg.addEventListener('click', e => {
     const b = e.target.closest('button[data-selfill]');
@@ -2505,6 +2646,7 @@ function buildUI () {
   window.addEventListener('hashchange', () => {
     const h = parseHash();
     if (h.base && h.base !== state.basemap) setBasemap(h.base);
+    if ((h.st || 'off') !== state.stat) setStat(h.st || 'off');
     if (h.r && h.r !== state.selected) { selectItem(h.r); if (h.poi) selectPoi(h.poi); }
     else if (h.r && h.poi && h.poi !== state.poi) selectPoi(h.poi);
     else if (!h.r && state.selected) selectNation();
@@ -2621,6 +2763,7 @@ if (MAP_LIVE) {
         toast('행정구역 경계를 불러오지 못했어요. 목록은 쓸 수 있고, 새로고침하면 다시 시도합니다.');
       }
       addRegionSources();
+      applyFill();
       setBasemap(state.basemap);
       syncViewUI();
       applySelFill();
