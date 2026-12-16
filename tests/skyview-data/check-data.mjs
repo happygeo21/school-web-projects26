@@ -300,6 +300,32 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
   }
 }
 
+/* ================= 3b. 위성 과거·현재 비교 시범(skyview-wayback.js) ================= */
+{
+  const WF = path.join(ROOT, 'skyview-common', 'skyview-wayback.js');
+  if (fs.existsSync(WF)) {
+    const wc = {};
+    vm.runInNewContext(fs.readFileSync(WF, 'utf8') + ';this.B=SKYVIEW_WAYBACK;', wc);
+    const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos(((a + c) / 2) * r), y = (c - a) * r; return Math.hypot(x, y) * 6371; };
+    const seen = new Set();
+    for (const s of wc.B.sites) {
+      for (const k of ['page', 'key', 'name', 'lat', 'lng', 'zoom', 'src', 'note', 'q']) if (s[k] === undefined || s[k] === '') err(`위성 비교: ${s.key} 필드 ${k} 없음`);
+      if (!/OSM (node|way|relation)\/\d+/.test(s.src || '')) err(`위성 비교: ${s.key} src 에 OSM 객체 번호 없음`);
+      if (s.zoom < 14) err(`위성 비교: ${s.key} 확대 ${s.zoom} — 2014년 판은 14 이상에서만 선명`);
+      let base = null;
+      if (s.page === 'world') { const w = W.items.find((i) => i.id === s.key); if (w) base = [w.lat, w.lng]; }
+      else if (s.page === 'korea') { const g = K.sgg.find((u) => u.code === s.key); if (g) base = [g.cy, g.cx]; }
+      if (!base) { err(`위성 비교: ${s.page} 에 ${s.key} 없음`); continue; }
+      const d = km(base[0], base[1], s.lat, s.lng);
+      if (d > 40) err(`위성 비교: ${s.key} 대상 좌표가 도시·시군구 중심에서 ${d.toFixed(1)}km`);
+      const id = s.page + ':' + s.key; if (seen.has(id)) err(`위성 비교: 중복 ${id}`); seen.add(id);
+    }
+    for (const f of [path.join(ROOT, 'world-city-skyview', 'index.html'), path.join(KDIR, 'index.html')])
+      if (!fs.readFileSync(f, 'utf8').includes('../skyview-common/skyview-wayback.js')) err(`위성 비교: ${path.relative(ROOT, f)} 가 skyview-wayback.js 를 불러오지 않음`);
+    info.push(`위성 비교 시범: ${wc.B.sites.length}곳 (${wc.B.past.date} 판)`);
+  }
+}
+
 /* ================= 4. 한국 통계 주제도(korea-stats-2026.js) ================= */
 {
   const SF = path.join(KDIR, 'korea-stats-2026.js');

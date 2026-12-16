@@ -711,6 +711,7 @@
 <script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');</script>
 <script src="world-data.js"></script>
 <script src="../skyview-common/skyview-pairs.js"></script>
+<script src="../skyview-common/skyview-wayback.js"></script>
 <script>
 /* =====================================================================
    1. 데이터 — world-data.js 에 있음(DATA: 83개국·남극 418곳 + 현장 포인트). 이 파일보다 먼저 읽는다.
@@ -1094,6 +1095,8 @@ const map = (function makeMap () {
   }
 })();
 window.__map = map;
+if (window.SkyviewWayback) window.SkyviewWayback.mount({ map, page:'world', setBasemap: id => setBasemap(id),
+  flyTo: site => flyTo({ center:[site.lng, site.lat], zoom:site.zoom, pitch:0, bearing:0, duration:900 }) });
 window.__mapState.mapFail = MAP_FAIL;
 
 /* ---- v2.2 북쪽 나침반: 지도가 돌아가거나 기울어도 N이 늘 북쪽을 가리키고, 누르면 위쪽을 정북으로 되돌린다 ---- */
@@ -1946,9 +1949,14 @@ function renderLinks (city) {
   const el = document.getElementById('cardLinks');
   if (!el) return;
   el.innerHTML = '';
+  const WB = window.SkyviewWayback;
+  if (WB) WB.sync(city ? city.id : null);
   if (!city) return;
   const KR = window.SKYVIEW_KR_LINKS || {}, PAIRS = window.SKYVIEW_PAIRS || [];
   const out = [], qs = [];
+  /* 위성 과거·현재 비교 시범(skyview-common/skyview-wayback.js) */
+  const wbLink = WB ? WB.linkHTML(city.id) : '';
+  if (wbLink) out.push(wbLink);
   const kr = KR[city.id];
   if (kr) out.push(`<a href="../korea-city-skyview/#r=${kr}">🇰🇷 한국 시·군·구 지도에서 자세히 보기</a>`);
   for (const p of PAIRS) {
@@ -1962,6 +1970,7 @@ function renderLinks (city) {
   }
   if (!out.length) return;
   el.innerHTML = out.join('') + qs.map(q => `<p class="lk-q">탐구 질문 · ${q}</p>`).join('');
+  if (WB) WB.bind(el);
 }
 
 function syncViewUI () {

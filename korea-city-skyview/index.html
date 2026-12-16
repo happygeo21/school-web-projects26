@@ -808,6 +808,7 @@
 <script src="korea-transit.js"></script>
 <script src="korea-stats-2026.js"></script>
 <script src="../skyview-common/skyview-pairs.js"></script>
+<script src="../skyview-common/skyview-wayback.js"></script>
 <script>
 /* =====================================================================
    1. 데이터
@@ -1151,6 +1152,8 @@ const map = (function makeMap () {
   }
 })();
 window.__map = map;
+if (window.SkyviewWayback) window.SkyviewWayback.mount({ map, page:'korea', setBasemap: id => setBasemap(id),
+  flyTo: site => flyTo({ center:[site.lng, site.lat], zoom:site.zoom, pitch:0, bearing:0, duration:900 }) });
 window.__mapState.mapFail = MAP_FAIL;
 
 /* ---- v2.2 북쪽 나침반: 지도가 돌아가거나 기울어도 N이 늘 북쪽을 가리키고, 누르면 위쪽을 정북으로 되돌린다 ---- */
@@ -2300,10 +2303,15 @@ function renderLinks (it) {
   const el = document.getElementById('cardLinks');
   if (!el) return;
   el.innerHTML = '';
+  const WB = window.SkyviewWayback;
+  if (WB) WB.sync(it ? it.code : null);
   if (!it) return;
   const PAIRS = window.SKYVIEW_PAIRS || [], KR = window.SKYVIEW_KR_LINKS || {};
   const hits = PAIRS.filter(p => it.level === 'sido' ? p.korea.slice(0, 2) === it.code : (p.korea === it.code || p.korea === it.code.slice(0, 2)));
   const out = [], qs = [];
+  /* 위성 과거·현재 비교 시범(skyview-common/skyview-wayback.js) — 시·군·구에서만 */
+  const wbLink = WB && it.level === 'sgg' ? WB.linkHTML(it.code) : '';
+  if (wbLink) out.push(wbLink);
   const worldSelf = Object.keys(KR).find(k => KR[k] === it.code);
   if (worldSelf) out.push(`<a href="../world-city-skyview/#city=${worldSelf}">🌏 세계 도시 지도에서 보기</a>`);
   for (const p of hits) {
@@ -2312,6 +2320,7 @@ function renderLinks (it) {
   }
   if (!out.length) return;
   el.innerHTML = out.join('') + qs.map(q => `<p class="lk-q">탐구 질문 · ${q}</p>`).join('');
+  if (WB) WB.bind(el);
 }
 
 /* =====================================================================
