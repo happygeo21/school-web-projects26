@@ -22,6 +22,8 @@ const SKYVIEW_PAIRS = [
   { korea: '48220', kname: '통영', world: 'geiranger', wname: '게이랑에르', theme: '리아스 해안과 피오르', question: '강 골짜기가 잠긴 리아스 해안과 빙하 골짜기가 잠긴 피오르는 어떻게 다를까?' },
   { korea: '43800', kname: '단양', world: 'halong', wname: '하롱베이', theme: '석회암 카르스트 지형', question: '석회암이 빗물에 녹아 생긴 지형은 땅 위와 땅속에 어떤 모습으로 나타날까?' },
   { korea: '51760', kname: '평창', world: 'innsbruck', wname: '인스브루크', theme: '산지 겨울 스포츠 도시', question: '겨울 올림픽을 연 산지 도시들은 지형·기후에서 어떤 공통점이 있을까?' },
-  { korea: '26350', kname: '부산 해운대구', world: 'honolulu', wname: '호놀룰루', theme: '해변 관광 도시', question: '해변 관광지의 고층 건물과 모래사장 보전은 어떻게 함께할 수 있을까?' }
+  { korea: '26350', kname: '부산 해운대구', world: 'honolulu', wname: '호놀룰루', theme: '해변 관광 도시', question: '해변 관광지의 고층 건물과 모래사장 보전은 어떻게 함께할 수 있을까?' },
+  { korea: '36110', kname: '세종', world: 'nusantara', wname: '누산타라', theme: '행정 기능 이전과 신도시 건설', question: '수도 기능을 옮기는 신도시 사업은 왜 계획보다 늦어지거나 바뀌기도 할까?' },
+  { korea: '26', kname: '부산', world: 'fukuoka', wname: '후쿠오카', theme: '대한해협을 사이에 둔 항구 도시', question: '약 200km 떨어진 두 항구 도시는 배·비행기로 어떻게 이어지고, 어떤 교류를 할까?' }
 ];
 if (typeof window !== 'undefined') { window.SKYVIEW_KR_LINKS = SKYVIEW_KR_LINKS; window.SKYVIEW_PAIRS = SKYVIEW_PAIRS; }

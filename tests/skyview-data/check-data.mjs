@@ -127,18 +127,22 @@ for (const { p } of allPois) {
   } else grid.set(key, p);
 }
 // 화면 문구의 개수와 실제 개수
-const nItems = W.items.length, nPois = allPois.length, nCountries = W.countries.length;
+const nItems = W.items.length, nPois = allPois.length;
+// 남극(AQ)은 나라가 아니므로 나라 수에서 빼고, 문구에는 ‘83개국·남극’처럼 따로 적는다.
+const hasPolar = W.countries.some(c => c.code === 'AQ');
+const nCountries = W.countries.filter(c => c.code !== 'AQ').length;
+const nationTxt = `${nCountries}개국${hasPolar ? '·남극' : ''}`;
 const fmt = (n) => n.toLocaleString('en-US');
 const countChecks = [
-  [new RegExp(`<title>[^<]*${nCountries}개국 ${nItems}곳`), `<title> 의 "${nCountries}개국 ${nItems}곳"`],
+  [new RegExp(`<title>[^<]*${nationTxt} ${nItems}곳`), `<title> 의 "${nationTxt} ${nItems}곳"`],
   [new RegExp(`현장 포인트 ${fmt(nPois)}곳`), `meta description 의 "현장 포인트 ${fmt(nPois)}곳"`],
   [new RegExp(`현장 포인트 <b>${fmt(nPois)}개</b>`), `머리글의 "현장 포인트 ${fmt(nPois)}개"`]
 ];
 for (const [re, label] of countChecks) if (!re.test(html)) err(`world 화면 문구 개수 불일치: ${label} 가 없음`);
-info.push(`world: ${nCountries}개국 · 항목 ${nItems} · 현장 포인트 ${nPois}`);
+info.push(`world: ${nationTxt} · 항목 ${nItems} · 현장 포인트 ${nPois}`);
 
 // 다른 나라·바다 검사 (world-atlas 가 설치돼 있을 때)
-const ISO_NUM = { KR: 410, JP: 392, CN: 156, IN: 356, ID: 360, SA: 682, TR: 792, AU: 36, US: 840, CA: 124, MX: 484, BR: 76, AR: 32, GB: 826, FR: 250, DE: 276, IT: 380, RU: 643, ZA: 710, CH: 756, NL: 528, SG: 702, AE: 784, EG: 818, GR: 300, PE: 604, NO: 578, VN: 704, TH: 764, TW: 158, MY: 458, PH: 608, QA: 634, IL: 376, ES: 724, PT: 620, CZ: 203, AT: 40, HU: 348, BE: 56, DK: 208, SE: 752, FI: 246, IS: 352, CL: 152, CO: 170, CU: 192, MA: 504, KE: 404, NZ: 554, NG: 566, ET: 231, GH: 288, TZ: 834, DZ: 12, TN: 788, SN: 686, MG: 450, PK: 586, BD: 50, LK: 144, NP: 524, MN: 496, UZ: 860, KZ: 398, IQ: 368, PL: 616, UA: 804, IE: 372, RO: 642, HR: 191, GT: 320, CR: 188, PA: 591, VE: 862, EC: 218, UY: 858, BO: 68, PG: 598, FJ: 242 };
+const ISO_NUM = { KR: 410, JP: 392, CN: 156, IN: 356, ID: 360, SA: 682, TR: 792, AU: 36, US: 840, CA: 124, MX: 484, BR: 76, AR: 32, GB: 826, FR: 250, DE: 276, IT: 380, RU: 643, ZA: 710, CH: 756, NL: 528, SG: 702, AE: 784, EG: 818, GR: 300, PE: 604, NO: 578, VN: 704, TH: 764, TW: 158, MY: 458, PH: 608, QA: 634, IL: 376, ES: 724, PT: 620, CZ: 203, AT: 40, HU: 348, BE: 56, DK: 208, SE: 752, FI: 246, IS: 352, CL: 152, CO: 170, CU: 192, MA: 504, KE: 404, NZ: 554, NG: 566, ET: 231, GH: 288, TZ: 834, DZ: 12, TN: 788, SN: 686, MG: 450, PK: 586, BD: 50, LK: 144, NP: 524, MN: 496, UZ: 860, KZ: 398, IQ: 368, PL: 616, UA: 804, IE: 372, RO: 642, HR: 191, GT: 320, CR: 188, PA: 591, VE: 862, EC: 218, UY: 858, BO: 68, PG: 598, FJ: 242, CD: 180, IR: 364, KP: 408, AQ: 10 };
 let topo = null;
 try { topo = createRequire(path.join(HERE, 'package.json'))('world-atlas/countries-50m.json'); } catch (e) { /* 없음 */ }
 if (!topo) {
