@@ -71,8 +71,12 @@ const geomPolys = (g) => g.type === 'Polygon' ? [g.coordinates] : g.type === 'Mu
 /* ================= 1. 세계 도시 지도 ================= */
 const WORLD_HTML = path.join(ROOT, 'world-city-skyview', 'index.html');
 const html = fs.readFileSync(WORLD_HTML, 'utf8');
-const m = html.match(/^const DATA = (\{.*\});\s*$/m);
+const WORLD_DATA = path.join(ROOT, 'world-city-skyview', 'world-data.js');
+const wjs = fs.existsSync(WORLD_DATA) ? fs.readFileSync(WORLD_DATA, 'utf8') : html;   // 2026-12 분리 전에는 index.html 안에 있었음
+const m = wjs.match(/^const DATA = (\{.*\});\s*$/m);
 if (!m) { err('world: DATA 줄을 찾지 못함'); }
+if (fs.existsSync(WORLD_DATA) && !/<script src="world-data\.js"><\/script>/.test(html)) err('world: index.html 이 world-data.js 를 읽지 않음');
+if (fs.existsSync(WORLD_DATA) && /^const DATA = /m.test(html)) err('world: index.html 안에 DATA 가 남아 있음(world-data.js 와 이중 정의)');
 const W = m ? JSON.parse(m[1]) : { countries: [], items: [] };
 const ITEM_REQ = ['id', 'c', 'name', 'en', 'type', 'badge', 'short', 'note', 'zoom', 'bearing', 'lat', 'lng', 'pois'];
 const POI_REQ = ['id', 'name', 'icon', 'lat', 'lng', 'zoom', 'src'];
@@ -247,6 +251,33 @@ for (const q of kpts) {
 }
 for (const k of Object.keys(kex)) checkExceptions('korea.' + k, kex[k], kused[k]);
 info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${K.pois.length} · 교통 ${T.points.length} (고속열차 정차역 ${T.points.filter((p) => p.sub === 'hsr').length})`);
+
+/* ================= 3. 두 지도 연결(비교 쌍) ================= */
+{
+  const PF = path.join(ROOT, 'skyview-common', 'skyview-pairs.js');
+  if (fs.existsSync(PF)) {
+    const pc = {};
+    vm.runInNewContext(fs.readFileSync(PF, 'utf8') + ';this.L=SKYVIEW_KR_LINKS;this.P=SKYVIEW_PAIRS;', pc);
+    const worldIds = new Set(W.items.map((i) => i.id));
+    const kOk = (c) => (c.length === 2 ? sidoCodes.has(c) : sggCodes.has(c));
+    for (const [wid, code] of Object.entries(pc.L)) {
+      if (!worldIds.has(wid)) err(`연결: SKYVIEW_KR_LINKS 의 세계 id ${wid} 없음`);
+      else if (W.items.find((i) => i.id === wid).c !== 'KR') err(`연결: ${wid} 는 한국 도시가 아님`);
+      if (!kOk(code)) err(`연결: SKYVIEW_KR_LINKS.${wid} 의 한국 코드 ${code} 없음`);
+    }
+    for (const w of W.items.filter((i) => i.c === 'KR')) if (!pc.L[w.id]) warn(`연결: 세계 지도 한국 도시 ${w.id} 에 한국 지도 링크 없음`);
+    const seen = new Set();
+    for (const p of pc.P) {
+      for (const k of ['korea', 'kname', 'world', 'wname', 'theme', 'question']) if (!p[k]) err(`연결: 비교 쌍 ${p.korea}↔${p.world} 필드 ${k} 없음`);
+      if (!kOk(p.korea)) err(`연결: 비교 쌍 한국 코드 ${p.korea} 없음`);
+      const wi = W.items.find((i) => i.id === p.world);
+      if (!wi) err(`연결: 비교 쌍 세계 id ${p.world} 없음`);
+      else if (wi.name !== p.wname) err(`연결: 비교 쌍 ${p.world} 이름 불일치(${p.wname} ≠ ${wi.name})`);
+      const key = p.korea + '↔' + p.world; if (seen.has(key)) err(`연결: 비교 쌍 중복 ${key}`); seen.add(key);
+    }
+    info.push(`연결: 한국 도시 링크 ${Object.keys(pc.L).length} · 비교 쌍 ${pc.P.length}`);
+  }
+}
 
 /* ---------- 결과 ---------- */
 for (const l of info) console.log('ℹ ' + l);

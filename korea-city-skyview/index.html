@@ -264,6 +264,12 @@
   .cc-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;font-style:normal}
   .cc-src{margin-top:4px;font-size:10.5px;line-height:1.45;color:#8fa4b4}
   .cc-src b{color:#b9c9d6;font-weight:700}
+  .cc-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .cc-links:empty{display:none}
+  .cc-links a{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);
+    background:rgba(255,255,255,.04);color:var(--txt);font-size:12px;font-weight:700;text-decoration:none;max-width:100%}
+  .cc-links a:hover,.cc-links a:focus-visible{border-color:var(--accent);background:rgba(255,255,255,.10)}
+  .cc-links .lk-q{flex-basis:100%;margin:0;font-size:11.5px;line-height:1.5;color:var(--muted)}
   .cc-credit{margin-top:7px;font-size:9.5px;line-height:1.4;color:var(--dim)}
   #poiRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
   .poi-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(255,255,255,.06);
@@ -407,7 +413,7 @@
     .navbtn{width:42px;height:42px;font-size:15px}
     #cardFold{display:grid}
     #cityCard.folded .cc-facts,#cityCard.folded .cc-note,#cityCard.folded .cc-src,#cityCard.folded #poiRow,
-    #cityCard.folded .cc-country,#cityCard.folded .cc-credit .cr-rest{display:none !important}
+    #cityCard.folded .cc-country,#cityCard.folded .cc-credit .cr-rest,#cityCard.folded .cc-links{display:none !important}
     .sh-close,.sd-close{min-width:36px;min-height:36px;font-size:14px}
     .city-item{min-height:44px}
     .cc-note{font-size:13px}
@@ -652,6 +658,7 @@
           <span><i style="background:var(--rg-yeongnam)"></i>영남권</span>
         </div>
         <div id="poiRow"></div>
+        <div class="cc-links" id="cardLinks" aria-label="세계 지도와 연결"></div>
         <div class="cc-credit" id="creditLine"><span class="cr-main">Powered by Esri</span><span class="cr-rest"> · World Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community · 라벨: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community · MapLibre GL JS · 전체 출처는 ? 안내</span></div>
       </div>
       <div class="cc-nav">
@@ -769,6 +776,7 @@
 <script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');</script>
 <script src="korea-data.js"></script>
 <script src="korea-transit.js"></script>
+<script src="../skyview-common/skyview-pairs.js"></script>
 <script>
 /* =====================================================================
    1. 데이터
@@ -2039,6 +2047,7 @@ function renderCard () {
   const legend = document.getElementById('cardLegend');
   const poiRow = document.getElementById('poiRow');
   poiRow.innerHTML = '';
+  renderLinks(null);
 
   const poi = state.poi ? POI_BY_ID[state.poi] : null;
   if (poi) {
@@ -2117,6 +2126,7 @@ function renderCard () {
     note.textContent = units.slice(0, 12).map(u => u.name).join(' · ') + (units.length > 12 ? ' …' : '');
     legend.style.display = 'none';
     syncGmap({ name: it.name, lat: it.lat, lng: it.lng, zoom: gmapZoomForArea(it.area) });
+    renderLinks(it);
     return;
   }
 
@@ -2135,6 +2145,7 @@ function renderCard () {
   legend.style.display = 'none';
   syncGmap({ name: it.sido + ' ' + it.name, lat: it.lat, lng: it.lng, zoom: gmapZoomForArea(it.area) });
   if (srcEl) srcEl.innerHTML = '출처 · <b>문화체육관광부·한국관광공사 · 해양수산부 · 산업통상자원부·한국산업단지공단 · 블루리본 서베이 · 소상공인시장진흥공단 · 한국문화정보원</b>';
+  renderLinks(it);
 
   const all = POIS_BY_SGG[it.code] || [];
   const list = all.filter(p => state.poiCat === 'all' || p.cat === state.poiCat);
@@ -2148,6 +2159,27 @@ function renderCard () {
   poiRow.innerHTML = sorted.map(p => `<button class="poi-chip ${p.cat}" data-poi="${p.id}">
       <span class="pi">${p.icon}</span>${poiLabel(p)}</button>`).join('');
   poiRow.querySelectorAll('.poi-chip').forEach(btn => btn.addEventListener('click', () => selectPoi(btn.dataset.poi)));
+}
+
+/* 두 지도 연결(skyview-common/skyview-pairs.js) — 지형·산업이 닮은 세계 도시로 이어 준다.
+   시·도를 고르면 그 시·도와 안쪽 시·군·구의 쌍을, 시·군·구를 고르면 자기 코드와 상위 시·도의 쌍을 보여 준다 */
+function escHtml (s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function renderLinks (it) {
+  const el = document.getElementById('cardLinks');
+  if (!el) return;
+  el.innerHTML = '';
+  if (!it) return;
+  const PAIRS = window.SKYVIEW_PAIRS || [], KR = window.SKYVIEW_KR_LINKS || {};
+  const hits = PAIRS.filter(p => it.level === 'sido' ? p.korea.slice(0, 2) === it.code : (p.korea === it.code || p.korea === it.code.slice(0, 2)));
+  const out = [], qs = [];
+  const worldSelf = Object.keys(KR).find(k => KR[k] === it.code);
+  if (worldSelf) out.push(`<a href="../world-city-skyview/#city=${worldSelf}">🌏 세계 도시 지도에서 보기</a>`);
+  for (const p of hits) {
+    out.push(`<a href="../world-city-skyview/#city=${p.world}" title="${escHtml(p.question)}">↔ 세계 비교: ${escHtml(p.wname)} · ${escHtml(p.theme)}</a>`);
+    qs.push(`${escHtml(p.kname)} ↔ ${escHtml(p.wname)} — ${escHtml(p.question)}`);
+  }
+  if (!out.length) return;
+  el.innerHTML = out.join('') + qs.map(q => `<p class="lk-q">탐구 질문 · ${q}</p>`).join('');
 }
 
 /* =====================================================================
