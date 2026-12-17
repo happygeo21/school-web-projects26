@@ -466,7 +466,7 @@ table.sc-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13
 .sc-print-note{display:none;margin-top:6px;font-size:8pt;color:#333}
 
 /* ══════════════════ ? 사용법 팝업 ══════════════════ */
-/* 큰 글씨·쉬운 말 네 줄 — 여경 님과 60대 아버님이 함께 보는 화면 기준 */
+/* 큰 글씨·쉬운 말 네 줄 — 지도 앱이 익숙하지 않은 사용자도 보는 화면 기준 */
 #helpScrim{position:fixed;inset:0;z-index:74;background:rgba(3,7,11,.62);
   opacity:0;pointer-events:none;transition:opacity .22s}
 #helpScrim.show{opacity:1;pointer-events:auto}
@@ -650,3 +650,20 @@ table.sc-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13
   .mt-help{padding:0 9px;font-size:13px}
   .mt-sched{padding:0 10px;font-size:14px}
 }
+
+/* ══════════════════ 터치 기기 누르기 편의 (모바일·태블릿) ══════════════════ */
+/* 손가락으로 누르는 버튼은 높이 44px 이상, 글 속 출처 링크도 누를 영역을 넓힌다 */
+@media (max-width:1024px), (pointer:coarse){
+  .pl-btn{min-height:44px;padding:0 14px;font-size:13px}
+  .pl-acts{gap:8px}
+  .dc-hd-play,.dc-hd-btn{min-height:44px}
+  .pl-fig figcaption{font-size:12px;line-height:1.6}
+  .pl-fig figcaption a,.pp-credit a{display:inline-block;padding:6px 2px;margin:-3px 0}
+  .pl-broken{font-size:12.5px}
+  .pp-credit{font-size:11.5px}
+}
+
+/* ══════════════════ 경유 후보 공항 (발권 전) ══════════════════ */
+.place-marker.cand .pm-dot{opacity:.78;border-style:dashed}
+.place-marker.cand .pm-label{color:#cfdbe5;font-style:italic}
+.pl-sub.pl-cand{color:#ffd27a;font-weight:700}
