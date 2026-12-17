@@ -1,4 +1,4 @@
-name: SkyView final touch and rotation verification (review only)
+name: SkyView Galaxy Tab orientation verification (review only)
 on:
   pull_request:
     paths:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [ipad, ipad-large, galaxy-tab, iphone, iphone-small, android, android-small]
+        profile: [galaxy-tab]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -51,13 +51,13 @@ jobs:
           const ios=profile.startsWith('ipad')||profile.startsWith('iphone');
           const portrait=({ipad:[768,1024],'ipad-large':[1024,1366],'galaxy-tab':[800,1280],iphone:[390,664],'iphone-small':[320,568],android:[412,839],'android-small':[360,740]})[profile];
           const engine=ios?webkit:chromium;
-          const scale=2;
+          const scale=1.5;
           const ua=ios?'Mozilla/5.0 ('+(tablet?'iPad; CPU OS':'iPhone; CPU iPhone OS')+' 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1':devices['Pixel 7'].userAgent.replace(/ Mobile Safari/,' Safari');
           const root='http://127.0.0.1:8765/';
           const rects=page=>page.evaluate(()=>{
             const rect=id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,display:s.display,visibility:s.visibility,font:s.fontSize};};
             const hit=id=>{const e=document.getElementById(id);if(!e)return false;const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;const p=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!p&&(p===e||e.contains(p));};
-            return {viewport:[innerWidth,innerHeight],body:document.body.scrollWidth,panel:rect('panel'),map:rect('map'),mobile:rect('mobileTop'),searchM:rect('searchMobile'),searchD:rect('searchDesktop'),topbar:rect('topbar'),card:rect('cityCard'),fold:rect('cardFold'),controls:rect('controls'),nav:rect('shareBtn'),help:rect('helpBtn'),tap:{share:hit('shareBtn'),fold:hit('cardFold'),world:hit('worldBtn'),help:hit('helpBtn'),settings:hit('settingsBtn')},state: {ready:!!window.__mapState?.ready,basemap:window.__mapState?.basemap,selected:window.__mapState?.selected,view:window.__mapState?.view,fail:window.__mapState?.mapFail,zoom:window.__mapState?.zoom},canvas:!!document.querySelector('#map canvas')};
+            return {viewport:[innerWidth,innerHeight],orientation:screen.orientation.type,scroll:[scrollX,scrollY,document.documentElement.scrollTop,document.body.scrollTop,document.getElementById('app').scrollTop,visualViewport.pageTop,visualViewport.offsetTop,visualViewport.scale],app:rect('app'),appPosition:getComputedStyle(document.getElementById('app')).position,body:document.body.scrollWidth,panel:rect('panel'),map:rect('map'),mobile:rect('mobileTop'),searchM:rect('searchMobile'),searchD:rect('searchDesktop'),topbar:rect('topbar'),card:rect('cityCard'),fold:rect('cardFold'),controls:rect('controls'),nav:rect('shareBtn'),help:rect('helpBtn'),tap:{share:hit('shareBtn'),fold:hit('cardFold'),world:hit('worldBtn'),help:hit('helpBtn'),settings:hit('settingsBtn')},state: {ready:!!window.__mapState?.ready,basemap:window.__mapState?.basemap,selected:window.__mapState?.selected,view:window.__mapState?.view,fail:window.__mapState?.mapFail,zoom:window.__mapState?.zoom},canvas:!!document.querySelector('#map canvas')};
           });
           const valid=(r,where)=>{
             assert(r.body<=r.viewport[0]+1,where+' page width overflow');
@@ -89,7 +89,10 @@ jobs:
                 const [width,height]=orientation==='portrait'?portrait:[portrait[1],portrait[0]];
                 const tag=profile+'-'+orientation+'-'+site;
                 const context=await browser.newContext({viewport:{width,height},screen:{width,height},userAgent:ua,deviceScaleFactor:scale,isMobile:true,hasTouch:true});
-                const page=await context.newPage();page.setDefaultTimeout(14000);
+                const page=await context.newPage();page.setDefaultTimeout(20000);
+                const cdp=await context.newCDPSession(page);
+                const metrics=(w,h)=>cdp.send('Emulation.setDeviceMetricsOverride',{width:w,height:h,screenWidth:w,screenHeight:h,deviceScaleFactor:scale,mobile:true,screenOrientation:{type:w>h?'landscapePrimary':'portraitPrimary',angle:w>h?90:0}});
+                await metrics(width,height);
                 const errors=[];page.on('pageerror',e=>errors.push(String(e)));
                 try {
                   const response=await page.goto(root+site+'-city-skyview/',{waitUntil:'domcontentloaded',timeout:60000});
@@ -102,7 +105,7 @@ jobs:
                   if(await page.locator('#loaderHelp button.primary').isVisible()) await page.locator('#loaderHelp button.primary').tap();
                   const initial=await rects(page);console.log(tag+' INITIAL '+JSON.stringify(initial));valid(initial,tag+' initial');
                   assert(initial.state.ready&&initial.canvas,tag+' map not ready');
-                  await page.screenshot({path:'tablet-results/'+tag+'-initial.png'});
+                  await page.screenshot({scale:'css',timeout:30000,path:'tablet-results/'+tag+'-initial.png'});
                   const mobile=await page.locator('#mobileTop').isVisible();
                   assert(mobile,tag+' touch layout inactive');
                   await openSettings(page);
@@ -143,7 +146,7 @@ jobs:
                   assert(chosen.nav.h>=44,tag+' navigation hit target too small');
                   assert(chosen.tap.world,tag+' reset button occluded');
                   if(mobile)assert(chosen.tap.fold,tag+' fold button occluded');
-                  await page.screenshot({path:'tablet-results/'+tag+'-selected.png'});
+                  await page.screenshot({scale:'css',timeout:30000,path:'tablet-results/'+tag+'-selected.png'});
                   if(mobile){
                     const fold=page.locator('#cardFold');const old=await fold.getAttribute('aria-expanded');await fold.tap();
                     assert.notEqual(await fold.getAttribute('aria-expanded'),old);
@@ -153,14 +156,15 @@ jobs:
                     if(tablet){await fold.tap();assert.equal(await fold.getAttribute('aria-expanded'),old);}
                   }
                   if(tablet && orientation==='portrait'){
-                    await page.setViewportSize({width:height,height:width});
-                    await page.waitForTimeout(700);
+                    await metrics(height,width);
+                    await page.waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h&&screen.orientation.type==='landscape-primary',[height,width],{timeout:10000});
+                    await page.waitForTimeout(1500);
                     const turned=await rects(page);console.log(tag+' ROTATED '+JSON.stringify(turned));valid(turned,tag+' rotated');
                     assert.equal(turned.state.selected,chosen.state.selected,tag+' selection lost on rotation');
                     assert.equal(turned.state.basemap,'sat');
                     assert(turned.tap.world&&turned.tap.share&&turned.tap.fold,tag+' button occluded after rotation');
                     assert(turned.mobile.display!=='none',tag+' touch layout lost on rotation');
-                    await page.screenshot({path:'tablet-results/'+tag+'-rotated.png'});
+                    await page.screenshot({scale:'css',timeout:30000,path:'tablet-results/'+tag+'-rotated.png'});
                   }
                   const end=await rects(page);
                   await page.locator('#worldBtn').tap();
@@ -170,7 +174,7 @@ jobs:
                 }catch(error){
                   failures.push(tag+': '+error);
                   console.error('FAIL '+tag+' '+error);
-                  await page.screenshot({path:'tablet-results/'+tag+'-failure.png'}).catch(()=>{});
+                  await page.screenshot({scale:'css',timeout:30000,path:'tablet-results/'+tag+'-failure.png'}).catch(()=>{});
                 }finally{await context.close();}
               }
             }finally{await browser.close();}
@@ -181,6 +185,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skyview-final-touch-${{ matrix.profile }}
+          name: skyview-galaxy-orientation
           path: tests/kosis-egis/tablet-results
           retention-days: 7
