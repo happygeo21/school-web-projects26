@@ -945,6 +945,10 @@ ITEMS.forEach(it => {
    ===================================================================== */
 // 터치 태블릿은 회전해도 동일한 조작 레이아웃을 유지한다.
 const compactTouchLayout = () => window.matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').matches;
+function resetTouchPageScroll () {
+  if (!compactTouchLayout() || document.activeElement?.matches('input,textarea,select')) return;
+  if (window.scrollX || window.scrollY) window.scrollTo(0,0);
+}
 const state = {
   sido:'all', region:'all', poiCat:'all', query:'',
   selected:null, poi:null,
@@ -2677,7 +2681,18 @@ function buildUI () {
   const sheet = document.getElementById('sheet');
   const scrim = document.getElementById('scrim');
   const openSheet = () => { sheet.classList.add('open'); scrim.classList.add('show'); toggleSettings(false); };
-  const closeSheetFn = () => { sheet.classList.remove('open'); scrim.classList.remove('show'); };
+  const closeSheetFn = () => {
+    const focused = document.activeElement;
+    const back = sheet.contains(focused);
+    sheet.classList.remove('open'); scrim.classList.remove('show');
+    // iPad Safari: 닫힌 목록의 버튼으로 포커스가 남으면 회전할 때 화면이 스크롤된다.
+    if (back) {
+      focused.blur();
+      const lb = document.getElementById('listBtn');
+      if (lb) lb.focus({preventScroll:true});
+    }
+    requestAnimationFrame(resetTouchPageScroll);
+  };
   window.closeSheet = closeSheetFn;
   document.getElementById('listBtn').addEventListener('click', openSheet);
   document.getElementById('sheetClose').addEventListener('click', closeSheetFn);
@@ -2738,7 +2753,8 @@ function buildUI () {
     if (mtEl) ro.observe(mtEl);
     if (cardEl) ro.observe(cardEl);
   }
-  window.addEventListener('resize', syncH);
+  window.addEventListener('resize', () => { syncH(); requestAnimationFrame(resetTouchPageScroll); });
+  window.addEventListener('orientationchange', () => setTimeout(resetTouchPageScroll, 250));
   syncH();
   /* 지도를 만지면 열린 설정 패널은 닫는다 */
   map.on('click', () => toggleSettings(false));
