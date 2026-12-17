@@ -1,4 +1,4 @@
-name: SkyView v3.2 mobile verification (review only)
+name: SkyView v3.3 mobile candidate verification (review only)
 on:
   pull_request:
     paths:
@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 'a9712d299013904ea64fcd88356779f67d53d9e0'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -20,15 +22,19 @@ jobs:
       - name: Install mobile browser engines
         working-directory: tests/kosis-egis
         run: npx playwright install --with-deps chromium webkit
-      - name: Inspect publicly deployed v3.2 on iOS and Android emulation
+      - name: Inspect v3.3 candidate on iOS and Android emulation
         working-directory: tests/kosis-egis
         run: |
           mkdir -p mobile-results
+          python3 -m http.server 8765 --directory ../.. >/tmp/skyview-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node <<'JS'
           const { chromium, webkit, devices } = require('playwright');
           const assert = require('node:assert/strict');
           const expected = ['satlabel','sat','topo','terrain','osm','dark'];
-          const root = 'https://happygeo21.github.io/school-web-projects26/';
+          const root = 'http://127.0.0.1:8765/';
           const plans = [
             [webkit,'iPhone 13','iOS-Safari',{}],
             [webkit,'iPhone SE','iOS-small',{viewport:{width:320,height:568}}],
@@ -43,7 +49,7 @@ jobs:
                 const {defaultBrowserType,...device}=devices[name];
                 for(const site of ['world','korea']){
                   const context=await browser.newContext({...device,...extra});
-                  const page=await context.newPage();
+                  const page=await context.newPage();page.setDefaultTimeout(12000);
                   const errors=[];
                   page.on('pageerror',e=>errors.push(String(e)));
                   try {
@@ -62,7 +68,7 @@ jobs:
                     await page.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('hide')||!document.querySelector('#loaderHelp')?.hidden,null,{timeout:40000});
                     if(await page.locator('#loaderHelp button.primary').isVisible()) await page.locator('#loaderHelp button.primary').tap();
                     const geom=await page.evaluate(()=>{
-                      const rect=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,font:s.fontSize}};
+                      const rect=id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,font:s.fontSize}};
                       return {viewport:[innerWidth,innerHeight],body:document.body.scrollWidth,header:rect('mobileTop'),search:rect('searchMobile'),nav:rect('topbar'),card:rect('cityCard'),help:rect('helpBtn'),settings:rect('settingsBtn'),map:window.__mapState?.mapFail||'initialised',ready:!!window.__mapState?.ready,canvas:!!document.querySelector('#map canvas')};
                     });
                     console.log(label+' '+site+' INITIAL '+JSON.stringify(geom));
@@ -96,9 +102,13 @@ jobs:
                     await result.tap();
                     await page.waitForFunction(q=>document.querySelector('#cardName')?.textContent.includes(q),q,{timeout:10000});
                     assert.match(page.url(),site==='world'?/#city=singapore/:/#r=/);
-                    const after=await page.evaluate(()=>({body:document.body.scrollWidth,card:document.querySelector('#cityCard').getBoundingClientRect().toJSON(),fold:document.querySelector('#cardFold').getBoundingClientRect().toJSON(),help:document.querySelector('#helpBtn').getBoundingClientRect().toJSON(),searchFont:getComputedStyle(document.querySelector('#searchMobile')).fontSize}));
+                    const after=await page.evaluate(()=>({body:document.body.scrollWidth,card:document.querySelector('#cityCard').getBoundingClientRect().toJSON(),fold:document.querySelector('#cardFold').getBoundingClientRect().toJSON(),help:document.querySelector('#helpBtn')?.getBoundingClientRect().toJSON(),nav:document.querySelector('#cityCard .cc-nav').getBoundingClientRect().toJSON(),topbar:document.querySelector('#topbar').getBoundingClientRect().toJSON(),searchFont:getComputedStyle(document.querySelector('#searchMobile')).fontSize}));
                     console.log(label+' '+site+' SELECT '+JSON.stringify(after));
                     assert(after.body<=geom.viewport[0]+1,'selected horizontal overflow');
+                    assert(after.card.top>=after.topbar.bottom-1,'selected card overlaps map toolbar');
+                    assert(after.nav.bottom<=after.card.bottom+1,'selected navigation outside card');
+                    assert.equal(after.searchFont,'16px','iOS input font');
+                    assert(after.fold.top>=after.card.top-1 && after.fold.bottom<=after.card.bottom+1,'fold control outside card');
                     await page.screenshot({path:'mobile-results/'+label+'-'+site+'-selected.png'});
                     const fold=page.locator('#cardFold');
                     if(await fold.isVisible()){
@@ -123,6 +133,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skyview-mobile-v3-2-screenshots
+          name: skyview-mobile-v3-3-screenshots
           path: tests/kosis-egis/mobile-results
           retention-days: 7
