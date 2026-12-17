@@ -237,7 +237,7 @@
     font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;gap:6px}
   body.world #ctrlBtn{display:inline-flex}
   body.world.ctrl-open #ctrlBtn{display:none}
-  @media (min-width:901px){ body.world:not(.ctrl-open) #controls{display:none} }
+  @media (min-width:901px) and (pointer:fine), (min-width:901px) and (pointer:none), (min-width:1401px){ body.world:not(.ctrl-open) #controls{display:none} }
   .baseGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
   .baseBtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);
     color:var(--muted);border-radius:9px;padding:7px;font-size:11px;font-weight:700;cursor:pointer;
@@ -322,7 +322,7 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   #loader.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     #panel{display:none}
     #mobileTop{display:block;position:absolute;top:0;left:0;right:0;z-index:22;
       padding:calc(env(safe-area-inset-top,0px) + 7px) 11px 6px;
@@ -421,7 +421,7 @@
   body.no-map #mapWrap{background:radial-gradient(ellipse at 50% 40%,#10202c,#08121a 70%)}
   #filterBtn,#viewBtn,#cardFold{display:none}
   /* ---- 휴대폰 세로 화면: 손가락으로 누르기 쉬운 크기, 필터 접기, 카드 접기 ---- */
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     #mobileTop .mt-row{display:flex;gap:7px;align-items:flex-start}
     #mobileTop .mt-row .searchbox{flex:1;min-width:0}
     #mobileTop .searchbox input{height:40px;font-size:15px}
@@ -473,11 +473,11 @@
   .north-btn .nc-n{font:900 9px/1 system-ui,-apple-system,sans-serif;fill:#ff6b6b}
   a.navbtn{text-decoration:none;color:var(--txt)}
   #gmapBtn[hidden]{display:none !important}
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     .maplibregl-ctrl .north-btn{width:46px;height:46px}
     .north-btn svg{width:38px;height:38px}
   }
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     /* 휴대폰: 버튼 줄을 설명 아래 한 줄로 내려 글이 좁아지지 않게 하고, 버튼은 줄 폭을 나눠 크게 누르게 한다 */
     #cityCard .cc-main{flex:1 1 100%}
     #cityCard .cc-nav{width:100%;gap:6px}
@@ -555,7 +555,7 @@
   .hp-src p.hn-t{margin:3px 0 0;font-size:12px;font-weight:800;color:#dbe6ee}
   .hp-src .hn-pts{margin:4px 0 0;gap:3px}
   .hp-src p.hn-note{margin:10px 0 0}
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     .maplibregl-ctrl .help-btn{width:46px;height:46px;font-size:22px}
     /* 휴대폰에서는 아래에서 올라오는 바텀시트 — 엄지로 닫기 쉽게 */
     #helpPanel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:84vh;border-radius:20px 20px 0 0;
@@ -567,12 +567,13 @@
     .hp-foot{padding-left:16px;padding-right:16px}
     .hp-close{width:40px;height:40px;flex:0 0 40px;font-size:15px}
   }
-  @media (min-width:901px){
+  @media (min-width:901px) and (pointer:fine), (min-width:901px) and (pointer:none), (min-width:1401px){
     /* PC: 오른쪽 아래 지도 버튼 줄(?·나침반·확대·축척)을 설정 패널이 덮지 않도록 높이를 제한 (넘치면 패널 안에서 스크롤) */
     #controls{max-height:calc(100% - 232px)}
   }
-  /* Mobile: reserve map space, scroll details, keep navigation within reach. */
-  @media (max-width:900px){
+  /* Mobile and touch tablet: reserve map space, scroll details, keep navigation within reach. */
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
+    #app,#mapWrap{overflow:hidden}
     #mobileTop{padding-left:max(11px,env(safe-area-inset-left,0px));padding-right:max(11px,env(safe-area-inset-right,0px))}
     #mobileTop .searchbox input{height:44px;font-size:16px}
     #mobileTop .searchdrop{top:50px}
@@ -593,6 +594,11 @@
     .sh-close,.sd-close{min-width:44px;min-height:44px}
     body.ctrl-tight .maplibregl-ctrl-bottom-right > .maplibregl-ctrl:not(.help-ctrl){display:none}
     body.ctrl-none .maplibregl-ctrl-bottom-right{visibility:hidden;pointer-events:none}
+  }
+  /* 넓은 터치 태블릿은 카드 너비를 제한해 지도 공간을 더 남긴다. */
+  @media (min-width:901px) and (max-width:1400px) and (pointer:coarse){
+    #cityCard{right:auto;width:min(760px,calc(100% - max(20px,env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px))))}
+    #topbar .baseMobileWrap{max-width:360px}
   }
   @media (prefers-reduced-motion: reduce){
     #helpPanel,#helpPanel.open,#helpScrim,#helpScrim.show{transition:none}
@@ -937,6 +943,8 @@ ITEMS.forEach(it => {
 /* =====================================================================
    2. 상태
    ===================================================================== */
+// 터치 태블릿은 회전해도 동일한 조작 레이아웃을 유지한다.
+const compactTouchLayout = () => window.matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').matches;
 const state = {
   sido:'all', region:'all', poiCat:'all', query:'',
   selected:null, poi:null,
@@ -2718,7 +2726,7 @@ function buildUI () {
     const ctrl = document.querySelector('.maplibregl-ctrl-bottom-right');
     const tb = document.getElementById('topbar');
     document.body.classList.remove('ctrl-tight', 'ctrl-none');
-    if (!ctrl || !cardEl || !tb || !window.matchMedia('(max-width:900px)').matches) return;
+    if (!ctrl || !cardEl || !tb || !compactTouchLayout()) return;
     const room = cardEl.getBoundingClientRect().top - 14 - tb.getBoundingClientRect().bottom - 6;
     if (ctrl.offsetHeight <= room) return;
     const help = ctrl.querySelector('.help-ctrl');
@@ -2766,7 +2774,7 @@ function buildUI () {
     }
     /* '/' 키로 검색창 바로가기 */
     if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const el = document.getElementById(window.innerWidth > 900 ? 'searchDesktop' : 'searchMobile');
+      const el = document.getElementById(!compactTouchLayout() ? 'searchDesktop' : 'searchMobile');
       if (el) { e.preventDefault(); el.focus(); el.select(); }
     }
   });
