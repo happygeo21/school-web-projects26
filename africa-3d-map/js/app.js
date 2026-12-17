@@ -87,11 +87,49 @@ function loopPath (p) {
 /* ══════════════════ 2. 데이터 준비 ══════════════════ */
 const PLACES = {};
 Object.keys(TRIP.places).forEach(id => { PLACES[id] = Object.assign({ id }, TRIP.places[id]); });
-Object.keys(TRIP.virtual).forEach(id => {
+/* 환승 후보 공항 — 방문지는 아니므로 virtual(전체 지점 점·첫 화면 범위에서 제외) */
+Object.keys(TRIP.hubAirports || {}).forEach(id => {
+  PLACES[id] = Object.assign({ id, country:null, virtual:true, hubAirport:true, zoom:10 }, TRIP.hubAirports[id]);
+});
+/* 경유지(@hub*) 풀기 — 확정(at)이면 그 공항 하나, 미정이면 후보 공항마다 구간을 만든다.
+   미정일 때 첫 후보 구간만 재생·거리 계산에 쓰고(예시), 나머지 후보는 점선(alt)으로 그린다. */
+const HUBS = {};
+Object.keys(TRIP.virtual || {}).forEach(id => {
   const v = TRIP.virtual[id];
-  const a = PLACES[v.between[0]], b = PLACES[v.between[1]];
-  const p = slerp([a.lng, a.lat], [b.lng, b.lat], 0.5);
-  PLACES[id] = { id, name:v.name, sub:v.sub, lng:p[0], lat:p[1], kind:v.kind, country:null, virtual:true, zoom:5 };
+  const at = v.at && PLACES[v.at] ? v.at : null;
+  HUBS[id] = { at, cands: at ? [at] : (v.candidates || []).filter(c => PLACES[c]) };
+});
+const HUB_SHORT = { nbo:'나이로비' };
+function hubLabel (id) {
+  if (HUB_SHORT[id]) return HUB_SHORT[id];
+  const p = PLACES[id];
+  const m = /\(([^)]+)\)$/.exec(p.name);
+  return m ? m[1] : p.name.replace(/ 국제공항$/, '');
+}
+TRIP.days.forEach(day => {
+  const out = [];
+  day._cands = {};
+  (day.segments || []).forEach(s => {
+    const hid = HUBS[s.from] ? s.from : (HUBS[s.to] ? s.to : null);
+    if (!hid) { out.push(s); return; }
+    const h = HUBS[hid];
+    const names = h.cands.map(c => hubLabel(c) + '(' + c.toUpperCase() + ')').join(' · ');
+    h.cands.forEach((c, k) => {
+      const lab = hubLabel(c);
+      const t = Object.assign({}, s, {
+        from: s.from === hid ? c : s.from,
+        to:   s.to === hid ? c : s.to,
+        label: s.label.replace('경유지', h.at ? lab + ' 경유' : lab + '(경유 후보)')
+      });
+      if (!h.at) {
+        day._cands[c] = true;
+        if (k > 0) { t.alt = true; t.note = '다른 경유 후보 · 발권 때 확정'; }
+        else t.note = (s.note ? s.note + ' · ' : '') + '경유 공항 발권 때 확정(후보 ' + names + ') · 재생은 예시 경로';
+      }
+      out.push(t);
+    });
+  });
+  day.segments = out;
 });
 
 const DAYS = TRIP.days.slice().sort((a, b) => a.n - b.n);
@@ -150,7 +188,7 @@ const PLACE_FC = { type:'FeatureCollection', features: Object.values(PLACES)
   .map(p => ({ type:'Feature', properties:{ id:p.id, name:p.name, kind:p.kind, c:p.country || '' },
     geometry:{ type:'Point', coordinates:[p.lng, p.lat] } })) };
 const HUB_FC = { type:'FeatureCollection', features: Object.values(PLACES)
-  .filter(p => p.virtual)
+  .filter(p => p.hubAirport && Object.values(HUBS).some(h => h.cands.indexOf(p.id) >= 0))
   .map(p => ({ type:'Feature', properties:{ id:p.id, name:p.name },
     geometry:{ type:'Point', coordinates:[p.lng, p.lat] } })) };
 
@@ -392,11 +430,12 @@ function renderMarkers () {
     if (dup) return;
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = 'place-marker' + (isStay(id) ? ' stay' : '');
+    const cand = !!(day._cands && day._cands[id]);
+    el.className = 'place-marker' + (isStay(id) ? ' stay' : '') + (cand ? ' cand' : '');
     el.dataset.place = id;
     const icon = isStay(id) ? '🛏️' : (KIND_ICON[p.kind] || '📍');
     el.innerHTML = '<span class="pm-dot' + (isStay(id) ? ' stay' : '') + '">' + icon + '</span>' +
-      '<span class="pm-label">' + esc(shortName(p.name)) + '</span>';
+      '<span class="pm-label">' + esc(cand ? hubLabel(id) + ' · 경유 후보' : shortName(p.name)) + '</span>';
     el.addEventListener('click', ev => { ev.stopPropagation(); focusPlace(id); });
     const mk = new maplibregl.Marker({ element: el, anchor:'center' }).setLngLat([p.lng, p.lat]).addTo(map);
     markers.push(mk);
@@ -658,8 +697,9 @@ function photoCredit (ph) {
     ' · <a href="' + photoPage(ph.file) + '" target="_blank" rel="noopener">위키미디어 공용 원본</a>';
 }
 const NO_PHOTO_KIND = { hotel:1, airport:1, hub:1 };
-function placeRow (id, isStay) {
+function placeRow (id, isStay, day) {
   const p = PLACES[id];
+  const cand = !!(day && day._cands && day._cands[id]);
   const ph = PHOTOS[id];
   const icon = isStay ? '🛏️' : (KIND_ICON[p.kind] || '📍');
   const acts = '<div class="pl-acts">' +
@@ -672,6 +712,7 @@ function placeRow (id, isStay) {
       'src="' + photoSrc(ph.file, 640) + '"><figcaption>' + photoCredit(ph) + '</figcaption></figure>' : '';
   return '<div class="pl-card' + (photo ? ' has-photo' : '') + '">' + photo +
     '<div class="pl-body"><b class="pl-name">' + icon + ' ' + esc(p.name) + '</b>' +
+      (cand ? '<small class="pl-sub pl-cand">🔄 경유 후보 · 항공권 발권 때 확정</small>' : '') +
       (p.sub ? '<small class="pl-sub">' + esc(p.sub) + '</small>' : '') + acts + '</div></div>';
 }
 function placesHTML (day) {
@@ -682,10 +723,10 @@ function placesHTML (day) {
   const hasPic = id => !!(PHOTOS[id] && PHOTOS[id].file);
   const first = sights.filter(hasPic), rest = sights.filter(id => !hasPic(id));
   return '<div class="dc-sec"><h3>명소 사진 · 위치</h3>' +
-    (first.length ? '<div class="pl-list">' + first.map(id => placeRow(id, false)).join('') + '</div>' : '') +
+    (first.length ? '<div class="pl-list">' + first.map(id => placeRow(id, false, day)).join('') + '</div>' : '') +
     (rest.length ? '<div class="pl-list' + (first.length ? ' compact' : '') + '">' +
-      rest.map(id => placeRow(id, false)).join('') + '</div>' : '') +
-    (others.length ? '<div class="pl-list compact">' + others.map(id => placeRow(id, id === day.stayPlace)).join('') + '</div>' : '') +
+      rest.map(id => placeRow(id, false, day)).join('') + '</div>' : '') +
+    (others.length ? '<div class="pl-list compact">' + others.map(id => placeRow(id, id === day.stayPlace, day)).join('') + '</div>' : '') +
     '</div>';
 }
 
@@ -1357,6 +1398,11 @@ function applyHash (fly) {
   const n = readHash();
   if (n) { if (state.view !== 'day' || state.day !== n) selectDay(n, { silent:!fly }); }
   else if (state.view === 'day' && /^#?$/.test(location.hash)) selectAll({ silent:!fly });
+  else if (/(?:^|[#&])day=/.test(location.hash || '')) {
+    /* 없는 일차(#day=99 등)는 화면을 그대로 두고 주소만 현재 화면에 맞춘다 */
+    writeHash();
+    toast('1~' + DAYS.length + '일차만 있어요');
+  }
 }
 function linkURL () {
   const h = hashString();
@@ -1455,7 +1501,7 @@ function printSched () {
 }
 
 /* ══════════════════ 13-3. ? 사용법 ══════════════════ */
-/* 여경 님·60대 아버님이 한눈에 이해하도록 큰 글씨·쉬운 말 네 줄만 둔다.
+/* 지도 앱이 익숙하지 않은 사용자도 한눈에 이해하도록 큰 글씨·쉬운 말 네 줄만 둔다.
    닫기: ✕ · ‘닫기’ · 배경 누르기 · ESC */
 let helpReturn = null;
 function openHelp () {
@@ -1634,6 +1680,8 @@ window.__verify = function () {
       altSegments: DAYS.reduce((n, d) => n + d._segs.filter(s => s.alt).length, 0),
       places: Object.keys(TRIP.places).length,
       virtualPlaces: Object.keys(TRIP.virtual).length,
+      hubAirports: Object.keys(TRIP.hubAirports || {}).length,
+      hubsUndecided: Object.keys(HUBS).filter(id => !HUBS[id].at).length,
       km: Math.round(TOTAL_KM),
       modes: Object.keys(MODES).length
     }
@@ -1703,6 +1751,7 @@ function boot () {
   const startDay = readHash();
   if (startDay) selectDay(startDay, { silent:true });
   hashReady = true;
+  if (!startDay && /(?:^|[#&])day=/.test(location.hash || '')) writeHash();   /* 없는 일차 주소는 정리 */
 
   if (!MAP_LIVE) {
     openSheet();
