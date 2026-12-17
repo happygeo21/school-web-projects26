@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080f15">
-<title>세계 도시 3D 위성·무라벨 지형 지도 · 83개국·남극 418곳 | 지리 수업</title>
+<title>하늘에서 읽는 세계 | Happy GEO · SkyView</title>
 <meta name="description" content="세계 83개국과 남극의 418곳을 위성 3D·지형 모드로 살펴보는 지리 수업용 지도. 도시마다 항구·산업단지·지형 현장 포인트 1,061곳, 지명이 없는 무라벨 지형도와 한국어 검색을 지원합니다.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <style>
@@ -34,6 +34,11 @@
   #panel h1 .em{color:var(--accent)}
   #panel .sub{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
   #panel .sub b{color:#cfdbe5}
+  #panel .brand-slogan{margin:0 0 4px;font-size:12px;line-height:1.45;color:var(--accent);font-weight:700}
+  #panel .brand-detail{margin:0 0 6px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+  .mt-brand,.mt-slogan{font-size:10px;line-height:1.3;color:var(--muted);letter-spacing:0}
+  .mt-brand{font-weight:700;margin-bottom:2px}
+  .mt-slogan{margin:-1px 0 5px}
 
   .searchbox{position:relative;padding:2px 18px 8px}
   .searchbox svg{position:absolute;left:31px;top:calc(50% - 3px);transform:translateY(-50%);width:15px;height:15px;
@@ -515,8 +520,10 @@
 <div id="app">
   <aside id="panel">
     <header>
-      <div class="kicker">지리 수업 · <button class="ver-btn" type="button" data-sv-news aria-label="v3.1 주요 업데이트 기록 보기" title="주요 업데이트 기록 보기"><span data-sv-ver>v3.1</span></button></div>
-      <h1>세계 도시 <span class="em">3D 위성 지형</span> 지도</h1>
+      <div class="kicker">Happy GEO · SkyView · 하늘에서 읽는 지리 · <button class="ver-btn" type="button" data-sv-news aria-label="v3.2 주요 업데이트 기록 보기" title="주요 업데이트 기록 보기"><span data-sv-ver>v3.2</span></button></div>
+      <h1>하늘에서 읽는 <span class="em">세계</span></h1>
+      <p class="brand-slogan">하늘에서 바라보고, 지리로 이해하다.</p>
+      <p class="brand-detail">위성으로 만나는 세계의 도시와 지형, 그리고 사람들의 삶</p>
       <p class="sub"><b>배경지도 6종</b>(e-GIS 세계 5종 + 무라벨 지형도) · 수도·주요도시·제2·3도시·공업항구·관광지형 <b>83개국·남극 418곳</b>, 현장 포인트 <b>1,061개</b></p>
     </header>
     <div class="searchbox">
@@ -544,10 +551,12 @@
   </aside>
 
   <main id="mapWrap">
-    <div id="map" aria-label="세계 도시 3D 위성 지형 지도"></div>
+    <div id="map" aria-label="하늘에서 읽는 세계 · 세계 도시 위성 지형 지도"></div>
 
     <div id="mobileTop">
-      <div class="mt-title">🌍 세계 도시 위성 지형<span class="mt-count" id="mtCount">0곳</span><button class="resetBtn" type="button" data-reset="1" hidden>↺ 초기화</button><button class="mt-filter" id="filterToggle" type="button" aria-expanded="true" aria-controls="mobileFilters">필터 <span class="fcount" id="filterCount" hidden>0</span><span aria-hidden="true" id="filterArrow">▴</span></button></div>
+      <div class="mt-brand">Happy GEO · SkyView · 하늘에서 읽는 지리</div>
+      <div class="mt-title">🌍 하늘에서 읽는 세계<span class="mt-count" id="mtCount">0곳</span><button class="resetBtn" type="button" data-reset="1" hidden>↺ 초기화</button><button class="mt-filter" id="filterToggle" type="button" aria-expanded="true" aria-controls="mobileFilters">필터 <span class="fcount" id="filterCount" hidden>0</span><span aria-hidden="true" id="filterArrow">▴</span></button></div>
+      <div class="mt-slogan">하늘에서 바라보고, 지리로 이해하다.</div>
       <div class="searchbox">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
         <input id="searchMobile" type="search" placeholder="도시·명소·국가 검색 (예: 부산, 항구)" autocomplete="off">
@@ -584,7 +593,7 @@
 
     <button id="ctrlBtn">⚙ 지도 설정</button>
     <div id="controls">
-      <div class="ctrl-label">배경지도 <span class="val" id="baseVal">위성 + 라벨</span></div>
+      <div class="ctrl-label">배경지도 <span class="val" id="baseVal">위성 (Esri)</span></div>
       <div class="baseGrid" id="baseGrid"></div>
       <div class="baseNote"><b>e-GIS 『세계』 5종</b>에 <b>지형도(라벨 없음)</b>을 더했습니다. 라벨 지형도는 지명·도로가 보이고, 무라벨 지형도는 확대해도 지명이 나오지 않습니다(원본 타일 10단계까지, 그 위는 11.5단계까지 확대 표시). <b>한국 지도(VWorld)</b>는 API 키를 등록하면 켜지도록 자리만 잡아 두었습니다.</div>
       <div class="ctrl-label">시점 <span class="val" id="viewVal">수직뷰(선명)</span></div>
@@ -622,7 +631,7 @@
         <div id="poiRow"></div>
         <div class="cc-un" id="cardUn"></div>
         <div class="cc-links" id="cardLinks" aria-label="다른 지도와 연결"></div>
-        <div class="cc-credit" id="creditLine"><span class="cr-main">Powered by Esri</span><span class="cr-rest"> · World Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community · 라벨: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community · MapLibre GL JS · 전체 출처는 ? 안내</span></div>
+        <div class="cc-credit" id="creditLine"><span class="cr-main">Powered by Esri</span><span class="cr-rest"> · World Imagery: Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community · MapLibre GL JS · 전체 출처는 ? 안내</span></div>
       </div>
       <div class="cc-nav">
         <button class="navbtn" id="listBtn" data-label="목록" aria-label="도시 목록 열기" title="도시 목록">☰</button>
@@ -662,9 +671,9 @@
         <li><span class="hp-n">5</span><span><b>세계지도 더 보기</b> — <b>수도·주요도시·제2·3도시·공업항구·관광지형</b> 필터로 골라 보세요.</span></li>
       </ol>
       <details class="hp-src hp-news" id="helpNews">
-        <summary>주요 업데이트 기록<span class="hn-sum-v">지금 <span data-sv-ver>v3.1</span> · <span data-sv-date>2026-12-17</span></span></summary>
+        <summary>주요 업데이트 기록<span class="hn-sum-v">지금 <span data-sv-ver>v3.2</span> · <span data-sv-date>2026-12-17</span></span></summary>
         <ol class="hn-list" id="helpNewsList"><li class="hn-item"><p class="hn-t">기록을 불러오지 못했어요. 새로 고침해 보세요.</p></li></ol>
-        <p class="hn-note">세계 도시 지도와 한국 시·군·구 지도는 같은 뼈대를 함께 고쳐 와서 버전 번호를 함께 매깁니다. 날짜는 한국 시간으로 공개 사이트에 반영된 날입니다.</p>
+        <p class="hn-note">「하늘에서 읽는 세계」와 「하늘에서 읽는 한국」은 같은 뼈대를 함께 고쳐 와서 버전 번호를 함께 매깁니다. 날짜는 한국 시간으로 공개 사이트에 반영된 날입니다.</p>
       </details>
       <details class="hp-src" id="helpSrc">
         <summary>지도 출처·저작권 전체 보기</summary>
@@ -961,10 +970,10 @@ CONTINENTS.forEach(c => { CODES_BY_CONTINENT[c.k] = COUNTRIES.filter(x => x.cont
 const state = {
   continent:'all', country:'all', type:'all', growth:'all', query:'',
   selected:null, poi:null,
-  view:'2d', basemap:'satlabel', exaggeration:2.0, rotate:false,
+  view:'2d', basemap:'sat', exaggeration:2.0, rotate:false,
   items: ITEMS.slice(), matchedIds: null, listVersion: 0
 };
-window.__mapState = { ready:false, idle:false, flying:false, basemap:'satlabel', view:'2d', selected:null, zoom:null,
+window.__mapState = { ready:false, idle:false, flying:false, basemap:'sat', view:'2d', selected:null, zoom:null,
                       pixelRatio:null, items:ITEMS.length, filtered:ITEMS.length, countries:COUNTRIES.length,
                       pois:POI_TOTAL, markersVisible:0, labels:0 };
 window.__stats = { countries:COUNTRIES.length, cities:ITEMS.length, pois:POI_TOTAL };
@@ -1010,11 +1019,11 @@ const TERRAIN_RELIEF = 'https://server.arcgisonline.com/ArcGIS/rest/services/Wor
 const TERRAIN_HILL   = 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}';
 
 const BASEMAPS = [
-  { id:'osm',      label:'OSM 표준',             icon:'🗺️', layers:['osm'],                 maxzoom:19, bg:'#dfe7e2', credit:'osm' },
+  { id:'satlabel', label:'위성 + 라벨',          icon:'🏷️', layers:['satellite','labels'],   maxzoom:19, bg:'#08121a', credit:'satlabel' },
+  { id:'sat',      label:'위성 (Esri)',          icon:'🛰️', layers:['satellite'],           maxzoom:19, bg:'#08121a', credit:'sat' },
   { id:'topo',     label:'지형도 (OpenTopoMap)', icon:'⛰️', layers:['topo'],                maxzoom:17, bg:'#dfe7e2', credit:'topo' },
   { id:'terrain',  label:'지형도 (라벨 없음)',   icon:'🏔️', layers:['terrainPhys','terrainRelief','terrainHill'], maxzoom:11.5, bg:'#a9c7dc', credit:'terrain' },
-  { id:'sat',      label:'위성 (Esri)',          icon:'🛰️', layers:['satellite'],           maxzoom:19, bg:'#08121a', credit:'sat' },
-  { id:'satlabel', label:'위성 + 라벨',          icon:'🏷️', layers:['satellite','labels'],   maxzoom:19, bg:'#08121a', credit:'satlabel' },
+  { id:'osm',      label:'OSM 표준',             icon:'🗺️', layers:['osm'],                 maxzoom:19, bg:'#dfe7e2', credit:'osm' },
   { id:'dark',     label:'어두운 지도 (Esri)',   icon:'🌙', layers:['darkBase','darkRef'],  maxzoom:16, bg:'#0b1220', credit:'dark' }
 ];
 const BASEMAP_BY_ID = Object.fromEntries(BASEMAPS.map(b => [b.id, b]));
@@ -1032,7 +1041,7 @@ function updateCredit () {
   const cr = document.getElementById('creditLine'); if (!cr) return;
   let key = state.basemap;
   if (key === 'topo' && window.__mapState && window.__mapState.topo === 'esri') key = 'topoEsri';
-  const c = CREDIT_TEXT[key] || CREDIT_TEXT.satlabel;
+  const c = CREDIT_TEXT[key] || CREDIT_TEXT.sat;
   const dem = state.view === '3d' ? ' · ' + DEM_CREDIT : '';
   cr.innerHTML = '';
   const a = document.createElement('span'); a.className = 'cr-main'; a.textContent = c.main;
@@ -1066,7 +1075,7 @@ function hashString () {
   const p = new URLSearchParams();
   if (state.selected) p.set('city', state.selected);
   if (state.selected && state.poi) p.set('poi', state.poi);
-  if (state.basemap !== 'satlabel') p.set('base', state.basemap);
+  if (state.basemap !== 'sat') p.set('base', state.basemap);
   if (state.view !== '2d') p.set('view', state.view);
   const wbs = window.SkyviewWayback && window.SkyviewWayback.state();
   if (wbs) p.set('wb', String(wbs.mix));
@@ -1112,7 +1121,7 @@ const map = (function makeMap () {
       { id:'osm', type:'raster', source:'osm', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
       { id:'topo', type:'raster', source:'topo', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
       { id:'satellite', type:'raster', source:'satellite', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
-      { id:'labels', type:'raster', source:'labels', layout:{ visibility:'visible' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
+      { id:'labels', type:'raster', source:'labels', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
       { id:'darkBase', type:'raster', source:'darkBase', layout:{ visibility:'none' }, paint:{ 'raster-opacity':1, 'raster-fade-duration':80 } },
       { id:'darkRef', type:'raster', source:'darkRef', layout:{ visibility:'none' }, paint:{ 'raster-opacity':0.95, 'raster-fade-duration':80 } },
       { id:'terrainPhys', type:'raster', source:'terrainPhys', layout:{ visibility:'none' },
@@ -2036,7 +2045,7 @@ function renderLinks (city) {
   const wbLink = WB ? WB.linkHTML(city.id) : '';
   if (wbLink) out.push(wbLink);
   const kr = KR[city.id];
-  if (kr) out.push(`<a href="../korea-city-skyview/#r=${kr}">🇰🇷 한국 시·군·구 지도에서 자세히 보기</a>`);
+  if (kr) out.push(`<a href="../korea-city-skyview/#r=${kr}">🇰🇷 하늘에서 읽는 한국 열기</a>`);
   for (const p of PAIRS) {
     if (p.world === city.id) {
       out.push(`<a href="../korea-city-skyview/#r=${p.korea}" title="${escHtml(p.question)}">↔ 한국 비교: ${escHtml(p.kname)} · ${escHtml(p.theme)}</a>`);
@@ -2066,7 +2075,7 @@ function applyTerrain () {
 
 function setBasemap (id) {
   setTimeout(writeHash, 0);
-  const bm = BASEMAP_BY_ID[id] || BASEMAP_BY_ID.satlabel;
+  const bm = BASEMAP_BY_ID[id] || BASEMAP_BY_ID.sat;
   state.basemap = bm.id;
   window.__mapState.basemap = bm.id;
   BASEMAP_LAYERS.forEach(l => {
