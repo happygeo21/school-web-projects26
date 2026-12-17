@@ -237,7 +237,7 @@
     font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);display:none;align-items:center;gap:6px}
   body.world #ctrlBtn{display:inline-flex}
   body.world.ctrl-open #ctrlBtn{display:none}
-  @media (min-width:901px){ body.world:not(.ctrl-open) #controls{display:none} }
+  @media (min-width:901px) and (pointer:fine), (min-width:901px) and (pointer:none), (min-width:1401px){ body.world:not(.ctrl-open) #controls{display:none} }
   .baseGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
   .baseBtn{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.04);
     color:var(--muted);border-radius:9px;padding:7px;font-size:11px;font-weight:700;cursor:pointer;
@@ -322,7 +322,7 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   #loader.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     #panel{display:none}
     #mobileTop{display:block;position:absolute;top:0;left:0;right:0;z-index:22;
       padding:calc(env(safe-area-inset-top,0px) + 7px) 11px 6px;
@@ -421,7 +421,7 @@
   body.no-map #mapWrap{background:radial-gradient(ellipse at 50% 40%,#10202c,#08121a 70%)}
   #filterBtn,#viewBtn,#cardFold{display:none}
   /* ---- 휴대폰 세로 화면: 손가락으로 누르기 쉬운 크기, 필터 접기, 카드 접기 ---- */
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     #mobileTop .mt-row{display:flex;gap:7px;align-items:flex-start}
     #mobileTop .mt-row .searchbox{flex:1;min-width:0}
     #mobileTop .searchbox input{height:40px;font-size:15px}
@@ -473,11 +473,11 @@
   .north-btn .nc-n{font:900 9px/1 system-ui,-apple-system,sans-serif;fill:#ff6b6b}
   a.navbtn{text-decoration:none;color:var(--txt)}
   #gmapBtn[hidden]{display:none !important}
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     .maplibregl-ctrl .north-btn{width:46px;height:46px}
     .north-btn svg{width:38px;height:38px}
   }
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     /* 휴대폰: 버튼 줄을 설명 아래 한 줄로 내려 글이 좁아지지 않게 하고, 버튼은 줄 폭을 나눠 크게 누르게 한다 */
     #cityCard .cc-main{flex:1 1 100%}
     #cityCard .cc-nav{width:100%;gap:6px}
@@ -555,7 +555,7 @@
   .hp-src p.hn-t{margin:3px 0 0;font-size:12px;font-weight:800;color:#dbe6ee}
   .hp-src .hn-pts{margin:4px 0 0;gap:3px}
   .hp-src p.hn-note{margin:10px 0 0}
-  @media (max-width:900px){
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
     .maplibregl-ctrl .help-btn{width:46px;height:46px;font-size:22px}
     /* 휴대폰에서는 아래에서 올라오는 바텀시트 — 엄지로 닫기 쉽게 */
     #helpPanel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:84vh;border-radius:20px 20px 0 0;
@@ -567,9 +567,44 @@
     .hp-foot{padding-left:16px;padding-right:16px}
     .hp-close{width:40px;height:40px;flex:0 0 40px;font-size:15px}
   }
-  @media (min-width:901px){
+  @media (min-width:901px) and (pointer:fine), (min-width:901px) and (pointer:none), (min-width:1401px){
     /* PC: 오른쪽 아래 지도 버튼 줄(?·나침반·확대·축척)을 설정 패널이 덮지 않도록 높이를 제한 (넘치면 패널 안에서 스크롤) */
     #controls{max-height:calc(100% - 232px)}
+  }
+  /* Mobile and touch tablet: reserve map space, scroll details, keep navigation within reach. */
+  @media (max-width:900px), (max-width:1400px) and (pointer:coarse){
+    #app,#mapWrap{overflow:hidden}
+    #mobileTop{padding-left:max(11px,env(safe-area-inset-left,0px));padding-right:max(11px,env(safe-area-inset-right,0px))}
+    #mobileTop .searchbox input{height:44px;font-size:16px}
+    #mobileTop .searchdrop{top:50px}
+    #mobileTop .selwrap select,#topbar .baseMobileWrap select{font-size:16px}
+    #topbar,#cityCard,#controls{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px))}
+    #worldBtn,#topbar .baseMobileWrap select{height:44px}
+    #settingsBtn,#topbar #settingsBtn{width:44px;height:44px;flex-basis:44px}
+    #cityCard{flex-direction:column;flex-wrap:nowrap;align-items:stretch;
+      max-height:min(44vh,max(115px,calc(100% - var(--mt-h,176px) - 76px - env(safe-area-inset-bottom,0px))));
+      max-height:min(44dvh,max(115px,calc(100% - var(--mt-h,176px) - 76px - env(safe-area-inset-bottom,0px))));
+      overflow:hidden}
+    #cityCard .cc-main{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    #cityCard .cc-nav{flex:0 0 auto;width:100%}
+    #cityCard .cc-nav .navbtn{height:44px;min-width:0}
+    #filterBtn,#viewBtn{height:44px}
+    #controls{top:calc(var(--mt-h,176px) + 52px);max-height:calc(100% - var(--mt-h,176px) - 64px);overflow-y:auto;overscroll-behavior:contain}
+    #statLegend,#railLegend{top:calc(var(--mt-h,176px) + 52px)}
+    .sh-close,.sd-close{min-width:44px;min-height:44px}
+    body.ctrl-tight .maplibregl-ctrl-bottom-right > .maplibregl-ctrl:not(.help-ctrl){display:none}
+    body.ctrl-none .maplibregl-ctrl-bottom-right{visibility:hidden;pointer-events:none}
+  }
+  /* 터치 태블릿: 지도 화면을 문서 스크롤에서 분리해 회전 시 위치를 유지한다. */
+  @media (min-width:601px) and (max-width:1400px) and (pointer:coarse){
+    html,body{overflow:hidden;overscroll-behavior:none}
+    #app{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overflow:clip}
+    #mapWrap{overflow:hidden;overflow:clip}
+  }
+  /* 넓은 터치 태블릿은 카드 너비를 제한해 지도 공간을 더 남긴다. */
+  @media (min-width:901px) and (max-width:1400px) and (pointer:coarse){
+    #cityCard{right:auto;width:min(760px,calc(100% - max(20px,env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px))))}
+    #topbar .baseMobileWrap{max-width:360px}
   }
   @media (prefers-reduced-motion: reduce){
     #helpPanel,#helpPanel.open,#helpScrim,#helpScrim.show{transition:none}
@@ -580,7 +615,7 @@
 <div id="app">
   <aside id="panel">
     <header>
-      <div class="kicker">Happy GEO · SkyView · 하늘에서 읽는 지리 · <button class="ver-btn" type="button" data-sv-news aria-label="v3.2 주요 업데이트 기록 보기" title="주요 업데이트 기록 보기"><span data-sv-ver>v3.2</span></button></div>
+      <div class="kicker">Happy GEO · SkyView · 하늘에서 읽는 지리 · <button class="ver-btn" type="button" data-sv-news aria-label="v3.3 주요 업데이트 기록 보기" title="주요 업데이트 기록 보기"><span data-sv-ver>v3.3</span></button></div>
       <h1>하늘에서 읽는 <span class="em">한국</span></h1>
       <p class="brand-slogan">하늘에서 바라보고, 지리로 이해하다.</p>
       <p class="brand-detail">위성으로 만나는 우리나라의 지역과 공간, 그리고 사람들의 삶</p>
@@ -765,7 +800,7 @@
         <li><span class="hp-n">5</span><span><b>한국지도 더 보기</b> — <b>5대 권역</b> 칩, <b>교통·철도</b> 노선도, <b>⚙ 설정</b>의 선택 지역 채움색 조절도 써 보세요.</span></li>
       </ol>
       <details class="hp-src hp-news" id="helpNews">
-        <summary>주요 업데이트 기록<span class="hn-sum-v">지금 <span data-sv-ver>v3.2</span> · <span data-sv-date>2026-12-17</span></span></summary>
+        <summary>주요 업데이트 기록<span class="hn-sum-v">지금 <span data-sv-ver>v3.3</span> · <span data-sv-date>2026-12-17</span></span></summary>
         <ol class="hn-list" id="helpNewsList"><li class="hn-item"><p class="hn-t">기록을 불러오지 못했어요. 새로 고침해 보세요.</p></li></ol>
         <p class="hn-note">「하늘에서 읽는 세계」와 「하늘에서 읽는 한국」은 같은 뼈대를 함께 고쳐 와서 버전 번호를 함께 매깁니다. 한국 지도는 v2.1 때 처음 공개했습니다. 날짜는 한국 시간으로 공개 사이트에 반영된 날입니다.</p>
       </details>
@@ -914,6 +949,20 @@ ITEMS.forEach(it => {
 /* =====================================================================
    2. 상태
    ===================================================================== */
+// 터치 태블릿은 회전해도 동일한 조작 레이아웃을 유지한다.
+const compactTouchLayout = () => window.matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').matches;
+function resetTouchPageScroll () {
+  if (!compactTouchLayout()) return;
+  if (window.matchMedia('(min-width:601px) and (max-width:1400px) and (pointer:coarse)').matches) {
+    // overflow:hidden도 프로그램에 의한 내부 스크롤은 가능하므로 회전 직후 원점 복원.
+    for (const id of ['app','mapWrap']) {
+      const el = document.getElementById(id);
+      if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
+    }
+  }
+  if (document.activeElement?.matches('input,textarea,select')) return;
+  if (window.scrollX || window.scrollY) window.scrollTo(0,0);
+}
 const state = {
   sido:'all', region:'all', poiCat:'all', query:'',
   selected:null, poi:null,
@@ -2646,7 +2695,18 @@ function buildUI () {
   const sheet = document.getElementById('sheet');
   const scrim = document.getElementById('scrim');
   const openSheet = () => { sheet.classList.add('open'); scrim.classList.add('show'); toggleSettings(false); };
-  const closeSheetFn = () => { sheet.classList.remove('open'); scrim.classList.remove('show'); };
+  const closeSheetFn = () => {
+    const focused = document.activeElement;
+    const back = sheet.contains(focused);
+    sheet.classList.remove('open'); scrim.classList.remove('show');
+    // iPad Safari: 닫힌 목록의 버튼으로 포커스가 남으면 회전할 때 화면이 스크롤된다.
+    if (back) {
+      focused.blur();
+      const lb = document.getElementById('listBtn');
+      if (lb) lb.focus({preventScroll:true});
+    }
+    requestAnimationFrame(resetTouchPageScroll);
+  };
   window.closeSheet = closeSheetFn;
   document.getElementById('listBtn').addEventListener('click', openSheet);
   document.getElementById('sheetClose').addEventListener('click', closeSheetFn);
@@ -2682,6 +2742,7 @@ function buildUI () {
   fold.addEventListener('click', () => {
     const card = document.getElementById('cityCard');
     const folded = card.classList.toggle('folded');
+    const details = card.querySelector('.cc-main'); if (details) details.scrollTop = 0;
     fold.setAttribute('aria-expanded', String(!folded));
     fold.textContent = folded ? '▴' : '▾';
     fold.setAttribute('aria-label', folded ? '설명 카드 펴기' : '설명 카드 접기');
@@ -2690,13 +2751,24 @@ function buildUI () {
   const setH = (el, name) => { if (el) document.documentElement.style.setProperty(name, Math.round(el.getBoundingClientRect().height) + 'px'); };
   const mtEl = document.getElementById('mobileTop');
   const cardEl = document.getElementById('cityCard');
-  const syncH = () => { setH(mtEl, '--mt-h'); setH(cardEl, '--card-h'); };
+  const tightCheck = () => {
+    const ctrl = document.querySelector('.maplibregl-ctrl-bottom-right');
+    const tb = document.getElementById('topbar');
+    document.body.classList.remove('ctrl-tight', 'ctrl-none');
+    if (!ctrl || !cardEl || !tb || !compactTouchLayout()) return;
+    const room = cardEl.getBoundingClientRect().top - 14 - tb.getBoundingClientRect().bottom - 6;
+    if (ctrl.offsetHeight <= room) return;
+    const help = ctrl.querySelector('.help-ctrl');
+    document.body.classList.add(help && help.offsetHeight + 10 <= room ? 'ctrl-tight' : 'ctrl-none');
+  };
+  const syncH = () => { setH(mtEl, '--mt-h'); setH(cardEl, '--card-h'); requestAnimationFrame(tightCheck); };
   if (typeof ResizeObserver === 'function') {
     const ro = new ResizeObserver(syncH);
     if (mtEl) ro.observe(mtEl);
     if (cardEl) ro.observe(cardEl);
   }
-  window.addEventListener('resize', syncH);
+  window.addEventListener('resize', () => { syncH(); requestAnimationFrame(resetTouchPageScroll); });
+  window.addEventListener('orientationchange', () => setTimeout(resetTouchPageScroll, 250));
   syncH();
   /* 지도를 만지면 열린 설정 패널은 닫는다 */
   map.on('click', () => toggleSettings(false));
@@ -2732,7 +2804,7 @@ function buildUI () {
     }
     /* '/' 키로 검색창 바로가기 */
     if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const el = document.getElementById(window.innerWidth > 900 ? 'searchDesktop' : 'searchMobile');
+      const el = document.getElementById(!compactTouchLayout() ? 'searchDesktop' : 'searchMobile');
       if (el) { e.preventDefault(); el.focus(); el.select(); }
     }
   });
