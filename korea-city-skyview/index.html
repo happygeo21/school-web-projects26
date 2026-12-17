@@ -279,6 +279,14 @@
   .cc-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;font-style:normal}
   .cc-src{margin-top:4px;font-size:10.5px;line-height:1.45;color:#8fa4b4}
   .cc-src b{color:#b9c9d6;font-weight:700}
+  /* 경관 사진(korea-photos.js) — 작은 미리보기 + 저작자 표기. 누르면 위키미디어 공용 원본 설명 페이지 */
+  .cc-photo{display:flex;gap:9px;align-items:center;margin:8px 0 0}
+  .cc-photo[hidden]{display:none}
+  .cc-photo a.ph{flex:none;display:block;width:120px;height:80px;border-radius:9px;overflow:hidden;border:1px solid var(--line2);background:#0e1a24}
+  .cc-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .cc-photo figcaption{font-size:11px;line-height:1.45;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+  .cc-photo figcaption b{display:block;color:#dfe8ef;font-size:12px;font-weight:600}
+  .cc-photo figcaption a{color:inherit}
   .cc-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .cc-links:empty{display:none}
   .cc-links a{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);
@@ -433,7 +441,7 @@
     .navbtn{width:42px;height:42px;font-size:15px}
     #cardFold{display:grid}
     #cityCard.folded .cc-facts,#cityCard.folded .cc-note,#cityCard.folded .cc-src,#cityCard.folded #poiRow,
-    #cityCard.folded .cc-country,#cityCard.folded .cc-credit .cr-rest,#cityCard.folded .cc-links{display:none !important}
+    #cityCard.folded .cc-country,#cityCard.folded .cc-credit .cr-rest,#cityCard.folded .cc-links,#cityCard.folded .cc-photo{display:none !important}
     .sh-close,.sd-close{min-width:36px;min-height:36px;font-size:14px}
     .city-item{min-height:44px}
     .cc-note{font-size:13px}
@@ -681,6 +689,7 @@
         <div class="cc-country" id="cardCountry"></div>
         <div class="cc-facts" id="cardFacts"></div>
         <p class="cc-note" id="cardNote"></p>
+        <figure class="cc-photo" id="cardPhoto" hidden></figure>
         <div class="cc-src" id="cardSrc"></div>
         <div class="cc-legend" id="cardLegend">
           <span><i style="background:var(--rg-sudogwon)"></i>수도권</span><span><i style="background:var(--rg-gangwon)"></i>강원권</span>
@@ -736,6 +745,7 @@
           <li><b>지형도 (라벨 없음)</b> — Esri World Physical Map: Source: US National Park Service · World Shaded Relief: © 2014 Esri · World Hillshade: Sources: Esri, Vantor, Airbus DS, USGS, NGA, NASA, CGIAR, N Robinson, NCEAS, NLS, OS, NMA, Geodatastyrelsen, Rijkswaterstaat, GSA, Geoland, FEMA, Intermap, and the GIS user community</li>
           <li><b>지형도 (OpenTopoMap)</b> — 지도 데이터 © OpenStreetMap contributors, SRTM · 지도 표현 © OpenTopoMap (CC-BY-SA). 이 지도가 열리지 않으면 Esri World Topographic Map(Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), © OpenStreetMap contributors, and the GIS User Community)으로 바뀝니다.</li>
           <li><b>2014년 위성 영상(비교 시범: 세종·송도)</b> — Powered by Esri · World Imagery Wayback(2014-02-20 판). 판 날짜는 공개일이며 실제 촬영일은 더 이를 수 있습니다.</li>
+          <li><b>경관 사진</b> — 위키미디어 공용(Wikimedia Commons)의 사진 96장(시·군·구마다 1장). 사진마다 작가와 라이선스(CC BY·CC BY-SA·CC0·공공누리 제1유형·퍼블릭 도메인 등)를 카드의 사진 옆에 적고, 사진을 누르면 원본 설명 페이지가 열립니다. 이미지는 위키미디어 서버에서 바로 불러옵니다.</li>
           <li><b>OSM 표준</b> — © OpenStreetMap contributors (ODbL)</li>
           <li><b>지도 엔진</b> — MapLibre GL JS (BSD-3-Clause)</li>
         </ul>
@@ -806,6 +816,7 @@
 <!-- unpkg가 막힌 학교망 대비: 같은 버전을 jsDelivr에서 한 번 더 시도 -->
 <script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');</script>
 <script src="korea-data.js"></script>
+<script src="korea-photos.js"></script>
 <script src="korea-transit.js"></script>
 <script src="korea-stats-2026.js"></script>
 <script src="../skyview-common/skyview-pairs.js"></script>
@@ -2185,6 +2196,7 @@ function renderCard () {
   const legend = document.getElementById('cardLegend');
   const poiRow = document.getElementById('poiRow');
   poiRow.innerHTML = '';
+  renderPhoto(null);
   renderLinks(null);
 
   const poi = state.poi ? POI_BY_ID[state.poi] : null;
@@ -2287,6 +2299,7 @@ function renderCard () {
   syncGmap({ name: it.sido + ' ' + it.name, lat: it.lat, lng: it.lng, zoom: gmapZoomForArea(it.area) });
   if (srcEl) srcEl.innerHTML = '출처 · <b>문화체육관광부·한국관광공사 · 해양수산부 · 산업통상자원부·한국산업단지공단 · 블루리본 서베이 · 소상공인시장진흥공단 · 한국문화정보원</b>' +
     (KSTAT ? ` · 인구 <b>행정안전부 주민등록 인구(${KSTAT.meta.date}) · 증감은 ${KSTAT.meta.base} 대비</b>` : '');
+  renderPhoto(it);
   renderLinks(it);
 
   const all = POIS_BY_SGG[it.code] || [];
@@ -2306,6 +2319,37 @@ function renderCard () {
 /* 두 지도 연결(skyview-common/skyview-pairs.js) — 지형·산업이 닮은 세계 도시로 이어 준다.
    시·도를 고르면 그 시·도와 안쪽 시·군·구의 쌍을, 시·군·구를 고르면 자기 코드와 상위 시·도의 쌍을 보여 준다 */
 function escHtml (s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+/* 경관 사진(korea-photos.js). 값은 모두 글자로만 넣는다(textContent·속성) */
+var PHOTO_BY_ID = null;   /* 처음 쓸 때 만든다(카드가 이 줄보다 먼저 그려질 수 있음) */
+function renderPhoto (it) {
+  if (!PHOTO_BY_ID) PHOTO_BY_ID = Object.fromEntries((window.KOREA_PHOTOS || []).map(p => [p.id, p]));
+  const fig = document.getElementById('cardPhoto');
+  if (!fig) return;
+  fig.textContent = '';
+  const ph = (it && it.level === 'sgg') ? PHOTO_BY_ID[it.code] : null;
+  window.__mapState.photo = ph ? ph.id : null;
+  if (!ph) { fig.hidden = true; return; }
+  const a = document.createElement('a');
+  a.className = 'ph'; a.href = ph.page; a.target = '_blank'; a.rel = 'noopener';
+  a.setAttribute('aria-label', (ph.caption || it.name) + ' 사진 원본(위키미디어 공용) 새 창으로 열기');
+  const img = document.createElement('img');
+  img.src = ph.thumb; img.alt = (ph.caption || it.name) + ' 경관 사진'; img.loading = 'lazy'; img.decoding = 'async';
+  img.width = 120; img.height = 80; img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => { fig.hidden = true; });
+  a.appendChild(img);
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('b'); t.textContent = ph.caption || it.name + ' 경관';
+  cap.appendChild(t);
+  cap.appendChild(document.createTextNode('사진: ' + ph.artist + ' · '));
+  if (ph.licenseUrl) {
+    const l = document.createElement('a'); l.href = ph.licenseUrl; l.target = '_blank'; l.rel = 'noopener license'; l.textContent = ph.license;
+    cap.appendChild(l);
+  } else cap.appendChild(document.createTextNode(ph.license));
+  cap.appendChild(document.createTextNode(' · 위키미디어 공용'));
+  fig.appendChild(a); fig.appendChild(cap);
+  fig.hidden = false;
+}
+
 function renderLinks (it) {
   const el = document.getElementById('cardLinks');
   if (!el) return;
