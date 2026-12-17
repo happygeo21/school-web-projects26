@@ -415,6 +415,14 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
       const al = [...h.matchAll(/aria-label="v([\d.]+) 주요 업데이트/g)].map((m) => m[1]);
       for (const v of new Set(al)) if (v !== C.current) err(`업데이트 기록: ${rel} 의 버전 버튼 이름 v${v} ≠ 기록의 v${C.current}`);
       if (!E.some((e) => (e[site] || []).length)) err(`업데이트 기록: ${site} 지도에 보일 기록이 없음`);
+      /* ? 창 출처 목록의 사진 수가 실제 사진 데이터와 같은지 */
+      const PH = site === 'world' ? [path.join(ROOT, 'world-city-skyview', 'world-photos.js'), 'WORLD_PHOTOS'] : [path.join(KDIR, 'korea-photos.js'), 'KOREA_PHOTOS'];
+      if (fs.existsSync(PH[0])) {
+        const pc = {}; vm.runInNewContext(fs.readFileSync(PH[0], 'utf8') + ';this.P=' + PH[1] + ';', pc);
+        const m = h.match(/<b>경관 사진<\/b>[^<]*?사진 (\d+)장/);
+        if (!m) warn(`출처 목록: ${rel} 에서 경관 사진 수 문구를 찾지 못함`);
+        else if (+m[1] !== pc.P.length) err(`출처 목록: ${rel} 의 경관 사진 ${m[1]}장 ≠ 데이터 ${pc.P.length}장`);
+      }
     }
     info.push(`업데이트 기록: 지금 v${C.current} (${C.date}) · 기록 ${E.length}개`);
   }
