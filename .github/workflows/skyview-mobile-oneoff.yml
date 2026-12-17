@@ -1,4 +1,4 @@
-name: SkyView touch candidate verification (review only)
+name: SkyView Korean map focus regression (review only)
 on:
   pull_request:
     paths:
@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '15f66e9c85eb36c146fe7526d29c095549699b84'
+          ref: 'e7d811285cf151af8df6202e02704cd8ec28938b'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -62,10 +62,11 @@ jobs:
           const valid=(r,where)=>{
             assert(r.body<=r.viewport[0]+1,where+' page width overflow');
             assert(r.map.w>=r.viewport[0]*.50,where+' map too narrow');
+            assert(r.map.y>=-1&&r.map.bottom>=r.viewport[1]-1,where+' viewport scrolled');
             assert(r.card.x>=0&&r.card.right<=r.viewport[0]+1&&r.card.y>=0&&r.card.bottom<=r.viewport[1]+1,where+' card outside screen');
             const mob=r.mobile.display!=='none';
             const s=mob?r.searchM:r.searchD;
-            assert(s.w>0&&s.x>=0&&s.right<=r.viewport[0]+1,where+' search outside screen');
+            assert(s.w>0&&s.x>=0&&s.y>=0&&s.right<=r.viewport[0]+1,where+' search outside screen');
             if(mob) {
               assert(r.card.y>=r.topbar.bottom-1,where+' card overlaps toolbar');
               assert.equal(s.font,'16px',where+' input font');
@@ -84,7 +85,7 @@ jobs:
             const browser=await engine.launch(ios?{}:{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
             const failures=[];
             try {
-              for(const site of ['world','korea']) for(const orientation of (tablet?['portrait','landscape']:['portrait'])){
+              for(const site of ['korea']) for(const orientation of (tablet?['portrait','landscape']:['portrait'])){
                 const [width,height]=orientation==='portrait'?portrait:[portrait[1],portrait[0]];
                 const tag=profile+'-'+orientation+'-'+site;
                 const context=await browser.newContext({viewport:{width,height},screen:{width,height},userAgent:ua,deviceScaleFactor:scale,isMobile:true,hasTouch:true});
@@ -180,6 +181,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skyview-tablet-${{ matrix.profile }}
+          name: skyview-final-korea-${{ matrix.profile }}
           path: tests/kosis-egis/tablet-results
           retention-days: 7
