@@ -354,10 +354,14 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
     vm.runInNewContext(fs.readFileSync(PF, 'utf8') + ';this.P=KOREA_PHOTOS;', pc);
     const poiById = new Map(K.pois.map((p) => [p.id, p])), seen = new Set();
     for (const ph of pc.P) {
-      for (const k of ['id', 'poi', 'caption', 'file', 'thumb', 'page', 'artist', 'license']) if (!ph[k]) err(`한국 사진: ${ph.id} 필드 ${k} 없음`);
+      for (const k of ['id', 'caption', 'file', 'thumb', 'page', 'artist', 'license', 'wd']) if (!ph[k]) err(`한국 사진: ${ph.id} 필드 ${k} 없음`);
+      if (!ph.poi && !(isFinite(ph.lat) && isFinite(ph.lng))) err(`한국 사진: ${ph.id} 명소 id 도 좌표도 없음`);
       if (!sggCodes.has(ph.id)) err(`한국 사진: 시·군·구 코드 ${ph.id} 없음`);
-      const poi = poiById.get(ph.poi);
-      if (!poi) err(`한국 사진: ${ph.id} 명소 ${ph.poi} 없음`);
+      const poi = ph.poi ? poiById.get(ph.poi) : null;
+      if (!ph.poi) {
+        const g = K.sgg.find((x) => x.code === ph.id);
+        if (g && (Math.abs(g.cy - ph.lat) > 0.6 || Math.abs(g.cx - ph.lng) > 0.6)) err(`한국 사진: ${ph.id} 좌표가 시·군·구 중심에서 너무 멂`);
+      } else if (!poi) err(`한국 사진: ${ph.id} 명소 ${ph.poi} 없음`);
       else {
         if (poi.code !== ph.id) err(`한국 사진: ${ph.id} 명소 ${ph.poi} 가 다른 시·군·구(${poi.code})`);
         if (poi.name !== ph.caption) warn(`한국 사진: ${ph.id} caption(${ph.caption})이 명소 이름(${poi.name})과 다름`);
