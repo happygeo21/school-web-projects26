@@ -1,0 +1,128 @@
+name: SkyView v3.2 mobile verification (review only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/skyview-mobile-oneoff.yml'
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install existing locked QA dependencies
+        working-directory: tests/kosis-egis
+        run: npm ci
+      - name: Install mobile browser engines
+        working-directory: tests/kosis-egis
+        run: npx playwright install --with-deps chromium webkit
+      - name: Inspect publicly deployed v3.2 on iOS and Android emulation
+        working-directory: tests/kosis-egis
+        run: |
+          mkdir -p mobile-results
+          node <<'JS'
+          const { chromium, webkit, devices } = require('playwright');
+          const assert = require('node:assert/strict');
+          const expected = ['satlabel','sat','topo','terrain','osm','dark'];
+          const root = 'https://happygeo21.github.io/school-web-projects26/';
+          const plans = [
+            [webkit,'iPhone 13','iOS-Safari',{}],
+            [webkit,'iPhone SE','iOS-small',{viewport:{width:320,height:568}}],
+            [chromium,'Pixel 7','Android-Chrome',{}],
+            [chromium,'Pixel 7','Android-small',{viewport:{width:360,height:740}}]
+          ];
+          (async()=>{
+            const failures=[];
+            for(const [engine,name,label,extra] of plans){
+              const browser=await engine.launch(engine===chromium?{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']}:{});
+              try {
+                const {defaultBrowserType,...device}=devices[name];
+                for(const site of ['world','korea']){
+                  const context=await browser.newContext({...device,...extra});
+                  const page=await context.newPage();
+                  const errors=[];
+                  page.on('pageerror',e=>errors.push(String(e)));
+                  try {
+                    const response=await page.goto(root+site+'-city-skyview/',{waitUntil:'domcontentloaded',timeout:60000});
+                    assert.equal(response.status(),200);
+                    await page.waitForFunction(()=>document.querySelectorAll('#baseMobile option').length===6,null,{timeout:25000});
+                    assert.match(await page.title(),/하늘에서 읽는/);
+                    assert.equal(await page.locator('.mt-slogan').innerText(),'하늘에서 바라보고, 지리로 이해하다.');
+                    assert(await page.locator('#mobileTop').isVisible());
+                    assert.deepEqual(await page.locator('#baseMobile option').evaluateAll(els=>els.map(e=>e.value)),expected);
+                    assert.equal(await page.locator('#baseMobile').inputValue(),'sat');
+                    if(site==='korea'){
+                      assert.deepEqual(await page.locator('#selFillSeg button').evaluateAll(els=>els.map(e=>e.dataset.selfill)),['light','off']);
+                      assert.equal(await page.locator('#selFillSeg button.active').innerText(),'연하게');
+                    }
+                    await page.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('hide')||!document.querySelector('#loaderHelp')?.hidden,null,{timeout:40000});
+                    if(await page.locator('#loaderHelp button.primary').isVisible()) await page.locator('#loaderHelp button.primary').tap();
+                    const geom=await page.evaluate(()=>{
+                      const rect=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,font:s.fontSize}};
+                      return {viewport:[innerWidth,innerHeight],body:document.body.scrollWidth,header:rect('mobileTop'),search:rect('searchMobile'),nav:rect('topbar'),card:rect('cityCard'),help:rect('helpBtn'),settings:rect('settingsBtn'),map:window.__mapState?.mapFail||'initialised',ready:!!window.__mapState?.ready,canvas:!!document.querySelector('#map canvas')};
+                    });
+                    console.log(label+' '+site+' INITIAL '+JSON.stringify(geom));
+                    assert(geom.body<=geom.viewport[0]+1,'body horizontal overflow');
+                    assert(geom.search.x>=0 && geom.search.x+geom.search.w<=geom.viewport[0]+1,'search outside viewport');
+                    assert(geom.header.w<=geom.viewport[0]+1,'header overflow');
+                    if(await page.locator('#baseMobile').isVisible()){
+                      for(const option of expected) {
+                        await page.locator('#baseMobile').selectOption(option);
+                        assert.equal(await page.locator('#baseGrid button.active').getAttribute('data-base'),option);
+                      }
+                      await page.locator('#baseMobile').selectOption('sat');
+                      if(site==='korea'){
+                        await page.locator('#settingsBtn').tap();
+                        await page.locator('#selFillSeg button[data-selfill=off]').tap();
+                        assert.equal(await page.locator('#selFillSeg button.active').innerText(),'끄기');
+                        await page.locator('#selFillSeg button[data-selfill=light]').tap();
+                        await page.locator('#settingsBtn').tap();
+                      }
+                    }
+                    const filter=page.locator(site==='world'?'#filterToggle':'#filterBtn');
+                    const expanded=await filter.getAttribute('aria-expanded');
+                    await filter.tap();
+                    assert.notEqual(await filter.getAttribute('aria-expanded'),expanded,'filter toggle');
+                    if(await filter.getAttribute('aria-expanded')==='true') await filter.tap();
+                    await page.screenshot({path:'mobile-results/'+label+'-'+site+'-initial.png'});
+                    const q=site==='world'?'싱가포르':'화순군';
+                    await page.locator('#searchMobile').fill(q);
+                    await page.locator('#sdListMobile .city-item').filter({hasText:q}).first().waitFor({state:'visible',timeout:10000});
+                    const result=page.locator('#sdListMobile .city-item').filter({hasText:site==='world'?/싱가포르Singapore/:/화순군/}).first();
+                    await result.tap();
+                    await page.waitForFunction(q=>document.querySelector('#cardName')?.textContent.includes(q),q,{timeout:10000});
+                    assert.match(page.url(),site==='world'?/#city=singapore/:/#r=/);
+                    const after=await page.evaluate(()=>({body:document.body.scrollWidth,card:document.querySelector('#cityCard').getBoundingClientRect().toJSON(),fold:document.querySelector('#cardFold').getBoundingClientRect().toJSON(),help:document.querySelector('#helpBtn').getBoundingClientRect().toJSON(),searchFont:getComputedStyle(document.querySelector('#searchMobile')).fontSize}));
+                    console.log(label+' '+site+' SELECT '+JSON.stringify(after));
+                    assert(after.body<=geom.viewport[0]+1,'selected horizontal overflow');
+                    await page.screenshot({path:'mobile-results/'+label+'-'+site+'-selected.png'});
+                    const fold=page.locator('#cardFold');
+                    if(await fold.isVisible()){
+                      const old=await fold.getAttribute('aria-expanded');
+                      await fold.tap();
+                      assert.notEqual(await fold.getAttribute('aria-expanded'),old,'card fold');
+                    }
+                    assert.equal(errors.length,0,'uncaught JS errors: '+errors.join('; '));
+                    console.log('PASS '+label+' '+site+' search, card, filter, responsive layout, defaults; map='+geom.map+' ready='+geom.ready);
+                  }catch(error){
+                    failures.push(label+' '+site+': '+error);
+                    console.error('FAIL '+label+' '+site+' '+error);
+                    await page.screenshot({path:'mobile-results/'+label+'-'+site+'-failure.png'}).catch(()=>{});
+                  }finally{await context.close();}
+                }
+              }finally{await browser.close();}
+            }
+            if(failures.length) throw new Error(failures.join('\n'));
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+      - name: Preserve screenshots of one-time inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skyview-mobile-v3-2-screenshots
+          path: tests/kosis-egis/mobile-results
+          retention-days: 7
