@@ -59,7 +59,9 @@ const SkyviewWayback = (function () {
       '#wbPanel .wb-warn{margin:4px 0 0;font-size:11.5px;color:#ffb38a}',
       '#wbPanel .wb-warn:empty{display:none}',
       '#wbPanel .wb-cr{margin:6px 0 0;font-size:10.5px;color:#9fb0bc}',
-      '@media (max-width:600px){body.wb-on #cityCard{display:none !important}#wbPanel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#wbPanel .wb-note,#wbPanel .wb-q{display:none}#wbPanel.more .wb-note,#wbPanel.more .wb-q{display:block}}'
+      /* PC는 설명이 늘 보이므로 「설명」 단추는 휴대폰에서만 쓴다 */
+      '#wbPanel #wbMore{display:none}',
+      '@media (max-width:600px){body.wb-on #cityCard{display:none !important}#wbPanel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#wbPanel .wb-note,#wbPanel .wb-q{display:none}#wbPanel.more .wb-note,#wbPanel.more .wb-q{display:block}#wbPanel #wbMore{display:inline-block}}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -82,13 +84,15 @@ const SkyviewWayback = (function () {
     document.body.appendChild(panel);
     const range = panel.querySelector('#wbRange');
     range.addEventListener('input', () => { stopBlink(); applyMix(); });
-    panel.querySelector('#wbPast').addEventListener('click', () => { stopBlink(); range.value = 0; applyMix(); });
-    panel.querySelector('#wbNow').addEventListener('click', () => { stopBlink(); range.value = 100; applyMix(); });
+    range.addEventListener('change', notify);
+    panel.querySelector('#wbPast').addEventListener('click', () => { stopBlink(); range.value = 0; applyMix(); notify(); });
+    panel.querySelector('#wbNow').addEventListener('click', () => { stopBlink(); range.value = 100; applyMix(); notify(); });
     panel.querySelector('#wbBlink').addEventListener('click', toggleBlink);
     panel.querySelector('#wbClose').addEventListener('click', () => close());
     panel.querySelector('#wbMore').addEventListener('click', e => {
       const on = panel.classList.toggle('more');
       e.currentTarget.setAttribute('aria-expanded', String(on));
+      e.currentTarget.textContent = on ? '접기' : '설명';
     });
     return panel;
   }
@@ -105,6 +109,9 @@ const SkyviewWayback = (function () {
     if (blinkT) { clearInterval(blinkT); blinkT = null; }
     if (panel) panel.querySelector('#wbBlink').setAttribute('aria-pressed', 'false');
   }
+
+  /* 공유 링크용: 비교 상태가 바뀌면 페이지에 알린다(주소 #...&wb=밀대값) */
+  function notify () { if (ctx && typeof ctx.onChange === 'function') { try { ctx.onChange(); } catch (e) {} } }
 
   /* 밀대 0 = 2014년만, 100 = 현재만 */
   function applyMix () {
@@ -137,7 +144,7 @@ const SkyviewWayback = (function () {
     try { if (m.getSource(SRC)) m.removeSource(SRC); } catch (e) {}
   }
 
-  function open (site) {
+  function open (site, mix) {
     if (!ctx || !site) return;
     buildPanel();
     active = site;
@@ -147,16 +154,20 @@ const SkyviewWayback = (function () {
     panel.querySelector('#wbTitle').textContent = site.name + ' · ' + SKYVIEW_WAYBACK.past.label + ' ↔ 현재';
     panel.querySelector('#wbNote').textContent = site.note;
     panel.querySelector('#wbQ').textContent = '탐구 질문 · ' + site.q;
-    panel.querySelector('#wbRange').value = 0;   // 먼저 2014년 모습을 보여 준다
+    const m0 = Number(mix);
+    /* 공유 링크로 열면 그 밀대값, 아니면 먼저 2014년 모습을 보여 준다 */
+    panel.querySelector('#wbRange').value = (mix != null && mix !== '' && isFinite(m0)) ? Math.max(0, Math.min(100, Math.round(m0))) : 0;
     panel.hidden = false;
     document.body.classList.add('wb-on');   // 휴대폰: 비교하는 동안 도시 카드를 숨겨 지도를 넓게 본다
     applyMix();
     if (ctx.flyTo) ctx.flyTo(site);
     try { ctx.map.on('zoomend', checkZoom); ctx.map.on('moveend', checkZoom); } catch (e) {}
     setTimeout(checkZoom, 50);
+    notify();
   }
 
   function close () {
+    const was = !!active;
     stopBlink();
     removeLayer();
     active = null;
@@ -164,6 +175,7 @@ const SkyviewWayback = (function () {
     document.body.classList.remove('wb-on');
     try { ctx.map.off('zoomend', checkZoom); ctx.map.off('moveend', checkZoom); } catch (e) {}
     if (typeof window !== 'undefined' && window.__mapState) window.__mapState.wayback = null;
+    if (was) notify();
   }
 
   return {
@@ -180,7 +192,9 @@ const SkyviewWayback = (function () {
     },
     /* 다른 곳을 고르면 비교를 닫는다 */
     sync (key) { if (active && active.key !== key) close(); },
-    open (key) { open(ctx ? siteFor(ctx.page, key) : null); },
+    open (key, mix) { open(ctx ? siteFor(ctx.page, key) : null, mix); },
+    /* 공유 링크에 담을 현재 상태(열려 있지 않으면 null) */
+    state () { return active && panel ? { key: active.key, mix: Number(panel.querySelector('#wbRange').value) } : null; },
     close,
     isOpen () { return !!active; }
   };
