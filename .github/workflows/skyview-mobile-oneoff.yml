@@ -1,4 +1,4 @@
-name: SkyView v3.3 mobile candidate verification (review only)
+name: SkyView tablet candidate verification (review only)
 on:
   pull_request:
     paths:
@@ -6,9 +6,13 @@ on:
 permissions:
   contents: read
 jobs:
-  mobile:
+  tablet:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [ipad, ipad-large, galaxy-tab]
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,13 +23,21 @@ jobs:
       - name: Install existing locked QA dependencies
         working-directory: tests/kosis-egis
         run: npm ci
-      - name: Install mobile browser engines
+      - name: Install browser engine
         working-directory: tests/kosis-egis
-        run: npx playwright install --with-deps chromium webkit
-      - name: Inspect v3.3 candidate on iOS and Android emulation
-        working-directory: tests/kosis-egis
+        env:
+          PROFILE: ${{ matrix.profile }}
         run: |
-          mkdir -p mobile-results
+          case "$PROFILE" in
+            ipad*) npx playwright install --with-deps webkit ;;
+            *) npx playwright install --with-deps chromium ;;
+          esac
+      - name: Check tablet portrait, landscape, rotation and touch
+        working-directory: tests/kosis-egis
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p tablet-results
           python3 -m http.server 8765 --directory ../.. >/tmp/skyview-http.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
@@ -33,106 +45,136 @@ jobs:
           node <<'JS'
           const { chromium, webkit, devices } = require('playwright');
           const assert = require('node:assert/strict');
-          const expected = ['satlabel','sat','topo','terrain','osm','dark'];
-          const root = 'http://127.0.0.1:8765/';
-          const plans = [
-            [webkit,'iPhone 13','iOS-Safari',{}],
-            [webkit,'iPhone SE','iOS-small',{viewport:{width:320,height:568}}],
-            [chromium,'Pixel 7','Android-Chrome',{}],
-            [chromium,'Pixel 7','Android-small',{viewport:{width:360,height:740}}]
-          ];
+          const expected=['satlabel','sat','topo','terrain','osm','dark'];
+          const profile=process.env.PROFILE;
+          const ios=profile.startsWith('ipad');
+          const portrait=profile==='ipad'?[768,1024]:profile==='ipad-large'?[1024,1366]:[800,1280];
+          const engine=ios?webkit:chromium;
+          const scale=2;
+          const ua=ios?'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1':devices['Pixel 7'].userAgent.replace(/ Mobile Safari/,' Safari');
+          const root='http://127.0.0.1:8765/';
+          const rects=page=>page.evaluate(()=>{
+            const rect=id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,display:s.display,visibility:s.visibility,font:s.fontSize};};
+            const hit=id=>{const e=document.getElementById(id);if(!e)return false;const r=e.getBoundingClientRect();if(!r.width||!r.height)return false;const p=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!p&&(p===e||e.contains(p));};
+            return {viewport:[innerWidth,innerHeight],body:document.body.scrollWidth,panel:rect('panel'),map:rect('map'),mobile:rect('mobileTop'),searchM:rect('searchMobile'),searchD:rect('searchDesktop'),topbar:rect('topbar'),card:rect('cityCard'),fold:rect('cardFold'),controls:rect('controls'),nav:rect('shareBtn'),help:rect('helpBtn'),tap:{share:hit('shareBtn'),fold:hit('cardFold'),world:hit('worldBtn'),help:hit('helpBtn'),settings:hit('settingsBtn')},state: {ready:!!window.__mapState?.ready,basemap:window.__mapState?.basemap,selected:window.__mapState?.selected,view:window.__mapState?.view,fail:window.__mapState?.mapFail,zoom:window.__mapState?.zoom},canvas:!!document.querySelector('#map canvas')};
+          });
+          const valid=(r,where)=>{
+            assert(r.body<=r.viewport[0]+1,where+' page width overflow');
+            assert(r.map.w>=r.viewport[0]*.50,where+' map too narrow');
+            assert(r.card.x>=0&&r.card.right<=r.viewport[0]+1&&r.card.y>=0&&r.card.bottom<=r.viewport[1]+1,where+' card outside screen');
+            const mob=r.mobile.display!=='none';
+            const s=mob?r.searchM:r.searchD;
+            assert(s.w>0&&s.x>=0&&s.right<=r.viewport[0]+1,where+' search outside screen');
+            if(mob) {
+              assert(r.card.y>=r.topbar.bottom-1,where+' card overlaps toolbar');
+              assert.equal(s.font,'16px',where+' input font');
+            }
+          };
+          const openSettings=async page=>{
+            if(await page.locator('#controls').isVisible()) return;
+            const control=await page.locator('#settingsBtn').isVisible()?'#settingsBtn':'#ctrlBtn';
+            await page.locator(control).tap();
+            await page.locator('#controls').waitFor({state:'visible'});
+          };
+          const closeMobileSettings=async page=>{
+            if(await page.locator('#settingsBtn').isVisible()&&await page.locator('#settingsBtn').getAttribute('aria-expanded')==='true') await page.locator('#settingsBtn').tap();
+          };
           (async()=>{
+            const browser=await engine.launch(ios?{}:{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
             const failures=[];
-            for(const [engine,name,label,extra] of plans){
-              const browser=await engine.launch(engine===chromium?{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']}:{});
-              try {
-                const {defaultBrowserType,...device}=devices[name];
-                for(const site of ['world','korea']){
-                  const context=await browser.newContext({...device,...extra});
-                  const page=await context.newPage();page.setDefaultTimeout(12000);
-                  const errors=[];
-                  page.on('pageerror',e=>errors.push(String(e)));
-                  try {
-                    const response=await page.goto(root+site+'-city-skyview/',{waitUntil:'domcontentloaded',timeout:60000});
-                    assert.equal(response.status(),200);
-                    await page.waitForFunction(()=>document.querySelectorAll('#baseMobile option').length===6,null,{timeout:25000});
-                    assert.match(await page.title(),/하늘에서 읽는/);
-                    assert.equal(await page.locator('.mt-slogan').innerText(),'하늘에서 바라보고, 지리로 이해하다.');
-                    assert(await page.locator('#mobileTop').isVisible());
-                    assert.deepEqual(await page.locator('#baseMobile option').evaluateAll(els=>els.map(e=>e.value)),expected);
-                    assert.equal(await page.locator('#baseMobile').inputValue(),'sat');
-                    if(site==='korea'){
-                      assert.deepEqual(await page.locator('#selFillSeg button').evaluateAll(els=>els.map(e=>e.dataset.selfill)),['light','off']);
-                      assert.equal(await page.locator('#selFillSeg button.active').innerText(),'연하게');
-                    }
-                    await page.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('hide')||!document.querySelector('#loaderHelp')?.hidden,null,{timeout:40000});
-                    if(await page.locator('#loaderHelp button.primary').isVisible()) await page.locator('#loaderHelp button.primary').tap();
-                    const geom=await page.evaluate(()=>{
-                      const rect=id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,display:s.display,font:s.fontSize}};
-                      return {viewport:[innerWidth,innerHeight],body:document.body.scrollWidth,header:rect('mobileTop'),search:rect('searchMobile'),nav:rect('topbar'),card:rect('cityCard'),help:rect('helpBtn'),settings:rect('settingsBtn'),map:window.__mapState?.mapFail||'initialised',ready:!!window.__mapState?.ready,canvas:!!document.querySelector('#map canvas')};
-                    });
-                    console.log(label+' '+site+' INITIAL '+JSON.stringify(geom));
-                    assert(geom.body<=geom.viewport[0]+1,'body horizontal overflow');
-                    assert(geom.search.x>=0 && geom.search.x+geom.search.w<=geom.viewport[0]+1,'search outside viewport');
-                    assert(geom.header.w<=geom.viewport[0]+1,'header overflow');
-                    if(await page.locator('#baseMobile').isVisible()){
-                      for(const option of expected) {
-                        await page.locator('#baseMobile').selectOption(option);
-                        assert.equal(await page.locator('#baseGrid button.active').getAttribute('data-base'),option);
-                      }
-                      await page.locator('#baseMobile').selectOption('sat');
-                      if(site==='korea'){
-                        await page.locator('#settingsBtn').tap();
-                        await page.locator('#selFillSeg button[data-selfill=off]').tap();
-                        assert.equal(await page.locator('#selFillSeg button.active').innerText(),'끄기');
-                        await page.locator('#selFillSeg button[data-selfill=light]').tap();
-                        await page.locator('#settingsBtn').tap();
-                      }
-                    }
+            try {
+              for(const site of ['world','korea']) for(const orientation of ['portrait','landscape']){
+                const [width,height]=orientation==='portrait'?portrait:[portrait[1],portrait[0]];
+                const tag=profile+'-'+orientation+'-'+site;
+                const context=await browser.newContext({viewport:{width,height},screen:{width,height},userAgent:ua,deviceScaleFactor:scale,isMobile:true,hasTouch:true});
+                const page=await context.newPage();page.setDefaultTimeout(14000);
+                const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+                try {
+                  const response=await page.goto(root+site+'-city-skyview/',{waitUntil:'domcontentloaded',timeout:60000});
+                  assert.equal(response.status(),200);
+                  await page.waitForFunction(()=>document.querySelectorAll('#baseMobile option').length===6,null,{timeout:25000});
+                  assert.match(await page.title(),/하늘에서 읽는/);
+                  assert.deepEqual(await page.locator('#baseMobile option').evaluateAll(els=>els.map(e=>e.value)),expected);
+                  assert.equal(await page.locator('#baseMobile').inputValue(),'sat');
+                  await page.waitForFunction(()=>document.querySelector('#loader')?.classList.contains('hide')||!document.querySelector('#loaderHelp')?.hidden,null,{timeout:45000});
+                  if(await page.locator('#loaderHelp button.primary').isVisible()) await page.locator('#loaderHelp button.primary').tap();
+                  const initial=await rects(page);console.log(tag+' INITIAL '+JSON.stringify(initial));valid(initial,tag+' initial');
+                  assert(initial.state.ready&&initial.canvas,tag+' map not ready');
+                  await page.screenshot({path:'tablet-results/'+tag+'-initial.png'});
+                  const mobile=await page.locator('#mobileTop').isVisible();
+                  await openSettings(page);
+                  for(const option of ['osm','satlabel','sat']){
+                    if(mobile)await page.locator('#baseMobile').selectOption(option);
+                    else await page.locator('#baseGrid button[data-base="'+option+'"]').tap();
+                    assert.equal(await page.locator('#baseGrid button.active').getAttribute('data-base'),option);
+                  }
+                  if(site==='korea'){
+                    assert.equal(await page.locator('#selFillSeg button.active').innerText(),'연하게');
+                    await page.locator('#selFillSeg button[data-selfill=off]').tap();
+                    assert.equal(await page.locator('#selFillSeg button.active').innerText(),'끄기');
+                    await page.locator('#selFillSeg button[data-selfill=light]').tap();
+                  }
+                  await page.locator('#viewSeg button[data-view="3d"]').tap();
+                  assert.equal(await page.locator('#viewSeg button.active').getAttribute('data-view'),'3d');
+                  await page.locator('#viewSeg button[data-view="2d"]').tap();
+                  assert.equal(await page.locator('#viewSeg button.active').getAttribute('data-view'),'2d');
+                  await closeMobileSettings(page);
+                  if(mobile){
                     const filter=page.locator(site==='world'?'#filterToggle':'#filterBtn');
                     const expanded=await filter.getAttribute('aria-expanded');
                     await filter.tap();
-                    assert.notEqual(await filter.getAttribute('aria-expanded'),expanded,'filter toggle');
+                    assert.notEqual(await filter.getAttribute('aria-expanded'),expanded);
                     if(await filter.getAttribute('aria-expanded')==='true') await filter.tap();
-                    await page.screenshot({path:'mobile-results/'+label+'-'+site+'-initial.png'});
-                    const q=site==='world'?'싱가포르':'화순군';
-                    await page.locator('#searchMobile').fill(q);
-                    await page.locator('#sdListMobile .city-item').filter({hasText:q}).first().waitFor({state:'visible',timeout:10000});
-                    const result=page.locator('#sdListMobile .city-item').filter({hasText:site==='world'?/싱가포르Singapore/:/화순군/}).first();
-                    await result.tap();
-                    await page.waitForFunction(q=>document.querySelector('#cardName')?.textContent.includes(q),q,{timeout:10000});
-                    assert.match(page.url(),site==='world'?/#city=singapore/:/#r=/);
-                    const after=await page.evaluate(()=>({body:document.body.scrollWidth,card:document.querySelector('#cityCard').getBoundingClientRect().toJSON(),fold:document.querySelector('#cardFold').getBoundingClientRect().toJSON(),help:document.querySelector('#helpBtn')?.getBoundingClientRect().toJSON(),nav:document.querySelector('#cityCard .cc-nav').getBoundingClientRect().toJSON(),topbar:document.querySelector('#topbar').getBoundingClientRect().toJSON(),searchFont:getComputedStyle(document.querySelector('#searchMobile')).fontSize}));
-                    console.log(label+' '+site+' SELECT '+JSON.stringify(after));
-                    assert(after.body<=geom.viewport[0]+1,'selected horizontal overflow');
-                    assert(after.card.top>=after.topbar.bottom-1,'selected card overlaps map toolbar');
-                    assert(after.nav.bottom<=after.card.bottom+1,'selected navigation outside card');
-                    assert.equal(after.searchFont,'16px','iOS input font');
-                    assert(after.fold.top>=after.card.top-1 && after.fold.bottom<=after.card.bottom+1,'fold control outside card');
-                    await page.screenshot({path:'mobile-results/'+label+'-'+site+'-selected.png'});
-                    const fold=page.locator('#cardFold');
-                    if(await fold.isVisible()){
-                      const old=await fold.getAttribute('aria-expanded');
-                      await fold.tap();
-                      assert.notEqual(await fold.getAttribute('aria-expanded'),old,'card fold');
-                    }
-                    assert.equal(errors.length,0,'uncaught JS errors: '+errors.join('; '));
-                    console.log('PASS '+label+' '+site+' search, card, filter, responsive layout, defaults; map='+geom.map+' ready='+geom.ready);
-                  }catch(error){
-                    failures.push(label+' '+site+': '+error);
-                    console.error('FAIL '+label+' '+site+' '+error);
-                    await page.screenshot({path:'mobile-results/'+label+'-'+site+'-failure.png'}).catch(()=>{});
-                  }finally{await context.close();}
-                }
-              }finally{await browser.close();}
-            }
-            if(failures.length) throw new Error(failures.join('\n'));
+                  }
+                  const q=site==='world'?'싱가포르':'화순군';
+                  const input=page.locator(mobile?'#searchMobile':'#searchDesktop');
+                  await input.fill(q);
+                  const results=page.locator((mobile?'#sdListMobile':'#sdListDesktop')+' .city-item').filter({hasText:site==='world'?/싱가포르Singapore/:/화순군/});
+                  await results.first().waitFor({state:'visible'});
+                  await results.first().tap();
+                  await page.waitForFunction(q=>document.querySelector('#cardName')?.textContent.includes(q),q,{timeout:10000});
+                  assert.match(page.url(),site==='world'?/#city=singapore/:/#r=/);
+                  await page.waitForTimeout(900);
+                  const chosen=await rects(page); console.log(tag+' SELECT '+JSON.stringify(chosen));valid(chosen,tag+' selected');
+                  assert(chosen.tap.share,tag+' share button occluded');
+                  assert(chosen.tap.world,tag+' reset button occluded');
+                  if(mobile)assert(chosen.tap.fold,tag+' fold button occluded');
+                  await page.screenshot({path:'tablet-results/'+tag+'-selected.png'});
+                  if(mobile){
+                    const fold=page.locator('#cardFold');const old=await fold.getAttribute('aria-expanded');await fold.tap();
+                    assert.notEqual(await fold.getAttribute('aria-expanded'),old);
+                    await page.locator('#listBtn').tap();
+                    assert(await page.locator('#sheet').isVisible());
+                    await page.locator('#sheetClose').tap();
+                  }
+                  if(orientation==='portrait'){
+                    await page.setViewportSize({width:height,height:width});
+                    await page.waitForTimeout(700);
+                    const turned=await rects(page);console.log(tag+' ROTATED '+JSON.stringify(turned));valid(turned,tag+' rotated');
+                    assert.equal(turned.state.selected,chosen.state.selected,tag+' selection lost on rotation');
+                    assert.equal(turned.state.basemap,'sat');
+                    assert(turned.tap.world,tag+' reset button occluded after rotation');
+                    await page.screenshot({path:'tablet-results/'+tag+'-rotated.png'});
+                  }
+                  const end=await rects(page);
+                  await page.locator('#worldBtn').tap();
+                  await page.waitForFunction(()=>window.__mapState.selected===null,null,{timeout:10000});
+                  assert.equal(errors.length,0,errors.join('; '));
+                  console.log('PASS '+tag+' '+width+'x'+height+' map, search, layer, 3D/2D, touch/card, rotation (portrait only), reset');
+                }catch(error){
+                  failures.push(tag+': '+error);
+                  console.error('FAIL '+tag+' '+error);
+                  await page.screenshot({path:'tablet-results/'+tag+'-failure.png'}).catch(()=>{});
+                }finally{await context.close();}
+              }
+            }finally{await browser.close();}
+            if(failures.length)throw new Error(failures.join('\n'));
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
-      - name: Preserve screenshots of one-time inspection
+      - name: Preserve tablet screenshots for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skyview-mobile-v3-3-screenshots
-          path: tests/kosis-egis/mobile-results
+          name: skyview-tablet-${{ matrix.profile }}
+          path: tests/kosis-egis/tablet-results
           retention-days: 7
