@@ -232,6 +232,14 @@
   .cc-legend i.met{background:var(--met)}
   /* UN 도시 인구(WUP 2025) 줄 */
   .cc-un{margin-top:7px;font-size:12px;line-height:1.5;color:#cfdbe5}
+  /* 경관 사진(world-photos.js) — 작은 미리보기 + 저작자 표기. 누르면 위키미디어 공용 원본 설명 페이지 */
+  .cc-photo{display:flex;gap:9px;align-items:center;margin:8px 0 0}
+  .cc-photo[hidden]{display:none}
+  .cc-photo a.ph{flex:none;display:block;width:120px;height:80px;border-radius:9px;overflow:hidden;border:1px solid var(--line2);background:#0e1a24}
+  .cc-photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .cc-photo figcaption{font-size:11px;line-height:1.45;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+  .cc-photo figcaption b{display:block;color:#dfe8ef;font-size:12px;font-weight:600}
+  .cc-photo figcaption a{color:inherit}
   .cc-un:empty{display:none}
   .cc-un b{color:var(--accent);font-weight:800}
   .cc-un .g{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:800;border:1px solid var(--line2)}
@@ -351,7 +359,7 @@
     body.filters-folded #mobileTop .filters,body.filters-folded #mobileTop .chips{display:none}
     .cc-fold{display:inline-flex;align-items:center;margin-left:auto;height:32px;padding:0 10px;border-radius:8px;
       border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
-    #cityCard.folded .cc-country,#cityCard.folded .cc-note,#cityCard.folded .cc-legend,#cityCard.folded .cc-credit .cr-rest,#cityCard.folded .cc-links,#cityCard.folded .cc-un{display:none}
+    #cityCard.folded .cc-country,#cityCard.folded .cc-note,#cityCard.folded .cc-legend,#cityCard.folded .cc-credit .cr-rest,#cityCard.folded .cc-links,#cityCard.folded .cc-un,#cityCard.folded .cc-photo{display:none}
     #cityCard.folded #poiRow{margin-top:6px}
     /* 휴대폰에서는 설명을 가로 전체로 넓히고, 이동 버튼은 아래 한 줄에 글자와 함께 */
     #cityCard .cc-main{flex:1 1 100%}
@@ -584,6 +592,7 @@
         </div>
         <div class="cc-country" id="cardCountry"></div>
         <p class="cc-note" id="cardNote"></p>
+        <figure class="cc-photo" id="cardPhoto" hidden></figure>
         <div class="cc-legend" id="cardLegend">
           <span><i class="cap">★</i>수도</span><span><i class="met"></i>주요 도시</span><span><i class="city"></i>제2·3도시</span>
           <span><i class="ind"></i>공업·항구</span><span><i class="tour"></i>관광·지형</span>
@@ -641,6 +650,8 @@
           <li><b>OSM 표준</b> — © OpenStreetMap contributors (ODbL)</li>
           <li><b>3D 지형 높이 (Terrain Tiles)</b> — Mapzen, AWS Open Data. ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736; Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017; Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich; Canada terrain data contains information licensed under the Open Government Licence – Canada; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; Mexico terrain data source: INEGI, Continental relief, 2016; New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved); Norway terrain data © Kartverket; United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved; United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</li>
           <li><b>지도 엔진</b> — MapLibre GL JS (BSD-3-Clause)</li>
+          <li><b>경관 사진</b> — 위키미디어 공용(Wikimedia Commons)의 사진 34장. 사진마다 작가와 라이선스(CC BY·CC BY-SA·CC0·FAL·퍼블릭 도메인 등)를 카드의 사진 옆에 적고, 사진을 누르면 원본 설명 페이지가 열립니다. 이미지는 위키미디어 서버에서 바로 불러옵니다.</li>
+          <li><b>2014년 위성 영상(비교 시범)</b> — Powered by Esri · World Imagery Wayback(2014-02-20 판). 판 날짜는 공개일이며 실제 촬영일은 더 이를 수 있습니다.</li>
           <li><b>UN 도시 인구</b> — United Nations, Department of Economic and Social Affairs, Population Division (2025). <i>World Urbanization Prospects 2025</i>, File 21(인구 밀집 시가지 기준 도시 인구, 1975–2050). 이름·위치가 맞는 306곳만 표시하고, 같은 나라 안 순위는 이 표의 2025년 값으로 셉니다.</li>
         </ul>
         <p>Esri 배경지도는 Esri 이용약관에 따라 교육용 비상업 웹 지도로 표시하며, 출처 문구는 각 지도 서비스가 제공하는 저작권 문구를 그대로 옮겼습니다(2026-12-16 확인).</p>
@@ -710,6 +721,7 @@
 <!-- unpkg가 막힌 학교망 대비: 같은 버전을 jsDelivr에서 한 번 더 시도 -->
 <script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');</script>
 <script src="world-data.js"></script>
+<script src="world-photos.js"></script>
 <script src="../skyview-common/skyview-pairs.js"></script>
 <script src="../skyview-common/skyview-wayback.js"></script>
 <script>
@@ -1904,6 +1916,7 @@ function renderCard () {
   renderLinks(null);
   const unBox = document.getElementById('cardUn');
   if (unBox) unBox.innerHTML = '';
+  renderPhoto(null);
 
   const city = state.selected ? ITEM_BY_ID[state.selected] : null;
   if (!city) {
@@ -1940,7 +1953,39 @@ function renderCard () {
     if (btn.dataset.poi === '__city') { state.poi = null; selectCity(state.selected); }
     else selectPoi(btn.dataset.poi);
   }));
+  renderPhoto(city);
   renderLinks(city);
+}
+
+/* 경관 사진(world-photos.js). 값은 모두 글자로만 넣는다(textContent·속성) */
+var PHOTO_BY_ID = null;   /* 처음 쓸 때 만든다(카드가 이 줄보다 먼저 그려질 수 있음) */
+function renderPhoto (city) {
+  if (!PHOTO_BY_ID) PHOTO_BY_ID = Object.fromEntries((window.WORLD_PHOTOS || []).map(p => [p.id, p]));
+  const fig = document.getElementById('cardPhoto');
+  if (!fig) return;
+  fig.textContent = '';
+  const ph = city ? PHOTO_BY_ID[city.id] : null;
+  window.__mapState.photo = ph ? ph.id : null;
+  if (!ph) { fig.hidden = true; return; }
+  const a = document.createElement('a');
+  a.className = 'ph'; a.href = ph.page; a.target = '_blank'; a.rel = 'noopener';
+  a.setAttribute('aria-label', (ph.caption || city.name) + ' 사진 원본(위키미디어 공용) 새 창으로 열기');
+  const img = document.createElement('img');
+  img.src = ph.thumb; img.alt = (ph.caption || city.name) + ' 경관 사진'; img.loading = 'lazy'; img.decoding = 'async';
+  img.width = 120; img.height = 80; img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => { fig.hidden = true; });
+  a.appendChild(img);
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('b'); t.textContent = ph.caption || city.name + ' 경관';
+  cap.appendChild(t);
+  cap.appendChild(document.createTextNode('사진: ' + ph.artist + ' · '));
+  if (ph.licenseUrl) {
+    const l = document.createElement('a'); l.href = ph.licenseUrl; l.target = '_blank'; l.rel = 'noopener license'; l.textContent = ph.license;
+    cap.appendChild(l);
+  } else cap.appendChild(document.createTextNode(ph.license));
+  cap.appendChild(document.createTextNode(' · 위키미디어 공용'));
+  fig.appendChild(a); fig.appendChild(cap);
+  fig.hidden = false;
 }
 
 /* 두 지도 연결(skyview-common/skyview-pairs.js) — 한국 도시는 한국 시·군·구 지도로, 비교 쌍은 상대 도시로 이어 준다 */
