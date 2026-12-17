@@ -533,6 +533,12 @@
     .mt-filter{height:44px}
     .sh-close,.sd-close{min-width:44px;min-height:44px}
   }
+  /* 터치 태블릿: 지도 화면을 문서 스크롤에서 분리해 회전 시 위치를 유지한다. */
+  @media (min-width:601px) and (max-width:1400px) and (pointer:coarse){
+    html,body{overflow:hidden;overscroll-behavior:none}
+    #app{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overflow:clip}
+    #mapWrap{overflow:hidden;overflow:clip}
+  }
   /* 넓은 터치 태블릿은 카드 너비를 제한해 지도 공간을 더 남긴다. */
   @media (min-width:901px) and (max-width:1400px) and (pointer:coarse){
     #cityCard{right:auto;width:min(760px,calc(100% - max(20px,env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px))))}
@@ -996,6 +1002,18 @@ CONTINENTS.forEach(c => { CODES_BY_CONTINENT[c.k] = COUNTRIES.filter(x => x.cont
    ===================================================================== */
 // 터치 태블릿은 회전해도 동일한 조작 레이아웃을 유지한다.
 const compactTouchLayout = () => window.matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').matches;
+function resetTouchPageScroll () {
+  if (!compactTouchLayout()) return;
+  if (window.matchMedia('(min-width:601px) and (max-width:1400px) and (pointer:coarse)').matches) {
+    // overflow:hidden도 프로그램에 의한 내부 스크롤은 가능하므로 회전 직후 원점 복원.
+    for (const id of ['app','mapWrap']) {
+      const el = document.getElementById(id);
+      if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
+    }
+  }
+  if (document.activeElement?.matches('input,textarea,select')) return;
+  if (window.scrollX || window.scrollY) window.scrollTo(0,0);
+}
 const state = {
   continent:'all', country:'all', type:'all', growth:'all', query:'',
   selected:null, poi:null,
@@ -2274,7 +2292,13 @@ function buildUI () {
   const sheet = document.getElementById('sheet');
   const scrim = document.getElementById('scrim');
   const openSheet = () => { sheet.classList.add('open'); scrim.classList.add('show'); toggleSettings(false); };
-  const closeSheetFn = () => { const back = sheet.contains(document.activeElement); sheet.classList.remove('open'); scrim.classList.remove('show'); if (back) { const lb = document.getElementById('listBtn'); if (lb) lb.focus({preventScroll:true}); } };
+  const closeSheetFn = () => {
+    const focused = document.activeElement;
+    const back = sheet.contains(focused);
+    sheet.classList.remove('open'); scrim.classList.remove('show');
+    if (back) { focused.blur(); const lb = document.getElementById('listBtn'); if (lb) lb.focus({preventScroll:true}); }
+    requestAnimationFrame(resetTouchPageScroll);
+  };
   window.closeSheet = closeSheetFn;
   document.getElementById('listBtn').addEventListener('click', openSheet);
   document.getElementById('sheetClose').addEventListener('click', closeSheetFn);
@@ -2414,8 +2438,8 @@ function initMobile () {
   if (window.ResizeObserver && cardEl) new ResizeObserver(measureCard).observe(cardEl);
   window.addEventListener('resize', measureCard);
   measureCard();
-  window.addEventListener('resize', measure);
-  window.addEventListener('orientationchange', () => setTimeout(() => { measure(); mapResize(); }, 250));
+  window.addEventListener('resize', () => { measure(); requestAnimationFrame(resetTouchPageScroll); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { measure(); mapResize(); resetTouchPageScroll(); }, 250));
 
   /* 필터: 휴대폰처럼 화면이 낮으면 처음엔 접어 지도를 넓게 보여 준다 */
   const ft = document.getElementById('filterToggle');

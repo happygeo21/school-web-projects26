@@ -595,6 +595,12 @@
     body.ctrl-tight .maplibregl-ctrl-bottom-right > .maplibregl-ctrl:not(.help-ctrl){display:none}
     body.ctrl-none .maplibregl-ctrl-bottom-right{visibility:hidden;pointer-events:none}
   }
+  /* 터치 태블릿: 지도 화면을 문서 스크롤에서 분리해 회전 시 위치를 유지한다. */
+  @media (min-width:601px) and (max-width:1400px) and (pointer:coarse){
+    html,body{overflow:hidden;overscroll-behavior:none}
+    #app{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overflow:clip}
+    #mapWrap{overflow:hidden;overflow:clip}
+  }
   /* 넓은 터치 태블릿은 카드 너비를 제한해 지도 공간을 더 남긴다. */
   @media (min-width:901px) and (max-width:1400px) and (pointer:coarse){
     #cityCard{right:auto;width:min(760px,calc(100% - max(20px,env(safe-area-inset-left,0px) + env(safe-area-inset-right,0px))))}
@@ -946,7 +952,15 @@ ITEMS.forEach(it => {
 // 터치 태블릿은 회전해도 동일한 조작 레이아웃을 유지한다.
 const compactTouchLayout = () => window.matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').matches;
 function resetTouchPageScroll () {
-  if (!compactTouchLayout() || document.activeElement?.matches('input,textarea,select')) return;
+  if (!compactTouchLayout()) return;
+  if (window.matchMedia('(min-width:601px) and (max-width:1400px) and (pointer:coarse)').matches) {
+    // overflow:hidden도 프로그램에 의한 내부 스크롤은 가능하므로 회전 직후 원점 복원.
+    for (const id of ['app','mapWrap']) {
+      const el = document.getElementById(id);
+      if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
+    }
+  }
+  if (document.activeElement?.matches('input,textarea,select')) return;
   if (window.scrollX || window.scrollY) window.scrollTo(0,0);
 }
 const state = {
