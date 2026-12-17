@@ -326,6 +326,26 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
   }
 }
 
+/* ================= 3c. 세계 지도 경관 사진(world-photos.js) ================= */
+{
+  const PF = path.join(ROOT, 'world-city-skyview', 'world-photos.js');
+  if (fs.existsSync(PF)) {
+    const pc = {};
+    vm.runInNewContext(fs.readFileSync(PF, 'utf8') + ';this.P=WORLD_PHOTOS;', pc);
+    const ids = new Set(W.items.map((i) => i.id)), seen = new Set();
+    for (const ph of pc.P) {
+      for (const k of ['id', 'file', 'thumb', 'page', 'artist', 'license']) if (!ph[k]) err(`사진: ${ph.id} 필드 ${k} 없음`);
+      if (!ids.has(ph.id)) err(`사진: 세계 지도에 ${ph.id} 없음`);
+      if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(ph.thumb || '')) err(`사진: ${ph.id} thumb 주소가 위키미디어 공용이 아님`);
+      if (!/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(ph.page || '')) err(`사진: ${ph.id} 설명 페이지 주소가 위키미디어 공용이 아님`);
+      if (!/^(Public domain|CC0)$/.test(ph.license || '') && !ph.licenseUrl && ph.license !== 'Attribution') warn(`사진: ${ph.id} 라이선스 주소 없음(${ph.license})`);
+      if (seen.has(ph.id)) err(`사진: 중복 ${ph.id}`); seen.add(ph.id);
+    }
+    if (!fs.readFileSync(path.join(ROOT, 'world-city-skyview', 'index.html'), 'utf8').includes('<script src="world-photos.js"></script>')) err('사진: index.html 이 world-photos.js 를 불러오지 않음');
+    info.push(`경관 사진: ${pc.P.length}장(위키미디어 공용)`);
+  }
+}
+
 /* ================= 4. 한국 통계 주제도(korea-stats-2026.js) ================= */
 {
   const SF = path.join(KDIR, 'korea-stats-2026.js');
