@@ -1067,8 +1067,11 @@ function parseHash () {
   const cat = POI_CATS.indexOf(p.get('cat')) > 0 ? p.get('cat') : '';
   const base = BASEMAP_BY_ID[p.get('base')] ? p.get('base') : '';
   const view = (p.get('view') === '3d' || p.get('view') === '2d') ? p.get('view') : '';
+  /* 위성 과거·현재 비교: wb=0(2014년)~100(현재) */
+  const wbRaw = p.get('wb');
+  const wb = (wbRaw !== null && /^\d{1,3}$/.test(wbRaw) && Number(wbRaw) <= 100) ? Number(wbRaw) : null;
   const st = STAT_DEFS[p.get('st')] && KSTAT ? p.get('st') : '';
-  return { r, poi, rg, cat, base, view, st };
+  return { r, poi, rg, cat, base, view, st, wb };
 }
 const START = parseHash();
 if (START.base) state.basemap = START.base;
@@ -1086,6 +1089,8 @@ function hashString () {
   if (state.poiCat !== 'all') p.set('cat', state.poiCat);
   if (state.basemap !== 'sat') p.set('base', state.basemap);
   if (state.view !== '2d') p.set('view', state.view);
+  const wbs = window.SkyviewWayback && window.SkyviewWayback.state();
+  if (wbs) p.set('wb', String(wbs.mix));
   if (state.stat !== 'off') p.set('st', state.stat);
   return p.toString();
 }
@@ -1154,7 +1159,8 @@ const map = (function makeMap () {
 })();
 window.__map = map;
 if (window.SkyviewWayback) window.SkyviewWayback.mount({ map, page:'korea', setBasemap: id => setBasemap(id),
-  flyTo: site => flyTo({ center:[site.lng, site.lat], zoom:site.zoom, pitch:0, bearing:0, duration:900 }) });
+  flyTo: site => flyTo({ center:[site.lng, site.lat], zoom:site.zoom, pitch:0, bearing:0, duration:900 }),
+  onChange: () => writeHash() });
 window.__mapState.mapFail = MAP_FAIL;
 
 /* ---- v2.2 북쪽 나침반: 지도가 돌아가거나 기울어도 N이 늘 북쪽을 가리키고, 누르면 위쪽을 정북으로 되돌린다 ---- */
@@ -2742,6 +2748,8 @@ function applyStartLink () {
   } else if (START.r) {
     selectItem(START.r, { instant:true });
     if (START.poi) selectPoi(START.poi, { instant:true });
+    const selIt = state.selected ? ITEM_BY_ID[state.selected] : null;
+    if (START.wb !== null && selIt && selIt.level === 'sgg' && window.SkyviewWayback) window.SkyviewWayback.open(selIt.code, START.wb);
   } else if (state.region !== 'all') {
     if (MAP_LIVE) {
       const cam = worldView(state.items.filter(i => i.level === 'sgg'));
