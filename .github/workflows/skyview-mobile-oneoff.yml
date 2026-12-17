@@ -1,4 +1,4 @@
-name: SkyView tablet candidate verification (review only)
+name: SkyView touch candidate verification (review only)
 on:
   pull_request:
     paths:
@@ -10,13 +10,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [ipad, ipad-large, galaxy-tab]
+        profile: [ipad, ipad-large, galaxy-tab, iphone, iphone-small, android, android-small]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'a9712d299013904ea64fcd88356779f67d53d9e0'
+          ref: '15f66e9c85eb36c146fe7526d29c095549699b84'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -29,7 +29,7 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: |
           case "$PROFILE" in
-            ipad*) npx playwright install --with-deps webkit ;;
+            ipad*|iphone*) npx playwright install --with-deps webkit ;;
             *) npx playwright install --with-deps chromium ;;
           esac
       - name: Check tablet portrait, landscape, rotation and touch
@@ -47,11 +47,12 @@ jobs:
           const assert = require('node:assert/strict');
           const expected=['satlabel','sat','topo','terrain','osm','dark'];
           const profile=process.env.PROFILE;
-          const ios=profile.startsWith('ipad');
-          const portrait=profile==='ipad'?[768,1024]:profile==='ipad-large'?[1024,1366]:[800,1280];
+          const tablet=profile.startsWith('ipad')||profile==='galaxy-tab';
+          const ios=profile.startsWith('ipad')||profile.startsWith('iphone');
+          const portrait=({ipad:[768,1024],'ipad-large':[1024,1366],'galaxy-tab':[800,1280],iphone:[390,664],'iphone-small':[320,568],android:[412,839],'android-small':[360,740]})[profile];
           const engine=ios?webkit:chromium;
           const scale=2;
-          const ua=ios?'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1':devices['Pixel 7'].userAgent.replace(/ Mobile Safari/,' Safari');
+          const ua=ios?'Mozilla/5.0 ('+(tablet?'iPad; CPU OS':'iPhone; CPU iPhone OS')+' 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1':devices['Pixel 7'].userAgent.replace(/ Mobile Safari/,' Safari');
           const root='http://127.0.0.1:8765/';
           const rects=page=>page.evaluate(()=>{
             const rect=id=>{const e=document.getElementById(id);if(!e)return null;const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,display:s.display,visibility:s.visibility,font:s.fontSize};};
@@ -83,7 +84,7 @@ jobs:
             const browser=await engine.launch(ios?{}:{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
             const failures=[];
             try {
-              for(const site of ['world','korea']) for(const orientation of ['portrait','landscape']){
+              for(const site of ['world','korea']) for(const orientation of (tablet?['portrait','landscape']:['portrait'])){
                 const [width,height]=orientation==='portrait'?portrait:[portrait[1],portrait[0]];
                 const tag=profile+'-'+orientation+'-'+site;
                 const context=await browser.newContext({viewport:{width,height},screen:{width,height},userAgent:ua,deviceScaleFactor:scale,isMobile:true,hasTouch:true});
@@ -102,6 +103,7 @@ jobs:
                   assert(initial.state.ready&&initial.canvas,tag+' map not ready');
                   await page.screenshot({path:'tablet-results/'+tag+'-initial.png'});
                   const mobile=await page.locator('#mobileTop').isVisible();
+                  assert(mobile,tag+' touch layout inactive');
                   await openSettings(page);
                   for(const option of ['osm','satlabel','sat']){
                     if(mobile)await page.locator('#baseMobile').selectOption(option);
@@ -137,6 +139,7 @@ jobs:
                   await page.waitForTimeout(900);
                   const chosen=await rects(page); console.log(tag+' SELECT '+JSON.stringify(chosen));valid(chosen,tag+' selected');
                   assert(chosen.tap.share,tag+' share button occluded');
+                  assert(chosen.nav.h>=44,tag+' navigation hit target too small');
                   assert(chosen.tap.world,tag+' reset button occluded');
                   if(mobile)assert(chosen.tap.fold,tag+' fold button occluded');
                   await page.screenshot({path:'tablet-results/'+tag+'-selected.png'});
@@ -146,14 +149,16 @@ jobs:
                     await page.locator('#listBtn').tap();
                     assert(await page.locator('#sheet').isVisible());
                     await page.locator('#sheetClose').tap();
+                    if(tablet){await fold.tap();assert.equal(await fold.getAttribute('aria-expanded'),old);}
                   }
-                  if(orientation==='portrait'){
+                  if(tablet && orientation==='portrait'){
                     await page.setViewportSize({width:height,height:width});
                     await page.waitForTimeout(700);
                     const turned=await rects(page);console.log(tag+' ROTATED '+JSON.stringify(turned));valid(turned,tag+' rotated');
                     assert.equal(turned.state.selected,chosen.state.selected,tag+' selection lost on rotation');
                     assert.equal(turned.state.basemap,'sat');
-                    assert(turned.tap.world,tag+' reset button occluded after rotation');
+                    assert(turned.tap.world&&turned.tap.share&&turned.tap.fold,tag+' button occluded after rotation');
+                    assert(turned.mobile.display!=='none',tag+' touch layout lost on rotation');
                     await page.screenshot({path:'tablet-results/'+tag+'-rotated.png'});
                   }
                   const end=await rects(page);
