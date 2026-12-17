@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08121a">
-<title>대한민국 시·군·구 3D 위성·지형 지도 · 한국지리탐구 | 지리 수업</title>
+<title>하늘에서 읽는 한국 · 230개 시·군·구 | Happy GEO · SkyView</title>
 <meta name="description" content="대한민국 16개 시·도와 230개 시·군·구를 위성·지형 배경지도로 살펴보는 한국지리 수업용 지도. 시·군·구 경계와 함께 관광명소·맛집·영화 드라마 촬영지·산업 항만 현장 포인트를 보여 줍니다.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
 <style>
@@ -36,6 +36,11 @@
   #panel h1 .em{color:var(--accent)}
   #panel .sub{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
   #panel .sub b{color:#cfdbe5}
+  #panel .brand-slogan{margin:0 0 4px;font-size:12px;line-height:1.45;color:var(--accent);font-weight:700}
+  #panel .brand-detail{margin:0 0 6px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+  .mt-brand,.mt-slogan{font-size:10px;line-height:1.3;color:var(--muted);letter-spacing:0}
+  .mt-brand{font-weight:700;margin-bottom:2px}
+  .mt-slogan{margin:-1px 0 5px}
 
   .searchbox{position:relative;padding:2px 16px 8px}
   .searchbox svg{position:absolute;left:29px;top:calc(50% - 3px);transform:translateY(-50%);width:15px;height:15px;z-index:1;pointer-events:none;
@@ -575,8 +580,10 @@
 <div id="app">
   <aside id="panel">
     <header>
-      <div class="kicker">한국지리탐구 · 시·군·구 · <button class="ver-btn" type="button" data-sv-news aria-label="v3.1 주요 업데이트 기록 보기" title="주요 업데이트 기록 보기"><span data-sv-ver>v3.1</span></button></div>
-      <h1>대한민국 <span class="em">시·군·구</span> 지도</h1>
+      <div class="kicker">Happy GEO · SkyView · 하늘에서 읽는 지리 · <button class="ver-btn" type="button" data-sv-news aria-label="v3.2 주요 업데이트 기록 보기" title="주요 업데이트 기록 보기"><span data-sv-ver>v3.2</span></button></div>
+      <h1>하늘에서 읽는 <span class="em">한국</span></h1>
+      <p class="brand-slogan">하늘에서 바라보고, 지리로 이해하다.</p>
+      <p class="brand-detail">위성으로 만나는 우리나라의 지역과 공간, 그리고 사람들의 삶</p>
       <p class="sub"><b>16개 시·도</b>와 <b>230개 시·군·구</b>를 <b>5대 권역</b>으로 나눠 경계로 보여 줍니다. 배경지도 6종, 관광명소·맛집·촬영지·산업항만·교통철도 <b>현장 포인트 <span id="poiTotal">0</span>곳</b></p>
     </header>
     <div class="searchbox">
@@ -606,11 +613,13 @@
   </aside>
 
   <main id="mapWrap">
-    <div id="map" aria-label="대한민국 시·군·구 지도"></div>
+    <div id="map" aria-label="하늘에서 읽는 한국 · 대한민국 시·군·구 지도"></div>
     <div id="selBadge" aria-hidden="true"><span class="sb-dot"></span><span id="selBadgeName"></span><span class="sb-sub" id="selBadgeSub"></span></div>
 
     <div id="mobileTop">
-      <div class="mt-title">🗺️ 대한민국 시·군·구<span class="mt-count" id="mtCount">0곳</span><button class="resetBtn" type="button" data-reset="1" hidden>↺ 초기화</button></div>
+      <div class="mt-brand">Happy GEO · SkyView · 하늘에서 읽는 지리</div>
+      <div class="mt-title">🗺️ 하늘에서 읽는 한국<span class="mt-count" id="mtCount">0곳</span><button class="resetBtn" type="button" data-reset="1" hidden>↺ 초기화</button></div>
+      <div class="mt-slogan">하늘에서 바라보고, 지리로 이해하다.</div>
       <div class="mt-row">
       <div class="searchbox">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
@@ -688,11 +697,10 @@
         <button data-stat="chg">증감</button>
       </div>
       <div class="baseNote" style="padding:0 2px 9px">시·군·구를 <b>주민등록 통계</b>(행정안전부, 2026-11-30)로 칠합니다. <b>고령</b>은 65세 이상 비율, <b>증감</b>은 2022-02-28과 비교한 인구 변화율입니다.</div>
-      <div class="ctrl-label">선택 지역 색 <span class="val" id="selFillVal">기본</span></div>
+      <div class="ctrl-label">선택 지역 색 <span class="val" id="selFillVal">연하게</span></div>
       <div class="seg" id="selFillSeg">
+        <button data-selfill="light" class="active">연하게</button>
         <button data-selfill="off">끄기</button>
-        <button data-selfill="light">연하게</button>
-        <button data-selfill="normal" class="active">기본</button>
       </div>
       <div class="baseNote" style="padding:0 2px 9px">선택한 시·도·시군구 안쪽 <b>채움색만</b> 조절합니다. 경계선과 이름 배지는 그대로라 위성·지형 위에서도 위치를 놓치지 않습니다.</div>
       <div class="baseNote" style="padding-top:6px">우리나라 고도(DEM) 타일이 무료로 제공되지 않아 3D는 <b>기울인 시점</b>으로 보여 줍니다. 지형 기복은 <b>지형도·음영기복</b> 배경지도에서 확인하세요.</div>
@@ -757,9 +765,9 @@
         <li><span class="hp-n">5</span><span><b>한국지도 더 보기</b> — <b>5대 권역</b> 칩, <b>교통·철도</b> 노선도, <b>⚙ 설정</b>의 선택 지역 채움색 조절도 써 보세요.</span></li>
       </ol>
       <details class="hp-src hp-news" id="helpNews">
-        <summary>주요 업데이트 기록<span class="hn-sum-v">지금 <span data-sv-ver>v3.1</span> · <span data-sv-date>2026-12-17</span></span></summary>
+        <summary>주요 업데이트 기록<span class="hn-sum-v">지금 <span data-sv-ver>v3.2</span> · <span data-sv-date>2026-12-17</span></span></summary>
         <ol class="hn-list" id="helpNewsList"><li class="hn-item"><p class="hn-t">기록을 불러오지 못했어요. 새로 고침해 보세요.</p></li></ol>
-        <p class="hn-note">한국 시·군·구 지도와 세계 도시 지도는 같은 뼈대를 함께 고쳐 와서 버전 번호를 함께 매깁니다. 한국 지도는 v2.1 때 처음 공개했습니다. 날짜는 한국 시간으로 공개 사이트에 반영된 날입니다.</p>
+        <p class="hn-note">「하늘에서 읽는 세계」와 「하늘에서 읽는 한국」은 같은 뼈대를 함께 고쳐 와서 버전 번호를 함께 매깁니다. 한국 지도는 v2.1 때 처음 공개했습니다. 날짜는 한국 시간으로 공개 사이트에 반영된 날입니다.</p>
       </details>
       <details class="hp-src" id="helpSrc">
         <summary>지도 출처·저작권 전체 보기</summary>
@@ -909,12 +917,12 @@ ITEMS.forEach(it => {
 const state = {
   sido:'all', region:'all', poiCat:'all', query:'',
   selected:null, poi:null,
-  view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true, selFill:'normal', stat:'off',
+  view:'2d', basemap:'sat', rotate:false, boundsFill:true, labels:true, selFill:'light', stat:'off',
   items: ITEMS.slice(), listVersion:0
 };
 window.__mapState = { ready:false, idle:false, selected:null, poi:null, basemap:'sat', view:'2d',
                       zoom:null, units:SGG.length, sido:SIDO.length, pois:POIS.length, filtered:ITEMS.length,
-                      labels:0, markersVisible:0, region:'all' };
+                      labels:0, markersVisible:0, region:'all', selFill:'light' };
 
 function itemBounds (items) {
   const b = new maplibregl.LngLatBounds();
@@ -1356,7 +1364,7 @@ function addRegionSources () {
   addLayerOnce({ id:'sgg-line', type:'line', source:'sgg',
     paint:{ 'line-color':regionColorExpr(), 'line-width':['interpolate',['linear'],['zoom'], 5,0.7, 10,1.2, 14,1.8], 'line-opacity':0.85 } });
   addLayerOnce({ id:'sgg-sel', type:'fill', source:'sgg', filter:['==',['get','code'],'__none__'],
-    paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.30 } });
+    paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.10 } });
   addLayerOnce({ id:'sgg-sel-glow', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
     paint:{ 'line-color':'#43d6a4', 'line-width':11, 'line-opacity':0.33, 'line-blur':3 } });
   addLayerOnce({ id:'sgg-sel-casing', type:'line', source:'sgg', filter:['==',['get','code'],'__none__'],
@@ -1376,7 +1384,7 @@ function addRegionSources () {
     addLayerOnce({ id:'sido-region-line', type:'line', source:'sido', filter:['==',['get','code'],'__none__'],
       paint:{ 'line-color':regionColorExpr(), 'line-width':['interpolate',['linear'],['zoom'], 5,2.6, 9,3.4, 13,4.2], 'line-opacity':0.95 } });
     addLayerOnce({ id:'sido-sel', type:'fill', source:'sido', filter:['==',['get','code'],'__none__'],
-      paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.14 } });
+      paint:{ 'fill-color':'#43d6a4', 'fill-opacity':0.05 } });
     addLayerOnce({ id:'sido-sel-glow', type:'line', source:'sido', filter:['==',['get','code'],'__none__'],
       paint:{ 'line-color':'#43d6a4', 'line-width':12, 'line-opacity':0.30, 'line-blur':3 } });
     addLayerOnce({ id:'sido-sel-casing', type:'line', source:'sido', filter:['==',['get','code'],'__none__'],
@@ -2396,7 +2404,7 @@ function renderLinks (it) {
   const wbLink = WB && it.level === 'sgg' ? WB.linkHTML(it.code) : '';
   if (wbLink) out.push(wbLink);
   const worldSelf = Object.keys(KR).find(k => KR[k] === it.code);
-  if (worldSelf) out.push(`<a href="../world-city-skyview/#city=${worldSelf}">🌏 세계 도시 지도에서 보기</a>`);
+  if (worldSelf) out.push(`<a href="../world-city-skyview/#city=${worldSelf}">🌏 하늘에서 읽는 세계 열기</a>`);
   for (const p of hits) {
     out.push(`<a href="../world-city-skyview/#city=${p.world}" title="${escHtml(p.question)}">↔ 세계 비교: ${escHtml(p.wname)} · ${escHtml(p.theme)}</a>`);
     qs.push(`${escHtml(p.kname)} ↔ ${escHtml(p.wname)} — ${escHtml(p.question)}`);
@@ -2409,17 +2417,17 @@ function renderLinks (it) {
 /* =====================================================================
    7. UI
    ===================================================================== */
-/* 선택 지역 채움색 조절 — 끄기 / 연하게 / 기본. 경계선·이름 배지는 그대로 둔다 */
-const SEL_FILL = { off:{ sgg:0, sido:0 }, light:{ sgg:0.10, sido:0.05 }, normal:{ sgg:0.30, sido:0.14 } };
+/* 선택 지역 채움색 조절 — 연하게 / 끄기. 경계선·이름 배지는 그대로 둔다 */
+const SEL_FILL = { off:{ sgg:0, sido:0 }, light:{ sgg:0.10, sido:0.05 } };
 function applySelFill () {
-  const v = SEL_FILL[state.selFill] || SEL_FILL.normal;
+  const v = SEL_FILL[state.selFill] || SEL_FILL.light;
   /* 통계 주제도를 켜면 선택 채움색이 통계 색을 덮지 않도록 채움만 끈다(경계선·배지는 그대로) */
   const statOn = !!(STAT_DEFS[state.stat] && KSTAT);
   try { map.setPaintProperty('sgg-sel', 'fill-opacity', statOn ? 0 : v.sgg); } catch (e) {}
   try { map.setPaintProperty('sido-sel', 'fill-opacity', statOn ? 0 : v.sido); } catch (e) {}
   document.querySelectorAll('#selFillSeg button').forEach(b => b.classList.toggle('active', b.dataset.selfill === state.selFill));
   const lab = document.getElementById('selFillVal');
-  if (lab) lab.textContent = state.selFill === 'off' ? '끄기' : state.selFill === 'light' ? '연하게' : '기본';
+  if (lab) lab.textContent = state.selFill === 'off' ? '끄기' : '연하게';
   window.__mapState.selFill = state.selFill;
 }
 function syncViewUI () {
