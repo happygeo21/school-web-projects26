@@ -389,6 +389,7 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
     const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
     E.forEach((e, i) => {
       for (const k of ['v', 'date', 'title']) if (!e[k]) err(`업데이트 기록: ${i}번째 기록에 ${k} 없음`);
+      if (e.title && typeof e.title === 'object') for (const st of ['world', 'korea']) if ((e[st] || []).length && !e.title[st]) err(`업데이트 기록: v${e.v} 에 ${st} 제목 없음`);
       if (!/^\d+\.\d+$/.test(e.v || '')) err(`업데이트 기록: 버전 형식이 다름 (${e.v})`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) err(`업데이트 기록: v${e.v} 날짜 형식이 다름 (${e.date})`);
       if (!(e.world || []).length && !(e.korea || []).length) err(`업데이트 기록: v${e.v} 에 내용이 없음`);

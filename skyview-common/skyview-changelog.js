@@ -6,6 +6,7 @@
    - entries[0] 이 지금 버전이다. 새 버전을 올릴 때는 맨 앞에 한 줄을 넣고 current·date 를 고친다.
      두 index.html 의 버전 글자(data-sv-ver)도 같이 고친다 — tests/skyview-data/check-data.mjs 가 어긋나면 알려 준다.
    - world·korea: 그 지도에서 보이는 변경. 한쪽이 비면 그 지도에서는 그 버전을 보여 주지 않는다.
+   - title: 두 지도에 같은 제목이면 글자, 다르면 { world: '…', korea: '…' }.
    - pr: 저장소 기록 번호(화면에는 보이지 않음, 교사 확인용).
    - 화면에는 글자로만 넣는다(textContent). */
 const SKYVIEW_CHANGELOG = {
@@ -42,7 +43,7 @@ const SKYVIEW_CHANGELOG = {
       ]
     },
     {
-      v: '2.5', date: '2026-12-17', title: '두 지도 연결, 인구 통계, 도시 10곳 추가', pr: [118, 119, 120, 121],
+      v: '2.5', date: '2026-12-17', title: { world: '두 지도 연결, UN 도시 인구, 도시 10곳 추가', korea: '두 지도 연결, 인구 통계 주제도' }, pr: [118, 119, 120, 121],
       world: [
         '확인하지 못했던 좌표·출처를 찾아 해결하고, 지도 출처·저작권 표기를 보강했어요.',
         '한국 도시 6곳에서 한국 시·군·구 지도로 바로 갈 수 있고, 지형·산업이 닮은 비교 도시 쌍을 보여 줘요.',
@@ -80,7 +81,7 @@ const SKYVIEW_CHANGELOG = {
       korea: ['지도가 돌아가도 북쪽을 알려 주는 나침반과, 같은 곳을 구글 지도로 여는 버튼을 넣었어요.']
     },
     {
-      v: '2.1', date: '2026-12-11', title: '쓰기 편하게, 한국 지도 첫 공개', pr: [97, 98, 99, 100, 101, 102],
+      v: '2.1', date: '2026-12-11', title: { world: '쓰기 편하게', korea: '첫 공개' }, pr: [97, 98, 99, 100, 101, 102],
       world: ['지도가 열리지 않을 때 안내, 도시 바로가기 링크, 키보드 조작, 필터 초기화를 넣었어요.'],
       korea: [
         '대한민국 시·군·구 지도를 처음 공개했어요: 16개 시·도, 230개 시·군·구, 5대 권역, 특례시 표기.',
@@ -132,7 +133,7 @@ const SKYVIEW_CHANGELOG = {
       head.appendChild(el('span', 'hn-d', e.date));
       if (i === 0) head.appendChild(el('span', 'hn-badge', '지금 버전'));
       li.appendChild(head);
-      li.appendChild(el('p', 'hn-t', e.title));
+      li.appendChild(el('p', 'hn-t', typeof e.title === 'string' ? e.title : e.title[site]));
       var ul = el('ul', 'hn-pts');
       pts.forEach(function (t) { ul.appendChild(el('li', null, t)); });
       li.appendChild(ul);
