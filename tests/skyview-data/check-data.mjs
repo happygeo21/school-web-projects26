@@ -372,6 +372,49 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
   }
 }
 
+/* ================= 3e. 버전 표시·주요 업데이트 기록(skyview-changelog.js) ================= */
+{
+  const CF = path.join(ROOT, 'skyview-common', 'skyview-changelog.js');
+  if (!fs.existsSync(CF)) err('업데이트 기록: skyview-common/skyview-changelog.js 없음');
+  else {
+    const cc = {};
+    vm.runInNewContext(fs.readFileSync(CF, 'utf8') + ';this.C=SKYVIEW_CHANGELOG;', cc);
+    const C = cc.C, E = C.entries || [];
+    if (!E.length) err('업데이트 기록: entries 가 비어 있음');
+    else {
+      if (E[0].v !== C.current) err(`업데이트 기록: current(${C.current}) 와 맨 앞 기록(v${E[0].v})이 다름`);
+      if (E[0].date !== C.date) err(`업데이트 기록: date(${C.date}) 와 맨 앞 기록 날짜(${E[0].date})가 다름`);
+    }
+    const num = (v) => v.split('.').map(Number);
+    const newer = (a, b) => { const x = num(a), y = num(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+    E.forEach((e, i) => {
+      for (const k of ['v', 'date', 'title']) if (!e[k]) err(`업데이트 기록: ${i}번째 기록에 ${k} 없음`);
+      if (!/^\d+\.\d+$/.test(e.v || '')) err(`업데이트 기록: 버전 형식이 다름 (${e.v})`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) err(`업데이트 기록: v${e.v} 날짜 형식이 다름 (${e.date})`);
+      if (!(e.world || []).length && !(e.korea || []).length) err(`업데이트 기록: v${e.v} 에 내용이 없음`);
+      if (i > 0) {
+        const p = E[i - 1];
+        if (!newer(p.v, e.v)) err(`업데이트 기록: v${p.v} 다음에 v${e.v} — 새 버전이 맨 앞에 와야 함`);
+        if (p.date < e.date) err(`업데이트 기록: v${p.v}(${p.date}) 가 v${e.v}(${e.date}) 보다 날짜가 이름`);
+      }
+    });
+    for (const [site, f] of [['world', path.join(ROOT, 'world-city-skyview', 'index.html')], ['korea', path.join(KDIR, 'index.html')]]) {
+      const h = fs.readFileSync(f, 'utf8'), rel = path.relative(ROOT, f);
+      if (!h.includes(`../skyview-common/skyview-changelog.js" data-site="${site}"`)) err(`업데이트 기록: ${rel} 가 skyview-changelog.js(data-site="${site}")를 불러오지 않음`);
+      if (!h.includes('id="helpNewsList"')) err(`업데이트 기록: ${rel} 에 기록 목록(#helpNewsList) 없음`);
+      if (!h.includes('data-sv-news')) err(`업데이트 기록: ${rel} 에 버전 버튼(data-sv-news) 없음`);
+      /* 스크립트가 못 열릴 때 보이는 글자도 지금 버전과 같아야 한다 */
+      const shown = [...h.matchAll(/data-sv-ver>v([\d.]+)</g)].map((m) => m[1]);
+      if (!shown.length) err(`업데이트 기록: ${rel} 에 버전 글자(data-sv-ver) 없음`);
+      for (const v of new Set(shown)) if (v !== C.current) err(`업데이트 기록: ${rel} 의 버전 글자 v${v} ≠ 기록의 v${C.current}`);
+      const al = [...h.matchAll(/aria-label="v([\d.]+) 주요 업데이트/g)].map((m) => m[1]);
+      for (const v of new Set(al)) if (v !== C.current) err(`업데이트 기록: ${rel} 의 버전 버튼 이름 v${v} ≠ 기록의 v${C.current}`);
+      if (!E.some((e) => (e[site] || []).length)) err(`업데이트 기록: ${site} 지도에 보일 기록이 없음`);
+    }
+    info.push(`업데이트 기록: 지금 v${C.current} (${C.date}) · 기록 ${E.length}개`);
+  }
+}
+
 /* ================= 4. 한국 통계 주제도(korea-stats-2026.js) ================= */
 {
   const SF = path.join(KDIR, 'korea-stats-2026.js');
