@@ -346,6 +346,32 @@ info.push(`korea: 시도 ${K.sido.length} · 시군구 ${K.sgg.length} · POI ${
   }
 }
 
+/* ================= 3d. 한국 지도 경관 사진(korea-photos.js) ================= */
+{
+  const PF = path.join(ROOT, 'korea-city-skyview', 'korea-photos.js');
+  if (fs.existsSync(PF)) {
+    const pc = {};
+    vm.runInNewContext(fs.readFileSync(PF, 'utf8') + ';this.P=KOREA_PHOTOS;', pc);
+    const poiById = new Map(K.pois.map((p) => [p.id, p])), seen = new Set();
+    for (const ph of pc.P) {
+      for (const k of ['id', 'poi', 'caption', 'file', 'thumb', 'page', 'artist', 'license']) if (!ph[k]) err(`한국 사진: ${ph.id} 필드 ${k} 없음`);
+      if (!sggCodes.has(ph.id)) err(`한국 사진: 시·군·구 코드 ${ph.id} 없음`);
+      const poi = poiById.get(ph.poi);
+      if (!poi) err(`한국 사진: ${ph.id} 명소 ${ph.poi} 없음`);
+      else {
+        if (poi.code !== ph.id) err(`한국 사진: ${ph.id} 명소 ${ph.poi} 가 다른 시·군·구(${poi.code})`);
+        if (poi.name !== ph.caption) warn(`한국 사진: ${ph.id} caption(${ph.caption})이 명소 이름(${poi.name})과 다름`);
+      }
+      if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(ph.thumb || '')) err(`한국 사진: ${ph.id} thumb 주소가 위키미디어 공용이 아님`);
+      if (!/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(ph.page || '')) err(`한국 사진: ${ph.id} 설명 페이지 주소가 위키미디어 공용이 아님`);
+      if (!/^(Public domain|CC0)$/.test(ph.license || '') && !ph.licenseUrl && ph.license !== 'Attribution') warn(`한국 사진: ${ph.id} 라이선스 주소 없음(${ph.license})`);
+      if (seen.has(ph.id)) err(`한국 사진: 중복 ${ph.id}`); seen.add(ph.id);
+    }
+    if (!fs.readFileSync(path.join(ROOT, 'korea-city-skyview', 'index.html'), 'utf8').includes('<script src="korea-photos.js"></script>')) err('한국 사진: index.html 이 korea-photos.js 를 불러오지 않음');
+    info.push(`한국 경관 사진: ${pc.P.length}장(위키미디어 공용)`);
+  }
+}
+
 /* ================= 4. 한국 통계 주제도(korea-stats-2026.js) ================= */
 {
   const SF = path.join(KDIR, 'korea-stats-2026.js');
