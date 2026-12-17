@@ -136,7 +136,7 @@
     box-shadow:0 6px 20px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.10),0 0 14px rgba(0,0,0,.5)}
   #selBadge .sb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc,#43d6a4);margin-right:6px;vertical-align:1px}
   #selBadge .sb-sub{display:block;font-size:9.5px;font-weight:700;color:#c8d8e4;letter-spacing:0;margin-top:1px}
-  #selBadge::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  #selBadge::after{content:"";position:absolute;left:var(--tail,50%);bottom:-7px;transform:translateX(-50%);
     border:7px solid transparent;border-top-color:var(--sc,#43d6a4);border-bottom:0}
   #map .maplibregl-control-container{z-index:6}
   .clabel{position:absolute;left:0;top:0;background:none;border:0;padding:0 0 0 11px;margin:0;
@@ -1735,7 +1735,14 @@ function updateSelBadge () {
     : `${it.sido}${it.kind ? ' ' + it.kind : ''}${rg ? ' · ' + rg.short : ''}`;
   const p = map.project([it.lng, it.lat]);
   selBadgeEl.style.display = 'block';
-  selBadgeEl.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%) translateY(-12px)`;
+  /* 지역 중심이 화면 가장자리에 가까우면(예: 휴대폰에서 태안군) 배지가 화면 밖으로 나가지 않게 가로 위치를 안쪽으로 당기고,
+     꼬리(▼)는 실제 중심을 가리키도록 옮긴다 */
+  const bw = selBadgeEl.offsetWidth, mw = (map.getCanvas().clientWidth || window.innerWidth), pad = 8;
+  let x = p.x;
+  if (bw && mw > bw + pad * 2) x = Math.min(Math.max(x, pad + bw / 2), mw - pad - bw / 2);
+  const tail = Math.min(Math.max(bw / 2 + (p.x - x), 12), Math.max(bw - 12, 12));
+  selBadgeEl.style.setProperty('--tail', tail.toFixed(1) + 'px');
+  selBadgeEl.style.transform = `translate(${x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%) translateY(-12px)`;
 }
 
 /* ---- 선택한 시·군·구의 현장 포인트 마커 ---- */
