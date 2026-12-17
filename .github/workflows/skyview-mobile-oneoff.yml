@@ -1,4 +1,4 @@
-name: SkyView Korean map focus regression (review only)
+name: SkyView final touch and rotation verification (review only)
 on:
   pull_request:
     paths:
@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'e7d811285cf151af8df6202e02704cd8ec28938b'
+          ref: '6a4edabcbaf7c16e23bcab08969d4487100b21f8'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -85,7 +85,7 @@ jobs:
             const browser=await engine.launch(ios?{}:{args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
             const failures=[];
             try {
-              for(const site of ['korea']) for(const orientation of (tablet?['portrait','landscape']:['portrait'])){
+              for(const site of ['world','korea']) for(const orientation of (tablet?['portrait','landscape']:['portrait'])){
                 const [width,height]=orientation==='portrait'?portrait:[portrait[1],portrait[0]];
                 const tag=profile+'-'+orientation+'-'+site;
                 const context=await browser.newContext({viewport:{width,height},screen:{width,height},userAgent:ua,deviceScaleFactor:scale,isMobile:true,hasTouch:true});
@@ -181,6 +181,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skyview-final-korea-${{ matrix.profile }}
+          name: skyview-final-touch-${{ matrix.profile }}
           path: tests/kosis-egis/tablet-results
           retention-days: 7
