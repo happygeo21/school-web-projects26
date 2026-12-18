@@ -1,5 +1,5 @@
-# Happy GEO repository instructions — v1.8.1
-2026-12-18 · Applies to this repository.
+# Happy GEO repository instructions
+Applies to this repository. Change history is kept in Git.
 
 - Check the relevant current main, files, open PRs and project instructions before modifying. Work on a separate branch/PR; no unapproved merge, deployment, force push, deletion or permission changes.
 - Preserve Firebase root, Realtime Database Rules, student records, assessment criteria, canonical index/subpaths and existing public links. Never expose personal data or credentials in tracked files, logs, client HTML or public archives.
