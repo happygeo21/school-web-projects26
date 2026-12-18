@@ -1,9 +1,9 @@
-# Happy GEO repository instructions — v1.8
-2026-12-10 · Applies to this repository.
+# Happy GEO repository instructions — v1.8.1
+2026-12-18 · Applies to this repository.
 
 - Check the relevant current main, files, open PRs and project instructions before modifying. Work on a separate branch/PR; no unapproved merge, deployment, force push, deletion or permission changes.
 - Preserve Firebase root, Realtime Database Rules, student records, assessment criteria, canonical index/subpaths and existing public links. Never expose personal data or credentials in tracked files, logs, client HTML or public archives.
 - Apply [development and verification standards](docs/HAPPY_GEO_COMMON_GUIDELINES.md) for relevant production work. Do not require unrelated tools, exhaustive reviews or repeated checks for simple documentation edits.
-- For relevant work, consult the [Notion common execution index](https://app.notion.com/p/410abbdcebdc81fab15cf60560cd4462) and current project/hand-off context if accessible. Notion absence does not prevent repository-only tasks; report limitations. Direct requests, no AI Office or unattended automation.
+- For relevant work, consult the [Notion common execution index](https://app.notion.com/p/410abbdcebdc81fab15cf60560cd4462) and current project/hand-off context if accessible. Notion absence does not prevent repository-only tasks; report limitations. Use direct requests and the current [Notion 01](https://app.notion.com/p/75a371c6e078460aac3ad2909625edf6) role table. Do not restore AI Office, employee routing, Runner or Focus workflows. Existing explicitly approved reminders are separate; do not create, stop or change them as part of code work.
 - For exploratory image requests, use the [image style library](image-style-library/README.md) and offer 3–4 styles with one recommendation; skip for specified style, immediate creation or edits. Slash labels are style categories. Verify geographical facts.
-- Record meaningful changes once in the existing [Notion operations workflow](docs/operations/notion-sync.md). Distinguish commit/PR, CI, deployment, actual use and Notion write verification. A documentation-only change does not require a production deployment. Do not claim automatic synchronization.
+- Record meaningful changes once in the existing [Notion operations workflow](docs/operations/notion-sync.md). Distinguish commit/PR, CI, deployment, actual use and Notion write verification. A documentation-only change does not require a production deployment. Do not claim automatic synchronization. Update only affected guidance; never copy common policy into AI memory or force all tools and repositories into a recurring synchronization process.
