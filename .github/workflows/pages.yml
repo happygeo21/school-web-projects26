@@ -3,6 +3,12 @@ name: Deploy static site to GitHub Pages
 on:
   push:
     branches: ["main"]
+    # These operating guides are excluded from the public-site allowlist.
+    # Mixed changes still deploy; manual dispatch remains available.
+    paths-ignore:
+      - "AGENTS.md"
+      - "docs/HAPPY_GEO_COMMON_GUIDELINES.md"
+      - "docs/operations/notion-sync.md"
   workflow_dispatch:
 
 permissions:
