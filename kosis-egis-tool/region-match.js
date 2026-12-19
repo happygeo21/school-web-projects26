@@ -90,7 +90,9 @@ const COUNT=/(\((명|가구|개|건|원|천원|백만원|호|대|㎡|천㎡|ha|k
 const MONTH=/((19|20)\d{2})\s*[.\-/년]\s*(0?[1-9]|1[0-2])(\s*월)?(?!\d)/;
 const YEAR=/(^|\D)((19|20)\d{2})(\D|$)/;
 function columnKind(label){const l=String(label||'');return {rate:RATE.test(l)&&!/\((명|가구|개|건)\)/.test(l),count:COUNT.test(l)&&!RATE.test(l),month:MONTH.test(l),year:(l.match(YEAR)||[])[2]||''};}
-function pickColumn(columns,prefer='2024'){
+// 연도는 정해 두지 않음: 표에 있는 가장 최근 연간 값을 먼저 고름(바꿀 수 있음)
+function pickColumn(columns,prefer){
+ if(!prefer){const ys=columns.map(c=>columnKind(c.label)).filter(k=>k.year&&!k.month).map(k=>k.year).sort();prefer=ys[ys.length-1]||'';}
  let best=null,bs=-1e9;columns.forEach((c,i)=>{const k=columnKind(c.label);let s=-i*0.01;if(k.year===prefer)s+=4;if(k.month)s-=3;if(k.rate)s+=2;if(k.count)s-=1;if(s>bs){bs=s;best=c;}});return best||columns[0];}
 // KOSIS 엑셀 '메타정보' 시트 → 표 이름·출처·기간·단위
 function readMeta(rows){const m={};for(const r of rows||[]){const k=clean(r[0]).replace(/^○\s*/,''),v=clean(r[1]);if(!v)continue;if(k==='통계표명')m.title=v;else if(k==='출처')m.source=v.replace(/\(.*?\)$/,'').trim();else if(k==='조회기간')m.period=v;else if(k==='단위')m.unit=v;else if(k==='통계표ID')m.id=v;}return m;}
@@ -154,16 +156,19 @@ function parse(rows,ref,sidoRef,options={}){
  const level=options.level||(counts.sgg>=Math.max(2,counts.sido)?'sgg':'sido');
  columns.forEach(c=>c.kind=columnKind(c.label));
  const years=[...new Set(columns.map(c=>c.kind.year).filter(Boolean))],months=columns.filter(c=>c.kind.month).length;
- const pick=pickColumn(columns,options.preferYear||'2024');
+ const pick=pickColumn(columns,options.preferYear);
  return {ok:true,defaultColumn:pick.index,years,months,index:idx,transposed,regionCols,classes,columns,rows:rowsOut,counts,level,headerRows:headRows.length};
 }
 // 지도용 결과 만들기
+// 구로 나뉜 시: 구 → 시 (시 코드는 앞 4자리 + 0, 행정표준코드)
+function cityOf(idx,rec){const m=rec&&rec.name.match(/^(.+?시)(.+구)$/);if(!m||!idx.cities.has(rec.sido_name+'|'+m[1]))return null;return {code:rec.code.slice(0,4)+'0',name:m[1],sido_name:rec.sido_name,sido:rec.sido};}
+function sigunList(idx){if(idx._sigun)return idx._sigun;const out=[],seen=new Set();for(const r of idx.ref){const c=cityOf(idx,r);const k=c||r;if(seen.has(k.code))continue;seen.add(k.code);out.push({code:k.code,name:k.name,sido_name:k.sido_name,sido:r.sido});}return idx._sigun=out;}
 function build(parsed,choice={}){
  const idx=parsed.index,level=choice.level||parsed.level,col=choice.column??parsed.defaultColumn;
  const filters=Object.assign(Object.fromEntries(parsed.classes.map(k=>[k.index,k.default])),choice.filters||{});
  const colInfo=parsed.columns.find(c=>c.index===col);
  const keep=parsed.rows.filter(x=>parsed.classes.every(k=>x.cls[k.index]===filters[k.index]));
- const out=new Map(),problems=[],dup=[],skipped=[],cityRows=[],notes=[];
+ const out=new Map(),problems=[],dup=[],skipped=[],cityRows=[],notes=[],guSeen=new Set();
  const sggSet=new Set(keep.filter(x=>x.res.kind==='sgg').map(x=>x.res.rec.code));
  for(const x of keep){const r=x.res;
   let rec=null;
@@ -171,6 +176,11 @@ function build(parsed,choice={}){
    if(r.kind==='sido')rec={code:r.sido.code,name:r.sido.name,sido_name:r.sido.name};
    else if(r.kind==='aggregate'){skipped.push(x);continue;}
    else continue; // 시군구 행은 시도 지도에서 쓰지 않음
+  }else if(level==='sigun'){
+   if(r.kind==='sgg'){const c=cityOf(idx,r.rec);if(c){guSeen.add(c.code);continue;}rec={code:r.rec.code,name:r.rec.name,sido_name:r.rec.sido_name};}
+   else if(r.kind==='city'){const c=cityOf(idx,r.children[0]);rec={code:c.code,name:c.name,sido_name:c.sido_name};}
+   else if(r.kind==='sido'&&squeeze(r.sido.name)==='세종특별자치시'){const s=idx.ref.find(z=>z.sido==='36');if(s&&!sggSet.has(s.code))rec={code:s.code,name:s.name,sido_name:s.sido_name};else{skipped.push(x);continue;}}
+   else if(r.kind==='sido'||r.kind==='aggregate'){skipped.push(x);continue;}
   }else{
    if(r.kind==='sgg')rec={code:r.rec.code,name:r.rec.name,sido_name:r.rec.sido_name};
    else if(r.kind==='sido'&&squeeze(r.sido.name)==='세종특별자치시'){const s=idx.ref.find(z=>z.sido==='36');if(s&&!sggSet.has(s.code))rec={code:s.code,name:s.name,sido_name:s.sido_name};else{skipped.push(x);continue;}}
@@ -190,17 +200,20 @@ function build(parsed,choice={}){
  // 기대 지역 수
  const sidos=[...new Set(records.map(r=>r.sido_name))];
  let expected=[];
+ const base=level==='sigun'?sigunList(idx):idx.ref;
  if(level==='sido')expected=idx.sidoRef.map(s=>({code:s.code,name:s.name,sido_name:s.name}));
- else if(sidos.length>=10)expected=idx.ref;
- else expected=idx.ref.filter(r=>sidos.includes(r.sido_name));
+ else if(sidos.length>=10)expected=base;
+ else expected=base.filter(r=>sidos.includes(r.sido_name));
+ // 시군 지도에서 구 값만 있고 시 값이 없는 시
+ if(level==='sigun')for(const c of guSeen)if(!out.has(c)){const k=sigunList(idx).find(z=>z.code===c);problems.push({row:0,source:k?k.name:c,why:'구별 값만 있고 시 전체 값이 없어요. 시군구 252 지도를 쓰세요'});}
  const have=new Set(records.map(r=>r.code));
  const missing=expected.filter(e=>!have.has(e.code));
  const empty=records.filter(r=>r.value==='');
  const textValues=records.filter(r=>r.kind==='text');
- const scopeName=level==='sido'?'전국 17개 시도':sidos.length>=10?'전국 시군구 252곳':sidos.join('·')+' 시군구';
+ const scopeName=level==='sido'?'전국 17개 시도':level==='sigun'?(sidos.length>=10?'전국 시군 229곳':sidos.join('·')+' 시군'):sidos.length>=10?'전국 시군구 252곳':sidos.join('·')+' 시군구';
  const ok=records.length>0&&!dup.length&&!problems.length&&!textValues.length;
  const status=!records.length?'stop':!ok?'stop':(missing.length||empty.length||cityRows.some(c=>!c.filled))?'check':'good';
- return {level,column:colInfo,filters,records,expected:expected.length,missing,empty,dup,problems,skipped,cityRows,notes:[...new Set(notes)],scopeName,status,boundary:level==='sido'?'대한민국 시도(~2026.06.30.) 17개':'대한민국 시군구(2025) 252개'};
+ return {level,column:colInfo,filters,records,expected:expected.length,missing,empty,dup,problems,skipped,cityRows,notes:[...new Set(notes)],scopeName,status,boundary:level==='sido'?'대한민국 시도(~2026.06.30.) 17개':level==='sigun'?'시군 229개(2025, 구를 시로 합친 경계)':'대한민국 시군구(2025) 252개'};
 }
 function toCSV(result){
  const q=v=>{const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
@@ -208,6 +221,6 @@ function toCSV(result){
  const lines=['code,name,sido_name,value,item',...result.records.map(r=>[r.code,r.name,r.sido_name,r.value,item].map(q).join(','))];
  return '\uFEFF'+lines.join('\r\n')+'\r\n';
 }
-const api={columnKind,pickColumn,readMeta,clean,stripCode,tidyLabel,toNumber,buildIndex,resolveRow,parse,build,toCSV,fillMerges};
+const api={sigunList,cityOf,columnKind,pickColumn,readMeta,clean,stripCode,tidyLabel,toNumber,buildIndex,resolveRow,parse,build,toCSV,fillMerges};
 if(typeof module!=='undefined')module.exports=api;else root.RegionMatch=api;
 })(globalThis);

@@ -15,7 +15,7 @@ ok('실제 KOSIS 원본 A(전남 22·코드포함·통합특별시 3단) → 22/
  assert.equal(b.status,'good');assert.equal(b.records.length,22);assert.equal(val(b,'화순군').code,'46790');assert.equal(val(b,'화순군').value,30.9);assert.match(b.column.label,/2024/);});
 ok('실제 KOSIS 원본 B(시도 17) → 17/17, 광주·전남 따로',()=>{const {rows,merges}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('B')&&n.endsWith('.xlsx'))));const {b}=run(rows,merges);
  assert.equal(b.level,'sido');assert.equal(b.records.length,17);assert.equal(val(b,'광주광역시').code,'29');assert.equal(val(b,'전라남도').code,'46');});
-ok('합계출산율 화면 복사(주석 번호 "2) 세종", 연도 3열) → 17/17, 기본 2024열',()=>{const rows=C.parseDelimited(fs.readFileSync(path.join(F,'real-kosis-screen/tfr_sido_default.tsv'),'utf8'));const {b}=run(rows,[]);
+ok('합계출산율 화면 복사(주석 번호 "2) 세종", 연도 3열) → 17/17, 기본은 가장 최근 연도, 2024열도 고를 수 있음',()=>{const rows=C.parseDelimited(fs.readFileSync(path.join(F,'real-kosis-screen/tfr_sido_default.tsv'),'utf8'));const p0=M.parse(rows,ref,sref);assert.equal(p0.columns.find(c=>c.index===p0.defaultColumn).label,'2025');const c24=p0.columns.find(c=>c.label==='2024').index;const {b}=run(rows,[],{column:c24});
  assert.equal(b.status,'good');assert.equal(b.records.length,17);assert.equal(b.column.label,'2024');assert.equal(val(b,'세종특별자치시').value,1.028);assert.equal(val(b,'서울특별시').value,0.581);});
 const op=fs.readFileSync(path.join(F,'real-kosis-screen/oneperson_2025_rows.txt'),'utf8').trim().split('\n').map(l=>l.split(' ').map(x=>x.replace('경남_진해시','경남 진해시')));
 const head=[['행정구역별(1)','행정구역별(2)','행정구역별(3)','2025','2025','2025'],['','','','1인가구비율 (A÷B×100) (%)','1인가구 (A) (가구)','일반가구 (B) (가구)']];
@@ -32,10 +32,16 @@ ok('CSV는 code,name,sido_name,value,item 다섯 열',()=>{const {rows,merges}=x
 ok('값 열 자동 고르기: 2024·비율 우선, 월별·인원수는 뒤로',()=>{
  const k=M.columnKind;assert.equal(k('2024 · 고령인구비율 (A÷B×100) (%)').rate,true);assert.equal(k('1인가구 (A) (가구)').count,true);assert.equal(k('2026.11').month,true);assert.equal(k('합계출산율').rate,true);
  const cols=['2025 · 1인가구 (A) (가구)','2025 · 1인가구비율 (A÷B×100) (%)','2025 · 일반가구 (B) (가구)'].map((label,i)=>({index:i,label,kind:k(label)}));assert.equal(M.pickColumn(cols).index,1);
- const yrs=['2023','2024','2025'].map((label,i)=>({index:i,label,kind:k(label)}));assert.equal(M.pickColumn(yrs).index,1);});
+ const yrs=['2023','2024','2025'].map((label,i)=>({index:i,label,kind:k(label)}));assert.equal(M.pickColumn(yrs).index,2);assert.equal(M.pickColumn(yrs,'2024').index,1);});
 ok('메타정보 시트에서 제목·작성기관·단위 읽기',()=>{const m=M.readMeta([['○ 통계표ID','DT_1YL20631'],['○ 통계표명','고령인구비율(시도/시/군/구)'],['○ 조회기간','[년] 2024~2024  '],['○ 출처','행정안전부(주민과)'],['○ 단위','%']]);
  assert.equal(m.title,'고령인구비율(시도/시/군/구)');assert.equal(m.source,'행정안전부');assert.equal(m.unit,'%');assert.match(m.period,/2024/);});
 ok('실제 원본 A의 메타정보 시트도 읽힘',()=>{const wb=X.read(new Uint8Array(fs.readFileSync(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))))),{type:'array'});const ms=wb.SheetNames.find(n=>/메타/.test(n));assert.ok(ms,'메타정보 시트');
  const m=M.readMeta(X.utils.sheet_to_json(wb.Sheets[ms],{header:1,defval:''}));assert.match(m.title,/고령인구비율/);assert.equal(m.source,'행정안전부');});
 ok('월별 표는 months로 알려 줌',()=>{const rows=[['행정구역별','2026.07','2026.08'],['전라남도',27.1,27.2],['광주광역시',17.0,17.1]];const p=M.parse(rows,ref,sref);assert.ok(p.ok);assert.equal(p.months,2);});
+ok('구로 나뉜 시가 시 값만 있으면 시군 229 지도로 229/229 (비율·인원수 모두)',()=>{const p=M.parse([...head,...op],ref,sref);const b=M.build(p,{level:'sigun'});
+ assert.equal(b.status,'good');assert.equal(b.records.length,229);assert.equal(b.expected,229);assert.equal(val(b,'수원시').code,'41110');assert.equal(val(b,'창원시').code,'48120');assert.equal(val(b,'화순군').value,38.2);
+ const cnt=M.build(p,{level:'sigun',column:p.columns.find(c=>/가구\)$/.test(c.label)&&/1인가구 \(A\)/.test(c.label)).index});assert.equal(cnt.records.length,229);assert.equal(cnt.status,'good');});
+ok('시군 229 기준 코드 = 제공하는 경계 파일 코드',()=>{const idx=M.buildIndex(ref,sref);const L=M.sigunList(idx);const g=JSON.parse(fs.readFileSync(path.join(T,'sigun-2025.geojson'),'utf8'));
+ assert.equal(L.length,229);assert.equal(g.features.length,229);const gc=new Set(g.features.map(f=>f.properties.code));assert.ok(L.every(x=>gc.has(x.code)));});
+ok('구 값만 있는 표는 시군 229에서 멈추고 252를 권함',()=>{const {rows,merges}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))));const rr=[['시도','시군구','2024'],['경기도','수원시장안구',10],['경기도','수원시권선구',11]];const p=M.parse(rr,ref,sref);const b=M.build(p,{level:'sigun'});assert.equal(b.status,'stop');assert.match(b.problems[0].why,/252/);});
 console.log(`region-match: ${n} tests passed`);
