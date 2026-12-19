@@ -1,0 +1,32 @@
+// 간편 변환기(region-match.js) 회귀 테스트: 실제 KOSIS 원본·화면 표로 지역 이름 → e-GIS 코드 연결을 확인
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const T=path.resolve(__dirname,'../../kosis-egis-tool');
+const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(T,'vendor/xlsx-0.20.3.full.min.js'),'utf8'),ctx);const X=ctx.XLSX;
+const M=require(path.join(T,'region-match.js')),C=require(path.join(T,'core.js'));
+const ref=require(path.join(T,'reference.json')),sref=require(path.join(T,'sido-reference.json'));
+const F=path.join(__dirname,'fixtures');
+const xlsx=f=>{const wb=X.read(new Uint8Array(fs.readFileSync(f)),{type:'array'});const sh=wb.Sheets[wb.SheetNames[0]];return {rows:X.utils.sheet_to_json(sh,{header:1,defval:'',raw:true}),merges:sh['!merges']||[]};};
+const run=(rows,merges,choice={})=>{const p=M.parse(rows,ref,sref,{merges});assert.ok(p.ok,p.error);return {p,b:M.build(p,choice)};};
+const val=(b,name,sido)=>b.records.find(r=>r.name===name&&(!sido||r.sido_name===sido));
+let n=0;const ok=(name,fn)=>{fn();n++;console.log('✓',name);};
+
+const real=fs.readdirSync(path.join(F,'real-2024'));
+ok('실제 KOSIS 원본 A(전남 22·코드포함·통합특별시 3단) → 22/22',()=>{const {rows,merges}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))));const {b}=run(rows,merges);
+ assert.equal(b.status,'good');assert.equal(b.records.length,22);assert.equal(val(b,'화순군').code,'46790');assert.equal(val(b,'화순군').value,30.9);assert.match(b.column.label,/2024/);});
+ok('실제 KOSIS 원본 B(시도 17) → 17/17, 광주·전남 따로',()=>{const {rows,merges}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('B')&&n.endsWith('.xlsx'))));const {b}=run(rows,merges);
+ assert.equal(b.level,'sido');assert.equal(b.records.length,17);assert.equal(val(b,'광주광역시').code,'29');assert.equal(val(b,'전라남도').code,'46');});
+ok('합계출산율 화면 복사(주석 번호 "2) 세종", 연도 3열) → 17/17, 기본 2024열',()=>{const rows=C.parseDelimited(fs.readFileSync(path.join(F,'real-kosis-screen/tfr_sido_default.tsv'),'utf8'));const {b}=run(rows,[]);
+ assert.equal(b.status,'good');assert.equal(b.records.length,17);assert.equal(b.column.label,'2024');assert.equal(val(b,'세종특별자치시').value,1.028);assert.equal(val(b,'서울특별시').value,0.581);});
+const op=fs.readFileSync(path.join(F,'real-kosis-screen/oneperson_2025_rows.txt'),'utf8').trim().split('\n').map(l=>l.split(' ').map(x=>x.replace('경남_진해시','경남 진해시')));
+const head=[['행정구역별(1)','행정구역별(2)','행정구역별(3)','2025','2025','2025'],['','','','1인가구비율 (A÷B×100) (%)','1인가구 (A) (가구)','일반가구 (B) (가구)']];
+ok('1인가구비율 전국(통합특별시·일반구 있는 시) → 217/252, 시 12곳 안내',()=>{const {b}=run([...head,...op],[]);
+ assert.equal(b.status,'check');assert.equal(b.records.length,217);assert.equal(b.cityRows.length,12);assert.equal(b.problems.length,0);assert.equal(b.dup.length,0);
+ assert.equal(val(b,'광주시','경기도').code,'41610');assert.equal(val(b,'세종시').code,'36110');assert.equal(val(b,'군위군').code,'27720');assert.equal(val(b,'화순군').value,38.2);
+ assert.ok(b.notes.some(t=>/진해시/.test(t)));assert.equal(val(b,'중구','부산광역시').value,57.5);});
+ok('같은 표, 시 값을 구에 칠하기 켜면 252/252',()=>{const {b}=run([...head,...op],[],{cityToGu:true});assert.equal(b.status,'good');assert.equal(b.records.length,252);assert.equal(val(b,'수원시장안구').value,val(b,'수원시영통구').value);});
+ok('화면 복사처럼 위 칸이 빈칸이어도 같은 결과',()=>{let prev='';const blank=op.map(r=>{const o=r.slice();if(r[0]===prev)o[0]='';prev=r[0];return o;});const {b}=run([...head,...blank],[]);assert.equal(b.records.length,217);assert.equal(b.problems.length,0);});
+ok('지역이 없는 표는 멈추고 이유를 알려줌',()=>{const p=M.parse([['이름','나이'],['가',17]],ref,sref);assert.equal(p.ok,false);});
+ok('분류(성별) 열이 있으면 "계"가 기본',()=>{const {rows}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))));const g=[[...rows[0].slice(0,3),'성별(1)',rows[0][3]],[...rows[1].slice(0,3),'',rows[1][3]]];
+ for(const r of rows.slice(2))for(const s of ['0 계','1 남자','2 여자'])g.push([...r.slice(0,3),s,s==='0 계'?r[3]:1]);const {p,b}=run(g,[]);assert.equal(p.classes[0].default,'계');assert.equal(val(b,'화순군').value,30.9);assert.equal(b.dup.length,0);});
+ok('CSV는 code,name,sido_name,value,item 다섯 열',()=>{const {rows,merges}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))));const {b}=run(rows,merges);const csv=M.toCSV(b);assert.ok(csv.startsWith('\uFEFFcode,name,sido_name,value,item'));assert.equal(csv.trim().split('\r\n').length,23);});
+console.log(`region-match: ${n} tests passed`);
