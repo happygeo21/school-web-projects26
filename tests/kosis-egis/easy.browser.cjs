@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../..');
 const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404).end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html');res.end(fs.readFileSync(f));});
 const real=path.join(__dirname,'fixtures/real-2024'),pick=p=>path.join(real,fs.readdirSync(real).find(n=>n.startsWith(p)&&n.endsWith('.xlsx')));
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true});let passed=0;
-try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptDownloads:true,viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptDownloads:true,viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
  await page.goto('http://127.0.0.1:'+server.address().port+'/kosis-egis/easy.html');
  for(const [p,count,boundary] of [['A',22,'시군구'],['B',17,'시도']]){
   await page.locator('#file').setInputFiles(pick(p));await page.waitForFunction(()=>!document.getElementById('s3').hidden&&!document.getElementById('dl').disabled);
