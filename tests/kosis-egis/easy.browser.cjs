@@ -1,0 +1,20 @@
+// 간편 변환기 브라우저 점검: 390·820·1365px에서 실제 KOSIS 원본 넣기 → 결과 → CSV 받기, 콘솔 오류·가로 넘침 없음
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright'),C=require('../../kosis-egis-tool/core.js');
+const root=path.resolve(__dirname,'../..');
+const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404).end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html');res.end(fs.readFileSync(f));});
+const real=path.join(__dirname,'fixtures/real-2024'),pick=p=>path.join(real,fs.readdirSync(real).find(n=>n.startsWith(p)&&n.endsWith('.xlsx')));
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true});let passed=0;
+try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptDownloads:true,viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await page.goto('http://127.0.0.1:'+server.address().port+'/kosis-egis/easy.html');
+ for(const [p,count,boundary] of [['A',22,'시군구'],['B',17,'시도']]){
+  await page.locator('#file').setInputFiles(pick(p));await page.waitForFunction(()=>!document.getElementById('s3').hidden&&!document.getElementById('dl').disabled);
+  assert.match(await page.locator('#status').innerText(),/바로 쓸 수 있어요/);assert.match(await page.locator('#facts').innerText(),new RegExp(`${count} / ${count}곳`));assert.match(await page.locator('#bName').innerText(),new RegExp(boundary));
+  const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));
+  assert.deepEqual(rows[0],['code','name','sido_name','value','item']);assert.equal(rows.length,count+1);
+  if(p==='A')assert.deepEqual(rows.find(r=>r[1]==='화순군').slice(0,4),['46790','화순군','전라남도','30.9']);
+  const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(over<=1,`가로 넘침 ${over}px at ${width}`);passed++;}
+ await page.locator('summary').first().click();await page.locator('#paste').fill('이름\t나이\n가\t17');await page.locator('#readPaste').click();
+ assert.match(await page.locator('#msg').innerText(),/찾지 못했어요/);assert.equal(await page.locator('#s3').isHidden(),true);
+ assert.deepEqual(errors,[],'콘솔 오류 at '+width);await page.close();passed++;}
+console.log(JSON.stringify({passed,scope:'Chromium viewport simulation; not a real phone'}));}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
