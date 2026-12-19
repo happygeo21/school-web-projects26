@@ -29,4 +29,13 @@ ok('지역이 없는 표는 멈추고 이유를 알려줌',()=>{const p=M.parse(
 ok('분류(성별) 열이 있으면 "계"가 기본',()=>{const {rows}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))));const g=[[...rows[0].slice(0,3),'성별(1)',rows[0][3]],[...rows[1].slice(0,3),'',rows[1][3]]];
  for(const r of rows.slice(2))for(const s of ['0 계','1 남자','2 여자'])g.push([...r.slice(0,3),s,s==='0 계'?r[3]:1]);const {p,b}=run(g,[]);assert.equal(p.classes[0].default,'계');assert.equal(val(b,'화순군').value,30.9);assert.equal(b.dup.length,0);});
 ok('CSV는 code,name,sido_name,value,item 다섯 열',()=>{const {rows,merges}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))));const {b}=run(rows,merges);const csv=M.toCSV(b);assert.ok(csv.startsWith('\uFEFFcode,name,sido_name,value,item'));assert.equal(csv.trim().split('\r\n').length,23);});
+ok('값 열 자동 고르기: 2024·비율 우선, 월별·인원수는 뒤로',()=>{
+ const k=M.columnKind;assert.equal(k('2024 · 고령인구비율 (A÷B×100) (%)').rate,true);assert.equal(k('1인가구 (A) (가구)').count,true);assert.equal(k('2026.11').month,true);assert.equal(k('합계출산율').rate,true);
+ const cols=['2025 · 1인가구 (A) (가구)','2025 · 1인가구비율 (A÷B×100) (%)','2025 · 일반가구 (B) (가구)'].map((label,i)=>({index:i,label,kind:k(label)}));assert.equal(M.pickColumn(cols).index,1);
+ const yrs=['2023','2024','2025'].map((label,i)=>({index:i,label,kind:k(label)}));assert.equal(M.pickColumn(yrs).index,1);});
+ok('메타정보 시트에서 제목·작성기관·단위 읽기',()=>{const m=M.readMeta([['○ 통계표ID','DT_1YL20631'],['○ 통계표명','고령인구비율(시도/시/군/구)'],['○ 조회기간','[년] 2024~2024  '],['○ 출처','행정안전부(주민과)'],['○ 단위','%']]);
+ assert.equal(m.title,'고령인구비율(시도/시/군/구)');assert.equal(m.source,'행정안전부');assert.equal(m.unit,'%');assert.match(m.period,/2024/);});
+ok('실제 원본 A의 메타정보 시트도 읽힘',()=>{const wb=X.read(new Uint8Array(fs.readFileSync(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))))),{type:'array'});const ms=wb.SheetNames.find(n=>/메타/.test(n));assert.ok(ms,'메타정보 시트');
+ const m=M.readMeta(X.utils.sheet_to_json(wb.Sheets[ms],{header:1,defval:''}));assert.match(m.title,/고령인구비율/);assert.equal(m.source,'행정안전부');});
+ok('월별 표는 months로 알려 줌',()=>{const rows=[['행정구역별','2026.07','2026.08'],['전라남도',27.1,27.2],['광주광역시',17.0,17.1]];const p=M.parse(rows,ref,sref);assert.ok(p.ok);assert.equal(p.months,2);});
 console.log(`region-match: ${n} tests passed`);

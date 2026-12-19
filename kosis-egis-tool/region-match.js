@@ -84,6 +84,16 @@ function resolveRow(idx,cells,context){
  if(cand.length>1)return {kind:'ambiguous',tokens,candidates:cand,reason:'같은 이름이 여러 시도에 있어요'};
  return {kind:'unknown',tokens};
 }
+// 값 열의 성격: 비율·평균이면 시 값을 구에 칠해도 되고, 인원수·합계면 안 됨
+const RATE=/(율(?=$|[\s(·)%,])|%|‰|지수|평균|밀도|비중|자립도|당(?=$|[\s(·)])|1인당|천명당|만명당)/;
+const COUNT=/(\((명|가구|개|건|원|천원|백만원|호|대|㎡|천㎡|ha|km²)\)|인구수|가구수|사업체수|종사자수|(^|\s)수(?=$|[\s(]))/;
+const MONTH=/((19|20)\d{2})\s*[.\-/년]\s*(0?[1-9]|1[0-2])(\s*월)?(?!\d)/;
+const YEAR=/(^|\D)((19|20)\d{2})(\D|$)/;
+function columnKind(label){const l=String(label||'');return {rate:RATE.test(l)&&!/\((명|가구|개|건)\)/.test(l),count:COUNT.test(l)&&!RATE.test(l),month:MONTH.test(l),year:(l.match(YEAR)||[])[2]||''};}
+function pickColumn(columns,prefer='2024'){
+ let best=null,bs=-1e9;columns.forEach((c,i)=>{const k=columnKind(c.label);let s=-i*0.01;if(k.year===prefer)s+=4;if(k.month)s-=3;if(k.rate)s+=2;if(k.count)s-=1;if(s>bs){bs=s;best=c;}});return best||columns[0];}
+// KOSIS 엑셀 '메타정보' 시트 → 표 이름·출처·기간·단위
+function readMeta(rows){const m={};for(const r of rows||[]){const k=clean(r[0]).replace(/^○\s*/,''),v=clean(r[1]);if(!v)continue;if(k==='통계표명')m.title=v;else if(k==='출처')m.source=v.replace(/\(.*?\)$/,'').trim();else if(k==='조회기간')m.period=v;else if(k==='단위')m.unit=v;else if(k==='통계표ID')m.id=v;}return m;}
 function transpose(rows){const w=Math.max(0,...rows.map(r=>r.length));return Array.from({length:w},(_,c)=>rows.map(r=>r[c]??''));}
 function fillMerges(rows,merges){
  const out=rows.map(r=>r.slice());
@@ -142,8 +152,10 @@ function parse(rows,ref,sidoRef,options={}){
  }
  const counts={sgg:rowsOut.filter(x=>x.res.kind==='sgg').length,sido:rowsOut.filter(x=>x.res.kind==='sido').length};
  const level=options.level||(counts.sgg>=Math.max(2,counts.sido)?'sgg':'sido');
- const pref=columns.find(c=>/(^|\D)2024(\D|$)/.test(c.label));
- return {ok:true,defaultColumn:(pref||columns[0]).index,index:idx,transposed,regionCols,classes,columns,rows:rowsOut,counts,level,headerRows:headRows.length};
+ columns.forEach(c=>c.kind=columnKind(c.label));
+ const years=[...new Set(columns.map(c=>c.kind.year).filter(Boolean))],months=columns.filter(c=>c.kind.month).length;
+ const pick=pickColumn(columns,options.preferYear||'2024');
+ return {ok:true,defaultColumn:pick.index,years,months,index:idx,transposed,regionCols,classes,columns,rows:rowsOut,counts,level,headerRows:headRows.length};
 }
 // 지도용 결과 만들기
 function build(parsed,choice={}){
@@ -196,6 +208,6 @@ function toCSV(result){
  const lines=['code,name,sido_name,value,item',...result.records.map(r=>[r.code,r.name,r.sido_name,r.value,item].map(q).join(','))];
  return '\uFEFF'+lines.join('\r\n')+'\r\n';
 }
-const api={clean,stripCode,tidyLabel,toNumber,buildIndex,resolveRow,parse,build,toCSV,fillMerges};
+const api={columnKind,pickColumn,readMeta,clean,stripCode,tidyLabel,toNumber,buildIndex,resolveRow,parse,build,toCSV,fillMerges};
 if(typeof module!=='undefined')module.exports=api;else root.RegionMatch=api;
 })(globalThis);
