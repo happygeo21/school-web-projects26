@@ -12,6 +12,7 @@ try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptD
   assert.match(await page.locator('#status').innerText(),/바로 쓸 수 있어요/);assert.match(await page.locator('#facts').innerText(),new RegExp(`${count} / ${count}곳`));assert.match(await page.locator('#bName').innerText(),new RegExp(boundary));
   const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));
   assert.deepEqual(rows[0],['code','name','sido_name','value','item']);assert.equal(rows.length,count+1);
+  assert.equal(await page.locator('#levelBox').isHidden(),true,'지도 단위는 한 단위 자료에서 숨김');assert.equal(await page.locator('#cityBox').isHidden(),true,'시 값 칠하기는 필요할 때만');
   if(p==='A')assert.deepEqual(rows.find(r=>r[1]==='화순군').slice(0,4),['46790','화순군','전라남도','30.9']);
   const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(over<=1,`가로 넘침 ${over}px at ${width}`);passed++;}
  await page.locator('summary').first().click();await page.locator('#paste').fill('이름\t나이\n가\t17');await page.locator('#readPaste').click();
