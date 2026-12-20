@@ -129,7 +129,9 @@ function render(auto){
  st.className='status '+shown;st.textContent=head;
  $('facts').innerHTML=`<div>e-GIS에서 고를 경계<b>${esc(r.boundary)}</b></div><div>코드를 붙인 지역<b>${r.records.length} / ${r.expected}곳</b></div><div>값이 있는 지역<b>${filled}곳</b></div><div>지도에 칠할 값<b>${esc(c.label)}</b></div>`;
  const items=[];
+ if(r.onlySido)items.push('이 표는 <b>시도 값만</b> 보여요. 시군구 252 지도를 그리려면 KOSIS <b>조회설정 → 행정구역별</b>에서 <b>2레벨·3레벨</b>까지 체크하고 [조회]를 누른 뒤 다시 넣으세요.');
  if(parsed.months)items.push('이 표는 <b>월별 값</b>이에요. KOSIS 조회설정에서 월을 해제하고 <b>한 해 연간</b> 값으로 다시 받는 것이 좋아요.');
+ else if(parsed.halves)items.push(`이 표는 <b>반기 값</b>(1/2 = 1~6월, 2/2 = 7~12월)이에요. <b>${esc(c.label)}</b> 값을 골랐어요. 다른 해와 비교할 때는 같은 반기끼리 비교하세요.`);
  else if(parsed.years.length>1)items.push(`표에 여러 해(${esc(parsed.years.join('·'))}) 값이 있어서 <b>${esc(kind.year||c.label)}</b> 값을 골랐어요.`);
  const yn=yearNote(kind.year,r.level);if(yn)items.push(yn);
  const nonYear=parsed.columns.filter(x=>!(x.kind&&x.kind.year)).length;
