@@ -55,7 +55,7 @@ try{
   await page.locator('#check1').waitFor({state:'attached'});
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
   assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
-  assert.match(await page.locator('#requirements').textContent(),/단일 PDF 1개/);
+  assert.match(await page.locator('#requirements').evaluate(el=>el.closest('section').textContent),/단일 PDF 1개/);
   const [urbanDownload]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
   const urbanHtml=fs.readFileSync(await urbanDownload.path(),'utf8');assert.match(urbanHtml,/고령친화도시/);assert.match(urbanHtml,/data:image\//);
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('button[onclick="printExample(\'report\')"]').click()]);
