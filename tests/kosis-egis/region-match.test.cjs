@@ -62,4 +62,64 @@ ok('구로 나뉜 시가 시 값만 있으면 시군 229 지도로 229/229 (비�
 ok('시군 229 기준 코드 = 제공하는 경계 파일 코드',()=>{const idx=M.buildIndex(ref,sref);const L=M.sigunList(idx);const g=JSON.parse(fs.readFileSync(path.join(T,'sigun-2025.geojson'),'utf8'));
  assert.equal(L.length,229);assert.equal(g.features.length,229);const gc=new Set(g.features.map(f=>f.properties.code));assert.ok(L.every(x=>gc.has(x.code)));});
 ok('구 값만 있는 표는 시군 229에서 멈추고 252를 권함',()=>{const {rows,merges}=xlsx(path.join(F,'real-2024',real.find(n=>n.startsWith('A')&&n.endsWith('.xlsx'))));const rr=[['시도','시군구','2024'],['경기도','수원시장안구',10],['경기도','수원시권선구',11]];const p=M.parse(rr,ref,sref);const b=M.build(p,{level:'sigun'});assert.equal(b.status,'stop');assert.match(b.problems[0].why,/252/);});
+ok('실제 KOSIS 소비실적 원본(시도 17·통계 6열) → 총계·산업·건물·수송·발전·계(발전제외) 6개 열 전체 보존, X·-는 빈칸',()=>{
+ const wb=X.read(new Uint8Array(fs.readFileSync(path.join(F,'real-kosis-screen/consumption-2024-sido17-multicol.xlsx'))),{type:'array'});
+ const sh=wb.Sheets['데이터'];const rows=X.utils.sheet_to_json(sh,{header:1,defval:'',raw:true});
+ const p=M.parse(rows,ref,sref,{merges:sh['!merges']||[]});assert.ok(p.ok,p.error);
+ assert.deepEqual(p.columns.map(c=>c.name),['2024 · 총계','2024 · 산업','2024 · 건물','2024 · 수송','2024 · 발전','2024 · 계(발전제외)']);
+ assert.equal(p.defaultColumn,p.columns[0].index);
+ const b=M.build(p);
+ assert.equal(b.status,'check'); // 대표 열(총계)에 X 6곳 → 받을 수 있지만 확인 필요
+ assert.equal(b.records.length,17);assert.equal(b.expected,17);assert.equal(b.dup.length,0);assert.equal(b.problems.length,0);
+ assert.deepEqual(b.metrics.map(m=>[m.name,m.valid,m.blank,m.x,m.dash]),[['2024 · 총계',11,6,6,0],['2024 · 산업',17,0,0,0],['2024 · 건물',17,0,0,0],['2024 · 수송',17,0,0,0],['2024 · 발전',8,9,6,3],['2024 · 계(발전제외)',17,0,0,0]]);
+ const [cTot,cInd,cBld,cTra,cPow,cExc]=p.columns.map(c=>c.index);
+ const seoul=val(b,'서울특별시'),daegu=val(b,'대구광역시'),chungnam=val(b,'충청남도');
+ assert.equal(seoul.value,'');assert.equal(seoul.raws[cTot],'X');
+ assert.deepEqual(seoul.values,{[cTot]:'',[cInd]:370535,[cBld]:1171587,[cTra]:925021,[cPow]:'',[cExc]:2467143});
+ assert.equal(daegu.values[cPow],'');assert.equal(daegu.raws[cPow],'-');assert.equal(daegu.values[cTot],1234019);
+ assert.equal(chungnam.value,43363291);assert.equal(chungnam.values[cPow],19787106);
+ const csv=M.toCSV(b);
+ assert.ok(csv.startsWith('\uFEFFcode,name,sido_name,2024 · 총계,2024 · 산업,2024 · 건물,2024 · 수송,2024 · 발전,2024 · 계(발전제외)\r\n'));
+ const out=C.parseDelimited(csv.slice(1));assert.equal(out.length,18);assert.equal(out[0].length,9);
+ assert.deepEqual(out.find(r=>r[1]==='서울특별시'),['11','서울특별시','서울특별시','','370535','1171587','925021','','2467143']);
+ assert.deepEqual(out.find(r=>r[1]==='대구광역시').slice(3),['1234019','1062724','91553','79742','','1234019']);
+ // 대표 열을 바꿔도 내보내는 표(모든 열)는 그대로, records[].value만 바뀜
+ const b2=M.build(p,{column:cInd});assert.equal(b2.column.name,'2024 · 산업');assert.equal(M.toCSV(b2),M.toCSV(b));assert.equal(val(b2,'서울특별시').value,370535);
+ // 구글 시트용 TSV: BOM 없음, CSV와 같은 표(탭 구분)
+ const tsv=M.toTSV(b);assert.ok(!tsv.startsWith('\uFEFF'));const tl=tsv.trim().split('\n');assert.equal(tl.length,18);
+ assert.equal(tl[0],'code\tname\tsido_name\t2024 · 총계\t2024 · 산업\t2024 · 건물\t2024 · 수송\t2024 · 발전\t2024 · 계(발전제외)');
+ assert.deepEqual(tl.find(l=>l.startsWith('11\t')).split('\t'),['11','서울특별시','서울특별시','','370535','1171587','925021','','2467143']);
+});
+ok('1인가구 표(통계 3열) → CSV에 세 통계 열이 모두 담기고 대표 열을 바꿔도 표가 같음',()=>{
+ const {p,b}=run([...head,...op],[],{level:'sigun'});
+ assert.deepEqual(b.metrics.map(m=>m.name),['2025 · 1인가구비율 (A÷B×100) (%)','2025 · 1인가구 (A) (가구)','2025 · 일반가구 (B) (가구)']);
+ const rows=C.parseDelimited(M.toCSV(b).slice(1));assert.deepEqual(rows[0],['code','name','sido_name','2025 · 1인가구비율 (A÷B×100) (%)','2025 · 1인가구 (A) (가구)','2025 · 일반가구 (B) (가구)']);
+ assert.deepEqual(rows.find(r=>r[1]==='수원시'),['41110','수원시','경기도','36.5','186214','510479']);
+ const other=M.build(p,{level:'sigun',column:p.columns[2].index});assert.equal(M.toCSV(other),M.toCSV(b));assert.equal(val(other,'수원시').value,510479);
+});
+ok('다중 열 중복 행: 한쪽만 빈 열은 값이 있는 쪽 채택, 같은 값은 한 줄로',()=>{
+ const rows=[['지역별','2024','2024'],['','총계','산업'],['서울특별시','X','100'],['부산광역시',10,'-'],['부산광역시','-',20],['대구광역시',1,2],['대구광역시',1,2]];
+ const p=M.parse(rows,ref,sref);assert.ok(p.ok,p.error);const b=M.build(p);
+ assert.equal(b.dup.length,0);assert.equal(b.records.length,3);assert.equal(b.status,'check');
+ const busan=b.records.find(r=>r.name==='부산광역시');assert.deepEqual([busan.values[p.columns[0].index],busan.values[p.columns[1].index]],[10,20]);
+});
+ok('다중 열 중복 행: 통계값이 서로 다르거나 비밀보호(X)와 숫자가 겹치면 중단(dup)',()=>{
+ const rows=[['지역별','2024','2024'],['','총계','산업'],['서울특별시','X',100],['서울특별시',50,100],['부산광역시',10,20],['부산광역시',10,30]];
+ const p=M.parse(rows,ref,sref);assert.ok(p.ok,p.error);const b=M.build(p);
+ assert.equal(b.dup.length,2);assert.equal(b.status,'stop');
+ assert.ok(b.dup.some(d=>/비밀보호/.test(d.why)));assert.ok(b.dup.some(d=>/서로 달라요/.test(d.why)));
+});
+ok('열 이름 안전 처리: 예약어·중복·수식 머리글·마침표·40자 초과',()=>{
+ const long='가'.repeat(45);
+ const rows=[['지역별','value','name','value','=HYPERLINK("x")','2025.2/2',long],['서울특별시',1,2,3,4,5,6],['부산광역시',2,3,4,5,6,7]];
+ const p=M.parse(rows,ref,sref);assert.ok(p.ok,p.error);
+ assert.deepEqual(p.columns.map(c=>c.name),['value (통계)','name (통계)','value (통계) (2)','값_HYPERLINK(_x_)','2025_2/2','가'.repeat(40)]);
+ const b=M.build(p);const out=C.parseDelimited(M.toCSV(b).slice(1));assert.equal(out[0].length,9);assert.equal(out[0][3],'value (통계)');
+});
+ok('빈칸이 대부분인 통계 열도 숫자·결측 표시가 있으면 전체 표에 포함',()=>{
+ const sido=['서울특별시','부산광역시','대구광역시','인천광역시','광주광역시','대전광역시','울산광역시','세종특별자치시','경기도','강원특별자치도','충청북도','충청남도','전북특별자치도','전라남도','경상북도','경상남도','제주특별자치도'];
+ const rows=[['지역별','2024','2024'],['','총계','발전'],...sido.map((n,i)=>[n,10+i,i===4?5:''])];
+ const p=M.parse(rows,ref,sref);assert.ok(p.ok,p.error);assert.equal(p.columns.length,2);assert.equal(p.columns[1].name,'2024 · 발전');
+ const b=M.build(p);assert.equal(b.metrics.length,2);assert.equal(b.metrics[1].valid,1);assert.equal(b.metrics[1].blank,16);assert.equal(b.metrics[1].total,17);
+});
 console.log(`region-match: ${n} tests passed`);

@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../..');
 const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURIComponent(req.url.split('?')[0]));if(!f.startsWith(root+path.sep)){res.writeHead(403).end();return;}if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!fs.existsSync(f)){res.writeHead(404).end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'text/javascript':f.endsWith('.json')?'application/json':'text/html');res.end(fs.readFileSync(f));});
 const real=path.join(__dirname,'fixtures/real-2024'),pick=p=>path.join(real,fs.readdirSync(real).find(n=>n.startsWith(p)&&n.endsWith('.xlsx')));
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true});let passed=0;
-try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptDownloads:true,viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
+try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptDownloads:true,viewport:{width,height:900},permissions:['clipboard-read','clipboard-write']});const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
  await page.goto('http://127.0.0.1:'+server.address().port+'/kosis-egis/easy.html');
  for(const [p,count,boundary] of [['A',22,'시군구'],['B',17,'시도']]){
   await page.locator('#file').setInputFiles(pick(p));await page.waitForFunction(()=>!document.getElementById('s3').hidden&&!document.getElementById('dl').disabled);
@@ -22,5 +22,21 @@ try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptD
  {const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));assert.equal(rows.length,230);assert.deepEqual(rows.find(r=>r[1]==='수원시').slice(0,4),['41110','수원시','경기도','36.5']);}
  await page.locator('#paste').fill('이름\t나이\n가\t17');await page.locator('#readPaste').click();
  assert.match(await page.locator('#msg').innerText(),/찾지 못했어요/);assert.equal(await page.locator('#s3').isHidden(),true);
+ // 다중 통계 열(소비실적 6열) 실제 원본: 모든 열 변환·원클릭 표 복사·새 구글 시트 링크
+ await page.locator('#file').setInputFiles(path.join(__dirname,'fixtures/real-kosis-screen/consumption-2024-sido17-multicol.xlsx'));
+ await page.waitForFunction(()=>!document.getElementById('s3').hidden&&!document.getElementById('dl').disabled);
+ assert.match(await page.locator('#status').innerText(),/확인하세요/);assert.match(await page.locator('#facts').innerText(),/통계 열\s*6개/);
+ assert.equal(await page.locator('#openSheets').getAttribute('href'),'https://sheets.new');
+ const mh=await page.locator('#previewHead th').allTextContents();assert.equal(mh.length,9);assert.deepEqual(mh.slice(3),['2024 · 총계','2024 · 산업','2024 · 건물','2024 · 수송','2024 · 발전','2024 · 계(발전제외)']);
+ const sc=await page.locator('#preview tr').first().locator('td').allTextContents();assert.deepEqual(sc.slice(0,3),['11','서울특별시','서울특별시']);assert.equal(sc[3],'X');assert.equal(sc[4],'370535');assert.equal(sc[8],'2467143');
+ await page.locator('#copyTsv').click();
+ await page.waitForFunction(()=>/복사했어요/.test(document.getElementById('copyStatus').textContent));
+ const clip=await page.evaluate(()=>navigator.clipboard.readText());const cl=clip.trim().split('\n');assert.equal(cl.length,18);
+ assert.equal(cl[0],'code\tname\tsido_name\t2024 · 총계\t2024 · 산업\t2024 · 건물\t2024 · 수송\t2024 · 발전\t2024 · 계(발전제외)');
+ assert.deepEqual(cl.find(l=>l.startsWith('11\t')).split('\t'),['11','서울특별시','서울특별시','','370535','1171587','925021','','2467143']);
+ {const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));assert.equal(rows.length,18);assert.equal(rows[0].length,9);assert.equal(rows.find(r=>r[1]==='서울특별시')[3],'');assert.equal(rows.find(r=>r[1]==='서울특별시')[4],'370535');}
+ await page.locator('#more').evaluate(e=>e.open=true);await page.locator('#col').selectOption({label:'2024 · 산업'});
+ await page.waitForFunction(()=>/바로 쓸 수 있어요/.test(document.getElementById('status').innerText));assert.match(await page.locator('#bTitle').innerText(),/— 산업/);
+ const overMulti=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(overMulti<=1,`multi 가로 넘침 ${overMulti}px at ${width}`);
  assert.deepEqual(errors,[],'콘솔 오류 at '+width);await page.close();passed++;}
 console.log(JSON.stringify({passed,scope:'Chromium viewport simulation; not a real phone'}));}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
