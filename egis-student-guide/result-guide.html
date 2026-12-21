@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>결과물·발표자료 작성 가이드 · 보고서·포스터 템플릿 | e-GIS 탐구</title>
-<meta name="description" content="e-GIS 탐구 결과물을 보고서 2쪽·세로형 2단 카드 포스터·번호형 2쪽 포스터(1~13)로 만드는 방법과 작성 피드백 3가지(문장 길이 줄이기·그림 설명·결과 도출), 벽면 전시 3단 판넬, 발표 자료 5장 구성을 가상 예시로 정리한 학생용 가이드입니다."/>
+<title>결과물·발표 가이드 · 보고서·포스터 템플릿 | 지도로 읽는 우리 사회</title>
+<meta name="description" content="2027 e-GIS 탐구 결과물을 단일 PDF 1개(총 4쪽 안팎)로 묶는 방법과 보고서(탐구 결과물)·포스터(발표자료) 템플릿, 작성 피드백 3가지(문장 길이 줄이기·그림 설명·결과 도출), 발표 안내를 가상 예시로 정리한 학생용 가이드입니다."/>
 <style>
 :root{--bg:#f3f7f5;--paper:#fff;--ink:#17342f;--forest:#12665a;--muted:#52645d;--line:#d1ded7;--soft:#e2f1e9;--accent:#c98a2b;--poster:#1d7a46;--poster-dark:#155f36;--poster-soft:#eef6f1;--warn:#7a5a16;--warn-bg:#fff8e8}
 *{box-sizing:border-box}
@@ -46,6 +46,14 @@ img{max-width:100%}
 
 /* 01 · 형식 선택 카드 */
 .format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.format-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.ev-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ev-card h4{margin:0 0 8px;font-size:1rem;letter-spacing:-.02em}
+.ev-card p{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.ev-block{margin-top:28px;padding-top:22px;border-top:2px solid var(--forest)}
+.ev-block h3{font-size:1.25rem;letter-spacing:-.03em;margin:0 0 6px}
+.ev-block h3 small{font-weight:600;color:var(--muted);font-size:.82rem}
 .format-card{display:flex;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--forest);border-radius:10px;padding:18px 18px 16px;text-decoration:none}
 .format-card:hover{background:#f7faf8}
 .format-card .fk{font-size:.72rem;letter-spacing:.1em;font-weight:850;color:var(--forest)}
@@ -187,7 +195,7 @@ img{max-width:100%}
 .report-pair>*,.num-pair>*,.poster-cols>*,.exhibit-mock>*,.ex-left>*,.format-grid>*,.fb-grid>*{min-width:0}
 .sheet,.numsheet,.pcol,.fb,.format-card{min-width:0;max-width:100%}
 @media(max-width:900px){
-  .format-grid,.fb-grid{grid-template-columns:minmax(0,1fr)}
+  .format-grid,.fb-grid,.ev-grid{grid-template-columns:minmax(0,1fr)}
   .exhibit-mock{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:820px){
@@ -227,16 +235,16 @@ img{max-width:100%}
 </style>
 </head>
 <body>
-<div class="topline"><div class="wrap"><span class="tiny">HAPPY GEO / 결과물·발표자료 작성 가이드</span><span class="tiny">보고서 2쪽 · 포스터 2단 · 번호형 1~13</span></div></div>
+<div class="topline"><div class="wrap"><span class="tiny">HAPPY GEO / 결과물·발표 가이드</span><span class="tiny">단일 PDF 1개 · 보고서·증빙 3쪽~ + 마지막 장 포스터 1쪽</span></div></div>
 <header class="header"><nav class="wrap" aria-label="페이지 이동">
 <a class="brand" href="10-lessons.html">← [메인] 10차시</a>
 <div class="links">
-<a href="#report">보고서 템플릿</a>
-<a href="#poster">포스터 템플릿</a>
-<a href="#numbered">번호형 1~13</a>
+<a href="#report">보고서</a>
+<a href="#poster">포스터</a>
+<a href="#numbered">번호형(선택)</a>
 <a href="#feedback">피드백 3가지</a>
-<a href="#exhibit">벽면 전시</a>
-<a href="#present">발표 5장</a>
+<a href="#exhibit">전시(참고)</a>
+<a href="#present">발표</a>
 <a href="index.html#submit">보고서 작성</a>
 <a href="assessment-2027.html">수행평가 안내</a>
 <button class="navprint" type="button" onclick="window.print()">인쇄 / PDF</button>
@@ -246,49 +254,51 @@ img{max-width:100%}
 
 <section class="hero">
 <div class="wrap">
-<div class="eyebrow tiny">결과물·발표자료 작성 가이드</div>
-<h1>보고서로 정리하고,<br/><em>포스터로 건다</em></h1>
-<p>탐구를 마쳤다면 이제 결과물로 보여 줄 차례입니다. 보고서 2쪽·세로형 2단 카드 포스터·번호형 2쪽 포스터(1~13)의 템플릿과 작성 피드백 3가지(문장 길이 줄이기 · 그림 설명 · 결과 도출)를 학생 사례로 정리했습니다. 모든 예시 문장과 수치는 가상이니, 내 탐구의 자료와 지도로 바꿔 쓰세요.</p>
+<div class="eyebrow tiny">결과물·발표 가이드</div>
+<h1>보고서·증빙,<br/><em>그리고 마지막 장 포스터</em></h1>
+<p>탐구를 마쳤다면 결과물을 <b>단일 PDF 1개(총 4쪽 안팎)</b>로 묶습니다. 순서는 ① 1~2쪽 탐구 보고서 본문 → ② 3쪽~ 참고 문헌 및 제작 증빙 → ③ 마지막 장(항상 맨 끝) 발표·전시용 포스터 1장입니다. 모든 예시 문장·수치·이름은 가상이니 내 탐구의 자료와 지도로 바꿔 쓰세요.</p>
 <div class="hero-actions">
 <a class="btn primary" href="#report">보고서 템플릿</a>
 <a class="btn" href="#poster">포스터 템플릿</a>
-<a class="btn" href="#numbered">번호형 1~13</a>
+<a class="btn" href="#numbered">번호형(선택)</a>
 <a class="btn" href="#feedback">피드백 3가지</a>
-<a class="btn" href="assessment-2027.html">2027 수행평가 안내 ↗</a>
+<a class="btn" href="assessment-2027.html#requirements">제출 기준(수행평가 안내) ↗</a>
 <a class="btn" href="index.html#submit">보고서 작성 5단계 ↗</a>
 </div>
-<div class="hero-foot"><span>보고서 2쪽 템플릿</span><span>세로형 2단 카드 포스터</span><span>번호형 1~13</span><span>벽면 전시 3단 판넬</span><span>발표 5장 + 질의응답 2분</span></div>
+<div class="hero-foot"><span>단일 PDF 1개 · 총 4쪽 안팎</span><span>1~2쪽 보고서 본문</span><span>3쪽~ 참고 문헌·제작 증빙</span><span>마지막 장 포스터 1장</span><span>발표 5분 + 질의응답 2분</span></div>
 </div>
 </section>
 
 <section class="section" id="formats" aria-labelledby="formats-title">
 <div class="wrap">
-<div class="tiny eyebrow">01 / 결과물 형식</div>
-<h2 id="formats-title">같은 탐구, 세 가지 그릇</h2>
-<p class="lead">담는 형식이 달라도 순서는 같습니다: <b>질문 → 자료 → 지도 → 분석 → 결론</b>. 2027 수행평가 기준은 PDF 약 4~5쪽 권장 · 직접 제작한 주제도 1개 이상 · 별도 사진 2개 이상(설명·출처)이며, 아래 형식은 그 기준을 갖춘 결과물을 만드는 순서입니다. 제출 범위는 <a href="assessment-2027.html">2027 수행평가 안내</a>를 따릅니다.</p>
-<div class="format-grid">
-<a class="format-card" href="#report"><span class="fk">형식 01 · REPORT</span><strong>탐구 보고서 2쪽 이상</strong><span>표와 지도로 절차를 차례차례 기록합니다. 1쪽은 질문·자료, 2쪽은 지도 제작 결과·결론입니다. 수행평가 PDF 4~5쪽 권장은 이 칸들을 풀어 쓴 모습입니다.</span><em>보고서 템플릿 보기 ↓</em></a>
-<a class="format-card" href="#poster"><span class="fk">형식 02 · POSTER</span><strong>세로형 2단 카드 포스터</strong><span>상단 제목·배지 아래 왼쪽은 목적·방법·결론, 오른쪽은 지도 제작 과정·지도 분석 결과·참고 문헌입니다. 벽면 전시에 그대로 걸 수 있습니다.</span><em>포스터 템플릿 보기 ↓</em></a>
-<a class="format-card" href="#numbered"><span class="fk">형식 03 · NUMBERED</span><strong>번호형 2쪽 포스터 (1~13)</strong><span>내용이 많거나 탐구 과정을 순서대로 보여 주고 싶을 때 씁니다. 1~9번은 1쪽, 10~13번은 2쪽에 번호 순서대로 놓습니다.</span><em>번호형 레이아웃 보기 ↓</em></a>
+<div class="tiny eyebrow">01 / 결과물 형식 — 단일 PDF 1개</div>
+<h2 id="formats-title">같은 탐구, 두 가지 결과물</h2>
+<p class="lead">보고서에 탐구 내용을 정리하고, 포스터에는 핵심 지도와 발견을 담습니다. 제출은 <b>단일 PDF 1개, 총 4쪽 안팎</b>으로 묶습니다. 순서는 <b>① 1~2쪽 탐구 보고서 본문 → ② 3쪽~ 참고 문헌 및 제작 증빙 → ③ 마지막 장(항상 맨 끝) 발표·전시용 포스터 1장</b>입니다. 2027 수행평가 기준의 ‘PDF 4~5쪽 권장 · 주제도 1개 이상 · 사진 2개 이상 · 증빙’은 이 단일 PDF로 충족합니다. 제출 범위는 <a href="assessment-2027.html#requirements">수행평가 안내</a>를 따릅니다.</p>
+<ul class="flow" aria-label="단일 PDF 구성 순서">
+<li>1~2쪽 · 탐구 보고서 본문</li><li>3쪽~ · 참고 문헌 및 제작 증빙</li><li>마지막 장 · 발표·전시용 포스터 1장</li>
+</ul>
+<div class="format-grid two">
+<a class="format-card" href="#report"><span class="fk">01 · 보고서(탐구 결과물)</span><strong>보고서(탐구 결과물)</strong><span>질문, 자료, 직접 만든 지도, 분석 결과, 결론을 정리하는 자료예요. 제출용이며, 1~2쪽 보고서 본문과 3쪽~ 참고 문헌·제작 증빙으로 이어집니다.</span><em>보고서 작성 틀 보기 ↓</em></a>
+<a class="format-card" href="#poster"><span class="fk">02 · 포스터(발표자료)</span><strong>포스터(발표자료)</strong><span>보고서의 중요한 지도·사진·숫자를 뽑아 발표용으로 정리해요. 세로형 2단(기본) 또는 번호형 2쪽(내용이 많을 때) 중 하나만 고르며, PDF의 마지막 장에 1쪽으로 넣습니다.</span><em>포스터 작성 틀 보기 ↓</em></a>
 </div>
-<p class="note-line" style="margin-top:14px">※ 세 형식 모두 <a href="#feedback">작성 피드백 3가지</a>로 문장과 그림 설명을 같은 기준으로 다듬습니다.</p>
+<p class="note-line" style="margin-top:14px">※ 포스터는 발표·전시 준비용이며 항상 PDF의 마지막 장에 둡니다. 발표는 <b>마지막 장 포스터 1장을 화면에 띄워 부분 확대하며 5분 발표</b>(원하면 5장 슬라이드로 별도 구성 가능)입니다. ※ 모든 예시 문장·수치·이름은 가상이며, 글은 <a href="#feedback">작성 피드백 3가지</a>로 다듬습니다.</p>
 </div>
 </section>
 
 <section class="section alt" id="report" aria-labelledby="report-title">
 <div class="wrap">
-<div class="tiny eyebrow">02 / REPORT · 보고서 2쪽 템플릿</div>
-<h2 id="report-title">탐구 보고서는 2쪽 — 질문·자료, 그리고 지도·결론</h2>
-<p class="lead">학생 탐구 보고서 사례의 칸 구성을 그대로 옮겼습니다. 1쪽에는 탐구 주제(가설)·주제 선정 이유·자료 수집표·전처리를, 2쪽에는 지도 제작 결과와 설명·결론 도출·참고 문헌을 둡니다. 연두색 안내 상자를 지우고 내 탐구 내용을 채우세요.</p>
+<div class="tiny eyebrow">02 / REPORT · 보고서 본문(1~2쪽)</div>
+<h2 id="report-title">탐구 보고서 본문 2쪽 — 질문·자료, 그리고 지도·결론</h2>
+<p class="lead">학생 탐구 보고서 사례의 칸 구성을 그대로 옮겼습니다. 이 두 쪽이 단일 PDF의 <b>1~2쪽 본문</b>입니다. 1쪽에는 탐구 주제(가설)·주제 선정 이유·자료 수집표·전처리를, 2쪽에는 지도 제작 결과와 설명·결론 도출을 둡니다. 이어서 <b>3쪽~</b>에 참고 문헌과 제작 증빙을 붙입니다. 연두색 안내 상자를 지우고 내 탐구 내용을 채우세요.</p>
 <ul class="flow" aria-label="보고서 작성 순서">
-<li>① 탐구 주제·가설</li><li>② 주제 선정 이유</li><li>③ 자료 수집표·전처리</li><li>④ 지도 제작 결과·설명</li><li>⑤ 결론 도출(수치 표·제안)</li><li>⑥ 참고 문헌</li>
+<li>① 탐구 주제·가설</li><li>② 주제 선정 이유</li><li>③ 자료 수집표·전처리</li><li>④ 지도 제작 결과·설명</li><li>⑤ 결론 도출(수치 표·제안)</li><li>⑥ 참고 문헌·제작 증빙(3쪽~)</li>
 </ul>
 
 <div class="report-pair">
 <article class="sheet" aria-label="보고서 1쪽 템플릿">
 <div class="sheet-head">
 <div><span class="sheet-num">보고서 1쪽 · 가상 예시</span><h3>e-GIS를 활용한 지리 탐구 보고서</h3></div>
-<div class="idstrip"><span>학번 <b>0000</b></span><span>이름 <b>○○○</b></span></div>
+<div class="idstrip"><span>번호 <b>00</b></span><span>모둠 <b>○조</b></span></div>
 </div>
 
 <h4><span>1</span>탐구 주제 <small>(가설 설정)</small></h4>
@@ -318,11 +328,11 @@ img{max-width:100%}
 <p class="tablehint">표가 넓으면 좌우로 밀어서 볼 수 있어요.</p>
 
 <h4><span>4</span>지도 제작을 위한 전처리 작업</h4>
-<p>시·군 경계와 통계표의 지역 이름이 서로 다르면 같은 지역도 연결되지 않는다. 먼저 통계표의 지역명·코드를 경계 데이터의 지역명·코드와 맞춘다. 합계·소계 행과 빈 행은 지운다. 공간 단위(시·군 ↔ 읍·면·동)가 다르면 같은 단위의 경계를 고른다.</p>
+<p>시·군 경계와 통계표의 지역 이름이 서로 다르면 같은 지역도 연결되지 않는다. 원본은 보존하고 <a href="../kosis-egis/easy.html">간편 변환기</a>에 넣어 연결된 지역을 확인한다. 합계·소계 행과 빈 행은 지운다. 공간 단위(시·군 ↔ 읍·면·동)가 다르면 같은 단위의 경계를 고른다. 오류가 있으면 교사와 확인하며 코드를 임의로 바꾸지 않는다.</p>
 <div class="mapping">
 <span>가상도 ○○군 → ○○군</span><span>가상도 △△군 → △△군</span><span>가상도 □□구 → □□구</span><span>합계·소계 행 → 삭제</span>
 </div>
-<p class="hint">쓸 내용 · 내가 바꾼 지역명·코드, 지운 행, 연결한 지역 수(예: 22/22곳), 빈칸(결측)을 어떻게 다뤘는지. 빈칸은 0으로 바꾸지 않습니다.</p>
+<p class="hint">쓸 내용 · 변환기가 연결한 지역(예: 22/22곳), 지운 행, 빈칸(결측)을 어떻게 다뤘는지. 빈칸은 0으로 바꾸지 않습니다.</p>
 </article>
 
 <article class="sheet" aria-label="보고서 2쪽 템플릿">
@@ -355,31 +365,35 @@ img{max-width:100%}
 <p class="fill">2. 해석과 제안</p>
 <p>비율이 가장 높은 ○○군(45.7%)과 가장 낮은 □□시(16.2%)의 차이는 29.5%p이다. 비율이 높은 지역일수록 주민 천 명당 의료기관 수가 적은 경향이 나타났다. 다만 비율만으로 실제 의료 이용이 어렵다고 단정할 수 없으므로, 이동 시간과 진료 가능 과목 자료를 추가로 확인할 것을 제안한다.</p>
 <p class="fill">3. 비교와 한계</p>
-<p>비율이 높은 지역과 고령인구 수가 많은 지역은 일치하지 않는다. 비율은 지역의 인구 구성을, 인원수는 실제 돌봄 수요의 규모를 보여 준다. 이 탐구는 한 해의 자료만 사용했으므로 시점이 다른 자료를 섞지 않고 경계 연도 차이도 함께 밝힌다.</p>
+<p>비율이 높은 지역과 고령인구 수가 많은 지역은 일치하지 않는다. 비율은 지역의 인구 구성을, 인원수는 잠재적인 수요 규모를 살피는 자료이며 실제 이용 수요는 추가 자료로 확인합니다. 이 탐구는 한 해의 자료만 사용했으므로 시점이 다른 자료를 섞지 않고 경계 연도 차이도 함께 밝힌다.</p>
 
-<h4><span>7</span>참고 문헌</h4>
-<ul class="refs">
-<li>KOSIS, 고령인구비율(시도/시/군/구), 2024. https://kosis.kr/ (표 번호 적기)</li>
-<li>행정안전부, 주민등록인구현황, 2024년 말.</li>
-<li>e-GIS, 시·군 경계 자료(경계 기준 연도 표시). https://www.e-gis.kr/</li>
-</ul>
-<p class="hint">참고 문헌은 자료명 · 기관 · 기준연도 · 주소 순으로. 지도·사진 자료의 출처도 함께 적습니다.</p>
-<div class="sheet-foot">위 보고서의 학번·이름은 가상이며, 수치는 형식 예시용 가상 수치입니다. 실제 제출에는 내가 직접 받은 공식 통계와 직접 제작한 지도를 사용합니다.</div>
+<p class="hint">참고 문헌과 제작 증빙은 이어지는 3쪽~ ‘참고 문헌 및 제작 증빙’에 정리합니다. 게시용 파일에는 학번·이름을 넣지 않습니다.</p>
+<div class="sheet-foot">위 보고서의 번호·모둠과 수치는 가상이며, 수치는 형식 예시용 가상 수치입니다. 실제 제출에는 내가 직접 받은 공식 통계와 직접 제작한 지도를 사용합니다.</div>
 </article>
+</div>
+<div class="ev-block" aria-label="3쪽~ 참고 문헌 및 제작 증빙">
+<h3>3쪽~ · 참고 문헌 및 제작 증빙 <small>보고서 본문 뒤에 붙입니다</small></h3>
+<p class="lead">보고서 본문(1~2쪽) 뒤에 아래 네 가지를 붙입니다. 캡처는 화면 그대로 넣고, 표에는 직접 대조한 수치를 적습니다.</p>
+<div class="ev-grid">
+<article class="ev-card"><h4>① KOSIS 통계 원표 캡처</h4><div class="map-slot small" role="img" aria-label="[그림 2] KOSIS 원표 캡처 자리"><b>[그림 2]</b><span>KOSIS 원표 캡처 자리 — 표 제목·기관·연도·단위가 보이게</span></div><p>통계표 제목, 작성기관, 기준연도, 공간 단위가 화면에 보이도록 캡처합니다.</p></article>
+<article class="ev-card"><h4>② 원표-지도 수치 3곳 대조 기록</h4><div class="tablewrap" role="region" aria-label="수치 3곳 대조 표" tabindex="0"><table class="sheet-table"><thead><tr><th>지역</th><th>원표(%)</th><th>지도 속성(%)</th><th>같은가</th></tr></thead><tbody><tr><td>○○군</td><td>45.7</td><td>45.7</td><td>○</td></tr><tr><td>△△군</td><td>30.9</td><td>30.9</td><td>○</td></tr><tr><td>□□시</td><td>16.2</td><td>16.2</td><td>○</td></tr></tbody></table></div><p>원표와 지도 수치를 3곳 비교했습니다. 연결된 지역 수(예: 22/22)와 빈칸도 확인합니다.</p></article>
+<article class="ev-card"><h4>③ e-GIS 지도 제작 화면 캡처</h4><div class="map-slot small" role="img" aria-label="[그림 3] e-GIS 지도 제작 화면 캡처 자리"><b>[그림 3]</b><span>e-GIS 지도 제작 화면 캡처 자리 — 테이블 결합·속성·단계구분도 화면</span></div><p>레이어 불러오기, 테이블 결합, 단계구분도 설정 화면을 캡처해 붙입니다.</p></article>
+<article class="ev-card"><h4>④ 참고 문헌</h4><ul class="refs"><li>KOSIS, 고령인구비율(시도/시/군/구), 2024. https://kosis.kr/ (표 번호 적기)</li><li>행정안전부, 주민등록인구현황, 2024년 말.</li><li>e-GIS, 시·군 경계 자료(경계 기준 연도 표시). https://www.e-gis.kr/</li></ul><p>자료명 · 기관 · 기준연도 · 주소 순으로 적고, 지도·사진 자료의 출처도 함께 적습니다.</p></article>
+</div>
 </div>
 </div>
 </section>
 
 <section class="section" id="poster" aria-labelledby="poster-title">
 <div class="wrap">
-<div class="tiny eyebrow">03 / POSTER · 세로형 2단 카드 포스터</div>
-<h2 id="poster-title">세로형 포스터는 ‘제목·배지 + 좌우 2단 카드’</h2>
+<div class="tiny eyebrow">03 / POSTER · 포스터(발표자료) — 모양 A · 세로형 2단 카드(기본)</div>
+<h2 id="poster-title">포스터 기본형(모양 A) — ‘제목·배지 + 좌우 2단 카드’</h2>
 <p class="lead">상단에 학교·과목과 제목을 크게 두고, 오른쪽 위에 배지(예: ‘국토의 균형 발전을 위한 지리 탐구 보고서’)를 답니다. 아래는 왼쪽 카드 3개(목적·배경 / 방법·참고 자료 / 결론)와 오른쪽 카드 3개(지도 제작 과정 / 지도 분석 결과 / 참고 문헌)로 나눕니다.</p>
 
 <div class="poster" aria-label="세로형 2단 카드 포스터 템플릿">
 <div class="poster-top">
 <div>
-<div class="poster-school">가상고등학교 | 한국지리 탐구 · 도시의 미래 탐구</div>
+<div class="poster-school">○○고등학교 | 한국지리탐구 · 도시의 미래탐구</div>
 <h3 class="poster-title">가상도 시·군의 고령인구 비율과<br/>생활시설 접근성 비교</h3>
 </div>
 <div class="poster-badge" aria-label="배지: 국토의 균형 발전을 위한 지리 탐구 보고서">국토의<br/>균형 발전을 위한<br/>지리 탐구 보고서</div>
@@ -391,7 +405,7 @@ img{max-width:100%}
 <p class="hint">배경 2~3문장 + 목적 1문장. 짧게 끊기!</p>
 </div></section>
 <section class="pcard"><h4>탐구 방법 및 참고 자료</h4><div class="pbody">
-<p><b>기간:</b> 2026. ○○. ○○. ~ ○○. ○○.</p>
+<p><b>기간:</b> 2027. ○○. ○○. ~ ○○. ○○.</p>
 <p><b>방법:</b> ① KOSIS에서 2024년 고령인구비율(시·군)을 수집하였다. ② e-GIS에서 시·군 경계와 통계표를 지역 코드로 결합하였다. ③ 단계구분도(5구간)로 표현하고 범례·단위·출처를 표시하였다.</p>
 <p><b>참고 자료:</b> KOSIS 고령인구비율, 행정안전부 주민등록인구현황</p>
 </div></section>
@@ -426,21 +440,21 @@ img{max-width:100%}
 </div></section>
 </div>
 </div>
-<p class="poster-foot">포스터의 카드 6칸은 보고서 2쪽·발표 5장과 같은 순서입니다. → <a href="#present">발표 5장 구성 보기</a> · <a href="#numbered">내용이 많다면 번호형 1~13</a></p>
+<p class="poster-foot">포스터는 단일 PDF의 <b>마지막 장</b>에만 1쪽으로 넣습니다. 카드 6칸은 보고서 본문·발표 순서와 같습니다. → <a href="#present">발표 5분 안내 보기</a> · <a href="#numbered">내용이 많다면 번호형(모양 B)</a></p>
 </div>
-<p class="card-note"><b>참고:</b> 위 포스터의 문장·수치·학교명은 모두 가상 예시입니다. 실제 포스터에는 내가 직접 받은 공식 통계와 직접 제작한 지도로 채웁니다.</p>
+<p class="card-note"><b>참고:</b> ○○고 학생 결과물의 구성을 바탕으로 선생님이 다시 만든 예시입니다. 실제 제출본이 아닙니다. 문장과 수치는 모두 가상입니다. 실제 포스터에는 내가 직접 받은 공식 통계와 직접 제작한 지도로 채웁니다.</p>
 </div>
 </section>
 
 <section class="section alt" id="numbered" aria-labelledby="numbered-title">
 <div class="wrap">
-<div class="tiny eyebrow">04 / NUMBERED · 번호형 2쪽 포스터</div>
-<h2 id="numbered-title">내용이 많다면, 번호형 2쪽 (1~13)</h2>
-<p class="lead">탐구 과정을 번호 순서대로 보여 주고 싶을 때 쓰는 2쪽 레이아웃입니다. 1~9번은 1쪽, 10~13번은 2쪽에 놓습니다. 각 번호는 제목 상자를 먼저 쓰고 그 아래에 2~4줄로 채웁니다.</p>
-
+<div class="tiny eyebrow">04 / NUMBERED · 포스터 선택 디자인 — 모양 B</div>
+<h2 id="numbered-title">포스터 선택 디자인 · 번호형 2쪽 (1~13)</h2>
+<p class="lead">내용이 많거나 탐구 과정을 번호 순서대로 보여 주고 싶을 때 고르는 2쪽 레이아웃입니다. <b>모양 A(세로형 2단)와 모양 B(번호형 2쪽) 중 하나만</b> 고릅니다. 처음이면 A, 내용이 많으면 B입니다. 1~9번은 1쪽, 10~13번은 2쪽에 놓습니다.</p>
+<details><summary>포스터 선택 디자인 · 번호형 2쪽 (1~13) 배치표 펼쳐 보기</summary>
 <div class="num-pair">
 <article class="numsheet" aria-label="번호형 1쪽 (1~9번)">
-<div class="numsheet-head"><b>1쪽 · 1~9번</b><span>질문과 배경, 설계</span></div>
+<div class="numsheet-head"><b>1쪽 · 1~9번 (동기·목적·연구방법 등)</b><span>왜, 어떻게 탐구했나</span></div>
 <div class="titlebar">가상도 시·군의 고령인구 비율과 생활시설 접근성 비교</div>
 <ol class="numlist">
 <li><div><b>동기</b><span>왜 이 주제를 골랐는지 — 경험·궁금증에서 시작</span></div></li>
@@ -455,17 +469,18 @@ img{max-width:100%}
 </ol>
 </article>
 <article class="numsheet" aria-label="번호형 2쪽 (10~13번)">
-<div class="numsheet-head"><b>2쪽 · 10~13번</b><span>결과와 제언</span></div>
+<div class="numsheet-head"><b>2쪽 · 10~13번 (예상·실제 진행·결과·결론 등)</b><span>무엇을 알아냈나</span></div>
 <div class="titlebar">[그림 1] 주제도 + 수치 정리 표</div>
 <ol class="numlist start10" start="10">
 <li><div><b>예상 결과</b><span>탐구 전 예상(가설)</span></div></li>
-<li><div><b>실제 제작 과정</b><span>KOSIS → 변환 → e-GIS → 원표 대조</span></div></li>
+<li><div><b>실제 진행</b><span>KOSIS → 변환 → e-GIS → 원표 대조</span></div></li>
 <li><div><b>결과(주제도) 및 설명</b><span>[그림 1]과 함께 수치 정리 표(지역 · 수치 · 비교)</span></div></li>
 <li><div><b>결론 및 제언</b><span>수치 요약 · 대안 · 한계 · 후속 질문</span></div></li>
 </ol>
 </article>
 </div>
 <p class="note-line" style="margin-top:14px">※ 2쪽 12번에는 [그림 1] 주제도와 함께 수치 정리 표(지역 · 수치 · 비교)를 넣으면 결과가 한눈에 보입니다.</p>
+</details>
 </div>
 </section>
 
@@ -473,7 +488,7 @@ img{max-width:100%}
 <div class="wrap">
 <div class="tiny eyebrow">05 / FEEDBACK · 쓰고 나서 다듬기</div>
 <h2 id="feedback-title">작성 피드백 3가지 — 문장 줄이기 · 그림 설명 · 결과 도출</h2>
-<p class="lead">초안을 쓴 뒤 아래 세 가지로 다듬습니다. 수업 피드백 메모에서 강조한 포인트입니다(번호는 메모의 순번 1·3·4를 그대로 따랐습니다). 고치기 전·후 문장은 가상 예시입니다.</p>
+<p class="lead">초안을 쓴 뒤 아래 세 가지로 다듬습니다. 고치기 전·후 문장은 가상 예시입니다.</p>
 <div class="fb-grid">
 <article class="fb">
 <span class="fb-tag">피드백 · 문장</span>
@@ -487,7 +502,7 @@ img{max-width:100%}
 </article>
 <article class="fb">
 <span class="fb-tag">피드백 · 그림</span>
-<h3>3. 그림 설명 — 글에서 그림을 직접 부르기</h3>
+<h3>2. 그림 설명 — 글에서 그림을 직접 부르기</h3>
 <p class="why">지도·사진 설명은 독자가 그림을 보는 것을 돕는 글입니다. 설명에서 그림을 직접 가리키면 훨씬 분명해집니다.</p>
 <div class="ba">
 <div class="before"><span>고치기 전</span><p>비율이 높은 지역이 많다.</p></div>
@@ -497,7 +512,7 @@ img{max-width:100%}
 </article>
 <article class="fb">
 <span class="fb-tag">피드백 · 결과</span>
-<h3>4. 결과 도출 — 수치·비교·친절한 서술</h3>
+<h3>3. 결과 도출 — 수치·비교·친절한 서술</h3>
 <p class="why">“높다/낮다” 대신 숫자와 비교 기준을 적으면 결과가 결과로 읽힙니다.</p>
 <div class="ba">
 <div class="before"><span>고치기 전</span><p>어떤 지역은 높고 어떤 지역은 낮다.</p></div>
@@ -514,17 +529,18 @@ img{max-width:100%}
 <div class="tiny eyebrow">06 / EXHIBIT · 벽면 전시</div>
 <h2 id="exhibit-title">복도·교실 벽면 전시와 3단 소개 판넬</h2>
 <p class="lead">포스터를 한 줄로 나란히 붙이고, 옆에 제목 판넬과 ‘우리의 결과물을 소개합니다!’ 3단 판넬을 함께 겁니다.</p>
+<details><summary>참고 · 전시 방법</summary>
 <div class="exhibit-mock">
 <div class="ex-left">
 <div class="ex-panel ex-title">
-<span class="et-k">○○고등학교 | 한국지리 탐구</span>
-<h4>국토의 균형 발전을 위한<br/>거리 탐구 보고서</h4>
+<span class="et-k">○○고등학교 | 한국지리탐구</span>
+<h4>국토의 균형 발전을 위한<br/>지리 탐구 보고서</h4>
 <p>e-GIS를 활용한 지도 제작</p>
 </div>
 <div class="ex-panel ex-intro">
 <p class="intro-title">→ 우리의 결과물을 소개합니다!</p>
 <div class="intro-cols">
-<div><h5>한국지리 탐구는<br/>어떤 과목일까요?</h5><p>국토를 자연·인문 현상과 공간적 상호작용으로 이해하는 과목입니다.</p></div>
+<div><h5>한국지리탐구는<br/>어떤 과목일까요?</h5><p>국토를 자연·인문 현상과 공간적 상호작용으로 이해하는 과목입니다.</p></div>
 <div><h5>이런 활동이에요!</h5><p>KOSIS 통계를 찾아 e-GIS로 지도로 만들고, 공간적 차이를 해석합니다.</p></div>
 <div><h5>e-GIS가 뭐예요?</h5><p>웹에서 통계와 경계를 결합해 주제도를 만드는 공간정보 도구입니다.</p></div>
 </div>
@@ -546,14 +562,16 @@ img{max-width:100%}
 <li><b>포스터:</b> 상단 배지를 모두 같은 문구·같은 색으로 맞춰 나란히 붙입니다.</li>
 <li><b>개인정보:</b> 게시용 파일에는 학번·이름 대신 번호나 모둠명만 적습니다.</li>
 </ul>
+</details>
 </div>
 </section>
 
 <section class="section" id="present" aria-labelledby="present-title">
 <div class="wrap">
-<div class="tiny eyebrow">07 / PRESENT · 발표 자료</div>
-<h2 id="present-title">같은 내용을 발표 자료 5장으로</h2>
-<p class="lead">포스터의 카드 6칸을 그대로 옮기면 발표 5장이 됩니다. 5분 설명 + 2분 질의응답 기준입니다.</p>
+<div class="tiny eyebrow">07 / PRESENT · 발표</div>
+<h2 id="present-title">마지막 장 포스터로 5분 발표</h2>
+<p class="lead">마지막 장 포스터 1장을 화면에 띄워 부분 확대하며 5분 발표합니다(원하면 아래 5장 슬라이드로 별도 구성 가능). 5분 설명 + 2분 질의응답 기준입니다.</p>
+<h3>선택 · 5장 슬라이드 구성(원하면 별도 제작)</h3>
 <div class="tablewrap" role="region" aria-label="발표 5장 구성 표" tabindex="0">
 <table class="sheet-table present-table">
 <thead><tr><th>장</th><th>시간</th><th>핵심</th><th>포스터에서 가져오기</th></tr></thead>
@@ -591,10 +609,11 @@ img{max-width:100%}
 <label><input type="checkbox"/> 통계 원표 주소·연도·단위·공간 단위를 적었다</label>
 <label><input type="checkbox"/> 참고 문헌에 자료명·기관·연도·주소를 적었다</label>
 <label><input type="checkbox"/> 게시용 파일에 학번·이름을 넣지 않았다</label>
-<label><input type="checkbox"/> 2027 수행평가 기준(주제도 1개 이상·별도 사진 2개 이상·PDF 4~5쪽 권장)을 확인했다</label>
+<label><input type="checkbox"/> 3쪽~에 참고 문헌·KOSIS 원표 캡처·수치 3곳 대조 기록·e-GIS 지도 제작 화면 캡처를 넣었다</label>
+<label><input type="checkbox"/> PDF의 마지막 장에 포스터 1장을 넣어 단일 PDF(총 4쪽 안팎)로 묶었다</label>
 </div>
-<p class="check-count" id="finalCount" aria-live="polite">0 / 8 점검 완료</p>
-<p class="note-line" style="margin-top:14px">2027 수행평가 기준: 개인 PDF 약 4~5쪽 권장 · 직접 제작한 주제도 1개 이상(제목·범례·단위·출처) · 별도 사진 2개 이상(설명·출처) · 통계 원표·검증 기록·지도 제작 화면 또는 프로젝트 파일. 자세한 기준은 <a href="assessment-2027.html">2027 수행평가 안내</a>에서 확인하세요.</p>
+<p class="check-count" id="finalCount" aria-live="polite">0 / 9 점검 완료</p>
+<p class="note-line" style="margin-top:14px">제출 기준: <b>단일 PDF 1개(총 4쪽 안팎)</b> — 1~2쪽 보고서 본문, 3쪽~ 참고 문헌·제작 증빙(KOSIS 통계 원표 캡처·원표-지도 수치 3곳 대조 기록·e-GIS 지도 제작 화면 캡처), 마지막 장 포스터 1장. 직접 제작한 주제도 1개 이상·별도 사진 2개 이상(설명·출처)을 포함합니다. 자세한 기준은 <a href="assessment-2027.html#requirements">수행평가 안내</a>에서 확인하세요.</p>
 <div class="linksbox">
 <a class="btn primary" href="assessment-2027.html">2027 수행평가 안내 ↗</a>
 <a class="btn" href="index.html#submit">탐구 길라잡이 · 보고서 작성 ↗</a>
@@ -605,7 +624,7 @@ img{max-width:100%}
 </div>
 </section>
 </main>
-<footer class="footer"><div class="wrap"><span>e-GIS · 지도로 읽는 우리 사회</span><span>결과물·발표자료 작성 가이드 · 예시 문장과 수치는 모두 가상입니다.</span></div></footer>
+<footer class="footer"><div class="wrap"><span>e-GIS · 지도로 읽는 우리 사회</span><span>결과물·발표 가이드 · 예시 문장과 수치는 모두 가상입니다.</span></div></footer>
 <script>
 (function(){
   var boxes=document.querySelectorAll('#finalCheck input[type=checkbox]');

@@ -44,22 +44,23 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 @media(max-width:520px){section{padding:14px 12px}.row button{flex:1 1 100%}}
 </style></head>
 <body>
-<header><a href="../egis-student-guide/10-lessons.html">← 10차시 메인</a><h1>간편 변환기</h1><p>KOSIS 표를 넣기만 하면 e-GIS 지도에 바로 올릴 CSV와 구글 시트용 표가 나와요.</p></header>
+<header><a href="../egis-student-guide/10-lessons.html">← 10차시 메인</a><h1>간편 변환기</h1><p>KOSIS 통계표를 넣고 지도용 CSV를 받으세요. 변환 후 숫자가 원본과 같은지 확인하세요.</p></header>
 <main>
-<p class="rule"><b>우리 반 규칙</b> · 통계는 <b>한 해의 연간 값</b> 하나를 써요(연도는 주제에 맞게 골라요). 지도 경계는 <b>2025년 기준</b>이라, 변환기가 어떤 경계를 쓸지 알려 줘요. KOSIS 표가 ‘전남광주통합특별시’로 묶여 있어도 광주·전남으로 나눠 맞춰요.</p>
-<p class="rule"><b>💻 PC에서 작업해요.</b> 휴대폰으로는 안내 읽기·미리 연습까지만 하고, KOSIS 내려받기와 e-GIS 지도 만들기는 학교·집 PC에서 해요.</p>
-<p class="rule"><b>⚠️ KOSIS 표가 월별로 열리면</b> 그대로 넣지 마세요. 월별을 끄고 <b>한 해의 연간 값</b>으로 다시 받아야 변환기가 받아 줘요.</p>
+<p class="rule"><b>우리 반 규칙</b> · 처음에는 주제에 맞는 <b>한 해의 연간 통계</b>를 사용하세요. 같은 해의 여러 통계 항목을 포함할 수 있습니다. 지도 경계는 <b>2025년 기준</b>이며, 변환기가 어떤 경계를 쓸지 알려 줍니다. KOSIS 표가 ‘전남광주통합특별시’로 묶여 있어도 광주·전남이 각각 별도 행으로 있을 때만 해당 경계에 연결합니다. 합계 한 줄을 임의로 나누지 않습니다.</p>
+<p class="rule"><b>💻 PC에서 작업해요.</b> 휴대폰은 안내 읽기·미리 연습까지만, KOSIS 내려받기와 e-GIS 지도 만들기는 학교·집 PC에서 해요.</p>
+<p class="rule"><b>⚠️ KOSIS 표가 월별로 열리면</b> 월별을 끄고 <b>한 해의 연간 값</b>으로 다시 받으세요.</p>
 <details class="rule">
   <summary style="display:list-item;padding:12px 0"><b>낱말 한눈에 보기</b> — code · 테이블 결합 · 매칭률 · 단계구분도</summary>
   <ul>
     <li><b>code(지역 코드)</b>: 지도와 표를 짝짓는 고유 지역 코드. 이름이 달라도 번호가 같으면 정확히 붙어요.</li>
     <li><b>테이블 결합</b>: 표의 숫자를 지도 지역에 붙이는 작업</li>
-    <li><b>매칭률</b>: 표의 지역이 지도에 정상적으로 칠해진 비율. 229/229면 100%</li>
+    <li><b>매칭률</b>: 통계표와 지도에서 같은 지역끼리 연결된 비율. 연결돼도 값이 없으면 색칠되지 않을 수 있어요. 229/229면 100%</li>
     <li><b>단계구분도</b>: 숫자가 큰 지역일수록 진하게 칠하는 지도</li>
+    <li><b>egis_code</b>: 4~5차시 실전 페이지에서 직접 내려받은 CSV의 지역 코드 열 이름. 간편 변환기 출력은 <code>code</code> 열이에요.</li>
   </ul>
 </details>
 
-<section aria-labelledby="h1"><h2 id="h1"><span class="n">1</span>KOSIS 표 넣기</h2>
+<section aria-labelledby="h1"><h2 id="h1">STEP 1 · KOSIS 표 넣기</h2>
 <label id="drop">KOSIS에서 받은 엑셀(xlsx)·CSV를 여기에 놓거나 눌러서 고르세요<input id="file" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
 <p class="or">또는</p>
 <label for="paste"><b>KOSIS 화면의 표를 드래그해 복사한 뒤 여기에 붙여넣으세요</b> (붙여넣으면 바로 읽어요)</label>
@@ -68,12 +69,13 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <p id="msg" role="status" aria-live="polite">파일은 내 컴퓨터 안에서만 읽어요. 지역 이름을 보고 e-GIS 코드를 자동으로 붙여요.</p>
 </section>
 
-<section id="s3" aria-labelledby="h3" hidden><h2 id="h3"><span class="n">2</span>CSV 받기</h2>
+<section id="s3" aria-labelledby="h3" hidden><h2 id="h3">STEP 2 · CSV 받기</h2>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <button id="dl" class="primary" type="button" disabled>지도용 CSV 받기</button>
 <p id="dlNote"></p>
-<div class="sheetbox" id="sheetBox">
-<h3>💡 구글 시트로 바로 옮기기</h3>
+<details class="sheetbox" id="sheetBox">
+<summary>선택 · 공개 통계를 구글 시트로 연결하기</summary>
+<p class="rule small" style="margin-top:4px"><b>⚠️ 공유 전 확인:</b> 공개해도 되는 통계만 시트에 올리고, 이름·학번 같은 개인정보는 넣지 마세요. 공유는 <b>링크가 있는 모든 사용자 · 뷰어</b>로만 설정합니다.</p>
 <p class="small">CSV 파일을 내려받는 대신, 표 전체를 복사해 새 구글 시트에 붙여넣고 공유 링크로 e-GIS에 올릴 수 있어요. 통계 열이 여러 개면 <b>모든 통계 열이 함께</b> 복사돼요.</p>
 <div class="row"><button id="copyTsv" class="primary" type="button">📋 원클릭 표 복사</button><a class="btn" id="openSheets" href="https://sheets.new" target="_blank" rel="noopener noreferrer">새 구글 시트 열기 ↗</a></div>
 <p id="copyStatus" class="small" role="status" aria-live="polite"></p>
@@ -83,8 +85,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <li>시트 오른쪽 위 <b>공유</b> → 일반 액세스를 <b>링크가 있는 모든 사용자</b> · <b>뷰어</b>로 바꾸고 <b>링크 복사</b> → <b>완료</b>.</li>
 <li>e-GIS에서 <b>데이터 불러오기 → 스프레드시트</b> 탭에 링크를 붙여넣고, 데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b> → <b>테이블 결합</b>을 눌러요.</li>
 </ol>
-<p class="small">학교 구글 계정에서 ‘링크가 있는 모든 사용자’ 공유가 막히면, <b>지도용 CSV 받기</b>로 받은 파일을 e-GIS에 직접 올리거나 구글 시트 <b>파일 → 가져오기</b>로 열어요. 공개해도 되는 통계만 시트에 올리고, 이름·학번 같은 개인정보는 넣지 마세요.</p>
-</div>
+<p class="small">학교 구글 계정에서 ‘링크가 있는 모든 사용자’ 공유가 막히면, <b>지도용 CSV 받기</b>로 받은 파일을 e-GIS에 직접 올리거나 구글 시트 <b>파일 → 가져오기</b>로 열어요.</p>
+</details>
 <div class="facts" id="facts"></div>
 <div id="issueBox"></div>
 <div id="sigunBox" class="rule" hidden><b>구로 나뉜 시는 한 덩어리로 칠해요.</b> <span id="sigunText"></span><div class="row"><button id="bFile" type="button">시군 229 경계 파일 받기</button></div></div>
@@ -97,15 +99,19 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 </details>
 </section>
 
-<section id="s4" aria-labelledby="h4" hidden><h2 id="h4"><span class="n">3</span>e-GIS에 올리기</h2>
+<section id="s4" aria-labelledby="h4" hidden><h2 id="h4">STEP 3 · e-GIS에 올리기</h2>
 <ol class="steps">
 <li><a href="https://www.e-gis.kr/" target="_blank" rel="noopener">e-GIS</a>를 열어요. 메뉴가 영어면 왼쪽 위 <b>Language → 한국어</b>.</li>
-<li id="stepPractice"><b>데이터 불러오기 → 실습 데이터 → Area Data(면) → 행정경계</b>에서 <b id="bName">대한민국 시군구(2025)</b>를 불러와요.</li><li id="stepFile" hidden>위에서 받은 <b>시군229_경계_2025.geojson</b>을 왼쪽 <b>레이어 목록의 '새 레이어 추가(+)'</b> 버튼을 눌러 올리거나, 지도 위로 파일을 끌어 놓아요. 레이어 이름 옆에 (229)가 보이면 돼요.</li>
-<li>위쪽 메뉴 <b>레이어 → 테이블 결합</b>에서 대상 레이어를 고르고 받은 CSV를 올리거나, <b>데이터 불러오기 → 스프레드시트</b> 탭에 위에서 복사한 구글 시트 링크를 붙여넣어요(데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b>). <b>레이어 키</b>(지도 쪽 열)와 <b>테이블 키</b>(CSV) 또는 <b>속성 키</b>(시트)는 모두 <code>code</code>예요. 같은 code끼리 짝지어 주는 거예요.</li>
-<li><b>조인</b>은 ‘짝짓기’라는 뜻이에요. 조인 미리보기의 <b>매칭</b>(짝지어진 지역) 수가 <b id="bCount">252</b>인지 보고 <b>조인 실행</b>을 눌러요. 구글 시트는 <b>테이블 결합</b>을 누른 뒤 <b>‘N개 가운데 N개가 맞았어요’</b>로 확인해요. 한 지역만 담은 표라면 미매칭이 많아도 정상이에요.</li>
+<li id="stepPractice"><b>데이터 불러오기 → 실습 데이터 → Area Data(면) → 행정경계</b>에서 <b id="bName">대한민국 시군구(2025)</b>를 불러와요. 이 경계는 252개 시군구예요.</li><li id="stepFile" hidden>위에서 받은 <b>시군229_경계_2025.geojson</b>을 왼쪽 <b>레이어 목록의 '새 레이어 추가(+)'</b> 버튼을 눌러 올리거나, 지도 위로 파일을 끌어 놓아요. 레이어 이름 옆에 <b>(229)</b>가 보이면 돼요.</li>
+<li>위쪽 메뉴 <b>레이어 → 테이블 결합</b>에서 대상 레이어를 고르고 받은 CSV를 올리거나, <b>데이터 불러오기 → 스프레드시트</b> 탭에 위에서 복사한 구글 시트 링크를 붙여넣어요(데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b>). <b>레이어 키</b>(지도 쪽 열)와 <b>테이블 키</b>(CSV) 또는 <b>속성 키</b>(시트)는 모두 <code>code</code>예요. 간편 변환기 출력은 <code>code</code> 열, 4~5차시 실전 페이지에서 직접 내려받은 CSV는 <code>egis_code</code> 열입니다. 같은 code끼리 짝지어 주는 거예요.</li>
+<li><b>조인</b>은 ‘짝짓기’라는 뜻이에요. 조인 미리보기의 <b>매칭</b>(짝지어진 지역) 수가 내 표의 지역 수 <b id="bCount">…</b>곳과 같은지 확인하고 <b>조인 실행</b>을 눌러요. <span id="bExpect">전국 자료면 시군구 252곳, 시군 229곳, 시도 17곳이에요.</span> 구글 시트는 <b>테이블 결합</b>을 누른 뒤 <b>‘N개 가운데 N개가 맞았어요’</b>로 확인해요. 한 지역만 담은 표라면 미매칭이 많아도 정상이에요.</li>
+</ol>
+<details><summary>심화 · 막힐 때 보기 — 단계구분도와 범례</summary>
+<ol class="steps small" start="5">
 <li><b>주제도 → 단계구분도</b>에서 레이어를 고르고 <b>속성 필드</b>(색으로 칠할 숫자 열)를 골라요. 통계가 1개면 <code>value</code>, 여러 개면 <code>2024 · 총계</code>·<code>2024 · 산업</code>처럼 열 이름이 그대로 보여요(처음엔 <code>code</code>로 되어 있어요). 다른 통계 열을 고르면 같은 표로 또 다른 지도를 그릴 수 있어요. <b>확인</b>을 누르면 색칠된 새 레이어가 생겨요.</li>
 <li>색이 회색·검게 보이면 레이어 목록에서 <b>원래 경계 레이어의 체크를 꺼요</b>. 범례가 ‘1 - 1’처럼 보이면 범례의 <b>▾ 설정 펼치기 → 형식 → 소수점 2자리</b>를 골라요. 빈 곳은 0이 아니라 ‘자료 없음’이에요.</li>
 </ol>
+</details>
 <p><b>지도 제목 예시</b></p><div class="copy" id="bTitle"></div>
 <p><b>출처 예시</b></p><div class="copy" id="bSource"></div>
 </section>
@@ -185,8 +191,9 @@ function render(auto){
  if(multi){$('previewHead').innerHTML=`<tr><th>code</th><th>지역</th><th>시도</th>${ms.map(m=>`<th>${esc(m.name)}</th>`).join('')}</tr>`;$('preview').innerHTML=r.records.slice(0,300).map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sido_name)}</td>${ms.map(m=>`<td class="num">${cellHtml(x.values[m.index],x.raws?x.raws[m.index]:'')}</td>`).join('')}</tr>`).join('');}else{$('previewHead').innerHTML='<tr><th>code</th><th>지역</th><th>시도</th><th>값</th></tr>';$('preview').innerHTML=r.records.slice(0,300).map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sido_name)}</td><td class="num">${cellHtml(x.value,x.raw)}${x.fromCity?' *':''}</td></tr>`).join('');}
  $('dl').disabled=r.status==='stop';
  $('dlNote').textContent=r.status==='stop'?'문제를 해결하면 받을 수 있어요.':'받은 CSV는 엑셀로 열어 고치지 말고 그대로 e-GIS에 올리세요. 구글 시트로 옮기려면 위의 ‘원클릭 표 복사’를 쓰세요.';
- $('bName').textContent=sido?'대한민국 시도(~2026.06.30.) · 17개 (16개짜리 말고)':'대한민국 시군구 · 252개 (2025)';$('stepPractice').hidden=sigun;$('stepFile').hidden=!sigun;
+ $('bName').textContent=sido?'대한민국 시도(~2026.06.30.) · 17개':sigun?'시군 229':'대한민국 시군구 · 252개 (2025)';$('stepPractice').hidden=sigun;$('stepFile').hidden=!sigun;
  $('bCount').textContent=String(r.records.length);
+ $('bExpect').textContent=sido?'지금은 시도 17곳 경계예요. 전국 자료면 최대 17곳이에요.':sigun?'지금은 시군 229곳 경계예요. 전국 자료면 최대 229곳이에요.':'지금은 시군구 252곳 경계예요. 전국 자료면 최대 252곳이에요.';
  const year=kind.year||((meta.period||'').match(/(19|20)\d{2}/)||[''])[0];
  const plain=/^\s*(19|20)\d{2}\s*(년)?\s*$/.test(c.label);
  const name=(meta.title||(plain?'':c.label.replace(/(19|20)\d{2}([.\-\/]\s*\d{1,2})?\s*(년)?(\s*\d{1,2}\s*월)?/,'').replace(/^\s*[·:\-]\s*/,''))).replace(/\(.*?\)/g,'').trim()||'(통계 이름)';
