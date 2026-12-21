@@ -55,7 +55,8 @@ try{
   await page.locator('#check1').waitFor({state:'attached'});
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
   assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
-  assert.match(await page.locator('#requirements').evaluate(el=>el.closest('section').textContent),/단일 PDF 1개/);
+  const reqText=await page.locator('#requirements').evaluate(el=>el.closest('section').textContent);
+  assert.match(reqText,/통합 PDF 파일 1개/);assert.match(reqText,/4쪽 초과도 가능/);assert.match(reqText,/학번_이름_E-GIS\.pdf/);assert.match(reqText,/번호·모둠명만/);
   const [urbanDownload]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
   const urbanHtml=fs.readFileSync(await urbanDownload.path(),'utf8');assert.match(urbanHtml,/고령친화도시/);assert.match(urbanHtml,/data:image\//);
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('button[onclick="printExample(\'report\')"]').click()]);
@@ -63,8 +64,9 @@ try{
   await page.locator('[data-course-button="korea"]').click();
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/assessment-2027-report-example\.html$/);
   assert.match(await page.locator('#six-cases').textContent(),/범례·수치의 의미 설명이 일부 부족/);
-  await page.goto(origin+'/egis-student-guide/beginner.html');assert.match(await page.locator('#submit').textContent(),/제출 전 자기 점검/);
-  await page.goto(origin+'/egis-student-guide/');assert.match(await page.locator('#submit').textContent(),/2027 중간·최종 설문 안내/);
+  await page.goto(origin+'/egis-student-guide/beginner.html');assert.match(await page.locator('#submit').textContent(),/제출 전 자기 점검/);assert.match(await page.locator('#submit').textContent(),/학번_이름_E-GIS\.pdf/);
+  await page.goto(origin+'/egis-student-guide/');assert.match(await page.locator('#submit').textContent(),/2027 중간·최종 설문 안내/);assert.match(await page.locator('#submit').textContent(),/학번_이름_E-GIS\.pdf/);
+  await page.goto(origin+'/egis-student-guide/result-guide.html');assert.match(await page.locator('#finalCheck').textContent(),/4쪽 초과도 가능/);assert.match(await page.locator('#finalCheck').textContent(),/학번_이름_E-GIS\.pdf/);assert.match(await page.locator('#finalCheck').textContent(),/게시용 파일에 학번·이름을 넣지 않았다/);
  });
  await test('Assessment JSON rejects malformed states atomically and preserves legacy files',async()=>{
   await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');await page.locator('#check1').waitFor({state:'attached'});
