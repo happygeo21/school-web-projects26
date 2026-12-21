@@ -31,7 +31,7 @@ try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptD
  const sc=await page.locator('#preview tr').first().locator('td').allTextContents();assert.deepEqual(sc.slice(0,3),['11','서울특별시','서울특별시']);assert.equal(sc[3],'X');assert.equal(sc[4],'370535');assert.equal(sc[8],'2467143');
  await page.locator('#copyTsv').click();
  await page.waitForFunction(()=>/복사했어요/.test(document.getElementById('copyStatus').textContent));
- const clip=await page.evaluate(()=>navigator.clipboard.readText());const cl=clip.trim().split('\n');assert.equal(cl.length,18);
+ const clip=(await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n?/g,'\n');const cl=clip.trim().split('\n');assert.equal(cl.length,18);
  assert.equal(cl[0],'code\tname\tsido_name\t2024 · 총계\t2024 · 산업\t2024 · 건물\t2024 · 수송\t2024 · 발전\t2024 · 계(발전제외)');
  assert.deepEqual(cl.find(l=>l.startsWith('11\t')).split('\t'),['11','서울특별시','서울특별시','','370535','1171587','925021','','2467143']);
  {const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));assert.equal(rows.length,18);assert.equal(rows[0].length,9);assert.equal(rows.find(r=>r[1]==='서울특별시')[3],'');assert.equal(rows.find(r=>r[1]==='서울특별시')[4],'370535');}
