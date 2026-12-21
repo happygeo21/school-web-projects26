@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>결과물·발표자료 작성 가이드 · 보고서·포스터 템플릿 | e-GIS 탐구</title>
+<meta name="description" content="e-GIS 탐구 결과물을 보고서 2쪽·세로형 2단 카드 포스터·번호형 2쪽 포스터(1~13)로 만드는 방법과 작성 피드백 3가지(문장 길이 줄이기·그림 설명·결과 도출), 벽면 전시 3단 판넬, 발표 자료 5장 구성을 가상 예시로 정리한 학생용 가이드입니다."/>
+<style>
+:root{--bg:#f3f7f5;--paper:#fff;--ink:#17342f;--forest:#12665a;--muted:#52645d;--line:#d1ded7;--soft:#e2f1e9;--accent:#c98a2b;--poster:#1d7a46;--poster-dark:#155f36;--poster-soft:#eef6f1;--warn:#7a5a16;--warn-bg:#fff8e8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+button{cursor:pointer;font:inherit}
+img{max-width:100%}
+.wrap{max-width:1140px;margin:auto;padding:0 24px}
+.tiny{font-size:.74rem;letter-spacing:.14em;font-weight:800}
+.topline{background:#173f38;color:#f4f1e6;font-size:.74rem;padding:9px 0}
+.topline .wrap{display:flex;justify-content:space-between;gap:14px}
+.header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.header nav{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:13px 0}
+.brand{font-weight:900;color:var(--forest);text-decoration:none;font-size:.98rem;min-height:44px;display:inline-flex;align-items:center}
+.links{display:flex;gap:4px 15px;flex-wrap:wrap;align-items:center;font-size:.85rem;font-weight:700}
+.links a{text-decoration:none;color:var(--muted);min-height:44px;display:inline-flex;align-items:center}
+.links a:hover{color:var(--forest)}
+.navprint{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:.8rem;font-weight:750;min-height:40px}
+.navprint:hover{background:var(--soft)}
+.hero{background:var(--soft);padding:44px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--forest)}
+.hero h1{margin:12px 0 12px;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.18;letter-spacing:-.04em;font-weight:900}
+.hero h1 em{font-style:normal;color:var(--forest)}
+.hero p{max-width:780px;color:var(--ink);font-size:1.02rem;margin:0}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border:1px solid #b4cfc2;background:var(--paper);color:var(--ink);padding:10px 15px;border-radius:9px;font-size:.88rem;font-weight:750;min-height:44px}
+.btn.primary{background:var(--forest);color:#fff;border-color:var(--forest)}
+.btn:hover{filter:brightness(.97)}
+.hero-foot{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:24px;color:var(--muted);font-size:.8rem}
+.hero-foot span{border-left:2px solid var(--forest);padding-left:10px}
+.section{padding:54px 0;border-bottom:1px solid var(--line);scroll-margin-top:96px}
+.section.alt{background:#eef4f1}
+.section h2{font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.04em;margin:8px 0 8px;line-height:1.28}
+.lead{color:var(--muted);max-width:840px;margin:0 0 22px;font-size:.97rem}
+.note-line{font-size:.86rem;color:var(--muted)}
+.card-note{background:var(--warn-bg);border-left:4px solid var(--accent);padding:12px 16px;font-size:.88rem;color:var(--warn);margin:16px 0 0}
+.card-note b{color:inherit}
+
+/* 01 · 형식 선택 카드 */
+.format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.format-card{display:flex;flex-direction:column;gap:6px;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--forest);border-radius:10px;padding:18px 18px 16px;text-decoration:none}
+.format-card:hover{background:#f7faf8}
+.format-card .fk{font-size:.72rem;letter-spacing:.1em;font-weight:850;color:var(--forest)}
+.format-card strong{font-size:1.08rem;letter-spacing:-.02em}
+.format-card span{font-size:.85rem;color:var(--muted)}
+.format-card em{font-style:normal;margin-top:auto;padding-top:8px;font-size:.83rem;font-weight:800;color:var(--forest)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 20px}
+.flow li{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:700;color:var(--forest)}
+.flow li:not(:last-child)::after{content:"→";margin-left:8px;color:var(--muted);font-weight:600}
+
+/* 02 · 보고서 2쪽 */
+.report-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.sheet{background:#fff;border:1px solid #cfd8d2;border-radius:4px;padding:20px 20px 16px;box-shadow:0 1px 0 #e5ebe7;font-family:'Noto Serif KR','Noto Serif CJK KR',Batang,Georgia,serif;color:#1c2422}
+.sheet-head{display:flex;justify-content:space-between;gap:10px;align-items:end;flex-wrap:wrap;border-bottom:2px solid #26322e;padding-bottom:8px;margin-bottom:14px}
+.sheet-num{display:block;font-family:Pretendard,'Noto Sans KR',sans-serif;font-size:.72rem;letter-spacing:.1em;font-weight:800;color:#4f6c63}
+.sheet-head h3{margin:2px 0 0;font-size:1.18rem;letter-spacing:-.02em}
+.idstrip{display:flex;gap:6px;font-family:Pretendard,'Noto Sans KR',sans-serif;font-size:.72rem}
+.idstrip span{border:1px solid #98a7a0;padding:3px 8px;border-radius:2px;background:#f8faf9;white-space:nowrap}
+.idstrip b{font-weight:800}
+.sheet h4{display:flex;align-items:center;gap:8px;font-size:.97rem;margin:16px 0 7px;padding:5px 9px;background:#eef1ee;border-left:4px solid #2f5f52;letter-spacing:-.01em}
+.sheet h4 small{font-weight:600;color:#4f6c63;font-size:.8rem}
+.sheet p{margin:0 0 8px;font-size:.9rem;line-height:1.7}
+.sheet ol.hypo{margin:0 0 8px;padding-left:22px;font-size:.9rem}
+.sheet ol.hypo li{margin-bottom:4px}
+.sheet .fill{font-weight:700;margin:4px 0 8px}
+.sheet .fill small{font-weight:500;color:#5a6c65;font-size:.78rem}
+.hint{font-family:Pretendard,'Noto Sans KR',sans-serif !important;font-size:.79rem !important;color:#49695f;background:#eef6f2;border-left:3px solid #7db39c;padding:8px 11px;border-radius:0 6px 6px 0;margin:6px 0 4px !important;line-height:1.55 !important}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #c8d2cd;border-radius:6px;background:#fff;max-width:100%}
+.tablewrap table{border-collapse:collapse;width:100%;min-width:480px}
+.sheet-table th,.sheet-table td{border:1px solid #b9c5bf;padding:6px 8px;font-size:.8rem;text-align:left;vertical-align:top;line-height:1.5}
+.sheet-table th{background:#edf1ee;font-weight:800}
+.tablehint{font-family:Pretendard,'Noto Sans KR',sans-serif !important;font-size:.74rem !important;color:var(--muted);margin:4px 0 8px !important}
+.mapping{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.mapping span{font-family:Pretendard,'Noto Sans KR',sans-serif;font-size:.78rem;background:#f0f5f2;border:1px solid #c5d4cc;border-radius:6px;padding:4px 8px;color:#2a5649}
+.kv{list-style:none;margin:0 0 10px;padding:0}
+.kv li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;border-bottom:1px solid #dce4e0;padding:7px 0;font-size:.88rem}
+.kv b{font-family:Pretendard,'Noto Sans KR',sans-serif;font-size:.8rem;color:#2a5649}
+.map-slot{border:1.5px dashed #8fa79c;border-radius:6px;background:#f3f8f5;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;margin:4px 0 8px;font-family:Pretendard,'Noto Sans KR',sans-serif}
+.map-slot b{font-size:.92rem;color:var(--forest)}
+.map-slot span{font-size:.78rem;color:var(--muted)}
+.map-slot.small{min-height:64px}
+.refs{margin:0 0 8px;padding-left:20px;font-size:.86rem}
+.refs li{margin-bottom:4px}
+.sheet-foot{font-family:Pretendard,'Noto Sans KR',sans-serif;font-size:.78rem;color:var(--muted);margin-top:16px;padding-top:10px;border-top:1px dashed #b9c8c0}
+
+/* 03 · 세로형 2단 포스터 */
+.poster{background:var(--poster-soft);border:1px solid #b9d4c4;border-radius:12px;padding:20px 20px 16px;color:#163323}
+.poster-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:3px solid var(--poster);margin-bottom:14px}
+.poster-school{font-size:.78rem;font-weight:800;color:#2a5d42;letter-spacing:.01em;margin-bottom:4px}
+.poster-title{margin:0;font-size:clamp(1.3rem,3.2vw,2rem);line-height:1.22;font-weight:900;color:var(--poster-dark);letter-spacing:-.03em}
+.poster-badge{flex:0 0 auto;width:86px;background:var(--poster);color:#fff;text-align:center;font-size:.66rem;font-weight:800;line-height:1.35;padding:9px 6px 16px;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);letter-spacing:-.01em}
+.poster-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pcard{background:#fff;border:1px solid #c3d8cb;border-radius:10px;overflow:hidden}
+.pcard h4{margin:0;background:var(--poster);color:#fff;font-size:.9rem;padding:8px 13px;letter-spacing:-.01em}
+.pcard .pbody{padding:11px 13px 12px;font-size:.85rem;line-height:1.65}
+.pcard p{margin:0 0 7px}
+.pcard p:last-child{margin-bottom:0}
+.pcard ol{margin:0 0 8px;padding-left:20px}
+.pcard ol li{margin-bottom:5px}
+.pcard ul{margin:0 0 6px;padding-left:18px}
+.pcard ul li{margin-bottom:5px}
+.pcard .hint{margin-top:8px !important}
+.pcard .kv{font-size:.82rem}
+.pcard .map-slot{margin:6px 0 4px}
+.poster-foot{margin:12px 0 0;font-size:.8rem;color:#3d5e50}
+
+/* 04 · 번호형 2쪽 */
+.num-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.numsheet{background:#fff;border:1px solid #cbd8d1;border-radius:10px;padding:18px 18px 14px}
+.numsheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--forest);padding-bottom:7px;margin-bottom:4px}
+.numsheet-head b{font-size:.98rem;color:var(--forest);letter-spacing:-.01em}
+.numsheet-head span{font-size:.76rem;color:var(--muted);font-weight:700}
+.numlist{list-style:none;margin:0;padding:0;counter-reset:numb}
+.numlist li{counter-increment:numb;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #e2eae6;align-items:start}
+.numlist.start10{counter-reset:numb 9}
+.numlist li:last-child{border-bottom:0}
+.numlist li::before{content:counter(numb);width:26px;height:26px;border-radius:6px;background:var(--forest);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.numlist b{display:block;font-size:.9rem;letter-spacing:-.01em}
+.numlist span{display:block;font-size:.79rem;color:var(--muted)}
+.numsheet .titlebar{font-size:.8rem;font-weight:800;color:var(--poster-dark);background:var(--poster-soft);border:1px solid #c3d8cb;border-radius:6px;padding:7px 10px;margin:8px 0 4px}
+
+/* 05 · 피드백 3가지 */
+.fb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.fb{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.fb-tag{align-self:flex-start;font-size:.68rem;letter-spacing:.1em;font-weight:850;color:var(--forest);background:var(--soft);border-radius:999px;padding:3px 9px}
+.fb h3{margin:0;font-size:1.06rem;letter-spacing:-.02em;line-height:1.35}
+.fb .why{margin:0;font-size:.84rem;color:var(--muted)}
+.ba{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.ba>div{border-radius:7px;padding:8px 11px;font-size:.83rem;line-height:1.6}
+.ba .before{background:#fbf1ef;border:1px solid #e8c9c2}
+.ba .after{background:#edf7f0;border:1px solid #bcdcc6}
+.ba span{display:block;font-size:.68rem;letter-spacing:.08em;font-weight:850;margin-bottom:2px}
+.ba .before span{color:#9a3c2b}
+.ba .after span{color:#1b6b41}
+.ba p{margin:0}
+.fb ul.tips{margin:2px 0 0;padding-left:18px;font-size:.79rem;color:#3e5b51}
+.fb ul.tips li{margin-bottom:3px}
+
+/* 06 · 벽면 전시 */
+.exhibit-mock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:stretch}
+.ex-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ex-panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.ex-title .et-k{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.ex-title h4{margin:5px 0 6px;font-size:1.05rem;line-height:1.35;letter-spacing:-.02em}
+.ex-title p{margin:0;font-size:.83rem;color:#2a5649;font-weight:700}
+.intro-title{margin:0 0 8px;font-size:.92rem;font-weight:850;letter-spacing:-.02em}
+.ex-intro{background:var(--soft);border-color:#b9d4c4}
+.intro-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.intro-cols>div{background:#fff;border:1px solid #c9dbd1;border-radius:6px;padding:8px 9px}
+.intro-cols h5{margin:0 0 4px;font-size:.78rem;line-height:1.35;color:var(--poster-dark)}
+.intro-cols p{margin:0;font-size:.72rem;color:var(--muted);line-height:1.5}
+.ex-wall{background:#e7efe9;border:1px solid #c3d4ca;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.wall-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.mini-poster{background:#fff;border:1px solid #c8d8ce;border-radius:3px;overflow:hidden;display:flex;flex-direction:column;aspect-ratio:3/3.6}
+.mini-poster i{display:block;height:20%;background:var(--poster)}
+.mini-poster::before{content:"";display:block;flex:1;margin:5px;background:repeating-linear-gradient(to bottom,#dce7e0 0,#dce7e0 4px,transparent 4px,transparent 9px)}
+.mini-poster::after{content:"";display:block;height:16%;margin:0 5px 5px;background:#cfdcd3;border-radius:2px}
+.ex-wall .wall-cap{font-size:.76rem;color:#3d5e50;font-weight:700}
+.ex-bullets{margin:14px 0 0;padding-left:20px;font-size:.86rem;color:#33524a}
+.ex-bullets li{margin-bottom:5px}
+
+/* 07 · 발표 5장 */
+.present-table th,.present-table td{font-size:.82rem}
+.present-table{min-width:560px}
+.p-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* 08 · 최종 점검 */
+.checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.checklist label{display:flex;gap:9px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.86rem}
+.checklist input{margin-top:4px;accent-color:var(--forest);width:17px;height:17px;flex:0 0 auto}
+.check-count{margin:10px 0 0;font-size:.84rem;color:var(--forest);font-weight:800}
+.linksbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.footer{background:#173f38;color:#c6d5cd;padding:24px 0;font-size:.8rem}
+.footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.footer a{color:#e3efe8;font-weight:700}
+.toTop{display:inline-flex;margin-top:16px;font-size:.8rem;font-weight:750;color:var(--forest);text-decoration:none}
+
+.report-pair>*,.num-pair>*,.poster-cols>*,.exhibit-mock>*,.ex-left>*,.format-grid>*,.fb-grid>*{min-width:0}
+.sheet,.numsheet,.pcol,.fb,.format-card{min-width:0;max-width:100%}
+@media(max-width:900px){
+  .format-grid,.fb-grid{grid-template-columns:minmax(0,1fr)}
+  .exhibit-mock{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px){
+  .report-pair,.num-pair,.poster-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .wrap{padding:0 15px}
+  .section{padding:36px 0;scroll-margin-top:12px}
+  .hero{padding:28px 0 26px}
+  .hero p{font-size:.95rem}
+  .topline .tiny:last-child{display:none}
+  .header{position:static}
+  .links{gap:2px 12px;font-size:.8rem}
+  .sheet{padding:15px 13px 12px}
+  .sheet h4{font-size:.9rem}
+  .kv li{grid-template-columns:1fr;gap:2px}
+  .poster{padding:14px 13px 12px}
+  .poster-badge{width:70px;font-size:.58rem;padding:7px 4px 13px}
+  .pcard .pbody{padding:10px 11px 11px}
+  .intro-cols{grid-template-columns:1fr}
+  .checklist{grid-template-columns:1fr}
+  .numsheet{padding:14px 13px 10px}
+  .btn{padding:9px 12px;font-size:.84rem}
+}
+@media print{
+  .topline,.header,.hero-actions,.navprint,.toTop,.linksbox,.p-links{display:none!important}
+  body{background:#fff}
+  .hero{padding:8px 0;background:#fff;border:0}
+  .hero p{color:#333}
+  .section{padding:16px 0;break-inside:auto}
+  .section.alt{background:#fff}
+  .sheet,.numsheet,.poster,.exhibit-mock,.fb{break-inside:avoid}
+  .tablewrap{overflow:visible}
+  .tablewrap table{min-width:0}
+  .sheet{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="topline"><div class="wrap"><span class="tiny">HAPPY GEO / 결과물·발표자료 작성 가이드</span><span class="tiny">보고서 2쪽 · 포스터 2단 · 번호형 1~13</span></div></div>
+<header class="header"><nav class="wrap" aria-label="페이지 이동">
+<a class="brand" href="10-lessons.html">← [메인] 10차시</a>
+<div class="links">
+<a href="#report">보고서 템플릿</a>
+<a href="#poster">포스터 템플릿</a>
+<a href="#numbered">번호형 1~13</a>
+<a href="#feedback">피드백 3가지</a>
+<a href="#exhibit">벽면 전시</a>
+<a href="#present">발표 5장</a>
+<a href="index.html#submit">보고서 작성</a>
+<a href="assessment-2027.html">수행평가 안내</a>
+<button class="navprint" type="button" onclick="window.print()">인쇄 / PDF</button>
+</div>
+</nav></header>
+<main id="top">
+
+<section class="hero">
+<div class="wrap">
+<div class="eyebrow tiny">결과물·발표자료 작성 가이드</div>
+<h1>보고서로 정리하고,<br/><em>포스터로 건다</em></h1>
+<p>탐구를 마쳤다면 이제 결과물로 보여 줄 차례입니다. 보고서 2쪽·세로형 2단 카드 포스터·번호형 2쪽 포스터(1~13)의 템플릿과 작성 피드백 3가지(문장 길이 줄이기 · 그림 설명 · 결과 도출)를 학생 사례로 정리했습니다. 모든 예시 문장과 수치는 가상이니, 내 탐구의 자료와 지도로 바꿔 쓰세요.</p>
+<div class="hero-actions">
+<a class="btn primary" href="#report">보고서 템플릿</a>
+<a class="btn" href="#poster">포스터 템플릿</a>
+<a class="btn" href="#numbered">번호형 1~13</a>
+<a class="btn" href="#feedback">피드백 3가지</a>
+<a class="btn" href="assessment-2027.html">2027 수행평가 안내 ↗</a>
+<a class="btn" href="index.html#submit">보고서 작성 5단계 ↗</a>
+</div>
+<div class="hero-foot"><span>보고서 2쪽 템플릿</span><span>세로형 2단 카드 포스터</span><span>번호형 1~13</span><span>벽면 전시 3단 판넬</span><span>발표 5장 + 질의응답 2분</span></div>
+</div>
+</section>
+
+<section class="section" id="formats" aria-labelledby="formats-title">
+<div class="wrap">
+<div class="tiny eyebrow">01 / 결과물 형식</div>
+<h2 id="formats-title">같은 탐구, 세 가지 그릇</h2>
+<p class="lead">담는 형식이 달라도 순서는 같습니다: <b>질문 → 자료 → 지도 → 분석 → 결론</b>. 2027 수행평가 기준은 PDF 약 4~5쪽 권장 · 직접 제작한 주제도 1개 이상 · 별도 사진 2개 이상(설명·출처)이며, 아래 형식은 그 기준을 갖춘 결과물을 만드는 순서입니다. 제출 범위는 <a href="assessment-2027.html">2027 수행평가 안내</a>를 따릅니다.</p>
+<div class="format-grid">
+<a class="format-card" href="#report"><span class="fk">형식 01 · REPORT</span><strong>탐구 보고서 2쪽 이상</strong><span>표와 지도로 절차를 차례차례 기록합니다. 1쪽은 질문·자료, 2쪽은 지도 제작 결과·결론입니다. 수행평가 PDF 4~5쪽 권장은 이 칸들을 풀어 쓴 모습입니다.</span><em>보고서 템플릿 보기 ↓</em></a>
+<a class="format-card" href="#poster"><span class="fk">형식 02 · POSTER</span><strong>세로형 2단 카드 포스터</strong><span>상단 제목·배지 아래 왼쪽은 목적·방법·결론, 오른쪽은 지도 제작 과정·지도 분석 결과·참고 문헌입니다. 벽면 전시에 그대로 걸 수 있습니다.</span><em>포스터 템플릿 보기 ↓</em></a>
+<a class="format-card" href="#numbered"><span class="fk">형식 03 · NUMBERED</span><strong>번호형 2쪽 포스터 (1~13)</strong><span>내용이 많거나 탐구 과정을 순서대로 보여 주고 싶을 때 씁니다. 1~9번은 1쪽, 10~13번은 2쪽에 번호 순서대로 놓습니다.</span><em>번호형 레이아웃 보기 ↓</em></a>
+</div>
+<p class="note-line" style="margin-top:14px">※ 세 형식 모두 <a href="#feedback">작성 피드백 3가지</a>로 문장과 그림 설명을 같은 기준으로 다듬습니다.</p>
+</div>
+</section>
+
+<section class="section alt" id="report" aria-labelledby="report-title">
+<div class="wrap">
+<div class="tiny eyebrow">02 / REPORT · 보고서 2쪽 템플릿</div>
+<h2 id="report-title">탐구 보고서는 2쪽 — 질문·자료, 그리고 지도·결론</h2>
+<p class="lead">학생 탐구 보고서 사례의 칸 구성을 그대로 옮겼습니다. 1쪽에는 탐구 주제(가설)·주제 선정 이유·자료 수집표·전처리를, 2쪽에는 지도 제작 결과와 설명·결론 도출·참고 문헌을 둡니다. 연두색 안내 상자를 지우고 내 탐구 내용을 채우세요.</p>
+<ul class="flow" aria-label="보고서 작성 순서">
+<li>① 탐구 주제·가설</li><li>② 주제 선정 이유</li><li>③ 자료 수집표·전처리</li><li>④ 지도 제작 결과·설명</li><li>⑤ 결론 도출(수치 표·제안)</li><li>⑥ 참고 문헌</li>
+</ul>
+
+<div class="report-pair">
+<article class="sheet" aria-label="보고서 1쪽 템플릿">
+<div class="sheet-head">
+<div><span class="sheet-num">보고서 1쪽 · 가상 예시</span><h3>e-GIS를 활용한 지리 탐구 보고서</h3></div>
+<div class="idstrip"><span>학번 <b>0000</b></span><span>이름 <b>○○○</b></span></div>
+</div>
+
+<h4><span>1</span>탐구 주제 <small>(가설 설정)</small></h4>
+<p class="fill">탐구 주제: e-GIS를 활용한 가상도 시·군별 고령인구 비율과 생활시설 접근성 비교</p>
+<ol class="hypo">
+<li><b>가설 1.</b> 고령인구 비율이 높은 시·군은 의료·복지시설이 부족할 것이다.</li>
+<li><b>가설 2.</b> 고령인구 비율이 높은 곳과 고령인구 수가 많은 곳은 다를 것이다.</li>
+</ol>
+<p class="hint">쓸 내용 · 질문은 ‘어디에서 무엇이 어떻게 다른가’로 한 문장, 예상(가설)은 1~2개. 가설은 결과로 확인하기 전까지 ‘예상’임을 표시합니다.</p>
+
+<h4><span>2</span>주제 선정 이유 <small>(탐구 동기)</small></h4>
+<p>같은 도 안에서도 시·군마다 고령화 정도가 크게 다르다는 것을 알게 되었다. 고령인구 비율이 높은 지역은 실제로 생활시설이 더 부족한지 e-GIS로 직접 비교해 보려고 이 주제를 정했다. 비율이 높은 곳과 고령인구 수가 많은 곳이 어떻게 다른지도 함께 살펴본다.</p>
+<p class="hint">쓸 내용 · 왜 궁금했는지(경험·관심) + 이 탐구로 무엇을 확인할지.</p>
+
+<h4><span>3</span>자료 수집</h4>
+<p class="fill">1. 지도 제작에 필요한 자료 수집</p>
+<div class="tablewrap" role="region" aria-label="자료 수집 표" tabindex="0">
+<table class="sheet-table">
+<thead><tr><th>필요한 데이터 항목</th><th>데이터 출처(사이트)</th><th>데이터 형식 및 지도 상 표현 범위</th><th>좌표(위경도) 포함 여부</th></tr></thead>
+<tbody>
+<tr><td>시·군별 고령인구 비율</td><td>KOSIS · 행정안전부</td><td>속성 데이터, 시·군 경계에 색으로 표현</td><td>X (경계와 결합)</td></tr>
+<tr><td>시·군별 고령인구 수</td><td>KOSIS · 행정안전부</td><td>속성 데이터, 시·군 경계에 색으로 표현</td><td>X (경계와 결합)</td></tr>
+<tr><td>의료기관 위치</td><td>공공데이터포털</td><td>공간 데이터(점), 지도 위에 점으로 표현</td><td>O</td></tr>
+</tbody>
+</table>
+</div>
+<p class="tablehint">표가 넓으면 좌우로 밀어서 볼 수 있어요.</p>
+
+<h4><span>4</span>지도 제작을 위한 전처리 작업</h4>
+<p>시·군 경계와 통계표의 지역 이름이 서로 다르면 같은 지역도 연결되지 않는다. 먼저 통계표의 지역명·코드를 경계 데이터의 지역명·코드와 맞춘다. 합계·소계 행과 빈 행은 지운다. 공간 단위(시·군 ↔ 읍·면·동)가 다르면 같은 단위의 경계를 고른다.</p>
+<div class="mapping">
+<span>가상도 ○○군 → ○○군</span><span>가상도 △△군 → △△군</span><span>가상도 □□구 → □□구</span><span>합계·소계 행 → 삭제</span>
+</div>
+<p class="hint">쓸 내용 · 내가 바꾼 지역명·코드, 지운 행, 연결한 지역 수(예: 22/22곳), 빈칸(결측)을 어떻게 다뤘는지. 빈칸은 0으로 바꾸지 않습니다.</p>
+</article>
+
+<article class="sheet" aria-label="보고서 2쪽 템플릿">
+<div class="sheet-head">
+<div><span class="sheet-num">보고서 2쪽 · 가상 예시</span><h3>지도 제작 결과와 결론</h3></div>
+<div class="idstrip"><span>자료 연도 <b>2024</b></span><span>경계 <b>시·군</b></span></div>
+</div>
+
+<h4><span>5</span>지도 제작 결과 및 설명</h4>
+<ul class="kv">
+<li><b>사용한 지도 유형</b><span>단계구분도 (시·군별 고령인구 비율, 동일 간격 5구간)</span></li>
+<li><b>제작 과정</b><span>KOSIS 통계 내려받기 → e-GIS에서 시·군 경계 불러오기 → 지역 코드로 테이블 결합 → 단계구분도로 색칠 → 제목·범례·단위·자료 연도 표시</span></li>
+<li><b>결과 시각화 설명</b><span>[그림 1]의 가장 진한 구간은 고령인구 비율이 40% 이상인 시·군이다. 이 구간에 속한 곳은 22개 시·군 중 5곳(22.7%)이다. 가장 높은 ○○군은 45.7%, 가장 낮은 □□시는 16.2%이다.</span></li>
+</ul>
+<div class="map-slot" role="img" aria-label="[그림 1] 주제도를 넣는 자리"><b>[그림 1]</b><span>주제도 넣는 자리 — 제목 · 범례(단위) · 자료 연도 · 출처</span></div>
+<p class="hint">지도는 반드시 삽입. 글에서는 ‘왼쪽 위 지도’ 대신 ‘[그림 1]’처럼 번호로 직접 가리킵니다.</p>
+
+<h4><span>6</span>결론 도출</h4>
+<p class="fill">1. 수치로 비교하기 <small>(아래 수치는 형식 예시용 가상 수치)</small></p>
+<div class="tablewrap" role="region" aria-label="수치 비교 표" tabindex="0">
+<table class="sheet-table">
+<thead><tr><th>지역</th><th>고령인구 비율(%)</th><th>고령인구 수(명)</th><th>주민 천 명당 의료기관 수</th></tr></thead>
+<tbody>
+<tr><td>○○군</td><td>45.7</td><td>9,983</td><td>1.2</td></tr>
+<tr><td>△△군</td><td>30.9</td><td>2,501</td><td>2.0</td></tr>
+<tr><td>□□시</td><td>16.2</td><td>9,500</td><td>3.4</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fill">2. 해석과 제안</p>
+<p>비율이 가장 높은 ○○군(45.7%)과 가장 낮은 □□시(16.2%)의 차이는 29.5%p이다. 비율이 높은 지역일수록 주민 천 명당 의료기관 수가 적은 경향이 나타났다. 다만 비율만으로 실제 의료 이용이 어렵다고 단정할 수 없으므로, 이동 시간과 진료 가능 과목 자료를 추가로 확인할 것을 제안한다.</p>
+<p class="fill">3. 비교와 한계</p>
+<p>비율이 높은 지역과 고령인구 수가 많은 지역은 일치하지 않는다. 비율은 지역의 인구 구성을, 인원수는 실제 돌봄 수요의 규모를 보여 준다. 이 탐구는 한 해의 자료만 사용했으므로 시점이 다른 자료를 섞지 않고 경계 연도 차이도 함께 밝힌다.</p>
+
+<h4><span>7</span>참고 문헌</h4>
+<ul class="refs">
+<li>KOSIS, 고령인구비율(시도/시/군/구), 2024. https://kosis.kr/ (표 번호 적기)</li>
+<li>행정안전부, 주민등록인구현황, 2024년 말.</li>
+<li>e-GIS, 시·군 경계 자료(경계 기준 연도 표시). https://www.e-gis.kr/</li>
+</ul>
+<p class="hint">참고 문헌은 자료명 · 기관 · 기준연도 · 주소 순으로. 지도·사진 자료의 출처도 함께 적습니다.</p>
+<div class="sheet-foot">위 보고서의 학번·이름은 가상이며, 수치는 형식 예시용 가상 수치입니다. 실제 제출에는 내가 직접 받은 공식 통계와 직접 제작한 지도를 사용합니다.</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="section" id="poster" aria-labelledby="poster-title">
+<div class="wrap">
+<div class="tiny eyebrow">03 / POSTER · 세로형 2단 카드 포스터</div>
+<h2 id="poster-title">세로형 포스터는 ‘제목·배지 + 좌우 2단 카드’</h2>
+<p class="lead">상단에 학교·과목과 제목을 크게 두고, 오른쪽 위에 배지(예: ‘국토의 균형 발전을 위한 지리 탐구 보고서’)를 답니다. 아래는 왼쪽 카드 3개(목적·배경 / 방법·참고 자료 / 결론)와 오른쪽 카드 3개(지도 제작 과정 / 지도 분석 결과 / 참고 문헌)로 나눕니다.</p>
+
+<div class="poster" aria-label="세로형 2단 카드 포스터 템플릿">
+<div class="poster-top">
+<div>
+<div class="poster-school">가상고등학교 | 한국지리 탐구 · 도시의 미래 탐구</div>
+<h3 class="poster-title">가상도 시·군의 고령인구 비율과<br/>생활시설 접근성 비교</h3>
+</div>
+<div class="poster-badge" aria-label="배지: 국토의 균형 발전을 위한 지리 탐구 보고서">국토의<br/>균형 발전을 위한<br/>지리 탐구 보고서</div>
+</div>
+<div class="poster-cols">
+<div class="pcol">
+<section class="pcard"><h4>탐구 목적 및 배경</h4><div class="pbody">
+<p>가상도 22개 시·군의 고령인구 비율은 어디에서 높고 낮을까? 이 탐구에서는 시·군별 비율과 의료·복지시설 분포를 비교하여 인구 구조와 생활 서비스의 공간적 차이를 확인하고자 한다. 나아가 비율이 높은 지역에 어떤 지원이 우선 필요한지 제안한다.</p>
+<p class="hint">배경 2~3문장 + 목적 1문장. 짧게 끊기!</p>
+</div></section>
+<section class="pcard"><h4>탐구 방법 및 참고 자료</h4><div class="pbody">
+<p><b>기간:</b> 2026. ○○. ○○. ~ ○○. ○○.</p>
+<p><b>방법:</b> ① KOSIS에서 2024년 고령인구비율(시·군)을 수집하였다. ② e-GIS에서 시·군 경계와 통계표를 지역 코드로 결합하였다. ③ 단계구분도(5구간)로 표현하고 범례·단위·출처를 표시하였다.</p>
+<p><b>참고 자료:</b> KOSIS 고령인구비율, 행정안전부 주민등록인구현황</p>
+</div></section>
+<section class="pcard"><h4>탐구 결론</h4><div class="pbody">
+<ul>
+<li>[그림 1]에서 비율이 가장 높은 ○○군(45.7%)과 가장 낮은 □□시(16.2%)는 29.5%p 차이가 났다.</li>
+<li>비율이 높은 지역은 주민 천 명당 의료기관 수가 적어 우선 확인이 필요하다.</li>
+<li>비율만으로 실제 접근성을 단정할 수 없으므로 이동 시간·진료 과목 자료를 추가로 확인해야 한다.</li>
+</ul>
+<p class="hint">결론은 3줄 이내, 첫 줄에 핵심 수치.</p>
+</div></section>
+</div>
+<div class="pcol">
+<section class="pcard"><h4>지도 제작 과정</h4><div class="pbody">
+<ol>
+<li>KOSIS에서 시·군별 고령인구비율 자료를 내려받았다.</li>
+<li>통계표의 지역명·코드를 확인하고 합계·소계 행을 지웠다.</li>
+<li>e-GIS 시·군 경계와 자료를 결합하여 22개 시·군이 모두 연결되는지 확인하였다.</li>
+<li>단계구분도(5구간)로 표시하고 범례·단위·출처를 넣었다.</li>
+</ol>
+<div class="map-slot small" role="img" aria-label="[그림 1] 주제도 자리"><b>[그림 1]</b><span>주제도 — 제목·범례·단위·출처</span></div>
+</div></section>
+<section class="pcard"><h4>지도 분석 결과</h4><div class="pbody">
+<p>[그림 1]의 진한 구간(40% 이상)에 속한 시·군은 22곳 중 5곳(22.7%)이다. 고령인구 수와 비교하면 [그림 2]처럼 순서가 달라지는 지역도 있다.</p>
+<div class="map-slot small" role="img" aria-label="[그림 2] 비교 지도 자리"><b>[그림 2]</b><span>비교 지도(선택) — 비율과 인원수</span></div>
+<p class="hint">그림을 직접 부르기: “[그림 1]의 진한 구간에 속한…”.</p>
+</div></section>
+<section class="pcard"><h4>참고 문헌</h4><div class="pbody">
+<p>KOSIS, 고령인구비율(시도/시/군/구), 2024 · https://kosis.kr/</p>
+<p>행정안전부, 주민등록인구현황</p>
+<p>e-GIS 경계 자료 · https://www.e-gis.kr/</p>
+</div></section>
+</div>
+</div>
+<p class="poster-foot">포스터의 카드 6칸은 보고서 2쪽·발표 5장과 같은 순서입니다. → <a href="#present">발표 5장 구성 보기</a> · <a href="#numbered">내용이 많다면 번호형 1~13</a></p>
+</div>
+<p class="card-note"><b>참고:</b> 위 포스터의 문장·수치·학교명은 모두 가상 예시입니다. 실제 포스터에는 내가 직접 받은 공식 통계와 직접 제작한 지도로 채웁니다.</p>
+</div>
+</section>
+
+<section class="section alt" id="numbered" aria-labelledby="numbered-title">
+<div class="wrap">
+<div class="tiny eyebrow">04 / NUMBERED · 번호형 2쪽 포스터</div>
+<h2 id="numbered-title">내용이 많다면, 번호형 2쪽 (1~13)</h2>
+<p class="lead">탐구 과정을 번호 순서대로 보여 주고 싶을 때 쓰는 2쪽 레이아웃입니다. 1~9번은 1쪽, 10~13번은 2쪽에 놓습니다. 각 번호는 제목 상자를 먼저 쓰고 그 아래에 2~4줄로 채웁니다.</p>
+
+<div class="num-pair">
+<article class="numsheet" aria-label="번호형 1쪽 (1~9번)">
+<div class="numsheet-head"><b>1쪽 · 1~9번</b><span>질문과 배경, 설계</span></div>
+<div class="titlebar">가상도 시·군의 고령인구 비율과 생활시설 접근성 비교</div>
+<ol class="numlist">
+<li><div><b>동기</b><span>왜 이 주제를 골랐는지 — 경험·궁금증에서 시작</span></div></li>
+<li><div><b>목적</b><span>이 탐구로 알아내려는 것 1~2줄</span></div></li>
+<li><div><b>연구 방법</b><span>질문 · 사용한 자료 · 지도 · 비교 기준</span></div></li>
+<li><div><b>지역 배경</b><span>조사 지역의 위치와 특징</span></div></li>
+<li><div><b>개념·지표의 뜻</b><span>비율, %p, 공간 단위, 경계 연도</span></div></li>
+<li><div><b>관련 자료·사례</b><span>공식 통계 · 기사 · 선행 탐구</span></div></li>
+<li><div><b>사례 지역</b><span>대표 지역 1~2곳 소개 (사진 1장)</span></div></li>
+<li><div><b>지도 읽는 법</b><span>범례의 구간과 색이 뜻하는 것</span></div></li>
+<li><div><b>탐구 설계</b><span>사용한 자료와 지도 제작·검증 순서</span></div></li>
+</ol>
+</article>
+<article class="numsheet" aria-label="번호형 2쪽 (10~13번)">
+<div class="numsheet-head"><b>2쪽 · 10~13번</b><span>결과와 제언</span></div>
+<div class="titlebar">[그림 1] 주제도 + 수치 정리 표</div>
+<ol class="numlist start10" start="10">
+<li><div><b>예상 결과</b><span>탐구 전 예상(가설)</span></div></li>
+<li><div><b>실제 제작 과정</b><span>KOSIS → 변환 → e-GIS → 원표 대조</span></div></li>
+<li><div><b>결과(주제도) 및 설명</b><span>[그림 1]과 함께 수치 정리 표(지역 · 수치 · 비교)</span></div></li>
+<li><div><b>결론 및 제언</b><span>수치 요약 · 대안 · 한계 · 후속 질문</span></div></li>
+</ol>
+</article>
+</div>
+<p class="note-line" style="margin-top:14px">※ 2쪽 12번에는 [그림 1] 주제도와 함께 수치 정리 표(지역 · 수치 · 비교)를 넣으면 결과가 한눈에 보입니다.</p>
+</div>
+</section>
+
+<section class="section" id="feedback" aria-labelledby="feedback-title">
+<div class="wrap">
+<div class="tiny eyebrow">05 / FEEDBACK · 쓰고 나서 다듬기</div>
+<h2 id="feedback-title">작성 피드백 3가지 — 문장 줄이기 · 그림 설명 · 결과 도출</h2>
+<p class="lead">초안을 쓴 뒤 아래 세 가지로 다듬습니다. 수업 피드백 메모에서 강조한 포인트입니다(번호는 메모의 순번 1·3·4를 그대로 따랐습니다). 고치기 전·후 문장은 가상 예시입니다.</p>
+<div class="fb-grid">
+<article class="fb">
+<span class="fb-tag">피드백 · 문장</span>
+<h3>1. 문장 길이 줄이기</h3>
+<p class="why">정보가 많아지면 문장이 길어집니다. 한 문장에 한 가지 내용만 남기고 둘로 나눠 보세요.</p>
+<div class="ba">
+<div class="before"><span>고치기 전</span><p>고령인구 비율이 높은 지역은 인구가 고령화되어 있으며 의료시설이 부족할 가능성이 높기 때문에 우리는 이러한 지역을 우선적으로 살펴보아야 한다고 생각한다.</p></div>
+<div class="after"><span>고친 뒤</span><p>고령인구 비율이 높은 지역은 의료시설이 부족할 가능성이 크다. 이런 지역을 먼저 살펴야 한다.</p></div>
+</div>
+<ul class="tips"><li>한 문장은 40자 안팎</li><li>“~하기 때문에”, “~라고 생각한다” 덜어내기</li><li>같은 말 반복 지우기 · 두 문장으로 나누기</li></ul>
+</article>
+<article class="fb">
+<span class="fb-tag">피드백 · 그림</span>
+<h3>3. 그림 설명 — 글에서 그림을 직접 부르기</h3>
+<p class="why">지도·사진 설명은 독자가 그림을 보는 것을 돕는 글입니다. 설명에서 그림을 직접 가리키면 훨씬 분명해집니다.</p>
+<div class="ba">
+<div class="before"><span>고치기 전</span><p>비율이 높은 지역이 많다.</p></div>
+<div class="after"><span>고친 뒤</span><p>[그림 1]의 진한 색(40% 이상) 구간에 속한 시·군은 22곳 중 5곳이다.</p></div>
+</div>
+<ul class="tips"><li>지도·사진에 [그림 1], [그림 2] 번호 붙이기</li><li>범례의 색·기호를 말로 풀기</li><li>“왼쪽 위 지도” 대신 “[그림 1]”</li><li>사진에는 촬영 시점·출처 함께</li></ul>
+</article>
+<article class="fb">
+<span class="fb-tag">피드백 · 결과</span>
+<h3>4. 결과 도출 — 수치·비교·친절한 서술</h3>
+<p class="why">“높다/낮다” 대신 숫자와 비교 기준을 적으면 결과가 결과로 읽힙니다.</p>
+<div class="ba">
+<div class="before"><span>고치기 전</span><p>어떤 지역은 높고 어떤 지역은 낮다.</p></div>
+<div class="after"><span>고친 뒤</span><p>가장 높은 ○○군은 45.7%, 가장 낮은 □□시는 16.2%로 29.5%p 차이다. 22개 시·군 중 5곳(22.7%)이 40% 이상이다.</p></div>
+</div>
+<ul class="tips"><li>단위 붙이기(% · %p · 명 · 곳)</li><li>최고·최저·평균과 비교</li><li>관찰한 사실과 원인 가설(왜 그런지)을 나눠 쓰기</li><li>같은 수치를 표로 한 번 더</li></ul>
+</article>
+</div>
+</div>
+</section>
+
+<section class="section alt" id="exhibit" aria-labelledby="exhibit-title">
+<div class="wrap">
+<div class="tiny eyebrow">06 / EXHIBIT · 벽면 전시</div>
+<h2 id="exhibit-title">복도·교실 벽면 전시와 3단 소개 판넬</h2>
+<p class="lead">포스터를 한 줄로 나란히 붙이고, 옆에 제목 판넬과 ‘우리의 결과물을 소개합니다!’ 3단 판넬을 함께 겁니다.</p>
+<div class="exhibit-mock">
+<div class="ex-left">
+<div class="ex-panel ex-title">
+<span class="et-k">○○고등학교 | 한국지리 탐구</span>
+<h4>국토의 균형 발전을 위한<br/>거리 탐구 보고서</h4>
+<p>e-GIS를 활용한 지도 제작</p>
+</div>
+<div class="ex-panel ex-intro">
+<p class="intro-title">→ 우리의 결과물을 소개합니다!</p>
+<div class="intro-cols">
+<div><h5>한국지리 탐구는<br/>어떤 과목일까요?</h5><p>국토를 자연·인문 현상과 공간적 상호작용으로 이해하는 과목입니다.</p></div>
+<div><h5>이런 활동이에요!</h5><p>KOSIS 통계를 찾아 e-GIS로 지도로 만들고, 공간적 차이를 해석합니다.</p></div>
+<div><h5>e-GIS가 뭐예요?</h5><p>웹에서 통계와 경계를 결합해 주제도를 만드는 공간정보 도구입니다.</p></div>
+</div>
+</div>
+</div>
+<div class="ex-wall" aria-label="벽면에 한 줄로 붙인 포스터 예시">
+<div class="wall-row" aria-hidden="true">
+<div class="mini-poster"></div><div class="mini-poster"></div><div class="mini-poster"></div><div class="mini-poster"></div><div class="mini-poster"></div>
+</div>
+<div class="wall-row" aria-hidden="true">
+<div class="mini-poster"></div><div class="mini-poster"></div><div class="mini-poster"></div><div class="mini-poster"></div><div class="mini-poster"></div>
+</div>
+<p class="wall-cap">포스터는 상단 배지를 같은 문구·같은 색으로 맞춰 한 줄로 나란히.</p>
+</div>
+</div>
+<ul class="ex-bullets">
+<li><b>제목 판넬:</b> 「국토의 균형 발전을 위한 지리 탐구 보고서 — e-GIS를 활용한 지도 제작」을 크게 1장.</li>
+<li><b>소개 판넬:</b> 3단(과목 소개 · 활동 소개 · e-GIS 소개)을 왼쪽에.</li>
+<li><b>포스터:</b> 상단 배지를 모두 같은 문구·같은 색으로 맞춰 나란히 붙입니다.</li>
+<li><b>개인정보:</b> 게시용 파일에는 학번·이름 대신 번호나 모둠명만 적습니다.</li>
+</ul>
+</div>
+</section>
+
+<section class="section" id="present" aria-labelledby="present-title">
+<div class="wrap">
+<div class="tiny eyebrow">07 / PRESENT · 발표 자료</div>
+<h2 id="present-title">같은 내용을 발표 자료 5장으로</h2>
+<p class="lead">포스터의 카드 6칸을 그대로 옮기면 발표 5장이 됩니다. 5분 설명 + 2분 질의응답 기준입니다.</p>
+<div class="tablewrap" role="region" aria-label="발표 5장 구성 표" tabindex="0">
+<table class="sheet-table present-table">
+<thead><tr><th>장</th><th>시간</th><th>핵심</th><th>포스터에서 가져오기</th></tr></thead>
+<tbody>
+<tr><td><b>1장 · 질문</b></td><td>0:00–1:00</td><td>질문·지역·선정 이유</td><td>탐구 목적 및 배경</td></tr>
+<tr><td><b>2장 · 자료와 지도</b></td><td>1:00–2:00</td><td>자료 출처·연도·단위, 지도 제작 3단계</td><td>탐구 방법·지도 제작 과정</td></tr>
+<tr><td><b>3장 · 핵심 수치</b></td><td>2:00–3:00</td><td>최고·최저·차이(%p)·예외 지역</td><td>지도 분석 결과</td></tr>
+<tr><td><b>4장 · 원인 가설과 현장 사진</b></td><td>3:00–4:00</td><td>사진 2장(시점·출처), 원인은 가설로</td><td>지도 분석 결과·참고 자료</td></tr>
+<tr><td><b>5장 · 대안과 한계</b></td><td>4:00–5:00</td><td>대안·한계·후속 질문</td><td>탐구 결론</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="ex-bullets">
+<li>질의응답 2분: 자료 해석 1문항 + 원인·대안·한계 1문항.</li>
+<li>문장 대본은 읽지 않습니다. 화면에는 키워드와 수치만.</li>
+<li>수치를 말할 때는 어느 그림인지([그림 1])도 함께 말하면 좋습니다.</li>
+</ul>
+<div class="p-links">
+<a class="btn primary" href="assessment-2027-presentation-example.html">발표 예시 HTML ↗</a>
+<a class="btn" href="assessment-2027-report-example.html">결과물 제작 예시 ↗</a>
+<a class="btn" href="assessment-2027.html">2027 수행평가 안내 ↗</a>
+</div>
+</div>
+</section>
+
+<section class="section alt" id="check" aria-labelledby="check-title">
+<div class="wrap">
+<div class="tiny eyebrow">08 / FINAL CHECK</div>
+<h2 id="check-title">제출 전 마지막 점검</h2>
+<div class="checklist" id="finalCheck">
+<label><input type="checkbox"/> 문장을 짧게 끊었다 (한 문장에 한 가지 내용)</label>
+<label><input type="checkbox"/> 그림·지도에 [그림 1]처럼 번호를 붙이고 글에서 직접 불렀다</label>
+<label><input type="checkbox"/> 결과에 수치와 비교 기준(%·%p·평균)을 넣었다</label>
+<label><input type="checkbox"/> 지도에 제목·범례·단위·자료 연도·출처가 있다</label>
+<label><input type="checkbox"/> 통계 원표 주소·연도·단위·공간 단위를 적었다</label>
+<label><input type="checkbox"/> 참고 문헌에 자료명·기관·연도·주소를 적었다</label>
+<label><input type="checkbox"/> 게시용 파일에 학번·이름을 넣지 않았다</label>
+<label><input type="checkbox"/> 2027 수행평가 기준(주제도 1개 이상·별도 사진 2개 이상·PDF 4~5쪽 권장)을 확인했다</label>
+</div>
+<p class="check-count" id="finalCount" aria-live="polite">0 / 8 점검 완료</p>
+<p class="note-line" style="margin-top:14px">2027 수행평가 기준: 개인 PDF 약 4~5쪽 권장 · 직접 제작한 주제도 1개 이상(제목·범례·단위·출처) · 별도 사진 2개 이상(설명·출처) · 통계 원표·검증 기록·지도 제작 화면 또는 프로젝트 파일. 자세한 기준은 <a href="assessment-2027.html">2027 수행평가 안내</a>에서 확인하세요.</p>
+<div class="linksbox">
+<a class="btn primary" href="assessment-2027.html">2027 수행평가 안내 ↗</a>
+<a class="btn" href="index.html#submit">탐구 길라잡이 · 보고서 작성 ↗</a>
+<a class="btn" href="10-lessons.html">10차시 메인 ↗</a>
+<a class="btn" href="https://www.e-gis.kr/" rel="noopener" target="_blank">e-GIS 실행 ↗</a>
+</div>
+<a class="toTop" href="#top">↑ 맨 위로</a>
+</div>
+</section>
+</main>
+<footer class="footer"><div class="wrap"><span>e-GIS · 지도로 읽는 우리 사회</span><span>결과물·발표자료 작성 가이드 · 예시 문장과 수치는 모두 가상입니다.</span></div></footer>
+<script>
+(function(){
+  var boxes=document.querySelectorAll('#finalCheck input[type=checkbox]');
+  var out=document.getElementById('finalCount');
+  function update(){
+    var n=0; boxes.forEach(function(b){ if(b.checked) n++; });
+    out.textContent=n+' / '+boxes.length+' 점검 완료';
+  }
+  boxes.forEach(function(b){ b.addEventListener('change',update); });
+  update();
+})();
+</script>
+</body>
+</html>
