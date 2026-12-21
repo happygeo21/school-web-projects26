@@ -20,7 +20,14 @@ h2{margin:0 0 8px;font-size:1.2rem}.n{display:inline-grid;place-items:center;wid
 textarea{width:100%;min-height:96px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
 button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--green);padding:6px 14px;background:#fff;color:var(--green);font-weight:700}
 button.primary{background:var(--green);color:#fff}button:disabled{opacity:.45}
-button:focus-visible,select:focus-visible,#drop:focus-within,textarea:focus-visible,a:focus-visible{outline:3px solid #f0bc67;outline-offset:2px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;border:1px solid var(--green);padding:6px 14px;background:#fff;color:var(--green);font-weight:700;text-decoration:none}
+button:focus-visible,select:focus-visible,#drop:focus-within,textarea:focus-visible,a:focus-visible,a.btn:focus-visible{outline:3px solid #f0bc67;outline-offset:2px}
+.sheetbox{background:#f8fcfa;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.sheetbox h3{margin:0 0 6px;font-size:1.05rem}
+.sheetbox ol.steps{margin:8px 0 6px}
+td .miss{color:var(--warn);font-weight:700}
+.colhint{margin:4px 0 8px}
+#copyFallback{width:100%;min-height:120px;margin-top:8px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
 label.f{display:block;margin:10px 0;font-weight:700}label.f select{display:block;width:100%;margin-top:4px;font-weight:400;color:var(--ink);border-color:var(--line)}
 .status{padding:12px 14px;border-radius:10px;font-weight:700;margin:8px 0}
 .good{background:var(--soft);color:#0d4d43}.check{background:var(--warnbg);color:var(--warn)}.stop{background:var(--badbg);color:var(--bad)}
@@ -37,7 +44,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 @media(max-width:520px){section{padding:14px 12px}.row button{flex:1 1 100%}}
 </style></head>
 <body>
-<header><a href="../egis-student-guide/10-lessons.html">← 10차시 메인</a><h1>간편 변환기</h1><p>KOSIS 표를 넣기만 하면 e-GIS 지도에 바로 올릴 CSV가 나와요.</p></header>
+<header><a href="../egis-student-guide/10-lessons.html">← 10차시 메인</a><h1>간편 변환기</h1><p>KOSIS 표를 넣기만 하면 e-GIS 지도에 바로 올릴 CSV와 구글 시트용 표가 나와요.</p></header>
 <main>
 <p class="rule"><b>우리 반 규칙</b> · 통계는 <b>한 해의 연간 값</b> 하나를 써요(연도는 주제에 맞게 골라요). 지도 경계는 <b>2025년 기준</b>이라, 변환기가 어떤 경계를 쓸지 알려 줘요. KOSIS 표가 ‘전남광주통합특별시’로 묶여 있어도 광주·전남으로 나눠 맞춰요.</p>
 <p class="rule"><b>💻 PC에서 작업해요.</b> 휴대폰으로는 안내 읽기·미리 연습까지만 하고, KOSIS 내려받기와 e-GIS 지도 만들기는 학교·집 PC에서 해요.</p>
@@ -65,14 +72,28 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <div id="status" class="status" role="status" aria-live="polite"></div>
 <button id="dl" class="primary" type="button" disabled>지도용 CSV 받기</button>
 <p id="dlNote"></p>
+<div class="sheetbox" id="sheetBox">
+<h3>💡 구글 시트로 바로 옮기기</h3>
+<p class="small">CSV 파일을 내려받는 대신, 표 전체를 복사해 새 구글 시트에 붙여넣고 공유 링크로 e-GIS에 올릴 수 있어요. 통계 열이 여러 개면 <b>모든 통계 열이 함께</b> 복사돼요.</p>
+<div class="row"><button id="copyTsv" class="primary" type="button">📋 원클릭 표 복사</button><a class="btn" id="openSheets" href="https://sheets.new" target="_blank" rel="noopener noreferrer">새 구글 시트 열기 ↗</a></div>
+<p id="copyStatus" class="small" role="status" aria-live="polite"></p>
+<textarea id="copyFallback" readonly hidden aria-label="복사할 표(탭 구분)"></textarea>
+<ol class="steps small">
+<li><b>원클릭 표 복사</b>를 누르고, <b>새 구글 시트 열기</b>(<code>sheets.new</code>)로 연 시트의 <b>A1</b> 칸에 붙여넣어요(Ctrl+V / ⌘V).</li>
+<li>시트 오른쪽 위 <b>공유</b> → 일반 액세스를 <b>링크가 있는 모든 사용자</b> · <b>뷰어</b>로 바꾸고 <b>링크 복사</b> → <b>완료</b>.</li>
+<li>e-GIS에서 <b>데이터 불러오기 → 스프레드시트</b> 탭에 링크를 붙여넣고, 데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b> → <b>테이블 결합</b>을 눌러요.</li>
+</ol>
+<p class="small">학교 구글 계정에서 ‘링크가 있는 모든 사용자’ 공유가 막히면, <b>지도용 CSV 받기</b>로 받은 파일을 e-GIS에 직접 올리거나 구글 시트 <b>파일 → 가져오기</b>로 열어요. 공개해도 되는 통계만 시트에 올리고, 이름·학번 같은 개인정보는 넣지 마세요.</p>
+</div>
 <div class="facts" id="facts"></div>
 <div id="issueBox"></div>
 <div id="sigunBox" class="rule" hidden><b>구로 나뉜 시는 한 덩어리로 칠해요.</b> <span id="sigunText"></span><div class="row"><button id="bFile" type="button">시군 229 경계 파일 받기</button></div></div>
 <details id="more"><summary>값이 다르면 여기서 바꾸기 (선택)</summary>
-<label class="f">지도에 칠할 값<select id="col"></select></label>
+<label class="f">대표 통계 열 (제목·미리보기·확인 기준)<select id="col"></select></label>
+<p class="small colhint">대표 열을 바꿔도 내보내는 표에는 <b>모든 통계 열</b>이 들어가요. 표의 빈칸은 0이 아니라 ‘자료 없음’이에요(X=비밀보호, -=결측).</p>
 <div id="classBox"></div>
 <label class="f" id="levelBox" hidden>지도 경계<select id="level"><option value="sgg">시군구 252 (구까지 나눈 지도)</option><option value="sigun">시군 229 (구를 시로 합친 지도)</option><option value="sido">시도 17</option></select></label>
-<div class="tbl"><table><thead><tr><th>code</th><th>지역</th><th>시도</th><th>값</th></tr></thead><tbody id="preview"></tbody></table></div>
+<div class="tbl"><table><thead id="previewHead"><tr><th>code</th><th>지역</th><th>시도</th><th>값</th></tr></thead><tbody id="preview"></tbody></table></div>
 </details>
 </section>
 
@@ -80,9 +101,9 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <ol class="steps">
 <li><a href="https://www.e-gis.kr/" target="_blank" rel="noopener">e-GIS</a>를 열어요. 메뉴가 영어면 왼쪽 위 <b>Language → 한국어</b>.</li>
 <li id="stepPractice"><b>데이터 불러오기 → 실습 데이터 → Area Data(면) → 행정경계</b>에서 <b id="bName">대한민국 시군구(2025)</b>를 불러와요.</li><li id="stepFile" hidden>위에서 받은 <b>시군229_경계_2025.geojson</b>을 왼쪽 <b>레이어 목록의 '새 레이어 추가(+)'</b> 버튼을 눌러 올리거나, 지도 위로 파일을 끌어 놓아요. 레이어 이름 옆에 (229)가 보이면 돼요.</li>
-<li>위쪽 메뉴 <b>레이어 → 테이블 결합</b>에서 대상 레이어를 고르고 받은 CSV를 올려요. <b>레이어 키</b>(지도 쪽 열)와 <b>테이블 키</b>(내 CSV 쪽 열)는 모두 <code>code</code>예요. 같은 code끼리 짝지어 주는 거예요.</li>
-<li><b>조인</b>은 ‘짝짓기’라는 뜻이에요. 조인 미리보기의 <b>매칭</b>(짝지어진 지역) 수가 <b id="bCount">252</b>인지 보고 <b>조인 실행</b>을 눌러요. 한 지역만 담은 표라면 미매칭이 많아도 정상이에요.</li>
-<li><b>주제도 → 단계구분도</b>에서 레이어를 고르고 <b>속성 필드</b>(색으로 칠할 숫자 열)<b>를 <code>value</code>로 바꿔요</b>(처음엔 <code>code</code>로 되어 있어요). <b>확인</b>을 누르면 색칠된 새 레이어가 생겨요.</li>
+<li>위쪽 메뉴 <b>레이어 → 테이블 결합</b>에서 대상 레이어를 고르고 받은 CSV를 올리거나, <b>데이터 불러오기 → 스프레드시트</b> 탭에 위에서 복사한 구글 시트 링크를 붙여넣어요(데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b>). <b>레이어 키</b>(지도 쪽 열)와 <b>테이블 키</b>(CSV) 또는 <b>속성 키</b>(시트)는 모두 <code>code</code>예요. 같은 code끼리 짝지어 주는 거예요.</li>
+<li><b>조인</b>은 ‘짝짓기’라는 뜻이에요. 조인 미리보기의 <b>매칭</b>(짝지어진 지역) 수가 <b id="bCount">252</b>인지 보고 <b>조인 실행</b>을 눌러요. 구글 시트는 <b>테이블 결합</b>을 누른 뒤 <b>‘N개 가운데 N개가 맞았어요’</b>로 확인해요. 한 지역만 담은 표라면 미매칭이 많아도 정상이에요.</li>
+<li><b>주제도 → 단계구분도</b>에서 레이어를 고르고 <b>속성 필드</b>(색으로 칠할 숫자 열)를 골라요. 통계가 1개면 <code>value</code>, 여러 개면 <code>2024 · 총계</code>·<code>2024 · 산업</code>처럼 열 이름이 그대로 보여요(처음엔 <code>code</code>로 되어 있어요). 다른 통계 열을 고르면 같은 표로 또 다른 지도를 그릴 수 있어요. <b>확인</b>을 누르면 색칠된 새 레이어가 생겨요.</li>
 <li>색이 회색·검게 보이면 레이어 목록에서 <b>원래 경계 레이어의 체크를 꺼요</b>. 범례가 ‘1 - 1’처럼 보이면 범례의 <b>▾ 설정 펼치기 → 형식 → 소수점 2자리</b>를 골라요. 빈 곳은 0이 아니라 ‘자료 없음’이에요.</li>
 </ol>
 <p><b>지도 제목 예시</b></p><div class="copy" id="bTitle"></div>
@@ -102,7 +123,9 @@ async function init(){
  catch(e){say('지역 기준표를 불러오지 못했어요. 새로고침해 보세요.');}
 }
 function say(t){$('msg').textContent=t;}
-function reset(){parsed=null;result=null;['s3','s4'].forEach(id=>$(id).hidden=true);$('dl').disabled=true;$('status').textContent='';$('preview').innerHTML='';}
+function reset(){parsed=null;result=null;['s3','s4'].forEach(id=>$(id).hidden=true);$('dl').disabled=true;$('status').textContent='';$('preview').innerHTML='';$('copyStatus').textContent='';$('copyFallback').hidden=true;$('copyFallback').value='';}
+function missText(raw){const t=String(raw??'').trim();if(/^x$/i.test(t))return 'X (비밀보호)';if(/^[-–—]$/.test(t))return '- (결측)';return t?t+' (자료 없음)':'자료 없음';}
+function cellHtml(v,raw){if(v!=='')return esc(v);const t=String(raw??'').trim();return `<span class="miss" title="${esc(missText(raw))}">${esc(t||'없음')}</span>`;}
 function load(rows,merges,m){
  if(!ref){say('기준표를 아직 불러오는 중이에요. 잠시 뒤 다시 넣어 주세요.');return;}
  const p=RegionMatch.parse(rows,ref,sref,{merges});
@@ -115,7 +138,8 @@ function load(rows,merges,m){
  if(p.level==='sgg'){const probe=RegionMatch.build(p,{level:'sgg'});const only=probe.cityRows.filter(x=>!x.filled);if(only.length){$('level').value='sigun';cityList=only.map(x=>x.city);}}
  $('levelBox').hidden=!(p.counts.sgg>1);
  ['s3','s4'].forEach(id=>$(id).hidden=false);
- say('표를 읽었어요. 아래에서 바로 CSV를 받으세요.');
+ $('copyStatus').textContent='';$('copyFallback').hidden=true;
+ say('표를 읽었어요. 아래에서 바로 CSV를 받거나 구글 시트로 옮기세요.');
  render(true);
  if($('s3').scrollIntoView)$('s3').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -132,13 +156,14 @@ function render(auto){
  const c=colInfo(),kind=c.kind||{},opt={column:c.index,filters:filters(),level:$('level').value};
  result=RegionMatch.build(parsed,opt);
  const r=result,st=$('status'),sido=r.level==='sido',sigun=r.level==='sigun';
+ const ms=r.metrics||[],multi=ms.length>1;
  const filled=r.records.filter(x=>x.value!=='').length;
  $('sigunBox').hidden=!sigun;
  if(sigun){const names=(cityList||[]).join('·');$('sigunText').textContent=`${names||'수원시·창원시 같은 시'}는 KOSIS에 시 전체 값만 있어요. 그래서 구를 시로 합친 ‘시군 229’ 지도로 맞췄어요. 이 경계 파일을 받아 e-GIS에 올리세요. 시 경계 안에 구 경계선이 생기지 않아요.`;}
  const shown=(r.status==='good'&&parsed.months)?'check':r.status;
  const head={good:`✅ ${r.expected}곳 중 ${r.records.length}곳에 코드를 붙였어요. 지도에 바로 쓸 수 있어요.`,check:`⚠️ ${r.expected}곳 중 ${r.records.length}곳에 코드를 붙였어요. 받을 수 있지만 아래 내용을 확인하세요.`,stop:'⛔ 아직 받을 수 없어요. 아래 문제를 먼저 해결하세요.'}[shown];
  st.className='status '+shown;st.textContent=head;
- $('facts').innerHTML=`<div>${r.level==='sigun'?'e-GIS에 올릴 경계':'e-GIS에서 고를 경계'}<b>${esc(r.boundary)}</b></div><div>코드를 붙인 지역<b>${r.records.length} / ${r.expected}곳</b></div><div>값이 있는 지역<b>${filled}곳</b></div><div>지도에 칠할 값<b>${esc(c.label)}</b></div>`;
+ $('facts').innerHTML=`<div>${r.level==='sigun'?'e-GIS에 올릴 경계':'e-GIS에서 고를 경계'}<b>${esc(r.boundary)}</b></div><div>코드를 붙인 지역<b>${r.records.length} / ${r.expected}곳</b></div><div>값이 있는 지역${multi?'(대표 열)':''}<b>${filled}곳</b></div><div>${multi?'대표 통계 열':'지도에 칠할 값'}<b>${esc(c.label)}</b></div>${multi?`<div>함께 담은 통계 열<b>${ms.length}개</b></div>`:''}`;
  const items=[];
  if(r.onlySido)items.push('이 표는 <b>시도 값만</b> 보여요. 시군구 252 지도를 그리려면 KOSIS <b>조회설정 → 행정구역별</b>에서 <b>2레벨·3레벨</b>까지 체크하고 [조회]를 누른 뒤 다시 넣으세요.');
  if(parsed.months)items.push('이 표는 <b>월별 값</b>이에요. KOSIS 조회설정에서 월을 해제하고 <b>한 해 연간</b> 값으로 다시 받는 것이 좋아요.');
@@ -146,26 +171,27 @@ function render(auto){
  else if(parsed.years.length>1)items.push(`표에 여러 해(${esc(parsed.years.join('·'))}) 값이 있어서 <b>${esc(kind.year||c.label)}</b> 값을 골랐어요.`);
  const yn=yearNote(kind.year,r.level);if(yn)items.push(yn);
  const nonYear=parsed.columns.filter(x=>!(x.kind&&x.kind.year)).length;
- if(!parsed.months&&parsed.columns.length>1&&!(parsed.years.length>1&&parsed.columns.length===parsed.years.length&&!nonYear))items.push(`값이 ${parsed.columns.length}종류라서 <b>${esc(c.label)}</b>을(를) 골랐어요. 다르면 아래 ‘바꾸기’에서 고르세요.`);
+ if(!parsed.months&&parsed.columns.length>1&&!(parsed.years.length>1&&parsed.columns.length===parsed.years.length&&!nonYear))items.push(multi?`통계 열이 ${parsed.columns.length}개예요. 모든 열을 표에 담고, 대표로 <b>${esc(c.label)}</b>을(를) 보여 줘요. e-GIS에서 원하는 통계 열을 골라 지도를 그리세요.`:`값이 ${parsed.columns.length}종류라서 <b>${esc(c.label)}</b>을(를) 골랐어요. 다르면 아래 ‘바꾸기’에서 고르세요.`);
  for(const p of r.problems)items.push(`${esc(p.source)} (원본 ${p.row}행): ${esc(p.why)}. 원본에 시도 이름이 함께 있는지 확인하세요.`);
- for(const d of r.dup)items.push(`${esc(d.name)}이(가) 두 번 나와요(원본 ${d.row}행). 연도·성별 같은 조건을 하나만 고르세요.`);
+ for(const d of r.dup)items.push(`${esc(d.name)}이(가) 두 번 나와요(원본 ${d.row}행)${d.why?' — '+esc(d.why):''}. 연도·성별 같은 조건을 하나만 고르세요.`);
  const cities=r.cityRows.filter(x=>!x.filled),cityGu=new Set(cities.flatMap(x=>x.children));
  const other=r.missing.filter(m=>!cityGu.has(m.name));
  if(cities.length)items.push(`${esc(cities.map(x=>x.city).join('·'))}는 시 전체 값만 있어서 구 ${cityGu.size}곳이 빈칸이에요. 아래 ‘바꾸기’에서 <b>시군 229</b> 지도를 고르면 시 하나로 칠할 수 있어요.`);
  if(other.length)items.push(`빈칸이 될 지역 ${other.length}곳: ${esc(other.slice(0,12).map(m=>m.name).join(', '))}${other.length>12?' 등':''}. KOSIS에서 지역을 모두 골랐는지 확인하세요.`);
- if(r.empty.length)items.push(`값이 비어 있는 지역 ${r.empty.length}곳: ${esc(r.empty.slice(0,8).map(m=>m.name).join(', '))}. 지도에서는 ‘자료 없음’이에요.`);
+ if(multi){items.push(`통계 열 ${ms.length}개를 모두 CSV·표에 담아요: ${ms.map(m=>`<b>${esc(m.name)}</b> ${m.valid}/${m.total}곳`).join(' · ')}`);const blanks=ms.filter(m=>m.blank>0);if(blanks.length)items.push(`빈칸은 0이 아니라 ‘자료 없음’이에요(X=비밀보호, -=결측). ${blanks.map(m=>`${esc(m.name)} ${m.blank}곳${(m.x||m.dash)?` (X ${m.x}·- ${m.dash})`:''}`).join(', ')}`);}else if(r.empty.length)items.push(`값이 비어 있는 지역 ${r.empty.length}곳: ${esc(r.empty.slice(0,8).map(m=>m.name).join(', '))}. 지도에서는 ‘자료 없음’이에요.`);
  for(const n of r.notes)items.push(esc(n));
  if(r.skipped.length)items.push(`전국·합계·소계 같은 행 ${r.skipped.length}개는 지도에 넣지 않았어요.`);
  $('issueBox').innerHTML=items.length?`<ul class="issues">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`:'';
- $('preview').innerHTML=r.records.slice(0,300).map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sido_name)}</td><td class="num">${x.value===''?'(없음)':x.value}${x.fromCity?' *':''}</td></tr>`).join('');
+ if(multi){$('previewHead').innerHTML=`<tr><th>code</th><th>지역</th><th>시도</th>${ms.map(m=>`<th>${esc(m.name)}</th>`).join('')}</tr>`;$('preview').innerHTML=r.records.slice(0,300).map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sido_name)}</td>${ms.map(m=>`<td class="num">${cellHtml(x.values[m.index],x.raws?x.raws[m.index]:'')}</td>`).join('')}</tr>`).join('');}else{$('previewHead').innerHTML='<tr><th>code</th><th>지역</th><th>시도</th><th>값</th></tr>';$('preview').innerHTML=r.records.slice(0,300).map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sido_name)}</td><td class="num">${cellHtml(x.value,x.raw)}${x.fromCity?' *':''}</td></tr>`).join('');}
  $('dl').disabled=r.status==='stop';
- $('dlNote').textContent=r.status==='stop'?'문제를 해결하면 받을 수 있어요.':'받은 CSV는 엑셀로 열어 고치지 말고 그대로 e-GIS에 올리세요.';
+ $('dlNote').textContent=r.status==='stop'?'문제를 해결하면 받을 수 있어요.':'받은 CSV는 엑셀로 열어 고치지 말고 그대로 e-GIS에 올리세요. 구글 시트로 옮기려면 위의 ‘원클릭 표 복사’를 쓰세요.';
  $('bName').textContent=sido?'대한민국 시도(~2026.06.30.) · 17개 (16개짜리 말고)':'대한민국 시군구 · 252개 (2025)';$('stepPractice').hidden=sigun;$('stepFile').hidden=!sigun;
  $('bCount').textContent=String(r.records.length);
  const year=kind.year||((meta.period||'').match(/(19|20)\d{2}/)||[''])[0];
  const plain=/^\s*(19|20)\d{2}\s*(년)?\s*$/.test(c.label);
  const name=(meta.title||(plain?'':c.label.replace(/(19|20)\d{2}([.\-\/]\s*\d{1,2})?\s*(년)?(\s*\d{1,2}\s*월)?/,'').replace(/^\s*[·:\-]\s*/,''))).replace(/\(.*?\)/g,'').trim()||'(통계 이름)';
- $('bTitle').textContent=`${year?year+'년 ':''}${r.scopeName} ${name}${meta.unit?'('+meta.unit+')':''}`.replace(/\s+/g,' ').trim();
+ let titleName=name;if(multi){const ml=c.label.replace(/^(19|20)\d{2}\s*[·•\-_:]?\s*/,'').trim();if(ml&&!titleName.includes(ml))titleName+=' — '+ml;}
+ $('bTitle').textContent=`${year?year+'년 ':''}${r.scopeName} ${titleName}${meta.unit?'('+meta.unit+')':''}`.replace(/\s+/g,' ').trim();
  $('bSource').textContent=`자료: ${meta.source||'(작성기관: KOSIS 표 위에 적힌 기관)'}, 「${meta.title||'(통계표 제목)'}」${year?'('+year+')':''}, KOSIS 제공 / 지도 경계: ${r.level==='sigun'?'통계청 시군구 경계(2025)를 바탕으로 선생님이 합친 시군 229 경계':'e-GIS '+r.boundary}`;
 }
 function readFile(f){
@@ -199,6 +225,15 @@ $('dl').addEventListener('click',()=>{if(!result||result.status==='stop')return;
  const base=(meta.title?meta.title.replace(/\(.*?\)/g,'').trim():fileBase).replace(/[\\/:*?"<>|\s]+/g,'_');
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${base}_egis_${{sido:'시도17',sigun:'시군229',sgg:'시군구252'}[result.level]}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);});
 $('bFile').addEventListener('click',async()=>{try{const r=await fetch('../kosis-egis-tool/sigun-2025.geojson');if(!r.ok)throw Error();const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/geo+json'}));a.download='시군229_경계_2025.geojson';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}catch(e){say('경계 파일을 받지 못했어요. 새로고침해 보세요.');}});
+async function copyTable(){
+ if(!result||result.status==='stop')return;
+ const tsv=RegionMatch.toTSV(result);let ok=false;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(tsv);ok=true;}}catch(e){}
+ if(!ok){const ta=$('copyFallback');ta.hidden=false;ta.value=tsv;ta.focus();ta.select();try{ok=document.execCommand('copy');}catch(e){}}
+ const n=RegionMatch.exportHeader(result).length;
+ $('copyStatus').textContent=ok?`표 전체(${n}열)를 복사했어요. 새 구글 시트를 열어 A1 칸에 붙여넣으세요(Ctrl+V / ⌘V).`:'자동 복사가 안 됐어요. 아래 칸을 눌러 전체 선택(Ctrl+A)한 뒤 복사(Ctrl+C)해서 구글 시트 A1에 붙여넣으세요.';
+}
+$('copyTsv').addEventListener('click',copyTable);
 window.addEventListener('DOMContentLoaded',init);
 })();
 </script>
