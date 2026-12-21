@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+// Live smoke test runs against the deployed Pages site. Submission wording (filename 학번_이름_E-GIS.pdf, 4쪽 초과도 가능) is checked against PR builds in student-flow.browser.cjs.
 const fs=require('node:fs/promises');
 const {chromium}=require('playwright');
 const base=new URL(process.env.PAGES_BASE_URL||'https://happygeo21.github.io/school-web-projects26/');
