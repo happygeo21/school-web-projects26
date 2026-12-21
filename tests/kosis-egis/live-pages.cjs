@@ -32,14 +32,29 @@ async function main(){
   await go(good[0]);await page.locator('[data-lesson="1"]').check();assert.match(await page.locator('#progressText').textContent(),/1\s*\/\s*10/);await page.reload();assert(await page.locator('[data-lesson="1"]').isChecked());console.log('PASS lesson progress persistence');
   await go('egis-student-guide/assessment-2027.html?course=urban');
   for(const course of ['korea','urban']){const b=page.locator('[data-course-button="'+course+'"]');await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');}
-  await page.locator('#check1').check();await page.locator('#check3').check();
-  const [backup]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]').click()]);
-  const bytes=await fs.readFile(await backup.path());assert.equal(JSON.parse(bytes).fields.check1,true);
-  await page.reload();assert.equal(await page.locator('#check1').isChecked(),false);
-  await page.locator('#restoreFile').setInputFiles({name:'qa.json',mimeType:'application/json',buffer:bytes});
-  await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#check1').isChecked(),true);assert.equal(await page.locator('#check3').isChecked(),true);
-  assert.equal(await page.locator('#sim, #memo').count(),0);
-  const pdf=await page.pdf({format:'A4'});assert.equal(pdf.subarray(0,5).toString(),'%PDF-');console.log('PASS course, checklist JSON and PDF');
+  if(await page.locator('#score0').count()){
+   // 이전 배포본(자기 채점·발표 메모가 있던 시기)에 대한 호환 점검
+   const max=[15,20,30,35,25,15,30,15,15];
+   for(let i=0;i<max.length;i++)await page.locator('#score'+i).selectOption(String(max[i]));
+   assert.match(await page.locator('#scoreResult').textContent(),/200\/200/);
+   await page.locator('#score8').selectOption('0');assert.match(await page.locator('#scoreResult').textContent(),/185\/200/);
+   await page.locator('#memo1').fill('QA synthetic');await page.locator('#check1').check();
+   const [backup]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]').click()]);
+   const bytes=await fs.readFile(await backup.path());assert.equal(JSON.parse(bytes).fields.memo1,'QA synthetic');
+   await page.reload();await page.locator('#restoreFile').setInputFiles({name:'qa.json',mimeType:'application/json',buffer:bytes});
+   await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#memo1').inputValue(),'QA synthetic');assert.match(await page.locator('#scoreResult').textContent(),/185\/200/);
+   console.log('PASS course, scores, JSON (legacy deployed page)');
+  }else{
+   await page.locator('#check1').check();await page.locator('#check3').check();
+   const [backup]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]').click()]);
+   const bytes=await fs.readFile(await backup.path());assert.equal(JSON.parse(bytes).fields.check1,true);
+   await page.reload();assert.equal(await page.locator('#check1').isChecked(),false);
+   await page.locator('#restoreFile').setInputFiles({name:'qa.json',mimeType:'application/json',buffer:bytes});
+   await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#check1').isChecked(),true);assert.equal(await page.locator('#check3').isChecked(),true);
+   assert.equal(await page.locator('#sim, #memo').count(),0);
+   console.log('PASS course, checklist JSON (single-PDF page)');
+  }
+  const pdf=await page.pdf({format:'A4'});assert.equal(pdf.subarray(0,5).toString(),'%PDF-');console.log('PASS course, JSON and PDF');
   for(const [p,start,count] of [['kosis-egis/','startJeonnam',22],['kosis-egis-tool/','startSido',17]]){
    await go(p);await page.waitForFunction(()=>!document.getElementById('startJeonnam').disabled);
    await page.locator('#'+start).click();await page.locator('#flowNext').click();await page.locator('#flowNext').click();await page.locator('#confirmUnit').check();await page.locator('#flowNext').click();
