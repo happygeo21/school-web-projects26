@@ -25,64 +25,56 @@ try{
  await test('F PC tablet and mobile retain one active step, readable navigation and no page overflow',async()=>{for(const width of [1365,834,390,320]){await page.setViewportSize({width,height:900});for(const view of ['easy','detailed']){await page.locator(view==='easy'?'#modeEasy':'#modeDetailed').click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),view+' '+width);if(view==='easy'){assert((await page.locator('#flowNext').boundingBox()).height>=44);assert(await page.locator('#mapGuidePanel').isVisible());}}}await page.setViewportSize({width:390,height:844});await page.locator('#modeEasy').click();await page.screenshot({path:path.join(out,'mobile-map.png'),fullPage:true});});
  await test('Teacher controls absent from both student URLs; preserved in local teacher page',async()=>{for(const url of ['/kosis-egis/','/kosis-egis-tool/']){await fresh(url);await page.locator('#modeDetailed').click();assert(!(await page.locator('#teacher').isVisible()));assert.equal(await page.locator('#reference,#worker,#fetch,#downloadRef').count(),0);assert.equal(await page.locator('script[src*="teacher-local.js"]').count(),0);}await fresh('/kosis-egis-tool/teacher-local.html');await page.locator('#modeDetailed').click();assert(await page.locator('#teacher').isVisible());await page.locator('#teacher summary').click();assert(await page.locator('#reference').isVisible());assert(await page.locator('#worker').isVisible());const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#downloadRef').click()]);assert.equal(d.suggestedFilename(),'egis_reference.csv');assert(C.parseDelimited(C.decode(fs.readFileSync(await d.path()))).length>1);});
 
- await test('Assessment self-check: max scores, separate Q&A, JSON file round-trip and invalid JSON rejection',async()=>{
+ await test('Assessment checklist: JSON file round-trip, course memory and invalid JSON rejection',async()=>{
   await page.setViewportSize({width:1365,height:900});
   await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');
-  await page.locator('#score0').waitFor({state:'attached'});
+  await page.locator('#check1').waitFor({state:'attached'});
   await page.locator('[data-course-button="korea"]').click();
   assert.equal(await page.locator('[data-course-button="korea"]').getAttribute('aria-pressed'),'true');
   await page.locator('[data-course-button="urban"]').click();
   assert.equal(await page.locator('[data-course-button="urban"]').getAttribute('aria-pressed'),'true');
-  await page.locator('#check1').check();
-  await page.locator('#memo1').fill('가상 검증용 메모');
-  const max=[15,20,30,35,25,15,30,15,15];
-  for(let i=0;i<max.length;i++) await page.locator('#score'+i).selectOption(String(max[i]));
-  assert.match(await page.locator('#scoreResult').textContent(),/결과물 100\/100 \+ 발표 100\/100 = 200\/200/);
-  await page.locator('#score8').selectOption('0');
-  assert.match(await page.locator('#scoreResult').textContent(),/발표 85\/100 = 185\/200/);
+  await page.locator('#check1').check();await page.locator('#check3').check();
   const [downloaded]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]').click()]);
   const bytes=fs.readFileSync(await downloaded.path()),saved=JSON.parse(bytes.toString('utf8'));
-  assert.equal(saved.version,'2027-v3');assert.equal(saved.fields.check1,true);assert.equal(saved.fields.memo1,'가상 검증용 메모');assert.equal(String(saved.scores[8]),'0');
-  await page.reload();assert.equal(await page.locator('#memo1').inputValue(),'');
+  assert.equal(saved.version,'2027-v3');assert.equal(saved.fields.check1,true);assert.equal(saved.fields.check3,true);
+  await page.reload();assert.equal(await page.locator('#check1').isChecked(),false);
   await page.locator('#restoreFile').setInputFiles({name:'round-trip.json',mimeType:'application/json',buffer:bytes});
   await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');
-  assert.equal(await page.locator('#memo1').inputValue(),'가상 검증용 메모');assert(await page.locator('#check1').isChecked());assert.match(await page.locator('#scoreResult').textContent(),/185\/200/);
+  assert.equal(await page.locator('#check1').isChecked(),true);assert.equal(await page.locator('#check3').isChecked(),true);
   await page.locator('#restoreFile').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{broken')});
   await page.waitForFunction(()=>document.getElementById('status').textContent.includes('올바른'));
-  assert.equal(await page.locator('#memo1').inputValue(),'가상 검증용 메모');
+  assert.equal(await page.locator('#check1').isChecked(),true);
   await page.reload();
-  await page.locator('#restoreFile').setInputFiles({name:'legacy-v2.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:'2027-v2',fields:{memo1:'가상 v2',check1:true}}))});
+  await page.locator('#restoreFile').setInputFiles({name:'legacy-v2.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:'2027-v2',fields:{check1:true}}))});
   await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');
-  assert.equal(await page.locator('#memo1').inputValue(),'가상 v2');assert(await page.locator('#check1').isChecked());
+  assert.equal(await page.locator('#check1').isChecked(),true);
+  assert.equal(await page.locator('#sim, #memo').count(),0);
  });
  await test('Assessment v3 course-aware examples and explanatory wording',async()=>{
   await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');
-  await page.locator('#score0').waitFor({state:'attached'});
+  await page.locator('#check1').waitFor({state:'attached'});
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
   assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
-  await page.locator('#examples details').first().locator('summary').click();
-  await page.frameLocator('iframe[data-urban-example="report"]').locator('h2').first().waitFor();
-  assert.match(await page.frameLocator('iframe[data-urban-example="report"]').locator('h2').first().textContent(),/고령친화도시/);
+  assert.match(await page.locator('#requirements').evaluate(el=>el.closest('section').textContent),/단일 PDF 1개/);
   const [urbanDownload]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
   const urbanHtml=fs.readFileSync(await urbanDownload.path(),'utf8');assert.match(urbanHtml,/고령친화도시/);assert.match(urbanHtml,/data:image\//);
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('button[onclick="printExample(\'report\')"]').click()]);
-  await popup.locator('article.exdoc h2').first().waitFor();assert.match(await popup.title(),/도시의 미래 탐구/);await popup.close();
+  await popup.locator('h1').first().waitFor();assert.match(await popup.title(),/도시의 미래탐구/);await popup.close();
   await page.locator('[data-course-button="korea"]').click();
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/assessment-2027-report-example\.html$/);
-  assert(await page.locator('#examples details').first().locator('article.exdoc').isVisible());
   assert.match(await page.locator('#six-cases').textContent(),/범례·수치의 의미 설명이 일부 부족/);
-  await page.goto(origin+'/egis-student-guide/beginner.html');assert.match(await page.locator('#submit').textContent(),/기준 변경은 선택/);
+  await page.goto(origin+'/egis-student-guide/beginner.html');assert.match(await page.locator('#submit').textContent(),/제출 전 자기 점검/);
   await page.goto(origin+'/egis-student-guide/');assert.match(await page.locator('#submit').textContent(),/2027 중간·최종 설문 안내/);
  });
  await test('Assessment JSON rejects malformed states atomically and preserves legacy files',async()=>{
-  await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');await page.locator('#score0').waitFor({state:'attached'});
-  await page.locator('#check1').check();await page.locator('#memo1').fill('가상 원본');await page.locator('#score0').selectOption('15');await page.locator('#score8').selectOption('0');
-  const [d]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]') .click()]);const bytes=fs.readFileSync(await d.path());const saved=JSON.parse(bytes.toString('utf8'));assert.equal(saved.course,'urban');assert.equal(saved.scores[8],'0');
-  await page.locator('[data-course-button="korea"]').click();await page.locator('#memo1').fill('다른 값');await page.locator('#restoreFile').setInputFiles({name:'v3.json',mimeType:'application/json',buffer:bytes});await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#memo1').inputValue(),'가상 원본');assert.equal(await page.locator('#score8').inputValue(),'0');assert.equal(await page.locator('[data-course-button="urban"]').getAttribute('aria-pressed'),'true');assert.match(page.url(),/course=urban/);
-  const snapshotState=()=>page.evaluate(()=>({memo:document.querySelector('#memo1').value,check:document.querySelector('#check1').checked,scores:[...document.querySelectorAll('#scoreInputs select')].map(x=>x.value),course:document.querySelector('[data-course-button="urban"]').getAttribute('aria-pressed'),url:location.search,storage:localStorage.getItem('happygeo-egis-subject-v1')}));const before=await snapshotState();
-  const invalid=[{version:'2027-v3',fields:[]},{version:'2027-v3',fields:{memo1:'덮어쓰기',check1:false},scores:[15,{toString:null},...Array(7).fill('')],course:'korea'},{version:'2027-v3',fields:{memo1:'덮어쓰기'},course:'wrong'}];
+  await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');await page.locator('#check1').waitFor({state:'attached'});
+  await page.locator('#check1').check();await page.locator('#check2').check();
+  const [d]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="backup()"]') .click()]);const bytes=fs.readFileSync(await d.path());const saved=JSON.parse(bytes.toString('utf8'));assert.equal(saved.course,'urban');assert.equal(saved.fields.check2,true);
+  await page.locator('[data-course-button="korea"]').click();await page.locator('#check1').uncheck();await page.locator('#restoreFile').setInputFiles({name:'v3.json',mimeType:'application/json',buffer:bytes});await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#check1').isChecked(),true);assert.equal(await page.locator('[data-course-button="urban"]').getAttribute('aria-pressed'),'true');assert.match(page.url(),/course=urban/);
+  const snapshotState=()=>page.evaluate(()=>({check1:document.querySelector('#check1').checked,check2:document.querySelector('#check2').checked,course:document.querySelector('[data-course-button="urban"]').getAttribute('aria-pressed'),url:location.search,storage:localStorage.getItem('happygeo-egis-subject-v1')}));const before=await snapshotState();
+  const invalid=[{version:'2027-v3',fields:[]},{version:'2027-v3',fields:{check1:'문자열',check2:true},course:'korea'},{version:'2027-v3',fields:{check1:true},course:'wrong'}];
   for(let i=0;i<invalid.length;i++){await page.evaluate(()=>document.getElementById('status').textContent='검사 중');await page.locator('#restoreFile').setInputFiles({name:'invalid-'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid[i]))});await page.waitForFunction(()=>document.getElementById('status').textContent.includes('올바른'));assert.deepEqual(await snapshotState(),before)}
-  await page.locator('[data-course-button="korea"]').click();await page.locator('#restoreFile').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:'2027-v2',fields:{memo1:'가상 v2',check1:true}}))});await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#memo1').inputValue(),'가상 v2');assert.equal(await page.locator('[data-course-button="korea"]').getAttribute('aria-pressed'),'true');
+  await page.locator('[data-course-button="korea"]').click();await page.locator('#restoreFile').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:'2027-v2',fields:{check1:true}}))});await page.waitForFunction(()=>document.getElementById('status').textContent==='복원 완료');assert.equal(await page.locator('#check1').isChecked(),true);assert.equal(await page.locator('[data-course-button="korea"]').getAttribute('aria-pressed'),'true');
  });
  await test('Assessment report download and Chromium PDF generation',async()=>{
   const [d]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
