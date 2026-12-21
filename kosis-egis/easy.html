@@ -40,6 +40,17 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <header><a href="../egis-student-guide/10-lessons.html">← 10차시 메인</a><h1>간편 변환기</h1><p>KOSIS 표를 넣기만 하면 e-GIS 지도에 바로 올릴 CSV가 나와요.</p></header>
 <main>
 <p class="rule"><b>우리 반 규칙</b> · 통계는 <b>한 해의 연간 값</b> 하나를 써요(연도는 주제에 맞게 골라요). 지도 경계는 <b>2025년 기준</b>이라, 변환기가 어떤 경계를 쓸지 알려 줘요. KOSIS 표가 ‘전남광주통합특별시’로 묶여 있어도 광주·전남으로 나눠 맞춰요.</p>
+<p class="rule"><b>💻 PC에서 작업해요.</b> 휴대폰으로는 안내 읽기·미리 연습까지만 하고, KOSIS 내려받기와 e-GIS 지도 만들기는 학교·집 PC에서 해요.</p>
+<p class="rule"><b>⚠️ KOSIS 표가 월별로 열리면</b> 그대로 넣지 마세요. 월별을 끄고 <b>한 해의 연간 값</b>으로 다시 받아야 변환기가 받아 줘요.</p>
+<details class="rule">
+  <summary><b>낱말 한눈에 보기</b> — code · 테이블 결합 · 매칭률 · 단계구분도</summary>
+  <ul>
+    <li><b>code(지역 코드)</b>: 지도와 표를 짝짓는 고유 지역 코드. 이름이 달라도 번호가 같으면 정확히 붙어요.</li>
+    <li><b>테이블 결합</b>: 표의 숫자를 지도 지역에 붙이는 작업</li>
+    <li><b>매칭률</b>: 표의 지역이 지도에 정상적으로 칠해진 비율. 229/229면 100%</li>
+    <li><b>단계구분도</b>: 숫자가 큰 지역일수록 진하게 칠하는 지도</li>
+  </ul>
+</details>
 
 <section aria-labelledby="h1"><h2 id="h1"><span class="n">1</span>KOSIS 표 넣기</h2>
 <label id="drop">KOSIS에서 받은 엑셀(xlsx)·CSV를 여기에 놓거나 눌러서 고르세요<input id="file" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
@@ -68,7 +79,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <section id="s4" aria-labelledby="h4" hidden><h2 id="h4"><span class="n">3</span>e-GIS에 올리기</h2>
 <ol class="steps">
 <li><a href="https://www.e-gis.kr/" target="_blank" rel="noopener">e-GIS</a>를 열어요. 메뉴가 영어면 왼쪽 위 <b>Language → 한국어</b>.</li>
-<li id="stepPractice"><b>데이터 불러오기 → 실습 데이터 → Area Data(면) → 행정경계</b>에서 <b id="bName">대한민국 시군구(2025)</b>를 불러와요.</li><li id="stepFile" hidden>위에서 받은 <b>시군229_경계_2025.geojson</b>을 왼쪽 <b>레이어 목록의 ＋</b>를 눌러 올리거나 지도 위로 끌어 놓아요. 레이어 이름 옆에 (229)가 보이면 돼요.</li>
+<li id="stepPractice"><b>데이터 불러오기 → 실습 데이터 → Area Data(면) → 행정경계</b>에서 <b id="bName">대한민국 시군구(2025)</b>를 불러와요.</li><li id="stepFile" hidden>위에서 받은 <b>시군229_경계_2025.geojson</b>을 왼쪽 <b>레이어 목록의 '새 레이어 추가(+)'</b> 버튼을 눌러 올리거나, 지도 위로 파일을 끌어 놓아요. 레이어 이름 옆에 (229)가 보이면 돼요.</li>
 <li>위쪽 메뉴 <b>레이어 → 테이블 결합</b>에서 대상 레이어를 고르고 받은 CSV를 올려요. <b>레이어 키</b>(지도 쪽 열)와 <b>테이블 키</b>(내 CSV 쪽 열)는 모두 <code>code</code>예요. 같은 code끼리 짝지어 주는 거예요.</li>
 <li><b>조인</b>은 ‘짝짓기’라는 뜻이에요. 조인 미리보기의 <b>매칭</b>(짝지어진 지역) 수가 <b id="bCount">252</b>인지 보고 <b>조인 실행</b>을 눌러요. 한 지역만 담은 표라면 미매칭이 많아도 정상이에요.</li>
 <li><b>주제도 → 단계구분도</b>에서 레이어를 고르고 <b>속성 필드</b>(색으로 칠할 숫자 열)<b>를 <code>value</code>로 바꿔요</b>(처음엔 <code>code</code>로 되어 있어요). <b>확인</b>을 누르면 색칠된 새 레이어가 생겨요.</li>
@@ -78,7 +89,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <p><b>출처 예시</b></p><div class="copy" id="bSource"></div>
 </section>
 </main>
-<footer>원본 파일은 고치지 말고 그대로 보관하세요. 이 변환기는 값을 바꾸거나 계산하지 않고, 지역코드만 붙여요.</footer>
+<footer>원본 파일은 고치지 말고 그대로 보관하세요. 이 변환기는 값을 바꾸거나 계산하지 않고, 지역코드만 붙여요. 받은 지도·CSV 파일명에는 이름·학번을 넣지 마세요.</footer>
 <script>
 (function(){
 'use strict';
