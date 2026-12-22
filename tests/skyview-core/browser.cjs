@@ -120,6 +120,38 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     assert.equal(await p.evaluate(() => __skyview.mode), 'world'); assert.equal(await name(p), '도쿄'); assert.equal(await p.evaluate(() => !!__skyview.map.getSource('sgg')), false);
     await p.click('#tabKorea'); await ready(p, 'korea'); await p.waitForTimeout(100); await p.click('#tabWorld'); await ready(p, 'world'); await p.waitForTimeout(1500); assert.equal(await p.evaluate(() => !!__skyview.map.getSource('sgg')), false);
   });
+  await check('받는 동안 원래 지도 단추를 다시 누르면 그 지도에 남는다', async o => {
+    const p = await o(APP + '#city=paris', { route: p => p.route('**/korea-data.js', async r => { await new Promise(k => setTimeout(k, 900)); await r.continue(); }) }); await ready(p, 'world');
+    await p.click('#tabKorea'); await p.waitForTimeout(150); await p.click('#tabWorld'); await p.waitForTimeout(2000);
+    assert.equal(await p.evaluate(() => __skyview.mode), 'world'); assert.equal(await name(p), '파리'); assert.equal(await p.isVisible('#notice'), false);
+    await p.click('#tabKorea'); await ready(p, 'korea');
+  });
+  await check('검색해서 고른 뒤 숨겨도 ▼로 다른 곳에 간다', async o => {
+    for (const [u, q] of [['', '에펠탑'], ['#mode=korea', '운주사']]) {
+      const p = await o(APP + u); await ready(p); await p.fill('#search', q); await p.press('#search', 'Enter'); await p.click('#hideBtn'); const h = await hash(p);
+      await p.click('#nextBtn'); assert.notEqual(await hash(p), h, q); assert.equal(await name(p), '어디일까요?');
+      await p.click('#hideBtn'); assert.equal(await p.inputValue('#search'), '');
+    }
+  });
+  await check('이름을 그대로 치고 Enter를 누르면 그곳이 열린다', async o => {
+    for (const [u, q] of [['', '파리'], ['', '빈'], ['', '싱가포르'], ['#mode=korea', '춘천시'], ['#mode=korea', '양주시']]) {
+      const p = await o(APP + u); await ready(p); await p.fill('#search', q); await p.press('#search', 'Enter'); assert.equal(await name(p), q);
+    }
+  });
+  await check('이름을 공개한 뒤 다음 문제로 가면 앞 문제의 비교창·말풍선이 남지 않는다', async o => {
+    const p = await o(APP + '#city=singapore'); await ready(p); await p.click('#hideBtn'); for (let i = 0; i < 3; i++) await p.click('#revealNext');
+    await p.click('.wb-open'); await p.evaluate(() => new maplibregl.Popup().setLngLat([103, 1]).setText('경부선').addTo(__skyview.map)); await p.click('#nextBtn');
+    assert.equal(await p.locator('.maplibregl-popup').count(), 0); assert.doesNotMatch(await p.textContent('#wbPanel'), /싱가포르|투아스/);
+  });
+  await check('배경지도가 막히면 알리고 다시 시도로 복구한다', async o => {
+    let bad = true; const p = await o(APP + '#q=w', { expectNoise: true, route: p => p.route('**/World_Imagery/**', r => (bad ? r.abort() : r.fallback())) }); await ready(p);
+    await p.waitForSelector('#notice button', { timeout: 8000 }); assert.match(await p.textContent('#notice'), /배경지도/);
+    bad = false; await p.click('#notice button:has-text("다시 시도")'); await p.waitForTimeout(3500); assert.equal(await p.isVisible('#notice'), false);
+  });
+  await check('경계를 받는 동안 알리고, 다 받으면 알림을 거둔다', async o => {
+    const p = await o(APP + '#r=12760', { route: p => p.route('**/korea-sgg*', async r => { await new Promise(k => setTimeout(k, 1500)); await r.continue(); }) }); await ready(p, 'korea');
+    assert.match(await p.textContent('#notice'), /경계/); assert(await p.isVisible('#notice')); await bounds(p); await p.waitForTimeout(200); assert.equal(await p.isVisible('#notice'), false);
+  });
   await check('자료를 못 받으면 알리고 다시 시도로 복구한다', async o => {
     let bad = true; const p = await o(APP, { expectNoise: true, route: p => p.route('**/korea-data.js', r => (bad ? r.abort() : r.continue())) }); await ready(p, 'world');
     await p.click('#tabKorea'); await p.waitForSelector('#notice button'); assert.match(await p.textContent('#notice'), /받지 못했어요/); assert.equal(await p.evaluate(() => __skyview.mode), 'world');

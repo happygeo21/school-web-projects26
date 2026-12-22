@@ -12,8 +12,8 @@ const TYPES = [['all', '전체'], ['cap', '수도'], ['met', '주요 도시'], [
 const GROWTH = [['up', '성장 전망 (+5% 초과)'], ['flat', '정체 전망 (±5% 이내)'], ['down', '감소 전망 (−5% 미만)']];
 const DOTS = [['city-r1', 1, 0], ['city-r2', 2, 2.2], ['city-r3', 3, 3.4], ['city-r4', 4, 4.8]];
 const NONE = '__none__';
-/* 설명문에 함께 적힌 옛 이름 — 이름을 숨길 때 같이 가린다 */
-const OLD_NAME = { kyiv: ['키예프'], hochiminh: ['사이공'] };
+/* 설명문에 함께 적힌 새 이름·옛 이름 — 이름을 숨길 때 같이 가린다 */
+const OLD_NAME = { kyiv: ['키예프'], hochiminh: ['사이공'], portelizabeth: ['그케베라'], luxor: ['테베'], newdelhi: ['델리'], budapest: ['페스트'], guangzhou: ['캔톤'] };
 
 const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s\u00b7.,\-_()[\]{}'"’`~!?/:;+&|<>]+/g, '');
 const words = v => String(v == null ? '' : v).toLowerCase().split(/[\s\u00b7.,\-_()[\]{}'"’`~!?/:;+&|<>]+/).filter(Boolean);

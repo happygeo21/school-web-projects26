@@ -16,11 +16,12 @@ const S = { mode: '', q: false, step: 0, base: 'sat', view: '2d', wb: null, ex: 
 const Q = window.__skyview = { ready: false, mode: '', errors: [], stage: {} };
 const loader = createLoader({ onStatus: (k, s) => { Q.stage[k.split('/').pop().split('?')[0]] = s; } });
 const enter = createModeGate();
-let map = null, mapFail = '', lastHref = '';
+let map = null, mapFail = '', lastHref = '', loading = '';
+const BOUNDS_MSG = '행정구역 경계를 받고 있어요. 목록은 먼저 쓸 수 있습니다.', TILE_MSG = '배경지도를 다 받지 못했어요. 인터넷 연결을 확인해 주세요.';
 
 const veiled = () => S.q && S.step < LAST_STEP;
 const env = { loader, veiled, fail: (text, retry) => notice(text, retry),
-  ready () { if (map && M().st.id && !M().st.poi) fly(false); drawLabels(); } };
+  ready (what) { if (what === 'bounds') doneNotice(BOUNDS_MSG); if (map && M().st.id && !M().st.poi) fly(false); drawLabels(); } };
 const mods = { world: createWorld(env), korea: createKorea(env) };
 const M = () => mods[S.mode];
 
@@ -32,7 +33,8 @@ const mapReady = (async () => {
     const m = new window.maplibregl.Map({ container: 'map', style: MAP_STYLE, center: [22, 18], zoom: 1.2, renderWorldCopies: false, maxPitch: 78, minZoom: 0, maxZoom: 19,
       antialias: true, attributionControl: false, fadeDuration: 80, pixelRatio: Math.min(devicePixelRatio || 1, 2),
       locale: { 'Map.Title': '지도' } });
-    m.on('error', e => { const t = String(e?.error?.message || 'map'); Q.errors.push(t); console.warn('지도:', t); });
+    m.on('error', e => { const t = String(e?.error?.message || 'map'); Q.errors.push(t); console.warn('지도:', t); if (e.tile) tileError(e.sourceId); });
+    m.on('data', e => { if (e.tile) tileOk(e.sourceId); });
     await new Promise(ok => (m.isStyleLoaded() ? ok() : m.once('style.load', ok)));
     map = m; Q.map = m;
   } catch (e) { mapFail = 'webgl'; Q.errors.push(String(e?.message || e)); return; }
@@ -112,6 +114,17 @@ function applyBase () {
   map.setMaxZoom(maxZoomFor(bm, S.mode));
   if (bm.id === 'topo') probeTopo();
 }
+/* 배경지도 타일이 잇달아 실패하고 그 뒤로 하나도 오지 않으면 알린다(-1: 이미 알림) */
+let tileFails = 0, tileT = 0;
+const baseLayers = () => BASEMAPS.find(b => b.id === S.base).layers;
+function tileReset () { clearTimeout(tileT); tileFails = tileT = 0; doneNotice(TILE_MSG); }
+function tileOk (id) { if (baseLayers().includes(id) && (tileFails || tileT)) tileReset(); }
+function tileError (id) { if (baseLayers().includes(id) && (S.base !== 'topo' || topo === 'esri') && ++tileFails >= 3 && !tileT) tileT = setTimeout(tileWarn, 2500); }
+function tileWarn () {
+  if (!$('notice').hidden) { tileT = setTimeout(tileWarn, 2500); return; }
+  tileT = -1;
+  notice(TILE_MSG, () => { tileReset(); baseLayers().forEach(l => { const s = map.getSource(l); s.setTiles(s.tiles); }); });
+}
 /* OpenTopoMap 이 막힌 곳에서는 Esri 지형도로 바꾼다. 지형도를 고를 때만 확인한다 */
 let topo = '';
 function probeTopo () {
@@ -131,7 +144,7 @@ function setBase (id, { byUser = true } = {}) {
     applyBase(); return;
   }
   if (byUser) S.prevBase = '';
-  S.base = id; applyBase(); writeUrl();
+  tileReset(); S.base = id; applyBase(); writeUrl();
 }
 function setView (v) {
   S.view = v;
@@ -256,12 +269,16 @@ function renderReveal (on) {
   $('revealNext').hidden = !on || S.step >= LAST_STEP;
   $('revealNext').textContent = `${S.step + 1}/3 ${STEP_LABEL[Math.min(S.step + 1, LAST_STEP)]} 공개`;
 }
+/* 앞 화면의 비교창·말풍선·검색어를 지운다. 검색어가 남으면 ▲▼가 검색 결과 안에서만 돈다 */
+function clearTraces () {
+  clearWayback(); document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove());
+  $('search').value = M().st.query = ''; M().filter();
+}
 function applyVeil () {
   if (veiled()) {
-    clearWayback();
+    clearTraces();
     M().st.poi = '';
     if (!SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; }
-    $('search').value = ''; document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove());
   } else if (S.prevBase && !S.q) { S.base = S.prevBase; S.prevBase = ''; }
   renderAll();
 }
@@ -332,7 +349,7 @@ function fold (on) { document.body.classList.toggle('folded', on); $('fold').set
 function select (id, { poi = '', instant = false, push = true, fromFilter = false } = {}) {
   const st = M().st, changed = id !== st.id;
   st.id = id; st.poi = S.q ? '' : poi || '';
-  if (changed && S.q) { S.step = 0; if (!SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; applyBase(); } }
+  if (changed && S.q) { clearTraces(); S.step = 0; if (!SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; applyBase(); } }
   setList(false);
   if (document.activeElement === $('search')) $('search').blur();
   if (changed && S.q) renderAll(); else { renderCard(); renderList(); drawMarkers(); if (map) M().update(map); }
@@ -379,15 +396,15 @@ function leave () {
 }
 function open (mode, { req = null, push = false } = {}) {
   const m = mods[mode], kind = mode === 'world' ? '세계' : '한국';
-  notice(kind + ' 지도를 준비하고 있어요…');
+  loading = mode; notice(kind + ' 지도를 준비하고 있어요…');
   return enter(() => Promise.all([mapReady, m.load(), loader.script(assetUrl('wayback'))]), () => {
-    const moved = S.mode !== mode;
+    const moved = S.mode !== mode; loading = '';
     if (moved) { leave(); S.mode = Q.mode = mode; if (map) { map.setMinZoom(0); m.mount(map); } }
     let open14 = null;
     hideNotice();
     if (req) open14 = applyRequest(m, req); else if (S.q) S.step = 0;
     if (veiled() && !SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; }
-    if (S.q) m.st.poi = '';
+    if (S.q) m.st.poi = m.st.query = '';
     m.filter(); shown = 60;
     if (map) window.SkyviewWayback.mount({ map, page: mode, setBasemap: id => setBase(id), flyTo: s => map.flyTo({ center: [s.lng, s.lat], zoom: s.zoom, pitch: 0, bearing: 0, duration: 900 }), onChange: () => writeUrl() });
     fold(compact() && !S.q);
@@ -399,9 +416,10 @@ function open (mode, { req = null, push = false } = {}) {
     writeUrl(push);
     if (open14 !== null && map && !S.q) { window.SkyviewWayback.open(m.st.id, open14); }
     if (mapFail) notice(mapFail === 'lib' ? '지도 엔진을 불러오지 못했어요. 목록·검색·설명은 쓸 수 있습니다.' : '이 기기에서는 지도를 그릴 수 없어요(WebGL). 목록·검색·설명은 쓸 수 있습니다.', () => location.reload());
+    if (mode === 'korea' && map && !map.getSource('sgg') && $('notice').hidden) notice(BOUNDS_MSG);
     Q.ready = true;
     m.loadExtras().then(() => { if (S.mode === mode) renderCard(); }, () => { /* 사진 목록이 없어도 지도는 쓴다 */ });
-  }, e => { Q.errors.push(String(e?.message || e)); notice(kind + ' 자료를 받지 못했어요. 인터넷 연결을 확인해 주세요.', () => open(mode, { req, push })); });
+  }, e => { loading = ''; Q.errors.push(String(e?.message || e)); notice(kind + ' 자료를 받지 못했어요. 인터넷 연결을 확인해 주세요.', () => open(mode, { req, push })); });
 }
 /* 주소에 담긴 상태를 옮긴다. 위성 비교를 열어야 하면 밀대값을 돌려준다 */
 function applyRequest (m, req) {
@@ -431,6 +449,7 @@ function notice (text, retry) {
   if (!text.endsWith('…')) add('닫기', hideNotice);
 }
 function hideNotice () { $('notice').hidden = true; }
+function doneNotice (text) { if ($('notice').firstChild?.textContent === text) hideNotice(); }
 function pickOne (list) {
   notice('이름이 같은 곳이 여러 곳이에요. 골라 주세요.');
   list.forEach(c => { const b = el('button', '', (c.sido ? c.sido + ' ' : '') + c.name); b.type = 'button'; b.addEventListener('click', () => { hideNotice(); select(c.code); }); $('notice').insertBefore(b, $('notice').lastChild); });
@@ -456,7 +475,10 @@ seg('exSeg', d => { S.ex = Number(d.ex); document.querySelectorAll('#exSeg butto
 seg('statSeg', d => koreaChange('stat', d.stat)); seg('selSeg', d => koreaChange('selFill', d.sel));
 on('fillToggle', () => koreaChange('fill', !mods.korea.st.fill)); on('labelToggle', () => koreaChange('labels', !mods.korea.st.labels));
 on('rotate', () => setRotate(!S.rotate));
-const tab = mode => { if (S.mode !== mode) open(mode, { push: true }); };
+const tab = mode => {
+  if (S.mode !== mode) open(mode, { push: true });
+  else if (loading && loading !== mode) enter(() => null, () => { loading = ''; hideNotice(); writeUrl(); });   /* 받던 지도를 그만두고 여기 남는다 */
+};
 on('tabWorld', () => tab('world')); on('tabKorea', () => tab('korea'));
 on('homeBtn', () => select('')); on('hideBtn', toggleHide); on('revealNext', reveal);
 on('revealReset', () => { S.step = 0; applyVeil(); writeUrl(); $('revealNext').focus({ preventScroll: true }); });
@@ -478,7 +500,8 @@ on('search', e => {
     e.preventDefault(); if (!rows.length) return;
     rows[kbd]?.classList.remove('kbd'); kbd = (kbd + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
     rows[kbd].classList.add('kbd'); rows[kbd].scrollIntoView({ block: 'nearest' });
-  } else if (e.key === 'Enter') { e.preventDefault(); (rows[kbd] || rows[0])?.click(); }
+  } else if (e.key === 'Enter') { e.preventDefault(); const same = r => r.querySelector('b').firstChild.data === e.target.value.trim();   /* 이름이 똑같은 곳 먼저 */
+    (rows[kbd] || rows.find(same) || rows[0])?.click(); }
 }, 'keydown');
 document.addEventListener('keydown', e => {
   if ($('help').open) return;
