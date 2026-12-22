@@ -121,22 +121,7 @@ img{max-width:100%}
 .pcard .map-slot{margin:6px 0 4px}
 .poster-foot{margin:12px 0 0;font-size:.8rem;color:#3d5e50}
 
-/* 04 · 번호형 2쪽 */
-.num-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-.numsheet{background:#fff;border:1px solid #cbd8d1;border-radius:10px;padding:18px 18px 14px}
-.numsheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid var(--forest);padding-bottom:7px;margin-bottom:4px}
-.numsheet-head b{font-size:.98rem;color:var(--forest);letter-spacing:-.01em}
-.numsheet-head span{font-size:.76rem;color:var(--muted);font-weight:700}
-.numlist{list-style:none;margin:0;padding:0;counter-reset:numb}
-.numlist li{counter-increment:numb;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid #e2eae6;align-items:start}
-.numlist.start10{counter-reset:numb 9}
-.numlist li:last-child{border-bottom:0}
-.numlist li::before{content:counter(numb);width:26px;height:26px;border-radius:6px;background:var(--forest);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.numlist b{display:block;font-size:.9rem;letter-spacing:-.01em}
-.numlist span{display:block;font-size:.79rem;color:var(--muted)}
-.numsheet .titlebar{font-size:.8rem;font-weight:800;color:var(--poster-dark);background:var(--poster-soft);border:1px solid #c3d8cb;border-radius:6px;padding:7px 10px;margin:8px 0 4px}
-
-/* 05 · 피드백 3가지 */
+/* 04 · 피드백 3가지 */
 .fb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 .fb{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
 .fb-tag{align-self:flex-start;font-size:.68rem;letter-spacing:.1em;font-weight:850;color:var(--forest);background:var(--soft);border-radius:999px;padding:3px 9px}
@@ -190,16 +175,20 @@ img{max-width:100%}
 .footer{background:#173f38;color:#c6d5cd;padding:24px 0;font-size:.8rem}
 .footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .footer a{color:#e3efe8;font-weight:700}
-.toTop{display:inline-flex;margin-top:16px;font-size:.8rem;font-weight:750;color:var(--forest);text-decoration:none}
+.toTop{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;font-size:.8rem;font-weight:750;color:var(--forest);text-decoration:none}
+.photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 8px}
+.photo-slot{border:1.5px dashed #8fa79c;border-radius:6px;background:#f3f8f5;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px;font-family:Pretendard,'Noto Sans KR',sans-serif}
+.photo-slot b{font-size:.92rem;color:var(--forest)}
+.photo-slot span{font-size:.78rem;color:var(--muted)}
 
-.report-pair>*,.num-pair>*,.poster-cols>*,.exhibit-mock>*,.ex-left>*,.format-grid>*,.fb-grid>*{min-width:0}
-.sheet,.numsheet,.pcol,.fb,.format-card{min-width:0;max-width:100%}
+.report-pair>*,.poster-cols>*,.exhibit-mock>*,.ex-left>*,.format-grid>*,.fb-grid>*{min-width:0}
+.sheet,.pcol,.fb,.format-card{min-width:0;max-width:100%}
 @media(max-width:900px){
   .format-grid,.fb-grid,.ev-grid{grid-template-columns:minmax(0,1fr)}
   .exhibit-mock{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:820px){
-  .report-pair,.num-pair,.poster-cols{grid-template-columns:minmax(0,1fr)}
+  .report-pair,.poster-cols{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
   .wrap{padding:0 15px}
@@ -217,7 +206,7 @@ img{max-width:100%}
   .pcard .pbody{padding:10px 11px 11px}
   .intro-cols{grid-template-columns:1fr}
   .checklist{grid-template-columns:1fr}
-  .numsheet{padding:14px 13px 10px}
+  .photo-pair{grid-template-columns:minmax(0,1fr)}
   .btn{padding:9px 12px;font-size:.84rem}
 }
 @media print{
@@ -227,7 +216,7 @@ img{max-width:100%}
   .hero p{color:#333}
   .section{padding:16px 0;break-inside:auto}
   .section.alt{background:#fff}
-  .sheet,.numsheet,.poster,.exhibit-mock,.fb{break-inside:avoid}
+  .sheet,.poster,.exhibit-mock,.fb{break-inside:avoid}
   .tablewrap{overflow:visible}
   .tablewrap table{min-width:0}
   .sheet{box-shadow:none}
@@ -241,7 +230,6 @@ img{max-width:100%}
 <div class="links">
 <a href="#report">보고서</a>
 <a href="#poster">포스터</a>
-<a href="#numbered">번호형(선택)</a>
 <a href="#feedback">피드백 3가지</a>
 <a href="#exhibit">전시(참고)</a>
 <a href="#present">발표</a>
@@ -260,7 +248,6 @@ img{max-width:100%}
 <div class="hero-actions">
 <a class="btn primary" href="#report">보고서 템플릿</a>
 <a class="btn" href="#poster">포스터 템플릿</a>
-<a class="btn" href="#numbered">번호형(선택)</a>
 <a class="btn" href="#feedback">피드백 3가지</a>
 <a class="btn" href="assessment-2027.html#requirements">제출 기준(수행평가 안내) ↗</a>
 <a class="btn" href="index.html#submit">보고서 작성 5단계 ↗</a>
@@ -278,10 +265,10 @@ img{max-width:100%}
 <li>1~2쪽 · 탐구 보고서 본문</li><li>3쪽~ · 참고 문헌 및 제작 증빙</li><li>마지막 장 · 발표·전시용 포스터 1장</li>
 </ul>
 <div class="format-grid two">
-<a class="format-card" href="#report"><span class="fk">01 · 보고서(탐구 결과물)</span><strong>보고서(탐구 결과물)</strong><span>질문, 자료, 직접 만든 지도, 분석 결과, 결론을 정리하는 자료예요. 제출용이며, 1~2쪽 보고서 본문과 3쪽~ 참고 문헌·제작 증빙으로 이어집니다.</span><em>보고서 작성 틀 보기 ↓</em></a>
-<a class="format-card" href="#poster"><span class="fk">02 · 포스터(발표자료)</span><strong>포스터(발표자료)</strong><span>보고서의 중요한 지도·사진·숫자를 뽑아 발표용으로 정리해요. 세로형 2단(기본) 또는 번호형 2쪽(내용이 많을 때) 중 하나만 고르며, PDF의 마지막 장에 1쪽으로 넣습니다.</span><em>포스터 작성 틀 보기 ↓</em></a>
+<a class="format-card" href="#report"><span class="fk">01 · 보고서(탐구 결과물)</span><strong>보고서(탐구 결과물)</strong><span>질문, 자료, 직접 만든 지도, 분석 결과, 결론을 정리하는 자료예요. 1~2쪽에 본문, 3쪽부터 참고 문헌과 증빙을 넣습니다. 맨 끝 장 포스터까지 묶어 PDF 하나로 냅니다.</span><em>보고서 작성 틀 보기 ↓</em></a>
+<a class="format-card" href="#poster"><span class="fk">02 · 포스터(발표자료)</span><strong>포스터(발표자료)</strong><span>보고서의 중요한 지도·사진·숫자를 뽑아 발표용으로 정리해요. 세로 2단 한 장으로 만들어 PDF의 맨 끝 장에 넣습니다.</span><em>포스터 작성 틀 보기 ↓</em></a>
 </div>
-<p class="note-line" style="margin-top:14px">※ 포스터는 발표·전시 준비용이며 항상 PDF의 마지막 장에 둡니다. 발표는 <b>마지막 장 포스터 1장을 화면에 띄워 부분 확대하며 5분 발표</b>(원하면 5장 이내 슬라이드를 발표 3분 전까지 제출)입니다. ※ 모든 예시 문장·수치·이름은 가상이며, 글은 <a href="#feedback">작성 피드백 3가지</a>로 다듬습니다.</p>
+<p class="note-line" style="margin-top:14px">※ 포스터도 제출물입니다. 항상 PDF의 맨 끝 장에 넣습니다. 발표는 <b>마지막 장 포스터 1장을 화면에 띄워 부분 확대하며 5분 발표</b>(원하면 5장 이내 슬라이드를 발표 3분 전까지 제출)입니다. ※ 모든 예시 문장·수치·이름은 가상이며, 글은 <a href="#feedback">작성 피드백 3가지</a>로 다듬습니다.</p>
 </div>
 </section>
 
@@ -348,7 +335,7 @@ img{max-width:100%}
 <li><b>결과 시각화 설명</b><span>[그림 1]의 가장 진한 구간은 고령인구 비율이 40% 이상인 시·군이다. 이 구간에 속한 곳은 22개 시·군 중 5곳(22.7%)이다. 가장 높은 ○○군은 45.7%, 가장 낮은 □□시는 16.2%이다.</span></li>
 </ul>
 <div class="map-slot" role="img" aria-label="[그림 1] 주제도를 넣는 자리"><b>[그림 1]</b><span>주제도 넣는 자리 — 제목 · 범례(계급 구분 근거·단위) · 자료 연도 · 출처</span></div>
-<p class="hint">지도는 반드시 삽입. 글에서는 ‘왼쪽 위 지도’ 대신 ‘[그림 1]’처럼 번호로 직접 가리킵니다.</p>
+<p class="hint">지도는 꼭 넣습니다. 글에서는 ‘[그림 1]’처럼 번호로 가리킵니다.</p><div class="photo-pair"><div class="photo-slot" role="img" aria-label="[사진 1] 촬영 장소·시점·사진에서 보이는 것 자리"><b>[사진 1]</b><span>촬영 장소 · 시점 · 사진에서 보이는 것</span></div><div class="photo-slot" role="img" aria-label="[사진 2] 촬영 장소·시점·사진에서 보이는 것 자리"><b>[사진 2]</b><span>촬영 장소 · 시점 · 사진에서 보이는 것</span></div></div><p class="hint">사람 얼굴이나 차량 번호가 나오지 않게 찍습니다. 빌려 쓴 사진은 출처와 이용 허락을 적습니다.</p>
 
 <h4><span>6</span>결론 도출</h4>
 <p class="fill">1. 수치로 비교하기 <small>(아래 수치는 형식 예시용 가상 수치)</small></p>
@@ -364,8 +351,8 @@ img{max-width:100%}
 </div>
 <p class="fill">2. 해석과 제안</p>
 <p>비율이 가장 높은 ○○군(45.7%)과 가장 낮은 □□시(16.2%)의 차이는 29.5%p이다. 비율이 높은 지역일수록 주민 천 명당 의료기관 수가 적은 경향이 나타났다. 다만 비율만으로 실제 의료 이용이 어렵다고 단정할 수 없으므로, 이동 시간과 진료 가능 과목 자료를 추가로 확인할 것을 제안한다.</p>
-<p class="fill">3. 비교와 한계</p>
-<p>비율이 높은 지역과 고령인구 수가 많은 지역은 일치하지 않는다. 비율은 지역의 인구 구성을, 인원수는 잠재적인 수요 규모를 살피는 자료이며 실제 이용 수요는 추가 자료로 확인합니다. 이 탐구는 한 해의 자료만 사용했으므로 시점이 다른 자료를 섞지 않고 경계 연도 차이도 함께 밝힌다.</p>
+<p class="fill">3. 한계와 성찰</p>
+<p>이 탐구는 한 해의 자료만 썼다. 처음에는 ○○라고 생각했는데 지도를 보고 △△로 바뀌었다. 다음에는 □□ 자료로 확인해 보고 싶다.</p>
 
 <p class="hint">참고 문헌과 제작 증빙은 이어지는 3쪽~ ‘참고 문헌 및 제작 증빙’에 정리합니다. 게시용 파일에는 학번·이름을 넣지 않습니다(제출 PDF 파일명만 학번_이름_E-GIS.pdf로 맞춥니다).</p>
 <div class="sheet-foot">위 보고서의 번호·모둠과 수치는 가상이며, 수치는 형식 예시용 가상 수치입니다. 실제 제출에는 내가 직접 받은 공식 통계와 직접 제작한 지도를 사용합니다.</div>
@@ -386,8 +373,8 @@ img{max-width:100%}
 
 <section class="section" id="poster" aria-labelledby="poster-title">
 <div class="wrap">
-<div class="tiny eyebrow">03 / POSTER · 포스터(발표자료) — 모양 A · 세로형 2단 카드(기본)</div>
-<h2 id="poster-title">포스터 기본형(모양 A) — ‘제목·배지 + 좌우 2단 카드’</h2>
+<div class="tiny eyebrow">03 / POSTER · 포스터 — 세로 2단 카드형</div>
+<h2 id="poster-title">포스터 — ‘제목·배지 + 좌우 2단 카드’</h2>
 <p class="lead">상단에 학교·과목과 제목을 크게 두고, 오른쪽 위에 배지(예: ‘국토의 균형 발전을 위한 지리 탐구 보고서’)를 답니다. 아래는 왼쪽 카드 3개(목적·배경 / 방법·참고 자료 / 결론)와 오른쪽 카드 3개(지도 제작 과정 / 지도 분석 결과 / 참고 문헌)로 나눕니다.</p>
 
 <div class="poster" aria-label="세로형 2단 카드 포스터 템플릿">
@@ -415,7 +402,7 @@ img{max-width:100%}
 <li>비율이 높은 지역은 주민 천 명당 의료기관 수가 적어 우선 확인이 필요하다.</li>
 <li>비율만으로 실제 접근성을 단정할 수 없으므로 이동 시간·진료 과목 자료를 추가로 확인해야 한다.</li>
 </ul>
-<p class="hint">결론은 3줄 이내, 첫 줄에 핵심 수치.</p>
+<p class="hint">결론은 3줄 이내, 첫 줄에 핵심 수치. 아직 모르는 것 하나를 적어 보세요. 그게 다음 탐구의 시작입니다.</p>
 </div></section>
 </div>
 <div class="pcol">
@@ -440,53 +427,15 @@ img{max-width:100%}
 </div></section>
 </div>
 </div>
-<p class="poster-foot">포스터는 단일 PDF의 <b>마지막 장</b>에만 1쪽으로 넣습니다. 카드 6칸은 보고서 본문·발표 순서와 같습니다. → <a href="#present">발표 5분 안내 보기</a> · <a href="#numbered">내용이 많다면 번호형(모양 B)</a></p>
+<p class="poster-foot">포스터는 단일 PDF의 <b>맨 끝 장</b>에만 1쪽으로 넣습니다. 카드 6칸은 보고서 본문·발표 순서와 같습니다. → <a href="#present">발표 5분 안내 보기</a></p>
 </div>
 <p class="card-note"><b>참고:</b> ○○고 학생 결과물의 구성을 바탕으로 선생님이 다시 만든 예시입니다. 실제 제출본이 아닙니다. 문장과 수치는 모두 가상입니다. 실제 포스터에는 내가 직접 받은 공식 통계와 직접 제작한 지도로 채웁니다.</p>
 </div>
 </section>
 
-<section class="section alt" id="numbered" aria-labelledby="numbered-title">
-<div class="wrap">
-<div class="tiny eyebrow">04 / NUMBERED · 포스터 선택 디자인 — 모양 B</div>
-<h2 id="numbered-title">포스터 선택 디자인 · 번호형 2쪽 (1~13)</h2>
-<p class="lead">내용이 많거나 탐구 과정을 번호 순서대로 보여 주고 싶을 때 고르는 2쪽 레이아웃입니다. <b>모양 A(세로형 2단)와 모양 B(번호형 2쪽) 중 하나만</b> 고릅니다. 처음이면 A, 내용이 많으면 B입니다. 1~9번은 1쪽, 10~13번은 2쪽에 놓습니다.</p>
-<details><summary>포스터 선택 디자인 · 번호형 2쪽 (1~13) 배치표 펼쳐 보기</summary>
-<div class="num-pair">
-<article class="numsheet" aria-label="번호형 1쪽 (1~9번)">
-<div class="numsheet-head"><b>1쪽 · 1~9번 (동기·목적·연구방법 등)</b><span>왜, 어떻게 탐구했나</span></div>
-<div class="titlebar">가상도 시·군의 고령인구 비율과 생활시설 접근성 비교</div>
-<ol class="numlist">
-<li><div><b>동기</b><span>왜 이 주제를 골랐는지 — 경험·궁금증에서 시작</span></div></li>
-<li><div><b>목적</b><span>이 탐구로 알아내려는 것 1~2줄</span></div></li>
-<li><div><b>연구 방법</b><span>질문 · 사용한 자료 · 지도 · 비교 기준</span></div></li>
-<li><div><b>지역 배경</b><span>조사 지역의 위치와 특징</span></div></li>
-<li><div><b>개념·지표의 뜻</b><span>비율, %p, 공간 단위, 경계 연도</span></div></li>
-<li><div><b>관련 자료·사례</b><span>공식 통계 · 기사 · 선행 탐구</span></div></li>
-<li><div><b>사례 지역</b><span>대표 지역 1~2곳 소개 (사진 1장)</span></div></li>
-<li><div><b>지도 읽는 법</b><span>범례의 구간과 색이 뜻하는 것</span></div></li>
-<li><div><b>탐구 설계</b><span>사용한 자료와 지도 제작·검증 순서</span></div></li>
-</ol>
-</article>
-<article class="numsheet" aria-label="번호형 2쪽 (10~13번)">
-<div class="numsheet-head"><b>2쪽 · 10~13번 (예상·실제 진행·결과·결론 등)</b><span>무엇을 알아냈나</span></div>
-<div class="titlebar">[그림 1] 주제도 + 수치 정리 표</div>
-<ol class="numlist start10" start="10">
-<li><div><b>예상 결과</b><span>탐구 전 예상(가설)</span></div></li>
-<li><div><b>실제 진행</b><span>KOSIS → 변환 → e-GIS → 원표 대조</span></div></li>
-<li><div><b>결과(주제도) 및 설명</b><span>[그림 1]과 함께 수치 정리 표(지역 · 수치 · 비교)</span></div></li>
-<li><div><b>결론 및 제언</b><span>수치 요약 · 대안 · 한계 · 후속 질문</span></div></li>
-</ol>
-</article>
-</div>
-<p class="note-line" style="margin-top:14px">※ 2쪽 12번에는 [그림 1] 주제도와 함께 수치 정리 표(지역 · 수치 · 비교)를 넣으면 결과가 한눈에 보입니다.</p>
-</details>
-</div>
-</section>
-
 <section class="section" id="feedback" aria-labelledby="feedback-title">
 <div class="wrap">
-<div class="tiny eyebrow">05 / FEEDBACK · 쓰고 나서 다듬기</div>
+<div class="tiny eyebrow">04 / FEEDBACK · 쓰고 나서 다듬기</div>
 <h2 id="feedback-title">작성 피드백 3가지 — 문장 줄이기 · 그림 설명 · 결과 도출</h2>
 <p class="lead">초안을 쓴 뒤 아래 세 가지로 다듬습니다. 고치기 전·후 문장은 가상 예시입니다.</p>
 <div class="fb-grid">
@@ -526,7 +475,7 @@ img{max-width:100%}
 
 <section class="section alt" id="exhibit" aria-labelledby="exhibit-title">
 <div class="wrap">
-<div class="tiny eyebrow">06 / EXHIBIT · 벽면 전시</div>
+<div class="tiny eyebrow">05 / EXHIBIT · 벽면 전시</div>
 <h2 id="exhibit-title">복도·교실 벽면 전시와 3단 소개 판넬</h2>
 <p class="lead">포스터를 한 줄로 나란히 붙이고, 옆에 제목 판넬과 ‘우리의 결과물을 소개합니다!’ 3단 판넬을 함께 겁니다.</p>
 <details><summary>참고 · 전시 방법</summary>
@@ -568,9 +517,9 @@ img{max-width:100%}
 
 <section class="section" id="present" aria-labelledby="present-title">
 <div class="wrap">
-<div class="tiny eyebrow">07 / PRESENT · 발표</div>
+<div class="tiny eyebrow">06 / PRESENT · 발표</div>
 <h2 id="present-title">마지막 장 포스터로 5분 발표</h2>
-<p class="lead">마지막 장 포스터 1장을 화면에 띄워 부분 확대하며 5분 발표합니다(원하면 아래 5장 슬라이드를 발표 3분 전까지 제출). 이어서 질문 2개에 각각 2분 이내로 답합니다(총 4분 이내). 답변이 30초 이상 길어지면 2점 감점합니다.</p>
+<p class="lead">마지막 장 포스터 1장을 화면에 띄워 부분 확대하며 5분 발표합니다(원하면 아래 5장 슬라이드를 발표 3분 전까지 제출). 이어서 질문 2개에 각각 2분 이내로 답합니다(총 4분 이내). 한 질문의 답이 2분을 30초 이상 넘기면 2점을 뺍니다.</p>
 <h3>선택 · 5장 슬라이드 구성(원하면 별도 제작)</h3>
 <div class="tablewrap" role="region" aria-label="발표 5장 구성 표" tabindex="0">
 <table class="sheet-table present-table">
@@ -585,7 +534,7 @@ img{max-width:100%}
 </table>
 </div>
 <ul class="ex-bullets">
-<li>질의응답: 자료 해석 1문항 + 원인·대안·한계 1문항, 질문 2개 각 2분(총 4분 이내). 30초 이상 길어지면 2점 감점.</li>
+<li>질의응답: 자료 해석 1문항 + 원인·대안·한계 1문항, 질문 2개 각 2분(총 4분 이내). 한 답이 2분을 30초 이상 넘기면 2점 감점.</li>
 <li>문장 대본은 읽지 않습니다. 화면에는 키워드와 수치만.</li>
 <li>수치를 말할 때는 어느 그림인지([그림 1])도 함께 말하면 좋습니다.</li>
 </ul>
@@ -599,7 +548,7 @@ img{max-width:100%}
 
 <section class="section alt" id="check" aria-labelledby="check-title">
 <div class="wrap">
-<div class="tiny eyebrow">08 / FINAL CHECK</div>
+<div class="tiny eyebrow">07 / FINAL CHECK</div>
 <h2 id="check-title">제출 전 마지막 점검</h2>
 <div class="checklist" id="finalCheck">
 <label><input type="checkbox"/> 문장을 짧게 끊었다 (한 문장에 한 가지 내용)</label>
@@ -611,9 +560,10 @@ img{max-width:100%}
 <label><input type="checkbox"/> 게시용 파일에 학번·이름을 넣지 않았다</label>
 <label><input type="checkbox"/> 3쪽~에 참고 문헌·KOSIS 원표 캡처·수치 3곳 대조 기록·e-GIS 지도 제작 화면 캡처를 넣었다</label>
 <label><input type="checkbox"/> PDF의 마지막 장에 포스터 1장을 넣어 단일 PDF(총 4쪽 안팎, 4쪽 초과도 가능)로 묶었다</label>
+<label><input type="checkbox"/> 현장 사진 2개 이상에 촬영 장소·시점·설명을 적었다</label>
 <label><input type="checkbox"/> 제출 PDF 파일명을 학번_이름_E-GIS.pdf로 맞췄다</label>
 </div>
-<p class="check-count" id="finalCount" aria-live="polite">0 / 10 점검 완료</p>
+<p class="check-count" id="finalCount" aria-live="polite">0 / 11 점검 완료</p>
 <p class="note-line" style="margin-top:14px">제출 기준: <b>단일 PDF 1개(총 4쪽 안팎, 4쪽 초과도 가능)</b> — 1~2쪽 보고서 본문, 3쪽~ 참고 문헌·제작 증빙(KOSIS 통계 원표 캡처·원표-지도 수치 3곳 대조 기록·e-GIS 지도 제작 화면 캡처), 마지막 장 포스터 1장. 제출 PDF 파일명은 <b>학번_이름_E-GIS.pdf</b>로 맞춥니다. 직접 제작한 주제도 1개 이상(제목·범례·계급 구분 근거·단위·출처)·현장 사진 2개 이상(촬영 장소·시점·설명, 직접 촬영 권장)을 포함합니다. 자세한 기준은 <a href="assessment-2027.html#requirements">수행평가 안내</a>에서 확인하세요.</p>
 <div class="linksbox">
 <a class="btn primary" href="assessment-2027.html">2027 수행평가 안내 ↗</a>
