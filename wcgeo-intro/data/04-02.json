@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "code": "04-02",
+  "title": "굴뚝 연기가 줄어든 나라",
+  "hook": {
+    "question": "국내 배출이 30% 줄었다. 이 나라의 소비로 생긴 배출은?",
+    "given": "국내에서 난 배출 100 → 70 (기준 연도 → 5년 뒤)",
+    "choices": [
+      { "id": "a", "label": "감소" },
+      { "id": "b", "label": "비슷" },
+      { "id": "c", "label": "증가" }
+    ]
+  },
+  "twist": {
+    "line": "오히려 늘었다?",
+    "cause": "기준 연도에서 5년 뒤로 가면서 국내에서 난 배출은 100→70으로 줄었지만, 수입품을 만들 때 국외에서 낸 배출은 20→60으로 크게 늘었다. 생산 기준(100→70)은 줄어도, 소비 기준(110→120)은 오히려 늘었다. 공장이 국외로 옮겨간 결과다.",
+    "widget": {
+      "type": "D",
+      "mode": "regroup",
+      "caption": "배출량은 기준 연도를 100으로 둔 가상 수치 · 생산 기준(국내 발생)과 소비 기준(국내 + 수입) 비교",
+      "labels": { "before": "기준 연도", "after": "5년 뒤", "count": "단위" },
+      "groups": [
+        { "key": "domestic", "label": "국내 소비용" },
+        { "key": "exported", "label": "수출품" },
+        { "key": "imported", "label": "수입품" }
+      ],
+      "measures": [
+        { "key": "production", "label": "생산 기준 배출", "formula": "국내 소비용 + 수출품 (한 나라 안에서 난 배출)", "unit": "", "over": ["domestic", "exported"] },
+        { "key": "consumption", "label": "소비 기준 배출", "formula": "국내 소비용 + 수입품 (소비를 위해 어디서든 난 배출)", "unit": "", "over": ["domestic", "imported"] }
+      ],
+      "data": {
+        "unit": "단위",
+        "before": { "domestic": 90, "exported": 10, "imported": 20, "production": 100, "consumption": 110 },
+        "after": { "domestic": 60, "exported": 10, "imported": 60, "production": 70, "consumption": 120 }
+      }
+    }
+  },
+  "concept": {
+    "terms": ["발생지와 피해지의 불일치", "생태 발자국"],
+    "text": "같은 나라의 배출도 '어디서 났는가(생산 기준)'와 '누가 소비했는가(소비 기준)'에 따라 달라진다. 공장이 국외로 옮겨가면 발생지와 피해지가 어긋난다."
+  },
+  "transfer": {
+    "today": "배출은 누구의 몫으로 셀까?",
+    "item": {
+      "data": "을: 국내 80 · 수입 30 · 수출 50 / 병: 국내 50 · 수입 45 · 수출 5 (소비 기준 = 국내 + 수입 − 수출)",
+      "prompt": "소비 기준 배출이 더 큰 나라는?",
+      "choices": [
+        { "id": "a", "label": "을" },
+        { "id": "b", "label": "을과 병이 같다" },
+        { "id": "c", "label": "병" },
+        { "id": "d", "label": "자료만으로 알 수 없다" }
+      ]
+    }
+  },
+  "source": { "status": "가상", "org": "", "year": "", "note": "수치 가상 · 소비 기준 = 국내 + 수입 − 수출 · 책임의 크기는 앱에서 판정하지 않음(1인당·누적 배출·피해지는 본수업) · 실측 대조(Global Carbon Atlas·OWID)는 교사 시연" }
+}

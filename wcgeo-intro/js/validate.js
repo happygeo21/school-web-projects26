@@ -100,7 +100,7 @@
           const L = ['before', 'after', 'count'];
           if (keys(w.labels, 'widget.labels', L)) texts(w.labels, 'widget.labels', L);
           const groups = list(w.groups, 'widget.groups', 2, 4).filter((g, i) => keys(g, 'widget.groups' + i, ['key', 'label'])).map(g => g.key);
-          const measures = list(w.measures, 'widget.measures', 2, 2).filter((m, i) => keys(m, 'widget.measures' + i, ['key', 'label', 'formula', 'unit', 'over', 'under']));
+          const measures = list(w.measures, 'widget.measures', 2, 2).filter((m, i) => keys(m, 'widget.measures' + i, ['key', 'label', 'formula', 'unit', 'over'], ['under']));
           if (!keys(w.data, 'widget.data', ['unit', 'before', 'after'])) return;
           ['before', 'after'].forEach(side => {
             const at = 'widget.data.' + side, d = w.data[side], names = [...groups, ...measures.map(m => m.key)];
@@ -108,7 +108,10 @@
             nums(d, at, names);
             measures.forEach(m => {
               const sum = ks => ks.reduce((s, k) => s + d[k], 0);
-              if (![m.over, m.under].every(ks => Array.isArray(ks) && ks.length && ks.every(k => groups.includes(k)))) return fail(at, m.key + ' 분자·분모 구성 오류');
+              // under가 있으면 비율형(분자 ÷ 분모 × 100), 없으면 합계형(over의 합)
+              const ratio = 'under' in m;
+              if (!(ratio ? [m.over, m.under] : [m.over]).every(ks => Array.isArray(ks) && ks.length && ks.every(k => groups.includes(k)))) return fail(at, m.key + ' 분자·분모 구성 오류');
+              if (!ratio) { if (!(Math.abs(sum(m.over) - d[m.key]) <= 0.05)) fail(at, m.key + ' 합계 불일치'); return; }
               if (!(Math.abs(sum(m.over) / sum(m.under) * 100 - d[m.key]) <= 0.05)) fail(at, m.key + ' 계산 불일치');
             });
           });
