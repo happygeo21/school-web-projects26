@@ -1,0 +1,154 @@
+/* 실행: node --test tests/skyview-core/core.test.mjs   (다른 위치의 데이터로 시험할 때만 SKYVIEW_REPO=저장소경로) */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { route, resolveWorld, resolveKorea, buildHash, addressBar, shareUrl, BASEMAPS } from '../../skyview/core/url.mjs';
+import { createLoader, createModeGate } from '../../skyview/core/loader.mjs';
+import { worldRecord, koreaRecord, compareMetric, comparePlaces } from '../../skyview/core/normalize.mjs';
+
+const REPO = process.env.SKYVIEW_REPO || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const read = f => fs.readFileSync(path.join(REPO, f), 'utf8');
+function evalIn (code, expr, box = {}) {
+  const c = vm.createContext({ window: {}, URLSearchParams, decodeURIComponent, ...box });
+  return vm.runInContext(code + `\n;(${expr})`, c);
+}
+const DATA = evalIn(read('world-city-skyview/world-data.js'), 'DATA');
+const KOREA = evalIn(read('korea-city-skyview/korea-data.js'), 'KOREA');
+const TRANSIT = evalIn(read('korea-city-skyview/korea-transit.js'), 'KOREA_TRANSIT').points;
+const STATS = evalIn(read('korea-city-skyview/korea-stats-2026.js'), 'KOREA_STATS');
+const { PAIRS, LINKS } = evalIn(read('skyview-common/skyview-pairs.js'), '{PAIRS:SKYVIEW_PAIRS,LINKS:SKYVIEW_KR_LINKS}');
+const KD = { sido: KOREA.sido, sgg: KOREA.sgg, pois: KOREA.pois.concat(TRANSIT) };
+const world = id => DATA.items.find(c => c.id === id);
+
+/* 지금 공개 중인 index.html 의 parseHash 를 그대로 꺼내 정답지로 쓴다 */
+function cut (src, from, to) { const a = src.indexOf(from), b = src.indexOf(to, a); assert(a > 0 && b > a, from); return src.slice(a, b); }
+const wHtml = read('world-city-skyview/index.html'), kHtml = read('korea-city-skyview/index.html');
+const base = Object.fromEntries(BASEMAPS.map(b => [b, 1]));
+const wBox = { location: { hash: '' }, BASEMAP_BY_ID: base, ITEM_BY_ID: Object.fromEntries(DATA.items.map(c => [c.id, c])) };
+const oldWorld = evalIn(cut(wHtml, 'function parseHash ()', 'const START'), 'parseHash', wBox);
+const items = KD.sido.map(s => ({ id: 'sido-' + s.code, name: s.name, short: s.short, level: 'sido' }))
+  .concat(KD.sgg.map(u => ({ id: 'u-' + u.code, name: u.name, level: 'sgg' })));
+const kBox = { location: { hash: '' }, BASEMAP_BY_ID: base, ITEMS: items, ITEM_BY_ID: Object.fromEntries(items.map(i => [i.id, i])),
+  POI_BY_ID: Object.fromEntries(KD.pois.map(p => [p.id, p])), KSTAT: STATS, STAT_DEFS: { pop: 1, aged: 1, chg: 1 },
+  REGION_BY_KEY: Object.fromEntries([...new Set(KD.sido.map(s => s.region))].map(r => [r, 1])) };
+const oldKorea = evalIn(cut(kHtml, 'const POI_CATS', '/* ---- 통계 주제도') + cut(kHtml, 'function parseHash ()', 'const START'), 'parseHash', kBox);
+
+let compared = 0;
+function sameWorld (h) {
+  wBox.location.hash = h; const o = oldWorld(), q = route(h), r = resolveWorld(q, DATA.items); compared++;
+  assert.deepEqual([q.mode, r.id, r.poi, q.base, q.view, q.wb], ['world', o.city, o.poi, o.base, o.view, o.wb], h);
+}
+function sameKorea (h) {
+  kBox.location.hash = h; const o = oldKorea(), q = route(h), r = resolveKorea(q, KD); compared++;
+  assert.deepEqual([q.mode, r.id, r.poi, q.rg, q.cat, q.base, q.view, q.st, q.wb],
+    ['korea', o.r.replace(/^(sido|u)-/, ''), o.poi, o.rg, o.cat, o.base, o.view, o.st, o.wb], h);
+}
+
+test('세계: 모든 도시·현장·짧은 주소가 기존 앱과 같게 읽힌다', () => {
+  for (const c of DATA.items) {
+    sameWorld('#city=' + c.id); sameWorld('#' + c.id);
+    for (const p of c.pois) sameWorld(`#city=${c.id}&poi=${p.id}&base=terrain&view=3d`);
+  }
+  for (const b of BASEMAPS) sameWorld('#city=paris&base=' + b);
+  for (const h of ['#city=singapore&wb=40', '#city=singapore&wb=101', '#city=none', '#city=paris&foo=1', '#city=paris&base=x&view=9', '#city=paris&poi=tokyo-1']) sameWorld(h);
+});
+test('한국: 모든 지역·현장·지명·필터 주소가 기존 앱과 같게 읽힌다', () => {
+  for (const x of [...KD.sido, ...KD.sgg]) {
+    for (const h of ['#r=' + x.code, '#' + x.code, '#' + x.name, '#' + encodeURIComponent(x.name), '#r=' + encodeURIComponent(x.name)]) sameKorea(h);
+  }
+  for (const s of KD.sido) sameKorea('#' + s.short);
+  for (const p of KD.pois) sameKorea(`#r=${p.code}&poi=${p.id}&cat=${p.cat || 'transit'}`);
+  for (const p of KD.pois) sameKorea(`#r=${p.code === '11110' ? '11140' : '11110'}&poi=${p.id}`);   /* 다른 지역의 현장은 무시 */
+  for (const h of ['#rg=honam&cat=transit&st=aged', '#rg=gangwon', '#st=chg', '#st=x&r=11', '#r=36110&wb=0', '#r=99999', '#r=46790', '#전라남도', '#r=12760&cat=all', '#u-12760', '#r=sido-11']) sameKorea(h);
+});
+test('새 주소를 쓰고 다시 읽으면 같은 상태다', () => {
+  const states = [];
+  for (const c of DATA.items) states.push({ mode: 'world', id: c.id, poi: c.pois[0]?.id || '', base: 'terrain', view: '3d', wb: null });
+  for (const x of [...KD.sido, ...KD.sgg]) states.push({ mode: 'korea', id: x.code, poi: '', rg: '', cat: 'tour', st: 'aged', base: 'sat', view: '2d', wb: null });
+  states.push({ mode: 'korea', id: '', poi: '', rg: '', cat: '', st: '', base: 'topo', view: '2d', wb: null },
+    { mode: 'korea', id: '', poi: '', rg: 'honam', cat: '', st: '', base: 'sat', view: '2d', wb: null },
+    { mode: 'world', id: '', poi: '', base: 'osm', view: '3d', wb: null }, { mode: 'world', id: 'singapore', poi: '', base: 'sat', view: '2d', wb: 0 });
+  for (const s of states) {
+    const q = route('#' + buildHash(s)), r = s.mode === 'world' ? resolveWorld(q, DATA.items) : resolveKorea(q, KD);
+    const back = { ...s, id: r.id, poi: r.poi, base: q.base || 'sat', view: q.view || '2d', wb: q.wb };
+    if (s.mode === 'korea') Object.assign(back, { rg: q.rg, cat: q.cat, st: q.st });
+    assert.equal(q.mode, s.mode); assert.deepEqual(back, s);
+  }
+});
+test('우선순위: 해시 > query > 기본(세계)', () => {
+  const m = (h, s) => { const q = route(h, s); return [q.mode, q.key, q.source]; };
+  assert.deepEqual(m('', ''), ['world', '', 'default']);
+  assert.deepEqual(m('', '?mode=korea'), ['korea', '', 'query']);
+  assert.deepEqual(m('', '?mode=world&city=paris'), ['world', 'paris', 'query']);
+  assert.deepEqual(m('', '?r=12760'), ['korea', '12760', 'query']);
+  assert.deepEqual(m('#r=12760', '?mode=world&city=paris'), ['korea', '12760', 'hash']);
+  assert.deepEqual(m('#city=paris&r=11', ''), ['world', 'paris', 'hash']);
+  assert.deepEqual(m('#mode=korea&city=paris&r=11', ''), ['korea', '11', 'hash']);
+  assert.deepEqual(m('#base=topo', '?mode=korea'), ['korea', '', 'query']);
+  assert.equal(route('#base=topo', '?mode=korea&base=osm').base, 'topo');
+});
+test('깨진 주소·없는 ID·동명 지명', () => {
+  assert.equal(route('#100%').mode, 'world');
+  assert.equal(route('#city=%E0%A4%A').mode, 'world');
+  assert.equal(resolveWorld(route('#city=none'), DATA.items).status, 'not-found');
+  assert.equal(resolveWorld(route('#constructor'), DATA.items).status, 'not-found');
+  const jung = resolveKorea(route('#중구'), KD);
+  assert.equal(jung.status, 'ambiguous'); assert.equal(jung.candidates.length, 5);
+});
+test('주소창과 공유 링크', () => {
+  const s = { mode: 'world', id: 'paris', base: 'sat', view: '2d', wb: null };
+  const bar = addressBar('/a/skyview/', '?mode=world&city=paris&utm=x', s);
+  assert.equal(bar, '/a/skyview/?utm=x#city=paris');
+  assert.equal(addressBar('/a/skyview/', '?utm=x', s), bar);   /* 다시 써도 그대로 → 반복 없음 */
+  assert.equal(shareUrl('https://h', '/a/skyview/index.html', s), 'https://h/a/skyview/#city=paris');
+});
+test('로더: 중복 요청 1회, 실패 뒤 재시도, 404 처리', async () => {
+  let n = 0, bad = true; const log = [];
+  const L = createLoader({ fetchImpl: async u => { n++; if (u === 'b' && bad) return { ok: false, status: 404 }; return { ok: true, json: async () => u }; }, onStatus: (k, s) => log.push(k + s) });
+  assert.deepEqual(await Promise.all([L.json('a'), L.json('a')]), ['a', 'a']); assert.equal(n, 1);
+  await assert.rejects(L.json('b'), /404/); bad = false;
+  assert.equal(await L.json('b'), 'b'); assert.equal(n, 3);
+  assert.deepEqual(log, ['aloading', 'aready', 'bloading', 'berror', 'bloading', 'bready']);
+});
+test('모드 전환: 늦게 온 응답과 늦은 실패는 적용하지 않는다', async () => {
+  const enter = createModeGate(), seen = []; let slow, fail;
+  const a = enter(() => new Promise(r => { slow = r; }), v => seen.push(v));
+  const f = enter(() => new Promise((_, r) => { fail = r; }), v => seen.push(v), () => seen.push('오류표시'));
+  const b = enter(async () => '세계', v => seen.push(v));
+  assert.equal(await b, 'applied'); slow('한국'); fail(new Error('x'));
+  assert.deepEqual([await a, await f, seen], ['stale', 'stale', ['세계']]);
+});
+test('정규화: 전 지역 변환, 결측은 0이 아니다, 원본 불변', () => {
+  const before = JSON.stringify([DATA, KOREA, STATS]);
+  const W = DATA.items.map(c => worldRecord(c, DATA.countries.find(x => x.code === c.c)));
+  const K = [...KD.sido, ...KD.sgg].map(u => koreaRecord(u, STATS));
+  assert.equal(new Set([...W, ...K].map(r => r.uid)).size, 418 + 246);
+  assert.equal(W.filter(r => r.metrics.unPop2025.value !== null).length, 313);
+  for (const r of [...W, ...K]) for (const m of Object.values(r.metrics)) {
+    if (m.value === null) assert.equal(m.missing, '미포함');
+    else for (const k of ['unit', 'asOf', 'scope', 'definition', 'source']) assert(m[k], r.uid + k);
+  }
+  assert.equal(JSON.stringify([DATA, KOREA, STATS]), before);
+});
+test('비교: 정의가 다르면 숫자를 견주지 않는다', () => {
+  const unit = c => [...KD.sido, ...KD.sgg].find(x => x.code === c);
+  const inv = Object.fromEntries(Object.entries(LINKS).map(([w, k]) => [k, w]));
+  const kr = c => koreaRecord(unit(c), STATS, inv[c] && world(inv[c]));
+  const w = id => worldRecord(world(id));
+  assert.equal(compareMetric(kr('11').metrics.resPop, w('tokyo').metrics.unPop2025).status, 'not-comparable');
+  const m = { value: 1, unit: '명', asOf: '2025', scope: '행정구역', definition: '인구' };
+  for (const [k, v] of [['unit', '천 명'], ['asOf', '2026'], ['scope', '시가지'], ['definition', '상주인구']]) assert.equal(compareMetric(m, { ...m, [k]: v }).status, 'not-comparable', k);
+  assert.equal(compareMetric(m, { ...m, value: 0 }).status, 'ok');   /* 진짜 0 은 결측이 아니다 */
+  assert(comparePlaces(kr('11'), w('tokyo')).rows.every(r => r.status === 'ok'));
+  assert(comparePlaces(w('paris'), w('tokyo')).rows.every(r => r.status === 'ok'));
+  assert(comparePlaces(kr('12760'), kr('12130')).rows.every(r => r.status === 'ok'));
+  assert.equal(comparePlaces(kr('47130'), w('kyoto')).rows[0].status, 'missing');
+  assert.equal(comparePlaces(kr('11'), kr('11110')).warnings.length, 2);
+  const ok = PAIRS.filter(p => comparePlaces(kr(p.korea), w(p.world)).rows.every(r => r.status === 'ok')).map(p => p.kname + '–' + p.wname);
+  console.log('숫자 비교 가능한 쌍', ok.length, '/', PAIRS.length, ok.join(', '));
+  assert.equal(ok.length, 4);
+});
+test('검사한 기존 주소 수', () => { console.log('기존 앱과 대조한 주소', compared); assert(compared > 3000); });
