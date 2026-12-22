@@ -28,11 +28,11 @@
 
 <div class="card">
 <div class="filters">
-<div><label>학교</label><select id="sf"><option value="ALL">전체 학교</option></select></div>
-<div><label>분야</label><select id="cf"><option value="ALL">전체 분야</option></select></div>
-<div><label>공식지도 확인</label><select id="of"><option value="ALL">전체</option><option value="confirmed">공식지도에서 확인</option><option value="not_found">찾지 못함</option><option value="not_checked">확인 전</option></select></div>
+<div><label for="sf">학교</label><select id="sf" aria-label="학교 필터"><option value="ALL">전체 학교</option></select></div>
+<div><label for="cf">분야</label><select id="cf" aria-label="분야 필터"><option value="ALL">전체 분야</option></select></div>
+<div><label for="of">공식지도 확인</label><select id="of" aria-label="공식지도 확인 필터"><option value="ALL">전체</option><option value="confirmed">공식지도에서 확인</option><option value="not_found">찾지 못함</option><option value="not_checked">확인 전</option></select></div>
 </div>
-<label>검색</label><input id="search" placeholder="장소·핵심어·지역">
+<label for="search">검색</label><input id="search" placeholder="장소·핵심어·지역" aria-label="공개 기록 검색">
 <div class="toolbar" style="margin-top:12px"><a id="officialMap" class="btn gray" href="#" target="_blank">🏛️ 국가보훈부 현충시설 지도</a></div>
 </div>
 
@@ -54,13 +54,21 @@
 import {PROJECT} from "./project-config.js";
 
 const $=id=>document.getElementById(id);
+const CONNECT_FAIL="연결하지 못했습니다. 자료가 없다는 뜻은 아닙니다.";
 $("officialMap").href=PROJECT.officialMapUrl;
 PROJECT.schools.forEach(s=>$("sf").add(new Option(`${s.region} · ${s.school}`,s.id)));
 PROJECT.categories.forEach(c=>$("cf").add(new Option(c,c)));
 
-const map=L.map("publicMap").setView([36.15,127.7],7);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
-const layer=L.layerGroup().addTo(map);let rows=[],loaded=false;
+const LF=window.L;
+let map=null,layer=null;
+if(LF){
+ map=LF.map("publicMap").setView([36.15,127.7],7);
+ LF.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+ layer=LF.layerGroup().addTo(map);
+}else{
+ $("publicMap").innerHTML='<div class="status err" role="status" style="margin:14px">지도를 불러오지 못했습니다. '+CONNECT_FAIL+'</div>';
+}
+let rows=[],loaded=false;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const school=id=>PROJECT.schools.find(x=>x.id===id)||{school:id,region:""};
 const aware=v=>PROJECT.awarenessLevels.find(x=>x.value===Number(v))?.label||"미입력";
@@ -75,9 +83,9 @@ function render(){
  if(!loaded)return;
  const rs=selected(),blinds=rs.filter(r=>isGap(r));
  $("count").textContent=rs.length;$("official").textContent=rs.filter(r=>r.officialStatus==="confirmed").length;$("blind").textContent=blinds.length;
- layer.clearLayers();
- rs.forEach(r=>{if(r.latitude==null||r.longitude==null||!Number.isFinite(Number(r.latitude))||!Number.isFinite(Number(r.longitude))||Math.abs(Number(r.latitude))>90||Math.abs(Number(r.longitude))>180)return;const s=school(r.schoolId),gap=isGap(r);
-   L.marker([r.latitude,r.longitude]).addTo(layer).bindPopup(`<strong>${esc(r.placeName)}</strong><br>${r.placeOrigin==="student_suggested"?'<span class="outside-tag">학생 제안 장소</span>':""} ${r.officialStatus==="confirmed"?'<span class="official-tag">공식지도 확인</span>':r.officialStatus==="not_found"?'<span class="outside-tag">공식지도에서 찾지 못함</span>':""} ${gap?'<span class="gap-tag">기억 사각지대 후보</span>':""}<br>${esc(s.region)} · ${esc(r.category)}<br>${r.placeDescription?`<strong>장소 설명:</strong> ${esc(r.placeDescription)}<br>`:""}활동 전 인지도: ${esc(aware(r.awarenessScore))}<br>발견도: ${esc(r.visibility)}<hr>${esc(r.rememberSentence)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.latitude},${r.longitude}`)}" target="_blank" rel="noopener">Google 지도에서 위치 보기</a>`);
+ if(layer)layer.clearLayers();
+ if(layer)rs.forEach(r=>{if(r.latitude==null||r.longitude==null||!Number.isFinite(Number(r.latitude))||!Number.isFinite(Number(r.longitude))||Math.abs(Number(r.latitude))>90||Math.abs(Number(r.longitude))>180)return;const s=school(r.schoolId),gap=isGap(r);
+   LF.marker([r.latitude,r.longitude]).addTo(layer).bindPopup(`<strong>${esc(r.placeName)}</strong><br>${r.placeOrigin==="student_suggested"?'<span class="outside-tag">학생 제안 장소</span>':""} ${r.officialStatus==="confirmed"?'<span class="official-tag">공식지도 확인</span>':r.officialStatus==="not_found"?'<span class="outside-tag">공식지도에서 찾지 못함</span>':""} ${gap?'<span class="gap-tag">기억 사각지대 후보</span>':""}<br>${esc(s.region)} · ${esc(r.category)}<br>${r.placeDescription?`<strong>장소 설명:</strong> ${esc(r.placeDescription)}<br>`:""}활동 전 인지도: ${esc(aware(r.awarenessScore))}<br>발견도: ${esc(r.visibility)}<hr>${esc(r.rememberSentence)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.latitude},${r.longitude}`)}" target="_blank" rel="noopener">Google 지도에서 위치 보기</a>`);
  });
  $("cards").innerHTML=rs.length?rs.sort((a,b)=>{const ga=(isGap(a))?1:0,gb=(isGap(b))?1:0;return gb-ga}).slice(0,35).map(r=>{const s=school(r.schoolId),gap=isGap(r);return `<div class="entry ${gap?'blind':''}"><div class="meta">${esc(s.region)} · ${esc(r.category)}</div><h4>${esc(r.placeName)} ${r.placeOrigin==="student_suggested"?'<span class="outside-tag">학생 제안</span>':""} ${gap?'<span class="gap-tag">기억 사각지대 후보</span>':""}</h4>${r.placeDescription?`<p><strong>장소 설명:</strong> ${esc(r.placeDescription)}</p>`:""}<p><strong>공식지도:</strong> ${esc(official(r.officialStatus))}<br><strong>활동 전 인지도:</strong> ${esc(aware(r.awarenessScore))} · <strong>발견도:</strong> ${esc(r.visibility)}</p><p>${esc(r.rememberSentence)}</p><details><summary>판단 근거·출처 살펴보기</summary><p>${esc(r.scoreReason||"근거 미입력")}</p><p class="small">${esc(r.sourceType||"")} · ${esc(r.sourceNote||"출처 미입력")}</p></details></div>`}).join(""):'<p class="muted">아직 공개된 장소가 없습니다.</p>';
  const wc={};rs.forEach(r=>(r.keywords||"").split(/[,，\/\s]+/).filter(x=>x.length>1).forEach(w=>wc[w]=(wc[w]||0)+1));const list=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,45),mx=Math.max(1,...list.map(x=>x[1]));$("cloud").innerHTML=list.length?list.map(([w,n])=>`<span class="word" style="font-size:${16+28*n/mx}px">${esc(w)}</span>`).join(""):'<span class="muted">아직 핵심 단어가 없습니다.</span>';
@@ -96,8 +104,8 @@ async function loadArchive(){
  const fields=["schoolId","category","officialStatus","placeName","placeDescription","keywords","latitude","longitude","placeOrigin","awarenessScore","visibility","rememberSentence","scoreReason","sourceType","sourceNote"];
  seen.push(Object.fromEntries(fields.map(k=>[k,typeof value[k]==="string"||typeof value[k]==="number"?value[k]:null])));
  }
- rows=seen;loaded=true;render();status.textContent="기존 운영 Firebase 공개 승인 자료 "+rows.length+"건 · 읽기 전용 성과 전시 · 신규 제출 없음";
- }catch{loaded=false;rows=[];for(const id of ["count","official","blind"])$(id).textContent="—";status.textContent="공개 자료 연결을 확인하지 못했습니다. 자료가 없다는 뜻은 아닙니다.";const retry=document.createElement("button");retry.type="button";retry.textContent="다시 불러오기";retry.onclick=loadArchive;status.append(" ",retry);}
+ rows=seen;loaded=true;status.className="callout";render();status.textContent="기존 운영 Firebase 공개 승인 자료 "+rows.length+"건 · 읽기 전용 성과 전시 · 신규 제출 없음";
+ }catch{loaded=false;rows=[];for(const id of ["count","official","blind"])$(id).textContent="—";status.className="callout warn";status.textContent=CONNECT_FAIL+" 잠시 뒤 다시 불러와 주세요.";const retry=document.createElement("button");retry.type="button";retry.textContent="다시 불러오기";retry.onclick=loadArchive;status.append(" ",retry);}
 }
 void loadArchive();
 </script></body></html>
