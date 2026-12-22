@@ -69,6 +69,12 @@ test('줄여 부르는 이름도 가리고 다른 낱말은 건드리지 않는�
   assert.equal(redact('우수한 항구', nameTerms({ name: '우수아이아' })), '우수한 항구');
   assert.equal(redact('화순 고인돌, 화순군청', nameTerms({ name: '화순군' })), `${MASK} 고인돌, ${MASK}청`);
 });
+test('설명문에 적힌 새 이름·옛 이름도 가리고, 강·산 같은 추론 단서는 남긴다', () => {
+  for (const [n, hide, keep] of [['포트엘리자베스', '그케베라', '알고아만'], ['룩소르', '테베', '나일강'], ['뉴델리', '델리', '야무나강'], ['부다페스트', '페스트', '다뉴브강'], ['광저우', '캔톤', '주강']]) {
+    const c = cards.find(x => x.name === n), t = texts(veil(c, 2)).join(' ');
+    assert(texts(c).join(' ').includes(hide), n + ' 원문'); assert(!t.includes(hide), `${n} 2단계에 '${hide}' 노출`); assert(t.includes(keep), n + ' 단서');
+  }
+});
 test('문제 코드: 겹치지 않고 되돌릴 수 있으며 이름이 드러나지 않는다', () => {
   const W = DATA.items.map(c => c.id), K = [...KOREA.sido, ...KOREA.sgg].map(u => u.code), seen = new Set();
   for (const [mode, ids] of [['world', W], ['korea', K]]) for (const id of ids) {
