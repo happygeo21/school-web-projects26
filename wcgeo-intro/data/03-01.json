@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "code": "03-01",
+  "title": "청년 20명이 이사 왔다",
+  "hook": {
+    "question": "청년들이 이사 오면 노인 인구 비율과 노령화 지수는?",
+    "given": "유소년 10명·청장년 60명·노년 30명인 마을에 청장년 20명이 이사 온다",
+    "choices": [
+      { "id": "a", "label": "둘 다 하락" },
+      { "id": "b", "label": "하나만 하락" },
+      { "id": "c", "label": "둘 다 그대로" }
+    ]
+  },
+  "twist": {
+    "line": "하나는 꿈쩍 않네?",
+    "cause": "노인 비율은 30%→25%로 내려가지만, 노령화 지수(노년÷유소년×100)는 청장년이 분자에도 분모에도 들어가지 않아 300→300 그대로다.",
+    "widget": {
+      "type": "D",
+      "mode": "regroup",
+      "labels": { "before": "이사 전", "after": "이사 후", "count": "명" },
+      "groups": [
+        { "key": "youth", "label": "유소년" },
+        { "key": "adult", "label": "청장년" },
+        { "key": "elder", "label": "노년" }
+      ],
+      "measures": [
+        { "key": "elderRatio", "label": "노인 비율", "formula": "노년 ÷ 전체 × 100", "unit": "%", "over": ["elder"], "under": ["youth", "adult", "elder"] },
+        { "key": "agingIndex", "label": "노령화 지수", "formula": "노년 ÷ 유소년 × 100", "unit": "", "over": ["elder"], "under": ["youth"] }
+      ],
+      "data": {
+        "unit": "%",
+        "before": { "youth": 10, "adult": 60, "elder": 30, "elderRatio": 30, "agingIndex": 300 },
+        "after": { "youth": 10, "adult": 80, "elder": 30, "elderRatio": 25, "agingIndex": 300 }
+      }
+    }
+  },
+  "concept": {
+    "terms": ["노령화 지수", "고령인구 비율"],
+    "text": "같은 인구 변화도, 어떤 지표의 분모에 누가 들어가는지에 따라 다르게 보인다."
+  },
+  "transfer": {
+    "today": "어떤 지표로 말해야 하는가?",
+    "item": {
+      "data": "유소년 20명·청장년 50명·노년 30명인 마을에 청장년 25명이 유입",
+      "prompt": "이 마을의 노인 비율과 노령화 지수는?",
+      "choices": [
+        { "id": "a", "label": "노인 비율 30%→30%, 노령화 지수 150→120" },
+        { "id": "b", "label": "노인 비율 30%→24%, 노령화 지수 150→150" },
+        { "id": "c", "label": "노인 비율 30%→24%, 노령화 지수 150→120" },
+        { "id": "d", "label": "노인 비율 30%→30%, 노령화 지수 150→150" }
+      ]
+    }
+  },
+  "source": { "status": "가상", "org": "", "year": "", "note": "100명 모형 · 노령화 지수 불변은 고령화가 전혀 완화되지 않았다는 뜻이 아님(노인 비율은 실제로 낮아짐)" }
+}
