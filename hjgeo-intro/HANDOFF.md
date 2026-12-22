@@ -1,0 +1,124 @@
+# hjgeo-intro 인수인계
+
+「한국지리 탐구」 수업 도입(5~8분) 앱의 1차 5앱. 공통 엔진은 `wcgeo-intro`(main `771378e`)를 복제했고 스키마 v1은 동결했다. 다음 작업자는 **JSON을 추가해 앱을 늘린다.** 화면 코드는 고치지 않는 것을 원칙으로 한다.
+
+> 공개 저장소다. 문항의 답과 평가 기준, 교사용 설명은 JSON·코드·문서·캡처·PR 본문 어디에도 적지 않는다.
+
+## 1차 5앱
+
+| 코드 | 제목 | 위젯 | 배지 | 그림(`assets/`) |
+|---|---|---|---|---|
+| 01-01 | 왜 하필 여기에 있을까? | B 지도 중첩 | 가상 | `01-01-map.svg` |
+| 01-02 | 같은 숫자, 다른 지도 | C 시간 변화(두 지역 비교에 씀) | 가상 | 없음 |
+| 02-01 | 급식 한 끼는 몇 곳을 거쳤을까? | A 사례 공개 | 가상 | `02-01-{hook,market,direct}.svg` |
+| 02-02 | 핫플레이스는 누가 만들까? | A 사례 공개 | 가상 | `02-02-{hook,street,craft,new}.svg` |
+| 02-03 | 지도에는 8분, 실제로는 몇 분일까? | C 시간 변화 | 가상 | 없음 |
+
+- 2차 6앱(04-03·03-01·04-04·03-03·03-02·04-02)은 예정이며 아직 만들지 않았다.
+- 인쇄 전용 탐구 세트 3종(03-04·05-01·05-02)과 04-01(`skyview` 교사 시연)은 웹앱이 아니다. `apps.js`·`data/`·`assets/`에 넣지 않는다.
+
+## wcgeo-intro와 다른 점
+
+| 항목 | `wcgeo-intro` | `hjgeo-intro` |
+|---|---|---|
+| 저장 | `localStorage`, `wcgeo.intro.v1.<code>` | `sessionStorage`, `hjgeo.intro.v1.<code>` |
+| 반 교체 | 앱마다 `처음부터` | `처음부터`(현재 앱) + `다음 반 초기화`(모든 앱) + `?reset=1` |
+| 상단 바 | 목록·제목·처음부터가 한 줄 | 버튼이 둘이라 제목을 바로 아랫줄로 내림 |
+| 01-02 | B 지도 중첩 | C. 원안의 D 기준 전환은 쓰지 않음 |
+| 교과 표기·버전 | 세계시민과 지리 | 한국지리 탐구, `2027.1.0`부터 |
+
+- 저장값은 `pick` `item` `step` `reach` 네 개뿐이다. 탭을 닫으면 사라진다. **탭을 닫지 않고 다음 반이 이어 쓰면 남아 있으므로** `다음 반 초기화`를 누르거나 `?reset=1` 주소로 연다.
+- `app.html?id=01-01&reset=1`, `index.html?reset=1` 모두 된다. 화면을 그리기 전에 지우고 주소에서 `reset`만 뺀다. 그래서 새로고침해도 다시 지워지지 않는다.
+- 고친 엔진 파일은 `index.html` `app.html` `js/store.js` `js/shell.js` `js/apps.js` `js/version.js`다. `css/intro.css` `js/validate.js` `js/dom.js` `js/home.js` `js/widgets/*`는 복제본 그대로다.
+
+## 새 앱 추가
+
+1. 위젯이 같은 기존 JSON을 복사해 `data/<code>.json`을 만든다. `code`는 파일명과 같아야 한다.
+2. `js/apps.js` 배열에 코드 한 개를 더한다.
+3. 그림이 필요하면 `assets/`에 직접 그린 SVG를 넣는다. `id`·`class`를 쓰지 않고, 높이는 지도 296·첫 그림 140·카드 110이다.
+4. `scripts/public-files.json`에 새 JSON과 SVG를 같은 PR에서 등록한다. 빠지면 공개 목록 화면에 `자료를 열지 못했습니다`가 나온다. `tests/` `docs/` `HANDOFF.md`는 넣지 않는다.
+5. `js/version.js`의 `APP_VERSION`과 두 HTML의 `?v=`를 함께 올린다.
+6. `tests/schema.test.cjs`의 앱 구성·SVG 수·공개 파일 수를 늘리고 아래 검사를 모두 돌린다.
+
+## 스키마 v1 (동결)
+
+기준은 `js/validate.js`다. **목록에 없는 키는 이름과 관계없이 거부**한다.
+
+| 위치 | 키 |
+|---|---|
+| 최상위 | `schema`(1) `code` `title` `hook` `twist` `concept` `transfer` `source` |
+| `hook` | `question` `given` `choices[{id,label}]` 2~3개(B는 5개까지) |
+| `twist` | `line` `cause` `widget` |
+| `concept` | `terms` 1~3개, `text` |
+| `transfer` | `today` `item{data,prompt,choices}` 3~4개. `data`의 ` / `는 줄바꿈으로 표시 |
+| `source` | `status`(실측·가상·모형) `org` `year` `note`. 실측이면 `org`·`year` 필수 |
+
+| 위젯 | 키 | 다음으로 넘어가는 조건 |
+|---|---|---|
+| A | `hookFigure{src,alt}` `data[{name,figure,facts[{label,value}]}]` 2~3장 | 카드를 모두 엶 |
+| B | `base{src,alt}` `layers[{key,label,unit}]` 2~3개, `data[{id,name,x,y,<층 key>}]` | 두 번째 층을 켬 |
+| C | `axisMax` `data[{name,bars[{label,parts[{label,value}]}]}]` 2~4개, 선택 `unit` `hookMode:"sum"` `compare{over,under}` | 모두 엶(마지막 2개만 가려짐) |
+| D split | `mode` `unit` `labels{whole,part,rest,result,action}` `data[{name,import,topShare,exposure}]` | 막대를 나눔 |
+| D regroup | `mode` `labels{before,after,count}` `groups` `measures[{key,label,formula,unit,over}]` 2개(선택 `under`), `data{unit,before,after}` | 두 번째 지표로 바꿈 |
+
+`caption`은 모든 위젯에서 선택 키다. B의 좌표는 340×296 기준이고 `data.id`는 `hook.choices.id`와 같아야 한다. B의 지점 이름은 위젯이 점 위에 그리므로 지도 SVG에는 넣지 않는다(넣으면 두 번 겹쳐 보인다).
+
+## 교과 간 인수인계 (Cross-Subject Handoff Note — 세계시민과 지리 / `wcgeo-intro` 해당)
+
+이번 작업에서 `wcgeo-intro/`는 고치지 않았다.
+
+- **공용 태블릿 저장**: main `771378e`의 `wcgeo-intro`는 `localStorage`(`wcgeo.intro.v1.<code>`)를 쓴다. 코드에는 만료 처리가 없어 **지우기 전까지 계속 남는다.** 다음 반이 같은 태블릿을 쓰면 첫 선택 전에 ②③이 보일 수 있다. 여기서는 `sessionStorage`+`다음 반 초기화`+`?reset=1`로 막았다. 같은 조치가 필요하며, 별도 작업에서 처리 중이면 그 결과와 맞춘다.
+- **위젯 D regroup의 용도**: 01-02 원안은 지역 비교에 regroup을 써서 비율이 100% 기준으로 맞춰진 것처럼 보이는 착시가 지적됐다. `wcgeo-intro` 03-01처럼 시간 전후 비교에 쓰는 것은 용도에 맞는다. `d.js`를 읽어 보면 막대 길이는 전·후 중 큰 총량을 기준으로 그려 총량 차이가 길이에 반영된다. 다만 `이전·이후` 구조이므로 지역 비교에 다시 쓰지 않도록 주의한다.
+- **위젯 C의 이름**: `c.js`는 목록에 `시간 변화`, 버튼 묶음의 화면 읽기 이름에 `시점 열기`를 고정해 쓴다. 지역 비교에 쓰는 01-02에서도 그대로 나온다. 엔진을 함께 고칠 때 이름을 바꿀지 정한다.
+- **태블릿 가로 1024×600**: 공통 CSS가 세로 화면 기준이라 01-01·01-02·02-03은 ①에서 아래로 밀어야 선택지가 보인다. 가로 넘침은 없다. 두 교과에 공통인 구조다.
+
+## 실행과 검사
+
+저장소 루트에서 실행한다. `file://`로 열면 자료를 읽지 못하므로 서버가 필요하다.
+
+```bash
+node --test hjgeo-intro/tests/schema.test.cjs
+```
+
+```bash
+npm --prefix tests/kosis-egis ci --ignore-scripts
+```
+
+```bash
+(cd tests/kosis-egis && npx playwright install chromium)
+```
+
+```bash
+NODE_PATH=tests/kosis-egis/node_modules node hjgeo-intro/tests/browser.test.cjs
+```
+
+```bash
+node --test scripts/public-boundary.test.mjs
+```
+
+```bash
+node scripts/build-public-site.mjs && node scripts/verify-public-site.mjs
+```
+
+`SHOTS=<폴더>`를 브라우저 검사 앞에 붙이면 화면을 저장한다. `_site`는 커밋하지 않는다.
+
+2026-12-23 결과(버전 `2027.1.0`): 스키마 14건 통과, 브라우저 5앱 481건 통과, public-boundary 3건 통과, build/verify 공개 파일 204개 일치(이 폴더 27개 포함). 작업 환경에서 `npm ci`는 `cdn.sheetjs.com` 접속 차단으로 실패해, 브라우저 검사는 미리 설치된 Playwright 1.63.0으로 돌렸다.
+
+캡처는 `docs/screenshots/`에 있다. `<코드>.jpg`는 왼쪽부터 ①첫 선택 전 ②자료 공개 ③개념 ④전이(고르기 전), `print-1·2.jpg`는 인쇄, `tablet.jpg`는 1024×600, `index.jpg`는 목록이다.
+
+## 수업 전에 확인할 것
+
+- 공통: ④의 문항과 선택지는 교사 검토 대상이다.
+- 01-01: 동네와 수치는 가상이다. 겹쳐 보이는 관계를 인과로 단정하지 않는다.
+- 01-02: 위젯을 바꾸며 넣은 새 수치(갑 10만 명 중 2만 명 = 20%, 을 4만 명 중 1만 6천 명 = 40%)를 다시 확인한다. ② 아래 요약이 `갑 지역 갑 10(…)`처럼 이름이 겹쳐 나온다. `bars[].label`을 `전체 인구`로 바꾸면 자연스러워진다.
+- 02-01: 가격은 가상이다. ④ 커피 자료의 계산을 확인한다. 일반 유통 카드의 그림은 `산지 → 도매 → 소매 → 학교`, 글은 `산지 수집 → 도매 → 납품 업체`라 `소매`와 `납품 업체` 중 하나로 맞출지 정한다.
+- 02-02: ④ 어시장 자료와 방안을 확인한다.
+- 02-03: 대여소 자전거 수(7시 12대·8시 0대·9시 5대)는 그래프에 없고 ③ 설명 문구에만 있다.
+- 미확인: 실기기(안드로이드 태블릿 세로·가로, 390px 휴대전화), Safari, 교실 흑백 프린터의 A4 한 장, 학교망 30대 동시 접속.
+
+## 미해결
+
+- 공개 주소는 이 PR이 병합되고 배포되어야 열린다. 공개 파일 27개는 같은 PR에 등록했다.
+- 2차 6앱과 인쇄 세트 3종은 만들지 않았다.
+- 이 폴더의 검사는 CI에서 자동으로 돌지 않는다. 직접 실행해야 한다.
+- 01-02·02-03 인쇄물은 A4 한 장에 거의 꽉 차 글꼴이 다른 기기에서는 넘칠 수 있다.
