@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head>
+<!doctype html><html lang="ko" data-activity-closed="true"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>기억의 좌표 LIVE | 학생용</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -22,6 +22,10 @@
 .wrap{max-width:900px}.hero{padding:24px;border-radius:20px}.hero h1{font-size:36px}.hero p{font-size:17px}.section{font-size:24px;margin:0 0 12px}.card{padding:20px;box-shadow:0 4px 16px #17203308}.step-panel{margin-top:20px}.step-panel[hidden]{display:none}.step-panel>.card{margin-top:12px}.step-nav{display:flex;gap:8px;margin:20px 0}.step-nav button{flex:1;background:#e6edf3;color:#38506b;font-size:14px}.step-nav button[aria-current=step]{background:#245f98;color:white}.step-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}.step-error{color:#982f2f;font-weight:700}.step-help{color:#5d6878;margin:4px 0 16px}#map{height:330px}textarea{min-height:80px}.official-box{margin:12px 0;padding:14px}.official-box h3{font-size:17px}.optional-fields{padding:12px 0}.optional-fields summary{cursor:pointer;color:#42617f;font-weight:700}.choice-help{font-size:13px}input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #8cbbeb;outline-offset:2px}.invalid{border:2px solid #b33f3f}button:disabled{opacity:.6;cursor:wait}.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:600px){.two{grid-template-columns:1fr}.wrap{padding:12px 12px 40px}.hero h1{font-size:29px}.step-nav button{padding:10px 4px;font-size:12px}.card{padding:16px}}
 </style><style>
 #map{height:360px;position:relative}.map-tools{margin:12px 0}.picked-box{background:#eef6fc;border:1px solid #c6dded;border-radius:14px;padding:16px;margin-top:14px;display:flex;gap:14px;align-items:center;justify-content:space-between}.picked-box.confirmed{background:#eaf7f0;border-color:#9bcab3}#locationStatus{font-weight:750}#confirmLocationBtn{white-space:nowrap}.google-help{margin-top:18px;border-top:1px solid #dde3eb;padding-top:14px}.google-help summary{cursor:pointer;color:#365d80;font-weight:750}.place-result{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:white;border:1px solid #c8d8e8;margin-top:8px;padding:14px}.place-result:hover{background:#eef6fc;border-color:#2e659e}.result-address{display:block;font-size:13px;font-weight:400;color:#59697b;margin-top:4px}.result-action{color:#245f98;white-space:nowrap}.map-tip{margin:8px 0;color:#4e6074;font-size:14px}#placeSearchQuery{min-width:0!important;flex-basis:240px!important}#map.manual-mode{outline:3px solid #2e659e}#coordinatePaste{margin-bottom:10px}@media(max-width:600px){.picked-box{display:block}#confirmLocationBtn{margin-top:12px;width:100%}#map{height:300px}.map-tools button{width:100%}.result-action{font-size:13px}}
+.closed-banner{background:#fff7e7;border:1px solid #e6c98a;border-left:6px solid #a36b00;padding:18px 20px}
+.closed-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;background:#a36b00;color:#fff}
+.closed-title{margin:8px 0 12px;font-size:20px;line-height:1.45;letter-spacing:-.02em}
+#submitBtn:disabled{cursor:not-allowed}
 </style></head><body><div class="wrap">
 
 <section class="hero">
@@ -30,8 +34,15 @@
 <p><strong>공식적으로 기록된 장소</strong>와 <strong>학생들이 실제로 알고 있던 생활 속 기억</strong>의 차이를 지도 위에 기록합니다.</p>
 </section>
 
+<!-- 2026 활동 종료: 화면에서 제출을 막았습니다. 화면만 막아서는 DB 쓰기까지 막히지 않으므로 Firebase Console의 Realtime Database 규칙에서 submissions 쓰기를 함께 닫는 것을 권장합니다. -->
+<div class="card closed-banner" id="closedBanner" role="status">
+<span class="closed-badge">2026 활동 종료</span>
+<h2 class="closed-title">2026년 활동은 끝났습니다. 친구들의 기록은 공개지도에서 볼 수 있어요.</h2>
+<a class="btn purple" href="./public.html">🗺️ 공개지도에서 보기</a>
+</div>
+
 <div class="card"><div class="toolbar">
-<span id="conn" class="status">제출 연결 확인 중…</span>
+<span id="conn" class="status">● 2026년 활동 종료 · 새 제출은 받지 않아요</span>
 <span class="note">이름·학번·현재 GPS는 수집하지 않습니다. 활동코드만 사용합니다.</span>
 </div></div>
 
@@ -68,7 +79,7 @@
 <h2 class="section">2. 이 활동 전, 나는 이 장소를 얼마나 알고 있었나요?</h2>
 <div class="card">
 <p class="muted">장소 이름만 알고 있을 때 <strong>자료를 보기 전의 나</strong>를 기록하는 것이 가장 좋습니다. 이미 검색했다면 이전 상태를 떠올려 답하고, 5번 판단 근거에 ‘검색 후 회고’라고 적어주세요. 모둠 제출이라면 대표 작성자 한 명의 응답임을 밝힙니다.</p>
-<select id="awarenessScore"></select>
+<select id="awarenessScore" aria-label="검색 전 이 장소를 얼마나 알고 있었나요?"></select>
 <div class="callout compare">
 <strong>이 항목이 중요한 이유</strong><br>
 공식지도에 기록된 장소와 나의 이전 인식 사이에 차이가 있는지 살펴봅니다. ‘처음 알았다’는 것은 탐구의 출발점이며, 관심이나 보훈의식이 낮다는 판정은 아닙니다.
@@ -109,8 +120,8 @@
 
 <h2 class="section">4. 장소의 의미와 발견 가능성을 판단합니다</h2>
 <div class="grid two">
-<div class="card"><h3>🔥 역사적 중요도</h3><p class="muted">기존 기준: 1 = 역사적 맥락 확인 어려움 · 3 = 지역사 이해에 의미 있음 · 5 = 근거가 분명하고 넓은 역사 맥락에서도 중요</p><p class="small muted">점수는 이번 조사에서 내린 판단입니다. 낮은 점수는 자료 부족 때문일 수도 있으므로 근거에 그 이유를 적으세요. 사람의 희생이나 장소의 가치를 서열화하지 않습니다.</p><div class="range-row"><input id="importance" type="range" min="1" max="5" value="4"><div id="importanceScore" class="score">4</div></div></div>
-<div class="card"><h3>👀 발견 가능성</h3><p class="muted">1 = 가까이 가도 의미를 알기 어려움 · 3 = 어느 정도 발견 가능 · 5 = 관찰한 경로에서 쉽게 발견하고 의미도 이해 가능</p><p class="small muted">접근 경로·입구의 시인성·안내문을 함께 확인하세요. 현장·로드뷰·사진 중 무엇을 봤는지 적고, 확인하지 못한 조건은 추측하지 말고 추가 자료를 확인하세요.</p><div class="range-row"><input id="visibility" type="range" min="1" max="5" value="3"><div id="visibilityScore" class="score">3</div></div></div>
+<div class="card"><h3>🔥 역사적 중요도</h3><p class="muted">기존 기준: 1 = 역사적 맥락 확인 어려움 · 3 = 지역사 이해에 의미 있음 · 5 = 근거가 분명하고 넓은 역사 맥락에서도 중요</p><p class="small muted">점수는 이번 조사에서 내린 판단입니다. 낮은 점수는 자료 부족 때문일 수도 있으므로 근거에 그 이유를 적으세요. 사람의 희생이나 장소의 가치를 서열화하지 않습니다.</p><div class="range-row"><input id="importance" type="range" min="1" max="5" value="4" aria-label="역사적 중요도 1에서 5까지"><div id="importanceScore" class="score">4</div></div></div>
+<div class="card"><h3>👀 발견 가능성</h3><p class="muted">1 = 가까이 가도 의미를 알기 어려움 · 3 = 어느 정도 발견 가능 · 5 = 관찰한 경로에서 쉽게 발견하고 의미도 이해 가능</p><p class="small muted">접근 경로·입구의 시인성·안내문을 함께 확인하세요. 현장·로드뷰·사진 중 무엇을 봤는지 적고, 확인하지 못한 조건은 추측하지 말고 추가 자료를 확인하세요.</p><div class="range-row"><input id="visibility" type="range" min="1" max="5" value="3" aria-label="발견 가능성 1에서 5까지"><div id="visibilityScore" class="score">3</div></div></div>
 </div>
 
 <h2 class="section">5. 점수에는 근거를 붙입니다</h2>
@@ -137,7 +148,7 @@
 “공식 지도에 기록되어 있다고 해서, 사람들에게 실제로 기억되고 있다고 할 수 있을까?”
 </div>
 
-<div class="toolbar"><button id="submitBtn" class="green" disabled>기억의 좌표 등록하기</button><span id="msg" class="muted"></span></div>
+<div class="toolbar"><button id="submitBtn" class="green" disabled aria-disabled="true">2026년 활동 종료 · 제출 마감</button><span id="msg" class="muted" role="status">새 제출은 받지 않아요. 친구들의 기록은 공개지도에서 볼 수 있어요.</span></div>
 </div>
 
 <div id="compareMission" class="card hidden">
@@ -199,7 +210,8 @@ function check(i){for(const [id,msg,min] of rules[i]){if($(id).value.trim().leng
 function show(i,focus=true){step=i;panels.forEach((p,j)=>p.hidden=i!==j);nav.querySelectorAll('button').forEach((b,j)=>j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));document.dispatchEvent(new Event('memory-step-change'));if(focus){nav.scrollIntoView({behavior:'smooth',block:'start'});panels[i].querySelector('h2').focus({preventScroll:true});}}
 panels.forEach((p,i)=>{const error=document.createElement('p');error.className='step-error';error.setAttribute('role','alert');p.append(error);const actions=document.createElement('div');actions.className='step-actions';if(i){const b=document.createElement('button');b.type='button';b.className='gray';b.textContent='← 이전';b.onclick=()=>show(i-1);actions.append(b);}if(i<2){const b=document.createElement('button');b.type='button';b.className='primary';b.textContent=i===0?'다음: 위치·자료 확인 →':'다음: 내 생각 쓰기 →';b.onclick=()=>{if(check(i))show(i+1);};actions.append(b);}p.append(actions);});
 nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{const to=Number(b.dataset.step);if(to>step){for(let i=step;i<to;i++)if(!check(i)){show(i);return;}}show(to);});
-$('submitBtn').addEventListener('click',e=>{for(let i=0;i<3;i++)if(!check(i)){e.stopImmediatePropagation();show(i);return;}},true);
+const CLOSED=document.documentElement.dataset.activityClosed==='true';const CLOSED_TEXT='2026년 활동은 끝났습니다. 친구들의 기록은 공개지도에서 볼 수 있어요.';
+$('submitBtn').addEventListener('click',e=>{if(CLOSED){e.preventDefault();e.stopImmediatePropagation();$('msg').textContent=CLOSED_TEXT;return;}for(let i=0;i<3;i++)if(!check(i)){e.stopImmediatePropagation();show(i);return;}},true);
 document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',()=>el.classList.remove('invalid')));
 document.querySelectorAll('label').forEach(l=>{const field=l.nextElementSibling;if(field?.matches('input,select,textarea'))l.htmlFor=field.id;});
 show(0,false);
@@ -207,11 +219,11 @@ show(0,false);
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
 import { firebaseConfig, DB_ROOT } from "./firebase-config.js";
 import { PROJECT } from "./project-config.js";
+const ACTIVITY_CLOSED=document.documentElement.dataset.activityClosed==='true';
+const CLOSED_NOTICE='2026년 활동은 끝났습니다. 친구들의 기록은 공개지도에서 볼 수 있어요.';
+const CONNECT_FAIL='연결하지 못했습니다. 자료가 없다는 뜻은 아닙니다.';
 
 const $=id=>document.getElementById(id);
 $("officialMapLink").href=PROJECT.officialMapUrl;
@@ -227,8 +239,16 @@ $("officialStatus").value="not_checked";
 $("sourceType").insertBefore(new Option("근거 유형을 선택하세요",""),$("sourceType").firstChild);
 $("sourceType").value="";
 
-const map=L.map("map",{scrollWheelZoom:false}).setView(PROJECT.schools[0].center,PROJECT.schools[0].zoom);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+const LF=window.L,mapReady=!!LF;
+let map=null;
+if(mapReady){
+  map=LF.map("map",{scrollWheelZoom:false}).setView(PROJECT.schools[0].center,PROJECT.schools[0].zoom);
+  LF.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+}else{
+  $("map").innerHTML='<div class="status err" role="status" style="margin:14px">지도를 불러오지 못했습니다. '+CONNECT_FAIL+'</div>';
+  $("locationStatus").textContent="지도를 불러오지 못했습니다. "+CONNECT_FAIL;
+  ["placeAutoSearchBtn","manualLocationBtn","schoolMapBtn","confirmLocationBtn","googleMapCoordBtn"].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
+}
 let marker=null,manualMode=false,pickedLabel="",searchVersion=0,activeSearch=null,lastSearchAt=0;
 function currentSchool(){return PROJECT.schools.find(x=>x.id===$("school").value)||PROJECT.schools[0];}
 function escHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
@@ -252,20 +272,21 @@ function setManualMode(enabled){
   manualMode=enabled;$("manualLocationBtn").setAttribute("aria-pressed",String(enabled));
   $("manualLocationBtn").textContent=enabled?"지도에서 장소를 눌러주세요 · 직접 찍기 종료":"검색이 안 되나요? 지도에서 직접 찍기";
   $("map").classList.toggle("manual-mode",enabled);
-  if(marker) enabled?marker.dragging.enable():marker.dragging.disable();
+  if(marker&&mapReady) enabled?marker.dragging.enable():marker.dragging.disable();
 }
 function clearLocation(){
-  if(marker){map.removeLayer(marker);marker=null;}
+  if(marker&&map){map.removeLayer(marker);marker=null;}
   $("lat").value="";$("lng").value="";pickedLabel="";invalidateLocation();
-  $("googleMapCoordBtn").disabled=true;$("locationStatus").textContent="📍 아직 위치를 고르지 않았어요.";
+  $("googleMapCoordBtn").disabled=true;$("locationStatus").textContent=mapReady?"📍 아직 위치를 고르지 않았어요.":"지도를 불러오지 못했습니다. "+CONNECT_FAIL;
 }
 function setPickedLocation(lat,lng,label="",zoom=17){
+  if(!mapReady){$("locationStatus").textContent="지도를 불러오지 못했습니다. "+CONNECT_FAIL;return false;}
   lat=Number(lat);lng=Number(lng);
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<33||lat>39.5||lng<124||lng>132){$("locationStatus").textContent="위치 숫자를 다시 확인해주세요. 대한민국 안의 장소를 골라주세요.";return false;}
   $("lat").value=lat.toFixed(6);$("lng").value=lng.toFixed(6);pickedLabel=label||$("placeName").value.trim();
   const p=[lat,lng];
   if(marker)marker.setLatLng(p);else{
-    marker=L.marker(p,{draggable:manualMode}).addTo(map);
+    marker=LF.marker(p,{draggable:manualMode}).addTo(map);
     marker.on("dragend",()=>{const pos=marker.getLatLng();setPickedLocation(pos.lat,pos.lng,"핀을 옮긴 위치",map.getZoom());});
   }
   map.setView(p,zoom);marker.bindPopup(escHtml(pickedLabel)).openPopup();
@@ -273,9 +294,9 @@ function setPickedLocation(lat,lng,label="",zoom=17){
   $("locationStatus").textContent=`📍 ${pickedLabel} — 핀이 맞는 곳에 있나요?`;
   return true;
 }
-map.on("click",e=>{if(manualMode)setPickedLocation(e.latlng.lat,e.latlng.lng,"지도에서 직접 찍은 위치",map.getZoom());});
+if(map)map.on("click",e=>{if(manualMode)setPickedLocation(e.latlng.lat,e.latlng.lng,"지도에서 직접 찍은 위치",map.getZoom());});
 $("manualLocationBtn").onclick=()=>setManualMode(!manualMode);
-$("schoolMapBtn").onclick=()=>{map.setView(currentSchool().center,currentSchool().zoom);};
+$("schoolMapBtn").onclick=()=>{if(map)map.setView(currentSchool().center,currentSchool().zoom);};
 $("confirmLocationBtn").onclick=()=>{
   if(!marker)return;$("locationConfirmed").value="yes";$("locationConfirmed").classList.remove("invalid");
   $("locationStatus").textContent=`✅ 위치 확정! ${$("placeName").value.trim()}의 위치가 저장될 준비가 되었어요.`;
@@ -303,6 +324,7 @@ function searchFailure(message){
   $("searchResults").innerHTML=`<div class="note">${escHtml(message)}<br>① 아래 검색칸을 <strong>도로명주소</strong>로 바꿔 다시 찾거나<br>② 「지도에서 직접 찍기」를 눌러 위치를 고르세요.<br>Google 지도는 아래 펼치기에서 참고할 수 있어요.</div>`;
 }
 async function autoFindPlace(){
+  if(!mapReady){$("searchResults").textContent="지도를 불러오지 못해 장소 검색을 사용할 수 없어요. "+CONNECT_FAIL;return;}
   const q=composedSearchQuery();if(!q){$("searchResults").textContent="찾을 장소 이름이나 주소를 적어주세요.";$("placeSearchQuery").focus();return;}
   if(Date.now()-lastSearchAt<1200)return;lastSearchAt=Date.now();
   const version=++searchVersion,schoolId=$("school").value;activeSearch?.abort();activeSearch=new AbortController();const controller=activeSearch;
@@ -333,25 +355,39 @@ $("placeName").addEventListener("input",()=>{
   $("placeSearchQuery").value=$("placeName").value.trim();++searchVersion;activeSearch?.abort();$("placeAutoSearchBtn").disabled=false;$("placeAutoSearchBtn").textContent="🔎 이 장소 찾기";$("searchResults").textContent="";clearLocation();
 });
 $("school").onchange=()=>{
-  ++searchVersion;activeSearch?.abort();clearLocation();setManualMode(false);map.setView(currentSchool().center,currentSchool().zoom);
+  ++searchVersion;activeSearch?.abort();clearLocation();setManualMode(false);if(map)map.setView(currentSchool().center,currentSchool().zoom);
   $("placeAutoSearchBtn").disabled=false;$("placeAutoSearchBtn").textContent="🔎 이 장소 찾기";$("searchResults").textContent="";updateSearchHint();
 };
-document.addEventListener("memory-step-change",()=>{if(!$("placeSearchQuery").value.trim())$("placeSearchQuery").value=$("placeName").value.trim();setTimeout(()=>map.invalidateSize(),0);});
+document.addEventListener("memory-step-change",()=>{if(!$("placeSearchQuery").value.trim())$("placeSearchQuery").value=$("placeName").value.trim();if(map)setTimeout(()=>map.invalidateSize(),0);});
 $("placeSearchQuery").value=$("placeName").value.trim();updateSearchHint();
 
 ["importance","visibility"].forEach(id=>{const sl=$(id),sc=$(id+"Score");sl.oninput=()=>sc.textContent=sl.value;});
 
-let db=null,uid=null;
-try{
-  const app=initializeApp(firebaseConfig),auth=getAuth(app);db=getDatabase(app);
-  const cred=await signInAnonymously(auth);uid=cred.user.uid;
-  $("conn").textContent=`● 제출 준비 완료`;$("conn").className="status ok";$("submitBtn").disabled=false;
-}catch(e){
-  console.error(e);$("conn").textContent=`연결 실패 · ${e.code||e.message}`;$("conn").className="status err";
+let db=null,uid=null,refFn=null,pushFn=null,setFn=null;
+// 2026 활동 종료: 제출 연결(익명 로그인)과 DB 쓰기를 하지 않습니다. 다시 열 때는 html의 data-activity-closed를 지우고 DB 규칙을 먼저 확인하세요.
+if(ACTIVITY_CLOSED){
+  $("conn").textContent="● 2026년 활동 종료 · 새 제출은 받지 않아요";$("conn").className="status";
+  $("submitBtn").disabled=true;$("submitBtn").setAttribute("aria-disabled","true");
+}else{
+  try{
+    const [appMod,authMod,dbMod]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js")
+    ]);
+    const app=appMod.initializeApp(firebaseConfig),auth=authMod.getAuth(app);db=dbMod.getDatabase(app);
+    refFn=dbMod.ref;pushFn=dbMod.push;setFn=dbMod.set;
+    const cred=await authMod.signInAnonymously(auth);uid=cred.user.uid;
+    $("conn").textContent=`● 제출 준비 완료`;$("conn").className="status ok";$("submitBtn").disabled=false;
+  }catch(e){
+    $("conn").textContent=CONNECT_FAIL;$("conn").className="status err";$("submitBtn").disabled=true;
+  }
 }
 
 const v=id=>$(id).value.trim();
 $("submitBtn").onclick=async()=>{
+  if(ACTIVITY_CLOSED){$("msg").textContent=CLOSED_NOTICE;return;}
+  if(!db||!pushFn||!setFn){$("msg").textContent=CONNECT_FAIL;return;}
   const lat=v("lat"),lng=v("lng");
   if(!v("awarenessScore")||!v("sourceType")||!v("sourceNote")){
     $("msg").textContent="활동 전 인지도·근거 유형·출처(자료명 또는 현장 안내판과 날짜)를 확인해 주세요.";return;
@@ -369,8 +405,8 @@ $("submitBtn").onclick=async()=>{
   };
   $("submitBtn").disabled=true;$("msg").textContent="제출 중…";
   try{
-    const p=push(ref(db,`${DB_ROOT}/submissions/${data.schoolId}/${uid}`));
-    await set(p,data);
+    const p=pushFn(refFn(db,`${DB_ROOT}/submissions/${data.schoolId}/${uid}`));
+    await setFn(p,data);
     $("msg").textContent="✓ 등록 완료! 이제 다른 지역의 기억과 비교해 보세요.";
     $("compareMission").classList.remove("hidden");
     $("compareMission").scrollIntoView({behavior:"smooth",block:"center"});

@@ -20,19 +20,20 @@
 </style></head><body><div class="wrap">
 <section class="hero"><span class="badge">교사 검토·승인 자료 · 7개 학교 공동 탐구</span><h1>🧭 기억의 좌표 | 공개지도</h1><p>공식적으로 기록된 기억과 학생들이 실제로 알고 있던 생활 속 기억의 차이를 함께 비교합니다.</p></section>
 
+<div class="callout" id="publicStatus" role="status" aria-live="polite">공개 기록을 불러오는 중입니다.</div>
 <div class="grid three">
-<div class="card"><div class="metriclabel">공개 탐구 기록</div><div id="count" class="metric">0</div></div>
-<div class="card"><div class="metriclabel">공식지도 확인 기록</div><div id="official" class="metric">0</div></div>
-<div class="card blind"><div class="metriclabel">공식 기억 사각지대 후보 기록</div><div id="blind" class="metric">0</div></div>
+<div class="card"><div class="metriclabel">공개 탐구 기록</div><div id="count" class="metric">—</div></div>
+<div class="card"><div class="metriclabel">공식지도 확인 기록</div><div id="official" class="metric">—</div></div>
+<div class="card blind"><div class="metriclabel">공식 기억 사각지대 후보 기록</div><div id="blind" class="metric">—</div></div>
 </div>
 
 <div class="card">
 <div class="filters">
-<div><label>학교</label><select id="sf"><option value="ALL">전체 학교</option></select></div>
-<div><label>분야</label><select id="cf"><option value="ALL">전체 분야</option></select></div>
-<div><label>공식지도 확인</label><select id="of"><option value="ALL">전체</option><option value="confirmed">공식지도에서 확인</option><option value="not_found">찾지 못함</option><option value="not_checked">확인 전</option></select></div>
+<div><label for="sf">학교</label><select id="sf" aria-label="학교 필터"><option value="ALL">전체 학교</option></select></div>
+<div><label for="cf">분야</label><select id="cf" aria-label="분야 필터"><option value="ALL">전체 분야</option></select></div>
+<div><label for="of">공식지도 확인</label><select id="of" aria-label="공식지도 확인 필터"><option value="ALL">전체</option><option value="confirmed">공식지도에서 확인</option><option value="not_found">찾지 못함</option><option value="not_checked">확인 전</option></select></div>
 </div>
-<label>검색</label><input id="search" placeholder="장소·핵심어·지역">
+<label for="search">검색</label><input id="search" placeholder="장소·핵심어·지역" aria-label="공개 기록 검색">
 <div class="toolbar" style="margin-top:12px"><a id="officialMap" class="btn gray" href="#" target="_blank">🏛️ 국가보훈부 현충시설 지도</a></div>
 </div>
 
@@ -50,19 +51,25 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
 import {firebaseConfig,DB_ROOT} from "./firebase-config.js";
 import {PROJECT} from "./project-config.js";
 
 const $=id=>document.getElementById(id);
+const CONNECT_FAIL="연결하지 못했습니다. 자료가 없다는 뜻은 아닙니다.";
 $("officialMap").href=PROJECT.officialMapUrl;
 PROJECT.schools.forEach(s=>$("sf").add(new Option(`${s.region} · ${s.school}`,s.id)));
 PROJECT.categories.forEach(c=>$("cf").add(new Option(c,c)));
 
-const map=L.map("publicMap").setView([36.15,127.7],7);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
-const layer=L.layerGroup().addTo(map);let rows=[];
+const LF=window.L;
+let map=null,layer=null;
+if(LF){
+  map=LF.map("publicMap").setView([36.15,127.7],7);
+  LF.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+  layer=LF.layerGroup().addTo(map);
+}else{
+  $("publicMap").innerHTML='<div class="status err" role="status" style="margin:14px">지도를 불러오지 못했습니다. '+CONNECT_FAIL+'</div>';
+}
+let rows=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const school=id=>PROJECT.schools.find(x=>x.id===id)||{school:id,region:""};
 const aware=v=>PROJECT.awarenessLevels.find(x=>x.value===Number(v))?.label||"미입력";
@@ -76,13 +83,30 @@ function selected(){
 function render(){
  const rs=selected(),blinds=rs.filter(r=>isGap(r));
  $("count").textContent=rs.length;$("official").textContent=rs.filter(r=>r.officialStatus==="confirmed").length;$("blind").textContent=blinds.length;
- layer.clearLayers();
- rs.forEach(r=>{const s=school(r.schoolId),gap=isGap(r);
-   L.marker([r.latitude,r.longitude]).addTo(layer).bindPopup(`<strong>${esc(r.placeName)}</strong><br>${r.placeOrigin==="student_suggested"?'<span class="outside-tag">학생 제안 장소</span>':""} ${r.officialStatus==="confirmed"?'<span class="official-tag">공식지도 확인</span>':r.officialStatus==="not_found"?'<span class="outside-tag">공식지도에서 찾지 못함</span>':""} ${gap?'<span class="gap-tag">기억 사각지대 후보</span>':""}<br>${esc(s.region)} · ${esc(r.category)}<br>${r.placeDescription?`<strong>장소 설명:</strong> ${esc(r.placeDescription)}<br>`:""}활동 전 인지도: ${esc(aware(r.awarenessScore))}<br>발견도: ${r.visibility}<hr>${esc(r.rememberSentence)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.latitude},${r.longitude}`)}" target="_blank" rel="noopener">Google 지도에서 위치 보기</a>`);
+ if(layer)layer.clearLayers();
+ if(layer)rs.forEach(r=>{const s=school(r.schoolId),gap=isGap(r);
+   LF.marker([r.latitude,r.longitude]).addTo(layer).bindPopup(`<strong>${esc(r.placeName)}</strong><br>${r.placeOrigin==="student_suggested"?'<span class="outside-tag">학생 제안 장소</span>':""} ${r.officialStatus==="confirmed"?'<span class="official-tag">공식지도 확인</span>':r.officialStatus==="not_found"?'<span class="outside-tag">공식지도에서 찾지 못함</span>':""} ${gap?'<span class="gap-tag">기억 사각지대 후보</span>':""}<br>${esc(s.region)} · ${esc(r.category)}<br>${r.placeDescription?`<strong>장소 설명:</strong> ${esc(r.placeDescription)}<br>`:""}활동 전 인지도: ${esc(aware(r.awarenessScore))}<br>발견도: ${r.visibility}<hr>${esc(r.rememberSentence)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.latitude},${r.longitude}`)}" target="_blank" rel="noopener">Google 지도에서 위치 보기</a>`);
  });
  $("cards").innerHTML=rs.length?rs.sort((a,b)=>{const ga=(isGap(a))?1:0,gb=(isGap(b))?1:0;return gb-ga}).slice(0,35).map(r=>{const s=school(r.schoolId),gap=isGap(r);return `<div class="entry ${gap?'blind':''}"><div class="meta">${esc(s.region)} · ${esc(r.category)}</div><h4>${esc(r.placeName)} ${r.placeOrigin==="student_suggested"?'<span class="outside-tag">학생 제안</span>':""} ${gap?'<span class="gap-tag">기억 사각지대 후보</span>':""}</h4>${r.placeDescription?`<p><strong>장소 설명:</strong> ${esc(r.placeDescription)}</p>`:""}<p><strong>공식지도:</strong> ${esc(official(r.officialStatus))}<br><strong>활동 전 인지도:</strong> ${esc(aware(r.awarenessScore))} · <strong>발견도:</strong> ${r.visibility}</p><p>${esc(r.rememberSentence)}</p><details><summary>판단 근거·출처 살펴보기</summary><p>${esc(r.scoreReason||"근거 미입력")}</p><p class="small">${esc(r.sourceType||"")} · ${esc(r.sourceNote||"출처 미입력")}</p></details></div>`}).join(""):'<p class="muted">아직 공개된 장소가 없습니다.</p>';
  const wc={};rs.forEach(r=>(r.keywords||"").split(/[,，\/\s]+/).filter(x=>x.length>1).forEach(w=>wc[w]=(wc[w]||0)+1));const list=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,45),mx=Math.max(1,...list.map(x=>x[1]));$("cloud").innerHTML=list.length?list.map(([w,n])=>`<span class="word" style="font-size:${16+28*n/mx}px">${esc(w)}</span>`).join(""):'<span class="muted">아직 핵심 단어가 없습니다.</span>';
 }
 ["sf","cf","of","search"].forEach(id=>{$(id).addEventListener("change",render);$(id).addEventListener("input",render);});
-const app=initializeApp(firebaseConfig),db=getDatabase(app);onValue(ref(db,`${DB_ROOT}/published`),snap=>{rows=Object.values(snap.val()||{});render();});
+function showLoadError(){
+ for(const id of ["count","official","blind"])$(id).textContent="—";
+ const status=$("publicStatus");status.className="callout warn";status.textContent=CONNECT_FAIL+" 잠시 뒤 다시 열어 주세요.";
+}
+async function loadPublic(){
+ try{
+  const [appMod,dbMod]=await Promise.all([
+   import("https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js"),
+   import("https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js")
+  ]);
+  const app=appMod.initializeApp(firebaseConfig),db=dbMod.getDatabase(app);
+  dbMod.onValue(dbMod.ref(db,`${DB_ROOT}/published`),snap=>{
+   rows=Object.values(snap.val()||{});render();
+   $("publicStatus").textContent=`공개 승인 자료 ${rows.length}건을 불러왔습니다.`;
+  },()=>{showLoadError();});
+ }catch(e){showLoadError();}
+}
+void loadPublic();
 </script></body></html>
