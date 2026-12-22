@@ -267,7 +267,7 @@ function build(parsed,choice={}){
  const ok=records.length>0&&!dup.length&&!problems.length&&!textValues.length;
  // 기존 호환: 상태 판정은 대표 열(choice.column ?? defaultColumn) 기준. 다른 통계 열의 빈칸은 metrics에 열별로 담고 화면에서 함께 안내합니다.
  const status=!records.length?'stop':!ok?'stop':(missing.length||empty.length||cityRows.some(c=>!c.filled))?'check':'good';
- return {level,onlySido,column:colInfo,filters,records,metrics:metricStats,expected:expected.length,missing,empty,blankAny,dup,problems,skipped,cityRows,notes:[...new Set(notes)],scopeName,status,boundary:level==='sido'?'대한민국 시도(~2026.06.30.) 17개':level==='sigun'?'시군 229개(2025, 구를 시로 합친 경계)':'대한민국 시군구(2025) 252개'};
+ return {level,onlySido,column:colInfo,filters,records,metrics:metricStats,expected:expected.length,missing,empty,blankAny,textValues:textValues.map(r=>({row:r.row,name:r.name,raw:metrics.filter(m=>r.kinds[m.index]==='text').map(m=>r.raws[m.index]).join(', ')})),dup,problems,skipped,cityRows,notes:[...new Set(notes)],scopeName,status,boundary:level==='sido'?'대한민국 시도(~2026.06.30.) 17개':level==='sigun'?'시군 229개(2025, 구를 시로 합친 경계)':'대한민국 시군구(2025) 252개'};
 }
 // 내보내기 표의 열 구성: 통계 열이 1개면 기존 5열 그대로, 2개 이상이면 통계 열 이름을 모두 살린 넓은 표.
 function exportHeader(result){

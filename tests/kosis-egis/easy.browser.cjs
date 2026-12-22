@@ -22,6 +22,10 @@ try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptD
  {const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));assert.equal(rows.length,230);assert.deepEqual(rows.find(r=>r[1]==='수원시').slice(0,4),['41110','수원시','경기도','36.5']);}
  await page.locator('#paste').fill('이름\t나이\n가\t17');await page.locator('#readPaste').click();
  assert.match(await page.locator('#msg').innerText(),/찾지 못했어요/);assert.equal(await page.locator('#s3').isHidden(),true);
+ // 숫자가 아닌 값 때문에 막히면 화면에 지역·행·값을 보여 줌(HTML은 글자로만)
+ await page.locator('#paste').fill('시도명\t지역명\t2024\n전라남도\t목포시\t21.2\n전라남도\t화순군\t약 30<b>\n전라남도\t나주시\t25');await page.locator('#readPaste').click();
+ await page.waitForFunction(()=>/아직 받을 수 없어요/.test(document.getElementById('status').innerText));assert.equal(await page.locator('#dl').isDisabled(),true);
+ assert.match(await page.locator('#issueBox').innerText(),/화순군 \(원본 3행\).*‘약 30<b>’/);
  // 다중 통계 열(소비실적 6열) 실제 원본: 모든 열 변환·원클릭 표 복사·새 구글 시트 링크
  await page.locator('#file').setInputFiles(path.join(__dirname,'fixtures/real-kosis-screen/consumption-2024-sido17-multicol.xlsx'));
  await page.waitForFunction(()=>!document.getElementById('s3').hidden&&!document.getElementById('dl').disabled);
