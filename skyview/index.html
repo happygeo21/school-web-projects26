@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080f15">
+<title>하늘에서 읽는 지리 · 세계와 한국 | Happy GEO · SkyView</title>
+<meta name="description" content="세계 도시와 한국 시·군·구를 한 화면에서 오가며 위성·지형 지도로 살펴보는 지리 수업용 지도. 이름을 숨기고 국가, 설명, 이름 순서로 공개할 수 있습니다.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="folded">
+<div id="app">
+  <aside id="panel" aria-label="지도 고르기와 검색">
+    <div id="head">
+      <div class="brand">Happy GEO · SkyView</div>
+      <h1>하늘에서 읽는 지리</h1>
+      <div class="tabs" role="group" aria-label="지도 바꾸기">
+        <button type="button" id="tabWorld" aria-pressed="false">🌍 세계 도시</button>
+        <button type="button" id="tabKorea" aria-pressed="false">🇰🇷 한국 도시</button>
+        <button type="button" id="filterBtn" aria-expanded="false" aria-controls="filters">필터</button>
+      </div>
+      <input id="search" type="search" autocomplete="off" aria-label="도시·지역·명소 검색" title="단축키 / · 방향키 ↑↓로 고르고 Enter">
+    </div>
+    <div id="filters"></div>
+    <div id="listHead"><span id="count" role="status"></span><button type="button" id="reset" hidden>↺ 초기화</button><button type="button" id="listClose">닫기</button></div>
+    <div id="list" aria-label="도시·지역 목록"></div>
+    <p class="veilNote">이름을 숨기는 동안에는 검색과 목록도 가립니다. 카드의 ▲▼로 다른 곳으로 옮길 수 있어요.</p>
+  </aside>
+  <main id="stage">
+    <div id="map" aria-label="위성·지형 지도"></div>
+    <div id="labels" aria-hidden="true"></div>
+    <div id="markers"></div>
+    <div id="topbar">
+      <button type="button" id="homeBtn">🌍 전체</button>
+      <button type="button" id="hideBtn" aria-pressed="false">🙈 이름 숨기기</button>
+      <select id="baseSelect" aria-label="배경지도 고르기"></select>
+      <button type="button" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="지도 설정">⚙</button>
+    </div>
+    <div id="legend"></div>
+    <section id="settings" aria-label="지도 설정" hidden>
+      <h2>배경지도</h2><div id="baseGrid"></div>
+      <h2>시점</h2><div class="seg" id="viewSeg"><button type="button" data-view="2d">수직뷰(선명)</button><button type="button" data-view="3d">3D 하늘뷰</button></div>
+      <div class="only-world"><h2>지형 과장</h2><div class="seg three" id="exSeg"><button type="button" data-ex="1" aria-pressed="false">1.0x</button><button type="button" data-ex="2" aria-pressed="true">2.0x</button><button type="button" data-ex="3.5" aria-pressed="false">3.5x</button></div></div>
+      <button type="button" id="rotate" aria-pressed="false">🔄 자동 천천히 회전</button>
+      <button type="button" class="only-korea" id="fillToggle" aria-pressed="true">🗺️ 시·군·구 경계 채우기</button>
+      <button type="button" class="only-korea" id="labelToggle" aria-pressed="true">🔤 지명 라벨</button>
+      <div class="only-korea"><h2>통계 주제도</h2><div class="seg four" id="statSeg"><button type="button" data-stat="off">끄기</button><button type="button" data-stat="pop">인구</button><button type="button" data-stat="aged">고령</button><button type="button" data-stat="chg">증감</button></div>
+      <h2>선택 지역 색</h2><div class="seg" id="selSeg"><button type="button" data-sel="light">연하게</button><button type="button" data-sel="off">끄기</button></div>
+      <p>한국 3D는 기울인 시점입니다. 지형 기복은 지형도에서 확인하세요.</p></div>
+    </section>
+    <div id="mapBtns">
+      <button type="button" id="helpBtn" aria-haspopup="dialog" aria-label="사용법과 출처 보기">?</button>
+      <button type="button" id="north" aria-label="나침반 — 지금 위쪽이 정북입니다"><span>▲<br>N</span></button>
+      <button type="button" id="zoomIn" aria-label="확대">+</button>
+      <button type="button" id="zoomOut" aria-label="축소">−</button>
+    </div>
+    <section id="cityCard" aria-label="고른 곳 설명">
+      <div class="ct"><div class="nm"><span id="cardName" role="status">하늘에서 읽는 지리</span><span id="cardEn"></span><span id="cardBadge" class="badge" hidden></span></div><button type="button" id="fold" aria-expanded="false" aria-controls="cardBody">자세히</button></div>
+      <div id="reveal" hidden><span id="revealState" role="status"></span><button type="button" id="revealNext"></button></div>
+      <div id="cardBody">
+        <div id="cardCountry"></div><p id="cardNote"></p><div id="cardFacts"></div>
+        <div class="chips" id="cardPois"></div><figure id="cardPhoto" hidden></figure>
+        <div id="cardLegend"></div><div id="cardQuestions"></div><div id="cardLinks"></div><p id="cardExtra"></p><p id="cardSrc"></p>
+      </div>
+      <div class="nav"><button type="button" id="revealReset" aria-label="다시 모두 숨기기" hidden>↺ 숨김</button><button type="button" id="listBtn" aria-expanded="false" aria-controls="list">☰ 목록</button><button type="button" id="prevBtn" aria-label="이전 곳">▲ 이전</button><button type="button" id="nextBtn" aria-label="다음 곳">▼ 다음</button><button type="button" id="shareBtn" aria-label="지금 화면 링크 복사">🔗 링크</button><a id="gmap" target="_blank" rel="noopener noreferrer" hidden>📍 구글</a></div>
+      <div id="credit"></div>
+    </section>
+    <div id="notice" role="status" hidden></div>
+  </main>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">초간단 사용법</h2>
+  <ol>
+    <li><b>세계·한국 바꾸기</b> — 위쪽 단추를 누르면 새로고침 없이 바뀌고, 보던 곳을 기억합니다.</li>
+    <li><b>찾기</b> — 검색창에 도시·명소 이름을 넣거나 지도 위 점과 지역을 누르세요.</li>
+    <li><b>이름 숨기기</b> — 곳을 고른 뒤 누르면 이름·국가·설명을 가립니다. <b>국가 → 설명 → 이름</b> 순서로 하나씩 공개하세요. 이때 복사한 링크에도 이름이 나오지 않습니다.</li>
+    <li><b>배경지도·3D</b> — ⚙에서 바꿉니다. 이름을 숨기는 동안에는 지명이 없는 지도만 쓸 수 있습니다.</li>
+  </ol>
+  <p>이름 숨기기는 화면에서 가리는 기능입니다. 시험처럼 답이 새면 안 되는 상황에는 쓰지 마세요.</p>
+  <p>기존 지도: <a href="../world-city-skyview/">하늘에서 읽는 세계</a> · <a href="../korea-city-skyview/">하늘에서 읽는 한국</a></p>
+  <details>
+    <summary>지도 출처·저작권 전체 보기</summary>
+    <ul>
+          <li><b>위성 (Esri World Imagery)</b> — Powered by Esri. Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community</li>
+          <li><b>라벨 (Esri World Boundaries and Places)</b> · <b>어두운 지도 (Esri Dark Gray Canvas)</b> — Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user community</li>
+          <li><b>지형도 (라벨 없음)</b> — Esri World Physical Map: Source: US National Park Service · World Shaded Relief: © 2014 Esri · World Hillshade: Sources: Esri, Vantor, Airbus DS, USGS, NGA, NASA, CGIAR, N Robinson, NCEAS, NLS, OS, NMA, Geodatastyrelsen, Rijkswaterstaat, GSA, Geoland, FEMA, Intermap, and the GIS user community</li>
+          <li><b>지형도 (OpenTopoMap)</b> — 지도 데이터 © OpenStreetMap contributors, SRTM · 지도 표현 © OpenTopoMap (CC-BY-SA). 이 지도가 열리지 않으면 Esri World Topographic Map(Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), © OpenStreetMap contributors, and the GIS User Community)으로 바뀝니다.</li>
+          <li><b>OSM 표준</b> — © OpenStreetMap contributors (ODbL)</li>
+          <li><b>3D 지형 높이 (Terrain Tiles)</b> — Mapzen, AWS Open Data. ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736; Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017; Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich; Canada terrain data contains information licensed under the Open Government Licence – Canada; Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; Mexico terrain data source: INEGI, Continental relief, 2016; New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved); Norway terrain data © Kartverket; United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved; United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</li>
+          <li><b>지도 엔진</b> — MapLibre GL JS (BSD-3-Clause)</li>
+          <li><b>UN 도시 인구</b> — United Nations, Department of Economic and Social Affairs, Population Division (2025). <i>World Urbanization Prospects 2025</i>, File 21(인구 밀집 시가지 기준 도시 인구, 1975–2050). 이름·위치가 맞는 313곳만 표시하고, 같은 나라 안 순위는 이 표의 2025년 값으로 셉니다.</li>
+          <li><b>2014년 위성 영상(비교: 투아스·세종·송도)</b> — Powered by Esri · World Imagery Wayback(2014-02-20 판). 판 날짜는 공개일이며 실제 촬영일은 더 이를 수 있습니다.</li>
+          <li><b>경관 사진</b> — 위키미디어 공용(Wikimedia Commons) 사진 248장(세계 34·한국 214). 작가와 라이선스는 사진 옆에 적고, 사진을 누르면 원본 설명 페이지가 열립니다.</li>
+          <li><b>세계 좌표</b> — GeoNames, OpenStreetMap 기여자(ODbL), Wikidata</li>
+          <li><b>한국 경계</b> — 통계청 SGIS 행정구역 경계 기반 vuski/admdongkor(CC BY 4.0) 가공, 행정안전부 2026-10-01 기준. 시·도 경계는 시·군·구를 합쳐 만들었습니다.</li>
+          <li><b>한국 인구</b> — 행정안전부 「지역별(행정동) 성별 연령별 주민등록 인구수」 2026-11-30, 증감은 2022-02-28 대비(공공데이터포털 15097972)</li>
+          <li><b>한국 현장 포인트</b> — 문화체육관광부·한국관광공사 / 해양수산부 / 산업통상자원부·한국산업단지공단 / 블루리본 서베이 / 소상공인시장진흥공단 / 한국문화정보원 · 좌표 OpenStreetMap(ODbL) 검증</li>
+          <li><b>철도·역·공항</b> — OpenStreetMap 기여자(ODbL) · <b>항만</b> 「항만법 시행령」 별표1 · <b>고속열차 정차역</b> 한국철도공사 「KTX 정차역 최초 개통일」과 이후 변경 반영</li>
+    </ul>
+    <p>Esri 배경지도는 Esri 이용약관에 따라 교육용 비상업 웹 지도로 표시하며, 출처 문구는 각 지도 서비스가 제공하는 저작권 문구를 그대로 옮겼습니다(2026-12-16 확인).</p>
+  </details>
+  <button type="button" id="helpClose">알겠어요</button>
+</dialog>
+<noscript>이 지도는 JavaScript가 켜져 있어야 합니다.</noscript>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

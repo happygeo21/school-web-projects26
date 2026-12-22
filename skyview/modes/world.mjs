@@ -1,0 +1,197 @@
+/* 세계 모듈 — 데이터·검색 규칙·필터·지도 레이어는 기존 「하늘에서 읽는 세계」와 같다 */
+import { assetUrl } from '../core/assets.mjs';
+import { resolveWorld } from '../core/url.mjs';
+import { SEARCH_EXTRA } from './world-search.mjs';
+
+/* global DATA */
+const RANK = { cap: 1, met: 2, sec: 3, third: 3, ind: 3, tour: 4 };
+const GROUP = { cap: 'cap', met: 'met', sec: 'city', third: 'city', ind: 'ind', tour: 'tour' };
+const COLOR = { cap: '#ffc247', met: '#5aa9ff', city: '#43d6a4', ind: '#ff8a5c', tour: '#b98cff' };
+const TYPE_COLOR = ['match', ['get', 'type'], 'cap', COLOR.cap, 'met', COLOR.met, 'ind', COLOR.ind, 'tour', COLOR.tour, COLOR.city];
+const TYPES = [['all', '전체'], ['cap', '수도'], ['met', '주요 도시'], ['city', '제2·3도시'], ['ind', '공업·항구'], ['tour', '관광·지형']];
+const GROWTH = [['up', '성장 전망 (+5% 초과)'], ['flat', '정체 전망 (±5% 이내)'], ['down', '감소 전망 (−5% 미만)']];
+const DOTS = [['city-r1', 1, 0], ['city-r2', 2, 2.2], ['city-r3', 3, 3.4], ['city-r4', 4, 4.8]];
+const NONE = '__none__';
+/* 설명문에 함께 적힌 옛 이름 — 이름을 숨길 때 같이 가린다 */
+const OLD_NAME = { kyiv: ['키예프'], hochiminh: ['사이공'] };
+
+const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s\u00b7.,\-_()[\]{}'"’`~!?/:;+&|<>]+/g, '');
+const words = v => String(v == null ? '' : v).toLowerCase().split(/[\s\u00b7.,\-_()[\]{}'"’`~!?/:;+&|<>]+/).filter(Boolean);
+export const unChange = c => (c.un ? (c.un.p50 / c.un.p25 - 1) * 100 : null);
+const growthOf = c => { const g = unChange(c); return g === null ? '' : g > 5 ? 'up' : g < -5 ? 'down' : 'flat'; };
+function popText (k) {
+  const n = k * 1000;
+  if (n >= 1e6) return Math.round(n / 1e4).toLocaleString() + '만';
+  return (Math.round(n / 1e3) / 10).toLocaleString() + '만';
+}
+/* 남극은 나라가 아니므로 나라 수에서 뺀다 */
+function nations (codes) {
+  const n = [...codes].filter(c => c !== 'AQ').length;
+  return !codes.has('AQ') ? `${n}개국` : n ? `${n}개국·남극` : '남극';
+}
+
+/* 카드 내용(이름 숨기기 전). 화면과 무관해서 전 도시를 시험할 수 있다 */
+export function worldCard (c, { country, continent, photo = null, links = [], questions = [] }) {
+  const g = unChange(c);
+  return {
+    mode: 'world', name: c.name, en: c.en, aliases: [...(c.un ? [c.un.n] : []), ...(OLD_NAME[c.id] || [])], flag: country.flag,
+    country: country.name + (continent && continent !== country.name ? ' · ' + continent : ''),
+    badge: c.badge, badgeKind: GROUP[c.type], short: c.short, note: c.note,
+    facts: c.un ? [
+      { label: 'UN 도시 인구 2025', value: '약 ' + popText(c.un.p25) + '명' },
+      { label: '2050 전망', value: '약 ' + popText(c.un.p50) + '명' },
+      { label: '변화', value: (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g).toFixed(1) + '% ' + { up: '성장', flat: '정체', down: '감소' }[growthOf(c)] },
+      { label: '나라 안 순위', value: c.un.r + '위' }] : [],
+    extra: c.un ? `유엔 「세계 도시화 전망 2025」의 도시 ‘${c.un.n}’ 값입니다. 사람이 빽빽하게 사는 시가지(1㎢당 1,500명 이상이 이어진 인구 5만 명 이상 지역)를 센 것이라 행정구역 인구와 다릅니다.` : '',
+    questions, sources: c.un ? ['UN DESA, World Urbanization Prospects 2025 (2025년 값·2050년 전망)'] : [],
+    pois: c.pois.map(p => ({ id: p.id, icon: p.icon, name: p.name })), photo, links, gmap: null, wayback: c.id
+  };
+}
+
+export function createWorld (env) {
+  const st = { id: '', poi: '', query: '', continent: 'all', country: 'all', growth: 'all', type: 'all', cam: null };
+  let D, byId, country, contName, contOrder, index, photos = {}, items = [];
+
+  async function load () {
+    const L = env.loader;
+    await Promise.all([L.script(assetUrl('worldData')), L.script(assetUrl('pairs'))]);
+    if (D) return;
+    D = DATA;
+    byId = new Map(D.items.map(c => [c.id, c]));
+    country = new Map(D.countries.map(c => [c.code, c]));
+    contName = Object.fromEntries(D.continents.map(c => [c.k, c.name]));
+    contOrder = Object.fromEntries(D.continents.map((c, i) => [c.k, i]));
+    index = new Map(D.items.map(c => {
+      const co = country.get(c.c);
+      return [c.id, words([c.name, c.en, c.short, c.note, c.badge, c.kw || '', SEARCH_EXTRA[c.id] || '', co.name, co.en, co.code,
+        contName[co.continent] || '', c.pois.map(p => p.name).join(' ')].join(' ')).map(norm).concat(norm(c.name), norm(c.en), norm(co.name), norm(co.en))];
+    }));
+    filter();
+  }
+  /* 사진 목록은 없어도 지도를 쓸 수 있어 따로 받는다 */
+  async function loadExtras () {
+    await env.loader.script(assetUrl('worldPhotos'));
+    photos = Object.fromEntries((window.WORLD_PHOTOS || []).map(p => [p.id, p]));
+  }
+
+  function match (c) {
+    const co = country.get(c.c);
+    if (st.growth !== 'all' && growthOf(c) !== st.growth) return false;
+    if (st.continent !== 'all' && co.continent !== st.continent) return false;
+    if (st.country !== 'all' && c.c !== st.country) return false;
+    if (st.type !== 'all' && GROUP[c.type] !== st.type) return false;
+    const w = index.get(c.id);
+    return st.query.trim().split(/\s+/).map(norm).filter(Boolean).every(p => w.some(x => x.includes(p)));
+  }
+  function filter () { items = D.items.filter(match); }
+
+  function filters () {
+    const label = new Set(D.countries.map(c => c.code));
+    return [
+      { key: 'continent', label: '대륙', value: st.continent, options: [['all', '모든 대륙'], ...D.continents.map(c => [c.k, c.name])] },
+      { key: 'country', label: '국가', value: st.country, options: [['all', `모든 국가(${nations(label)})`],
+        ...D.countries.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(c => [c.code, c.flag + ' ' + c.name])] },
+      { key: 'growth', label: 'UN 인구 전망', value: st.growth, options: [['all', `UN 인구 전망 2025→2050: 전체 (값 있는 곳 ${D.items.filter(c => c.un).length})`],
+        ...GROWTH.map(([k, t]) => [k, `${t} · ${D.items.filter(c => growthOf(c) === k).length}곳`])] },
+      { key: 'type', label: '유형', chips: true, value: st.type, options: TYPES.map(([k, t]) => [k, t, COLOR[k]]) }
+    ];
+  }
+  function setFilter (key, value) {
+    st[key] = value;
+    if (key === 'continent' && value !== 'all' && st.country !== 'all' && country.get(st.country).continent !== value) st.country = 'all';
+    if (key === 'country' && value !== 'all') st.continent = 'all';
+    return null;
+  }
+  function resetFilters () { Object.assign(st, { continent: 'all', country: 'all', growth: 'all', type: 'all', query: '' }); }
+  const filterCount = () => ['continent', 'country', 'growth', 'type'].filter(k => st[k] !== 'all').length;
+
+  function groups () {
+    const by = new Map();
+    items.forEach(c => { if (!by.has(c.c)) by.set(c.c, []); by.get(c.c).push(c); });
+    return [...by.keys()].map(k => country.get(k)).sort((a, b) => (b.code === 'KR') - (a.code === 'KR') ||
+      contOrder[a.continent] - contOrder[b.continent] || a.name.localeCompare(b.name, 'ko'))
+      .map(co => ({ title: `${co.flag} ${co.name}`, sub: co.en, rows: by.get(co.code).map(c => ({
+        id: c.id, name: c.name, en: c.en, sub: c.short, badge: c.badge, color: COLOR[GROUP[c.type]] })) }));
+  }
+
+  function links (id) {
+    const kr = (window.SKYVIEW_KR_LINKS || {})[id], out = [], q = [];
+    if (kr) out.push({ href: '#r=' + kr, text: '🇰🇷 한국 지도에서 보기' });
+    for (const p of window.SKYVIEW_PAIRS || []) {
+      if (p.world === id) { out.push({ href: '#r=' + p.korea, text: `↔ 한국 비교: ${p.kname} · ${p.theme}` }); q.push({ text: p.question, names: [p.kname, p.wname] }); }
+      else if (kr && p.korea === kr && byId.has(p.world)) { out.push({ href: '#city=' + p.world, text: `↔ 세계 비교: ${p.wname} · ${p.theme}` }); q.push({ text: p.question, names: [p.kname, p.wname] }); }
+    }
+    return { out, q: q.map(x => x.text) };
+  }
+
+  function card () {
+    const c = byId.get(st.id);
+    if (!c) return { mode: 'world', name: '🌍 세계 지도', en: '', country: `${nations(new Set(D.countries.map(x => x.code)))} ${D.items.length}곳`, flag: '', badge: '',
+      note: '지도 위의 점을 누르면 그곳으로 날아가 하늘에서 내려다봅니다. 도시를 고르면 항구·산업단지·지형 같은 현장 포인트가 나타납니다.',
+      short: '', facts: [], extra: '', questions: [], sources: [], pois: [], photo: null, links: [], gmap: null, wayback: '',
+      legend: TYPES.slice(1).map(([k, t]) => [COLOR[k], t]) };
+    const co = country.get(c.c), l = links(c.id), poi = c.pois.find(p => p.id === st.poi);
+    const out = worldCard(c, { country: co, continent: contName[co.continent], photo: photos[c.id] || null, links: l.out, questions: l.q });
+    out.pois.unshift({ id: '', icon: '🏙️', name: '도시 전경' });
+    out.gmap = poi ? { name: poi.name, lat: poi.lat, lng: poi.lng } : { name: c.name, lat: c.lat, lng: c.lng, zoom: Math.min(15, Math.max(4, Math.round(c.zoom || 11))) };
+    return out;
+  }
+
+  /* ---- 지도 ---- */
+  function mount (map) {
+    map.addSource('cities', { type: 'geojson', promoteId: 'id', data: { type: 'FeatureCollection', features: D.items.map(c => ({ type: 'Feature',
+      properties: { id: c.id, type: c.type, rank: RANK[c.type] || 3, c: c.c }, geometry: { type: 'Point', coordinates: [c.lng, c.lat] } })) } });
+    map.addLayer({ id: 'city-sel', type: 'circle', source: 'cities', filter: ['==', ['get', 'id'], NONE], paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 7, 4, 9, 8, 12, 14, 15], 'circle-color': TYPE_COLOR, 'circle-stroke-width': 2.4, 'circle-stroke-color': '#fff' } });
+    DOTS.forEach(([id, rank, minzoom]) => map.addLayer({ id, type: 'circle', source: 'cities', minzoom, filter: ['==', ['get', 'rank'], rank], paint: {
+      'circle-radius': radius(rank), 'circle-color': TYPE_COLOR, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, 1.6], 'circle-stroke-color': 'rgba(255,255,255,.92)' } }));
+    update(map);
+  }
+  const radius = rank => ['interpolate', ['linear'], ['zoom'], 0, rank === 1 ? 4.2 : 3, 4, rank === 1 ? 6 : 4.6, 8, rank === 1 ? 7 : 5.6, 13, rank === 1 ? 8 : 6.2];
+  function unmount (map) {
+    ['city-sel', ...DOTS.map(d => d[0])].forEach(id => map.getLayer(id) && map.removeLayer(id));
+    if (map.getSource('cities')) map.removeSource('cities');
+  }
+  function update (map) {
+    if (!map.getLayer('city-r1')) return;
+    const all = items.length === D.items.length, ids = all ? null : items.map(c => c.id), hide = env.veiled();
+    DOTS.forEach(([id, rank]) => {
+      map.setFilter(id, ['all', ['==', ['get', 'rank'], rank], ...(ids ? [['in', ['get', 'id'], ['literal', ids]]] : [])]);
+      /* 숨기는 동안에는 색·크기로 등급(수도 등)이 드러나지 않게 한다 */
+      map.setPaintProperty(id, 'circle-color', hide ? '#dfe8ee' : TYPE_COLOR);
+      map.setPaintProperty(id, 'circle-radius', radius(hide ? 3 : rank));
+    });
+    map.setPaintProperty('city-sel', 'circle-color', hide ? '#dfe8ee' : TYPE_COLOR);
+    map.setFilter('city-sel', ['==', ['get', 'id'], st.id || NONE]);
+  }
+  function hit (map, point) {
+    const layers = ['city-sel', ...DOTS.map(d => d[0])].filter(l => map.getLayer(l));
+    const f = map.queryRenderedFeatures([[point.x - 9, point.y - 9], [point.x + 9, point.y + 9]], { layers });
+    return f.length ? { id: f[0].properties.id } : null;
+  }
+  function labels (z, mobile) {
+    const top = z < 2.6 ? 1 : z < 3.4 ? 2 : z < 4.8 ? 3 : 4, sel = byId.get(st.id);
+    const pool = items.filter(c => RANK[c.type] <= top || c === sel);
+    if (sel && !pool.includes(sel)) pool.push(sel);
+    return { max: z < 2.6 ? (mobile ? 13 : 28) : (mobile ? 16 : 34),
+      list: pool.sort((a, b) => (b === sel) - (a === sel) || RANK[a.type] - RANK[b.type])
+        .map(c => ({ id: c.id, text: c.name, lng: c.lng, lat: c.lat, on: c === sel, cls: 't-' + GROUP[c.type] })) };
+  }
+  const pois = () => (byId.get(st.id)?.pois || []).map(p => ({ id: p.id, name: p.name, icon: p.icon, lng: p.lng, lat: p.lat }));
+
+  function camera (view) {
+    const d3 = view === '3d', c = byId.get(st.id);
+    if (!c) return { points: (items.length ? items : D.items).map(x => [x.lng, x.lat]), maxZoom: 2.2, minZoom: 0, pitch: 0, bearing: 0 };
+    const p = c.pois.find(x => x.id === st.poi);
+    if (p) return { center: [p.lng, p.lat], zoom: Math.min(Math.max(p.zoom || 14.8, 15), 16.4), pitch: d3 ? 55 : 0, bearing: d3 ? c.bearing * 0.6 : 0 };
+    return { points: [[c.lng, c.lat], ...c.pois.map(x => [x.lng, x.lat])], maxZoom: c.zoom, minZoom: 9, ease: 0.35, fallback: { center: [c.lng, c.lat], zoom: c.zoom },
+      pitch: d3 ? 60 : 0, bearing: d3 ? c.bearing : 0 };
+  }
+
+  const spot = () => { const c = byId.get(st.id); return [c.lng, c.lat]; };
+
+  return { mode: 'world', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois, camera,
+    home: { center: [22, 18], zoom: 1.2 }, minZoom: 0, terrain: true, searchHint: '도시·명소·국가 검색 (예: 뉴욕, 에펠탑)', homeLabel: '🌍 전체',
+    resolve: req => resolveWorld(req, D.items), ids: () => D.items.map(c => c.id), order: () => items.map(c => c.id),
+    count: () => `${nations(new Set(items.map(c => c.c)))} · ${items.length}곳`, urlState: () => ({}), applyReq () {}, legendHTML: () => '' };
+}

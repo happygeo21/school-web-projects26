@@ -6,6 +6,7 @@ on:
       - 'world-city-skyview/**'
       - 'tests/skyview-data/**'
       - '.github/workflows/skyview-data-review.yml'
+      - 'scripts/public-files.json'
       - 'skyview-common/**'
       - 'skyview/**'
       - 'tests/skyview-core/**'
@@ -23,4 +24,17 @@ jobs:
       - run: npm ci --ignore-scripts
         working-directory: tests/skyview-data
       - run: node tests/skyview-data/check-data.mjs
-      - run: node --test tests/skyview-core/core.test.mjs
+      - run: node --test tests/skyview-core/*.test.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+        working-directory: tests/skyview-core
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests/skyview-core
+      - run: node tests/skyview-core/browser.cjs
