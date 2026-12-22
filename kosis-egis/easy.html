@@ -133,7 +133,7 @@ function reset(){parsed=null;result=null;['s3','s4'].forEach(id=>$(id).hidden=tr
 function missText(raw){const t=String(raw??'').trim();if(/^x$/i.test(t))return 'X (비밀보호)';if(/^[-–—]$/.test(t))return '- (결측)';return t?t+' (자료 없음)':'자료 없음';}
 function cellHtml(v,raw){if(v!=='')return esc(v);const t=String(raw??'').trim();return `<span class="miss" title="${esc(missText(raw))}">${esc(t||'없음')}</span>`;}
 function load(rows,merges,m){
- if(!ref){say('기준표를 아직 불러오는 중이에요. 잠시 뒤 다시 넣어 주세요.');return;}
+ if(!ref||!sref){say('기준표를 아직 불러오는 중이에요. 잠시 뒤 다시 넣어 주세요.');return;}
  const p=RegionMatch.parse(rows,ref,sref,{merges});
  if(!p.ok){reset();say(p.error);return;}
  parsed=p;meta=m||{};
@@ -202,6 +202,7 @@ function render(auto){
  $('bSource').textContent=`자료: ${meta.source||'(작성기관: KOSIS 표 위에 적힌 기관)'}, 「${meta.title||'(통계표 제목)'}」${year?'('+year+')':''}, KOSIS 제공 / 지도 경계: ${r.level==='sigun'?'통계청 시군구 경계(2025)를 바탕으로 선생님이 합친 시군 229 경계':'e-GIS '+r.boundary}`;
 }
 function readFile(f){
+ if(!window.XLSX||!ref||!sref){say('변환기를 준비하고 있어요. 잠시 뒤 다시 넣어 주세요.');return;}
  if(!f)return;fileBase=f.name.replace(/\.[^.]+$/,'');
  if(f.size>20*1024*1024){say('파일이 너무 커요(20MB 넘음). 필요한 지역·연도만 골라 다시 받아 주세요.');return;}
  const fr=new FileReader();
