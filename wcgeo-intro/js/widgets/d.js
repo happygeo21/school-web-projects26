@@ -1,4 +1,4 @@
-/* 위젯 D. 구성 막대: split은 막대를 조각으로 나누고, regroup은 지표의 분모를 바꿔 색칠한다. */
+/* 위젯 D. 구성 막대: split은 막대를 조각으로 나누고, regroup은 지표의 분모(합계형은 더하는 묶음)를 바꿔 색칠한다. */
 (function (WG) {
   const { h, s, chart, paint, label, swatch, INK } = WG.dom;
   const caption = w => w.caption && h('p', { class: 'caption' }, w.caption);
@@ -43,6 +43,8 @@
   // 분모에 드는 사람만 색칠한다. 분자이기만 하면 흰 바탕 빗금, 둘 다 아니면 흐린 점선
   function style(w, m, i) {
     const k = w.groups[i].key;
+    // 합계형 지표(under 없음): 더하는 묶음만 색칠한다
+    if (m && !m.under) return m.over.includes(k) ? { fill: HUES[i], note: '포함' } : { fill: ['solid', '#ffffff'], note: '계산에서 빠짐', out: true };
     if (!m || m.under.includes(k)) return { fill: HUES[i], note: m && (m.over.includes(k) ? '분모·분자' : '분모') };
     return m.over.includes(k) ? { fill: ['diag', '#ffffff'], note: '분자' } : { fill: ['solid', '#ffffff'], note: '계산에서 빠짐', out: true };
   }

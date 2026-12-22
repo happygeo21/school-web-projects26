@@ -66,7 +66,7 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
     ok(await p.locator('#next').isDisabled(), code + ' 선택 전 다음 버튼 잠김');
     ok(await p.locator('footer button').count() === 1, code + ' 하단 버튼 1개');
     ok(await p.locator('.progress li').count() === 4, code + ' 진행 4칸');
-    ok(await p.locator('[data-badge]').textContent() === (app.source.status === '모형' ? '단순화 모형' : '가상'), code + ' 배지 문구');
+    ok(await p.locator('[data-badge]').textContent() === ({ 실측: `실측 | ${app.source.org}·${app.source.year}`, 모형: '단순화 모형', 가상: '가상' })[app.source.status], code + ' 배지 문구');
     await layout(p, code + ' ①');
     ok(await p.evaluate(() => document.querySelector('.choices').getBoundingClientRect().bottom <= document.querySelector('footer').getBoundingClientRect().top + 1), code + ' 선택지가 첫 화면 안'); await shot(p, code + '-1');
     // 첫 선택

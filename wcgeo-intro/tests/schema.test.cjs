@@ -32,6 +32,15 @@ test('검사기가 잘못된 자료를 걸러낸다', () => {
   bad('03-02', a => { a.source.status = '실측'; });
   bad('03-02', a => { a.twist.widget.data[0].exposure = 60; });
   bad('03-01', a => { a.twist.widget.data.after.agingIndex = 250; });
+  // regroup 합계형(under 생략): 합이 다르거나 없는 묶음을 더하면 거부
+  bad('04-02', a => { a.twist.widget.data.after.consumption = 110; });
+  bad('04-02', a => { a.twist.widget.data.before.imported = 30; });
+  bad('04-02', a => { a.twist.widget.measures[1].over = ['domestic', 'none']; });
+  bad('04-02', a => { a.twist.widget.measures[1].over = []; });
+  bad('04-02', a => { delete a.twist.widget.measures[0].over; });
+  bad('04-02', a => { a.twist.widget.measures[0].under = ['domestic']; });
+  bad('04-02', a => { a.twist.widget.measures[0].under = null; });
+  bad('03-01', a => { delete a.twist.widget.measures[0].under; });
   bad('02-01', a => { a.twist.widget.hookFigure.src = 'https://example.com/a.svg'; });
   bad('01-03', a => { a.twist.widget.data[0].id = 'z'; });
   const ok = json('03-02'); Object.assign(ok.source, { status: '실측', org: '기관', year: '2026' });
@@ -46,6 +55,25 @@ test('지시서 수치와 일치한다', () => {
   assert.deepEqual(json('03-02').twist.widget.data.map(d => d.exposure), [63, 33.25]);
   const d = json('03-01').twist.widget.data;
   assert.deepEqual([d.before.elderRatio, d.after.elderRatio, d.before.agingIndex, d.after.agingIndex], [30, 25, 300, 300]);
+});
+test('추가 8앱의 자료 수치가 지시서와 일치한다', () => {
+  const w = code => json(code).twist.widget;
+  const facts = code => w(code).data.map(c => c.facts.map(f => f.value));
+  assert.deepEqual(facts('01-01'), [['항구·넓은 공장 부지', '300 → 2,400명', '대량생산 공장 마을'], ['오랜 염색 전통', '12 → 46곳', '전통 염색 특화 마을']]);
+  assert.deepEqual(w('01-02').data.map(p => [p.border, p.check, p.market]), [[0, 2, 1], [1, 0, 0]]);
+  const bars = code => w(code).data.map(t => t.bars.map(b => b.parts.reduce((n, p) => n + p.value, 0)));
+  assert.deepEqual(bars('02-02'), [[40, 42], [30, 24], [38, 25]]);
+  assert.deepEqual(facts('02-03').map(f => f[2]), ['동쪽 (대략)', '서쪽 (대략)', '남동쪽 (대략)']);
+  assert.deepEqual(bars('02-04'), [[40], [6]]);
+  assert.deepEqual(w('03-03').data.map(d => [d.import, d.topShare, d.exposure]), [[100, 12, 12], [100, 65, 65]]);
+  assert.deepEqual([60 / 500, 130 / 200, 500 - 440, 200 - 70], [.12, .65, 60, 130]);
+  const { before: b, after: a } = w('04-02').data;
+  assert.deepEqual([b, a].map(d => [d.domestic, d.exported, d.imported]), [[90, 10, 20], [60, 10, 60]]);
+  assert.deepEqual([b.production, a.production, b.consumption, a.consumption], [100, 70, 110, 120]);
+  assert(w('04-02').measures.every(m => !('under' in m)) && w('03-01').measures.every(m => m.under.length));
+  assert.deepEqual(w('04-03').data.map(p => [p.wet, p.dry, p.route]), [[8, 1, 1], [7, 6, 0]]);
+  const real = apps.filter(c => json(c).source.status === '실측');
+  assert.deepEqual(real.map(c => [json(c).source.org, json(c).source.year]), [['EU·영국 정부', '2021'], ['공개 건축 자료(위키미디어 공용 등)', '2026']]);
 });
 test('학생 화면 파일에 교사용 정보·외부 주소·입력칸이 없다', () => {
   for (const f of ['index.html', 'app.html', ...walk('js'), ...walk('css'), ...walk('data'), ...walk('assets')]) {
