@@ -42,9 +42,9 @@ export function nameTerms ({ name = '', en = '', aliases = [] }) {
 export function redact (text, terms) {
   let s = String(text || '');
   for (const t of terms) {
-    /* 띄어쓰기가 달라도 찾는다 */
+    /* 띄어쓰기가 달라도 찾는다. 한글 이름은 어절 시작에서만 찾아 '관광명소' 속 '광명'처럼 낱말 가운데를 건드리지 않는다 */
     const body = [...t.replace(/\s+/g, '')].map(esc).join('\\s*');
-    s = s.replace(new RegExp(/^[^가-힣]+$/.test(t) ? `(?<![a-z])${body}(?![a-z])` : body, 'gi'), MASK);
+    s = s.replace(new RegExp(/^[^가-힣]+$/.test(t) ? `(?<![a-z])${body}(?![a-z])` : `(?<![가-힣])${body}`, 'gi'), MASK);
     /* 긴 한글 이름은 줄여 부르는 앞부분도 가린다(리우데자네이루 → '리우의') */
     if (/^[가-힣]{4,}$/.test(t)) {
       for (let n = t.length - 1; n >= 2; n--) {
@@ -56,6 +56,19 @@ export function redact (text, terms) {
   return s;
 }
 
+/* 국가·권역 문구는 ' · '로 나눈 토큰 중 하나라도 가려지면 그 토큰 전체를 ○○로 바꾼다.
+   '포르투갈'→'○○갈', '○○특별자치시', '호남권(○○ 포함)'처럼 일부만 가려 답이 드러나는 것을 막는다.
+   권역 이름의 '(제주 포함)' 부기도 숨김 중에는 뺀다 */
+function hideCountry (text, terms) {
+  let masked = false;
+  const out = String(text || '').replace(/\s*\(제주 포함\)/g, '').split(' · ').map(tok => {
+    const t = tok.trim();
+    if (redact(t, terms) === t) return t;
+    masked = true; return MASK;
+  }).join(' · ');
+  return { text: out, masked };
+}
+
 /* card → 단계에 맞는 카드. 3단계 전에는 이름·영문명·현장·사진·링크·구글 지도를 아예 넘기지 않는다 */
 export function veil (card, step) {
   if (step >= LAST_STEP) return card;
@@ -63,8 +76,9 @@ export function veil (card, step) {
   const out = { mode: card.mode, veiled: true, step, name: '어디일까요?', en: '', flag: '', country: '', badge: '',
     note: '', facts: [], extra: '', questions: [], sources: [], pois: [], photo: null, links: [], gmap: null, wayback: '' };
   if (step >= 1) {
-    out.country = R(card.country);
-    if (out.country === card.country) out.flag = card.flag;   /* 도시국가는 국기가 곧 답이다 */
+    const hidden = hideCountry(card.country, terms);
+    out.country = hidden.text;
+    if (!hidden.masked) out.flag = card.flag;   /* 도시국가는 국기가 곧 답이다 */
   }
   if (step >= 2) {
     out.badge = R(card.badge);

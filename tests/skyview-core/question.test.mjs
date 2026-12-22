@@ -35,7 +35,10 @@ const cards = [
   })
 ];
 const texts = v => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(texts) : []);
-const shows = (v, t) => texts(v).some(s => (/[가-힣]/.test(t) ? s.replace(/\s+/g, '').includes(t.replace(/\s+/g, '')) : new RegExp('(?<![a-z])' + t.replace(/[^a-z0-9 ]/gi, '.') + '(?![a-z])', 'i').test(s)));
+/* 이름이 드러났는지 보는 규칙은 redact()와 같다: 한글 이름은 어절 시작에 있을 때만 노출로 본다
+   ('광명시'의 '광명'이 일반 명사 '관광명소' 가운데에 있는 것은 정답 노출이 아니다) */
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const shows = (v, t) => texts(v).some(s => (/[가-힣]/.test(t) ? new RegExp('(?<![가-힣])' + escRe(t.replace(/\s+/g, ''))).test(s.replace(/\s+/g, '')) : new RegExp('(?<![a-z])' + t.replace(/[^a-z0-9 ]/gi, '.') + '(?![a-z])', 'i').test(s)));
 
 test('이름 공개 전에는 어느 지역에서도 이름이 카드에 남지 않는다 (664곳 × 3단계)', () => {
   assert.equal(cards.length, 664);
@@ -68,6 +71,27 @@ test('줄여 부르는 이름도 가리고 다른 낱말은 건드리지 않는�
   assert.equal(redact('리우의 해변', nameTerms({ name: '리우데자네이루' })), MASK + '의 해변');
   assert.equal(redact('우수한 항구', nameTerms({ name: '우수아이아' })), '우수한 항구');
   assert.equal(redact('화순 고인돌, 화순군청', nameTerms({ name: '화순군' })), `${MASK} 고인돌, ${MASK}청`);
+  assert.equal(redact('현장: 관광명소 1', nameTerms({ name: '광명시' })), '현장: 관광명소 1');   /* 낱말 가운데는 건드리지 않는다 */
+});
+test('한국 광명시 2단계에 고정 분류명 관광명소가 그대로 보인다', () => {
+  const v = veil(cards.find(c => c.name === '광명시'), 2);
+  const facts = v.facts.map(f => f.value).join(' ');
+  assert(facts.includes('관광명소'), facts); assert(!facts.includes('관' + MASK + '소'), facts);
+});
+test('1단계 국가·권역 문구는 부분 마스킹 없이 토큰 전체를 가린다 (6곳)', () => {
+  const want = [['world', '포르투', '○○ · 유럽'], ['world', '알제', '○○ · 아프리카'], ['korea', '세종시', '대한민국 · ○○ · 충청권'],
+    ['korea', '제주특별자치도', '대한민국 · 호남권'], ['korea', '제주시', '대한민국 · ○○ · 호남권'], ['korea', '강원특별자치도', '대한민국 · ○○']];
+  for (const [mode, name, country] of want) {
+    const c = cards.find(x => x.mode === mode && x.name === name);
+    assert.equal(veil(c, 1).country, country, name);
+  }
+  /* 포르투 2단계 본문도 '○○갈'처럼 남지 않는다 */
+  assert(!texts(veil(cards.find(c => c.name === '포르투'), 2)).join(' ').includes('○○갈'));
+  for (const c of cards) for (const step of [1, 2]) {
+    const v = veil(c, step);
+    assert(!v.country.includes('(제주 포함)'), `${c.name} ${step}단계에 (제주 포함) 노출`);
+    assert(!/[가-힣]○|○[가-힣]/.test(v.country), `${c.name} ${step}단계 국가 문구 부분 마스킹: ${v.country}`);
+  }
 });
 test('설명문에 적힌 새 이름·옛 이름도 가리고, 강·산 같은 추론 단서는 남긴다', () => {
   for (const [n, hide, keep] of [['포트엘리자베스', '그케베라', '알고아만'], ['룩소르', '테베', '나일강'], ['뉴델리', '델리', '야무나강'], ['부다페스트', '페스트', '다뉴브강'], ['광저우', '캔톤', '주강']]) {

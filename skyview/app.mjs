@@ -19,8 +19,9 @@ const enter = createModeGate();
 let map = null, mapFail = '', lastHref = '', loading = '';
 const BOUNDS_MSG = '행정구역 경계를 받고 있어요. 목록은 먼저 쓸 수 있습니다.', TILE_MSG = '배경지도를 다 받지 못했어요. 인터넷 연결을 확인해 주세요.';
 
-const veiled = () => S.q && S.step < LAST_STEP;
-const env = { loader, veiled, fail: (text, retry) => notice(text, retry),
+/* 이름 숨기기(퀴즈)는 '숨기기 끝내기' 전까지 진행 중이다. 3/3 이름을 공개해도 목록·검색·지명·배경지도 잠금은 그대로 둔다 */
+const locked = () => S.q;
+const env = { loader, veiled: locked, fail: (text, retry) => notice(text, retry),
   ready (what) { if (what === 'bounds') doneNotice(BOUNDS_MSG); if (map && M().st.id && !M().st.poi) fly(false); drawLabels(); } };
 const mods = { world: createWorld(env), korea: createKorea(env) };
 const M = () => mods[S.mode];
@@ -139,7 +140,7 @@ function credit () {
   $('credit').replaceChildren(el('b', '', c.main), c.rest + (S.view === '3d' && S.mode === 'world' ? ' · ' + DEM_CREDIT : '') + ' · MapLibre GL JS · 전체 출처는 ? 안내');
 }
 function setBase (id, { byUser = true } = {}) {
-  if (veiled() && !SAFE_BASEMAPS.includes(id)) {
+  if (locked() && !SAFE_BASEMAPS.includes(id)) {
     toast('이름을 숨기는 동안에는 지명이 없는 위성·무라벨 지형도만 쓸 수 있어요.');
     applyBase(); return;
   }
@@ -172,7 +173,7 @@ function scheduleLabels () { if (!labelTimer) labelTimer = requestAnimationFrame
 function drawLabels () {
   if (!map || !S.mode) return;
   /* 숨기는 동안에는 지명을 문서에서 아예 뺀다 */
-  if (veiled()) { $('labels').replaceChildren(); pool.length = 0; Q.labels = 0; return; }
+  if (locked()) { $('labels').replaceChildren(); pool.length = 0; Q.labels = 0; return; }
   const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight, { max, list } = M().labels(map.getZoom(), w < 700), placed = [];
   for (const c of list) {
     if (placed.length >= max) break;
@@ -193,7 +194,7 @@ function drawLabels () {
 }
 function drawMarkers () {
   marks.length = 0; $('markers').replaceChildren();
-  if (!map || veiled()) return;
+  if (!map || locked()) return;
   M().pois().forEach(p => {
     const b = el('button', 'mk', p.icon); b.type = 'button'; b.title = p.name; b.setAttribute('aria-label', p.name);
     b.setAttribute('aria-pressed', String(p.id === M().st.poi));
@@ -229,7 +230,7 @@ function renderCard () {
     g.href = c.gmap.zoom ? `https://www.google.com/maps/@?api=1&map_action=map&center=${at}&zoom=${c.gmap.zoom}` : `https://www.google.com/maps/search/?api=1&query=${at}`;
     g.setAttribute('aria-label', `구글 지도에서 ‘${c.gmap.name}’ 열기 (새 탭)`);
   } else { g.removeAttribute('href'); g.removeAttribute('aria-label'); }
-  $('legend').innerHTML = veiled() ? '' : M().legendHTML();   /* 모듈이 만든 고정 문구와 숫자만 들어간다 */
+  $('legend').innerHTML = locked() ? '' : M().legendHTML();   /* 모듈이 만든 고정 문구와 숫자만 들어간다 */
   renderReveal(on);
 }
 function renderPhoto (ph, name) {
@@ -248,10 +249,11 @@ function renderPhoto (ph, name) {
 function renderLinks (c) {
   const box = $('cardLinks'), wb = window.SkyviewWayback;
   box.replaceChildren(...c.links.map(l => { const a = el('a', '', l.text); a.href = l.href; return a; }));
+  box.classList.remove('has-wb');
   if (!wb || !map) return;
   wb.sync(c.wayback || null);
   const html = c.wayback ? wb.linkHTML(c.wayback) : '';
-  if (html) { box.insertAdjacentHTML('afterbegin', html); wb.bind(box); }
+  if (html) { box.insertAdjacentHTML('afterbegin', html); wb.bind(box); box.classList.add('has-wb'); }   /* 접힌 카드에서도 버튼을 보이게 */
 }
 function clearWayback () {
   window.SkyviewWayback?.close();
@@ -260,7 +262,7 @@ function clearWayback () {
 
 /* ---------------- 이름 숨기기 ---------------- */
 function renderReveal (on) {
-  document.body.classList.toggle('veiled', veiled());
+  document.body.classList.toggle('veiled', locked());
   $('hideBtn').setAttribute('aria-pressed', String(S.q));
   $('hideBtn').textContent = S.q ? '👁 숨기기 끝내기' : '🙈 이름 숨기기';
   $('reveal').hidden = !S.q; $('revealReset').hidden = !on || !S.step;
@@ -275,7 +277,7 @@ function clearTraces () {
   $('search').value = M().st.query = ''; M().filter();
 }
 function applyVeil () {
-  if (veiled()) {
+  if (locked()) {
     clearTraces();
     M().st.poi = '';
     if (!SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; }
@@ -294,7 +296,7 @@ function reveal () { if (S.step < LAST_STEP) S.step++; if (S.step >= LAST_STEP) 
 /* ---------------- 목록·필터 ---------------- */
 let shown = 60, kbd = -1;
 function renderFilters () {
-  $('filters').replaceChildren(...(veiled() ? [] : M().filters()).map(f => {
+  $('filters').replaceChildren(...(locked() ? [] : M().filters()).map(f => {
     const pick = v => {
       const go = M().setFilter(f.key, v);
       refresh();
@@ -318,7 +320,7 @@ function renderFilters () {
 }
 function renderList () {
   const box = $('list'); box.replaceChildren(); kbd = -1;
-  if (veiled()) return;
+  if (locked()) return;
   $('count').textContent = M().count();
   $('reset').hidden = !M().filterCount() && !M().st.query.trim();
   let left = shown, total = 0;
@@ -383,8 +385,8 @@ async function share () {
 function renderAll () {
   document.body.dataset.mode = S.mode;
   $('tabWorld').setAttribute('aria-pressed', String(S.mode === 'world')); $('tabKorea').setAttribute('aria-pressed', String(S.mode === 'korea'));
-  $('homeBtn').textContent = M().homeLabel; $('search').placeholder = M().searchHint; if (!veiled()) $('search').value = M().st.query;
-  document.querySelectorAll('#baseGrid button, #baseSelect option').forEach(b => { b.disabled = veiled() && !SAFE_BASEMAPS.includes(b.dataset.base || b.value); });
+  $('homeBtn').textContent = M().homeLabel; $('search').placeholder = M().searchHint; if (!locked()) $('search').value = M().st.query;
+  document.querySelectorAll('#baseGrid button, #baseSelect option').forEach(b => { b.disabled = locked() && !SAFE_BASEMAPS.includes(b.dataset.base || b.value); });
   setView(S.view); applyBase(); koreaSettings(); renderFilters(); renderList(); renderCard(); drawMarkers();
   if (map) M().update(map);
   drawLabels();
@@ -403,7 +405,7 @@ function open (mode, { req = null, push = false } = {}) {
     let open14 = null;
     hideNotice();
     if (req) open14 = applyRequest(m, req); else if (S.q) S.step = 0;
-    if (veiled() && !SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; }
+    if (locked() && !SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; }
     if (S.q) m.st.poi = m.st.query = '';
     m.filter(); shown = 60;
     if (map) window.SkyviewWayback.mount({ map, page: mode, setBasemap: id => setBase(id), flyTo: s => map.flyTo({ center: [s.lng, s.lat], zoom: s.zoom, pitch: 0, bearing: 0, duration: 900 }), onChange: () => writeUrl() });
@@ -461,7 +463,7 @@ function toast (t) { $('toast').textContent = t; $('toast').hidden = false; clea
 function koreaSettings () {
   const st = mods.korea.st;
   $('fillToggle').setAttribute('aria-pressed', String(st.fill)); $('labelToggle').setAttribute('aria-pressed', String(st.labels));
-  document.querySelectorAll('#statSeg button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.stat === st.stat)); b.disabled = veiled(); });
+  document.querySelectorAll('#statSeg button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.stat === st.stat)); b.disabled = locked(); });
   document.querySelectorAll('#selSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sel === st.selFill)));
 }
 function koreaChange (key, value) { mods.korea.st[key] = value; koreaSettings(); renderList(); renderCard(); if (map) M().update(map); drawLabels(); writeUrl(); }
@@ -500,13 +502,16 @@ on('search', e => {
     e.preventDefault(); if (!rows.length) return;
     rows[kbd]?.classList.remove('kbd'); kbd = (kbd + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
     rows[kbd].classList.add('kbd'); rows[kbd].scrollIntoView({ block: 'nearest' });
-  } else if (e.key === 'Enter') { e.preventDefault(); const same = r => r.querySelector('b').firstChild.data === e.target.value.trim();   /* 이름이 똑같은 곳 먼저 */
+  } else if (e.key === 'Enter') { e.preventDefault(); const q = e.target.value.trim();
+    /* 이름·별칭·접미사를 뗀 어간·영문명이 똑같은 곳을 먼저 고른다(방향키로 고른 줄이 있으면 그 줄) */
+    if (kbd < 0) { const hit = M().exact(q); if (hit) { select(hit.id, { poi: hit.poi }); return; } }
+    const same = r => r.querySelector('b').firstChild.data === q;   /* 이름이 똑같은 곳 먼저 */
     (rows[kbd] || rows.find(same) || rows[0])?.click(); }
 }, 'keydown');
 document.addEventListener('keydown', e => {
   if ($('help').open) return;
   if (e.key === 'Escape') closeDrops();
-  if (e.key === '/' && !veiled() && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); $('search').focus(); $('search').select(); }
+  if (e.key === '/' && !locked() && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); $('search').focus(); $('search').select(); }
 });
 addEventListener('hashchange', applyLocation); addEventListener('popstate', applyLocation);
 
