@@ -34,11 +34,13 @@
   }
   function fillSize(el) { Object.entries({ x: 0, y: 0, width: 340, height: 296 }).forEach(([k, v]) => el.setAttribute(k, v)); }
 
+  // 지도에 표시할 지점이 있을 때만 '내 선택'을 범례에 넣는다(고른 선택지가 지도 밖이면 숨김)
+  const marked = (w, pick) => w.data.some(p => p.id === pick);
   const legend = (w, on, pick) => h('ul', { class: 'legend' },
     h('li', {}, swatch('dots', WARM[3]), w.layers[0].label + '(진할수록 큼)'),
     on[1] && h('li', {}, swatch('vert', COOL), w.layers[1].label + '(원이 클수록 많음)'),
     on[2] && h('li', {}, h('b', { class: 'house', 'aria-hidden': 'true' }, '⌂'), w.layers[2].label + ' 수(점선은 0)'),
-    pick && h('li', {}, h('i', { class: 'mine', 'aria-hidden': 'true' }), '내 선택'));
+    marked(w, pick) && h('li', {}, h('i', { class: 'mine', 'aria-hidden': 'true' }), '내 선택'));
 
   // 1층과 2층에서 값이 가장 큰 곳을 나란히 놓아 어긋남을 드러낸다
   function contrast(w) {

@@ -83,6 +83,14 @@ test('학생 화면 파일에 교사용 정보·외부 주소·입력칸이 없�
     assert(!/<(?:input|textarea|form)|h\('(?:input|textarea|form)'/.test(text), '입력칸: ' + f);
   }
 });
+test('학생용 source.note에 교사용 메모가 없다', () => {
+  // 학생 화면 ②~④와 인쇄물에 그대로 나오는 문구다. 교사용 메모는 HANDOFF.md 「수업 전에 확인할 것」에만 둔다.
+  const TEACHER = /교사|수업 전 재확인|학생에게 .*묻지|단정 금지|교체|실물 사진|지시서/;
+  for (const code of apps) {
+    const note = json(code).source.note;
+    assert(!TEACHER.test(note), code + ' 교사용 메모: ' + note);
+  }
+});
 test('버전 표기가 한 값으로 맞는다', () => {
   const v = read('js/version.js').match(/APP_VERSION = '([^']+)'/)[1];
   for (const f of ['index.html', 'app.html']) {
