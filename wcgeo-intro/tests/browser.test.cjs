@@ -79,6 +79,8 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
     await layout(p, code + ' ② 열기 전');
     await reveal(p, tap); ok(await p.locator('#next').isEnabled(), code + ' 자료 공개');
     ok((await p.locator('[data-source]').textContent()).includes(app.source.note), code + ' 출처 문구');
+    // 위젯 B: 지도에 표시할 지점이 있는 선택지는 범례에 '내 선택'이 보인다
+    if (app.twist.widget.type === 'B') ok(await p.locator('.legend li', { hasText: '내 선택' }).count() === 1, code + ' 범례 내 선택 표시');
     await layout(p, code + ' ②'); await shot(p, code + '-2');
     await p.locator('#next').tap(); ok(await stages(p) === '0010', code + ' ③'); await layout(p, code + ' ③'); await shot(p, code + '-3');
     ok((await p.locator('#stage').innerText()).includes(app.twist.cause), code + ' 원인 설명');
@@ -120,6 +122,16 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
     ok(await stages(k) === '1000', code + ' 잘못된 저장값은 ①부터'); await k.context().close();
     console.log('통과', code);
   }));
+
+  // 04-03: 지도에 표시할 지점이 없는 '없음'을 고르면 범례에서 '내 선택'을 숨긴다
+  const noPick = await open('app.html?id=04-03');
+  await noPick.locator('[data-choice="c"]').tap(); await noPick.locator('#next').tap();
+  await reveal(noPick, l => l.tap());
+  ok(await noPick.locator('.legend li', { hasText: '내 선택' }).count() === 0, '04-03 없음 범례 내 선택 숨김');
+  ok(await noPick.locator('.legend li').count() === 2, '04-03 없음 범례 항목 2개');
+  await noPick.locator('.toggle').last().tap();
+  ok(await noPick.locator('.legend li').count() === 3 && await noPick.locator('.legend li', { hasText: '내 선택' }).count() === 0, '04-03 없음 3층 범례에도 내 선택 없음');
+  ok(!noPick.noise.length, '04-03 없음 오류: ' + noPick.noise); await noPick.context().close();
 
   const home = await open('index.html');
   ok(await home.locator('#list a').count() === apps.length && await home.locator('#list .badge').count() === apps.length, '목록');
