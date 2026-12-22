@@ -180,6 +180,7 @@ function render(auto){
  if(!parsed.months&&parsed.columns.length>1&&!(parsed.years.length>1&&parsed.columns.length===parsed.years.length&&!nonYear))items.push(multi?`통계 열이 ${parsed.columns.length}개예요. 모든 열을 표에 담고, 대표로 <b>${esc(c.label)}</b>을(를) 보여 줘요. e-GIS에서 원하는 통계 열을 골라 지도를 그리세요.`:`값이 ${parsed.columns.length}종류라서 <b>${esc(c.label)}</b>을(를) 골랐어요. 다르면 아래 ‘바꾸기’에서 고르세요.`);
  for(const p of r.problems)items.push(`${esc(p.source)} (원본 ${p.row}행): ${esc(p.why)}. 원본에 시도 이름이 함께 있는지 확인하세요.`);
  for(const d of r.dup)items.push(`${esc(d.name)}이(가) 두 번 나와요(원본 ${d.row}행)${d.why?' — '+esc(d.why):''}. 연도·성별 같은 조건을 하나만 고르세요.`);
+ for(const t of (r.textValues||[]).slice(0,8))items.push(`${esc(t.name)} (원본 ${t.row}행): 통계값 칸에 숫자가 아닌 ‘${esc(t.raw)}’이(가) 있어요. KOSIS 원본의 그 칸을 확인하고, 표를 고치지 말고 선생님께 보여 주세요.`);
  const cities=r.cityRows.filter(x=>!x.filled),cityGu=new Set(cities.flatMap(x=>x.children));
  const other=r.missing.filter(m=>!cityGu.has(m.name));
  if(cities.length)items.push(`${esc(cities.map(x=>x.city).join('·'))}는 시 전체 값만 있어서 구 ${cityGu.size}곳이 빈칸이에요. 아래 ‘바꾸기’에서 <b>시군 229</b> 지도를 고르면 시 하나로 칠할 수 있어요.`);

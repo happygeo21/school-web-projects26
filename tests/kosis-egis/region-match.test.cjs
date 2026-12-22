@@ -122,4 +122,9 @@ ok('빈칸이 대부분인 통계 열도 숫자·결측 표시가 있으면 전�
  const p=M.parse(rows,ref,sref);assert.ok(p.ok,p.error);assert.equal(p.columns.length,2);assert.equal(p.columns[1].name,'2024 · 발전');
  const b=M.build(p);assert.equal(b.metrics.length,2);assert.equal(b.metrics[1].valid,1);assert.equal(b.metrics[1].blank,16);assert.equal(b.metrics[1].total,17);
 });
+ok('숫자도 결측 표시도 아닌 값: 중단하고 어느 지역·행·값 때문인지 돌려줌',()=>{
+ const rows=[['시도명','지역명','2024'],['전라남도','목포시','21.2'],['전라남도','화순군','약 30'],['전라남도','나주시','-']];
+ const p=M.parse(rows,ref,sref);assert.ok(p.ok,p.error);const b=M.build(p);
+ assert.equal(b.status,'stop');assert.deepEqual(b.textValues,[{row:3,name:'화순군',raw:'약 30'}]);
+});
 console.log(`region-match: ${n} tests passed`);
