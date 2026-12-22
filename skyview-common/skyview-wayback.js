@@ -13,11 +13,11 @@ const SKYVIEW_WAYBACK = {
   /* 판별 원본 출처 문구는 확인하지 못해(공식 메타데이터 서버 접속 불가) 서비스 이름과 Esri 표기만 적는다 */
   credit: 'Powered by Esri · World Imagery Wayback(2014-02-20 판) · Source: Esri and its imagery providers',
   sites: [
-    { page: 'world', key: 'singapore', name: '투아스 항만 매립지', lat: 1.2415568, lng: 103.6161910, zoom: 14.2,
+    { page: 'world', key: 'singapore', alias: ['tuas'], name: '투아스 항만 매립지', lat: 1.2415568, lng: 103.6161910, zoom: 14.2,
       src: 'OSM way/1004233257 · Tuas Mega Port, Singapore',
       note: '바다를 메워 새 컨테이너 항만(투아스 항)을 만들고 있습니다. 2014년 판에서는 바다였던 곳이 지금은 부두와 야적장입니다.',
       q: '좁은 국토의 싱가포르는 왜 바다를 메워 항만을 서쪽 끝 투아스로 모으고 있을까?' },
-    { page: 'korea', key: '36110', name: '세종 행정중심복합도시', lat: 36.5039066, lng: 127.2644961, zoom: 14.0,
+    { page: 'korea', key: '36110', alias: ['36'], name: '세종 행정중심복합도시', lat: 36.5039066, lng: 127.2644961, zoom: 14.0,
       src: 'OSM node/3817526666 · 정부세종청사, 세종특별자치시 어진동',
       note: '정부세종청사 주변입니다. 2014년 판에서는 공사 중인 땅과 논밭이 많았고, 지금은 아파트 단지와 도로망이 들어섰습니다. 2014년 판 일부에는 흑백·저해상도 영상이 섞여 있습니다.',
       q: '행정 기능을 옮겨 만든 신도시는 10여 년 동안 토지 이용이 어떻게 바뀌었을까?' },
@@ -35,7 +35,8 @@ const SkyviewWayback = (function () {
   let panel = null;
   const LAYER = 'wayback-past', SRC = 'wayback-past';
 
-  function siteFor (page, key) { return SKYVIEW_WAYBACK.sites.find(s => s.page === page && s.key === key) || null; }
+  /* key: 대상의 데이터 코드, alias: 같은 대상을 가리키는 다른 코드(투아스 도시 → 싱가포르 비교, 세종특별자치시 시·도 → 세종시) */
+  function siteFor (page, key) { return SKYVIEW_WAYBACK.sites.find(s => s.page === page && (s.key === key || (s.alias || []).includes(key))) || null; }
   function esc (s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 
   function css () {
@@ -190,8 +191,8 @@ const SkyviewWayback = (function () {
       if (!root) return;
       root.querySelectorAll('.wb-open').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(siteFor(ctx.page, a.dataset.wb)); }));
     },
-    /* 다른 곳을 고르면 비교를 닫는다 */
-    sync (key) { if (active && active.key !== key) close(); },
+    /* 다른 곳을 고르면 비교를 닫는다(alias로 열린 같은 대상은 그대로 둔다) */
+    sync (key) { const s = ctx && key ? siteFor(ctx.page, key) : null; if (active && (!s || s.key !== active.key)) close(); },
     open (key, mix) { open(ctx ? siteFor(ctx.page, key) : null, mix); },
     /* 공유 링크에 담을 현재 상태(열려 있지 않으면 null) */
     state () { return active && panel ? { key: active.key, mix: Number(panel.querySelector('#wbRange').value) } : null; },

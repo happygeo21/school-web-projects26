@@ -138,6 +138,51 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
       const p = await o(APP + u); await ready(p); await p.fill('#search', q); await p.press('#search', 'Enter'); assert.equal(await name(p), q);
     }
   });
+  await check('접미사를 빼고 친 지명도 Enter로 그곳이 열린다 (한국·세계)', async o => {
+    for (const [q, n] of [['제주', '제주특별자치도'], ['세종', '세종특별자치시'], ['춘천', '춘천시'], ['양주', '양주시'], ['포항', '포항시'], ['성남', '성남시'], ['화성시', '화성특례시']]) {
+      const p = await o(APP + '#mode=korea'); await ready(p, 'korea');
+      await p.fill('#search', q); await p.press('#search', 'Enter'); await p.waitForTimeout(120); assert.equal(await name(p), n, '한국 검색 ' + q);
+    }
+    for (const [q, n] of [['Nice', '니스'], ['Ur', '우르']]) {
+      const p = await o(APP); await ready(p, 'world');
+      await p.fill('#search', q); await p.press('#search', 'Enter'); await p.waitForTimeout(120); assert.equal(await name(p), n, '세계 검색 ' + q);
+    }
+  });
+  await check('3/3 이름을 공개해도 숨기기 끝내기 전까지 목록·지명·배경지도 잠금을 유지한다', async o => {
+    for (const u of ['#city=paris', '#r=12760']) {
+      const p = await o(APP + u); await ready(p); await p.waitForTimeout(300);
+      await p.click('#hideBtn'); for (let i = 0; i < 3; i++) await p.click('#revealNext'); await p.waitForTimeout(400);
+      assert.notEqual(await name(p), '어디일까요?', u);
+      assert(await p.evaluate(() => document.body.classList.contains('veiled')), u + ' body.veiled 유지');
+      assert.equal(await p.locator('#list .row').count(), 0, u + ' 목록 잠금');
+      assert.equal(await p.evaluate(() => document.querySelectorAll('#labels button').length), 0, u + ' 지명 라벨 잠금');
+      assert(await p.locator('#baseSelect option[value=osm]').isDisabled(), u + ' 배경지도 잠금');
+      await p.click('#nextBtn'); assert.equal(await name(p), '어디일까요?', u + ' 다음 문제는 다시 숨김');
+      await p.click('#hideBtn'); assert(await p.locator('#list .row').count() > 0, u + ' 숨기기 끝내면 목록 복귀');
+    }
+  });
+  await check('광명시 2단계는 관광명소 그대로, 1단계 국가·권역은 토큰 전체를 가린다', async o => {
+    const gm = await o(APP + '#r=41210'); await ready(gm, 'korea'); await gm.click('#hideBtn'); await gm.click('#revealNext'); await gm.click('#revealNext'); await gm.waitForTimeout(200);
+    const facts = await gm.textContent('#cardFacts'); assert(facts.includes('관광명소'), facts); assert(!/관\s*○+소/.test(facts), facts);
+    const country = async p => (await p.textContent('#cardCountry')).replace(/^🇰🇷\s*/, '').trim();
+    const T = [['#city=porto', '○○ · 유럽'], ['#city=algiers', '○○ · 아프리카'], ['#r=36110', '대한민국 · ○○ · 충청권'], ['#r=50', '대한민국 · 호남권'], ['#r=50110', '대한민국 · ○○ · 호남권'], ['#r=51', '대한민국 · ○○']];
+    for (const [u, want] of T) {
+      const p = await o(APP + u); await ready(p); await p.click('#hideBtn'); await p.click('#revealNext'); await p.waitForTimeout(200);
+      assert.equal(await country(p), want, u); assert(!(await p.textContent('#cardCountry')).includes('(제주 포함)'), u);
+      if (u === '#city=porto') { await p.click('#revealNext'); assert((await p.textContent('#cardNote')).includes('○○ 제2의 도시'), await p.textContent('#cardNote')); assert(!(await p.textContent('#cardNote')).includes('○○갈')); }
+    }
+  });
+  await check('투아스·세종특별자치시에서 2014년 위성 비교가 열리고, 모바일 접힘 카드에도 버튼이 보인다', async o => {
+    for (const [u, mode, label] of [['#city=tuas', 'world', '투아스 항만 매립지'], ['#r=36', 'korea', '세종 행정중심복합도시']]) {
+      const p = await o(APP + u); await ready(p, mode); await p.waitForTimeout(200);
+      assert.equal(await p.locator('.wb-open').count(), 1, u + ' 비교 버튼'); assert((await p.textContent('.wb-open')).includes(label), u);
+      await p.click('.wb-open'); assert.match(await hash(p), /wb=0/, u + ' 비교 열기'); await p.click('#wbClose');
+    }
+    const m = await o(APP + '#city=singapore', { size: [390, 844], touch: true }); await ready(m, 'world'); await m.waitForTimeout(300);
+    assert(await m.evaluate(() => document.body.classList.contains('folded')), '모바일 접힘 카드');
+    assert(await m.locator('.wb-open').isVisible(), '접힘 카드에서도 비교 버튼 노출');
+    await m.click('.wb-open'); assert(await m.locator('#wbPanel').isVisible(), '모바일 비교창');
+  });
   await check('이름을 공개한 뒤 다음 문제로 가면 앞 문제의 비교창·말풍선이 남지 않는다', async o => {
     const p = await o(APP + '#city=singapore'); await ready(p); await p.click('#hideBtn'); for (let i = 0; i < 3; i++) await p.click('#revealNext');
     await p.click('.wb-open'); await p.evaluate(() => new maplibregl.Popup().setLngLat([103, 1]).setText('경부선').addTo(__skyview.map)); await p.click('#nextBtn');

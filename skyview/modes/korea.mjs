@@ -39,6 +39,9 @@ const AREAS = ['sgg-fill', 'sgg-line-casing', 'sgg-line', 'sgg-sel', 'sgg-sel-gl
 const POINTS = ['reg-sel', 'reg-r2', 'reg-r3', 'reg-r4', 'poi-dots'];
 
 const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s·.,\-_()[\]{}'"’`~!?/:;+&|<>]+/g, '');
+/* '화성특례시'→'화성', '제주특별자치도'→'제주', '부산진구'→'부산진'처럼 행정구역 접미사를 뗀 어간 */
+const STEM = /^([가-힣]{2,}?)(?:특별자치시|특별자치도|통합특별시|특별시|광역시|특례시|시|군|구|도)$/;
+const stem = v => { const n = norm(v); const m = n.match(STEM); return m ? m[1] : n; };
 const isStop = p => p.cat === 'transit' && (p.sub === 'station' || p.sub === 'hsr');
 export const poiLabel = p => (isStop(p) ? p.name + '역' : p.name);
 const pct = (v, sign) => (sign ? (v > 0 ? '+' : v < 0 ? '−' : '') : '') + Math.abs(v).toFixed(1) + '%';
@@ -65,7 +68,7 @@ export function koreaCard (u, { stats, photo = null, links = [], questions = [],
     sources: [...(v ? [`인구 · 행정안전부 주민등록 인구(${stats.meta.date}), 증감은 ${stats.meta.base} 대비`] : []), '면적·경계 · 통계청 SGIS 기반 vuski/admdongkor(2026-10-01 기준)',
       ...(!sido ? ['현장 · 문화체육관광부·한국관광공사 · 해양수산부 · 산업통상자원부·한국산업단지공단 · 블루리본 서베이 · 소상공인시장진흥공단 · 한국문화정보원'] : [])],
     pois: sido ? [] : pois.slice().sort((a, b) => (a.rank || 3) - (b.rank || 3)).map(p => ({ id: p.id, icon: p.icon, name: poiLabel(p) })),
-    photo, links, gmap: { name: (u.sido ? u.sido + ' ' : '') + u.name, lat: u.cy, lng: u.cx, zoom: gmapZoom(u.area) }, wayback: sido ? '' : u.code
+    photo, links, gmap: { name: (u.sido ? u.sido + ' ' : '') + u.name, lat: u.cy, lng: u.cx, zoom: gmapZoom(u.area) }, wayback: u.code
   };
 }
 
@@ -85,7 +88,7 @@ export function createKorea (env) {
     poiById = new Map(pois.map(p => [p.id, p]));
     bySgg = new Map(sggs.map(u => [u.code, []]));
     pois.forEach(p => bySgg.get(p.code)?.push(p));
-    index = new Map(all.map(u => [u.code, norm([u.name, u.short || byCode.get(u.si)?.short, u.sido, (u.alias || []).join(' '), REGION[u.region].name, (u.gu || []).join(' '),
+    index = new Map(all.map(u => [u.code, norm([u.name, u.short || byCode.get(u.si)?.short, u.sido, (u.alias || []).join(' '), REGION[u.region].short, (u.gu || []).join(' '),
       (bySgg.get(u.code) || []).map(p => p.name + ' ' + poiLabel(p) + ' ' + p.note).join(' ')].join(' '))]));
     filter();
   }
@@ -105,6 +108,17 @@ export function createKorea (env) {
       return q.every(p => index.get(u.code).includes(p));
     });
   }
+  /* Enter를 누르면 여는 곳: 이름·별칭·시·도 약칭·접미사를 뗀 어간이 검색어와 똑같은 항목을 전체 결과에서 찾는다
+     ('제주'→제주특별자치도, '세종'→세종특별자치시, '화성시'→화성특례시) */
+  function exact (query) {
+    const q = norm(query), qs = stem(query);
+    if (!q) return null;
+    const hit = items.find(u => norm(u.name) === q)
+      || items.find(u => (u.short && norm(u.short) === q) || (u.alias || []).some(a => norm(a) === q))
+      || items.find(u => { const s = stem(u.name); return s.length >= 2 && (s === q || s === qs); });
+    return hit ? { id: hit.code, poi: '' } : null;
+  }
+
   const units = () => items.filter(u => u.code.length === 5);
 
   function filters () {
@@ -149,7 +163,8 @@ export function createKorea (env) {
         return q.every(x => hay.includes(x)) && q.some(x => nm.includes(x));
       }).sort((a, b) => (a.rank || 3) - (b.rank || 3));
       /* '화순'처럼 지역 이름이 맞으면 지역을 먼저, 현장을 뒤에 둔다 */
-      const named = items.some(u => q.every(x => norm(u.name).includes(x)));
+      const named = items.some(u => q.every(x => norm(u.name).includes(x) || (u.short && norm(u.short).includes(x))
+        || (u.alias || []).some(a => norm(a).includes(x)) || stem(u.name) === stem(x)));
       if (hits.length) out[named ? 'push' : 'unshift']({ title: '현장 포인트', sub: hits.length + '곳', rows: hits.slice(0, 8).map(p => ({ id: p.code, poi: p.id, name: poiLabel(p), en: '',
         sub: byCode.get(p.code).sido + ' ' + byCode.get(p.code).name, badge: CAT[p.cat][0].split('·')[0], color: CAT[p.cat][1] })) });
     }
@@ -364,7 +379,7 @@ export function createKorea (env) {
 
   const spot = () => { const u = byCode.get(st.id); return [u.cx, u.cy]; };
 
-  return { mode: 'korea', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois: markers, camera, legendHTML,
+  return { mode: 'korea', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois: markers, camera, legendHTML, exact,
     home: { center: [127.55, 35.95], zoom: 6.55 }, minZoom: 5, terrain: false, searchHint: '시·도·시군구·명소·역 검색 (예: 불국사)', homeLabel: '🇰🇷 전국',
     resolve: req => resolveKorea(req, { sido: sidos, sgg: sggs, pois }), ids: () => all.map(u => u.code), order: () => items.map(u => u.code),
     count: () => `시·군·구 ${units().length}곳`,

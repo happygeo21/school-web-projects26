@@ -14,6 +14,8 @@ const DOTS = [['city-r1', 1, 0], ['city-r2', 2, 2.2], ['city-r3', 3, 3.4], ['cit
 const NONE = '__none__';
 /* 설명문에 함께 적힌 새 이름·옛 이름 — 이름을 숨길 때 같이 가린다 */
 const OLD_NAME = { kyiv: ['키예프'], hochiminh: ['사이공'], portelizabeth: ['그케베라'], luxor: ['테베'], newdelhi: ['델리'], budapest: ['페스트'], guangzhou: ['캔톤'] };
+/* 도시 이름이 나라 이름 속에 들어가 일부만 가리면 빈칸 채우기가 되는 곳 — 나라 이름을 통째로 가린다 */
+const NAME_PARTS = { porto: ['포르투갈'], algiers: ['알제리'] };
 
 const norm = v => String(v == null ? '' : v).toLowerCase().replace(/[\s\u00b7.,\-_()[\]{}'"’`~!?/:;+&|<>]+/g, '');
 const words = v => String(v == null ? '' : v).toLowerCase().split(/[\s\u00b7.,\-_()[\]{}'"’`~!?/:;+&|<>]+/).filter(Boolean);
@@ -34,7 +36,7 @@ function nations (codes) {
 export function worldCard (c, { country, continent, photo = null, links = [], questions = [] }) {
   const g = unChange(c);
   return {
-    mode: 'world', name: c.name, en: c.en, aliases: [...(c.un ? [c.un.n] : []), ...(OLD_NAME[c.id] || [])], flag: country.flag,
+    mode: 'world', name: c.name, en: c.en, aliases: [...(c.un ? [c.un.n] : []), ...(OLD_NAME[c.id] || []), ...(NAME_PARTS[c.id] || [])], flag: country.flag,
     country: country.name + (continent && continent !== country.name ? ' · ' + continent : ''),
     badge: c.badge, badgeKind: GROUP[c.type], short: c.short, note: c.note,
     facts: c.un ? [
@@ -84,6 +86,16 @@ export function createWorld (env) {
     return st.query.trim().split(/\s+/).map(norm).filter(Boolean).every(p => w.some(x => x.includes(p)));
   }
   function filter () { items = D.items.filter(match); }
+
+  /* Enter를 눌렀을 때 여는 도시: 이름·영문명·별칭이 검색어와 똑같은 도시를 먼저 찾는다(Nice→니스, Ur→우르) */
+  function exact (query) {
+    const q = norm(query);
+    if (!q) return null;
+    const alias = c => [...(c.un ? [c.un.n] : []), ...(OLD_NAME[c.id] || []), ...(NAME_PARTS[c.id] || [])];
+    const hit = items.find(c => norm(c.name) === q) || items.find(c => norm(c.en) === q)
+      || items.find(c => alias(c).some(a => norm(a) === q));
+    return hit ? { id: hit.id, poi: '' } : null;
+  }
 
   function filters () {
     const label = new Set(D.countries.map(c => c.code));
@@ -190,7 +202,7 @@ export function createWorld (env) {
 
   const spot = () => { const c = byId.get(st.id); return [c.lng, c.lat]; };
 
-  return { mode: 'world', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois, camera,
+  return { mode: 'world', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois, camera, exact,
     home: { center: [22, 18], zoom: 1.2 }, minZoom: 0, terrain: true, searchHint: '도시·명소·국가 검색 (예: 뉴욕, 에펠탑)', homeLabel: '🌍 전체',
     resolve: req => resolveWorld(req, D.items), ids: () => D.items.map(c => c.id), order: () => items.map(c => c.id),
     count: () => `${nations(new Set(items.map(c => c.c)))} · ${items.length}곳`, urlState: () => ({}), applyReq () {}, legendHTML: () => '' };
