@@ -8,7 +8,7 @@ const POI_CATS = ['tour', 'food', 'film', 'ind', 'transit'];
 const STATS = ['pop', 'aged', 'chg'];
 const REGIONS = ['sudogwon', 'gangwon', 'chungcheong', 'honam', 'yeongnam'];
 const KOREA_KEYS = ['r', 'rg', 'cat', 'st'];
-export const KNOWN_KEYS = ['mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st'];
+export const KNOWN_KEYS = ['q', 'mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st'];
 
 const isMode = m => m === 'world' || m === 'korea';
 const oneOf = (list, v) => (list.includes(v) ? v : '');
@@ -18,7 +18,12 @@ export function safeDecode (s) {
   try { return decodeURIComponent(s); } catch { return s; }
 }
 
+/* q=이름 숨기기 코드(core/question.mjs). 코드만 있고 도시가 없으면 'w'·'k' 한 글자 */
+const Q_CODE = /^[wk]([0-9a-z]{7})?$/;
+const modeFromQ = p => (Q_CODE.test(p.get('q') || '') ? (p.get('q')[0] === 'k' ? 'korea' : 'world') : '');
+
 function modeFromKeys (p) {
+  if (modeFromQ(p)) return modeFromQ(p);
   const korea = KOREA_KEYS.some(k => p.get(k));
   const world = !!p.get('city');
   if (korea && world) return isMode(p.get('mode')) ? p.get('mode') : 'world';
@@ -60,7 +65,9 @@ export function route (hash, search = '') {
       p = merged; mode = qMode; source = 'query';
     } else mode = DEFAULTS.mode;
   }
-  const out = { mode, source, ...common(p) };
+  const out = { mode, source, q: modeFromQ(p) ? p.get('q') : '', ...common(p) };
+  /* 숨기기 주소에 도시 이름이 섞여 있어도 코드만 따른다 */
+  if (out.q) return { ...out, key: '', poi: '', wb: null, ...(mode === 'korea' ? { rg: '', cat: '', st: '' } : {}) };
   if (mode === 'world') out.key = bare || p.get('city') || '';
   else Object.assign(out, {
     key: bare || p.get('r') || '', rg: oneOf(REGIONS, p.get('rg')),
@@ -99,6 +106,12 @@ export function resolveKorea (req, { sido, sgg, pois }) {
 /* 기존 두 앱과 같은 항목·순서로 쓴다. 어느 지도인지 드러나지 않을 때만 mode 를 붙인다 */
 export function buildHash (s) {
   const p = new URLSearchParams();
+  if (s.q) {
+    p.set('q', s.q);
+    if (s.base && s.base !== DEFAULTS.base) p.set('base', s.base);
+    if (s.view && s.view !== DEFAULTS.view) p.set('view', s.view);
+    return p.toString();
+  }
   const korea = s.mode === 'korea';
   if (s.id) p.set(korea ? 'r' : 'city', s.id);
   if (s.id && s.poi) p.set('poi', s.poi);

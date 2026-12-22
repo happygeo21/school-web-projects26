@@ -1,0 +1,177 @@
+/* 통합 화면 브라우저 시험. 공개 목록에 있는 파일만 내주는 서버로 열어 누락도 함께 잡는다.
+   지도 엔진은 설치본, 타일은 빈 그림으로 바꿔 외부 서버 상태와 상관없이 같은 결과가 나온다. */
+const { chromium } = require('playwright');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const ROOT = path.resolve(__dirname, '../..'), PRE = '/school-web-projects26/';
+const allowed = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/public-files.json'), 'utf8')).files);
+const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.geojson': 'application/geo+json' };
+const server = http.createServer((q, r) => {
+  let f = decodeURIComponent(q.url.split('?')[0]);
+  if (!f.startsWith(PRE)) { r.writeHead(404).end(); return; }
+  f = f.slice(PRE.length); if (!f || f.endsWith('/')) f += 'index.html';
+  if (!allowed.has(f)) { r.writeHead(404).end(); return; }
+  r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(path.join(ROOT, f)));
+});
+const lib = f => fs.readFileSync(path.join(__dirname, 'node_modules/maplibre-gl/dist', f));
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const SHOTS = process.env.SKYVIEW_SHOTS;
+
+(async () => {
+  await new Promise(ok => server.listen(0, ok));
+  const BASE = `http://localhost:${server.address().port}${PRE}`, APP = 'skyview/';
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+  let failed = 0, passed = 0;
+  async function open (url, { size = [1280, 800], touch = false, route, expectNoise = false } = {}) {
+    const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, permissions: ['clipboard-read', 'clipboard-write'] });
+    const p = await ctx.newPage(); p.noise = []; p.reqs = [];
+    p.on('pageerror', e => p.noise.push('오류 ' + e.message));
+    p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message|WebGL/.test(m.text())) p.noise.push(m.type() + ' ' + m.text()); });
+    p.on('request', r => p.reqs.push(r.url()));
+    await p.route(u => u.hostname !== 'localhost', r => {
+      const u = r.request().url();
+      if (u.endsWith('maplibre-gl.js')) return r.fulfill({ contentType: 'text/javascript', body: lib('maplibre-gl.js') });
+      if (u.endsWith('maplibre-gl.css')) return r.fulfill({ contentType: 'text/css', body: lib('maplibre-gl.css') });
+      return r.fulfill({ contentType: 'image/png', body: PNG, headers: { 'access-control-allow-origin': '*' } });
+    });
+    if (route) await route(p);
+    await p.goto(BASE + url); p.quiet = !expectNoise;
+    return p;
+  }
+  const ready = async (p, mode) => { await p.waitForFunction(m => window.__skyview?.ready && (!m || window.__skyview.mode === m), mode, { timeout: 30000 }); await p.waitForTimeout(250); };
+  const bounds = p => p.waitForFunction(() => window.__skyview.map?.getLayer('sgg-fill'), null, { timeout: 30000 });
+  const hash = p => p.evaluate(() => decodeURIComponent(location.hash)), name = p => p.textContent('#cardName');
+  const korea = p => p.reqs.filter(u => u.includes('/korea-city-skyview/'));
+  const shot = (p, n) => SHOTS && p.screenshot({ path: path.join(SHOTS, n + '.png') });
+  async function check (title, f) {
+    const pages = []; const o = async (...a) => { const p = await open(...a); pages.push(p); return p; };
+    try { await f(o); for (const p of pages) if (p.quiet) assert.deepEqual(p.noise, [], '콘솔'); passed++; console.log('통과', title); }
+    catch (e) { failed++; console.log('실패', title, '\n   ', String(e.message).slice(0, 900)); }
+    for (const p of pages) await p.context().close();
+  }
+
+  await check('세계 첫 화면: 한국 자료 요청 0건', async o => {
+    const p = await o(APP); await ready(p, 'world'); await p.waitForTimeout(600);
+    assert.deepEqual(korea(p), []); assert.equal(await hash(p), '');
+    assert(await p.evaluate(() => __skyview.labels) > 0); await shot(p, 'world');
+  });
+  await check('새로고침 없이 오가고 보던 곳을 기억한다', async o => {
+    const p = await o(APP + '#city=paris'); await ready(p, 'world'); await p.evaluate(() => { window.same = 1; });
+    await p.click('#tabKorea'); await ready(p, 'korea'); await bounds(p);
+    assert.equal(await hash(p), '#mode=korea');
+    assert.equal(p.reqs.filter(u => u.includes('rail-lines')).length, 0, '철도는 켤 때만');
+    await p.fill('#search', '화순'); await p.press('#search', 'Enter'); assert.equal(await name(p), '화순군'); await p.waitForTimeout(1100); await shot(p, 'korea');
+    await p.click('#tabWorld'); await ready(p, 'world'); assert.equal(await name(p), '파리');
+    await p.click('#tabKorea'); await ready(p, 'korea'); assert.equal(await name(p), '화순군'); assert.equal(await hash(p), '#r=12760');
+    assert.equal(await p.evaluate(() => window.same), 1);
+    for (const f of ['korea-data.js', 'korea-sgg.geojson', 'world-data.js']) assert.equal(p.reqs.filter(u => u.includes(f)).length, 1, f + ' 한 번만');
+    assert.equal(await p.evaluate(() => !!__skyview.map.getSource('cities')), false, '세계 레이어 정리');
+  });
+  await check('기존·새 주소를 읽고 정리한다', async o => {
+    const T = [['#city=paris', '파리', '#city=paris'], ['#paris', '파리', '#city=paris'], ['index.html#city=paris&poi=paris-1&base=terrain&view=3d', '파리', '#city=paris&poi=paris-1&base=terrain&view=3d'],
+      ['?mode=world&city=paris&utm=x', '파리', '#city=paris'], ['#r=12760', '화순군', '#r=12760'], ['#12760', '화순군', '#r=12760'], ['#' + encodeURIComponent('화순군'), '화순군', '#r=12760'], ['?r=12760', '화순군', '#r=12760'],
+      ['#rg=honam&cat=tour&st=aged', '호남권(제주 포함)', '#rg=honam&cat=tour&st=aged'], ['#city=none', '🌍 세계 지도', ''], ['#r=99999', '🇰🇷 대한민국', '#mode=korea'], ['#100%', '🌍 세계 지도', ''],
+      ['#city=singapore&wb=40', '싱가포르', '#city=singapore&wb=40'], ['#r=36110&wb=0', '세종시', '#r=36110&wb=0']];
+    for (const [u, n, h] of T) {
+      const p = await o(APP + u); await ready(p); await p.waitForTimeout(150);
+      assert.equal(await name(p), n, u); assert.equal(await hash(p), h, u);
+      if (u.includes('utm')) assert.equal(await p.evaluate(() => location.search), '?utm=x');
+      if (u.includes('none')) assert.match(await p.textContent('#notice'), /찾지 못해/);
+      await p.reload(); await ready(p); await p.waitForTimeout(150); assert.equal(await name(p), n, '새로고침 ' + u); assert.equal(await hash(p), h);
+    }
+  });
+  await check('동명 지명은 고르게 한다', async o => {
+    const p = await o(APP + '#' + encodeURIComponent('중구')); await ready(p, 'korea');
+    assert.equal(await p.locator('#notice button').count(), 6); await p.click('#notice button >> nth=1'); assert.equal(await hash(p), '#r=26110');
+  });
+  await check('뒤로·앞으로 가기', async o => {
+    const p = await o(APP + '#city=paris'); await ready(p); await p.click('#nextBtn'); const h = await hash(p); assert.notEqual(h, '#city=paris');
+    await p.click('#tabKorea'); await ready(p, 'korea'); await p.goBack(); await ready(p, 'world'); assert.equal(await hash(p), h);
+    await p.goBack(); await p.waitForTimeout(400); assert.equal(await name(p), '파리'); await p.goForward(); await p.waitForTimeout(400); assert.equal(await hash(p), h);
+  });
+  await check('이름 숨기기: 문서·주소 어디에도 이름이 없고 국가 → 설명 → 이름 순서', async o => {
+    const T = [['#city=paris&base=osm', ['파리', 'Paris', 'paris'], '프랑스', '○○ 분지'], ['#city=singapore', ['싱가포르', 'singapore', '투아스'], '○○', '항'], ['#r=12760', ['화순', '12760'], '전남광주통합특별시', '787.6'], ['#r=26', ['부산', '"26"'], '영남권', '㎢']];
+    for (const [u, words, country, note] of T) {
+      const p = await o(APP + u); await ready(p); if (u.includes('r=')) await bounds(p); await p.waitForTimeout(400);
+      await p.click('#hideBtn'); await p.waitForTimeout(200);
+      const dom = () => p.evaluate(() => { const d = document.documentElement.cloneNode(true); d.querySelectorAll('#help,script,style,head').forEach(x => x.remove()); return d.outerHTML + location.href; });
+      const clean = async s => { const t = await dom(); for (const w of words) assert(!t.includes(w), `${u} ${s}단계 '${w}' 노출: ${t.slice(Math.max(0, t.indexOf(w) - 120), t.indexOf(w) + 60)}`); };
+      await clean(0); assert.equal(await name(p), '어디일까요?'); assert.equal(await p.textContent('#cardCountry'), ''); assert.equal(await p.textContent('#cardNote') + await p.textContent('#cardFacts'), '');
+      assert.match(await hash(p), /^#q=[wk][0-9a-z]{7}$/); assert.equal(await p.inputValue('#baseSelect'), 'sat'); assert(await p.locator('#baseSelect option[value=osm]').isDisabled());
+      if (u.includes('paris')) await shot(p, 'hide0');
+      assert.match(await p.textContent('#revealNext'), /국가 공개/); await p.click('#revealNext'); await clean(1);
+      assert((await p.textContent('#cardCountry')).includes(country)); assert.equal(await p.textContent('#cardNote') + await p.textContent('#cardFacts'), '');
+      assert.match(await p.textContent('#revealNext'), /설명 공개/); await p.click('#revealNext'); await clean(2);
+      assert((await p.textContent('#cardNote') + await p.textContent('#cardFacts')).includes(note)); if (u.includes('paris')) await shot(p, 'hide2');
+      assert.match(await p.textContent('#revealNext'), /이름 공개/); await p.click('#revealNext'); assert.notEqual(await name(p), '어디일까요?');
+      await p.click('#nextBtn'); assert.equal(await name(p), '어디일까요?', '다음 문제는 다시 숨김'); await p.click('#prevBtn'); await clean(0);
+      await p.click('#shareBtn'); const link = await p.evaluate(() => navigator.clipboard.readText()); assert.match(link, /\/skyview\/#q=[wk]\w{7}$/);
+      const q = await o(APP + link.split('/skyview/')[1]); await ready(q); assert.equal(await name(q), '어디일까요?'); assert(!(await q.evaluate(() => document.querySelector('#stage').outerHTML)).includes(words[0]), '공유 링크');
+      await p.click('#hideBtn'); assert.notEqual(await name(p), '어디일까요?'); if (u.includes('osm')) assert.equal(await p.inputValue('#baseSelect'), 'osm', '배경지도 복원');
+    }
+  });
+  await check('숨긴 채 모드를 바꾸면 새 지도에서도 숨긴다', async o => {
+    const p = await o(APP + '#q=w'); await ready(p, 'world'); assert(await p.locator('#list .row').count() === 0);
+    await p.click('#tabKorea'); await ready(p, 'korea'); await bounds(p); assert.equal(await p.evaluate(() => document.querySelectorAll('#labels button').length), 0);
+    await p.click('#nextBtn'); assert.equal(await name(p), '어디일까요?'); assert.match(await hash(p), /^#q=k/); await p.waitForTimeout(1100); await shot(p, 'hideK');
+  });
+  await check('늦게 온 한국 자료는 세계 화면에 적용되지 않는다', async o => {
+    const p = await o(APP, { route: p => p.route('**/korea-*', async r => { await new Promise(k => setTimeout(k, 900)); await r.continue(); }) }); await ready(p, 'world');
+    await p.click('#tabKorea'); await p.waitForTimeout(200); await p.evaluate(() => { location.hash = 'city=tokyo'; }); await p.waitForTimeout(2600);
+    assert.equal(await p.evaluate(() => __skyview.mode), 'world'); assert.equal(await name(p), '도쿄'); assert.equal(await p.evaluate(() => !!__skyview.map.getSource('sgg')), false);
+    await p.click('#tabKorea'); await ready(p, 'korea'); await p.waitForTimeout(100); await p.click('#tabWorld'); await ready(p, 'world'); await p.waitForTimeout(1500); assert.equal(await p.evaluate(() => !!__skyview.map.getSource('sgg')), false);
+  });
+  await check('자료를 못 받으면 알리고 다시 시도로 복구한다', async o => {
+    let bad = true; const p = await o(APP, { expectNoise: true, route: p => p.route('**/korea-data.js', r => (bad ? r.abort() : r.continue())) }); await ready(p, 'world');
+    await p.click('#tabKorea'); await p.waitForSelector('#notice button'); assert.match(await p.textContent('#notice'), /받지 못했어요/); assert.equal(await p.evaluate(() => __skyview.mode), 'world');
+    bad = false; await p.click('#notice button'); await ready(p, 'korea'); await bounds(p); assert.equal(await name(p), '🇰🇷 대한민국');
+  });
+  await check('지도 엔진이 막혀도 목록·설명·숨기기는 된다', async o => {
+    const p = await o(APP + '#city=paris', { expectNoise: true, route: p => p.route('**/maplibre-gl.js', r => r.abort()) }); await ready(p);
+    assert.equal(await name(p), '파리'); assert(await p.locator('#list .row').count() > 20); await p.click('#hideBtn'); assert.equal(await name(p), '어디일까요?'); await p.click('#tabKorea'); await ready(p, 'korea');
+  });
+  await check('한국 기능: 교통·통계·경계·색·3D', async o => {
+    const p = await o(APP + '#r=12760'); await ready(p, 'korea'); await bounds(p);
+    await p.click('#filters button:has-text("교통")'); await p.waitForFunction(() => __skyview.map.getLayer('rail-hsr')); assert.match(await p.textContent('#legend'), /고속철도/); assert.match(await hash(p), /cat=transit/);
+    await p.click('#filters button:has-text("현장 전체")'); await p.click('#settingsBtn'); await p.click('[data-stat=aged]'); assert.match(await p.textContent('#legend'), /65세 이상/); assert.match(await hash(p), /st=aged/);
+    assert.equal(await p.evaluate(() => __skyview.map.getPaintProperty('sgg-sel', 'fill-opacity')), 0); await p.click('[data-stat=off]'); assert.equal(await p.evaluate(() => __skyview.map.getPaintProperty('sgg-sel', 'fill-opacity')), 0.1);
+    await p.click('[data-sel=off]'); assert.equal(await p.evaluate(() => __skyview.map.getPaintProperty('sgg-sel', 'fill-opacity')), 0); await p.click('#fillToggle'); assert.equal(await p.evaluate(() => __skyview.map.getPaintProperty('sgg-fill', 'fill-opacity')), 0);
+    await p.click('[data-view="3d"]'); await p.waitForTimeout(1100); assert(await p.evaluate(() => __skyview.map.getPitch()) > 40); assert.match(await hash(p), /view=3d/);
+  });
+  await check('세계 기능: 필터·3D 지형·비교 링크·위성 비교', async o => {
+    const p = await o(APP); await ready(p); await p.click('#filters button:has-text("수도")'); assert.match(await p.textContent('#count'), /83곳/); await p.click('#reset'); assert.match(await p.textContent('#count'), /418곳/);
+    await p.evaluate(() => { location.hash = 'city=kyoto'; }); await p.waitForTimeout(400); await p.click('#cardLinks a:has-text("대구")'); await ready(p, 'korea'); assert.equal(await name(p), '대구광역시');
+    await p.evaluate(() => { location.hash = 'city=singapore&view=3d'; }); await ready(p, 'world'); assert(await p.evaluate(() => !!__skyview.map.getTerrain())); await p.click('.wb-open'); assert.match(await hash(p), /wb=0/); await p.click('#wbClose'); assert.doesNotMatch(await hash(p), /wb/);
+  });
+  for (const [w, h] of [[390, 844], [320, 568], [360, 740], [844, 390], [820, 1180], [1180, 820]]) await check(`${w}×${h}: 가로 넘침 0, 단추 44px·화면 안`, async o => {
+    for (const u of ['#city=paris', '#r=12760', '#q=w', '#rg=honam&st=pop']) {
+      const p = await o(APP + u, { size: [w, h], touch: true }); await ready(p); if (/r=|rg=/.test(u)) await bounds(p); await p.waitForTimeout(300);
+      const audit = async where => {
+        await p.waitForTimeout(150);   /* 카드 높이에 맞춰 단추가 옮겨질 시간 */
+        const r = await p.evaluate(() => {
+          const W = innerWidth, H = innerHeight, bad = [];
+          for (const b of document.querySelectorAll('#head button,#head input,#topbar button,#topbar select,#mapBtns button,#cityCard .nav>*,#reveal button,#fold')) {
+            const r = b.getBoundingClientRect(); if (!r.width || getComputedStyle(b).visibility === 'hidden') continue;
+            if (r.left < -0.5 || r.right > W + 0.5 || r.top < -0.5 || r.bottom > H + 0.5 || r.height < 43.5) bad.push((b.id || b.textContent) + JSON.stringify([r.left, r.top, r.right, r.bottom].map(Math.round)));
+            else { const t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (!b.contains(t) && !document.body.matches('.list-open,.filters-open')) bad.push((b.id || b.textContent) + ' 가려짐:' + (t?.id || t?.className)); }
+          }
+          return { over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - W, bad };
+        });
+        assert(r.over <= 0, `${u} ${where} 가로 넘침 ${r.over}px`); assert.deepEqual(r.bad, [], `${u} ${where}`);
+      };
+      await audit('처음'); await shot(p, `m${w}-${u.replace(/\W/g, '')}`);
+      if (await p.locator('#fold').isVisible()) { await p.click('#fold'); await audit('펼침'); }
+      if (!u.includes('q=')) { await p.click('#filterBtn'); await audit('필터'); await p.click('#filterBtn'); await p.click('#listBtn'); await audit('목록'); await p.click('#listClose'); await p.click('#hideBtn'); await audit('숨김'); if (u !== '#rg=honam&st=pop') { await p.click('#revealNext'); await p.click('#revealNext'); await p.waitForTimeout(1100); await audit('설명 공개');
+          const v = await p.evaluate(at => { const q = __skyview.map.project(at), c = document.querySelector('#cityCard').getBoundingClientRect(), n = document.querySelector(document.querySelector('#cardNote').textContent ? '#cardNote' : '#cardFacts').getBoundingClientRect(), b = document.querySelector('#cardBody').getBoundingClientRect();
+            return { dot: q.x > 0 && q.x < innerWidth && q.y > 0 && !(q.y > c.top && q.x < c.right), read: Math.min(n.bottom, b.bottom) - n.top }; }, u.includes('paris') ? [2.351377, 48.857548] : [127.030301, 35.019258]);
+          assert(v.dot, u + ' 고른 지점이 카드에 가려짐'); assert(v.read >= 19, u + ' 설명이 보이는 높이 ' + v.read); if (u === '#city=paris') await shot(p, `m${w}-hide2`); } }
+    }
+  });
+  await check('기존 두 주소는 그대로 열린다', async o => {
+    for (const [u, n] of [['world-city-skyview/#city=paris', '파리'], ['world-city-skyview/index.html', '🌍 세계 지도'], ['korea-city-skyview/#r=12760', '화순군'], ['korea-city-skyview/#rg=honam&st=aged', '호남권(제주 포함)']]) {
+      const p = await o(u); await p.waitForFunction(() => window.__mapState?.ready, null, { timeout: 30000 }); await p.waitForTimeout(300);
+      assert.equal(await name(p), n); assert.equal(await p.evaluate(() => location.pathname.includes('/skyview/')), false);
+    }
+  });
+  await browser.close(); server.close();
+  console.log(`브라우저 시험: 통과 ${passed}, 실패 ${failed}`); process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
