@@ -40,6 +40,7 @@
 - 09차시 A·B·C 지역과 지도는 가상 자료입니다.
 - 10차시 세계 지도의 해안선은 Natural Earth(퍼블릭 도메인)를 단순화했습니다.
 - 10~13차시 기후 그래프는 개념 도식이며 실제 관측값이 아닙니다.
+- 교과서 지도·쪽수는 실물 대조 전입니다.
 
 ## 외부 링크(선택 자료)
 
@@ -53,6 +54,8 @@
 | 11 | 이승훈 「비 오는 거리」(검색어 안내) | - |
 | 12 | [태연 「제주도의 푸른 밤」](https://www.youtube.com/watch?v=PM4XIv5oyNw) | - |
 | 13 | [Sons of the Pioneers 「Cool Water」](https://www.youtube.com/watch?v=MhmF15f9mas) | [이 집은 왜 떠 있을까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-01) |
+
+- 12차시 태연 「제주도의 푸른 밤」은 제주삼다수 채널의 광고 협업 영상이고, 13차시 「Cool Water」는 Topic 채널 영상입니다.
 
 ## 출처와 계승
 
