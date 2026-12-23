@@ -132,8 +132,10 @@
         part(4, app.transfer.today, h('ul', {}, rows(app.transfer.item.data)), h('p', {}, h('b', {}, app.transfer.item.prompt)), boxes(app.transfer.item.choices), h('p', {}, '말해 보기: ' + CLOSING)),
         note());
       document.body.append(sheet);
+      // :has()를 지원하지 않는 브라우저에서도 인쇄 시트만 보이게 하는 폴백(인쇄 미디어에서만 적용)
+      document.body.classList.add('printing');
     });
-    window.addEventListener('afterprint', () => { if (sheet) sheet.remove(); sheet = null; });
+    window.addEventListener('afterprint', () => { if (sheet) sheet.remove(); sheet = null; document.body.classList.remove('printing'); });
 
     restore(); draw();
   }
