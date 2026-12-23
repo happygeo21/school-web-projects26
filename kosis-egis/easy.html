@@ -123,6 +123,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 const $=id=>document.getElementById(id);
 let ref=null,sref=null,parsed=null,result=null,meta={},fileBase='kosis',cityList=null;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 앞말의 받침에 맞춰 조사를 고릅니다(괄호 안 단위는 빼고 판단, 한글이 아니면 '을(를)'처럼 함께 표시)
+const josa=(w,a,b)=>{const t=String(w??'').replace(/\s*\([^)]*\)\s*$/,'').trim(),ch=t.slice(-1),c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?a:b;if(/\d/.test(ch))return '013678'.includes(ch)?a:b;return `${a}(${b})`;};
 async function init(){
  try{const [a,b]=await Promise.all([fetch('../kosis-egis-tool/reference.json'),fetch('../kosis-egis-tool/sido-reference.json')]);
   if(!a.ok||!b.ok)throw Error();ref=await a.json();sref=await b.json();}
@@ -134,7 +136,7 @@ function missText(raw){const t=String(raw??'').trim();if(/^x$/i.test(t))return '
 function cellHtml(v,raw){if(v!=='')return esc(v);const t=String(raw??'').trim();return `<span class="miss" title="${esc(missText(raw))}">${esc(t||'없음')}</span>`;}
 function load(rows,merges,m){
  if(!ref||!sref){say('기준표를 아직 불러오는 중이에요. 잠시 뒤 다시 넣어 주세요.');return;}
- const p=RegionMatch.parse(rows,ref,sref,{merges});
+ const p=RegionMatch.widen(RegionMatch.parse(rows,ref,sref,{merges}));
  if(!p.ok){reset();say(p.error);return;}
  parsed=p;meta=m||{};
  $('col').innerHTML=p.columns.map(c=>`<option value="${c.index}"${c.index===p.defaultColumn?' selected':''}>${esc(c.label)}</option>`).join('');
@@ -142,7 +144,8 @@ function load(rows,merges,m){
  $('level').value=p.level;cityList=null;
  // 구로 나뉜 시가 '시 전체' 값만 있으면 시군 229 경계로 자동 전환
  if(p.level==='sgg'){const probe=RegionMatch.build(p,{level:'sgg'});const only=probe.cityRows.filter(x=>!x.filled);if(only.length){$('level').value='sigun';cityList=only.map(x=>x.city);}}
- $('levelBox').hidden=!(p.counts.sgg>1);
+ $('levelBox').hidden=!(p.counts.sgg+p.counts.city>1);
+ $('more').open=!!p.tooWide;
  ['s3','s4'].forEach(id=>$(id).hidden=false);
  $('copyStatus').textContent='';$('copyFallback').hidden=true;
  say('표를 읽었어요. 아래에서 바로 CSV를 받거나 구글 시트로 옮기세요.');
@@ -150,9 +153,9 @@ function load(rows,merges,m){
  if($('s3').scrollIntoView)$('s3').scrollIntoView({behavior:'smooth',block:'start'});
 }
 // 통계 연도와 지도 경계(2025) 연도가 다를 때 알림
-function yearNote(y,level){const n=Number(y);if(!n)return '';
+function yearNote(y,level,sidos){const n=Number(y);if(!n)return '';
  if(n<2015)return `${n}년 자료예요. 지금과 행정구역이 다른 곳(예: 옛 청원군, 세종시 출범 전)이 있어 빈칸이나 오류가 생길 수 있어요. 가능하면 2015년 이후 자료를 쓰세요.`;
- if(n<=2022&&level!=='sido')return `${n}년 자료예요. 군위군은 2023년 7월에 경상북도에서 대구로 바뀌었어요. 지도는 2025년 경계라 대구 군위군에 칠해요.`;
+ if(n<=2022&&level!=='sido'&&sidos.some(x=>/^(대구|경상북)/.test(x)))return `${n}년 자료예요. 군위군은 2023년 7월에 경상북도에서 대구로 바뀌었어요. 지도는 2025년 경계라 대구 군위군에 칠해요.`;
  if(n>=2026)return `${n}년 자료예요. 2026년 7월부터 전남·광주가 통합됐고, 지도 경계는 2025년 기준이에요. 새로 생기거나 바뀐 행정구역은 빈칸이 될 수 있어요.`;
  return '';}
 function colInfo(){return parsed.columns.find(c=>c.index===Number($('col').value))||parsed.columns[0];}
@@ -175,12 +178,14 @@ function render(auto){
  if(parsed.months)items.push('이 표는 <b>월별 값</b>이에요. KOSIS 조회설정에서 월을 해제하고 <b>한 해 연간</b> 값으로 다시 받는 것이 좋아요.');
  else if(parsed.halves)items.push(`이 표는 <b>반기 값</b>(1/2 = 1~6월, 2/2 = 7~12월)이에요. <b>${esc(c.label)}</b> 값을 골랐어요. 다른 해와 비교할 때는 같은 반기끼리 비교하세요.`);
  else if(parsed.years.length>1)items.push(`표에 여러 해(${esc(parsed.years.join('·'))}) 값이 있어서 <b>${esc(kind.year||c.label)}</b> 값을 골랐어요.`);
- const yn=yearNote(kind.year,r.level);if(yn)items.push(yn);
+ const yn=yearNote(kind.year,r.level,[...new Set(r.records.map(x=>x.sido_name))]);if(yn)items.push(yn);
+ if(parsed.pivoted&&parsed.pivoted.length)items.push(`${parsed.pivoted.map(k=>`<b>${esc(k.period?'시점':k.label)}</b> ${k.count}가지`).join(', ')}가 아래로 길게 적힌 표예요. 빠지는 값이 없도록 <b>모두 옆으로 펼쳐</b> 담았어요.`);
+ if(parsed.tooWide){const k0=parsed.classes.filter(k=>k.values.length>1);items.push(`${k0.map(k=>`<b>${esc(k.label)}</b> ${k.values.length}가지`).join(', ')}를 한 번에 담기에는 너무 많아요(열 ${parsed.tooWide}개). 지금은 <b>${k0.map(k=>esc(filters()[k.index]||k.default)).join(' · ')}</b> 값만 담았어요. 아래 ‘바꾸기’에서 필요한 것을 고르거나, KOSIS에서 필요한 항목만 골라 다시 받으세요.`);}
  const nonYear=parsed.columns.filter(x=>!(x.kind&&x.kind.year)).length;
- if(!parsed.months&&parsed.columns.length>1&&!(parsed.years.length>1&&parsed.columns.length===parsed.years.length&&!nonYear))items.push(multi?`통계 열이 ${parsed.columns.length}개예요. 모든 열을 표에 담고, 대표로 <b>${esc(c.label)}</b>을(를) 보여 줘요. e-GIS에서 원하는 통계 열을 골라 지도를 그리세요.`:`값이 ${parsed.columns.length}종류라서 <b>${esc(c.label)}</b>을(를) 골랐어요. 다르면 아래 ‘바꾸기’에서 고르세요.`);
- for(const p of r.problems)items.push(`${esc(p.source)} (원본 ${p.row}행): ${esc(p.why)}. 원본에 시도 이름이 함께 있는지 확인하세요.`);
- for(const d of r.dup)items.push(`${esc(d.name)}이(가) 두 번 나와요(원본 ${d.row}행)${d.why?' — '+esc(d.why):''}. 연도·성별 같은 조건을 하나만 고르세요.`);
- for(const t of (r.textValues||[]).slice(0,8))items.push(`${esc(t.name)} (원본 ${t.row}행): 통계값 칸에 숫자가 아닌 ‘${esc(t.raw)}’이(가) 있어요. KOSIS 원본의 그 칸을 확인하고, 표를 고치지 말고 선생님께 보여 주세요.`);
+ if(!parsed.months&&parsed.columns.length>1&&!(parsed.years.length>1&&parsed.columns.length===parsed.years.length&&!nonYear))items.push(multi?`통계 열이 ${parsed.columns.length}개예요. 모든 열을 표에 담고, 대표로 <b>${esc(c.label)}</b>${josa(c.label,'을','를')} 보여 줘요. e-GIS에서 원하는 통계 열을 골라 지도를 그리세요.`:`값이 ${parsed.columns.length}종류라서 <b>${esc(c.label)}</b>${josa(c.label,'을','를')} 골랐어요. 다르면 아래 ‘바꾸기’에서 고르세요.`);
+ for(const p of r.problems)items.push(`${esc(p.source)} (원본 ${p.row}행): ${esc(p.why)}. ${/여러 시도/.test(p.why)?'KOSIS에서 그 지역이 속한 <b>시도(예: 서울특별시)도 함께 체크</b>해 다시 받으세요.':p.row?'표를 고치거나 줄을 덧붙였다면, KOSIS에서 받은 <b>원본 그대로</b> 다시 넣으세요.':''}`);
+ for(const d of r.dup)items.push(`${esc(d.name)}${josa(d.name,'이','가')} 두 번 나와요(원본 ${d.row}행)${d.why?' — '+esc(d.why):''}. 연도·성별 같은 조건을 하나만 고르세요.`);
+ for(const t of (r.textValues||[]).slice(0,8))items.push(`${esc(t.name)} (원본 ${t.row}행): 통계값 칸에 숫자가 아닌 ‘${esc(t.raw)}’${josa(t.raw,'이','가')} 있어요. KOSIS 원본의 그 칸을 확인하고, 표를 고치지 말고 선생님께 보여 주세요.`);
  const cities=r.cityRows.filter(x=>!x.filled),cityGu=new Set(cities.flatMap(x=>x.children));
  const other=r.missing.filter(m=>!cityGu.has(m.name));
  if(cities.length)items.push(`${esc(cities.map(x=>x.city).join('·'))}는 시 전체 값만 있어서 구 ${cityGu.size}곳이 빈칸이에요. 아래 ‘바꾸기’에서 <b>시군 229</b> 지도를 고르면 시 하나로 칠할 수 있어요.`);
@@ -198,7 +203,7 @@ function render(auto){
  const year=kind.year||((meta.period||'').match(/(19|20)\d{2}/)||[''])[0];
  const plain=/^\s*(19|20)\d{2}\s*(년)?\s*$/.test(c.label);
  const name=(meta.title||(plain?'':c.label.replace(/(19|20)\d{2}([.\-\/]\s*\d{1,2})?\s*(년)?(\s*\d{1,2}\s*월)?/,'').replace(/^\s*[·:\-]\s*/,''))).replace(/\(.*?\)/g,'').trim()||'(통계 이름)';
- let titleName=name;if(multi){const ml=c.label.replace(/^(19|20)\d{2}\s*[·•\-_:]?\s*/,'').trim();if(ml&&!titleName.includes(ml))titleName+=' — '+ml;}
+ let titleName=name;if(multi){let ml=c.label.replace(/(^|· )(19|20)\d{2}([.\-\/]\s*\d{1,2}(\/\d)?)?\s*(년)?\s*([·•:]\s*|$)/,'$1').replace(/^[·\s]+|[·\s]+$/g,'').trim();if(meta.unit&&ml.endsWith(`(${meta.unit})`))ml=ml.slice(0,-meta.unit.length-2).trim();if(ml&&!titleName.includes(ml))titleName+=' — '+ml;}
  $('bTitle').textContent=`${year?year+'년 ':''}${r.scopeName} ${titleName}${meta.unit?'('+meta.unit+')':''}`.replace(/\s+/g,' ').trim();
  $('bSource').textContent=`자료: ${meta.source||'(작성기관: KOSIS 표 위에 적힌 기관)'}, 「${meta.title||'(통계표 제목)'}」${year?'('+year+')':''}, KOSIS 제공 / 지도 경계: ${r.level==='sigun'?'통계청 시군구 경계(2025)를 바탕으로 선생님이 합친 시군 229 경계':'e-GIS '+r.boundary}`;
 }

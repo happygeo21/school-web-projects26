@@ -127,4 +127,37 @@ ok('숫자도 결측 표시도 아닌 값: 중단하고 어느 지역·행·값 
  const p=M.parse(rows,ref,sref);assert.ok(p.ok,p.error);const b=M.build(p);
  assert.equal(b.status,'stop');assert.deepEqual(b.textValues,[{row:3,name:'화순군',raw:'약 30'}]);
 });
+// ── 분류가 '행'으로 내려가는 표(연령·성별·시점): 첫 분류만 남기고 나머지를 조용히 버리지 않는지 ──
+// 값은 KOSIS 인구총조사 2022(연령 및 성별 인구) 내려받기 원본의 일부
+const ageHead=[['행정구역별(읍면동)','연령별','2022','2022','2022'],['행정구역별(읍면동)','연령별','총인구(명)','총인구_남자(명)','총인구_성비']];
+const ageRows=[['경상남도','합계',3280829,1664969,103],['','0~4세',88868,45568,105.2],['','5~9세',143430,73834,106.1],['　　　김해시','합계',547313,280568,105.2],['','0~4세',17000,8700,104.8],['','5~9세',27000,13900,106],['　　　산청군','합계',32811,16008,95.3],['','0~4세',500,260,108],['','5~9세',700,360,105]];
+const wide=(rows,merges,choice={})=>{const p=M.widen(M.parse(rows,ref,sref,{merges}));assert.ok(p.ok,p.error);return {p,b:M.build(p,choice)};};
+ok('지역 칸이 비어 있는 연령별 표(KOSIS 기본 내려받기) → 연령×통계 9열이 모두 CSV에 담김',()=>{
+ const {p,b}=wide([...ageHead,...ageRows],[]);assert.equal(p.columns.length,9);assert.equal(b.records.length,2);assert.equal(b.dup.length,0);assert.equal(b.problems.length,0);
+ assert.equal(p.columns.find(c=>c.index===p.defaultColumn).label.startsWith('합계 · 2022'),true);
+ const out=C.parseDelimited(M.toCSV(b).slice(1));assert.equal(out[0].length,12);const col=out[0].indexOf('0~4세 · 2022 · 총인구(명)');assert.ok(col>2,out[0].join('|'));
+ assert.equal(out.find(r=>r[1]==='김해시')[col],'17000');assert.equal(out.find(r=>r[1]==='산청군')[out[0].indexOf('5~9세 · 2022 · 총인구_남자(명)')],'360');});
+ok('셀 병합·지역 반복·화면 복사 등 받은 방식이 달라도 연령별 결과가 같음',()=>{
+ let q='';const rep=ageRows.map(r=>{const o=r.slice();if(o[0])q=o[0];else o[0]=q;return o;});const merges=[0,3,6].map(i=>({s:{r:i+2,c:0},e:{r:i+4,c:0}}));
+ const a=M.toCSV(wide([...ageHead,...ageRows],[]).b);assert.equal(M.toCSV(wide([...ageHead,...rep],[]).b),a);assert.equal(M.toCSV(wide([...ageHead,...ageRows],merges).b),a);});
+ok('분류가 지역보다 앞에 있고 아래 칸이 비어 있어도 중복으로 멈추지 않음',()=>{
+ const rows=[['산업별','행정구역별','2020'],['산업별','행정구역별','종사자수 (명)'],['광업','경상남도',10],['','김해시',4],['','산청군',6],['제조업','경상남도',30],['','김해시',20],['','산청군',10]];
+ const {p,b}=wide(rows,[]);assert.equal(b.dup.length,0);assert.deepEqual(p.columns.map(c=>c.name),['광업 · 2020 · 종사자수 (명)','제조업 · 2020 · 종사자수 (명)']);
+ assert.deepEqual(Object.values(val(b,'김해시').values),[4,20]);});
+ok('시점이 행으로 내려간 표 → 시점을 통계로 오해하지 않고 연도별 열로, 기본은 가장 최근 해',()=>{
+ const rows=[['행정구역별','시점','인구 (명)','세대 (세대)'],['전라남도','2022',10,1],['','2023',11,2],['','2024',12,3],['목포시','2022',1,1],['','2023',2,1],['','2024',3,1],['화순군','2022',4,1],['','2023',5,1],['','2024',6,2]];
+ const {p,b}=wide(rows,[]);assert.equal(p.columns.length,6);assert.equal(p.columns.find(c=>c.index===p.defaultColumn).label,'2024 · 인구 (명)');assert.equal(val(b,'화순군').value,6);assert.deepEqual(p.years,['2022','2023','2024']);
+ const one=wide([['시점','행정구역별','인구 (명)'],['2024','전라남도',10],['','목포시',3],['','화순군',6]],[]);assert.deepEqual(one.p.columns.map(c=>c.label),['2024 · 인구 (명)']);assert.equal(val(one.b,'화순군').value,6);});
+ok('성별×연령처럼 분류가 2개여도 모두 담고, 단위 칸은 이름에 괄호로 붙임',()=>{
+ const rows=[['행정구역별','성별','연령별','2024'],...['서울특별시','부산광역시'].flatMap((s,i)=>['계','남자'].flatMap((g,j)=>['합계','0~4세'].map((a,k)=>[j||k?'':s,k?'':g,a,100*(i+1)+10*j+k])))];
+ const {p,b}=wide(rows,[]);assert.equal(p.columns.length,4);assert.equal(val(b,'부산광역시').values[p.columns.find(c=>c.label==='남자 · 0~4세 · 2024').index],211);assert.equal(val(b,'서울특별시').value,100);
+ const u=wide([['행정구역별','항목','단위','2024'],['서울특별시','인구','명',5],['','세대','세대',2],['부산광역시','인구','명',3],['','세대','세대',1]],[]);assert.deepEqual(u.p.columns.map(c=>c.label),['인구 (명) · 2024','세대 (세대) · 2024']);});
+ok('분류가 너무 많으면(80열 초과) 펼치지 않고 분류 고르기로 남기며, 그 사실을 알림',()=>{
+ const rows=[['행정구역별','연령별','2024'],...['서울특별시','부산광역시'].flatMap(s=>Array.from({length:101},(_,i)=>[i?'':s,i?i-1+'세':'계',i]))];
+ const {p,b}=wide(rows,[]);assert.equal(p.classes.length,1);assert.equal(p.classes[0].values.length,101);assert.equal(p.tooWide,101);assert.equal(b.records.length,2);});
+ok('분류를 펼쳐도 같은 지역·같은 분류의 값이 서로 다르면 여전히 중단',()=>{
+ const {b}=wide([['행정구역별','성별','2024'],['서울특별시','계',1],['','남자',2],['서울특별시','계',9],['','남자',2],['부산광역시','계',3],['','남자',4]],[]);assert.equal(b.dup.length,1);assert.equal(b.status,'stop');});
+ok('구로 나뉜 시(창원시)만 골라 받은 표도 시도 지도로 바뀌지 않음',()=>{
+ const p=M.parse([['행정구역(시군구)','2020'],['경상남도',304997],['창원시',105772],['산청군',1094]],ref,sref);assert.equal(p.level,'sgg');const b=M.build(p,{level:'sigun'});assert.deepEqual(b.records.map(r=>r.name),['창원시','산청군']);});
+ok('주석 번호는 떼지만 괄호 안 숫자 범위는 자르지 않음',()=>{assert.equal(M.stripCode('제조업(10~34)'),'제조업(10~34)');assert.equal(M.stripCode('청년(19~34)'),'청년(19~34)');assert.equal(M.stripCode('세종특별자치시 2)'),'세종특별자치시');assert.equal(M.stripCode('2) 세종특별자치시'),'세종특별자치시');assert.equal(M.stripCode('강원특별자치도 (1)'),'강원특별자치도');});
 console.log(`region-match: ${n} tests passed`);

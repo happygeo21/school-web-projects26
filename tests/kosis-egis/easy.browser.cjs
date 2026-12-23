@@ -41,6 +41,11 @@ try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptD
  {const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));assert.equal(rows.length,18);assert.equal(rows[0].length,9);assert.equal(rows.find(r=>r[1]==='서울특별시')[3],'');assert.equal(rows.find(r=>r[1]==='서울특별시')[4],'370535');}
  await page.locator('#more').evaluate(e=>e.open=true);await page.locator('#col').selectOption({label:'2024 · 산업'});
  await page.waitForFunction(()=>/바로 쓸 수 있어요/.test(document.getElementById('status').innerText));assert.match(await page.locator('#bTitle').innerText(),/— 산업/);
+ // 연령이 행으로 내려간 표(지역 칸은 첫 줄만): 분류를 모두 열로 펼치고 화면에 알림
+ await page.locator('#paste').fill('행정구역별\t연령별\t2022\n경상남도\t합계\t3280829\n\t0~4세\t88868\n김해시\t합계\t547313\n\t0~4세\t17000\n산청군\t합계\t32811\n\t0~4세\t500');await page.locator('#readPaste').click();
+ await page.waitForFunction(()=>document.querySelectorAll('#previewHead th').length===5);
+ assert.deepEqual((await page.locator('#previewHead th').allTextContents()).slice(3),['합계 · 2022','0~4세 · 2022']);assert.match(await page.locator('#issueBox').innerText(),/연령별 2가지가 아래로 길게 적힌 표예요/);
+ {const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#dl').click()]);const rows=C.parseDelimited(C.decode(fs.readFileSync(await d.path())));assert.deepEqual(rows.find(r=>r[1]==='산청군'),['48860','산청군','경상남도','32811','500']);}
  const overMulti=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(overMulti<=1,`multi 가로 넘침 ${overMulti}px at ${width}`);
  assert.deepEqual(errors,[],'콘솔 오류 at '+width);await page.close();passed++;}
 console.log(JSON.stringify({passed,scope:'Chromium viewport simulation; not a real phone'}));}finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
