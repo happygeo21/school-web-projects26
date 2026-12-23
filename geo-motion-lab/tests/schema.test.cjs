@@ -7,8 +7,9 @@ const text = v => typeof v === 'string' && v.trim().length > 0;
 const keys = (o, list, at) => assert.deepEqual(Object.keys(o).sort(), [...list].sort(), at + ' 키');
 
 function check(p) {
-  const at = p.id;
-  keys(p, ['id', 'standard', 'title', 'concept', 'term', 'mapTitle', 'time', 'map', 'facts', 'legend', 'errors', 'trap'], at);
+  const at = p.id, base = ['id', 'standard', 'title', 'concept', 'term', 'mapTitle', 'time', 'map', 'facts', 'legend', 'errors', 'trap'];
+  keys(p, p.standardNote === undefined ? base : [...base, 'standardNote'], at);
+  if (p.standardNote !== undefined) assert(text(p.standardNote), at + '.standardNote');
   for (const k of ['id', 'title', 'concept', 'term', 'mapTitle', 'map']) assert(text(p[k]), `${at}.${k}`);
   assert.match(p.id, /^[a-z0-9-]+$/); assert.match(p.standard, /^12(세지|한탐)\d{2}-\d{2}$/); assert.equal(typeof p.time, 'string');
   assert.match(p.map, /^<svg viewBox="[\d .]+"/); assert(p.map.endsWith('</svg>'));

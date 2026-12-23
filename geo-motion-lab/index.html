@@ -17,6 +17,7 @@ h2 { font-size:21px; margin:20px 0 8px; }
 .card h3 { font-size:21px; line-height:1.3; }
 .card .btn { margin-top:auto; }
 .card.game { border-color:var(--accent); background:var(--wash); }
+.card .note { font-size:15px; font-weight:700; color:var(--old); }
 @media (min-width:900px) { .top { grid-template-columns:1fr auto; align-items:end; } .card.game { max-width:none; } }
 </style>
 </head>
@@ -39,7 +40,8 @@ h2 { font-size:21px; margin:20px 0 8px; }
     const c = h('article', null, 'card ' + (cls || '')), dl = h('dl', null, 'facts'), a = h('a', action, 'btn primary');
     a.href = href; a.setAttribute('aria-label', v.title + ' ' + action);
     dl.append(h('dt', '① 핵심 개념'), h('dd', v.concept), h('dt', '② 교과서 용어'), h('dd', v.term), h('dt', '③ 시험 단골 선지, O일까 X일까?'), h('dd', `“${v.trap.statement}”`));
-    c.append(h('span', `[${v.code}]`, 'code'), h('h3', v.title), dl, a); return c;
+    c.append(h('span', `[${v.code}]`, 'code')); if (v.codeNote) c.append(h('p', v.codeNote, 'note'));
+    c.append(h('h3', v.title), dl, a); return c;
   };
   const root = document.getElementById('cards');
   for (const subject of [...new Set(GML.videos.map(v => v.subject))]) {

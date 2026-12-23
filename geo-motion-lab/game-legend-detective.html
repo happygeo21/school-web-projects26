@@ -63,7 +63,8 @@ h1 { font-size:22px; line-height:1.3; } h2 { font-size:21px; line-height:1.35; }
 
   function header() {
     $('.picks').replaceChildren(...P.map((p, i) => { const b = button(`${i + 1}번${p.id in scores ? ` ${scores[p.id]}점` : ''}`, () => open(i)); if (i === idx) b.setAttribute('aria-current', 'true'); return b; }));
-    $('#saved').textContent = `오류 하나에 2점, 이유를 다시 고르면 1점 · 이 기기의 점수 ${total()}/${max}`;
+    const note = P[idx].standardNote ? ` · ${idx + 1}번 성취기준 [${P[idx].standard}] (${P[idx].standardNote})` : '';
+    $('#saved').textContent = `오류 하나에 2점, 이유를 다시 고르면 1점 · 이 기기의 점수 ${total()}/${max}${note}`;
   }
   function open(i) { idx = i; found = []; points = 0; misses = 0; asking = null; header(); drawBoard(); $('#play').replaceChildren(board, bar = h('div', null, 'status'), side = h('div', null, 'side')); status('지도·계산식·범례에서 잘못된 곳 3곳을 찾아 눌러 보자.'); scrollTo(0, 0); }
 
@@ -113,7 +114,8 @@ h1 { font-size:22px; line-height:1.3; } h2 { font-size:21px; line-height:1.35; }
     trap.append(h('strong', '시험 단골 선지, O일까 X일까?'), h('p', `“${p.trap.statement}”`), ox);
     for (const [t, v] of [['O', true], ['X', false]]) ox.append(button(t, () => {
       const a = h('p', `${v === p.trap.answer ? '맞다' : '다시 보자'}. 정답 ${p.trap.answer ? 'O' : 'X'} — ${p.trap.why}`, 'answer'); a.setAttribute('role', 'status'); ox.replaceWith(a);
-      const dl = h('dl', null, 'facts'); dl.append(h('dt', '핵심 개념'), h('dd', p.concept), h('dt', '교과서 용어'), h('dd', p.term), h('dt', '성취기준'), h('dd', `[${p.standard}]`));
+      const standard = `[${p.standard}]${p.standardNote ? ` (${p.standardNote})` : ''}`;
+      const dl = h('dl', null, 'facts'); dl.append(h('dt', '핵심 개념'), h('dd', p.concept), h('dt', '교과서 용어'), h('dd', p.term), h('dt', '성취기준'), h('dd', standard));
       const last = idx === P.length - 1; box.append(dl, button(last ? '체크리스트로 마무리' : '다음 문제', () => last ? summary() : open(idx + 1), 'primary center')); box.lastChild.id = 'next';
     }));
     box.append(trap); status('', box); head.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start' });

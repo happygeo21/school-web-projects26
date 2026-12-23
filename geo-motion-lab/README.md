@@ -51,6 +51,7 @@
 | `legend` | `{title, unit, classes[{label, color}]}`. `unit`이 비면 「적혀 있지 않음」 |
 | `errors[]` | 정확히 3개. `{id, type, hotspot[], label, why, wrong[2]}` |
 | `trap` | `{statement, answer(true/false), why}` 시험 단골 선지 |
+| `standardNote` | (선택) 성취기준이 임시 매핑일 때 화면의 성취기준 옆에 함께 적는 안내 문구 |
 
 `hotspot`에는 좌표 대신 부분 이름을 쓴다. 화면 크기가 달라져도 어긋나지 않고 키보드로도 누를 수 있다.
 

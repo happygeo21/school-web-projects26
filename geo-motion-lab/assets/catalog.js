@@ -38,7 +38,7 @@
       trap: { statement: '영해와 EEZ는 범위가 같다.', answer: false, why: '영해는 기선에서 12해리까지, EEZ는 기선에서 200해리까지(영해 제외)다.' },
       closing: '경계를 읽을 때는 ‘어디서부터 재고, 무엇을 할 수 있는가’를 함께 묻는다.' }
   ];
-  const game = { file: 'game-legend-detective.html', code: '12한탐01-02 · 12세지03-01', title: '지도 범례 탐정',
+  const game = { file: 'game-legend-detective.html', code: '12한탐01-02 · 12세지03-01', codeNote: '12한탐01-02(2번 문제 임시 매핑·교사 확정 전)', title: '지도 범례 탐정',
     concept: '지도는 자료의 성격(총량·비율)에 맞는 표현과 바른 범례·단위·분모가 있어야 읽을 수 있다.',
     term: '단계 구분도', trap: { statement: '총인구는 단계 구분도로 나타내는 것이 가장 알맞다.' } };
   const checklist = [

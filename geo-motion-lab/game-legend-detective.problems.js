@@ -91,6 +91,7 @@ window.LEGEND_PROBLEMS = [
   {
     "id": "missing-unit",
     "standard": "12한탐01-02",
+    "standardNote": "임시 매핑·교사 확정 전",
     "title": "숫자만 남은 지도",
     "concept": "단위와 시점이 없으면 같은 숫자도 뜻을 정할 수 없다.",
     "term": "인구 밀도",
