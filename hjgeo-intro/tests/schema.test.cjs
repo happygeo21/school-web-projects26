@@ -62,7 +62,7 @@ test('11앱의 구성과 수치가 지시서와 일치한다', () => {
   assert.deepEqual(parts('01-02'), [[[2, 8]], [[1.6, 2.4]]]);
   assert.deepEqual([w('01-02').axisMax, w('02-03').axisMax], [12, 30]);
   for (const c of ['01-02', '02-03']) assert(bars(c).flat().every(n => n <= w(c).axisMax), c);
-  assert.deepEqual(facts('02-01'), [['산지 수집 → 도매 → 납품 업체', '1,000원', '400원', '0원'], ['농가 → 학교', '950원', '600원', '150원']]);
+  assert.deepEqual(facts('02-01'), [['산지 → 도매 → 소매 → 학교', '1,000원', '400원', '0원'], ['농가 → 학교', '950원', '600원', '150원']]);
   assert.deepEqual(facts('02-02'), [['40% 증가', '40% 증가'], ['20곳 → 12곳', '30% 증가'], ['5곳 → 18곳', '2곳']]);
   assert.deepEqual(bars('02-03'), [[10], [25], [12]]);
   assert.deepEqual(parts('02-03'), [[[2, 8]], [[17, 8]], [[4, 8]]]);
@@ -79,6 +79,17 @@ test('11앱의 구성과 수치가 지시서와 일치한다', () => {
   assert.deepEqual(parts('03-02'), [[[30, 5, 1]], [[27, 6, 3]], [[24, 7, 9]]]);
   assert.equal(w('03-02').axisMax, 50);
   assert.deepEqual(facts('03-03'), [['30% 증가', '12% 증가', '40% → 60%', '조립 라인'], ['30% 증가', '8% 감소', '40% → 25%', '자동화 로봇']]);
+  assert.deepEqual(w('01-02').data.map(t => t.bars.map(b => b.label)), [['전체 인구'], ['전체 인구']], '01-02 막대 이름');
+  assert.equal(w('03-02').unit, '백만 원', '03-02 단위');
+  // 04-02: ② 하천(100→400→500명)과 ④ 모래언덕(60→280→180명)은 다른 장소라 방문객 수치가 겹치지 않는다
+  const t402 = json('04-02').transfer.item.data;
+  assert(t402.includes('하루 방문객 60명 → 280명 → 180명') && !/400명|300명|500명/.test(t402), '04-02 새 자료 방문객');
+  // 04-02 ④ 선택지 검산: 4.5/5=90%, 180>60, 6/12=50%, 280−180=100 — 모두 사실이고 예산 확대 근거는 ③ 하나
+  assert.deepEqual(Object.fromEntries(json('04-02').transfer.item.choices.map(c => [c.id, c.label])), {
+    a: '모래언덕 높이가 개발 전의 90%까지 돌아왔다', b: '복원 뒤에도 방문객이 개발 전보다 많다',
+    c: '자생 식물이 개발 전의 절반 수준이다', d: '복원 뒤 방문객이 100명 줄었다'
+  });
+  assert.deepEqual([Math.round(4.5 / 5 * 100), 180 > 60, 6 / 12, 280 - 180], [90, true, 0.5, 100]);
   assert.deepEqual(facts('04-02'), [['2 mg/L', '15종', '100명'], ['6 mg/L', '6종', '400명'], ['2 mg/L', '10종', '500명']]);
   const flood = w('04-03');
   assert.deepEqual(flood.layers.map(l => l.key), ['rain', 'flood', 'pump']);
@@ -125,12 +136,16 @@ test('학생 화면 파일에 교사용 정보·외부 주소·입력칸이 없�
     assert(!/<(?:input|textarea|form)|h\('(?:input|textarea|form)'/.test(text), '입력칸: ' + f);
   }
 });
-test('학생용 source.note에 교사용 메모가 없다', () => {
-  // 학생 화면 ②~④와 인쇄물에 그대로 나오는 문구다. 교사용 메모는 HANDOFF.md 「수업 전에 확인할 것」에만 둔다.
-  const TEACHER = /교사|수업 전 재확인|학생에게 .*묻지|단정 금지|교체|실물 사진|지시서/;
+test('학생용 자료에 교사용 메모가 없다', () => {
+  // 학생 화면 ②~④와 인쇄물에 그대로 나오는 문구다. 교사용 메모는 공개 저장소 밖의 비공개 기록에만 둔다.
+  const TEACHER = /교사|본수업|시연|수업 전|재확인|워치포인트|지시서|학생에게 .*묻지|단정 금지|교체|실물 사진/;
+  const strings = (o, out = []) => { if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(v => strings(v, out)); return out; };
+  // 검사기가 교사용 메모를 실제로 잡는지 먼저 확인한다
+  assert(TEACHER.test('본수업에서 이어짐') && TEACHER.test('교사 시연') && TEACHER.test('수업 전 재확인'));
   for (const code of apps) {
-    const note = json(code).source.note;
+    const app = json(code), note = app.source.note;
     assert(!TEACHER.test(note), code + ' 교사용 메모: ' + note);
+    for (const t of strings(app)) assert(!TEACHER.test(t), code + ' 교사용 표현: ' + t);
   }
 });
 test('버전 표기가 한 값으로 맞는다', () => {

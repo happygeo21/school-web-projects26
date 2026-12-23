@@ -1,7 +1,20 @@
-/* 이 탭에만 남기는 진행 기록. 선택과 단계 외에는 저장하지 않는다.
-   여러 반이 같은 태블릿을 쓰므로 탭을 닫으면 사라지는 sessionStorage를 쓴다. */
+/* 이 탭에서만 남기는 진행 기록. 창을 닫으면 사라지므로 공용 태블릿에서도 다음 반이 이어 보지 않는다. */
 (function (WG) {
-  const PREFIX = 'hjgeo.intro.v1.', key = code => PREFIX + code;
+  const PREFIX = 'hjgeo.intro.v1.';
+  const key = code => PREFIX + code;
+  const box = name => { try { return window[name]; } catch (e) { return null; } };
+  // hjgeo.intro.v1.* 키만 골라 지운다. 같은 주소의 다른 기록은 건드리지 않는다.
+  function wipe(storage) {
+    if (!storage) return;
+    try {
+      const keys = [];
+      for (let i = 0; i < storage.length; i++) {
+        const k = storage.key(i);
+        if (k && k.startsWith(PREFIX)) keys.push(k);
+      }
+      keys.forEach(k => storage.removeItem(k));
+    } catch (e) { /* 저장이 막힌 기기에서도 수업은 계속 */ }
+  }
   WG.store = {
     load(code) {
       try { return JSON.parse(sessionStorage.getItem(key(code))) || {}; } catch (e) { return {}; }
@@ -11,19 +24,25 @@
       try { sessionStorage.setItem(key(code), JSON.stringify({ pick: s.pick, item: s.item, step: s.step, reach: s.reach })); } catch (e) { /* 저장이 막힌 기기에서도 수업은 계속 */ }
     },
     clear(code) {
-      try { sessionStorage.removeItem(key(code)); } catch (e) { /* 위와 같음 */ }
+      for (const name of ['sessionStorage', 'localStorage']) {
+        try { const s = box(name); if (s) s.removeItem(key(code)); } catch (e) { /* 위와 같음 */ }
+      }
     },
-    // 다음 반 초기화: 모든 앱의 기록을 지운다
+    // 다음 반을 위해 이 태블릿에 남은 hjgeo.intro.v1.* 기록을 두 저장소에서 모두 지운다.
+    // 이전 버전은 localStorage에 저장했으므로 그 기록도 함께 정리한다.
     clearAll() {
-      try { Object.keys(sessionStorage).filter(k => k.startsWith(PREFIX)).forEach(k => sessionStorage.removeItem(k)); } catch (e) { /* 위와 같음 */ }
+      wipe(box('sessionStorage'));
+      wipe(box('localStorage'));
     }
   };
-  // 주소에 reset=1이 있으면 화면을 그리기 전에 지우고, 새로고침 때 또 지우지 않도록 주소에서 뺀다
-  const query = new URLSearchParams(location.search);
-  if (query.get('reset') === '1') {
-    WG.store.clearAll();
-    query.delete('reset');
-    const rest = query.toString();
-    history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
-  }
+  // 수업 주소에 ?reset=1을 붙이면 지난 반의 기록을 모두 지우고 새 상태로 시작한다.
+  // 주소에서는 reset만 빼서 새로고침할 때 지금 수업 기록이 지워지지 않게 한다.
+  try {
+    const url = new URL(location.href);
+    if (url.searchParams.get('reset') === '1') {
+      WG.store.clearAll();
+      url.searchParams.delete('reset');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+  } catch (e) { /* 주소를 읽지 못하는 환경에서도 수업은 계속 */ }
 })(window.WG = window.WG || {});

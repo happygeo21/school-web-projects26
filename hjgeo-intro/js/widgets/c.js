@@ -27,7 +27,7 @@
 
   function plot(w, shown) {
     const H = 220, T = 14, y = v => T + H - v / w.axisMax * H, slot = 304 / w.data.length;
-    const svg = chart(340, T + H + 50, w.data.filter((t, i) => shown[i]).map(line).join('. ') || '시점을 고르면 막대가 나타나는 빈 그래프');
+    const svg = chart(340, T + H + 50, w.data.filter((t, i) => shown[i]).map(t => line(w, t)).join('. ') || '시점을 고르면 막대가 나타나는 빈 그래프');
     [0, .5, 1].forEach(f => {
       const v = w.axisMax * f;
       svg.append(s('path', { d: `M34 ${y(v)}H340`, stroke: f ? '#e7e7e7' : INK, 'stroke-width': f ? 1 : 2 }), label(29, y(v) + 5, v, { 'text-anchor': 'end', class: 'tick' }));
@@ -55,10 +55,12 @@
     });
     return svg;
   }
-  const line = t => t.name + ' ' + t.bars.map(b => b.parts.length > 1 ? `${b.label} ${total(b)}(${b.parts.map(p => p.label + ' ' + p.value).join(' + ')})` : `${b.label} ${total(b)}`).join(' · ');
+  // 단위(unit)가 있으면 요약 숫자 뒤에 붙인다. 없으면 숫자만 쓴다.
+  const withUnit = (w, n) => w.unit ? `${n}${w.unit}` : `${n}`;
+  const line = (w, t) => t.name + ' ' + t.bars.map(b => b.parts.length > 1 ? `${b.label} ${withUnit(w, total(b))}(${b.parts.map(p => p.label + ' ' + p.value).join(' + ')})` : `${b.label} ${withUnit(w, total(b))}`).join(' · ');
   const lines = (w, shown) => h('div', { class: 'result' }, w.data.filter((t, i) => shown[i]).map(t => {
     const g = gap(w, t);
-    return h('p', {}, line(t), g && ' → ', g && h('b', {}, g.text));
+    return h('p', {}, line(w, t), g && ' → ', g && h('b', {}, g.text));
   }));
   const caption = w => w.caption && h('p', { class: 'caption' }, w.caption);
 

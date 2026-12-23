@@ -106,8 +106,9 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
     // 인쇄: 첫 선택 전에 눌러도 4박자가 한 장, 끝나면 ②③이 남지 않는다
     const pdf = (await p.pdf({ preferCSSPageSize: true })).toString('latin1');
     ok((pdf.match(/\/Type\s*\/Page\b/g) || []).length === 1, code + ' A4 1장');
-    ok(await p.locator('#print-sheet').count() === 0, code + ' 인쇄 후 정리');
+    ok(await p.locator('#print-sheet').count() === 0 && !(await p.evaluate(() => document.body.classList.contains('printing'))), code + ' 인쇄 후 정리');
     await p.emulateMedia({ media: 'print' }); await p.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    ok(await p.evaluate(() => document.body.classList.contains('printing') && getComputedStyle(document.getElementById('app')).display === 'none'), code + ' 인쇄 중 본문 숨김');
     const sheet = await p.locator('#print-sheet').innerText();
     ok(await p.locator('#print-sheet .part').count() === 4 && [app.twist.cause, app.transfer.item.prompt, app.concept.text].every(t => sheet.includes(t)), code + ' 인쇄 내용'); ok(!JUDGE.test(sheet), code + ' 인쇄 금지 표현');
     if (SHOTS) { await p.setViewportSize({ width: 718, height: 1047 }); await p.screenshot({ path: path.join(SHOTS, code + '-print.png'), fullPage: true }); }

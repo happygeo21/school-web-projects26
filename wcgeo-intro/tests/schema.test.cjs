@@ -83,12 +83,16 @@ test('학생 화면 파일에 교사용 정보·외부 주소·입력칸이 없�
     assert(!/<(?:input|textarea|form)|h\('(?:input|textarea|form)'/.test(text), '입력칸: ' + f);
   }
 });
-test('학생용 source.note에 교사용 메모가 없다', () => {
-  // 학생 화면 ②~④와 인쇄물에 그대로 나오는 문구다. 교사용 메모는 HANDOFF.md 「수업 전에 확인할 것」에만 둔다.
-  const TEACHER = /교사|수업 전 재확인|학생에게 .*묻지|단정 금지|교체|실물 사진|지시서/;
+test('학생용 자료에 교사용 메모가 없다', () => {
+  // 학생 화면 ②~④와 인쇄물에 그대로 나오는 문구다. 교사용 메모는 공개 저장소 밖의 비공개 기록에만 둔다.
+  const TEACHER = /교사|본수업|시연|수업 전|재확인|워치포인트|지시서|학생에게 .*묻지|단정 금지|교체|실물 사진/;
+  const strings = (o, out = []) => { if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(v => strings(v, out)); return out; };
+  // 검사기가 교사용 메모를 실제로 잡는지 먼저 확인한다
+  assert(TEACHER.test('본수업에서 이어짐') && TEACHER.test('교사 시연') && TEACHER.test('수업 전 재확인'));
   for (const code of apps) {
-    const note = json(code).source.note;
+    const app = json(code), note = app.source.note;
     assert(!TEACHER.test(note), code + ' 교사용 메모: ' + note);
+    for (const t of strings(app)) assert(!TEACHER.test(t), code + ' 교사용 표현: ' + t);
   }
 });
 test('버전 표기가 한 값으로 맞는다', () => {

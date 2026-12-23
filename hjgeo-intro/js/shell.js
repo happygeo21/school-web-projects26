@@ -30,15 +30,40 @@
     const pinned = h('p', { class: 'pinned', 'aria-live': 'polite' });
     const stage = h('main', { id: 'stage' });
     const next = h('button', { type: 'button', class: 'next', id: 'next', onclick: () => go(state.step === 4 ? 3 : state.step + 1) });
+
+    // 다음 반 초기화: 한 번 누르면 확인 상태가 되고, 한 번 더 누르면 모든 앱의 기록을 지운다.
+    const RESET_LABEL = '다음 반 초기화';
+    let armed = null;
+    const reset = h('button', { type: 'button', class: 'reset', id: 'reset', onclick() {
+      if (armed === null) {
+        armed = setTimeout(disarm, 5000);
+        reset.textContent = '정말 지우기';
+        reset.classList.add('armed');
+        reset.setAttribute('aria-label', '정말 지우기, 한 번 더 누르면 이 태블릿의 모든 앱 기록을 지웁니다');
+        return;
+      }
+      WG.store.clearAll();
+      disarm();
+      restore();
+      draw(true);
+    } }, RESET_LABEL);
+    function disarm() {
+      if (armed !== null) { clearTimeout(armed); armed = null; }
+      reset.textContent = RESET_LABEL;
+      reset.classList.remove('armed');
+      reset.removeAttribute('aria-label');
+    }
     root.replaceChildren(
       h('header', {},
         h('div', { class: 'bar' },
           h('a', { href: 'index.html', class: 'home' }, '목록'),
-          h('div', {},
-            h('button', { type: 'button', class: 'reset', id: 'reset', onclick() { WG.store.clear(code); restore(); draw(true); } }, '처음부터'),
-            h('button', { type: 'button', class: 'reset', id: 'next-class', onclick() { WG.store.clearAll(); restore(); draw(true); } }, '다음 반 초기화'))),
-        h('h1', {}, app.title), progress, pinned),
+          h('h1', {}, app.title),
+          reset),
+        progress, pinned),
       stage, h('footer', {}, next));
+    // 초기화 확인 중에 다른 곳을 누르거나 Esc를 누르면 취소한다.
+    root.addEventListener('click', e => { if (armed !== null && e.target !== reset) disarm(); });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape' && armed !== null) disarm(); });
 
     function go(step) {
       state.step = step; state.reach = Math.max(state.reach, step);
@@ -107,8 +132,10 @@
         part(4, app.transfer.today, h('ul', {}, rows(app.transfer.item.data)), h('p', {}, h('b', {}, app.transfer.item.prompt)), boxes(app.transfer.item.choices), h('p', {}, '말해 보기: ' + CLOSING)),
         note());
       document.body.append(sheet);
+      // :has()를 지원하지 않는 브라우저에서도 인쇄 시트만 보이게 하는 폴백(인쇄 미디어에서만 적용)
+      document.body.classList.add('printing');
     });
-    window.addEventListener('afterprint', () => { if (sheet) sheet.remove(); sheet = null; });
+    window.addEventListener('afterprint', () => { if (sheet) sheet.remove(); sheet = null; document.body.classList.remove('printing'); });
 
     restore(); draw();
   }

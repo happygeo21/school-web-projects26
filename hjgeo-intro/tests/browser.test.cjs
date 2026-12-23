@@ -88,19 +88,27 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
     await layout(p, code + ' ④'); await shot(p, code + '-4'); // 고르기 전에 찍는다
     await p.locator('[data-item]').nth(1).tap(); await layout(p, code + ' ④ 고른 뒤');
     ok(await p.locator('.pinned').textContent() === mine, code + ' 예측 유지');
-    // 저장·복원·초기화
+    // 저장·복원·초기화 — 기록은 이 탭(sessionStorage)에만 남는다
     const saved = await p.evaluate(() => Object.fromEntries(Object.entries(sessionStorage)));
     assert.deepEqual(Object.keys(saved), ['hjgeo.intro.v1.' + code]); assert.deepEqual(Object.keys(JSON.parse(Object.values(saved)[0])).sort(), ['item', 'pick', 'reach', 'step']); checks += 2;
+    ok(await p.evaluate(() => localStorage.length) === 0, code + ' localStorage에 남지 않음');
     await p.reload(); await p.waitForSelector('[data-stage]');
     ok(await stages(p) === '0001' && await p.locator('[data-item]').nth(1).getAttribute('aria-pressed') === 'true', code + ' 새로고침 복원');
     await p.locator('.progress button').nth(1).tap(); ok(await p.locator('.cover').count() === 0 && await p.locator('#next').isEnabled(), code + ' ② 다시 보기');
+    await p.reload(); await p.waitForSelector('[data-stage]');
+    ok(await stages(p) === '0100' && await p.locator('#next').isEnabled(), code + ' 단계 새로고침 유지');
+    // 다음 반 초기화: 한 번 누르면 확인 상태, 한 번 더 누르면 지운다
+    ok(await p.locator('#reset').textContent() === '다음 반 초기화' && await p.locator('.bar .reset').count() === 1, code + ' 초기화 버튼 1개·이름');
     await p.locator('#reset').tap();
-    ok(await stages(p) === '1000' && await p.evaluate(() => sessionStorage.length + localStorage.length) === 0 && await p.locator('[data-choice][disabled]').count() === 0, code + ' 처음부터');
+    ok(await p.locator('#reset').textContent() === '정말 지우기' && await p.locator('#reset').evaluate(e => e.classList.contains('armed') && (e.getAttribute('aria-label') || '').includes('한 번 더 누르면')) && await p.evaluate(c => sessionStorage.getItem('hjgeo.intro.v1.' + c) !== null, code), code + ' 초기화 한 번 더 확인');
+    await p.locator('#reset').tap();
+    ok(await stages(p) === '1000' && await p.evaluate(() => sessionStorage.length) === 0 && await p.locator('[data-choice][disabled]').count() === 0 && await p.locator('#reset').textContent() === '다음 반 초기화', code + ' 다음 반 초기화');
     // 인쇄: 첫 선택 전에 눌러도 4박자가 한 장, 끝나면 ②③이 남지 않는다
     const pdf = (await p.pdf({ preferCSSPageSize: true })).toString('latin1');
     ok((pdf.match(/\/Type\s*\/Page\b/g) || []).length === 1, code + ' A4 1장');
-    ok(await p.locator('#print-sheet').count() === 0, code + ' 인쇄 후 정리');
+    ok(await p.locator('#print-sheet').count() === 0 && !(await p.evaluate(() => document.body.classList.contains('printing'))), code + ' 인쇄 후 정리');
     await p.emulateMedia({ media: 'print' }); await p.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    ok(await p.evaluate(() => document.body.classList.contains('printing') && getComputedStyle(document.getElementById('app')).display === 'none'), code + ' 인쇄 중 본문 숨김');
     const sheet = await p.locator('#print-sheet').innerText();
     ok(await p.locator('#print-sheet .part').count() === 4 && [app.twist.cause, app.transfer.item.prompt, app.concept.text].every(t => sheet.includes(t)), code + ' 인쇄 내용'); ok(!JUDGE.test(sheet), code + ' 인쇄 금지 표현');
     if (SHOTS) { await p.setViewportSize({ width: 718, height: 1047 }); await p.screenshot({ path: path.join(SHOTS, code + '-print.png'), fullPage: true }); }
@@ -145,9 +153,9 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
   ok(m.before === 0 && /버스 이용객 1위 가 900명/.test(m.after[0]) && /편의점 1위 다 7곳/.test(m.after[1]), '01-01 반전 ' + m.after);
   const r = await text('01-02', '.result p');
   ok(r.first.includes('class="blank">?') && r.before === 0, '01-02 을 지역은 가려짐');
-  assert.deepEqual(r.after, ['갑 지역 갑 10(고령 인구 2 + 그 밖의 인구 8)', '을 지역 을 4(고령 인구 1.6 + 그 밖의 인구 2.4)']); checks++;
+  assert.deepEqual(r.after, ['갑 지역 전체 인구 10만 명(고령 인구 2 + 그 밖의 인구 8)', '을 지역 전체 인구 4만 명(고령 인구 1.6 + 그 밖의 인구 2.4)']); checks++;
   const s3 = await text('02-03', '.result p');
-  ok(s3.before === 1 && s3.after.length === 3 && s3.after[1].includes('25(걷고 찾기 17 + 자전거 타기 8)'), '02-03 세 시점 ' + s3.after);
+  ok(s3.before === 1 && s3.after.length === 3 && s3.after[1].includes('25분(걷고 찾기 17 + 자전거 타기 8)'), '02-03 세 시점 ' + s3.after);
 
   // 03-01: 전체 가구 수가 먼저 보이고, 지표를 바꾸면 1인 가구 비율이 나온다
   const d1 = await open('app.html?id=03-01');
@@ -165,37 +173,73 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
   // 03-02: 뒤의 두 시점은 가려져 시작한다
   const f2 = await text('03-02', '.result p');
   ok((f2.first.match(/class="blank">\?/g) || []).length === 2 && f2.before === 1 && f2.after.length === 3, '03-02 가려진 두 시점');
-  ok(/^10년 전 .*36\(/.test(f2.after[0]) && /^5년 전 .*36\(/.test(f2.after[1]) && /^올해 .*40\(쌀 24 \+ 다른 작물 7 \+ 가공·체험 9\)$/.test(f2.after[2]), '03-02 세 시점 ' + f2.after);
+  ok(/^10년 전 .*36백만 원\(/.test(f2.after[0]) && /^5년 전 .*36백만 원\(/.test(f2.after[1]) && /^올해 .*40백만 원\(쌀 24 \+ 다른 작물 7 \+ 가공·체험 9\)$/.test(f2.after[2]), '03-02 세 시점 단위 ' + f2.after);
   // 04-03: 강수량 1위와 침수된 집 1위가 어긋난다
   const w3 = await text('04-03', '.result p');
   ok(!w3.first.includes('140채') && w3.before === 0 && w3.after[0] === '강수량 1위 가 130mm · 침수된 집 3채' && w3.after[1] === '침수된 집 1위 다 140채 · 강수량 90mm', '04-03 반전 ' + w3.after);
 
-  // 공용 태블릿: 다음 반 초기화와 ?reset=1은 모든 앱의 기록을 지운다
+  // 공용 태블릿: 다음 반 초기화(2탭)와 ?reset=1은 sessionStorage와 이전 버전의 localStorage에 남은 hjgeo.intro.v1.* 기록을 모두 지운다
   const size = p => p.evaluate(() => sessionStorage.length);
   const choose = async p => { await p.locator('[data-choice]').first().tap(); await p.locator('#next').tap(); };
   const to = async (p, url) => { await p.goto(BASE + url); await p.waitForLoadState('networkidle'); };
   const next = await open('app.html?id=02-01'); await choose(next);
   await to(next, 'app.html?id=01-01'); await choose(next);
-  await next.evaluate(() => sessionStorage.setItem('other', '1'));
+  await next.evaluate(() => {
+    sessionStorage.setItem('other', '1');
+    localStorage.setItem('hjgeo.intro.v1.02-01', '{"pick":"a","step":4,"reach":4}');
+    localStorage.setItem('hjgeo.intro.v1.04-02', '{"pick":"a","step":2,"reach":2}');
+    localStorage.setItem('keep.me', 'ok');
+  });
   ok(await stages(next) === '0100' && await size(next) === 3, '초기화 전 기록 두 앱');
-  await next.locator('#next-class').tap();
+  // 한 번 누르면 확인 상태만 되고 기록은 남는다
+  await next.locator('#reset').tap();
+  ok(await next.locator('#reset').textContent() === '정말 지우기' && await size(next) === 3 && await stages(next) === '0100', '초기화 1탭은 확인만');
+  await next.locator('#stage h2').tap();
+  ok(await next.locator('#reset').textContent() === '다음 반 초기화' && await size(next) === 3, '다른 곳을 누르면 초기화 취소');
+  await next.locator('#reset').tap(); await next.locator('#reset').tap();
   ok(await stages(next) === '1000' && await next.locator('[data-choice][disabled]').count() === 0 && await next.locator('.pinned').textContent() === '', '다음 반 초기화 → ①');
-  ok(await next.evaluate(() => Object.keys(sessionStorage).join()) === 'other', '다음 반 초기화는 이 앱들의 기록만 모두 지움');
-  await next.evaluate(() => sessionStorage.clear());
+  ok(await next.evaluate(() => Object.keys(sessionStorage).join()) === 'other', '다음 반 초기화는 이 앱들의 sessionStorage 기록만 모두 지움');
+  ok(await next.evaluate(() => Object.keys(localStorage).join()) === 'keep.me', '다음 반 초기화는 옛 localStorage 기록도 모두 지움');
+  await next.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('keep.me'); });
   await to(next, 'app.html?id=02-01'); ok(await stages(next) === '1000', '다른 앱도 ①부터');
   await choose(next); ok(await size(next) === 1, 'reset 전 기록');
+  await next.evaluate(() => {
+    localStorage.setItem('hjgeo.intro.v1.02-01', '{"pick":"a","step":4,"reach":4}');
+    localStorage.setItem('keep.me', 'ok');
+  });
   await to(next, 'app.html?id=02-01&reset=1');
   ok(await stages(next) === '1000' && await size(next) === 0, '?reset=1');
+  ok(await next.evaluate(() => Object.keys(localStorage).join()) === 'keep.me', '?reset=1 옛 localStorage 기록 비움');
   ok(next.url() === BASE + 'app.html?id=02-01', '주소에서 reset만 제거 ' + next.url());
   await choose(next); await next.reload(); await next.waitForSelector('[data-stage]');
   ok(await stages(next) === '0100', 'reset 뒤 새로고침은 기록 유지');
+  // 인쇄 화면에서는 초기화 버튼을 숨긴다
+  await next.emulateMedia({ media: 'print' });
+  ok(!(await next.locator('#reset').isVisible()), '인쇄에서 초기화 버튼 숨김');
+  await next.emulateMedia({ media: 'screen' });
+  ok(await next.locator('#reset').isVisible(), '화면에서 초기화 버튼 보임');
   await to(next, 'index.html?reset=1'); ok(await size(next) === 0 && next.url() === BASE + 'index.html', '목록 ?reset=1');
   ok(!next.noise.length, '초기화 오류: ' + next.noise); await next.context().close();
-  // 상단 버튼 두 개는 좁은 화면에서도 한 줄
+  // 키보드 접근: 초기화 버튼은 Tab으로 닿고 Esc로 취소한다
+  {
+    const k = await open('app.html?id=01-01', { hasTouch: false, isMobile: false });
+    for (let i = 0; i < 5 && !(await k.evaluate(() => document.activeElement.id === 'reset')); i++) await k.keyboard.press('Tab');
+    ok(await k.evaluate(() => document.activeElement.id === 'reset'), '초기화 버튼 키보드 접근');
+    await k.locator('[data-choice]').first().click();
+    await k.locator('#reset').focus();
+    await k.keyboard.press('Enter');
+    ok(await k.locator('#reset').textContent() === '정말 지우기' && (await k.locator('#reset').getAttribute('aria-label') || '').includes('한 번 더 누르면'), '키보드로 초기화 확인 상태');
+    await k.keyboard.press('Escape');
+    ok(await k.locator('#reset').textContent() === '다음 반 초기화' && await k.locator('.pinned').textContent() !== '' && await k.locator('[data-choice][disabled]').count() > 0, 'Escape로 초기화 취소');
+    await k.keyboard.press('Enter'); await k.keyboard.press('Enter');
+    ok(await stages(k) === '1000' && await k.locator('[data-choice][disabled]').count() === 0 && await k.locator('.pinned').textContent() === '' && await k.locator('#reset').textContent() === '다음 반 초기화', '키보드로 초기화');
+    ok(!k.noise.length, '키보드 초기화 오류: ' + k.noise); await k.context().close();
+  }
+  // 상단 바(목록·초기화 버튼)는 좁은 화면에서도 한 줄
   for (const width of [390, 320]) {
     const b = await open('app.html?id=02-03', { viewport: { width, height: 844 } });
     const top = await b.evaluate(() => [...document.querySelectorAll('.bar a, .bar button')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top + r.height / 2), Math.round(r.height)]; }));
-    ok(top.length === 3 && top.every(t => Math.abs(t[0] - top[0][0]) <= 2 && t[1] < 60), width + 'px 상단 한 줄 ' + JSON.stringify(top)); await b.context().close();
+    ok(top.length === 2 && top.every(t => Math.abs(t[0] - top[0][0]) <= 2 && t[1] < 60), width + 'px 상단 한 줄 ' + JSON.stringify(top)); await b.context().close();
   }
 
   const home = await open('index.html');
