@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>탄소 발자국 흐름 · 지리 모션 랩</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/player.css">
+</head>
+<body>
+<noscript>이 영상은 자바스크립트를 켜야 볼 수 있습니다.</noscript>
+<script src="../assets/catalog.js"></script>
+<script src="../assets/player.js"></script>
+<script>
+MotionLab.start({
+  id: 'wc-04-02',
+  alt: '우리나라 공장의 배출 100과 수입품 생산국의 배출 20이 합쳐져 소비 기준 탄소 발자국 120이 되는 흐름',
+  steps: [
+    { label: '국내 배출', dur: 12, caps: ['우리나라에서 물건을 만들고 쓴다', '이때 나온 국내 배출을 100이라고 하자', '나라 안에서 나온 배출만 세면 100이다'] },
+    { label: '수입품의 배출', dur: 12, caps: ['우리가 쓰는 물건 일부는 다른 나라에서 만든다', '만들 때 나온 배출 20은 생산국에 남는다', '우리나라에는 물건만 들어온다'] },
+    { label: '소비 기준 합계', dur: 14, caps: ['누가 썼는지를 기준으로 다시 세어 보자', '국내 배출 100 + 수입품 20 = 120', '소비 기준 탄소 발자국은 120이다', '배출한 곳과 피해를 입는 곳도 서로 다를 수 있다'] }
+  ],
+  setup({ svg, el, set, show, lerp, seg }) {
+    const BLUE = '#1757ac', RUST = '#b5491a';
+    const factory = (x, y, c) => el(svg, 'path', { d: 'M0 60V26l18 12V26l18 12V26l18 12V0h12v60z', transform: `translate(${x} ${y})`, fill: c });
+    const land = (x, w, name, c) => { el(svg, 'rect', { x, y: 30, width: w, height: 142, rx: 12, fill: '#fff', stroke: c, 'stroke-width': 2 }); el(svg, 'text', { x: x + w / 2, y: 21, 'font-size': 15, 'font-weight': 700, 'text-anchor': 'middle' }, name).style.fill = c; };
+    land(6, 128, '수입품 생산국', RUST); land(196, 158, '우리나라', BLUE);
+    factory(24, 100, RUST); factory(208, 100, BLUE);
+    el(svg, 'path', { d: 'M0 22 20 4 40 22V50H0z', transform: 'translate(300 110)', fill: '#5f86bd' });
+    el(svg, 'text', { x: 320, y: 100, 'font-size': 13, 'text-anchor': 'middle' }, '소비');
+    const smoke = (x, n, c) => Array.from({ length: n }, () => el(svg, 'circle', { cx: x, r: 8, fill: c, opacity: 0 }));
+    const s1 = smoke(268, 6, '#8295ad'), s2 = smoke(84, 3, '#c9946f');
+    const puff = (arr, x, t, on) => arr.forEach((n, i) => { const q = (t * .28 + i / arr.length) % 1; set(n, { cx: x + Math.sin((q + i) * 5) * 7, cy: 96 - q * 26, r: 4 + q * 9 }); show(n, on * .75 * Math.sin(Math.PI * Math.min(1, q + .08))); });
+    // 물건을 실은 배
+    const ship = el(svg, 'g'); el(ship, 'path', { d: 'M0 14h44l-7 12H7z', fill: '#191919' }); el(ship, 'rect', { x: 10, y: 3, width: 11, height: 11, fill: RUST }); el(ship, 'rect', { x: 23, y: 3, width: 11, height: 11, fill: RUST });
+    // 막대: 1단위 = 2px
+    el(svg, 'text', { x: 6, y: 202, 'font-size': 14, 'font-weight': 700 }, '나라 안에서 나온 배출');
+    el(svg, 'path', { d: 'M6 210V240M6 270V300', stroke: '#191919', 'stroke-width': 2 });
+    const b1 = el(svg, 'rect', { x: 6, y: 211, height: 28, fill: BLUE }), n1 = el(svg, 'text', { y: 232, 'font-size': 20, 'font-weight': 700 });
+    const lab2 = el(svg, 'text', { x: 6, y: 262, 'font-size': 14, 'font-weight': 700 }, '소비 기준 탄소 발자국');
+    const b2 = el(svg, 'rect', { x: 6, y: 271, height: 28, fill: BLUE }), b3 = el(svg, 'rect', { y: 271, height: 28, fill: RUST });
+    const n2 = el(svg, 'text', { y: 292, 'font-size': 20, 'font-weight': 700 });
+    const mark = el(svg, 'g'); el(mark, 'rect', { x: 34, y: 40, width: 74, height: 28, rx: 5, fill: RUST }); el(mark, 'text', { x: 71, y: 60, 'font-size': 14, 'font-weight': 700, 'text-anchor': 'middle' }, '배출 20').style.fill = '#fff';
+    const tag = el(svg, 'g'); const tagBox = el(tag, 'rect', { width: 74, height: 28, rx: 5, fill: RUST }), tagText = el(tag, 'text', { 'font-size': 14, 'font-weight': 700, 'text-anchor': 'middle' }, '배출 20'); tagText.style.fill = '#fff';
+    el(svg, 'text', { x: 6, y: 322, 'font-size': 12.5 }, '국내 배출 100 / 수입품 20 — 단순화 가상 수치');
+    el(svg, 'text', { x: 6, y: 340, 'font-size': 12.5 }, '수출품에 담긴 배출은 0으로 가정');
+    return s => {
+      const a = s.at(0), b = s.at(1), c = s.at(2), e1 = seg(a, .25, .7) * 100;
+      puff(s1, 268, s.t, 1); puff(s2, 84, s.t, seg(b, .25, .4));
+      b1.setAttribute('width', e1 * 2); set(n1, { x: 14 + e1 * 2 }); n1.textContent = Math.round(e1);
+      const sail = seg(b, .55, .95); ship.setAttribute('transform', `translate(${lerp(88, 151, sail)} 142)`); show(ship, seg(b, .05, .2));
+      // 배출 20은 생산국에 그대로 남고, 3단계에서 같은 양이 소비 기준 막대에 더해진다
+      const m = seg(c, .28, .48), tx = lerp(34, 206, m), ty = lerp(40, 271, m);
+      set(tagBox, { x: tx, y: ty, width: lerp(74, 40, m) }); set(tagText, { x: tx + lerp(37, 20, m), y: ty + 20 }); tagText.textContent = m > .8 ? '20' : '배출 20';
+      show(mark, seg(b, .34, .45)); show(tag, m > 0 ? 1 : 0);
+      const g = seg(c, .06, .24) * 100; b2.setAttribute('width', g * 2); set(b3, { x: 206, width: m >= 1 ? 40 : 0 });
+      show(lab2, .35 + .65 * seg(c, 0, .08)); n2.setAttribute('x', 14 + g * 2 + (m >= 1 ? 40 : 0)); n2.textContent = m >= 1 ? '120' : m > 0 ? '' : c > 0 ? Math.round(g) : '';
+    };
+  }
+});
+</script>
+</body>
+</html>

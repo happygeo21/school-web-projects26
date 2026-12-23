@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>지리 모션 랩</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/sheet.css">
+<style>
+main { max-width:1200px; margin:0 auto; }
+.top { display:grid; gap:10px; padding:14px 0 6px; }
+h1 { font-size:30px; line-height:1.25; }
+h2 { font-size:21px; margin:20px 0 8px; }
+.grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+.card { border:2px solid var(--ink); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+.card h3 { font-size:21px; line-height:1.3; }
+.card .btn { margin-top:auto; }
+.card.game { border-color:var(--accent); background:var(--wash); }
+@media (min-width:900px) { .top { grid-template-columns:1fr auto; align-items:end; } .card.game { max-width:none; } }
+</style>
+</head>
+<body>
+<main class="screen safe">
+  <div class="top">
+    <div><h1>지리 모션 랩</h1><p>40초 안팎의 무음 영상으로 개념 하나, 용어 하나, 시험 단골 선지 하나를 잡는다.</p></div>
+    <div><button type="button" class="primary" data-print>인쇄용 A4 1쪽 요약 시트</button> <a class="home" href="print-sheet.html">시트 미리보기</a></div>
+  </div>
+  <div id="cards"></div>
+  <noscript>자바스크립트를 켜야 목록이 보입니다.</noscript>
+</main>
+<section id="sheet" aria-label="인쇄용 요약 시트"></section>
+<script src="assets/catalog.js"></script>
+<script src="assets/sheet.js"></script>
+<script>
+(function () {
+  const h = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  const card = (v, href, action, cls) => {
+    const c = h('article', null, 'card ' + (cls || '')), dl = h('dl', null, 'facts'), a = h('a', action, 'btn primary');
+    a.href = href; a.setAttribute('aria-label', v.title + ' ' + action);
+    dl.append(h('dt', '① 핵심 개념'), h('dd', v.concept), h('dt', '② 교과서 용어'), h('dd', v.term), h('dt', '③ 시험 단골 선지, O일까 X일까?'), h('dd', `“${v.trap.statement}”`));
+    c.append(h('span', `[${v.code}]`, 'code'), h('h3', v.title), dl, a); return c;
+  };
+  const root = document.getElementById('cards');
+  for (const subject of [...new Set(GML.videos.map(v => v.subject))]) {
+    const g = h('div', null, 'grid'); GML.videos.filter(v => v.subject === subject).forEach(v => g.append(card(v, 'videos/' + v.file, '영상 보기')));
+    root.append(h('h2', subject), g);
+  }
+  const g = h('div', null, 'grid'); g.append(card(GML.game, GML.game.file, '게임 시작', 'game')); root.append(h('h2', '오류 찾기 게임'), g);
+})();
+</script>
+</body>
+</html>

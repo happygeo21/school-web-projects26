@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>지형 형성 타임랩스 · 지리 모션 랩</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/player.css">
+</head>
+<body>
+<noscript>이 영상은 자바스크립트를 켜야 볼 수 있습니다.</noscript>
+<script src="../assets/catalog.js"></script>
+<script src="../assets/player.js"></script>
+<script>
+MotionLab.start({
+  id: 'hj-04-02',
+  alt: '하천 상류·중류·하류와 해안의 지형이 침식과 퇴적, 개발로 변하는 여섯 장면',
+  steps: [
+    { label: '상류', dur: 7, caps: ['상류: 물이 강바닥을 깊게 깎는다', '침식이 우세해 V자곡이 생긴다'] },
+    { label: '중류', dur: 7, caps: ['중류: 물길이 옆으로 휘며 곡류가 된다', '바깥쪽은 깎이고 안쪽에는 쌓인다'] },
+    { label: '하류', dur: 7, caps: ['하류: 흐름이 느려져 퇴적이 우세하다', '강어귀에 흙과 모래가 쌓이면 삼각주가 된다'] },
+    { label: '암석 해안', dur: 7, caps: ['파도가 절벽 아래를 깎아 해식애가 물러난다', '물러난 자리에는 평평한 파식대가 남는다'] },
+    { label: '단구·해빈', dur: 7, caps: ['땅이 솟으면 옛 파식대가 계단 모양 해안 단구가 된다', '파도가 옮긴 모래가 쌓이면 해빈(모래사장)이 된다'] },
+    { label: '간척·매립', dur: 9, caps: ['사람은 둑을 쌓아 갯벌을 농지와 도시로 바꾼다', '개발로 얻는 땅, 사라지는 갯벌', '어디까지 쓰고 무엇을 되살릴지 함께 정한다'] }
+  ],
+  setup({ svg, el, set, show, lerp, seg }) {
+    const SEA = '#7fb2dc', DEEP = '#1757ac', LAND = '#cfd9b0', ROCK = '#a89678', SAND = '#ecd28b', RED = '#b5491a';
+    const scene = name => { const g = el(svg, 'g'); g.head = el(g, 'text', { x: 12, y: 26, 'font-size': 17, 'font-weight': 700 }, name); return g; };
+    const label = (g, x, y, t, c, anchor) => { const n = el(g, 'text', { x, y, 'font-size': 15, 'font-weight': 700, 'text-anchor': anchor || 'middle', 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 4, 'stroke-linejoin': 'round' }, t); n.style.fill = c || '#191919'; return n; };
+    const arrow = (g, x1, y1, x2, y2, c) => { const a = Math.atan2(y2 - y1, x2 - x1), p = d => `${x2 - 11 * Math.cos(a + d)} ${y2 - 11 * Math.sin(a + d)}`; return el(g, 'path', { d: `M${x1} ${y1}L${x2} ${y2}M${p(.5)}L${x2} ${y2}L${p(-.5)}`, stroke: c, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); };
+    const wave = (x0, x1, y, t) => { let d = `M${x0} ${y}`; for (let x = x0; x <= x1 + 6; x += 6) d += `L${x} ${(y + Math.sin(x / 13 - t * 2.2) * 3).toFixed(1)}`; return d + `L${x1 + 6} 350L${x0} 350Z`; };
+
+    // 1 상류(단면)
+    const g1 = scene('하천 상류 — 단면');
+    const valley = el(g1, 'path', { fill: ROCK }), w1 = el(g1, 'path', { fill: DEEP }), a1 = el(g1, 'g'); arrow(a1, 0, -34, 0, -8, RED);
+    const l1 = label(g1, 180, 70, 'V자곡'); label(g1, 180, 72, '아래로 깎음(침식)', RED);
+    // 2 중류(위에서 본 모습)
+    const g2 = scene('하천 중류 — 위에서 본 모습'); el(g2, 'rect', { x: 0, y: 40, width: 360, height: 310, fill: LAND });
+    const flood = el(g2, 'path', { fill: 'none', stroke: '#e3e6bd', 'stroke-width': 110 }), bars2 = [0, 1, 2].map(() => el(g2, 'ellipse', { fill: SAND, rx: 30 })), river = el(g2, 'path', { fill: 'none', stroke: DEEP, 'stroke-width': 26 }), cut = [0, 1, 2].map(() => el(g2, 'path', { fill: 'none', stroke: RED, 'stroke-width': 5, 'stroke-dasharray': '3 6' }));
+    const l2a = label(g2, 180, 320, '바깥쪽: 침식', RED), l2b = label(g2, 180, 180, '안쪽: 퇴적', '#7a5a00');
+    // 3 하류
+    const g3 = scene('하천 하류 — 위에서 본 모습'); el(g3, 'rect', { x: 0, y: 40, width: 360, height: 310, fill: SEA }); el(g3, 'path', { d: 'M0 40H360V160Q270 176 200 168H160Q80 176 0 160Z', fill: LAND });
+    const fan = el(g3, 'path', { fill: SAND, stroke: '#c9a94f', 'stroke-width': 2 }); el(g3, 'path', { d: 'M180 40V170', stroke: DEEP, 'stroke-width': 24 });
+    const branch = [-1, 0, 1].map(() => el(g3, 'path', { stroke: DEEP, 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round' }));
+    const l3 = label(g3, 180, 326, '삼각주(퇴적 지형)', '#7a5a00'); label(g3, 318, 200, '바다', DEEP);
+    // 4 암석 해안(단면)
+    const g4 = scene('암석 해안 — 단면'), sea4 = el(g4, 'path', { fill: SEA }), old4 = el(g4, 'path', { d: 'M232 100V252', stroke: '#777', 'stroke-width': 2, 'stroke-dasharray': '5 5' }), rock4 = el(g4, 'path', { fill: ROCK });
+    const l4a = label(g4, 0, 84, '해식애'), l4b = label(g4, 0, 296, '파식대'), a4 = el(g4, 'g'); arrow(a4, 60, 0, 10, 0, RED); label(g4, 316, 214, '파도', DEEP);
+    label(g4, 236, 92, '처음 절벽', '#555', 'start'); show(old4, 1);
+    // 5 해안 단구·해빈(단면)
+    const g5 = scene('융기한 해안 — 단면'), sea5 = el(g5, 'path', { fill: SEA }), rock5 = el(g5, 'path', { fill: ROCK }), sand5 = el(g5, 'path', { fill: SAND, stroke: '#c9a94f', 'stroke-width': 2 }), a5 = arrow(g5, 40, 330, 40, 280, RED);
+    label(g5, 54, 318, '땅이 솟음(융기)', RED, 'start'); const l5a = label(g5, 0, 0, '해안 단구'), l5b = label(g5, 288, 222, '해빈', '#7a5a00');
+    // 6 간척·매립(위에서 본 모습)
+    const g6 = scene('간척·매립 — 위에서 본 모습'); el(g6, 'rect', { x: 0, y: 40, width: 360, height: 310, fill: SEA }); el(g6, 'path', { d: 'M0 40H360V110Q330 120 310 100Q240 90 220 130Q150 160 120 110Q70 90 50 116Q20 126 0 112Z', fill: LAND });
+    const mud = el(g6, 'path', { d: 'M0 112Q20 126 50 116Q70 90 120 110Q150 160 220 130Q240 90 310 100Q330 120 360 110V220H0Z', fill: '#b9a68f' }), lm = label(g6, 180, 190, '갯벌', '#5b4630');
+    const farm = el(g6, 'g'); el(farm, 'path', { d: 'M50 116Q70 90 120 110Q150 160 220 130Q240 90 310 100V216H50Z', fill: '#d9e3a0' });
+    for (let i = 0; i < 5; i++) el(farm, 'path', { d: `M50 ${144 + i * 16}H176`, stroke: '#93a550', 'stroke-width': 3 });
+    [[196, 166, 22, 46], [226, 150, 24, 62], [258, 172, 20, 40], [284, 160, 18, 52]].forEach(([x, y, w, hh]) => el(farm, 'rect', { x, y, width: w, height: hh, fill: '#7d8797' }));
+    label(farm, 112, 136, '농지', '#4c5a12'); label(farm, 246, 142, '도시·산업지', '#3b4454');
+    const dike = el(g6, 'path', { stroke: '#191919', 'stroke-width': 9, fill: 'none' }), ld = label(g6, 180, 246, '방조제(둑)');
+    const choice = el(g6, 'g'); [['개발', '농지·도시·관광지', '#3b4454', 12], ['보전·복원', '갯벌·생태계 되살리기', '#1f7a6b', 186]].forEach(([a, b, c, x]) => { el(choice, 'rect', { x, y: 268, width: 162, height: 64, rx: 10, fill: '#fff', stroke: c, 'stroke-width': 3 }); const n = el(choice, 'text', { x: x + 81, y: 294, 'font-size': 17, 'font-weight': 700, 'text-anchor': 'middle' }, a); n.style.fill = c; el(choice, 'text', { x: x + 81, y: 318, 'font-size': 14, 'text-anchor': 'middle' }, b); });
+
+    const G = [g1, g2, g3, g4, g5, g6], midY = 200;
+    return s => {
+      G.forEach((g, i) => show(g, i === s.step ? 1 : 0));
+      const p = seg(s.at(s.step), .06, .8), t = s.t;
+      if (s.step === 0) {
+        const d = lerp(130, 296, p), hw = lerp(66, 96, p);
+        valley.setAttribute('d', `M0 90Q60 84 ${180 - hw} 108L${180 - 8} ${d}H188L${180 + hw} 108Q300 84 360 90V350H0Z`);
+        const wd = 16, k = (hw - 8) * wd / (d - 108); w1.setAttribute('d', `M${172 - k} ${d - wd}H${188 + k}L188 ${d}H172Z`);
+        a1.setAttribute('transform', `translate(180 ${d - 18})`); l1.setAttribute('y', 330); show(l1, seg(p, .6, .9));
+      } else if (s.step === 1) {
+        const A = lerp(8, 74, p), f = x => midY + A * Math.sin((x - 60) / 120 * Math.PI); let d = '';
+        for (let x = -10; x <= 370; x += 5) d += (d ? 'L' : 'M') + x + ' ' + f(x).toFixed(1);
+        river.setAttribute('d', d); flood.setAttribute('d', d);
+        // 굽이의 바깥쪽(꼭짓점 쪽)은 침식, 안쪽은 퇴적
+        [[120, 1], [240, -1], [0, -1]].forEach(([px, out], i) => { const py = midY + out * A;
+          set(bars2[i], { cx: px, cy: py - out * 22, ry: 2 + 15 * p }); cut[i].setAttribute('d', `M${px - 34} ${py + out * 12}Q${px} ${py + out * 24} ${px + 34} ${py + out * 12}`); show(cut[i], seg(p, .3, .6)); });
+        set(l2a, { x: 120, y: midY + A + 44 }); set(l2b, { x: 120, y: midY + A - 44 }); show(l2a, seg(p, .55, .8)); show(l2b, seg(p, .55, .8));
+      } else if (s.step === 2) {
+        const r = lerp(6, 112, p), y = 164; fan.setAttribute('d', `M172 ${y}L${180 - r * .95} ${y + r * .75}Q180 ${y + r * 1.35} ${180 + r * .95} ${y + r * .75}L188 ${y}Z`);
+        branch.forEach((n, i) => { const k = i - 1; n.setAttribute('d', `M180 ${y}Q${180 + k * r * .3} ${y + r * .3} ${180 + k * r * .62} ${y + r * (k ? .84 : 1)}`); }); show(l3, seg(p, .6, .9));
+      } else if (s.step === 3) {
+        const c = lerp(232, 120, p); sea4.setAttribute('d', wave(110, 360, 238, t)); rock4.setAttribute('d', `M0 100H${c}L${c - 2} 222Q${c - 16} 236 ${c} 250L250 262L300 350H0Z`);
+        a4.setAttribute('transform', `translate(${c + 6 + Math.sin(t * 2.2) * 5} 228)`); set(l4a, { x: c - 40, y: 160 }); set(l4b, { x: (c + 250) / 2, y: 290 }); show(l4b, seg(p, .5, .8));
+      } else if (s.step === 4) {
+        const u = lerp(0, 74, p), q = seg(p, .55, 1); sea5.setAttribute('d', wave(200, 360, 262, t));
+        rock5.setAttribute('d', `M0 ${174 - u}H90V${254 - u}L212 ${262 - u}L226 262L290 280L330 350H0Z`);
+        sand5.setAttribute('d', `M226 ${262 - 12 * q}Q276 ${262 - 8 * q} ${226 + 100 * q} ${lerp(264, 284, q)}L226 268Z`);
+        show(sand5, q); set(l5a, { x: 152, y: 240 - u }); show(l5a, seg(p, .4, .7)); show(l5b, seg(p, .8, 1));
+      } else {
+        const a = seg(s.at(5), .02, .25), b = seg(s.at(5), .25, .5), c = seg(s.at(5), .64, .72);
+        dike.setAttribute('d', `M50 108V${lerp(108, 220, Math.min(1, a * 3))}H${lerp(50, 310, Math.max(0, a * 1.5 - .5))}`); if (a >= 1) dike.setAttribute('d', 'M50 116V220H310V100'); show(dike, a > 0 ? 1 : 0); show(ld, a >= 1 ? 1 : 0);
+        show(farm, b); show(lm, 1 - b); show(choice, c);
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>
