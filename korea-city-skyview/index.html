@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#08121a">
 <title>하늘에서 읽는 한국 · 230개 시·군·구 | Happy GEO · SkyView</title>
 <meta name="description" content="대한민국 16개 시·도와 230개 시·군·구를 위성·지형 배경지도로 살펴보는 한국지리 수업용 지도. 시·군·구 경계와 함께 관광명소·맛집·영화 드라마 촬영지·산업 항만 현장 포인트를 보여 줍니다.">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css'">
 <style>
   :root{
     --bg:#08121a; --glass:rgba(11,20,28,.9); --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
@@ -644,7 +644,7 @@
       <b>시·도 경계</b> 같은 시·군·구 폴리곤의 합집합으로 생성(경계 일치)<br>
       <b>현장 포인트</b> 문화체육관광부·한국관광공사 / 해양수산부 / 산업통상자원부·한국산업단지공단 / 블루리본 서베이 / 소상공인시장진흥공단 / 한국문화정보원 · 좌표 OpenStreetMap(ODbL) 검증<br>
       <b>철도 노선</b> OpenStreetMap 기여자 railway=rail(ODbL) 선형 · 역·공항 좌표 OSM(ODbL) · <b>항만</b> 항만법 시행령 별표1(해양수산부)<br>
-      <b>엔진</b> MapLibre GL JS 4.7.1</footer>
+      <b>엔진</b> MapLibre GL JS 5.24.2</footer>
   </aside>
 
   <main id="mapWrap">
@@ -880,9 +880,9 @@
 </script>
 <script src="../skyview-common/skyview-changelog.js" data-site="korea"></script>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <!-- unpkg가 막힌 학교망 대비: 같은 버전을 jsDelivr에서 한 번 더 시도 -->
-<script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');</script>
+<script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"><\/script>');</script>
 <script src="korea-data.js"></script>
 <script src="korea-photos.js"></script>
 <script src="korea-transit.js"></script>
@@ -1239,7 +1239,7 @@ const map = (function makeMap () {
     ]
   },
   center:W0.center, zoom:W0.zoom, pitch:0, bearing:0, renderWorldCopies:false,
-  maxPitch:78, minZoom:5, maxZoom:18, antialias:true, attributionControl:false, fadeDuration:80,
+  maxPitch:78, minZoom:5, maxZoom:18, canvasContextAttributes:{ antialias:true }, attributionControl:false, fadeDuration:80,
   pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
   });
   MAP_LIVE = true;

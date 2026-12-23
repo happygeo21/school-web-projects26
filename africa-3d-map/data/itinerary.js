@@ -16,7 +16,7 @@ window.AFRICA_TRIP = {
     days: 25,
     nights: 24,
     source: '여행사 아프리카 세미프리 25일 예상 일정표',
-    credit: '지도: Esri World Imagery · 지형: AWS Terrarium DEM · 엔진: MapLibre GL JS 4.7.1'
+    credit: '지도: Esri World Imagery · 지형: AWS Terrarium DEM · 엔진: MapLibre GL JS 5.24.2'
   },
 
   /* 국가 필터 — 순서가 칩 순서가 된다 */

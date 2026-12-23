@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080f15">
 <title>하늘에서 읽는 세계 · 83개국·남극 418곳 | Happy GEO · SkyView</title>
 <meta name="description" content="세계 83개국과 남극의 418곳을 위성 3D·지형 모드로 살펴보는 지리 수업용 지도. 도시마다 항구·산업단지·지형 현장 포인트 1,061곳, 지명이 없는 무라벨 지형도와 한국어 검색을 지원합니다.">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css'">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css'">
 <style>
   :root{
     --bg:#080f15; --glass:rgba(11,20,28,.88); --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
@@ -580,7 +580,7 @@
     <div class="countbar"><span>표시 <b id="countDesktop">0</b>곳</span><span id="hintDesktop">검색창을 누르면 전체 목록 · / 키</span><button class="resetBtn" type="button" data-reset="1" hidden>↺ 필터 초기화</button></div>
     <div class="listwrap" id="listDesktop"></div>
     <footer><b>배경지도</b> e-GIS 세계 5종 — OSM 표준 · OpenTopoMap · Esri 위성<br>
-      위성+라벨 · 어두운 지도 + <b>지형도(라벨 없음)</b> · 엔진 MapLibre GL JS 4.7.1 (타일 256px, API 키 없이 동작)</footer>
+      위성+라벨 · 어두운 지도 + <b>지형도(라벨 없음)</b> · 엔진 MapLibre GL JS 5.24.2 (타일 256px, API 키 없이 동작)</footer>
   </aside>
 
   <main id="mapWrap">
@@ -786,9 +786,9 @@
 </script>
 <script src="../skyview-common/skyview-changelog.js" data-site="world"></script>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <!-- unpkg가 막힌 학교망 대비: 같은 버전을 jsDelivr에서 한 번 더 시도 -->
-<script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"><\/script>');</script>
+<script>window.maplibregl || document.write('<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"><\/script>');</script>
 <script src="world-data.js"></script>
 <script src="world-photos.js"></script>
 <script src="../skyview-common/skyview-pairs.js"></script>
@@ -1182,7 +1182,7 @@ const map = (function makeMap () {
     ]
   },
   center:W0.center, zoom:W0.zoom, pitch:0, bearing:0, renderWorldCopies:false,
-  maxPitch:78, minZoom:0, maxZoom:19, antialias:true, attributionControl:false, fadeDuration:80,
+  maxPitch:78, minZoom:0, maxZoom:19, canvasContextAttributes:{ antialias:true }, attributionControl:false, fadeDuration:80,
   /* 고해상도 기기에서 2배까지만 그린다 — 3배는 GPU 부담만 커지고 체감 차이가 작다 */
   pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
   });
@@ -1661,12 +1661,14 @@ function checkTerrain (center, tries) {
   const attempt = tries || 0;
   let e = null;
   try { e = map.queryTerrainElevation(center); } catch (err) { e = null; }
-  const bad = (e === null || e === undefined || e < -60 || e > 6000);
+  /* MapLibre GL JS v5부터 queryTerrainElevation은 화면 중심과의 차이가 아니라 해발 고도(과장 배율 적용)를 돌려준다 */
+  const exag = state.exaggeration || 1;
+  const bad = (e === null || e === undefined || e < -60 * exag || e > 6000 * exag);
   if (bad && attempt < 3) {
     return setTimeout(() => checkTerrain(center, attempt + 1), 900);
   }
   if (e === null || e === undefined) e = 0;
-  const ok = !(e < -60 || e > 6000);
+  const ok = !(e < -60 * exag || e > 6000 * exag);
   state.terrainOK = ok;
   try {
     if (ok && state.view === '3d') map.setTerrain({ source:'terrainSource', exaggeration:state.exaggeration });

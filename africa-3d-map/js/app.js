@@ -1,7 +1,7 @@
 /* =====================================================================
    아프리카 7개국 25일 여행 일정 지도 (2D 전용)
    ---------------------------------------------------------------------
-   · world-city-skyview 와 같은 MapLibre GL JS 4.7.1 · 위성/지형 배경지도
+   · world-city-skyview 와 같은 MapLibre GL JS 5.24.2 · 위성/지형 배경지도
      6종 · flyTo 카메라 패턴을 잇는다.
    · 지도는 2D 평면으로 고정한다 — 기복(pitch)·회전(bearing) 없이 늘 북쪽이 위.
      처음 보는 사람이 실수로 지도를 기울이거나 돌려 길을 잃지 않게 하려는 선택이다.
@@ -277,7 +277,7 @@ const map = (function makeMap () {
   /* 2D 전용 — 기울이기·돌리기를 아예 막아 실수로 지도가 비틀리지 않게 한다 */
   maxPitch:0, dragRotate:false, touchPitch:false, pitchWithRotate:false,
   minZoom:0, maxZoom:17, renderWorldCopies:false,
-  antialias:true, attributionControl:false, fadeDuration:80,
+  canvasContextAttributes:{ antialias:true }, attributionControl:false, fadeDuration:80,
   pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
   });
   /* 두 손가락 비틀기 회전도 막아 어떤 손짓에도 북쪽이 위로 유지된다 */

@@ -28,11 +28,11 @@ const M = () => mods[S.mode];
 
 /* ---------------- 지도 ---------------- */
 const mapReady = (async () => {
-  const V = 'maplibre-gl@4.7.1/dist/maplibre-gl.js';
+  const V = 'maplibre-gl@5.24.2/dist/maplibre-gl.js';
   try { await loader.script('https://unpkg.com/' + V); } catch { try { await loader.script('https://cdn.jsdelivr.net/npm/' + V); } catch { mapFail = 'lib'; return; } }
   try {
     const m = new window.maplibregl.Map({ container: 'map', style: MAP_STYLE, center: [22, 18], zoom: 1.2, renderWorldCopies: false, maxPitch: 78, minZoom: 0, maxZoom: 19,
-      antialias: true, attributionControl: false, fadeDuration: 80, pixelRatio: Math.min(devicePixelRatio || 1, 2),
+      canvasContextAttributes: { antialias: true }, attributionControl: false, fadeDuration: 80, pixelRatio: Math.min(devicePixelRatio || 1, 2),
       locale: { 'Map.Title': '지도' } });
     m.on('error', e => { const t = String(e?.error?.message || 'map'); Q.errors.push(t); console.warn('지도:', t); if (e.tile) tileError(e.sourceId); });
     m.on('data', e => { if (e.tile) tileOk(e.sourceId); });
