@@ -62,7 +62,7 @@ try{
   const [urbanDownload]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
   const urbanHtml=fs.readFileSync(await urbanDownload.path(),'utf8');assert.match(urbanHtml,/고령친화도시/);assert.match(urbanHtml,/data:image\//);
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('button[onclick="printExample(\'report\')"]').click()]);
-  await popup.locator('h1').first().waitFor();assert.match(await popup.title(),/도시의 미래탐구/);await popup.close();
+  await popup.locator('h1').first().waitFor();assert.match(await popup.title(),/도시의 미래 탐구/);await popup.close();
   await page.locator('[data-course-button="korea"]').click();
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/assessment-2027-report-example\.html$/);
   assert.match(await page.locator('#six-cases').textContent(),/범례·수치의 의미 설명이 일부 부족/);
@@ -82,7 +82,7 @@ try{
    for(const [tag,count] of [['[모두 충족]',9],['[일부 미흡]',9],['[핵심 누락]',9],['[무응답]',2]])assert.equal(text.split(tag).length-1,count,course+tag);
    const tables=page.locator('.v5-course[data-course="'+course+'"] .v5-rubric');assert.equal(await tables.count(),2);
    for(let i=0;i<2;i++){assert(await tables.nth(i).isVisible());assert.equal(await tables.nth(i).evaluate(t=>[...t.querySelectorAll('td[rowspan]')].reduce((s,td)=>s+Number(td.parentElement.lastElementChild.textContent),0)),100);}
-   assert.match(text,/표절률 40% 이상, 카피킬러 기준/);assert.match(text,/순서는 사전 추첨으로 정한다/);assert.match(text,/글머리표 문장은 15자 이내/);
+   assert.match(text,/표절률 40% 이상, 카피킬러 기준/);assert.match(text,/순서는 미리 추첨으로 정합니다/);assert.match(text,/글머리표 문장은 15자 이내/);
   }
   await page.goto(url+'?course=all');await page.locator('#check1').waitFor({state:'attached'});
   for(const course of ['urban','korea'])assert.equal(await page.locator('.v5-course[data-course="'+course+'"] .v5-rubric:visible').count(),2);

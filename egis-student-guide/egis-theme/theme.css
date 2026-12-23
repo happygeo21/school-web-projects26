@@ -1,0 +1,66 @@
+/* e-GIS 학생 자료 공통 디자인. 이 파일만 고치고 `node scripts/apply-egis-theme.mjs`를 실행하면 13개 페이지에 같은 내용이 들어갑니다. */
+@font-face{font-family:"EGIS Jua";src:url("%FONT%") format("woff2");font-display:swap}
+:root{--eg-ink:#16305a;--eg-text:#1d3558;--eg-muted:#3f5f80;--eg-blue:#1b67ad;--eg-blue-d:#124a86;--eg-sky:#eff8fc;--eg-soft:#dcf0f9;--eg-line:#c3dceb;--eg-lemon:#ffe27a;--eg-coral:#ff6f52;--eg-ramp:linear-gradient(90deg,#fff0a8 0 20%,#a6e3c6 0 40%,#4fc0cf 0 60%,#2b86c5 0 80%,#1c4a8f 0);--eg-head:"EGIS Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--eg-body:Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--ink:#1d3558;--muted:#3f5f80;--line:#c3dceb}
+html{background:var(--eg-sky)}
+body{background:var(--eg-sky);color:var(--eg-text);font-family:var(--eg-body);word-break:keep-all;overflow-wrap:anywhere}
+h1,.section h2,main h2,section h2,.lesson h3,.eg-bar b,.big-steps b{font-family:var(--eg-head);font-weight:400;letter-spacing:-.01em;font-synthesis:none}
+/* 모든 페이지 맨 위의 같은 메뉴 */
+.eg-bar{background:#fff;color:var(--eg-ink);font-family:var(--eg-body);position:relative;padding-bottom:6px}
+.eg-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--eg-ramp)}
+.eg-bar__in{max-width:1160px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.eg-bar .eg-home{display:inline-flex;align-items:center;gap:8px;min-height:52px;text-decoration:none;color:var(--eg-ink);flex:0 0 auto}
+.eg-bar .eg-home svg{width:26px;height:34px}
+.eg-bar b{font-size:1.12rem}
+.eg-bar .eg-bar__links{display:flex!important;flex-wrap:nowrap;position:static;background:none;border:0;max-width:none;backdrop-filter:none;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:0}
+.eg-bar__links::-webkit-scrollbar{display:none}
+.eg-bar__links a{display:inline-flex;align-items:center;min-height:44px;padding:0 11px;border-radius:10px;border:0;background:none;color:var(--eg-ink);font-size:.9rem;font-weight:700;text-decoration:none;white-space:nowrap}
+.eg-bar__links a:hover{background:var(--eg-soft)}
+.eg-bar__links a[aria-current=page]{background:var(--eg-lemon);color:var(--eg-ink)}
+/* 머리글: 같은 파란 바탕에 지오와 통통이 */
+.eg-hero,.eg-hero.hero{background-color:var(--eg-blue)!important;color:#fff;background-image:%SCENE%!important;background-repeat:no-repeat!important;background-position:right max(20px,calc((100% - 1120px)/2)) bottom 14px!important;background-size:auto min(230px,78%)!important}
+.eg-hero h1{color:#fff!important;font-family:var(--eg-head)!important}.eg-hero h1 em,.eg-hero h1 span em{color:var(--eg-lemon)!important;font-style:normal}
+.eg-hero p,.eg-hero .eyebrow,.eg-hero .tiny,.eg-hero .path-label,.eg-hero .pathlabel,.eg-hero .hero-foot,.eg-hero .stats,.eg-hero .stats b{color:#eaf5fc!important}
+.eg-hero .hero-foot span{border-left-color:var(--eg-lemon)!important}
+.eg-hero .path-warning{background:#fff!important;color:var(--eg-ink)!important;border:0!important;border-radius:12px;padding:12px 16px}.eg-hero .path-warning a{color:var(--eg-blue-d)!important}
+/* 공통 메뉴와 겹치던 예전 윗줄은 숨긴다(내용은 공통 메뉴에 있음) */
+.topline,.nav .brand,.header .brand{display:none!important}
+.eg-hero h1{font-size:clamp(2rem,4.6vw,3.3rem)!important;line-height:1.2!important;letter-spacing:-.01em!important;font-weight:400!important}
+.eg-hero p{max-width:640px}
+.eg-hero a:focus-visible,.eg-hero button:focus-visible{outline:3px solid var(--eg-lemon)!important;outline-offset:3px}
+@media(min-width:900px){.eg-hero:not(.eg-photo) p,.eg-hero:not(.eg-photo) h1,.eg-hero .top-actions,.eg-hero:not(.eg-photo) .hero-actions,.eg-hero .top-actions,.eg-hero .path-help,.eg-hero .choices,.eg-hero .hero-foot,.eg-hero .path-warning{max-width:min(660px,calc(100% - 380px))}}
+@media(max-width:899px){.eg-hero,.eg-hero.hero{background-position:right 14px bottom 10px!important;background-size:auto 104px!important;padding-bottom:128px!important}}
+/* 버튼: 한 종류의 모양, 가장 중요한 버튼만 노랑 */
+.btn,.button,.hero-actions a,.path-return,.form-links a,main button,#viewSwitch button,.lesson-links a{border-radius:12px}
+.eg-hero .btn,.eg-hero .button,.eg-hero .hero-actions a,.eg-hero .path-help a{background:rgba(255,255,255,.08)!important;color:#fff!important;border:2px solid #ffffff99!important;font-weight:700}
+.eg-hero .btn.primary,.eg-hero .btn.white,.eg-hero .button.primary,.eg-hero .hero-actions a:first-child,.eg-hero .path-help a:first-child{background:var(--eg-lemon)!important;color:var(--eg-ink)!important;border:2px solid var(--eg-ink)!important;box-shadow:0 4px 0 var(--eg-ink)}
+.btn.primary{background:var(--eg-lemon)!important;color:var(--eg-ink)!important;border:2px solid var(--eg-ink)!important}
+.eg-hero .btn:active,.eg-hero .hero-actions a:active{transform:translateY(2px)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--eg-coral);outline-offset:3px}
+/* 쪽 안 목차 */
+.nav .wrap,.header .wrap{gap:4px 16px}.nav .nav-links,.header .links{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px 18px!important}.nav .nav-links,.header .links{align-items:center;min-width:0}.nav .wrap,.header .wrap{flex-wrap:nowrap!important}.nav .nav-links a,.header .links a{white-space:nowrap;flex:0 0 auto}.nav .print-button,.header .navprint{flex:0 0 auto}
+/* 탐구 4단계 · 4주 일정 */
+.big-steps{list-style:none;margin:20px 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--eg-ink);border-radius:16px;overflow:hidden}
+.big-steps li{padding:16px 16px 14px;color:var(--eg-ink);display:flex;flex-direction:column;gap:2px;counter-increment:egstep}
+.big-steps li+li{border-left:2px solid var(--eg-ink)}
+.big-steps b{font-size:1.18rem;line-height:1.3}.big-steps b::before{content:counter(egstep) ". "}
+.big-steps span{font-size:.88rem;font-weight:600}
+.big-steps li:nth-child(1){background:#fff0a8}.big-steps li:nth-child(2){background:#a6e3c6}.big-steps li:nth-child(3){background:#7fd3de}.big-steps li:nth-child(4){background:var(--eg-blue-d);color:#fff}
+.week-map{background:#fff;border:1px solid var(--eg-line);border-left:6px solid var(--eg-coral);border-radius:10px;padding:12px 14px;margin:12px 0;max-width:none!important;color:var(--eg-text)}
+.soft-note{color:var(--eg-muted)}
+/* 영상 */
+.eg-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.eg-videos figure{margin:0;background:#fff;border:2px solid var(--eg-ink);border-radius:16px;overflow:hidden}
+.eg-videos video{display:block;width:100%;aspect-ratio:16/9;background:var(--eg-ink)}
+.eg-videos figcaption{padding:12px 16px 14px;color:var(--eg-text)}.eg-videos figcaption b{display:block;font-family:var(--eg-head);font-weight:400;font-size:1.16rem;color:var(--eg-ink)}
+@media(max-width:760px){.eg-bar__in{flex-direction:column;align-items:stretch;gap:0;padding:0 12px}.eg-bar .eg-home{min-height:46px}.eg-bar .eg-bar__links{margin-left:0;padding-bottom:4px}.header .wrap,.nav .wrap{padding-left:16px!important;padding-right:16px!important;width:auto!important}.header nav.wrap{padding-top:2px!important;padding-bottom:2px!important}.big-steps{grid-template-columns:repeat(2,1fr)}.big-steps li:nth-child(3){border-left:0}.big-steps li:nth-child(n+3){border-top:2px solid var(--eg-ink)}.eg-videos{grid-template-columns:1fr}}
+@media(max-width:340px){.big-steps{grid-template-columns:1fr}.big-steps li+li{border-left:0;border-top:2px solid var(--eg-ink)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
+@media print{.eg-bar,.eg-videos{display:none!important}html,body{background:#fff}.eg-hero,.eg-hero.hero{background:#fff!important;color:#111!important;padding-bottom:10px!important}.eg-hero h1,.eg-hero h1 em,.eg-hero p,.eg-hero .eyebrow{color:#111!important}}
+/* 10차시 메인: 사진 위에 캐릭터 */
+.eg-hero.eg-photo{background-image:none!important}
+.eg-hero.eg-photo .hero-copy{background:none!important;color:#fff!important}
+.eg-hero.eg-photo .hero-copy>*{max-width:none}
+.eg-hero.eg-photo .hero-photo::after{background:none}
+.eg-hero.eg-photo .hero-photo::before{content:"";position:absolute;left:0;right:0;bottom:26px;height:min(330px,62%);background:%SCENE% center bottom/contain no-repeat;z-index:1}
+@media(max-width:899px){.eg-hero.eg-photo{padding-bottom:0!important}.eg-hero.eg-photo .hero-photo{display:block!important;height:190px!important}.eg-hero.eg-photo .hero-photo::before{height:70%;bottom:34px}}
+@media print{.eg-hero.eg-photo .hero-photo::before{display:none}.eg-hero.eg-photo .hero-copy{color:#111!important}}
