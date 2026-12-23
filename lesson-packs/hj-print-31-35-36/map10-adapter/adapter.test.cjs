@@ -56,10 +56,13 @@ test('범례는 화면에 보일(틀린) 값과 4색을 그대로 옮긴다', ()
 test('오류는 정확히 3개이고 hotspot은 고정 목록 안이며 지도에서 누를 수 있다', () => {
   for (const p of toLegendProblems(sample()).problems) {
     assert.equal(p.errors.length, 3);
-    const allowed = new Set(['map-title', 'time', 'legend-title', 'legend-unit',
-      ...p.legend.classes.map((_, i) => `class-${i}`), ...p.facts.map((f) => `fact-${f.id}`),
-      'region-a', 'region-b', 'region-c', 'region-d']);
-    for (const name of allowed) assert.ok(p.map.includes(`data-part="${name}"`), `${p.id}: ${name}`);
+    const fixed = new Set(['map-title', 'time', 'legend-title', 'legend-unit',
+      ...p.legend.classes.map((_, i) => `class-${i}`), ...p.facts.map((f) => `fact-${f.id}`)]);
+    const allowed = new Set([...fixed, 'region-a', 'region-b', 'region-c', 'region-d']);
+    // 지도 안에는 구역 4곳만 둔다. 고정 이름 부분은 PR #168 플레이어가 지도 밖에 그린다.
+    const inMap = [...p.map.matchAll(/data-part="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(inMap, ['region-a', 'region-b', 'region-c', 'region-d']);
+    for (const name of inMap) assert.ok(!fixed.has(name), `${p.id}: 지도에 고정 이름 부분 ${name}`);
     for (const e of p.errors) for (const h of e.hotspot) assert.ok(allowed.has(h), h);
     assert.equal(new Set(p.errors.map((e) => e.id)).size, 3);
   }
@@ -90,6 +93,25 @@ test('지도: 2×2 배치, 외부 참조·스크립트 없음, 특수문자 이�
   assert.ok(a[0] < b[0] && a[1] === b[1] && a[1] < c[1] && a[0] === c[0] && d[0] === b[0] && d[1] === c[1]);
   for (const p of problems) assert.doesNotMatch(p.map, /https?:|href|url\(|<script|<image|<foreignObject/i);
   assert.ok(problems[0].map.includes('&lt;script&gt;&amp;&quot;고령'));
+});
+
+test('PR #168 슬롯 형식: data-part마다 data-label이 붙고 부분 이름이 겹치지 않는다', () => {
+  const expected = {
+    m01: ['A 지역 1단계', 'B 지역 2단계', 'C 지역 3단계', 'D 지역 2단계'],
+    m04: ['A 지역 1단계', 'B 지역 2단계', 'C 지역 4단계', 'D 지역 3단계']
+  };
+  for (const p of toLegendProblems(sample()).problems) {
+    assert.match(p.map, /^<svg viewBox="[\d .]+"/);
+    assert.ok(p.map.endsWith('</svg>'));
+    assert.doesNotMatch(p.map, /<script|<foreignObject|\son\w+=|href|url\(|<image|<style/i);
+    const labelled = [...p.map.matchAll(/data-part="([^"]+)" data-label="([^"]+)"/g)];
+    assert.equal(labelled.length, [...p.map.matchAll(/data-part="/g)].length, 'data-label 없는 data-part');
+    assert.deepEqual(labelled.map((m) => m[2]), expected[p.id]);
+    const parts = ['map-title', 'time', 'legend-title', 'legend-unit', ...p.legend.classes.map((_, i) => 'class-' + i), ...p.facts.map((f) => 'fact-' + f.id), ...labelled.map((m) => m[1])];
+    assert.equal(new Set(parts).size, parts.length, '부분 이름 중복');
+    assert.equal(parts.length, 4 + p.legend.classes.length + p.facts.length + 4);
+    for (const e of p.errors) for (const h of e.hotspot) assert.ok(parts.includes(h), `${p.id}: 없는 부분 ${h}`);
+  }
 });
 
 test('오답 보기는 지어내지 않고 자리표시와 audit로 알린다', () => {

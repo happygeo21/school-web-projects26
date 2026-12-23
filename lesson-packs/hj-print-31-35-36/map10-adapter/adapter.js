@@ -86,33 +86,24 @@
   }
 
   // HTML에 인라인으로 넣는 문자열이라 xmlns를 쓰지 않는다(URL 0 유지).
+  // PR #168 geo-motion-lab 문제 슬롯 형식: 지도 SVG 안에는 누를 수 있는 구역(region-*)만
+  // data-part·data-label 쌍으로 둔다. map-title·time·legend·class·fact 부분은 플레이어가
+  // 문제 슬롯 값으로 지도 밖에 그리고, 지도 안에 같은 data-part를 겹쳐 두지 않는다.
   function buildMap(p, shown) {
-    function part(name, body) {
-      return '<g data-part="' + name + '" id="' + p.id + '-' + name + '">' + body + '</g>';
-    }
-    function text(x, y, value, size, extra) {
-      return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="#191919"' + (extra || '') + '>' + esc(value) + '</text>';
-    }
-    var out = ['<svg viewBox="0 0 400 ' + (400 + p.facts.length * 22) + '" role="img" font-family="system-ui, sans-serif">',
-      '<title>' + esc(p.mapTitle) + ' 가상 지도</title>',
-      part('map-title', text(16, 28, p.mapTitle, 18, ' font-weight="700"')),
-      part('time', text(16, 50, p.time, 13))];
-    REGIONS.forEach(function (r, i) {
-      var x = 16 + (i % 2) * 112, y = 66 + Math.floor(i / 2) * 112;
+    function region(r, x, y) {
+      var name = 'region-' + r.toLowerCase();
       var color = p.legend.classes[shown[r] - 1].color, ink = inkOn(color);
-      out.push(part('region-' + r.toLowerCase(),
+      var label = r + ' 지역 ' + shown[r] + '단계';
+      return '<g data-part="' + name + '" data-label="' + esc(label) + '" id="' + p.id + '-' + name + '">' +
         '<rect x="' + x + '" y="' + y + '" width="110" height="110" fill="' + color + '" stroke="#191919"/>' +
-        '<text x="' + (x + 55) + '" y="' + (y + 52) + '" font-size="20" font-weight="700" text-anchor="middle" fill="' + ink + '">' + r + '</text>' +
-        '<text x="' + (x + 55) + '" y="' + (y + 76) + '" font-size="14" text-anchor="middle" fill="' + ink + '">' + shown[r] + '단계</text>'));
-    });
-    out.push(part('legend-title', text(16, 318, '범례: ' + p.legend.title, 14, ' font-weight="700"')));
-    out.push(part('legend-unit', text(16, 340, '단위: ' + (p.legend.unit || '(표기 없음)'), 13)));
-    p.legend.classes.forEach(function (c, i) {
-      var x = 16 + i * 94;
-      out.push(part('class-' + i, '<rect x="' + x + '" y="352" width="18" height="18" fill="' + c.color + '" stroke="#191919"/>' + text(x + 23, 366, c.label, 13)));
-    });
-    p.facts.forEach(function (f, i) {
-      out.push(part('fact-' + f.id, text(16, 396 + i * 22, f.label + ': ' + f.text, 13)));
+        '<text x="' + (x + 55) + '" y="' + (y + 50) + '" font-size="22" font-weight="700" text-anchor="middle" fill="' + ink + '">' + r + '</text>' +
+        '<text x="' + (x + 55) + '" y="' + (y + 76) + '" font-size="14" text-anchor="middle" fill="' + ink + '">' + shown[r] + '단계</text>' +
+        '</g>';
+    }
+    var out = ['<svg viewBox="0 0 244 244" role="group" aria-label="' + esc(p.mapTitle) + ' 가상 지도" font-family="system-ui, sans-serif">',
+      '<title>' + esc(p.mapTitle) + ' 가상 지도</title>'];
+    REGIONS.forEach(function (r, i) {
+      out.push(region(r, 8 + (i % 2) * 118, 8 + Math.floor(i / 2) * 118));
     });
     return out.join('') + '</svg>';
   }
