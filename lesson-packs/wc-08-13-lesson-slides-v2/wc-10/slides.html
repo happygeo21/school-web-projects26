@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>기후를 만드는 다섯 가지 요인 | 세계시민과 지리 10차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--raw:#06304f;--deep:#114a73;--main:#0f679c;--wash:#e3f3fb;--sky:#a5d8f0;--thread:#ffd75e;--stamp:#b13a17;--leaf:#14603f;--ink:#072337;--shade:#9a7300;--board:#0d4568;--pat:repeating-radial-gradient(ellipse at 90% -20%,rgba(255,255,255,.045) 0 4px,transparent 4px 40px);--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 64px 26px;background:var(--wash)}
+.slide.on{display:flex}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.gold{background:var(--thread)}
+.abs{position:absolute}
+.top{display:flex;align-items:center;gap:18px;min-height:46px;position:relative}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+h2{font-size:54px;margin-top:12px}
+.lead{font-size:32px;font-weight:700;line-height:1.4;letter-spacing:-.02em}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:30px;line-height:1.2;padding:12px 28px;min-height:64px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn.ink{background:var(--raw);color:#fff}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+svg text{font-family:inherit;font-weight:800}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.end{margin-top:auto!important}
+.row{display:flex;align-items:center;gap:26px}
+@keyframes pop{0%{transform:scale(.86);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{margin-top:auto;text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:15px 26px 17px;font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+
+/* 표지 */
+.cover h1{font-size:88px;line-height:1.14;margin-top:20px;position:relative}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px;position:relative}
+.cover .ask{position:relative;margin-top:auto;align-self:flex-start;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:40px;line-height:1.28;letter-spacing:-.03em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+
+/* 목표 */
+.goals{flex:1;display:grid;grid-template-columns:1fr 500px;gap:44px;margin-top:26px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;gap:24px;font-size:35px;font-weight:800;line-height:1.38;letter-spacing:-.03em}
+.goals li i{flex:none;width:72px;height:72px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:42px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:26px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:32px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:30px;font-weight:700;line-height:1.3;min-height:84px;padding:4px 6px;border-radius:8px;letter-spacing:-.02em}
+.can button::before{content:"";flex:none;width:46px;height:46px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:34px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+.std{font-size:28px;font-weight:700;margin-top:14px}
+
+/* 투표 */
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.vote button{min-height:92px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:38px;font-weight:900;line-height:1.2;letter-spacing:-.03em;padding:8px 16px}
+.vote small{display:block;font-size:27px;font-weight:700}
+.vote button[aria-pressed=true]{background:var(--raw);color:#fff;border-style:solid;border-color:var(--raw)}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:32px;font-weight:800;line-height:1.38;letter-spacing:-.02em;min-height:88px;margin-top:20px}
+.dark .react{color:var(--thread)}
+
+/* 카드 */
+.grid{flex:1;display:grid;gap:22px;margin-top:20px;min-height:0}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;color:var(--ink);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;min-width:0;border:0;text-align:left}
+.card h3{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.card p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.025em}
+.card .big{font-size:36px;font-weight:900;line-height:1.35}
+.card svg{display:block;width:100%}
+.card.m{background:var(--main);color:#fff}.card.r{background:var(--raw);color:#fff}.card.s{background:var(--stamp);color:#fff}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:14px 22px 16px;font-size:32px;font-weight:900;line-height:1.35;letter-spacing:-.03em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:20px 22px;text-align:center;font-weight:900;letter-spacing:-.03em;line-height:1.3;font-size:38px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:62px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:32px;font-weight:800;line-height:1.42}
+.flip[aria-pressed=true]{background:var(--raw);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px;margin-top:20px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:14px 12px 16px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.03em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:48px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--raw);color:#fff}
+.hint{margin-top:18px;min-height:112px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:36px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+
+/* 활동 */
+.mission{list-style:none;flex:1;display:grid;gap:20px;margin-top:20px}
+.mission li{background:#fff;color:var(--ink);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column}
+.mission b{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:8px;font-size:28px;padding:6px 16px;font-weight:900}
+.mission strong{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1.2;margin-top:8px}
+.mission p{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;margin-top:6px}
+.mission svg{margin-top:auto;width:100%;height:112px}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 22px;border-radius:8px;background:#fff;color:var(--raw)}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.timer h2{font-size:48px;position:relative;z-index:1}
+#clock{font-size:206px;font-weight:900;letter-spacing:-.03em;line-height:1.02;font-variant-numeric:tabular-nums}
+#bar{width:1152px;height:116px;margin-top:auto}
+.ctl{display:flex;gap:20px;margin-top:18px}
+
+/* 빈칸 */
+.memo{font-size:62px;font-weight:900;line-height:1.86;letter-spacing:-.035em;margin-top:20px}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:96px;padding:0 20px;margin:0 6px;position:relative;top:-6px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:56px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.quiz{padding-top:22px;padding-bottom:18px}
+.quiz h2{font-size:36px;line-height:1.3;margin-top:8px}
+.data{display:flex;gap:16px;margin-top:8px}.data span{font-size:28px;font-weight:800;background:#fff;border:3px solid var(--main);border-radius:8px;padding:6px 16px}
+.opts{margin-top:12px;display:grid;gap:10px}
+.opts button{display:flex;align-items:center;gap:16px;min-height:66px;text-align:left;padding:6px 22px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:29px;font-weight:700;letter-spacing:-.035em;line-height:1.24}
+.opts b{font-size:36px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 6px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{margin-top:auto;display:flex;align-items:center;gap:28px;min-height:128px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+
+/* 판서 */
+.board{flex:1;margin:20px 0 6px;background:var(--board);color:#fff;border:14px solid #7a4a1c;border-radius:8px;padding:0 46px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+.song{display:grid;grid-template-columns:270px 1fr;gap:44px;align-items:center;margin-top:18px}
+.song svg{width:260px;height:260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.song strong{display:block;font-size:58px;font-weight:900;letter-spacing:-.035em;line-height:1.18}
+.song span{font-size:32px;font-weight:700}
+.find{display:inline-block;margin-top:18px;border:4px dashed var(--thread);border-radius:12px;padding:12px 24px;font-size:30px;font-weight:800}
+.nextup{margin-top:auto;display:flex;align-items:center;gap:28px;background:var(--thread);color:var(--ink);border-radius:12px;padding:14px 32px 16px}
+.nextup small{display:block;font-size:28px;font-weight:800}.nextup b{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.28}
+
+/* 조작 막대: 칸 길이 = 수업 시간(5·20·12·8분) */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:0}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+
+/* 배치 2 공통 */
+.note{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;min-height:0}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.pan p{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan>svg{display:block;width:100%;flex:none}
+.pan .btn{align-self:flex-start}.pan .tw{font-size:28px;padding:10px 18px 12px}.dark .flip[aria-pressed=true]{background:var(--deep)}
+.bub{align-self:flex-start;background:var(--wash);border-radius:20px 20px 20px 4px;padding:9px 20px;font-size:29px!important;font-weight:800!important;letter-spacing:-.02em}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.judge{list-style:none;display:grid;gap:12px;margin-top:18px}
+.judge li{display:grid;grid-template-columns:1fr auto 270px;gap:18px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;padding:10px 20px;min-height:86px;font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.seg{display:flex;gap:10px}
+.seg button{border:0;border-radius:10px;min-height:64px;padding:6px 18px;font-size:28px;font-weight:800;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--main);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--main);color:#fff}
+.jv{background:var(--thread);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:28px;font-weight:900;text-align:center}
+.slot{text-align:center;color:#565e69;font-size:26px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:12px}
+.list>*{background:#fff;color:var(--ink);border-radius:12px;padding:12px 20px;font-size:29px;font-weight:700;line-height:1.32;letter-spacing:-.03em}
+.dark .list>*{background:var(--deep);color:#fff}
+.list b{display:block;font-size:33px;font-weight:900}.dark .list b{color:var(--thread)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin:12px -8px 0}
+th,td{border-radius:10px;padding:12px 18px;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.3;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}
+.qx{display:grid;grid-template-columns:480px 1fr;gap:24px;margin-top:10px;align-items:center}.qx .opts{margin:0}.qx svg{width:480px;display:block}
+.quiz .opts button{min-height:64px}
+
+/* 이 차시 전용 */
+.lr{display:grid;grid-template-columns:700px 1fr;gap:26px;margin-top:18px;align-items:start}
+.list .btn,.list .tw{background:var(--thread);color:var(--ink)}.list .btn{font-size:30px;font-weight:800}.list .tw{font-size:30px;font-weight:800}.list .tw b{display:inline;color:inherit;font-size:inherit}
+.dark .list .say{background:#fff;color:var(--ink);font-size:34px;font-weight:900}
+.sus{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:6px}.sus span{grid-column:span 2;background:var(--raw);color:#fff;border-radius:10px;font-size:29px;font-weight:900;text-align:center;padding:16px 4px;letter-spacing:-.03em}.sus span:nth-child(4){grid-column:2/4}.sus span:nth-child(5){grid-column:4/6}
+.pan>svg{height:auto}#five .flip .b{font-size:29px}
+#wm{width:1152px;height:432px;margin-top:10px;border-radius:12px;flex:none}#wm text{paint-order:stroke;stroke:#fff;stroke-width:6px;stroke-linejoin:round}
+#wmap .pick{margin-top:12px;gap:10px}#wmap .pick button{font-size:30px;padding:10px 6px 12px}#wmap .hint{min-height:44px;margin-top:10px;font-size:27px}
+#wmap .top{margin-top:-8px}#quiz .opts button{font-size:34px}#bag{margin-top:26px}#alti .lr{grid-template-columns:630px 1fr}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="trav" viewBox="0 0 160 220"><circle cx="80" cy="46" r="34" fill="#f3c7a0" stroke="#072337" stroke-width="5"/><path d="M46 40q4-34 38-32 32 2 32 34-34-14-70-2z" fill="#4a2c1a"/><path d="M40 92q40-18 80 0l22 40-20 12-8-12v54H46v-54l-8 12-20-12z" fill="#ffd75e" stroke="#072337" stroke-width="5" stroke-linejoin="round"/><path d="M56 186v30M104 186v30" stroke="#f3c7a0" stroke-width="16"/><circle cx="68" cy="46" r="4"/><circle cx="94" cy="46" r="4"/><path d="M68 62q6-6 12 0t12 0" fill="none" stroke="#072337" stroke-width="4"/></symbol><symbol id="mt" viewBox="0 0 400 240"><path d="M0 240L150 40l60 70 60-80 130 210z" fill="#5d7f94"/><path d="M150 40l-44 58 24-4 20 14 26-18zM270 30l-42 56 22 0 20 16 18-18 22 4z" fill="#fff"/></symbol><symbol id="cloud" viewBox="0 0 140 70"><path d="M30 64a22 22 0 0 1 0-44 32 32 0 0 1 60-6 26 26 0 0 1 20 50z" fill="#fff"/></symbol></defs></svg>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<svg class="abs" style="left:660px;top:0" width="620" height="656" viewBox="0 0 620 656" aria-hidden="true"><circle cx="500" cy="130" r="78" fill="#ffd75e"/><use href="#cloud" x="60" y="60" width="200" height="100"/><use href="#cloud" x="330" y="180" width="170" height="86"/><use href="#mt" x="180" y="250" width="440" height="270"/><path d="M0 520q160-40 320 0t320-10v146H0z" fill="#0f679c"/><path d="M0 566q80-24 160 0t160 0 160 0 160 0M0 612q80-24 160 0t160 0 160 0 160 0" fill="none" stroke="#a5d8f0" stroke-width="9"/><path d="M60 300h190m-34-30l34 30-34 30" fill="none" stroke="#a5d8f0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 480V320m-26 32l26-32 26 32" fill="none" stroke="#ff9b72" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12세지02-01]</span></div>
+<p class="unit" data-r>Ⅱ. 모자이크 세계, 세계의 다양한 자연환경과 문화<br>10차시</p>
+<h1 data-r="h">기후를 만드는<br>다섯 가지 요인</h1><p class="ask" data-r><small>오늘의 질문</small> 위도가 비슷한데 왜 어떤 도시는 패딩,<br>어떤 도시는 반팔일까?</p>
+</section>
+<section class="slide " id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
+<div class="goals"><ol><li><i>1</i><span data-r>두 도시의 기온·강수 차이를 다섯 요인 가운데 알맞은 요인으로 설명해요.</span></li><li><i>2</i><span data-r>그 차이가 옷차림과 생활을 어떻게 바꾸는지 말해요.</span></li></ol>
+<div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>기온 그래프 두 장 견주기</button><button>차이를 만든 요인 지목하기</button><button>옷차림과 생활로 잇기</button></div></div>
+<p class="std" data-r>[12세지02-01] 기후를 이해하고 인간 생활과의 관계를 탐색해요.</p>
+</section>
+<section class="slide dark" id="trip" data-steps="0" data-act="0" aria-label="도입 · 적도 여행">
+<div class="top"><span class="badge">도입 · 적도 여행</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">적도 여행, 반팔만 챙긴 사람 손!</h2><div class="lr"><svg viewBox="0 0 700 420" role="img" aria-label="높은 산 위 도시에서 반팔을 입고 떨고 있는 여행자" style="width:700px;height:420px;border-radius:14px"><rect width="700" height="420" fill="#a5d8f0"/><use href="#mt" x="0" y="40" width="700" height="400"/><path d="M0 330q350-60 700 0v90H0z" fill="#6f9a67"/><use href="#cloud" x="40" y="110" width="170" height="84"/><use href="#cloud" x="500" y="70" width="170" height="84"/><use href="#trav" x="270" y="150" width="180" height="248"/><g fill="none" stroke="#072337" stroke-width="7" stroke-linecap="round"><path d="M244 230q-14 12 0 24t0 24M476 230q14 12 0 24t0 24"/></g><rect x="476" y="300" width="106" height="84" rx="12" fill="#b13a17" stroke="#072337" stroke-width="6"/><path d="M508 300v-18h42v18" fill="none" stroke="#072337" stroke-width="8"/></svg>
+<div class="list"><p class="say" data-r>“적도라며요?<br>왜 이렇게 춥죠…”</p><p data-r>지도에서 위도만 보고 왔어요. 무엇을 빠뜨렸을까요?</p><p class="tw pop" id="t1" data-r hidden>빠뜨린 정보는 <b>해발 고도</b>! 적도 부근이라도 높은 곳은 서늘할 수 있어요.</p><button class="btn rv " style="" data-show="#t1" data-on="다시 가리기">빠뜨린 정보 찾기</button></div></div>
+</section>
+<section class="slide " id="meme" data-steps="0" data-act="0" aria-label="도입 · 기후 탐정단">
+<div class="top"><span class="badge">도입 · 기후 탐정단</span><span class="chip" data-r>용의자는 다섯 명</span></div>
+<h2 data-r="h">범인은 이 안에 있을까요?</h2><div class="two"><div class="pan" style="gap:12px"><h3 data-r>① 고지대 인증샷</h3><p class="bub" data-r>📸 여기 적도 부근! #반팔 #후회</p><p class="bub me" data-r>적도라며요?</p><p class="bub" data-r>네… 그런데 아주 높아요.</p><p class="tw pop" id="m1" data-r hidden>위도는 맞았는데 고도를 안 봤네요!</p><button class="btn rv end" style="" data-show="#m1" data-on="다시 가리기">뭘 놓쳤을까요?</button></div>
+<div class="pan" style="gap:12px"><h3 data-r>② “범인은 이 안에 있다”</h3><div class="sus"><span data-r>위도</span><span data-r>고도·지형</span><span data-r>수륙 분포</span><span data-r>해류</span><span data-r>대기 대순환</span></div><p class="tw pop" id="m2" data-r hidden>범인이 꼭 한 명은 아니에요. 여럿이 함께 움직일 수도 있어요.</p><button class="btn rv end" style="" data-show="#m2" data-on="다시 가리기">한 명만 지목하면?</button></div></div>
+</section>
+<section class="slide " id="manta" data-steps="2" data-act="1" aria-label="STEP 1 · 첫 번째 도시 쌍">
+<div class="top"><span class="badge">STEP 1 · 첫 번째 도시 쌍</span><span class="chip" data-r>기온 그래프 · 세로축 기준이 같아요</span></div>
+<h2 data-r="h">둘 다 적도 부근인데 왜 다를까요?</h2><div class="two" style="flex:none"><div class="pan"><h3 data-r>만타 <small class="note">해안 · 적도 부근</small></h3><svg viewBox="0 0 540 300" role="img" aria-label="만타 기온 개념 도식. 일 년 내내 높고 평평한 곡선" style="margin-top:8px"><rect x="74" y="20" width="452" height="214" fill="#f4f7f9"/><path d="M93 63C99 62 118 61 130 61C143 60 156 60 168 61C181 61 193 62 206 63C218 64 231 64 244 65C256 66 269 68 281 69C294 70 306 71 319 71C331 72 344 72 356 71C369 71 382 70 394 69C407 69 419 70 432 69C444 69 457 68 470 67C482 66 501 65 507 65" fill="none" stroke="#b8321b" stroke-width="8" stroke-linecap="round"/><path d="M74 12V234H526" fill="none" stroke="#26313c" stroke-width="4"/><text x="66" y="36" font-size="21" text-anchor="end" class="t" >높음</text><text x="66" y="232" font-size="21" text-anchor="end" class="t" >낮음</text><text x="92.8" y="258" font-size="21" text-anchor="middle" class="t" >1</text><text x="130.5" y="258" font-size="21" text-anchor="middle" class="t" >2</text><text x="168.2" y="258" font-size="21" text-anchor="middle" class="t" >3</text><text x="205.8" y="258" font-size="21" text-anchor="middle" class="t" >4</text><text x="243.5" y="258" font-size="21" text-anchor="middle" class="t" >5</text><text x="281.2" y="258" font-size="21" text-anchor="middle" class="t" >6</text><text x="318.8" y="258" font-size="21" text-anchor="middle" class="t" >7</text><text x="356.5" y="258" font-size="21" text-anchor="middle" class="t" >8</text><text x="394.2" y="258" font-size="21" text-anchor="middle" class="t" >9</text><text x="431.8" y="258" font-size="21" text-anchor="middle" class="t" >10</text><text x="469.5" y="258" font-size="21" text-anchor="middle" class="t" >11</text><text x="507.2" y="258" font-size="21" text-anchor="middle" class="t" >12</text><text x="526" y="292" font-size="21" text-anchor="end" class="t" >개념 도식 (실제 관측값 아님)</text><text x="74" y="292" font-size="21" text-anchor="start" class="t" >(월)</text></svg></div><div class="st pan" data-s="1" ><h3 data-r>암바토 <small class="note">고지대 · 적도 부근</small></h3><svg viewBox="0 0 540 300" role="img" aria-label="암바토 기온 개념 도식. 일 년 내내 더 낮고 평평한 곡선" style="margin-top:8px"><rect x="74" y="20" width="452" height="214" fill="#f4f7f9"/><path d="M93 144C99 144 118 142 130 142C143 142 156 142 168 142C181 142 193 143 206 144C218 145 231 145 244 146C256 148 269 151 281 153C294 154 306 155 319 155C331 155 344 154 356 153C369 152 382 149 394 148C407 147 419 147 432 146C444 146 457 144 470 144C482 144 501 144 507 144" fill="none" stroke="#b8321b" stroke-width="8" stroke-linecap="round"/><path d="M74 12V234H526" fill="none" stroke="#26313c" stroke-width="4"/><text x="66" y="36" font-size="21" text-anchor="end" class="t" >높음</text><text x="66" y="232" font-size="21" text-anchor="end" class="t" >낮음</text><text x="92.8" y="258" font-size="21" text-anchor="middle" class="t" >1</text><text x="130.5" y="258" font-size="21" text-anchor="middle" class="t" >2</text><text x="168.2" y="258" font-size="21" text-anchor="middle" class="t" >3</text><text x="205.8" y="258" font-size="21" text-anchor="middle" class="t" >4</text><text x="243.5" y="258" font-size="21" text-anchor="middle" class="t" >5</text><text x="281.2" y="258" font-size="21" text-anchor="middle" class="t" >6</text><text x="318.8" y="258" font-size="21" text-anchor="middle" class="t" >7</text><text x="356.5" y="258" font-size="21" text-anchor="middle" class="t" >8</text><text x="394.2" y="258" font-size="21" text-anchor="middle" class="t" >9</text><text x="431.8" y="258" font-size="21" text-anchor="middle" class="t" >10</text><text x="469.5" y="258" font-size="21" text-anchor="middle" class="t" >11</text><text x="507.2" y="258" font-size="21" text-anchor="middle" class="t" >12</text><text x="526" y="292" font-size="21" text-anchor="end" class="t" >개념 도식 (실제 관측값 아님)</text><text x="74" y="292" font-size="21" text-anchor="start" class="t" >(월)</text></svg></div></div><p class="key st" data-s="2" data-r style="font-size:36px;margin-top:16px">둘 다 일 년 내내 평평해요. 그런데 높이가 달라요!</p>
+</section>
+<section class="slide dark" id="alti" data-steps="1" data-act="1" aria-label="STEP 2 · 고도와 기온">
+<div class="top"><span class="badge">STEP 2 · 고도와 기온</span><span class="chip" data-r>만타와 암바토</span></div>
+<h2 data-r="h">올라가면 왜 서늘해질까요?</h2><div class="lr"><svg viewBox="0 0 700 400" role="img" aria-label="바닷가의 만타와 산 위의 암바토를 한 그림에 나타낸 도식" style="width:630px;height:360px;border-radius:14px"><rect width="700" height="400" fill="#dff1fa"/><path d="M0 340h170l130-60 110-150 70 0 220 210v60H0z" fill="#6f9a67"/><path d="M0 330h150v70H0z" fill="#2a6a96"/><g stroke="#072337" stroke-width="5" stroke-linejoin="round"><path d="M176 334v-44l24-22 24 22v36zM424 130V88l24-22 24 22v42z" fill="#fff"/></g><text x="216" y="250" font-size="34" text-anchor="middle" class="t" >만타</text><text x="448" y="52" font-size="34" text-anchor="middle" class="t" >암바토</text><path d="M610 330V110m-26 34l26-34 26 34" fill="none" stroke="#b13a17" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><text x="688" y="90" font-size="28" text-anchor="end" class="t" >높이 오를수록</text><text x="20" y="384" font-size="22" text-anchor="start" class="w" >개념 도식</text></svg>
+<div class="list"><p data-r><b>다른 조건이 비슷하다면</b>고도가 높을수록 기온이 낮은 경향이 있어요.</p><p class="tw pop" id="a1" data-r hidden>보통 해발 100m 오를 때마다<br>약 0.6℃씩 낮아져요.</p><button class="btn rv " style="" data-show="#a1" data-on="다시 가리기">얼마나 낮아질까요?</button></div></div><p class="key st" data-s="1" data-r style="font-size:36px;">두 도시의 위도는 비슷해요. 차이를 만든 큰 요인은 고도!</p>
+</section>
+<section class="slide " id="van" data-steps="2" data-act="1" aria-label="STEP 3 · 두 번째 도시 쌍">
+<div class="top"><span class="badge">STEP 3 · 두 번째 도시 쌍</span><span class="chip" data-r>기온 그래프 · 세로축 기준이 같아요</span></div>
+<h2 data-r="h">이번에는 위도가 비슷한 두 도시예요</h2><div class="two" style="flex:none"><div class="pan"><h3 data-r>밴쿠버 <small class="note">바다 곁</small></h3><svg viewBox="0 0 540 300" role="img" aria-label="밴쿠버 기온 개념 도식. 겨울과 여름의 차이가 작은 곡선" style="margin-top:8px"><rect x="74" y="20" width="452" height="214" fill="#f4f7f9"/><path d="M93 153C99 152 118 149 130 146C143 144 156 141 168 138C181 134 193 131 206 127C218 123 231 117 244 112C256 107 269 103 281 99C294 95 306 90 319 88C331 87 344 86 356 88C369 91 382 98 394 103C407 109 419 116 432 123C444 129 457 137 470 142C482 147 501 151 507 153" fill="none" stroke="#b8321b" stroke-width="8" stroke-linecap="round"/><path d="M74 12V234H526" fill="none" stroke="#26313c" stroke-width="4"/><text x="66" y="36" font-size="21" text-anchor="end" class="t" >높음</text><text x="66" y="232" font-size="21" text-anchor="end" class="t" >낮음</text><text x="92.8" y="258" font-size="21" text-anchor="middle" class="t" >1</text><text x="130.5" y="258" font-size="21" text-anchor="middle" class="t" >2</text><text x="168.2" y="258" font-size="21" text-anchor="middle" class="t" >3</text><text x="205.8" y="258" font-size="21" text-anchor="middle" class="t" >4</text><text x="243.5" y="258" font-size="21" text-anchor="middle" class="t" >5</text><text x="281.2" y="258" font-size="21" text-anchor="middle" class="t" >6</text><text x="318.8" y="258" font-size="21" text-anchor="middle" class="t" >7</text><text x="356.5" y="258" font-size="21" text-anchor="middle" class="t" >8</text><text x="394.2" y="258" font-size="21" text-anchor="middle" class="t" >9</text><text x="431.8" y="258" font-size="21" text-anchor="middle" class="t" >10</text><text x="469.5" y="258" font-size="21" text-anchor="middle" class="t" >11</text><text x="507.2" y="258" font-size="21" text-anchor="middle" class="t" >12</text><text x="526" y="292" font-size="21" text-anchor="end" class="t" >개념 도식 (실제 관측값 아님)</text><text x="74" y="292" font-size="21" text-anchor="start" class="t" >(월)</text></svg></div><div class="st pan" data-s="1" ><h3 data-r>이르쿠츠크 <small class="note">내륙</small></h3><svg viewBox="0 0 540 300" role="img" aria-label="이르쿠츠크 기온 개념 도식. 겨울이 아주 낮고 여름과 차이가 큰 곡선" style="margin-top:8px"><rect x="74" y="20" width="452" height="214" fill="#f4f7f9"/><path d="M93 225C99 223 118 220 130 213C143 205 156 190 168 178C181 166 193 152 206 140C218 128 231 118 244 108C256 98 269 87 281 80C294 73 306 67 319 67C331 67 344 71 356 78C369 85 382 99 394 110C407 121 419 131 432 144C444 158 457 179 470 191C482 204 501 214 507 219" fill="none" stroke="#b8321b" stroke-width="8" stroke-linecap="round"/><path d="M74 12V234H526" fill="none" stroke="#26313c" stroke-width="4"/><text x="66" y="36" font-size="21" text-anchor="end" class="t" >높음</text><text x="66" y="232" font-size="21" text-anchor="end" class="t" >낮음</text><text x="92.8" y="258" font-size="21" text-anchor="middle" class="t" >1</text><text x="130.5" y="258" font-size="21" text-anchor="middle" class="t" >2</text><text x="168.2" y="258" font-size="21" text-anchor="middle" class="t" >3</text><text x="205.8" y="258" font-size="21" text-anchor="middle" class="t" >4</text><text x="243.5" y="258" font-size="21" text-anchor="middle" class="t" >5</text><text x="281.2" y="258" font-size="21" text-anchor="middle" class="t" >6</text><text x="318.8" y="258" font-size="21" text-anchor="middle" class="t" >7</text><text x="356.5" y="258" font-size="21" text-anchor="middle" class="t" >8</text><text x="394.2" y="258" font-size="21" text-anchor="middle" class="t" >9</text><text x="431.8" y="258" font-size="21" text-anchor="middle" class="t" >10</text><text x="469.5" y="258" font-size="21" text-anchor="middle" class="t" >11</text><text x="507.2" y="258" font-size="21" text-anchor="middle" class="t" >12</text><text x="526" y="292" font-size="21" text-anchor="end" class="t" >개념 도식 (실제 관측값 아님)</text><text x="74" y="292" font-size="21" text-anchor="start" class="t" >(월)</text></svg></div></div><p class="key st" data-s="2" data-r style="font-size:36px;margin-top:16px">가장 더운 달과 가장 추운 달의 차이, 연교차가 크게 달라요</p>
+</section>
+<section class="slide dark" id="sea" data-steps="1" data-act="1" aria-label="STEP 4 · 바다와의 거리">
+<div class="top"><span class="badge">STEP 4 · 바다와의 거리</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h">바다 곁은 왜 덜 춥고 덜 더울까요?</h2><div class="grid c2"><button class="flip" style="font-size:46px"><span class="f"><i>🌊</i>바다<small>데워지는 빠르기는?</small></span><span class="b" hidden><b style="font-size:42px">천천히 데워지고<br>천천히 식어요</b><br>그래서 바다 곁은 계절 차이가 작은 경향이 있어요</span></button><button class="flip" style="font-size:46px"><span class="f"><i>🏔️</i>육지<small>데워지는 빠르기는?</small></span><span class="b" hidden><b style="font-size:42px">빨리 데워지고<br>빨리 식어요</b><br>그래서 바다에서 먼 내륙은 연교차가 커지는 경향이 있어요</span></button></div><p class="key st" data-s="1" data-r style="font-size:34px;margin-top:20px">같은 위도라도 바다에서 먼 내륙은 연교차가 커지는 경향이 있어요</p>
+</section>
+<section class="slide " id="five" data-steps="0" data-act="1" aria-label="STEP 5 · 다섯 용의자">
+<div class="top"><span class="badge">STEP 5 · 다섯 용의자</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h">기후를 만드는 다섯 요인이에요</h2><div class="grid" style="grid-template-columns:repeat(5,1fr);gap:14px"><button class="flip" style="padding:16px 10px;font-size:35px"><span class="f"><i>☀️</i>위도</span><span class="b" hidden>햇볕을 받는 각도가 달라져요. 적도에서 멀수록 기온이 낮은 경향이 있어요</span></button><button class="flip" style="padding:16px 10px;font-size:35px"><span class="f"><i>⛰️</i>고도·지형</span><span class="b" hidden>높을수록 기온이 낮은 경향이 있고, 산은 바람과 비를 막기도 해요</span></button><button class="flip" style="padding:16px 10px;font-size:35px"><span class="f"><i>🏝️</i>수륙 분포</span><span class="b" hidden>바다와 육지가 어떻게 놓였는지에 따라 연교차가 달라져요</span></button><button class="flip" style="padding:16px 10px;font-size:35px"><span class="f"><i>🌀</i>해류</span><span class="b" hidden>따뜻하거나 찬 바닷물이 옆 땅의 기온에 영향을 줘요</span></button><button class="flip" style="padding:16px 10px;font-size:35px"><span class="f"><i>💨</i>대기 대순환</span><span class="b" hidden>지구를 도는 공기가 비가 많은 곳과 적은 곳을 만들어요</span></button></div><p class="lead" style="margin-top:18px;text-align:center" data-r>우리가 본 두 도시 쌍에는 어떤 요인이 숨어 있을까요?</p>
+</section>
+<section class="slide " id="wmap" data-steps="0" data-act="1" aria-label="STEP 6 · 지도에서 짚기">
+<div class="top"><span class="badge">STEP 6 · 지도에서 짚기</span><span class="chip" data-r="h">다섯 요인은 어디에 있을까요? 주요 위치만 짚은 도식이에요</span></div>
+<svg id="wm" viewBox="0 0 1080 405" role="img" aria-label="세계 지도에 네 도시와 요인의 위치를 짚은 도식"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0L10 5 0 10z" fill="context-stroke"/></marker></defs><rect width="1080" height="405" fill="#bfe3f3"/><path d="M337 402L341 403L345 404L341 406L338 406L332 406L327 405L323 403L320 402L316 399L323 401L327 402L329 399L332 398L335 399L337 402ZM364 393L367 395L362 397L358 397L360 394L363 395ZM751 389L746 389L747 386L752 387ZM976 362L979 363L983 362L985 366L984 370L981 371L978 371L976 368L974 363ZM1059 363L1062 363L1062 367L1058 370L1054 373L1052 378L1049 379L1045 380L1040 379L1041 375L1045 372L1049 371L1052 369L1055 365L1058 361ZM1064 348L1066 352L1070 354L1074 353L1075 356L1072 357L1071 360L1068 364L1065 364L1066 361L1061 359L1064 356L1064 352L1062 348L1059 346L1059 343L1063 346ZM1041 306L1036 305L1033 301L1036 302L1040 305ZM690 281L691 284L691 287L689 291L688 294L687 297L686 301L684 307L683 311L681 315L676 317L672 315L671 311L670 308L670 304L673 300L673 297L672 292L673 289L677 288L681 286L684 282L687 279L688 276L689 279ZM971 281L972 284L975 284L976 289L978 293L979 297L982 298L985 300L988 304L989 307L992 307L993 310L996 313L999 316L999 320L1001 324L1001 327L999 331L999 335L997 338L994 341L992 346L990 349L990 352L985 353L982 355L979 357L976 356L973 354L968 356L965 355L962 354L959 350L957 347L954 347L955 343L950 346L953 342L953 339L949 342L948 345L946 342L942 339L939 336L934 334L929 335L925 336L921 337L918 337L915 338L912 340L908 342L904 341L900 342L897 343L894 345L890 345L887 343L887 340L887 337L885 332L885 328L883 324L880 320L880 317L883 319L881 315L881 311L881 307L884 305L888 303L891 302L895 301L898 300L903 299L905 296L907 293L909 289L910 292L911 288L915 285L918 283L921 281L925 285L929 285L930 281L932 278L935 277L938 276L935 274L939 274L943 276L946 277L949 276L950 279L947 283L949 287L953 289L956 290L961 293L963 290L965 285L965 281L966 278L966 274L969 275L971 279ZM902 271L897 269L900 268L902 271ZM913 270L910 271L912 268L915 267L918 265L921 265L918 267L915 268ZM894 264L897 265L894 267L890 267L893 265ZM909 264L904 267L900 266L904 266L909 264ZM866 260L872 261L878 261L883 263L887 265L884 266L880 265L875 265L872 264L868 263L865 263L859 262L856 261L858 258L862 258L865 259ZM1008 260L1004 258L1004 255L1007 259ZM996 256L992 258L989 259L985 257L988 257L991 257L995 254ZM931 249L933 252L930 250L927 250L924 250L928 248L931 249ZM999 253L996 250L992 248L995 249L998 251ZM942 243L943 248L946 250L949 247L952 245L955 245L958 246L963 248L968 250L974 252L977 255L983 258L982 262L986 267L990 269L992 272L989 271L984 270L981 268L978 264L974 263L970 265L968 268L963 267L960 265L957 264L953 265L956 262L955 259L954 256L948 254L945 253L941 251L938 251L936 248L939 247L936 245L933 244L936 242L942 242ZM916 236L913 239L908 239L903 239L900 242L903 244L910 242L907 245L907 250L910 254L908 257L908 253L905 255L903 251L903 248L901 252L901 257L898 256L899 253L898 250L898 246L899 240L903 236L909 237L912 237L915 235ZM926 237L924 241L922 237L924 233L926 237ZM857 258L854 258L852 255L848 253L844 248L840 242L838 239L836 235L833 233L832 230L829 228L826 225L832 224L835 227L839 230L842 234L845 234L849 238L852 240L852 243L855 247L858 249L858 253L857 258ZM894 235L897 237L893 238L893 242L890 244L890 247L888 252L885 252L881 250L876 250L873 249L870 245L867 241L867 236L871 235L874 234L875 231L879 231L881 228L884 225L889 222L890 219L893 221L898 224L895 225L894 228L894 233ZM919 215L920 218L919 221L917 218L917 222L913 222L912 219L911 216L908 218L909 215L912 215L916 213L919 212L919 215ZM784 221L781 222L779 215L780 211L783 212L785 217L785 221ZM357 210L354 210L357 207L357 210ZM912 209L910 212L907 211L909 207L912 206L912 209ZM896 212L892 215L895 211L899 206L897 210ZM906 204L909 205L908 208L906 204ZM917 204L917 207L914 210L914 207L913 202L916 202ZM904 184L907 185L908 189L905 192L905 195L908 197L912 199L912 202L909 199L906 199L903 199L903 196L900 195L900 191L901 187L902 184ZM322 180L325 181L328 180L331 182L334 183L331 185L328 185L325 187L321 186L318 186L322 185L322 182ZM871 184L868 185L866 182L871 180L871 184ZM73 183L72 180L75 180L73 183ZM301 172L305 172L309 175L313 177L317 179L313 180L307 180L305 177L302 175L299 175L295 173L292 172L288 174L285 174L289 172L292 171L296 171L301 172ZM904 172L901 172L900 169L902 166L906 165L904 172ZM944 138L941 139L939 142L939 138L942 137ZM611 133L615 134L619 134L614 135L611 134ZM587 125L585 128L581 129L577 127L581 126L584 126L587 125ZM568 116L569 122L566 123L565 119L568 116ZM963 129L962 132L961 135L957 136L952 136L947 140L945 136L940 137L936 138L933 138L936 141L934 146L931 146L931 143L928 140L931 139L936 136L944 133L947 133L950 128L957 127L960 122L960 118L964 116L966 120L963 125L963 129ZM569 114L566 115L566 112L569 114ZM972 107L976 107L977 110L972 111L970 114L965 112L963 115L960 115L959 112L964 110L965 106L966 103L969 106L972 107ZM349 100L354 101L351 102L348 101ZM355 93L349 92L346 90L351 91L354 92ZM169 94L163 94L159 91L156 90L160 89L163 89L165 92L168 93ZM372 88L370 91L374 90L377 91L380 92L381 96L381 100L377 100L378 97L374 99L371 97L368 97L362 97L362 94L365 93L368 88L372 85L372 88ZM142 78L145 78L144 81L141 80L140 77ZM971 88L974 93L970 92L968 96L971 99L971 102L968 100L966 97L966 93L967 87L965 84L965 80L968 79L970 82L970 85L971 88ZM520 83L514 85L510 85L512 81L511 78L515 76L520 74L523 76L522 81ZM578 73L576 76L573 74L577 72ZM81 69L78 70L79 67L82 66L81 69ZM531 64L528 67L531 67L534 67L531 72L534 72L537 76L541 80L545 82L543 85L542 88L538 88L533 89L529 89L526 89L523 90L527 86L530 86L525 85L526 81L531 80L529 76L525 76L526 73L523 74L523 71L523 67L525 64L531 64ZM294 52L291 54L288 53L294 51ZM25 49L29 49L34 50L31 51L28 50L25 50ZM285 43L288 45L292 46L295 47L298 48L292 49L288 49L283 51L278 49L281 48L282 43L285 43ZM496 41L499 45L495 47L487 49L484 50L480 49L472 48L475 47L468 45L473 45L467 43L474 41L478 43L483 41L487 42L491 40L496 41ZM312 39L309 39L310 36L315 36L312 39ZM1080 33L1087 35L1095 38L1097 41L1104 39L1110 42L1107 43L1102 44L1102 47L1098 47L1092 45L1088 43L1085 44L1080 42L1080 45L1076 46L1072 46L1075 48L1078 51L1072 52L1064 55L1061 55L1056 57L1052 59L1047 58L1039 61L1035 61L1031 60L1026 65L1030 67L1029 72L1026 72L1026 75L1021 77L1020 80L1016 81L1015 84L1010 87L1008 81L1006 74L1008 70L1010 67L1015 66L1020 62L1026 59L1031 57L1033 52L1030 53L1020 58L1018 55L1010 56L1003 61L998 63L994 64L994 61L989 61L986 63L976 62L967 63L957 69L945 76L950 76L954 79L960 77L964 81L962 86L962 90L960 95L956 99L951 105L947 108L941 112L937 110L933 112L930 114L929 117L926 119L923 121L925 124L928 128L928 133L925 135L922 137L919 137L920 133L918 130L921 129L917 126L914 126L915 123L913 120L909 121L906 122L903 123L907 119L902 118L899 120L894 122L894 126L897 126L899 129L902 126L905 128L908 129L903 130L899 133L901 137L902 140L904 143L906 147L905 150L906 153L903 156L901 159L899 163L896 166L892 169L888 172L884 172L881 172L876 175L872 176L871 179L870 176L866 175L860 178L858 181L859 186L862 190L865 192L868 200L868 205L865 207L862 209L859 211L855 214L855 210L850 208L848 203L845 202L842 202L838 207L837 210L840 212L841 215L841 218L845 220L849 223L850 227L850 230L853 235L848 234L844 232L842 228L841 224L840 221L839 218L836 215L836 210L836 206L836 201L833 195L833 192L831 189L826 193L823 192L824 188L823 185L821 182L817 178L816 175L814 172L811 172L808 174L805 175L801 176L799 180L795 182L792 185L787 189L782 192L780 195L781 198L781 201L780 204L780 209L777 211L774 215L770 213L768 209L767 206L765 202L764 198L761 192L759 186L758 182L758 179L758 176L754 178L751 177L747 174L748 171L745 169L742 168L739 164L734 164L729 164L724 165L719 164L716 163L712 163L711 159L707 159L704 161L700 160L697 157L693 154L690 150L687 149L684 150L685 154L686 157L690 160L691 163L692 166L693 162L694 166L698 167L702 168L706 164L709 161L709 165L712 168L716 169L718 172L718 175L715 179L713 183L710 184L707 186L704 189L701 190L697 191L694 194L689 196L686 198L682 199L678 200L675 201L670 202L670 199L669 196L668 193L668 190L665 186L663 182L661 179L657 176L657 172L655 169L652 167L651 163L649 160L645 156L644 153L642 157L639 155L637 150L638 154L640 157L642 162L644 165L647 168L647 171L650 173L652 177L651 181L652 184L655 186L657 189L658 192L664 197L667 200L670 203L669 206L672 209L677 208L680 208L683 207L687 206L691 205L693 208L692 212L690 216L688 220L686 224L683 227L680 231L677 234L672 237L669 239L666 243L663 246L660 250L659 253L656 258L658 261L658 264L659 267L660 270L661 275L662 278L662 283L661 286L658 290L652 293L649 296L646 299L646 304L647 309L646 312L643 314L639 316L639 319L638 322L637 325L635 328L632 331L627 337L622 340L619 341L616 341L611 341L608 342L605 343L602 343L599 344L595 342L594 338L595 335L593 332L589 326L587 323L585 318L583 312L583 308L582 305L578 299L575 294L575 290L575 287L577 283L578 279L581 276L581 272L579 269L580 266L579 263L577 259L576 255L573 252L570 249L568 246L566 243L568 239L569 233L568 229L565 227L562 227L558 227L555 223L551 221L548 221L543 222L538 224L534 226L531 225L528 224L522 225L517 227L513 226L510 223L506 220L503 218L500 213L498 210L495 207L492 205L489 201L489 197L490 193L490 190L492 186L491 183L491 180L489 177L489 174L491 171L494 167L496 163L499 160L501 157L505 156L509 153L511 150L511 146L512 142L517 139L521 135L524 133L529 134L532 134L536 133L540 132L544 130L549 130L554 129L559 129L562 129L565 129L569 128L573 129L572 132L572 135L571 139L574 141L578 142L582 142L586 143L587 146L590 146L594 148L597 149L600 147L600 143L603 142L609 142L612 144L615 144L619 145L622 146L625 147L629 146L633 145L636 147L639 147L643 146L645 142L646 138L648 134L647 131L644 130L638 132L635 130L632 130L629 132L626 130L623 130L621 127L620 123L622 119L626 119L628 116L633 117L637 115L641 114L646 114L651 116L655 117L659 117L665 115L664 112L661 111L656 107L653 106L650 104L655 101L657 98L652 99L647 100L645 103L650 104L646 105L642 107L637 104L641 102L635 101L632 100L629 104L626 109L623 112L624 115L627 116L623 117L619 120L616 117L611 118L608 119L610 122L612 125L609 126L609 131L605 129L603 125L601 122L598 119L598 116L597 113L593 111L588 109L585 106L582 106L582 103L579 103L577 106L581 109L582 112L585 114L588 114L593 117L595 121L591 119L592 122L588 126L588 123L586 120L582 118L579 116L576 115L572 111L571 108L567 107L564 109L560 111L554 110L549 111L549 114L546 116L542 117L540 120L540 124L538 127L534 130L530 130L527 130L524 132L521 131L518 129L515 129L513 125L512 122L514 118L513 115L513 112L516 109L520 109L524 109L527 110L534 110L536 102L533 99L527 96L530 93L535 94L534 91L537 92L544 90L545 87L548 87L551 85L554 81L558 79L561 80L564 79L566 75L564 70L568 68L572 67L571 70L569 74L573 77L576 77L581 78L584 78L589 76L593 75L596 76L599 77L604 74L603 70L608 67L612 69L613 65L610 64L614 62L618 61L621 62L624 62L627 60L624 58L619 59L613 60L609 60L604 58L605 55L603 52L607 49L614 45L612 42L607 43L604 45L599 49L594 52L591 56L596 60L594 63L590 64L589 69L588 72L584 71L582 74L579 74L578 71L575 68L573 63L565 65L561 66L557 64L556 61L555 54L558 52L566 50L572 47L577 42L584 37L589 34L598 31L604 29L609 29L614 27L619 27L624 26L634 29L630 29L633 31L636 30L641 32L650 33L661 36L663 40L660 41L655 42L642 40L645 47L649 48L652 45L659 46L666 41L669 41L672 42L671 38L670 34L679 35L677 39L684 39L691 36L701 33L704 36L712 35L716 33L720 35L723 33L720 31L731 31L735 32L746 36L744 33L741 32L740 28L746 24L748 21L758 22L756 26L758 29L758 33L761 35L754 41L757 41L762 40L765 37L765 33L762 33L763 28L759 26L765 24L765 21L766 26L769 27L768 24L773 23L779 23L784 25L782 22L782 19L787 18L794 19L800 18L801 15L805 15L811 13L819 13L828 12L837 11L842 11L846 8L853 7L858 8L854 9L861 9L864 10L873 10L880 11L882 14L878 15L870 17L876 19L879 18L882 19L887 19L896 19L910 21L916 19L921 19L926 21L925 24L929 26L934 28L937 24L942 26L947 25L952 26L955 25L960 26L957 23L961 21L989 23L999 27L1011 27L1017 27L1019 31L1023 32L1027 31L1032 31L1038 32L1044 31L1049 34L1052 33L1051 30L1061 31L1067 30L1076 32L1080 33ZM0 33L7 35L15 38L17 41L24 39L30 42L27 43L22 44L22 47L18 47L12 45L8 43L5 44L0 42L0 45L-4 46L-8 46L-5 48L-2 51L-8 52L-16 55L-19 55L-24 57L-28 59L-30 58L-30 61L-30 60L-30 65L-30 67L-30 72L-30 75L-30 77L-30 80L-30 81L-30 84L-30 87L-30 81L-30 74L-30 70L-30 67L-30 66L-30 62L-30 59L-30 57L-30 52L-30 53L-30 58L-30 55L-30 56L-30 61L-30 63L-30 64L-30 61L-30 63L-30 62L-30 63L-30 69L-30 76L-30 79L-30 77L-30 81L-30 86L-30 90L-30 95L-30 99L-30 105L-30 108L-30 112L-30 110L-30 112L-30 114L-30 117L-30 119L-30 121L-30 124L-30 128L-30 133L-30 135L-30 137L-30 133L-30 130L-30 129L-30 126L-30 123L-30 120L-30 121L-30 122L-30 123L-30 119L-30 118L-30 120L-30 122L-30 126L-30 129L-30 126L-30 128L-30 129L-30 130L-30 133L-30 137L-30 140L-30 143L-30 147L-30 150L-30 153L-30 156L-30 159L-30 163L-30 166L-30 169L-30 172L-30 175L-30 176L-30 179L-30 176L-30 175L-30 178L-30 181L-30 186L-30 190L-30 192L-30 200L-30 205L-30 207L-30 209L-30 211L-30 214L-30 210L-30 208L-30 203L-30 202L-30 207L-30 210L-30 212L-30 215L-30 218L-30 220L-30 223L-30 227L-30 230L-30 235L-30 234L-30 232L-30 228L-30 224L-30 221L-30 218L-30 215L-30 210L-30 206L-30 201L-30 195L-30 192L-30 189L-30 193L-30 192L-30 188L-30 185L-30 182L-30 178L-30 175L-30 172L-30 174L-30 175L-30 176L-30 180L-30 182L-30 185L-30 189L-30 192L-30 195L-30 198L-30 201L-30 204L-30 209L-30 211L-30 215L-30 213L-30 209L-30 206L-30 202L-30 198L-30 192L-30 186L-30 182L-30 179L-30 176L-30 178L-30 177L-30 174L-30 171L-30 169L-30 168L-30 164L-30 165L-30 164L-30 163L-30 159L-30 161L-30 160L-30 157L-30 154L-30 150L-30 149L-30 150L-30 154L-30 157L-30 160L-30 163L-30 166L-30 162L-30 166L-30 167L-30 168L-30 164L-30 161L-30 165L-30 168L-30 169L-30 172L-30 175L-30 179L-30 183L-30 184L-30 186L-30 189L-30 190L-30 191L-30 194L-30 196L-30 198L-30 199L-30 200L-30 201L-30 202L-30 199L-30 196L-30 193L-30 190L-30 186L-30 182L-30 179L-30 176L-30 172L-30 169L-30 167L-30 163L-30 160L-30 156L-30 153L-30 157L-30 155L-30 150L-30 154L-30 157L-30 162L-30 165L-30 168L-30 171L-30 173L-30 177L-30 181L-30 184L-30 186L-30 189L-30 192L-30 197L-30 200L-30 203L-30 206L-30 209L-30 208L-30 207L-30 206L-30 205L-30 208L-30 212L-30 216L-30 220L-30 224L-30 227L-30 231L-30 234L-30 237L-30 239L-30 243L-30 246L-30 250L-30 253L-30 258L-30 261L-30 264L-30 267L-30 270L-30 275L-30 278L-30 283L-30 286L-30 290L-30 293L-30 296L-30 299L-30 304L-30 309L-30 312L-30 314L-30 316L-30 319L-30 322L-30 325L-30 328L-30 331L-30 337L-30 340L-30 341L-30 342L-30 343L-30 344L-30 342L-30 338L-30 335L-30 332L-30 326L-30 323L-30 318L-30 312L-30 308L-30 305L-30 299L-30 294L-30 290L-30 287L-30 283L-30 279L-30 276L-30 272L-30 269L-30 266L-30 263L-30 259L-30 255L-30 252L-30 249L-30 246L-30 243L-30 239L-30 233L-30 229L-30 227L-30 223L-30 221L-30 222L-30 224L-30 226L-30 225L-30 224L-30 225L-30 227L-30 226L-30 223L-30 220L-30 218L-30 213L-30 210L-30 207L-30 205L-30 201L-30 197L-30 193L-30 190L-30 186L-30 183L-30 180L-30 177L-30 174L-30 171L-30 167L-30 163L-30 160L-30 157L-30 156L-30 153L-30 150L-30 146L-30 142L-30 139L-30 135L-30 133L-30 134L-30 133L-30 132L-30 130L-30 129L-30 128L-30 129L-30 132L-30 135L-30 139L-30 141L-30 142L-30 143L-30 146L-30 148L-30 149L-30 147L-30 143L-30 142L-30 144L-30 145L-30 146L-30 147L-30 146L-30 145L-30 147L-30 146L-30 142L-30 138L-30 134L-30 131L-30 130L-30 132L-30 130L-30 132L-30 130L-30 127L-30 123L-30 119L-30 116L-30 117L-30 115L-30 114L-30 116L-30 117L-30 115L-30 112L-30 111L-30 107L-30 106L-30 104L-30 101L-30 98L-30 99L-30 100L-30 103L-30 104L-30 105L-30 107L-30 104L-30 102L-30 101L-30 100L-30 104L-30 109L-30 112L-30 115L-30 116L-30 117L-30 120L-30 117L-30 118L-30 119L-30 122L-30 125L-30 126L-30 131L-30 129L-30 125L-30 122L-30 119L-30 116L-30 113L-30 111L-30 109L-30 106L-30 103L-30 106L-30 109L-30 112L-30 114L-30 117L-30 121L-30 119L-30 122L-30 126L-30 123L-30 120L-30 118L-30 116L-30 115L-30 111L-30 108L-30 107L-30 109L-30 111L-30 110L-30 111L-30 114L-30 116L-30 117L-30 120L-30 124L-30 127L-30 130L-30 132L-30 131L-30 129L-30 125L-30 122L-30 118L-30 115L-30 112L-30 109L-30 110L-30 102L-30 99L-30 96L-30 93L-30 94L-30 91L-30 92L-30 90L-30 87L-30 85L-30 81L-30 79L-30 80L-30 79L-30 75L-30 70L-30 68L-30 67L-30 70L-30 74L-30 77L-30 78L-30 76L-30 75L-30 76L-30 77L-30 74L-30 70L-30 67L-30 69L-30 65L-30 64L-30 62L-30 61L-30 62L-30 60L-30 58L-30 59L-30 60L-30 58L-30 55L-30 52L-30 49L-30 45L-30 42L-30 43L-30 45L-30 49L-30 52L-30 56L-30 60L-30 63L-30 64L-30 69L-30 72L-30 71L-30 74L-30 71L-30 68L-30 63L-30 65L-30 66L-30 64L-30 61L-30 54L-30 52L-30 50L-30 47L-30 42L-30 37L-30 34L-30 31L-30 29L-30 27L-30 26L-30 29L-30 31L-30 30L-30 32L-30 33L-30 36L-30 40L-30 41L-30 42L-30 40L-30 47L-30 48L-30 45L-30 46L-30 41L-30 42L-30 38L-30 34L-30 35L-30 39L-30 36L-30 33L-30 36L-30 35L-30 33L-30 35L-30 33L-30 31L-30 32L-30 36L-30 33L-30 32L-30 28L-30 24L-30 21L-30 22L-30 26L-30 29L-30 33L-30 35L-30 41L-30 40L-30 37L-30 33L-30 28L-30 26L-30 24L-30 21L-30 26L-30 27L-30 24L-30 23L-30 25L-30 22L-30 19L-30 18L-30 19L-30 18L-30 15L-30 13L-30 12L-30 11L-30 8L-30 7L-30 8L-30 9L-30 10L-30 11L-30 14L-30 15L-30 17L-30 19L-30 18L-30 19L-30 21L-30 19L-30 21L-30 24L-30 26L-30 28L-30 24L-30 26L-30 25L-30 26L-30 25L-30 26L-30 23L-30 21L-30 23L-30 27L-30 31L-30 32L-30 31L-30 32L-30 31L-30 34L-28 33L-29 30L-19 31L-13 30L-4 32L0 33ZM253 33L247 33L241 32L245 30L249 30L253 33ZM1080 25L1080 28L1077 28L1080 25ZM0 25L0 28L-3 28L0 25ZM0 25L3 25L7 26L4 27L0 28L0 25ZM268 32L268 35L272 32L276 34L278 38L281 36L283 30L288 31L292 31L296 33L294 36L296 39L290 41L286 41L283 40L279 44L275 48L270 48L268 51L264 51L261 54L257 57L256 60L256 63L260 64L263 69L267 68L273 69L276 71L282 73L285 74L290 74L293 75L294 80L296 84L300 86L303 85L304 82L303 78L305 75L309 72L310 68L304 64L308 60L306 53L313 53L316 53L321 54L325 55L331 57L332 63L335 64L341 64L344 60L349 62L352 65L356 69L359 73L366 75L369 79L372 79L373 84L369 86L364 87L360 89L355 90L348 89L344 89L341 89L338 91L334 93L330 97L327 100L334 95L340 93L345 92L345 96L346 99L350 103L355 102L358 99L361 102L357 104L350 106L347 107L344 109L347 104L342 104L339 105L336 107L333 108L330 109L328 113L328 116L324 116L321 116L324 117L320 118L317 119L315 123L314 126L311 125L311 129L313 133L311 136L308 136L304 138L302 141L299 142L296 146L296 150L298 155L300 159L300 163L296 164L293 160L291 156L291 153L289 150L285 151L281 149L277 149L272 149L272 152L267 153L263 151L260 151L256 152L253 154L250 155L248 158L248 161L247 165L247 171L247 174L248 178L251 182L255 184L259 185L262 184L266 183L268 180L269 177L274 176L277 176L280 176L278 179L278 182L276 185L275 188L274 191L277 192L281 193L284 192L287 192L290 194L290 197L289 201L289 204L289 207L291 210L293 213L296 214L300 212L303 211L306 212L309 214L312 212L314 208L317 207L320 206L323 204L326 203L324 206L325 209L325 213L327 210L326 207L330 206L333 206L338 208L341 208L345 210L351 208L354 208L358 212L361 215L365 218L367 221L372 223L375 222L378 223L381 224L385 226L387 229L388 234L390 237L389 240L394 241L394 244L397 242L400 243L405 245L406 248L410 247L416 249L420 249L424 251L428 254L431 255L434 256L435 260L435 267L429 273L427 277L424 279L423 287L423 292L421 295L421 299L418 303L417 306L414 309L411 309L406 310L401 312L397 315L395 318L395 322L394 325L391 328L388 333L385 335L382 340L379 343L375 345L371 345L367 343L368 346L370 349L367 355L362 356L356 357L353 356L353 361L349 364L346 362L345 366L349 366L347 369L344 370L344 374L340 375L337 379L340 381L343 382L338 386L337 390L334 391L334 395L330 398L327 399L326 402L322 401L319 399L315 397L315 393L313 386L314 383L318 381L313 380L316 377L317 372L320 373L322 367L319 370L318 365L319 360L319 355L319 351L322 347L324 342L326 337L325 333L326 330L326 327L327 323L328 317L329 311L330 304L330 299L329 295L326 293L320 289L314 286L311 281L309 277L306 271L303 265L301 262L298 260L297 257L296 254L299 250L300 247L297 247L297 243L300 239L303 236L304 233L307 230L308 226L307 223L308 220L305 217L304 214L301 213L299 216L296 217L293 215L289 215L288 212L285 210L282 207L280 204L277 201L273 200L270 199L266 198L263 196L260 193L256 191L252 193L248 192L243 190L238 188L235 187L230 185L225 182L223 179L224 176L223 173L219 169L216 166L212 163L211 160L208 156L205 155L203 152L201 148L198 145L195 146L196 150L199 153L202 157L205 160L206 163L208 166L211 169L210 172L207 168L203 166L203 162L200 160L197 159L197 156L195 152L192 149L190 145L189 142L186 139L183 138L179 137L175 132L172 127L169 123L167 119L167 114L168 109L168 103L168 99L166 95L171 96L172 99L172 95L165 90L158 88L156 85L153 82L152 79L148 77L147 74L144 74L143 71L139 68L135 65L130 65L127 64L120 61L112 60L108 60L102 59L99 57L95 58L91 61L88 62L85 63L86 58L89 57L84 58L78 62L77 66L74 67L71 68L66 71L61 73L56 74L53 75L46 77L51 74L55 72L58 72L64 69L67 67L69 63L65 64L61 63L56 64L54 61L49 61L46 59L42 56L45 52L49 50L53 49L58 49L55 47L58 46L53 46L49 46L45 47L41 46L36 43L40 42L47 40L55 42L49 39L44 36L40 35L47 33L50 32L54 29L57 29L63 27L66 28L70 26L75 27L78 27L83 28L88 29L91 28L97 29L103 30L109 30L114 30L117 31L123 32L127 33L130 33L133 32L137 31L141 31L146 30L151 29L155 30L158 29L163 32L167 30L171 31L176 31L180 32L187 33L191 33L194 33L198 35L194 36L200 37L208 37L213 38L217 36L214 35L219 34L222 34L227 36L230 36L236 37L240 37L245 37L247 34L252 35L252 38L256 36L257 33L254 31L251 30L251 26L254 24L258 25L261 26L265 29L268 32ZM198 21L203 21L207 23L210 21L213 22L215 25L215 21L220 21L224 22L226 25L232 29L237 30L232 31L233 34L227 33L222 32L219 33L213 34L204 34L200 34L194 32L188 30L195 29L199 29L203 29L197 28L191 28L186 28L192 26L187 26L182 25L186 22L194 20L198 21ZM311 21L308 21L305 21L302 22L297 20L306 19L311 21ZM280 21L283 22L293 19L298 22L304 23L307 22L313 23L317 25L323 25L326 27L334 28L339 32L334 34L341 36L345 36L350 39L354 39L354 42L348 45L345 44L340 41L336 41L339 45L343 46L346 50L341 51L334 49L338 51L341 53L333 53L327 51L323 50L320 47L315 46L307 47L304 46L312 44L318 44L318 41L322 38L315 34L309 33L305 31L302 30L296 31L285 30L279 29L274 29L271 28L275 26L270 26L269 23L272 21L275 19L283 19L280 21ZM239 18L243 19L248 19L250 22L250 25L245 26L242 26L233 22L239 22L235 20L239 18ZM971 20L966 20L960 20L966 18L970 20ZM260 22L257 24L254 24L252 21L254 18L263 18L268 18L264 21L260 22ZM179 26L171 27L162 24L166 21L165 17L175 17L180 17L187 17L190 18L193 20L190 20L182 22L179 25ZM992 15L989 16L984 16L978 14L985 14L992 15ZM259 15L253 16L250 15L255 13L258 14ZM975 13L973 16L962 15L957 16L951 14L956 12L964 12L975 13ZM245 10L247 13L241 15L237 15L232 13L236 11L240 10L244 10ZM215 11L219 12L222 12L221 15L211 15L203 17L199 17L205 15L191 15L187 14L191 11L194 11L202 12L208 13L213 14L209 11L214 10ZM713 28L701 28L695 26L697 23L703 19L708 16L714 13L724 11L734 11L739 10L744 9L747 10L734 13L725 14L715 17L711 20L706 23L713 28ZM256 9L259 10L265 10L268 11L271 12L276 13L281 14L286 13L292 13L297 13L300 14L294 17L290 16L282 17L276 17L271 16L263 15L261 12L258 11L252 11L249 10L256 9ZM191 7L189 10L186 11L180 12L176 12L171 12L177 9L183 7L187 8L191 7ZM209 7L204 8L199 7L202 6L206 6L210 6ZM614 6L607 8L602 7L609 5L614 6ZM211 4L207 5L202 5L206 3L211 4ZM253 6L248 6L244 5L248 4L253 5ZM240 5L236 6L231 5L224 5L227 4L224 3L229 3L238 4ZM855 5L838 6L844 2L849 2L856 4ZM595 1L605 3L597 4L595 7L591 10L588 10L581 8L584 7L580 6L574 3L571 1L580 0L585 1L591 0L595 1ZM616 0L622 0L618 1L609 2L600 1L595 0L592 0L601 0L606 0L609 0L616 0ZM693 0L689 0L686 0L683 0L680 0L675 0L680 0L685 0L690 0L695 0ZM840 3L833 4L825 3L820 2L814 0L821 0L828 0L834 0L841 1ZM279 1L283 2L278 3L273 5L268 5L261 5L258 4L261 2L255 2L252 1L257 0L263 0L267 0L272 0L277 0ZM335 0L343 0L349 0L354 0L347 0L340 0L337 0L344 0L336 0L332 0L326 1L320 1L309 2L313 2L311 5L306 6L301 8L306 9L298 11L290 11L282 11L277 11L272 11L277 8L285 7L281 5L276 5L279 4L284 3L280 1L287 0L290 0L294 0L288 0L277 0L272 0L269 0L266 0L270 0L273 0L279 0L284 0L287 0L290 0L293 0L297 0L302 0L311 0L322 0L328 0L335 0ZM459 0L477 0L472 0L460 0L444 0L456 0L465 0L471 0L474 0L470 0L478 0L493 0L502 0L491 0L480 0L487 0L483 2L481 7L485 9L480 9L475 10L480 12L478 15L482 17L475 17L479 19L473 20L469 20L473 22L467 22L470 24L474 26L469 29L463 26L461 29L469 29L473 30L465 32L457 35L448 36L445 36L442 37L437 40L431 42L425 43L421 44L418 45L418 48L412 52L411 57L410 60L406 60L401 57L395 57L392 56L390 53L385 49L383 44L379 42L380 39L381 35L386 34L387 30L384 31L380 32L376 31L377 28L380 27L386 28L381 26L378 25L375 26L372 25L376 22L372 19L368 16L364 15L356 12L350 11L342 12L334 12L331 11L326 9L334 8L340 8L327 7L320 6L332 3L343 2L336 0L339 0L349 0L353 0L359 0L368 0L378 0L381 0L389 0L396 0L400 0L406 0L399 0L410 0L420 0L424 0L435 0L459 0Z" fill="#f4f1e4" stroke="#7f98a6" stroke-width="1"/><g class="wg" data-k="0" hidden><path d="M0 240h1080" stroke="#b13a17" stroke-width="8" stroke-dasharray="20 10"/><text x="560" y="226" font-size="28" text-anchor="middle" class="t" >적도</text><path d="M0 60h1080" stroke="#0f679c" stroke-width="6" stroke-dasharray="20 10"/><text x="560" y="50" font-size="28" text-anchor="middle" class="t" >고위도</text></g><g class="wg" data-k="1" hidden><g fill="none" stroke="#7a3b12" stroke-width="15" stroke-linecap="round"><path d="M312 222L303 252 330 294 327 378M759 132L792 153 828 153"/></g><text x="354" y="348" font-size="26" text-anchor="start" class="t" >안데스산맥</text><text x="792" y="132" font-size="26" text-anchor="middle" class="t" >히말라야산맥</text></g><g class="wg" data-k="2" hidden><ellipse cx="816" cy="84" rx="120" ry="42" fill="#ffd75e" fill-opacity=".75" stroke="#7a5a00" stroke-width="5"/><text x="816" y="66" font-size="26" text-anchor="middle" class="t" >바다에서 먼 내륙</text></g><g class="wg" data-k="3" hidden><path d="M318 138Q405 114 504 72" fill="none" stroke="#b13a17" stroke-width="12" marker-end="url(#ah)"/><path d="M309 354Q306 312 285 264" fill="none" stroke="#0f679c" stroke-width="12" marker-end="url(#ah)"/><text x="414" y="87" font-size="26" text-anchor="middle" class="t" >따뜻한 해류</text><text x="264" y="324" font-size="26" text-anchor="end" class="t" >찬 해류</text></g><g class="wg" data-k="4" hidden><rect x="0" y="216" width="1080" height="48" fill="#0f679c" fill-opacity=".45"/><rect x="0" y="141" width="1080" height="36" fill="#ffb14a" fill-opacity=".55"/><rect x="0" y="303" width="1080" height="36" fill="#ffb14a" fill-opacity=".55"/><text x="426" y="249" font-size="26" text-anchor="start" class="t" >공기가 올라가요</text><text x="90" y="168" font-size="26" text-anchor="start" class="t" >공기가 내려와요</text><text x="90" y="330" font-size="26" text-anchor="start" class="t" >공기가 내려와요</text></g><g><circle cx="171" cy="92" r="6" fill="#b13a17" stroke="#fff" stroke-width="3"/><text x="157" y="100" font-size="24" text-anchor="end" class="t" >밴쿠버</text><circle cx="853" cy="83" r="6" fill="#b13a17" stroke="#fff" stroke-width="3"/><text x="867" y="107" font-size="24" text-anchor="start" class="t" >이르쿠츠크</text><circle cx="294" cy="243" r="6" fill="#b13a17" stroke="#fff" stroke-width="3"/><text x="280" y="251" font-size="24" text-anchor="end" class="t" >만타</text><circle cx="308" cy="244" r="6" fill="#b13a17" stroke="#fff" stroke-width="3"/><text x="326" y="254" font-size="24" text-anchor="start" class="t" >암바토</text></g></svg><div class="pick" id="wp" data-out="wph" data-def="요인을 누르면 지도에서 위치를 짚어 줘요" style="grid-template-columns:repeat(5,1fr)"><button data-t="적도에서 멀어질수록 햇볕을 비스듬히 받아요" data-g="0">위도</button><button data-t="높은 산맥이 있는 곳은 위도가 같아도 더 서늘한 편이에요" data-g="1">고도·지형</button><button data-t="대륙 안쪽은 바다에서 멀어 연교차가 큰 편이에요" data-g="2">수륙 분포</button><button data-t="따뜻한 물은 북아메리카에서 유럽 쪽으로, 찬 물은 남아메리카 서쪽을 따라 적도 쪽으로 흘러요" data-g="3">해류</button><button data-t="공기가 올라가는 곳은 비가 많고, 내려오는 곳은 비가 적은 편이에요" data-g="4">대기 대순환</button></div><p class="hint" id="wph" aria-live="polite" data-r></p>
+</section>
+<section class="slide dark" id="mix" data-steps="1" data-act="1" aria-label="STEP 7 · 반전">
+<div class="top"><span class="badge">STEP 7 · 반전</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h">범인은 정말 한 명일까요?</h2><div class="grid" style="grid-template-columns:1fr"><button class="flip" style="font-size:44px"><span class="f"><i>🕵️</i>“이 도시의 기후는 요인 하나로 다 설명된다”<small>맞을까요? 눌러서 확인해요</small></span><span class="b" hidden><b style="font-size:46px">한 요인만이 아니라 함께 작용할 수 있어요</b><br>위도·고도·해류·대기 순환 등이 겹쳐서 그 도시의 기후를 만들어요.<br>그래서 “가장 큰 요인”과 “함께 작용한 요인”을 나눠 말해요.</span></button></div><p class="key st" data-s="1" data-r style="font-size:36px;margin-top:20px">“○○의 영향이 크고, △△도 함께 작용했을 수 있어요”</p>
+</section>
+<section class="slide " id="wear" data-steps="0" data-act="1" aria-label="STEP 8 · 옷차림과 생활">
+<div class="top"><span class="badge">STEP 8 · 옷차림과 생활</span><span class="chip" data-r>그래프를 생활로 이어 봐요</span></div>
+<h2 data-r="h">네 도시로 떠나요. 가방에 무엇을 넣을까요?</h2><div class="pick" id="bag" data-out="bagh" data-def="도시를 고르면 가방 속이 보여요. 먼저 짐작해 볼까요?" style="grid-template-columns:repeat(4,1fr)"><button data-t="일 년 내내 더운 편이라 얇은 옷이 많아요. 햇볕을 가릴 모자도 챙겨요."><i>🏖️</i>만타</button><button data-t="일 년 내내 서늘한 편이라 언제 가도 겉옷이 필요해요."><i>⛰️</i>암바토</button><button data-t="계절 차이가 작은 편이라 두꺼운 패딩보다 겹쳐 입기가 좋아요."><i>🌧️</i>밴쿠버</button><button data-t="겨울 패딩과 여름 반팔이 모두 필요해요. 계절마다 생활이 크게 달라져요."><i>❄️</i>이르쿠츠크</button></div><p class="hint" id="bagh" aria-live="polite" data-r></p><p class="note" data-r style="text-align:center">앞에서 본 개념 그래프를 바탕으로 짐작한 예예요.</p><p class="key" data-r style="font-size:36px;">기온의 높낮이와 연교차가 옷차림과 생활을 바꿔요</p>
+</section>
+<section class="slide dark" id="act" data-steps="0" data-act="2" aria-label="활동 안내">
+<div class="top"><span class="badge">MISSION · 활동 안내</span><span class="chip" data-r>4인 모둠 · 12분</span></div>
+<h2 data-r="h">기후 수사 보고서, 딱 세 줄만 써요</h2><ol class="mission" style="grid-template-columns:1fr 1.1fr 1fr"><li><b data-r>STEP 1 고르기</b><strong data-r>도시 쌍 하나</strong><p data-r>만타·암바토와 밴쿠버·이르쿠츠크 가운데 한 쌍을 골라요.</p><svg viewBox="0 0 300 112" aria-hidden="true"><rect x="14" y="8" width="128" height="96" rx="8" fill="#e3f3fb" stroke="#072337" stroke-width="4"/><rect x="158" y="8" width="128" height="96" rx="8" fill="#ffd75e" stroke="#072337" stroke-width="4"/><path d="M28 36h100M28 72h100" stroke="#b13a17" stroke-width="7"/><path d="M172 56q50-30 100 0M172 92q50-150 100 0" fill="none" stroke="#b13a17" stroke-width="7"/></svg></li><li><b data-r>STEP 2 쓰기</b><strong data-r>보고서 3줄</strong><p data-r>‘차이 – 범인 요인 – 그래프 근거’를 한 줄씩 써요.</p><svg viewBox="0 0 300 112" aria-hidden="true"><g fill="#e3f3fb" stroke="#072337" stroke-width="4"><rect x="10" y="4" width="280" height="30"/><rect x="10" y="40" width="280" height="30"/><rect x="10" y="76" width="280" height="30"/></g><g font-size="24" text-anchor="middle" class="t"><text x="150" y="28">차이</text><text x="150" y="64">범인 요인</text><text x="150" y="100">그래프 근거</text></g></svg></li><li><b data-r>STEP 3 나누기</b><strong data-r>근거 듣기</strong><p data-r>다른 모둠에 읽어 주고 그래프에서 근거를 짚어요.</p><svg viewBox="0 0 300 112" aria-hidden="true"><circle cx="110" cy="50" r="36" fill="none" stroke="#0f679c" stroke-width="12"/><path d="M136 76l34 30" stroke="#0f679c" stroke-width="14" stroke-linecap="round"/><path d="M190 10h90v50h-46l-18 18V60h-26z" fill="#ffd75e" stroke="#072337" stroke-width="4"/><text x="235" y="46" font-size="26" text-anchor="middle" class="t">증거!</text></svg></li></ol>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>도시 쌍·그래프 4분</span><span>보고서 3줄 5분</span><span>공유 3분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">4:00</div>
+<svg id="bar" viewBox="0 0 1152 116" role="progressbar" aria-label="활동 12분 진행" aria-valuemin="0" aria-valuemax="100"><rect x="0" y="34" width="1152" height="56" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="42" width="0" height="40" rx="5" style="fill:var(--thread)"/><path d="M387 34v56M860 34v56" stroke="#fff" stroke-width="6"/><g id="run"><circle cx="44" cy="62" r="26" fill="#ffd75e" stroke="#072337" stroke-width="5"/><g stroke="#ffd75e" stroke-width="9" stroke-linecap="round"><path d="M44 12v12M44 100v10M2 62h6M80 62h6M14 32l8 8M74 32l-8 8M14 92l8-8M74 92l-8-8"/></g></g></svg>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button></div>
+</section>
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:50px">다른 조건이 비슷하다면 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>고도</span></button>가 높을수록<br>기온이 낮은 경향이 있고,<br>같은 위도라도 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>바다</span></button>에서 먼 내륙은<br>연교차가 커지는 경향이 있다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<h2 data-r="h">적도 부근의 만타(해안)보다 암바토(고지대)가 연중 서늘한 가장 큰 이유는?</h2><div class="opts" id="opts"><button data-ok><b>①</b> <span>해발 고도</span></button>
+<button><b>②</b> <span>위도</span></button>
+<button><b>③</b> <span>낮의 길이</span></button>
+<button><b>④</b> <span>인구</span></button></div>
+<div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ①</b> 두 곳 모두 적도 부근이라 위도 차이로는 설명하기 어려워요. 다른 조건이 비슷하면 고도가 높을수록 기온이 낮아지는 경향이 있어요(보통 해발 100m 오를 때마다 약 0.6℃씩 낮아짐).</p></div>
+</section>
+<section class="slide " id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2><div class="board"><p data-r>① <em>위도만으로는</em> 부족</p><p class="st " data-s="1" data-r >② <em>고도가 높을수록</em> 기온이 낮은 경향</p><p class="st " data-s="2" data-r >③ <em>내륙</em>은 연교차가 큰 경향</p></div>
+</section>
+<section class="slide dark" id="song" data-steps="1" data-act="3" aria-label="노래와 다음 차시 예고">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>앞부분만 60~90초 감상</span></div>
+<h2 data-r="h">흐린 날이 이어지다 갠 하늘, 날씨일까요 기후일까요?</h2><div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><circle cx="172" cy="128" r="30" fill="#ffd75e"/><use href="#cloud" x="92" y="136" width="100" height="50"/><circle cx="150" cy="150" r="9" style="fill:var(--stamp)"/></g></svg><div><span data-r>Electric Light Orchestra</span><strong data-r>Mr. Blue Sky</strong><a class="btn" style="margin-top:20px" href="https://www.youtube.com/watch?v=aQUlA8Hcv4s" target="_blank" rel="noopener noreferrer">유튜브에서 듣기 (외부 링크)</a><p class="note" data-r style="margin-top:14px">흐린 날이 이어지다 갠 알프스에서 쓴 곡이에요.</p></div></div>
+<div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 11차시 열대 기후의 다양성</small> <b>일 년 내내 더운 곳에서 비 오는 때가 다르면<br>생활은 어떻게 달라질까?</b></p></div>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 18</output><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<script>
+'use strict';
+const LESSON={"min": [4, 5, 3], "head": ["도시 쌍을 고르고 그래프를 읽어요", "차이 – 범인 요인 – 근거를 세 줄로 써요", "다른 모둠과 근거를 나눠요"], "done": "수사 보고서 완료! 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+
+/* 이 차시 전용 */
+/* 고른 요인의 위치만 지도에 짚는다. 다른 장에 다녀오면 지운다 */
+const mark=k=>$$('.wg').forEach(g=>g.toggleAttribute('hidden',g.dataset.k!==k));
+$('#wp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mark(b.dataset.g)});
+LESSON.reset=()=>mark('');
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;
+  const text=(e instanceof SVGElement?e.textContent:e.innerText).replace(/\s+/g,' ').trim();
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 이동 */
+const ACT=[['도입','5분',5],['핵심','20분',20],['활동','12분',12],['정리·확인','8분',8]];
+ACT.forEach(([n,m,f],i)=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${i===3?'정리':n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.seg').forEach(g=>press([...g.children],null));$$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def});
+ if(LESSON.reset)LESSON.reset()}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s&&step<=+(e.dataset.to||99)));
+ if(LESSON.draw)LESSON.draw(slides[cur].id,step);
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)$('#live').textContent=`${n+1}번째, ${slides[n].getAttribute('aria-label')}`}
+function next(){if(step<+slides[cur].dataset.steps){step++;render()}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock'))mirror()});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('#can button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def||'';
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t;$$(`[data-echo=${v.id}]`).forEach(e=>e.textContent=`처음 고른 답: ${b.dataset.v} → 지금은요?`)})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('.seg').forEach(g=>[...g.children].forEach(b=>b.onclick=()=>press([...g.children],b)));
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>turn(b,b.getAttribute('aria-pressed')!=='true'));
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?(b.dataset.on||'다시 가리기'):b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>reveal(b,b.getAttribute('aria-expanded')!=='true'));
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>$('#mshow').textContent=$$('.blank').every(opened)?'다시 가리기':$$('.blank').length>1?'빈칸 모두 열기':'빈칸 열기';
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM()});
+$('#mshow').onclick=()=>memo(!$$('.blank').every(opened));
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>quiz($('#expl').hidden);
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 타이머 12분 = 3단계, 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head;let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const s=Math.ceil(Math.max(0,left)/1000),fin=ph>2;
+ $('#clock').textContent=fin?'끝!':`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'MISSION 완료':'STEP '+(ph+1));
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/72e4);
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-88,Math.max(0,8+r*1136-44))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+setInterval(()=>end&&tick(),250);tick();
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
