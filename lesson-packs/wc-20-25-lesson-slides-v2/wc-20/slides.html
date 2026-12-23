@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>인구 피라미드가 알려주는 미래 | 세계시민과 지리 20차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--raw:#2e1650;--deep:#43246e;--main:#6a3aa5;--wash:#f6f0fb;--sky:#d9c6ef;--thread:#ffc070;--stamp:#b0410e;--leaf:#14603f;--ink:#1d0d33;--shade:#b8741f;--board:#3a1d63;--pat:linear-gradient(90deg,rgba(255,255,255,.035) 50%,transparent 50%) 0 0/80px 80px;--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 64px 26px;background:var(--wash)}
+.slide.on{display:flex}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.gold{background:var(--thread)}
+.abs{position:absolute}
+.top{display:flex;align-items:center;gap:18px;min-height:46px;position:relative}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+h2{font-size:54px;margin-top:12px}
+.lead{font-size:32px;font-weight:700;line-height:1.4;letter-spacing:-.02em}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:30px;line-height:1.2;padding:12px 28px;min-height:64px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn.ink{background:var(--raw);color:#fff}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+svg text{font-family:inherit;font-weight:800}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.end{margin-top:auto!important}
+.row{display:flex;align-items:center;gap:26px}
+@keyframes pop{0%{transform:scale(.86);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{margin-top:auto;text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:15px 26px 17px;font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+
+/* 표지 */
+.cover h1{font-size:88px;line-height:1.14;margin-top:20px;position:relative}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px;position:relative}
+.cover .ask{position:relative;margin-top:auto;align-self:flex-start;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:40px;line-height:1.28;letter-spacing:-.03em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+
+/* 목표 */
+.goals{flex:1;display:grid;grid-template-columns:1fr 500px;gap:44px;margin-top:26px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;gap:24px;font-size:35px;font-weight:800;line-height:1.38;letter-spacing:-.03em}
+.goals li i{flex:none;width:72px;height:72px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:42px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:26px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:32px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:30px;font-weight:700;line-height:1.3;min-height:84px;padding:4px 6px;border-radius:8px;letter-spacing:-.02em}
+.can button::before{content:"";flex:none;width:46px;height:46px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:34px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+.std{font-size:28px;font-weight:700;margin-top:14px}
+
+/* 투표 */
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.vote button{min-height:92px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:38px;font-weight:900;line-height:1.2;letter-spacing:-.03em;padding:8px 16px}
+.vote small{display:block;font-size:27px;font-weight:700}
+.vote button[aria-pressed=true]{background:var(--raw);color:#fff;border-style:solid;border-color:var(--raw)}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:32px;font-weight:800;line-height:1.38;letter-spacing:-.02em;min-height:88px;margin-top:20px}
+.dark .react{color:var(--thread)}
+
+/* 카드 */
+.grid{flex:1;display:grid;gap:22px;margin-top:20px;min-height:0}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;color:var(--ink);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;min-width:0;border:0;text-align:left}
+.card h3{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.card p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.025em}
+.card .big{font-size:36px;font-weight:900;line-height:1.35}
+.card svg{display:block;width:100%}
+.card.m{background:var(--main);color:#fff}.card.r{background:var(--raw);color:#fff}.card.s{background:var(--stamp);color:#fff}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:14px 22px 16px;font-size:32px;font-weight:900;line-height:1.35;letter-spacing:-.03em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:20px 22px;text-align:center;font-weight:900;letter-spacing:-.03em;line-height:1.3;font-size:38px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:62px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:32px;font-weight:800;line-height:1.42}
+.flip[aria-pressed=true]{background:var(--raw);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px;margin-top:20px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:14px 12px 16px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.03em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:48px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--raw);color:#fff}
+.hint{margin-top:18px;min-height:112px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:36px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+
+/* 활동 */
+.mission{list-style:none;flex:1;display:grid;gap:20px;margin-top:20px}
+.mission li{background:#fff;color:var(--ink);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column}
+.mission b{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:8px;font-size:28px;padding:6px 16px;font-weight:900}
+.mission strong{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1.2;margin-top:8px}
+.mission p{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;margin-top:6px}
+.mission svg{margin-top:auto;width:100%;height:112px}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 22px;border-radius:8px;background:#fff;color:var(--raw)}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.timer h2{font-size:48px;position:relative;z-index:1}
+#clock{font-size:206px;font-weight:900;letter-spacing:-.03em;line-height:1.02;font-variant-numeric:tabular-nums}
+#bar{width:1152px;height:116px;margin-top:auto}
+.ctl{display:flex;gap:20px;margin-top:18px}
+
+/* 빈칸 */
+.memo{font-size:62px;font-weight:900;line-height:1.86;letter-spacing:-.035em;margin-top:20px}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:96px;padding:0 20px;margin:0 6px;position:relative;top:-6px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:56px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.quiz{padding-top:22px;padding-bottom:18px}
+.quiz h2{font-size:36px;line-height:1.3;margin-top:8px}
+.data{display:flex;gap:16px;margin-top:8px}.data span{font-size:28px;font-weight:800;background:#fff;border:3px solid var(--main);border-radius:8px;padding:6px 16px}
+.opts{margin-top:12px;display:grid;gap:10px}
+.opts button{display:flex;align-items:center;gap:16px;min-height:66px;text-align:left;padding:6px 22px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:29px;font-weight:700;letter-spacing:-.035em;line-height:1.24}
+.opts b{font-size:36px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 6px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{margin-top:auto;display:flex;align-items:center;gap:28px;min-height:128px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+
+/* 판서 */
+.board{flex:1;margin:20px 0 6px;background:var(--board);color:#fff;border:14px solid #7a4a1c;border-radius:8px;padding:0 46px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+.song{display:grid;grid-template-columns:270px 1fr;gap:44px;align-items:center;margin-top:18px}
+.song svg{width:260px;height:260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.song strong{display:block;font-size:58px;font-weight:900;letter-spacing:-.035em;line-height:1.18}
+.song span{font-size:32px;font-weight:700}
+.find{display:inline-block;margin-top:18px;border:4px dashed var(--thread);border-radius:12px;padding:12px 24px;font-size:30px;font-weight:800}
+.nextup{margin-top:auto;display:flex;align-items:center;gap:28px;background:var(--thread);color:var(--ink);border-radius:12px;padding:14px 32px 16px}
+.nextup small{display:block;font-size:28px;font-weight:800}.nextup b{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.28}
+
+/* 조작 막대: 칸 길이 = 수업 시간(5·20·12·8분) */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:0}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+
+/* 공통 부품 */
+.note{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;min-height:0}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.pan p{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan>svg{display:block;width:100%;flex:none}
+.pan .btn{align-self:flex-start}.pan .tw{font-size:28px;padding:10px 18px 12px}.dark .flip[aria-pressed=true]{background:var(--deep)}
+.bub{align-self:flex-start;background:var(--wash);border-radius:20px 20px 20px 4px;padding:9px 20px;font-size:29px!important;font-weight:800!important;letter-spacing:-.02em}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.judge{list-style:none;display:grid;gap:12px;margin-top:18px}
+.judge li{display:grid;grid-template-columns:1fr auto 270px;gap:18px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;padding:10px 20px;min-height:86px;font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.seg{display:flex;gap:10px}
+.seg button{border:0;border-radius:10px;min-height:64px;padding:6px 18px;font-size:28px;font-weight:800;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--main);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--main);color:#fff}
+.jv{background:var(--thread);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:28px;font-weight:900;text-align:center}
+.slot{text-align:center;color:#565e69;font-size:26px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:12px}
+.list>*{background:#fff;color:var(--ink);border-radius:12px;padding:12px 20px;font-size:29px;font-weight:700;line-height:1.32;letter-spacing:-.03em}
+.dark .list>*{background:var(--deep);color:#fff}
+.list b{display:block;font-size:33px;font-weight:900}.dark .list b{color:var(--thread)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin:12px -8px 0}
+th,td{border-radius:10px;padding:12px 18px;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.3;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}
+.qx{display:grid;grid-template-columns:480px 1fr;gap:24px;margin-top:10px;align-items:center}.qx .opts{margin:0}.qx svg{width:480px;display:block}
+.quiz .opts button{min-height:64px}
+
+/* 배치 부품 */
+.cover h1{font-size:76px}.cover .unit{line-height:1.35;margin-top:14px;font-size:26px}.lr .tw{margin-top:8px}
+.lr{display:grid;grid-template-columns:560px 1fr;gap:28px;margin-top:18px;align-items:start}
+.pan>svg{height:auto}.chain>*{padding:10px 20px;border-left:10px solid var(--thread)}.chain p{font-size:28px;line-height:1.3}.chain b{font-size:32px}
+.flip .ic{height:150px;width:100%;display:block;margin:0 auto 10px}.c3 .flip .b,.c4 .flip .b{font-size:30px;line-height:1.38}.blank{height:80px;font-size:50px;top:-4px}.flip .b b{font-size:40px;display:block;margin-bottom:8px}
+.fl{display:grid;align-items:center;margin-top:28px}.fl>i{font-size:52px;font-weight:900;text-align:center}.fl>div{background:var(--raw);color:#fff;border-radius:14px;text-align:center;padding:34px 12px;min-height:236px}.dark .fl>div{background:var(--deep)}.fl b{display:block;font-size:46px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}.fl span{display:block;font-size:30px;font-weight:700;margin-top:12px;line-height:1.35}
+.fig{display:block;border-radius:14px}.wm{display:block;width:1080px;height:405px;margin:8px auto 0;border-radius:12px}.bd{border:4px solid var(--main)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;align-items:center}
+.judge{gap:10px;margin-top:14px}.judge li{grid-template-columns:1fr auto 200px;min-height:80px;padding:7px 20px}.pan p b{color:var(--stamp)}.jbox{display:block;text-align:center}.jbox .jv{display:block}
+.case{background:#fff;color:var(--ink);border:5px solid var(--stamp);border-radius:14px;padding:14px 22px}.case .tag{display:inline-block;background:var(--stamp);color:#fff;border-radius:6px;padding:3px 14px;font-size:26px;font-weight:900}.case p{font-size:29px;font-weight:800;line-height:1.4;letter-spacing:-.03em}
+.tagv{display:inline-block;background:var(--stamp);color:#fff;border-radius:6px;padding:3px 14px;font-size:26px;font-weight:900;margin-right:10px}
+.st.key,.key{flex:none}#song .find{margin-top:14px;padding:8px 20px}
+
+#act .mission{gap:18px;margin-top:14px}#act .mission li{padding:16px 22px}#act .mission svg{height:88px}
+#quiz .opts{gap:8px;margin-top:8px}#quiz .opts button{min-height:58px;padding:4px 18px;font-size:27px;line-height:1.2}#quiz .opts b{font-size:32px}#quiz .o2{grid-template-columns:1fr 1fr}#quiz .o2 button{min-height:70px}
+#quiz .ans{min-height:104px;padding-top:8px}#quiz .ans p{font-size:25px;line-height:1.32}#quiz .qf{margin-top:8px;border-radius:12px}.qx{align-items:start}
+.lb{paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round;fill:var(--ink)}
+.mission strong{font-size:40px}.mission svg{height:104px}
+.songs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}.songs>div{background:var(--deep);border-radius:14px;padding:22px 28px 26px}.songs span{font-size:30px;font-weight:700}.songs strong{display:block;font-size:48px;font-weight:900;letter-spacing:-.035em;line-height:1.2}.songs p{font-size:27px;font-weight:700;margin:12px 0 18px}
+#song .src{font-size:28px;font-weight:700;margin-top:12px}
+.fx{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.3}
+#meme .pan{padding-top:12px;padding-bottom:12px}#meme .bub{padding-top:5px;padding-bottom:5px}#quiz .ans{min-height:0;padding-top:4px}#quiz .ans p{font-size:24px;line-height:1.28}#quiz .opts{gap:6px}#calc .two{margin-top:12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><rect x="80.0" y="20" width="40" height="32" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="60.0" y="52" width="80" height="32" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="40.0" y="84" width="120" height="32" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="20.0" y="116" width="160" height="32" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></symbol></defs></svg>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<svg class="abs" style="left:650px;top:0" width="630" height="656" viewBox="0 0 630 656" aria-hidden="true"><g transform="translate(10 70)"><rect x="0" y="0" width="590" height="500" rx="24" fill="#f6f0fb" /><rect x="148.0" y="96" width="24" height="42" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="132.0" y="138" width="56" height="42" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="110.0" y="180" width="100" height="42" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="90.0" y="222" width="140" height="42" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="72.0" y="264" width="176" height="42" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="53.0" y="306" width="214" height="42" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="35.0" y="348" width="250" height="42" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="381.0" y="96" width="110" height="42" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="361.0" y="138" width="150" height="42" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="348.0" y="180" width="176" height="42" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="341.0" y="222" width="190" height="42" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="351.0" y="264" width="170" height="42" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="371.0" y="306" width="130" height="42" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="386.0" y="348" width="100" height="42" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="120" y="222" width="80" height="50" rx="22" fill="#fff"/><rect x="396" y="222" width="80" height="50" rx="22" fill="#fff"/><g transform="translate(160 240) scale(0.8)" ><circle cx="-22" cy="0" r="6" fill="#1d0d33"/><circle cx="22" cy="0" r="6" fill="#1d0d33"/><path d="M-12 14q12 12 24 0" fill="none" stroke="#1d0d33" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(436 240) scale(0.8)" ><circle cx="-22" cy="0" r="6" fill="#1d0d33"/><circle cx="22" cy="0" r="6" fill="#1d0d33"/><path d="M-12 14q12 12 24 0" fill="none" stroke="#1d0d33" stroke-width="5" stroke-linecap="round"/></g><text x="160" y="440" font-size="34" text-anchor="middle" class="t">피라미드</text><text x="436" y="440" font-size="34" text-anchor="middle" class="t">항아리</text><text x="298" y="62" font-size="30" text-anchor="middle" class="t">이름은 하나, 모양은 여럿</text></g></svg>
+<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12세지03-01]</span></div>
+<p class="unit" data-r>Ⅲ. 네트워크 세계, 세계의 인구와 경제 공간<br>20차시</p>
+<h1 data-r="h">인구 피라미드가<br>알려주는 미래</h1><p class="ask" data-r><small>오늘의 질문</small> 예산이 한 번뿐이라면<br>학교와 병원 중 어디에<br>먼저 쓸까?</p>
+</section>
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>두 인구 구조 그래프에서 연령층 비중과 부양비를 견줘요.</span></li><li><i>2</i><span data-r>그래프를 근거로 어떤 정책을 먼저 할지 정해요.</span></li></ol>
+<div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>그래프 너비로 연령층 읽기</button><button>부양비 계산하고 뜻 말하기</button><button>정책 순서를 근거로 정하기</button></div></div>
+<p class="std" data-r>성취기준 [12세지03-01]</p>
+</section>
+<section class="slide dark" id="same" data-steps="0" data-act="0" aria-label="도입 · 같은 예산, 다른 나라">
+<div class="top"><span class="badge">도입 · 같은 예산, 다른 나라</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">둘 다 학교를 지으면 될까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="똑같은 예산을 받은 두 나라. 한쪽은 어린이가, 다른 쪽은 어르신이 더 많이 서 있다" data-r data-rt="그림: 똑같은 예산을 받은 두 나라. 한쪽은 어린이가, 다른 쪽은 어르신이 더 많이 서 있다" style="width:560px;height:330px;flex:none;"><rect x="0" y="0" width="560" height="330" rx="0" fill="#cfe0f2" /><path d="M256 220C256 237 252 252 228 264C204 275 173 278 136 278C99 278 69 275 45 263C22 251 18 237 18 220C17 203 21 188 45 177C68 165 100 161 136 161C172 162 202 166 226 177C250 189 255 203 256 220z" fill="#bfe0a8" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M532 220C532 237 528 252 504 264C480 275 449 278 412 278C375 278 345 275 321 263C298 251 294 237 294 220C293 203 297 188 321 177C344 165 376 161 412 161C448 162 478 166 502 177C526 189 531 203 532 220z" fill="#f0dca6" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><g transform="translate(136 102) scale(1)" ><rect x="-62" y="-40" width="124" height="64" rx="8" fill="#fff" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="2" font-size="28" text-anchor="middle" class="t">10칸</text></g><g transform="translate(414 102) scale(1)" ><rect x="-62" y="-40" width="124" height="64" rx="8" fill="#fff" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="0" y="2" font-size="28" text-anchor="middle" class="t">10칸</text></g><g transform="translate(80 250) scale(0.8)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(136 256) scale(0.8)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(192 250) scale(0.8)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(360 250) scale(0.8)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(414 256) scale(0.8)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(468 250) scale(0.8)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><text x="136" y="316" font-size="28" text-anchor="middle" class="t">가 나라</text><text x="414" y="316" font-size="28" text-anchor="middle" class="t">나 나라</text><text x="280" y="40" font-size="28" text-anchor="middle" class="t">똑같은 예산을 받았어요</text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="손을 들어 볼까요? 둘 다 학교를 지으면 될까요?" style="grid-template-columns:repeat(2,1fr);margin-top:0;"><button data-v="좋아요, 학교!" data-t="오! 어린이가 많은 나라라면 반가울 거예요. 다른 나라도 그럴까요?">좋아요, 학교!</button><button data-v="글쎄요…" data-t="오! 무엇이 달라 보였나요? 그림 속 사람들을 다시 봐요.">글쎄요…</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>같은 돈이어도 필요한 곳은 다를 수 있어요. 누가 많이 사는지부터 읽어 봐요.</p><div style="margin-top:16px"><button class="btn rv" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div></div>
+</section>
+<section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 그래프의 자기소개">
+<div class="top"><span class="badge">도입 · 그래프의 자기소개</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<h2 data-r="h" style="font-size:50px">이름과 모습이 다른 그래프가 있다고요?</h2><div class="two"><div class="pan" style="gap:10px"><h3 data-r>① “이름은 피라미드, 모습은 항아리”</h3><svg class="fig" viewBox="0 0 500 176" role="img" aria-label="삼각형 모양 그래프와 항아리 모양 그래프" data-r data-rt="그림: 삼각형 모양 그래프와 항아리 모양 그래프" style="width:500px;height:176px;flex:none;"><rect x="0" y="0" width="500" height="176" rx="10" fill="#f6f0fb" /><rect x="113.0" y="10" width="14" height="21" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="103.0" y="31" width="34" height="21" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="90.0" y="52" width="60" height="21" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="78.0" y="73" width="84" height="21" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="65.0" y="94" width="110" height="21" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="52.0" y="115" width="136" height="21" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="330.0" y="10" width="80" height="21" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="314.0" y="31" width="112" height="21" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="305.0" y="52" width="130" height="21" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="310.0" y="73" width="120" height="21" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="324.0" y="94" width="92" height="21" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="335.0" y="115" width="70" height="21" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="120" y="166" font-size="24" text-anchor="middle" class="t">피라미드 모양</text><text x="370" y="166" font-size="24" text-anchor="middle" class="t">항아리 모양</text></svg><p class="bub" data-r>안녕, 나는 인구 피라미드야!</p><p class="bub me" data-r>근데 너… 왜 항아리야?</p><p class="bub" data-r>이름은 그대로, 인구가 변했거든.</p></div><div class="pan" style="gap:10px"><h3 data-r>② 예산 10칸 밸런스 게임</h3><svg class="fig" viewBox="0 0 500 64" role="img" aria-label="예산 열 칸" data-r data-rt="그림: 예산 열 칸" style="width:500px;height:64px;flex:none;"><rect x="4" y="8" width="44" height="44" rx="6" fill="#ffc070" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="53" y="8" width="44" height="44" rx="6" fill="#ffc070" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="102" y="8" width="44" height="44" rx="6" fill="#ffc070" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="151" y="8" width="44" height="44" rx="6" fill="#ffc070" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="200" y="8" width="44" height="44" rx="6" fill="#ffc070" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="249" y="8" width="44" height="44" rx="6" fill="#d9c6ef" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="298" y="8" width="44" height="44" rx="6" fill="#d9c6ef" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="347" y="8" width="44" height="44" rx="6" fill="#d9c6ef" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="396" y="8" width="44" height="44" rx="6" fill="#d9c6ef" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="445" y="8" width="44" height="44" rx="6" fill="#d9c6ef" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg><div class="vote" id="v2" data-out="v2r" data-def="딱 10칸뿐이에요. 어느 쪽에 더 많이 줄까요?" style="grid-template-columns:repeat(2,1fr);margin-top:0;gap:12px"><button data-v="학교에 더" data-t="학교를 골랐네요! 그럼 병원에는 무엇을 못 하게 될까요?">학교에 더</button><button data-v="병원에 더" data-t="병원을 골랐네요! 그럼 학교에는 무엇을 못 하게 될까요?">병원에 더</button></div><p class="react" id="v2r" aria-live="polite" data-r></p><p data-r style="margin-top:auto">하나를 고르면 다른 하나가 밀려나요. 포기한 것의 가치가 <b>기회비용</b>이에요.</p></div></div>
+</section>
+<section class="slide dark" id="app" data-steps="0" data-act="0" aria-label="선택 자료 · 도입 앱">
+<div class="top"><span class="badge">선택 자료 · 도입 앱</span><span class="chip" data-r>인터넷 연결 필요 · 외부 링크 · wcgeo-intro 03-01</span></div>
+<h2 data-r="h">「청년 20명이 이사 왔다」</h2><p class="lead" data-r>마을의 아이와 어른 수를 바꾸며 노령화 지수와 노인 비율을 견줘 봐요. 같은 변화에도 두 지표가 왜 다르게 움직일까요?</p><svg class="fig" viewBox="0 0 1152 196" role="img" aria-label="아이와 어르신이 사는 마을로 청년들이 이사 온다" data-r data-rt="그림: 아이와 어르신이 사는 마을로 청년들이 이사 온다" style="width:1152px;height:196px;flex:none;margin-top:14px;border-radius:14px"><rect x="0" y="0" width="1152" height="196" rx="0" fill="#ffe3bd" /><rect x="0" y="160" width="1152" height="36" rx="0" fill="#bfe0a8" /><g transform="translate(110 166) scale(1.2)" ><path d="M-34 0v-44h68V0z" fill="#fff" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-44-40L0-78l44 38z" fill="#b5492a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 0v-24H9V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(230 166) scale(1.2)" ><path d="M-34 0v-44h68V0z" fill="#fff" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-44-40L0-78l44 38z" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9 0v-24H9V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(330 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(388 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(446 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(504 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><path d="M800 120L637 120" stroke="#6a3aa5" stroke-width="12" fill="none"/><path d="M610 120L649 104L649 136z" fill="#6a3aa5"/><g transform="translate(850 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(906 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(962 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(1018 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(1074 170) scale(1)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#1d0d33"/><circle cx="6" cy="-53" r="2.4" fill="#1d0d33"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#1d0d33" stroke-width="2.6" stroke-linecap="round"/></g><text x="705" y="96" font-size="30" text-anchor="middle" class="t">이사 왔어요!</text><text x="450" y="62" font-size="30" text-anchor="middle" class="t">아이와 어르신</text><text x="962" y="62" font-size="30" text-anchor="middle" class="t">청년들</text></svg><p class="note" data-r style="margin-top:12px">도입 앱은 도입을 대신해요 (5~8분).</p><div class="row end"><a class="btn" href="https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=03-01" target="_blank" rel="noopener noreferrer">앱 열기 · 새 창에서 열림</a><p class="note" data-r>링크 전용이에요. 자동으로 불러오지 않아요.<br>열지 않아도 수업은 그대로 이어져요.</p></div>
+</section>
+<section class="slide" id="graph" data-steps="4" data-act="1" aria-label="STEP 1 · 그래프 읽기">
+<div class="top"><span class="badge">STEP 1 · 그래프 읽기</span><span class="chip" data-r>아래부터 하나씩 읽어요</span></div>
+<h2 data-r="h">아래, 가운데, 위. 어디가 넓나요?</h2><div class="lr" style="grid-template-columns:600px 1fr"><svg class="fig bd" viewBox="0 0 600 350" role="img" aria-label="가로 막대 세 개를 쌓은 인구 구조 그래프. 세로축은 연령층, 가로축은 비중" data-r data-rt="그림: 가로 막대 세 개를 쌓은 인구 구조 그래프. 세로축은 연령층, 가로축은 비중" style="width:600px;height:350px;flex:none;"><rect x="0" y="0" width="600" height="350" rx="0" fill="#fff" /><path d="M150 26v276h420" fill="none" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="16" y="28" font-size="25" text-anchor="start" class="t">연령층 ↑</text><text x="570" y="334" font-size="25" text-anchor="end" class="t">비중(%) · 막대가 넓을수록 큰 비중</text><g class="st" data-s="3"><rect x="310" y="40" width="100" height="74" rx="0" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g class="st" data-s="2"><rect x="230" y="126" width="260" height="74" rx="0" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g class="st" data-s="1"><rect x="200" y="212" width="320" height="74" rx="0" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><text x="16" y="86" font-size="28" text-anchor="start" class="t">위</text><text x="16" y="172" font-size="28" text-anchor="start" class="t">가운데</text><text x="16" y="258" font-size="28" text-anchor="start" class="t">아래</text></svg><div class="list chain" style=""><p class="st" data-s="1" data-r><b>아래 · 유소년층</b>0~14세가 차지하는 비중</p><p class="st" data-s="2" data-r><b>가운데 · 청장년층</b>15~64세가 차지하는 비중</p><p class="st" data-s="3" data-r><b>위 · 노년층</b>65세 이상이 차지하는 비중</p></div></div><p class="note" data-r style="margin-top:4px;font-size:25px">개념 도식 (대략적, 실제 수치 아님)</p><p class="key st" data-s="4" data-r style="font-size:34px;margin-top:auto;padding:10px 26px 12px">막대의 너비 = 그 연령층이 차지하는 비중</p>
+</section>
+<section class="slide dark" id="axis" data-steps="1" data-act="1" aria-label="STEP 2 · 견주기 전에 잠깐!">
+<div class="top"><span class="badge">STEP 2 · 견주기 전에 잠깐!</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h">그래프에서 꼭 확인할 세 가지는?</h2><div class="grid c3" style=""><button class="flip" style="font-size:38px"><span class="f"><i>📏</i>가로축<small>비율일까요, 인원수일까요?</small></span><span class="b" hidden><b>비율형? 인원수형?</b>비율형(%)은 구성을, 인원수형(명)은 실제 규모를 보기 좋아요.</span></button><button class="flip" style="font-size:38px"><span class="f"><i>🚻</i>성별<small>어느 쪽이 남자일까요?</small></span><span class="b" hidden><b>이름표를 봐요</b>남녀를 왼쪽과 오른쪽으로 나눈 그래프가 많아요. 어느 쪽인지 확인해요.</span></button><button class="flip" style="font-size:38px"><span class="f"><i>🗓️</i>연도<small>언제 모습일까요?</small></span><span class="b" hidden><b>같은 해인가요?</b>같은 나라도 해마다 모양이 달라져요. 견줄 때는 연도부터 맞춰 봐요.</span></button></div><p class="key st" data-s="1" data-r style="font-size:36px;margin-top:18px">교과서 그래프 2개에서도 가로축 · 성별 · 연도를 찾아요</p>
+</section>
+<section class="slide" id="ratio" data-steps="1" data-act="1" aria-label="STEP 3 · 부양비의 뜻">
+<div class="top"><span class="badge">STEP 3 · 부양비의 뜻</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h">부양비, 누구를 기준으로 셀까요?</h2><p class="lead" data-r style="margin-top:12px;font-size:31px">생산연령인구(15~64세) 100명이 몇 명을 부양하는 셈인지 나타낸 값이에요.</p><div class="grid c3" style=""><button class="flip" style="font-size:38px"><span class="f"><i>🧒</i>유소년 부양비<small>무엇을 무엇으로 나눌까요?</small></span><span class="b" hidden><b>0~14세</b>유소년층 인구 ÷<br>생산연령인구 × 100</span></button><button class="flip" style="font-size:38px"><span class="f"><i>👵</i>노년 부양비<small>무엇을 무엇으로 나눌까요?</small></span><span class="b" hidden><b>65세 이상</b>노년층 인구 ÷<br>생산연령인구 × 100</span></button><button class="flip" style="font-size:38px"><span class="f"><i>👨‍👩‍👧‍👦</i>총부양비<small>두 값을 어떻게 할까요?</small></span><span class="b" hidden><b>둘을 더해요</b>유소년 부양비 +<br>노년 부양비</span></button></div><p class="key st" data-s="1" data-r style="font-size:36px;margin-top:18px">부양비 ≠ 실제 취업자 수, 실제 경제적 부담</p>
+</section>
+<section class="slide dark" id="calc" data-steps="0" data-act="1" aria-label="STEP 4 · 직접 계산하기">
+<div class="top"><span class="badge">STEP 4 · 직접 계산하기</span><span class="chip" data-r>먼저 계산하고 단추로 확인해요</span></div>
+<h2 data-r="h" style="font-size:46px">같은 100명이 부양하는 셈, 얼마나 다를까요?</h2><div class="two"><div class="pan" style="gap:4px;padding:14px 24px 18px"><h3 data-r>가국 [가상 자료]</h3><svg class="fig" viewBox="0 0 500 168" role="img" aria-label="가국 연령층 비중. 유소년층 40%, 청장년층 55%, 노년층 5%" data-r data-rt="그림: 가국 연령층 비중. 유소년층 40%, 청장년층 55%, 노년층 5%" style="width:500px;height:168px;flex:none;"><text x="4" y="35" font-size="25" text-anchor="start" class="t">노년층 65세 이상</text><text x="4" y="87" font-size="25" text-anchor="start" class="t">청장년층 15~64세</text><text x="4" y="139" font-size="25" text-anchor="start" class="t">유소년층 0~14세</text><rect x="343" y="2" width="14" height="46" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="365.25" y="34.36" font-size="26" text-anchor="start" class="t">5%</text><rect x="270" y="54" width="160" height="46" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="350" y="86.36" font-size="26" text-anchor="middle" class="w">55%</text><rect x="292" y="106" width="116" height="46" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="350" y="138.36" font-size="26" text-anchor="middle" class="t">40%</text></svg><div style="display:flex;align-items:center;gap:12px;height:52px"><p data-r style="font-size:28px;flex:1;white-space:nowrap">유소년 부양비 <b style="color:var(--ink)">40÷55×100</b></p><span class="q1" style="font-size:34px;font-weight:900">?</span><p class="pop kv1" data-r hidden style="font-size:34px;font-weight:900;color:var(--stamp)">≈ 72.7</p></div><div style="display:flex;align-items:center;gap:12px;height:52px"><p data-r style="font-size:28px;flex:1;white-space:nowrap">노년 부양비 <b style="color:var(--ink)">5÷55×100</b></p><span class="q1" style="font-size:34px;font-weight:900">?</span><p class="pop kv1" data-r hidden style="font-size:34px;font-weight:900;color:var(--stamp)">≈ 9.1</p></div><div style="display:flex;align-items:center;gap:12px;height:52px"><p data-r style="font-size:28px;flex:1;white-space:nowrap">총부양비 <b style="color:var(--ink)">45÷55×100</b></p><span class="q1" style="font-size:34px;font-weight:900">?</span><p class="pop kv1" data-r hidden style="font-size:34px;font-weight:900;color:var(--stamp)">≈ 81.8</p></div><div style="margin-top:auto"><button class="btn rv" data-show=".kv1" data-hide=".q1" data-on="다시 가리기">가국 부양비 확인</button></div></div><div class="pan" style="gap:4px;padding:14px 24px 18px"><h3 data-r>나국 [가상 자료]</h3><svg class="fig" viewBox="0 0 500 168" role="img" aria-label="나국 연령층 비중. 유소년층 12%, 청장년층 63%, 노년층 25%" data-r data-rt="그림: 나국 연령층 비중. 유소년층 12%, 청장년층 63%, 노년층 25%" style="width:500px;height:168px;flex:none;"><text x="4" y="35" font-size="25" text-anchor="start" class="t">노년층 65세 이상</text><text x="4" y="87" font-size="25" text-anchor="start" class="t">청장년층 15~64세</text><text x="4" y="139" font-size="25" text-anchor="start" class="t">유소년층 0~14세</text><rect x="314" y="2" width="72" height="46" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="350" y="34.36" font-size="26" text-anchor="middle" class="w">25%</text><rect x="259" y="54" width="183" height="46" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="350" y="86.36" font-size="26" text-anchor="middle" class="w">63%</text><rect x="333" y="106" width="35" height="46" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="375.4" y="138.36" font-size="26" text-anchor="start" class="t">12%</text></svg><div style="display:flex;align-items:center;gap:12px;height:52px"><p data-r style="font-size:28px;flex:1;white-space:nowrap">유소년 부양비 <b style="color:var(--ink)">12÷63×100</b></p><span class="q2" style="font-size:34px;font-weight:900">?</span><p class="pop kv2" data-r hidden style="font-size:34px;font-weight:900;color:var(--stamp)">≈ 19.0</p></div><div style="display:flex;align-items:center;gap:12px;height:52px"><p data-r style="font-size:28px;flex:1;white-space:nowrap">노년 부양비 <b style="color:var(--ink)">25÷63×100</b></p><span class="q2" style="font-size:34px;font-weight:900">?</span><p class="pop kv2" data-r hidden style="font-size:34px;font-weight:900;color:var(--stamp)">≈ 39.7</p></div><div style="display:flex;align-items:center;gap:12px;height:52px"><p data-r style="font-size:28px;flex:1;white-space:nowrap">총부양비 <b style="color:var(--ink)">37÷63×100</b></p><span class="q2" style="font-size:34px;font-weight:900">?</span><p class="pop kv2" data-r hidden style="font-size:34px;font-weight:900;color:var(--stamp)">≈ 58.7</p></div><div style="margin-top:auto"><button class="btn rv" data-show=".kv2" data-hide=".q2" data-on="다시 가리기">나국 부양비 확인</button></div></div></div>
+</section>
+<section class="slide" id="change" data-steps="4" data-act="1" aria-label="STEP 5 · 모양은 변해요">
+<div class="top"><span class="badge">STEP 5 · 모양은 변해요</span><span class="chip" data-r>개념 도식 (대략적, 실제 수치 아님)</span></div>
+<h2 data-r="h">출생률과 사망률이 변하면?</h2><div class="lr" style="grid-template-columns:600px 1fr"><svg class="fig bd" viewBox="0 0 600 310" role="img" aria-label="아래가 넓은 모양에서 아래는 좁아지고 위는 넓어진 모양으로 바뀌는 화살표" data-r data-rt="그림: 아래가 넓은 모양에서 아래는 좁아지고 위는 넓어진 모양으로 바뀌는 화살표" style="width:600px;height:310px;flex:none;"><rect x="0" y="0" width="600" height="310" rx="0" fill="#fff" /><rect x="130.0" y="30" width="20" height="38" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="114.0" y="68" width="52" height="38" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="95.0" y="106" width="90" height="38" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="75.0" y="144" width="130" height="38" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="55.0" y="182" width="170" height="38" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="37.0" y="220" width="206" height="38" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="405.0" y="30" width="110" height="38" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="390.0" y="68" width="140" height="38" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="380.0" y="106" width="160" height="38" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="385.0" y="144" width="150" height="38" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="404.0" y="182" width="112" height="38" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="418.0" y="220" width="84" height="38" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M262 140L321 140" stroke="#b0410e" stroke-width="14" fill="none"/><path d="M352 140L307 159L307 121z" fill="#b0410e"/><text x="140" y="300" font-size="28" text-anchor="middle" class="t">지금</text><text x="460" y="300" font-size="28" text-anchor="middle" class="t">시간이 흐른 뒤</text></svg><div class="list chain" style=""><p class="st" data-s="1" data-r><b>👶 출생률이 낮아지면 ↓</b>태어나는 아이가 줄어 아래쪽이 좁아져요.</p><p class="st" data-s="2" data-r><b>🏥 사망률이 낮아지면 ↓</b>오래 살아 위쪽이 넓어지기도 해요.</p><p class="st" data-s="3" data-r><b>🧳 사람들이 옮겨 가면</b>떠나거나 온 연령층의 너비가 달라져요.</p></div></div><p class="key st" data-s="4" data-r style="font-size:35px;margin-top:auto">한 장의 그래프 = 현재 구조 · 여러 해를 이으면 = 변화 추세</p>
+</section>
+<section class="slide dark" id="twist" data-steps="1" data-act="1" aria-label="STEP 6 · 반전">
+<div class="top"><span class="badge">STEP 6 · 반전</span><span class="chip" data-r>이름은 피라미드, 모습은 항아리</span></div>
+<h2 data-r="h">구조가 다르면 정책 순서도 다를까요?</h2><div class="grid c2" style=""><button class="flip" style="font-size:40px"><span class="f"><i>🧒</i>유소년층 비중이 크면?<small>무엇이 더 필요해질까요?</small></span><span class="b" hidden><b>교육 · 일자리</b>배울 곳이 필요하고, 이 아이들이 자라면 일자리도 필요해지는 경향이 있어요.</span></button><button class="flip" style="font-size:40px"><span class="f"><i>👵</i>노년층 비중이 크면?<small>무엇이 더 필요해질까요?</small></span><span class="b" hidden><b>돌봄 · 연금</b>돌봄 서비스와 연금 수요가 커지는 경향이 있어요.</span></button></div><p class="key st" data-s="1" data-r style="font-size:36px;margin-top:18px">경향은 있지만, 정책과 이주에 따라 과제는 달라져요</p>
+</section>
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="MISSION · 활동 안내">
+<div class="top"><span class="badge">MISSION · 활동 안내</span><span class="chip" data-r>4인 모둠 · 12분</span></div>
+<h2 data-r="h">예산 10칸, 우리 모둠의 선택은?</h2><ol class="mission" style="grid-template-columns:repeat(3,1fr)"><li><b data-r>STEP 1 고르기</b><strong data-r>나라 하나 선택</strong><p data-r>가국과 나국 중 하나를 골라 어느 연령층이 넓은지 읽어요.</p><svg viewBox="0 0 300 104" aria-hidden="true"><rect x="145" y="6" width="10" height="26" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="95" y="37" width="110" height="26" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="110" y="68" width="80" height="26" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg></li><li><b data-r>STEP 2 나누기</b><strong data-r>예산 10칸 배정</strong><p data-r>교육·고용·돌봄에 나눠요. 10칸을 넘길 수 없어요!</p><svg viewBox="0 0 300 104" aria-hidden="true"><rect x="20" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="46" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="72" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="98" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="124" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="150" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="176" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="202" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="228" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/><rect x="254" y="40" width="23" height="36" rx="3" fill="#fff" stroke="#1d0d33" stroke-width="3"/></svg></li><li><b data-r>STEP 3 쓰기</b><strong data-r>근거 1줄 · 문제 1줄</strong><p data-r>그래프에서 찾은 근거와, 밀려난 정책 때문에 생길 문제를 써요.</p><svg viewBox="0 0 300 104" aria-hidden="true"><text x="150" y="68" font-size="54" text-anchor="middle" class="t">✏️ 📊 ⚠️</text></svg></li></ol><p class="tw" data-r style="margin-top:16px;text-align:center;font-size:29px">[가상 자료] 가국 40·55·5% · 나국 12·63·25% (유소년·청장년·노년층)</p>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>그래프·나라 4분</span><span>예산 10칸 5분</span><span>근거·문제 3분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">4:00</div>
+<svg id="bar" viewBox="0 0 1152 116" role="progressbar" aria-label="활동 12분 진행" aria-valuemin="0" aria-valuemax="100"><rect x="0" y="34" width="1152" height="56" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="42" width="0" height="40" rx="5" style="fill:var(--thread)"/><path d="M387 34v56M860 34v56" stroke="#fff" stroke-width="6"/><g id="run"><use href="#runner" x="-6" y="14" width="110" height="88"/></g></svg>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button></div>
+</section>
+<section class="slide" id="check" data-steps="0" data-act="3" aria-label="정리 · 두 모둠 비교">
+<div class="top"><span class="badge">정리 · 두 모둠 비교</span><span class="chip" data-r>먼저 듣고, 하나만 물어봐요</span></div>
+<h2 data-r="h">두 모둠의 예산은 왜 다를까요?</h2><div class="fl" style="grid-template-columns:1fr 56px 1fr 56px 1fr;"><div style=""><b data-r>견주기</b><span data-r>다른 나라를 고른<br>두 모둠의 10칸을 봐요</span></div><i>→</i><div style=""><b data-r>까닭 묻기</b><span data-r>그래프의 어느 너비를<br>보고 정했나요?</span></div><i>→</i><div style=""><b data-r>빈자리 보기</b><span data-r>밀려난 정책은<br>누구에게 필요했나요?</span></div></div><p class="lead" data-r style="text-align:center;margin-top:30px">정답인 배분은 하나가 아니에요. 근거가 그래프와 맞는지 살펴봐요.</p><p class="key" data-r style="font-size:36px;margin-top:18px">구조가 다르면 먼저 할 일도 달라질 수 있어요</p>
+</section>
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:50px;line-height:1.68">유소년층 비중이 크면 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>교육</span></button>·일자리,<br>노년층 비중이 크면 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>돌봄</span></button>·연금 수요가<br>커지는 경향이 있지만, 정책과 이주에 따라<br>과제는 달라진다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<h2 data-r="h" style="font-size:28px;margin-top:4px;line-height:1.25">[가상 자료] 유소년층·청장년층·노년층 비율이 가국 40·55·5%, 나국 12·63·25%이다. (연령 기준: 유소년층 0~14세, 청장년층 15~64세, 노년층 65세 이상) 옳은 해석은?</h2><div class="qx" style="grid-template-columns:500px 1fr"><svg class="fig" viewBox="0 0 500 276" role="img" aria-label="[가상 자료] 가국과 나국의 인구 구조 그래프. 가국 유소년층 40%, 청장년층 55%, 노년층 5%. 나국 유소년층 12%, 청장년층 63%, 노년층 25%" data-r data-rt="그림: [가상 자료] 가국과 나국의 인구 구조 그래프. 가국 유소년층 40%, 청장년층 55%, 노년층 5%. 나국 유소년층 12%, 청장년층 63%, 노년층 25%" style="width:500px;height:276px;flex:none;"><rect x="0" y="0" width="500" height="276" rx="12" fill="#fff" /><text x="220" y="28" font-size="26" text-anchor="middle" class="t">가국</text><text x="400" y="28" font-size="26" text-anchor="middle" class="t">나국</text><text x="8" y="64.0" font-size="24" text-anchor="start" class="t">노년층</text><text x="8" y="90.0" font-size="24" text-anchor="start" class="t">65세 이상</text><text x="8" y="128.0" font-size="24" text-anchor="start" class="t">청장년층</text><text x="8" y="154.0" font-size="24" text-anchor="start" class="t">15~64세</text><text x="8" y="192.0" font-size="24" text-anchor="start" class="t">유소년층</text><text x="8" y="218.0" font-size="24" text-anchor="start" class="t">0~14세</text><rect x="214" y="38" width="12" height="58" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="233.75" y="76.36" font-size="26" text-anchor="start" class="t">5%</text><rect x="157" y="102" width="126" height="58" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="220" y="140.36" font-size="26" text-anchor="middle" class="w">55%</text><rect x="174" y="166" width="92" height="58" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="220" y="204.36" font-size="26" text-anchor="middle" class="t">40%</text><rect x="371" y="38" width="57" height="58" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="436.75" y="76.36" font-size="26" text-anchor="start" class="t">25%</text><rect x="328" y="102" width="145" height="58" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="400" y="140.36" font-size="26" text-anchor="middle" class="w">63%</text><rect x="386" y="166" width="28" height="58" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="421.8" y="204.36" font-size="26" text-anchor="start" class="t">12%</text><path d="M122 36v192h370" fill="none" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="492" y="262" font-size="24" text-anchor="end" class="t">가로: 비중(%) · 세로: 연령층</text></svg><div class="opts" id="opts"><button><b>①</b> <span>가국은 노년층이 적어 총부양비가 나국보다 작다.</span></button>
+<button data-ok><b>②</b> <span>유소년 부양비는 가국이, 노년 부양비는 나국이 더 크다.</span></button>
+<button><b>③</b> <span>나국은 청장년층이 많아 고령화 대비를 미뤄도 된다.</span></button>
+<button><b>④</b> <span>가국은 젊은 층이 많아 일자리 문제가 생기기 어렵다.</span></button></div></div>
+<div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ②</b> 생산연령인구(15~64세) 100명당 부양 인구로 계산해요.<br>가국: 유소년 40÷55×100≈72.7 · 노년 5÷55×100≈9.1 · 총 45÷55×100≈81.8<br>나국: 유소년 12÷63×100≈19.0 · 노년 25÷63×100≈39.7 · 총 37÷63×100≈58.7<br>총부양비는 가국이 더 크지만, 유소년 부양비는 가국이, 노년 부양비는 나국이 더 커요. 부양비는 실제 취업자 수나 경제적 부담 자체를 뜻하지는 않아요(청장년층 안에도 비취업자가 있어요).</p></div>
+</section>
+<section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2><div class="board" style="font-size:44px"><p data-r>① <em>너비</em> = 연령층 비중</p><p class="st" data-s="1" data-r>② <em>부양비</em> = 청장년층 100명당 부양 인구</p><p class="st" data-s="2" data-r>③ 구조가 다르면 <em>정책 순서</em>도 다름</p></div>
+</section>
+<section class="slide dark" id="song" data-steps="1" data-act="3" aria-label="마무리 · 노래">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60초 감상</span></div>
+<h2 data-r="h">나이 듦을 돌아보는 노래가 있다면?</h2><div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><rect x="140.0" y="100" width="20" height="22" fill="#1f7a7a" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="130.0" y="122" width="40" height="22" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="120.0" y="144" width="60" height="22" fill="#6a3aa5" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="110.0" y="166" width="80" height="22" fill="#ffb45c" stroke="#1d0d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="150" r="9" style="fill:var(--stamp)"/></g></svg><div><span data-r>김광석</span><strong data-r>서른 즈음에</strong><a class="btn" style="margin-top:18px" href="https://www.youtube.com/watch?v=TdipH7Z3HKQ" target="_blank" rel="noopener noreferrer">유튜브에서 듣기 (외부 링크)</a><p class="src" data-r>영상 출처: Kim Kwang Seok - Topic 채널 (음원)</p></div></div>
+<div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 21차시 사람의 이동이 지역을 바꾼다</small> <b>한 사람이 떠났는데 왜 두 지역이 함께 달라질까?</b></p></div>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 18</output><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<script>
+'use strict';
+const LESSON={"min": [4, 5, 3], "head": ["그래프를 읽고 나라를 골라요", "예산 10칸을 나눠 담아요", "근거와 밀려난 정책을 써요"], "done": "예산 회의 끝! 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;
+  const text=(e.dataset.rt||(e instanceof SVGElement?e.textContent:e.innerText)).replace(/\s+/g,' ').trim();
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 이동 */
+const ACT=[['도입','5분',5],['핵심','20분',20],['활동','12분',12],['정리·확인','8분',8]];
+ACT.forEach(([n,m,f],i)=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${i===3?'정리':n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.seg').forEach(g=>press([...g.children],null));$$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def});
+ $$('[data-scene]').forEach(g=>g.toggleAttribute('hidden',g.dataset.scene!=='0'))}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s&&step<=+(e.dataset.to||99)));
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)$('#live').textContent=`${n+1}번째, ${slides[n].getAttribute('aria-label')}`}
+function next(){if(step<+slides[cur].dataset.steps){step++;render()}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock'))mirror()});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('#can button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def||'';
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t;$$(`[data-echo=${v.id}]`).forEach(e=>e.textContent=`처음 고른 답: ${b.dataset.v} → 지금은요?`)})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('.seg').forEach(g=>[...g.children].forEach(b=>b.onclick=()=>press([...g.children],b)));
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>turn(b,b.getAttribute('aria-pressed')!=='true'));
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?(b.dataset.on||'다시 가리기'):b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>reveal(b,b.getAttribute('aria-expanded')!=='true'));
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>$('#mshow').textContent=$$('.blank').every(opened)?'다시 가리기':$$('.blank').length>1?'빈칸 모두 열기':'빈칸 열기';
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM()});
+$('#mshow').onclick=()=>memo(!$$('.blank').every(opened));
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>quiz($('#expl').hidden);
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 타이머 12분 = 3단계, 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head;let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const s=Math.ceil(Math.max(0,left)/1000),fin=ph>2;
+ $('#clock').textContent=fin?'끝!':`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'MISSION 완료':'STEP '+(ph+1));
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/72e4);
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-88,Math.max(0,8+r*1136-44))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+setInterval(()=>end&&tick(),250);tick();
+/* 단추에 따라 그림 장면 바꾸기 */
+$$('[data-sc]').forEach(b=>b.addEventListener('click',()=>b.closest('.slide').querySelectorAll('[data-scene]').forEach(g=>g.toggleAttribute('hidden',g.dataset.scene!==b.dataset.sc))));
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
