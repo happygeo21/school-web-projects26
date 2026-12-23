@@ -37,13 +37,18 @@ test('검사기가 잘못된 자료를 걸러낸다', () => {
   bad('01-02', a => { delete a.twist.widget.axisMax; });
   bad('02-03', a => { a.twist.widget.axisMax = 20; });
   bad('02-01', a => { a.twist.widget.hookFigure.src = 'https://example.com/a.svg'; });
+  bad('03-01', a => { a.twist.widget.data.after.total = 460; });
+  bad('03-01', a => { a.twist.widget.data.after.singleRatio = 45; });
+  bad('04-03', a => { a.twist.widget.layers.pop(); });
+  bad('04-04', a => { a.source.status = '실측'; });
   const ok = json('02-02'); Object.assign(ok.source, { status: '실측', org: '기관', year: '2026' });
   assert.deepEqual(validate(ok, '02-02'), []);
 });
-test('1차 5앱의 구성과 수치가 지시서와 일치한다', () => {
-  assert.deepEqual(apps, ['01-01', '01-02', '02-01', '02-02', '02-03']);
-  assert.deepEqual(apps.map(c => json(c).twist.widget.type), ['B', 'C', 'A', 'A', 'C']);
-  assert(apps.every(c => json(c).source.status === '가상'));
+test('11앱의 구성과 수치가 지시서와 일치한다', () => {
+  assert.deepEqual(apps, ['01-01', '01-02', '02-01', '02-02', '02-03', '03-01', '03-02', '03-03', '04-02', '04-03', '04-04']);
+  assert.deepEqual(apps.map(c => json(c).twist.widget.type), ['B', 'C', 'A', 'A', 'C', 'D', 'C', 'A', 'A', 'B', 'A']);
+  assert.deepEqual(apps.filter(c => json(c).source.status !== '가상'), ['04-04']);
+  assert.equal(json('04-04').source.status, '모형');
   const w = code => json(code).twist.widget;
   const facts = code => w(code).data.map(c => c.facts.map(f => f.value));
   const parts = code => w(code).data.map(t => t.bars.map(b => b.parts.map(p => p.value)));
@@ -61,10 +66,30 @@ test('1차 5앱의 구성과 수치가 지시서와 일치한다', () => {
   assert.deepEqual(facts('02-02'), [['40% 증가', '40% 증가'], ['20곳 → 12곳', '30% 증가'], ['5곳 → 18곳', '2곳']]);
   assert.deepEqual(bars('02-03'), [[10], [25], [12]]);
   assert.deepEqual(parts('02-03'), [[[2, 8]], [[17, 8]], [[4, 8]]]);
+  // 2차 6앱
+  const d = w('03-01'), keys = d.groups.map(g => g.key), [total, ratio] = d.measures;
+  assert.equal(d.mode, 'regroup');
+  assert.deepEqual(keys, ['single', 'multi']);
+  assert.deepEqual(['before', 'after'].map(s => keys.map(k => d.data[s][k])), [[100, 300], [180, 270]]);
+  assert.deepEqual(d.measures.map(m => m.key), ['total', 'singleRatio']);
+  assert.deepEqual([d.data.before.total, d.data.after.total, 'under' in total], [400, 450, false]);
+  assert.deepEqual([d.data.before.singleRatio, d.data.after.singleRatio, 'under' in ratio], [25, 40, true]);
+  assert.deepEqual(w('03-02').data.map(t => t.name), ['10년 전', '5년 전', '올해']);
+  assert.deepEqual(bars('03-02'), [[36], [36], [40]]);
+  assert.deepEqual(parts('03-02'), [[[30, 5, 1]], [[27, 6, 3]], [[24, 7, 9]]]);
+  assert.equal(w('03-02').axisMax, 50);
+  assert.deepEqual(facts('03-03'), [['30% 증가', '12% 증가', '40% → 60%', '조립 라인'], ['30% 증가', '8% 감소', '40% → 25%', '자동화 로봇']]);
+  assert.deepEqual(facts('04-02'), [['2 mg/L', '15종', '100명'], ['6 mg/L', '6종', '400명'], ['2 mg/L', '10종', '500명']]);
+  const flood = w('04-03');
+  assert.deepEqual(flood.layers.map(l => l.key), ['rain', 'flood', 'pump']);
+  assert.deepEqual(flood.data.map(p => [p.rain, p.flood, p.pump]), [[130, 3, 0], [110, 12, 2], [90, 140, 0], [70, 20, 1]]);
+  assert.deepEqual(flood.data.map(p => p.id), json('04-03').hook.choices.map(c => c.id));
+  assert.deepEqual(facts('04-04'), [['300MWh', '80MWh', '220MWh 남음'], ['40MWh', '260MWh', '220MWh 모자람'], ['150MWh', '12곳', '주민과 협의 중']]);
 });
 test('SVG가 자체 그림 규칙을 지킨다', () => {
   const svgs = walk('assets');
-  assert.equal(svgs.length, 8);
+  assert.equal(svgs.length, 20);
+  assert.deepEqual(svgs.filter(f => f.endsWith('-map.svg')).sort(), ['assets/01-01-map.svg', 'assets/04-03-map.svg']);
   for (const f of svgs) {
     const text = read(f);
     assert(text.startsWith('<svg'), f);
@@ -85,7 +110,7 @@ const open = walk('.').filter(f => !INTERNAL.test(f));
 test('공개 목록이 학생용 파일과 정확히 같다', () => {
   const { files } = JSON.parse(fs.readFileSync(path.join(ROOT, '../scripts/public-files.json'), 'utf8'));
   const listed = files.filter(f => f.startsWith('hjgeo-intro/')).map(f => f.slice('hjgeo-intro/'.length));
-  assert.equal(listed.length, 27);
+  assert.equal(listed.length, 45);
   assert.deepEqual([...listed].sort(), [...open].sort());
   assert(!listed.some(f => INTERNAL.test(f)));
 });
