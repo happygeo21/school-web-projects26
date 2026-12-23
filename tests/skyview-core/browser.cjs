@@ -14,6 +14,8 @@ const server = http.createServer((q, r) => {
 });
 const lib = f => fs.readFileSync(path.join(__dirname, 'node_modules/maplibre-gl/dist', f));
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+/* 지형(DEM) 타일은 terrarium RGB 인코딩이라 일반 그림 PNG로 바꾸면 -32513m가 되어 v5 지형 검사가 지형을 끈다. 해발 0m(128,0,0)로 돌려준다 */
+const DEM_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mNoYGAAAAGEAIHHA7YkAAAAAElFTkSuQmCC', 'base64');
 const SHOTS = process.env.SKYVIEW_SHOTS;
 
 (async () => {
@@ -31,6 +33,7 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
       const u = r.request().url();
       if (u.endsWith('maplibre-gl.js')) return r.fulfill({ contentType: 'text/javascript', body: lib('maplibre-gl.js') });
       if (u.endsWith('maplibre-gl.css')) return r.fulfill({ contentType: 'text/css', body: lib('maplibre-gl.css') });
+      if (u.includes('elevation-tiles-prod')) return r.fulfill({ contentType: 'image/png', body: DEM_PNG, headers: { 'access-control-allow-origin': '*' } });
       return r.fulfill({ contentType: 'image/png', body: PNG, headers: { 'access-control-allow-origin': '*' } });
     });
     if (route) await route(p);
