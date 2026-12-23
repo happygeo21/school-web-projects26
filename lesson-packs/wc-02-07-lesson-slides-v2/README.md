@@ -36,13 +36,15 @@
 
 글꼴·그림·스크립트를 밖에서 불러오지 않습니다. 그림과 지도는 모두 파일 안의 SVG입니다. 04·05·07차시 지도의 해안선과 경계는 Natural Earth(퍼블릭 도메인)를 단순화했습니다. 문화권·경제 블록 지도는 나라 단위로 단순하게 칠한 수업용 도식입니다.
 
+05차시 경제 블록 지도에 넣은 동티모르(ASEAN)·볼리비아(MERCOSUR) 표기는 교과서 지도와 대조가 필요한 참고 사항입니다.
+
 ## 외부 링크(선택 자료)
 
 눌렀을 때만 새 창으로 열리며, 열지 않아도 수업이 됩니다.
 
 | 차시 | 노래 | 그 밖의 링크 |
 |---|---|---|
-| 02 | 버스커 버스커 「여수 밤바다」(검색어 안내) | [같은 주문, 두 마을](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-01) |
+| 02 | 버스커 버스커 「여수 밤바다」(대안곡 · 검색어 안내) | [같은 주문, 두 마을](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-01) |
 | 03 | [Jackie DeShannon 「What the World Needs Now Is Love」](https://www.youtube.com/watch?v=UillI-tSgqY) | - |
 | 04 | [윤하 「사건의 지평선」](https://www.youtube.com/watch?v=BBdC1rl5sKY) | - |
 | 05 | [악뮤 「사람들이 움직이는 게」](https://www.youtube.com/watch?v=sbc2yBheAbo), Harry Belafonte 「Day-O」(검색어 안내) | [어느 쪽이 더 복잡할까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-02) |
