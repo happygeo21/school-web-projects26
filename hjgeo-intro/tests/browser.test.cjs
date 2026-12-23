@@ -149,6 +149,27 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
   const s3 = await text('02-03', '.result p');
   ok(s3.before === 1 && s3.after.length === 3 && s3.after[1].includes('25(걷고 찾기 17 + 자전거 타기 8)'), '02-03 세 시점 ' + s3.after);
 
+  // 03-01: 전체 가구 수가 먼저 보이고, 지표를 바꾸면 1인 가구 비율이 나온다
+  const d1 = await open('app.html?id=03-01');
+  ok((await d1.locator('#stage svg.chart').getAttribute('aria-label')) === '10년 전 1인 가구 100가구, 2인 이상 가구 300가구', '03-01 ①은 10년 전만');
+  await d1.locator('[data-choice]').first().tap(); await d1.locator('#next').tap();
+  const big = () => d1.locator('.result .big').innerText();
+  ok(await big() === '전체 가구 수 400가구 → 450가구' && await d1.locator('#next').isDisabled(), '03-01 전체 가구 수 먼저');
+  // 총량 증가가 막대 전체 길이에 그대로 나온다(400 : 450)
+  const wide = await d1.locator('#stage svg.chart').evaluate(s => { const w = [...s.children].filter(e => e.tagName === 'rect').map(e => Number(e.getAttribute('width')) + 2); return [w[0] + w[1], w[2] + w[3]]; });
+  ok(Math.abs(wide[0] / wide[1] - 400 / 450) < .001, '03-01 막대 길이 ' + wide);
+  await d1.locator('.toggle', { hasText: '1인 가구 비율' }).tap();
+  ok(await big() === '1인 가구 비율 25% → 40%' && await d1.locator('#next').isEnabled(), '03-01 비율로 바꿈');
+  await d1.locator('.toggle', { hasText: '전체 가구 수' }).tap();
+  ok(await big() === '전체 가구 수 400가구 → 450가구', '03-01 되돌리기'); await d1.context().close();
+  // 03-02: 뒤의 두 시점은 가려져 시작한다
+  const f2 = await text('03-02', '.result p');
+  ok((f2.first.match(/class="blank">\?/g) || []).length === 2 && f2.before === 1 && f2.after.length === 3, '03-02 가려진 두 시점');
+  ok(/^10년 전 .*36\(/.test(f2.after[0]) && /^5년 전 .*36\(/.test(f2.after[1]) && /^올해 .*40\(쌀 24 \+ 다른 작물 7 \+ 가공·체험 9\)$/.test(f2.after[2]), '03-02 세 시점 ' + f2.after);
+  // 04-03: 강수량 1위와 침수된 집 1위가 어긋난다
+  const w3 = await text('04-03', '.result p');
+  ok(!w3.first.includes('140채') && w3.before === 0 && w3.after[0] === '강수량 1위 가 130mm · 침수된 집 3채' && w3.after[1] === '침수된 집 1위 다 140채 · 강수량 90mm', '04-03 반전 ' + w3.after);
+
   // 공용 태블릿: 다음 반 초기화와 ?reset=1은 모든 앱의 기록을 지운다
   const size = p => p.evaluate(() => sessionStorage.length);
   const choose = async p => { await p.locator('[data-choice]').first().tap(); await p.locator('#next').tap(); };
@@ -179,7 +200,8 @@ const JUDGE = /정답|오답|맞았|틀렸|점수|축하|성공|순위|미션|�
 
   const home = await open('index.html');
   ok(await home.locator('#list a').count() === apps.length && await home.locator('#list .badge').count() === apps.length, '목록');
-  ok(await home.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '목록 넘침'); await shot(home, 'index');
+  ok(await home.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '목록 넘침');
+  ok(await home.locator('#list a[href*="04-04"] .badge').textContent() === '단순화 모형', '목록 04-04 배지'); await shot(home, 'index');
   await home.locator('#list a').first().tap(); await home.waitForSelector('[data-stage="1"]'); ok(!home.noise.length, '목록 오류 ' + home.noise);
   const none = await open('app.html?id=99-99'); ok(await none.locator('[role=alert]').isVisible(), '없는 앱 안내');
   await browser.close(); server.close();
