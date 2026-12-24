@@ -253,7 +253,8 @@
   }
   function autoArt(r, choice, opt) {
     if (choice && choice.art) return choice.art;
-    if (r.mode === 'flower') return 'birthflower';
+    // 탄생화 카드는 Wikimedia Commons 꽃 사진이 기본 그림. 사진이 없는 날·못 불러올 때(opt.noPhoto)는 들꽃 삽화.
+    if (r.mode === 'flower') return choice && choice.photo && !(opt && opt.noPhoto) ? 'real-photo' : 'birthflower';
     if (r.mode === 'geo') return 'world';
     // 허블 관측 기록 카드는 NASA 실제 사진이 기본 그림. 사진을 못 불러올 때(opt.noPhoto)는 별 그림.
     if (r.mode === 'hubble') return choice && choice.photo && !(opt && opt.noPhoto) ? 'real-photo' : 'stars';
