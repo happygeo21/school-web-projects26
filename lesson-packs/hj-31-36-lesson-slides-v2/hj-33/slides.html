@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>비가 많이 오면 반드시 재해일까? | 한국지리 탐구 33차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--leaf:#14603f;--pat:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 52px);--raw:#1b2b3c;--deep:#2c445c;--main:#1f5fa8;--wash:#eff4f8;--sky:#c6d9e8;--thread:#ffd84a;--stamp:#a03d10;--ink:#111e2b;--shade:#b8941a;--board:#24394e;--frame:#6f8496;--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+
+/* 장 */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:28px 64px 28px;background:var(--wash)}
+.slide.on{display:flex}
+.slide>*{flex:none}
+.slide>*+*{margin-top:16px}
+.slide>.grow{flex:1;min-height:0}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.top{display:flex;align-items:center;gap:18px;min-height:46px}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.slide>h2{font-size:50px;margin-top:8px}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:13px 24px 15px;font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.gloss{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1.38}
+.gloss b{font-weight:900;color:var(--stamp)}.dark .gloss b{color:var(--thread)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:29px;line-height:1.2;padding:10px 26px;min-height:62px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap;letter-spacing:-.02em}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+svg text{font-family:inherit;font-weight:800;letter-spacing:-.02em}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.k{stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.nf{fill:none}
+.fig{display:block;border-radius:14px;flex:none}
+
+/* 표지 */
+.cover{padding-right:40px}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px}
+.cover h1{font-size:70px;line-height:1.16;margin-top:14px;max-width:610px}
+.cover .ask{margin-top:auto;align-self:flex-start;max-width:600px;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:38px;line-height:1.3;letter-spacing:-.035em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+.cover .art{position:absolute;right:40px;top:44px;margin:0}
+
+/* 목표 */
+.goals{display:grid;grid-template-columns:1fr 510px;gap:40px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;align-items:center;gap:22px;font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.035em}
+.goals li i{flex:none;width:66px;height:66px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:22px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:30px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:29px;font-weight:700;line-height:1.28;min-height:64px;padding:4px 6px;border-radius:8px;letter-spacing:-.03em}
+.can button::before,.chk button::before{content:"";flex:none;width:44px;height:44px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:32px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before,.chk button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+
+/* 고르기 */
+.vote{display:grid;gap:12px}
+.vote button{min-height:84px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:34px;font-weight:900;line-height:1.22;letter-spacing:-.035em;padding:8px 14px}
+.vote button[aria-pressed=true]{background:var(--main);color:#fff;border-style:solid}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;min-height:84px}
+.dark .react{color:var(--thread)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk button{display:flex;align-items:center;gap:18px;text-align:left;border:3px solid var(--thread);border-radius:12px;background:var(--deep);color:#fff;font-size:34px;font-weight:900;min-height:84px;padding:8px 20px;letter-spacing:-.03em}
+
+/* 칸 */
+.g{display:grid;gap:22px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.lr{display:grid;grid-template-columns:var(--l,560px) 1fr;gap:28px;align-items:stretch}
+.lr>div{display:flex;flex-direction:column;min-width:0;gap:14px}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.dark .pan.d{background:var(--deep);color:#fff}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.pan p,.pan li{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan p b{color:var(--stamp);font-weight:900}.pan.d p b,.pan.d h3{color:var(--thread)}
+.pan .ico{font-size:58px;line-height:1.15}
+.pan.mid{align-items:center;text-align:center;justify-content:center}
+.pan .tw{margin-top:auto}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:10px 18px 12px;font-size:28px!important;font-weight:900!important;line-height:1.32;letter-spacing:-.035em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.bub{align-self:flex-start;background:var(--wash);color:var(--ink);border:3px solid var(--main);border-radius:20px 20px 20px 4px;padding:8px 20px 10px;font-size:30px!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.3;max-width:100%}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:18px 20px;text-align:center;font-weight:900;letter-spacing:-.035em;line-height:1.3;font-size:40px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:64px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:30px;font-weight:800;line-height:1.4}.flip .b b{display:block;font-size:36px;font-weight:900;margin-bottom:6px}
+.flip[aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:12px 10px 14px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.035em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:46px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--main);color:#fff}
+.hint{min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+.fl{display:grid;align-items:stretch;gap:0}
+.fl>i{align-self:center;font-size:48px;font-weight:900;text-align:center}
+.fl>div{background:var(--raw);color:#fff;border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dark .fl>div{background:var(--deep)}
+.fl b{font-size:34px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}
+.fl p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+.steps{gap:12px!important;justify-content:space-between}
+.steps>*{background:#fff;color:var(--ink);border-radius:12px;padding:6px 18px 8px;border-left:10px solid var(--thread);font-size:28px;font-weight:700;line-height:1.32;letter-spacing:-.035em;flex:1;display:flex;flex-direction:column;justify-content:center}
+.steps b{font-size:30px;font-weight:900}
+.steps.wide{display:flex;flex-direction:column}.steps.wide>*{display:block;flex:none}.steps.wide b{margin-right:10px;color:var(--main)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin-left:-8px;margin-right:-8px}
+th,td{border-radius:10px;padding:9px 12px 11px;font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1.28;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}.dark th{background:var(--thread);color:var(--ink)}
+.tag{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:6px;padding:4px 14px 5px;font-size:26px!important;font-weight:900!important;line-height:1.25}
+.src{font-size:26px;font-weight:700;line-height:1.4;letter-spacing:-.025em}
+u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:var(--stamp)}
+.dark u{text-decoration-color:var(--thread)}
+
+.tri{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;color:var(--ink);border-radius:14px;overflow:hidden}
+.tri>div{padding:16px 24px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.tri>div+div{border-left:6px dashed var(--main)}
+.tri h3{font-size:36px;font-weight:900;letter-spacing:-.035em}.tri p{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.act td{font-size:26px;padding:8px 8px 10px;line-height:1.25}.act th{font-size:27px;padding:6px 8px 8px}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 20px;border-radius:8px;background:#fff;color:var(--raw);letter-spacing:-.03em}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.slide.timer>h2{font-size:42px}
+#clock{font-size:var(--ck,168px);font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+#bar{width:1152px;height:96px;margin-top:2px}
+.tsum{align-self:stretch;background:#fff;color:var(--ink);border-radius:12px;border:3px solid var(--main);padding:9px 18px 11px;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.38;margin-top:8px!important}
+.ctl{display:flex;gap:18px;margin-top:auto!important}
+
+/* 빈칸 */
+.memo{align-content:center;font-size:58px;font-weight:900;line-height:1.86;letter-spacing:-.035em}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:86px;padding:0 24px;margin:0 8px;position:relative;top:-5px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:52px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항: 왼쪽 줄기와 자료, 오른쪽 선지, 아래 해설 */
+.slide.quiz{padding:22px 40px 28px}
+.slide.quiz>*+*{margin-top:12px}
+.qx{display:grid;grid-template-columns:var(--ql,510px) 1fr;gap:18px;align-items:stretch}
+.qx>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.qx h2{font-size:var(--qs,28px);line-height:1.32;letter-spacing:-.04em}
+.qx .fig{margin-top:auto;margin-bottom:auto}
+.opts{display:grid!important;grid-auto-rows:1fr;gap:10px}
+.opts button{display:flex;align-items:center;gap:12px;text-align:left;padding:4px 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:var(--qo,27px);font-weight:700;letter-spacing:-.04em;line-height:1.3}
+.opts b{font-size:34px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{min-height:var(--qa,76px);display:flex;align-items:center}
+.ans .btn{position:absolute;top:20px;right:40px;min-height:50px;font-size:27px;padding:6px 26px}
+.ans p{font-size:var(--qe,26px);font-weight:700;line-height:1.34;letter-spacing:-.035em}
+.v3w .vote button{min-height:62px;font-size:31px;padding:4px 10px}
+.vote.v3 button{min-height:62px;font-size:31px;padding:4px 14px}
+.dc{background:#fff;border-radius:10px;border-left:10px solid var(--main);padding:7px 14px 9px;font-size:25px;font-weight:700;line-height:1.3;letter-spacing:-.04em}
+.dc b{color:var(--main);font-weight:900}
+
+/* 판서 */
+.board{background:var(--board);color:#fff;border:14px solid var(--frame);border-radius:8px;padding:0 40px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.songs{display:grid;gap:24px}
+.sg{background:var(--deep);border-radius:16px;padding:22px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.sg.one{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:center}
+.sg.one>div{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.sg span{font-size:29px;font-weight:700}
+.sg strong{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+.sg p{font-size:28px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.sg .find{border:3px dashed var(--thread);border-radius:10px;padding:7px 18px 9px;font-size:27px;align-self:flex-start}
+.sg .btn{align-self:flex-start;font-size:27px;white-space:normal;text-align:left;min-height:56px}
+.sg.half{padding:14px 26px;gap:7px}.sg.half .btn,.sg.half .find{font-size:26px;letter-spacing:-.045em;padding-left:16px;padding-right:16px}
+.nx{display:grid;grid-template-columns:1fr 470px;gap:34px;align-items:center}
+.nx>div{display:flex;flex-direction:column;gap:18px}
+.nx span{font-size:32px;font-weight:800}
+.nx strong{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+
+/* 조작 막대: 칸 길이 = 수업 시간 */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:max-content}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐04-03]</span></div>
+<p class="unit" data-r>Ⅳ. 환경과 지속가능성 탐구 · 33차시</p>
+<h1 data-r="h">비가 많이 오면<br>반드시 재해일까?</h1>
+<p class="ask" data-r><small>오늘의 질문</small> 같은 비에도<br>피해가 다른 이유는?</p>
+<svg class="art fig" viewBox="0 0 560 568" width="560" height="568" aria-hidden="true"><rect x="0" y="0" width="560" height="568" rx="24" style="fill:#c6d9e8"/><rect x="0" y="368" width="560" height="200" rx="0" style="fill:#8fae7a"/><g transform="translate(140 130) scale(1.5)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(400 150) scale(1.6)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><path d="M0 430Q140 400 280 440T560 420V568H0z" style="fill:#6d9c5c"/><ellipse cx="300" cy="500" rx="230" ry="42" class="k" style="fill:#4d8fc4"/><g transform="translate(150 470) scale(1.3)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(300 490) scale(1.5)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:#a03d10"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(450 470) scale(1.3)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><path d="M120 520q15.0-10 30.0 0t30.0 0q15.0-10 30.0 0t30.0 0q15.0-10 30.0 0t30.0 0q15.0-10 30.0 0t30.0 0q15.0-10 30.0 0t30.0 0q15.0-10 30.0 0t30.0 0" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</section>
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
+<p class="gloss" data-r>위해요인·노출·취약성으로 피해를 설명하고, 대책의 우선순위와 한계를 평가한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>피해가 달라지는 까닭을 세 요소로 설명해요.</span></li><li><i>2</i><span data-r>무엇부터 대비할지 고르고 한계도 말해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>자연현상과 재해 구분하기</button><button>세 요소를 증거와 함께 찾기</button><button>먼저 할 대책과 한계 말하기</button></div></div><p class="src" data-r>성취기준 [12한탐04-03] 자연현상과 재해를 구분하고 위해요인·노출·취약성으로 피해를 설명</p>
+</section>
+<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
+<div class="top"><span class="badge">도입 · 의견 나누기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">같은 폭우, 다른 장소라면?</h2>
+<div class="lr grow" style="--l:560px"><svg class="fig" viewBox="0 0 560 306" width="560" height="306" role="img" aria-label="왼쪽 빈 들판과 오른쪽 마을에 똑같이 폭우가 내린다" data-r data-rt="그림: 왼쪽 빈 들판과 오른쪽 마을에 똑같이 폭우가 내린다"><rect x="0" y="0" width="560" height="306" rx="0" style="fill:#c6d9e8"/><rect x="0" y="230" width="560" height="76" rx="0" style="fill:#8fae7a"/><g transform="translate(140 110) scale(1)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(420 110) scale(1)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><path d="M280 0V306" fill="none" style="stroke:#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 246v-16M40 236l-8-8M40 236l8-8" fill="none" style="stroke:#3f6b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 246v-16M76 236l-8-8M76 236l8-8" fill="none" style="stroke:#3f6b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M112 246v-16M112 236l-8-8M112 236l8-8" fill="none" style="stroke:#3f6b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 246v-16M148 236l-8-8M148 236l8-8" fill="none" style="stroke:#3f6b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M184 246v-16M184 236l-8-8M184 236l8-8" fill="none" style="stroke:#3f6b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 246v-16M220 236l-8-8M220 236l8-8" fill="none" style="stroke:#3f6b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M256 246v-16M256 236l-8-8M256 236l8-8" fill="none" style="stroke:#3f6b34" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(350 250) scale(1)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(480 250) scale(1)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:#a03d10"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g data-fit><rect x="75.0" y="254" width="130" height="45" rx="8" class="k" style="fill:var(--raw)"/><text x="140" y="286.3" font-size="28" text-anchor="middle" class="w">빈 들판</text></g><g data-fit><rect x="365.0" y="254" width="110" height="45" rx="8" class="k" style="fill:var(--raw)"/><text x="420" y="286.3" font-size="28" text-anchor="middle" class="w">마을</text></g></svg><div style="justify-content:center"><p data-r style="font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.03em">빈 들판 폭우와 마을 폭우, 재해는 어느 쪽?</p><div class="vote" data-out="v1" data-def="하나를 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 들판을 골랐군요. 그곳에 사람과 집이 있나요?">🌾 빈 들판 폭우</button><button data-t="오! 마을을 골랐군요. 마을마다 피해도 똑같을까요?">🏘️ 마을 폭우</button></div></div></div><p class="react" id="v1" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><p class="key st" data-s="1" data-r>폭우가 왔다고 다 재해는 아니에요</p>
+</section>
+<section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
+<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<h2 data-r="h">비는 못 막아도 피해는 줄일 수 있을까요?</h2>
+<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#c6d9e8"/><rect x="0" y="230" width="420" height="70" rx="0" style="fill:#8fae7a"/><g transform="translate(210 110) scale(1)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><ellipse cx="150" cy="262" rx="130" ry="24" class="k" style="fill:#4d8fc4"/><g transform="translate(100 258) scale(1)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(200 258) scale(1)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:#a03d10"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(340 262) scale(1.1)"><rect x="-34" y="-46" width="68" height="46" rx="8" class="k" style="fill:var(--thread)"/><circle cx="0" cy="-23" r="14" class="k" style="fill:#fff"/><path d="M0-23l8-7M34-30H56V0" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34-16H-54" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「비가 많이 오면 반드시 재해일까?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">비는 막지 못해도 낮은 땅의 집과 빗물 펌프장을 바꿔 잠기는 집을 20채 이하로 줄여 보며 위해요인·노출·취약성을 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-03" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+</section>
+<section class="slide dark" id="meme" data-steps="2" data-act="0" aria-label="도입 · 배수구 단톡방">
+<div class="top"><span class="badge">도입 · 배수구 단톡방</span><span class="chip" data-r>짝과 읽어 봐요</span></div>
+<h2 data-r="h">비 오기 전, 단톡방에 무슨 말이?</h2>
+<div class="lr grow" style="--l:430px"><svg class="fig" viewBox="0 0 430 370" width="430" height="370" role="img" aria-label="빗물 배수구 옆에 치워 둔 낙엽이 있다" data-r data-rt="그림: 빗물 배수구 옆에 치워 둔 낙엽이 있다"><rect x="0" y="0" width="430" height="370" rx="0" style="fill:#c6d9e8"/><rect x="0" y="260" width="430" height="110" rx="0" style="fill:#8fae7a"/><g transform="translate(215 120) scale(1.15)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><rect x="70" y="280" width="290" height="60" rx="8" class="k" style="fill:#5b6b7a"/><path d="M100 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M228 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M260 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M292 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M324 292V328" fill="none" style="stroke:#111e2b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(120 276) scale(1)"><path d="M0 0q-26-18-8-40q24 8 8 40z" class="k" style="fill:#d98a2b"/></g><g transform="translate(300 276) scale(1)"><path d="M0 0q-26-18-8-40q24 8 8 40z" class="k" style="fill:#c2571a"/></g></svg><div class="pan" style="justify-content:space-evenly;padding:14px 32px"><p class="bub" data-r style="font-size:36px!important">“낙엽 치운 분? 최고.”</p><p class="bub me st" data-s="1" data-r style="font-size:36px!important">“우리 동네 배수구, 청소도 시설 점검도 함께!”</p></div></div><p class="key st" data-s="2" data-r>미리 살피면 피해를 줄일 수 있어요. 시설 관리 책임도 함께!</p>
+</section>
+<section class="slide" id="c1" data-steps="2" data-act="1" aria-label="핵심 1 · 자연현상과 재해">
+<div class="top"><span class="badge">핵심 1 · 자연현상과 재해</span><span class="chip" data-r>같은 말이 아니에요</span></div>
+<h2 data-r="h">폭우와 재해는 어떻게 다를까요?</h2>
+<div class="g c2 grow"><div class="pan mid"><span class="ico">🌧️</span><h3 data-r>폭우 자체는 위해요인</h3><p data-r>피해를 일으킬 수 있는 힘이에요</p></div><div class="pan mid st" data-s="1"><span class="ico">🏚️</span><h3 data-r>재해가 되는지는?</h3><p data-r>위험한 곳에 사람과 집이 있는지(노출), 피해를 입기 쉬운지(취약성)에 따라 달라져요</p></div></div><p class="gloss" data-r><b>자연현상</b> = 비·바람·더위처럼 자연에서 일어나는 일</p><p class="gloss" data-r><b>재해</b> = 자연현상 등으로 사람의 생명·재산·생활이 피해를 입는 일</p><p class="key st" data-s="2" data-r>자연현상 ≠ 재해</p>
+</section>
+<section class="slide dark" id="c2" data-steps="3" data-act="1" aria-label="핵심 2 · 세 요소">
+<div class="top"><span class="badge">핵심 2 · 세 요소</span><span class="chip" data-r>[개념 도식] 그림에서 하나씩 찾아요</span></div>
+<h2 data-r="h">재해 위험은 무엇의 영향을 받을까요?</h2>
+<div class="lr grow" style="--l:520px"><svg class="fig" viewBox="0 0 520 366" width="520" height="366" role="img" aria-label="[개념 도식] 비구름 아래 낮은 땅에 집 두 채가 있고 옆에 펌프, 언덕에 대피를 알리는 사람이 있다" data-r data-rt="그림: [개념 도식] 비구름 아래 낮은 땅에 집 두 채가 있고 옆에 펌프, 언덕에 대피를 알리는 사람이 있다"><rect x="0" y="0" width="520" height="366" rx="0" style="fill:#c6d9e8"/><g transform="translate(200 82) scale(0.75)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(420 82) scale(0.75)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><path d="M0 200Q80 200 130 262H400Q440 250 520 190V366H0z" class="k" style="fill:#8fae7a"/><ellipse cx="260" cy="280" rx="140" ry="20" class="k" style="fill:#4d8fc4"/><g transform="translate(200 284) scale(0.9)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(300 284) scale(0.9)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:#a03d10"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(420 290) scale(0.8)"><rect x="-34" y="-46" width="68" height="46" rx="8" class="k" style="fill:var(--thread)"/><circle cx="0" cy="-23" r="14" class="k" style="fill:#fff"/><path d="M0-23l8-7M34-30H56V0" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34-16H-54" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(80 214) scale(0.62)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cx="0" cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><rect x="24" y="86" width="96" height="44" rx="8" class="k" style="fill:#fff"/><text x="72" y="118" font-size="28" text-anchor="middle" class="t">대피!</text><g class="st" data-s="1" data-r data-rt="그림 속 비구름에 위해요인 이름표가 붙는다"><g data-fit><rect x="240.0" y="50" width="140" height="45" rx="8" class="k" style="fill:#1f5fa8"/><text x="310" y="82.3" font-size="28" text-anchor="middle" class="w">위해요인</text></g></g><g class="st" data-s="2" data-r data-rt="낮은 땅의 집에 노출 이름표가 붙는다"><g data-fit><rect x="195.0" y="312" width="110" height="45" rx="8" class="k" style="fill:#a03d10"/><text x="250" y="344.3" font-size="28" text-anchor="middle" class="w">노출</text></g></g><g class="st" data-s="3" data-r data-rt="펌프에 취약성 이름표가 붙는다"><g data-fit><rect x="365.0" y="312" width="130" height="45" rx="8" class="k" style="fill:#1b2b3c"/><text x="430" y="344.3" font-size="28" text-anchor="middle" class="w">취약성</text></g></g></svg><div style="gap:12px"><div class="pan st" data-s="1" style="flex:1;justify-content:center;padding:6px 22px;gap:2px"><h3 data-r>위해요인</h3><p data-r>피해를 일으킬 수 있는 현상과 그 세기</p></div><div class="pan st" data-s="2" style="flex:1;justify-content:center;padding:6px 22px;gap:2px"><h3 data-r>노출</h3><p data-r>위험한 곳에 사람과 집이 있는 상태</p></div><div class="pan st" data-s="3" style="flex:1;justify-content:center;padding:6px 22px;gap:2px"><h3 data-r>취약성</h3><p data-r>배수나 대피가 어려워 피해를 입기 쉬운 조건</p></div></div></div><p class="key st" data-s="3" data-r>세 요소의 영향을 받아 재해 위험이 달라져요</p>
+</section>
+<section class="slide" id="c3" data-steps="0" data-act="1" aria-label="핵심 3 · 두 마을 견주기">
+<div class="top"><span class="badge">핵심 3 · 두 마을 견주기</span><span class="chip" data-r>[가상 도식] 비의 양은 같아요</span></div>
+<h2 data-r="h">같은 비인데 무엇이 다를까요?</h2>
+<div class="g c2 grow"><svg class="fig" viewBox="0 32 565 194" width="565" height="194" role="img" aria-label="[가상 도식] 하늘마을. 낮은 땅에 집 세 채가 모여 있다" data-r data-rt="그림: [가상 도식] 하늘마을. 낮은 땅에 집 세 채가 모여 있다"><rect x="0" y="32" width="565" height="194" rx="0" style="fill:#c6d9e8"/><g transform="translate(230 96) scale(0.55)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(430 96) scale(0.55)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><path d="M0 130Q90 130 140 186H430Q480 176 565 130V226H0z" class="k" style="fill:#8fae7a"/><ellipse cx="285" cy="196" rx="140" ry="14" class="k" style="fill:#4d8fc4"/><g transform="translate(200 198) scale(0.8)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(285 198) scale(0.8)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:#a03d10"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(370 198) scale(0.8)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><text x="14" y="72" font-size="28" text-anchor="start" class="t">하늘마을</text></svg><svg class="fig" viewBox="0 32 565 194" width="565" height="194" role="img" aria-label="[가상 도식] 들꽃마을. 높은 땅에 집 세 채가 있고 대피로 표지가 있다" data-r data-rt="그림: [가상 도식] 들꽃마을. 높은 땅에 집 세 채가 있고 대피로 표지가 있다"><rect x="0" y="32" width="565" height="194" rx="0" style="fill:#c6d9e8"/><g transform="translate(230 96) scale(0.55)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(430 96) scale(0.55)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><path d="M0 206H200Q260 206 300 150H565V226H0z" class="k" style="fill:#8fae7a"/><ellipse cx="90" cy="208" rx="86" ry="10" class="k" style="fill:#4d8fc4"/><g transform="translate(350 152) scale(0.8)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(430 152) scale(0.8)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:#a03d10"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(510 152) scale(0.8)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><rect x="208" y="112" width="90" height="40" rx="8" class="k" style="fill:#fff"/><text x="253" y="142" font-size="26" text-anchor="middle" class="t">대피로</text><text x="14" y="72" font-size="28" text-anchor="start" class="t">들꽃마을</text></svg></div><div class="pick" data-out="h1" data-def="단추를 눌러 두 마을에서 찾아봐요." style="grid-template-columns:repeat(3,1fr)"><button data-t="두 마을에 내린 비는 같아요. 위해요인이 같아요.">위해요인</button><button data-t="하늘마을은 낮은 땅에 집이 모여 있어요. 노출이 더 커요.">노출</button><button data-t="들꽃마을에는 대피로 표지가 보여요. 하늘마을은 더 확인해야 해요.">취약성</button></div><p class="hint" id="h1" data-r aria-live="polite" style="min-height:44px;font-size:30px"></p><p class="gloss" data-r><b>집중호우</b> = 짧은 시간에 좁은 지역에 많이 내리는 비 · <b>폭염</b> = 견디기 힘들 만큼 심한 더위</p><p class="tw" data-r style="text-align:center">교과서에서 집중호우·폭염의 시기와 피해를 찾고, 우리 지역 재해 지도 1개도 함께 봐요</p>
+</section>
+<section class="slide dark" id="c4" data-steps="3" data-act="1" aria-label="핵심 4 · 대책과 한계">
+<div class="top"><span class="badge">핵심 4 · 대책과 한계</span><span class="chip" data-r>혼자 할 수 있는 일일까요?</span></div>
+<h2 data-r="h">대비는 누가 맡을까요?</h2>
+<div class="g c3 grow"><div class="pan d mid"><span class="ico">🏛️</span><h3 data-r>국가·지자체</h3><p data-r>배수 시설을 만들고 관리해요. 예보와 대피 안내도 맡아요</p></div><div class="pan d mid st" data-s="1"><span class="ico">🏫</span><h3 data-r>마을·학교</h3><p data-r>대피로를 확인하고 서로 소식을 알려요</p></div><div class="pan d mid st" data-s="2"><span class="ico">🙋</span><h3 data-r>나</h3><p data-r>안내를 확인하고 미리 갈 곳을 알아 둬요</p></div></div><p class="gloss st" data-s="3" data-r>‘고령층이 많다’는 사실만으로 취약성을 단정하지 않아요. <b>대피 수단·정보 전달·거동 조건</b> 같은 증거로 판단해요.</p><p class="key st" data-s="3" data-r style="font-size:34px">대책마다 한계도 있어요. 예상보다 큰 비가 올 수도 있어요</p>
+</section>
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 · 먼저 할 대비">
+<div class="top"><span class="badge">활동 · 먼저 할 대비</span><span class="chip" data-r>3인 모둠 · 12분 · [가상 자료 — 갑·을과 별개]</span></div>
+<h2 data-r="h">어느 시설부터 개선할까요?</h2>
+<table class="act"><tr data-r><th>지역</th><th>예상 강우</th><th>위험 구역 주택·인원</th><th>배수·대피 조건</th></tr><tr data-r data-rt="A: 예상 강우 150mm, 저지대 100채 200명, 배수 펌프 1대 · 대피 안내 문자 미수신"><td>A</td><td>150mm</td><td>저지대 100채 200명</td><td>배수 펌프 1대 · 대피 안내 문자 미수신</td></tr><tr data-r data-rt="B: 예상 강우 200mm, 급경사 30채 60명, 배수 시설 없음 · 대피로 1개"><td>B</td><td>200mm</td><td>급경사 30채 60명</td><td>배수 시설 없음 · 대피로 1개</td></tr><tr data-r data-rt="C: 예상 강우 150mm, 평지 40채 100명, 배수 펌프 2대 · 대피소 도보 5분"><td>C</td><td>150mm</td><td>평지 40채 100명</td><td>배수 펌프 2대 · 대피소 도보 5분</td></tr></table><div class="g c3" style="gap:14px"><div class="steps" style="display:flex"><p data-r><b>STEP 1 · 세 요소 찾기 (4분)</b> 증거와 함께 표시하기</p></div><div class="steps" style="display:flex"><p data-r><b>STEP 2 · 시설 고르기 (5분)</b> 먼저 고칠 시설과 근거</p></div><div class="steps" style="display:flex"><p data-r><b>STEP 3 · 한계 쓰기 (3분)</b> 고른 대책의 한계 1줄</p></div></div><p class="src" data-r>예산액은 정하지 않아요 · 모둠마다 답이 달라도 돼요. 근거를 꼭 함께 써요.</p>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>세 요소 표시 4분</span><span>개선 시설·근거 5분</span><span>한계 3분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer" style="--ck:130px">4:00</div>
+<svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M387 42v50M860 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(44 86) scale(0.8)"><rect x="-34" y="-46" width="68" height="46" rx="8" class="k" style="fill:var(--thread)"/><circle cx="0" cy="-23" r="14" class="k" style="fill:#fff"/><path d="M0-23l8-7M34-30H56V0" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-34-16H-54" fill="none" style="stroke:var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+<p class="tsum" data-r>[가상 자료 — 갑·을과 별개] A 강우 150mm·저지대 100채 200명·배수 펌프 1대·대피 안내 문자 미수신<br>B 강우 200mm·급경사 30채 60명·배수 시설 없음·대피로 1개 / C 강우 150mm·평지 40채 100명·배수 펌프 2대·대피소 도보 5분</p>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
+</section>
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
+<p class="memo grow" data-r style="font-size:50px">폭우의 강도는 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>위해요인</span></button>,<br>위험 지역의 사람과 집은 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>노출</span></button>,<br>피해를 입기 쉬운 조건은 <button class="blank" data-n="셋째 빈칸"><span class="q">?</span><span class="a" hidden>취약성</span></button>.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz" style="--qs:26px;--qo:28px" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<div class="qx grow"><div><h2 data-r="h">[가상 자료] 갑·을 마을: 강우량 150/150mm, 저지대 주택 100/100채, 배수펌프 1/4대, 침수 주택 40/5채. (가상 조건: 두 마을의 강우 강도·지형·펌프 성능 및 가동 조건, 그 밖의 주요 조건은 서로 같다.) 차이를 가장 알맞게 설명한 것은?</h2><svg class="fig" viewBox="0 0 510 196" width="510" height="196" role="img" aria-label="[가상 자료] 마을 카드 두 장. 갑: 강우량 150mm, 저지대 주택 100채, 배수 펌프 1대, 침수 주택 40채. 을: 강우량 150mm, 저지대 주택 100채, 배수 펌프 4대, 침수 주택 5채" data-r data-rt="그림: [가상 자료] 마을 카드 두 장. 갑: 강우량 150mm, 저지대 주택 100채, 배수 펌프 1대, 침수 주택 40채. 을: 강우량 150mm, 저지대 주택 100채, 배수 펌프 4대, 침수 주택 5채"><rect x="0" y="0" width="510" height="196" rx="10" style="fill:#fff"/><rect x="4" y="4" width="248" height="188" rx="10" class="k" style="fill:var(--wash)"/><path d="M4 44V14Q4 4 14 4H242Q252 4 252 14V44z" class="k" style="fill:var(--main)"/><text x="128" y="33" font-size="26" text-anchor="middle" class="w">갑 [가상 자료]</text><text x="16" y="74" font-size="25" text-anchor="start" class="t">강우량</text><text x="240" y="74" font-size="25" text-anchor="end" class="t">150mm</text><text x="16" y="110" font-size="25" text-anchor="start" class="t">저지대 주택</text><text x="240" y="110" font-size="25" text-anchor="end" class="t">100채</text><text x="16" y="146" font-size="25" text-anchor="start" class="t">배수 펌프</text><text x="240" y="146" font-size="25" text-anchor="end" class="t">1대</text><text x="16" y="182" font-size="25" text-anchor="start" class="t">침수 주택</text><text x="240" y="182" font-size="25" text-anchor="end" class="t">40채</text><rect x="258" y="4" width="248" height="188" rx="10" class="k" style="fill:var(--wash)"/><path d="M258 44V14Q258 4 268 4H496Q506 4 506 14V44z" class="k" style="fill:var(--main)"/><text x="382" y="33" font-size="26" text-anchor="middle" class="w">을 [가상 자료]</text><text x="270" y="74" font-size="25" text-anchor="start" class="t">강우량</text><text x="494" y="74" font-size="25" text-anchor="end" class="t">150mm</text><text x="270" y="110" font-size="25" text-anchor="start" class="t">저지대 주택</text><text x="494" y="110" font-size="25" text-anchor="end" class="t">100채</text><text x="270" y="146" font-size="25" text-anchor="start" class="t">배수 펌프</text><text x="494" y="146" font-size="25" text-anchor="end" class="t">4대</text><text x="270" y="182" font-size="25" text-anchor="start" class="t">침수 주택</text><text x="494" y="182" font-size="25" text-anchor="end" class="t">5채</text></svg></div><div class="opts" id="opts"><button data-ok><b>①</b> <span>주요 조건이 같고 배수 대비가 달랐으므로 취약성이 피해를 키웠다.</span></button>
+<button><b>②</b> <span>두 마을의 강수량이 서로 달라 위해요인의 크기도 서로 달랐다.</span></button>
+<button><b>③</b> <span>저지대 주택 수가 서로 달라 노출의 크기도 서로 달랐다.</span></button>
+<button><b>④</b> <span>두 마을 모두 강수량이 같아 침수 주택 수도 서로 비슷했다.</span></button>
+</div></div><div class="ans"><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ①</b> 두 마을은 위해요인(강수량)과 노출(저지대 주택 수)이 같고 배수 대비(펌프 수)만 달랐다. 다른 주요 조건이 같다면 배수 능력 차이가 침수 피해 차이를 설명할 수 있다.</p><button class="btn" id="qshow">정답 확인</button></div>
+</section>
+<section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
+<div class="board grow" style="font-size:46px"><p data-r>① <em>현상≠재해</em></p><p class="st" data-s="1" data-r>② <em>위해요인·노출·취약성</em></p><p class="st" data-s="2" data-r>③ <em>대책+한계</em></p></div><p data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">처음에 고른 ‘들판 폭우’와 ‘마을 폭우’를 떠올려 봐요. 이제 까닭을 말할 수 있나요?</p>
+</section>
+<section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초 감상</span></div>
+<h2 data-r="h">비를 다시 보며 들어요</h2>
+<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><g transform="translate(150 140) scale(0.9)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g></g></svg><div><span data-r>CCR · 1971</span><strong data-r>Have You Ever Seen the Rain</strong><p data-r>같은 비도 어디에 내리는지에 따라 달리 보여요</p><p class="find" data-r>🔎 검색어: CCR Have You Ever Seen the Rain</p><div class="row" style="gap:16px"><a class="btn" href="https://www.youtube.com/watch?v=u1V8YRJnr4Q" target="_blank" rel="noopener">공식 영상 (외부 링크)</a><a class="btn" href="https://www.youtube.com/watch?v=bO28lB1uwp4" target="_blank" rel="noopener">공식 음원 (외부 링크)</a></div></div></div></div><p class="key" data-r>비 오는 날, 우리 동네에서 먼저 살필 곳은 어디인가요?</p>
+</section>
+<section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
+<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>34차시 예고</span></div>
+<h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
+<div class="nx grow"><div><span data-r>34차시</span><strong data-r>전기는<br>어디에서 오는가?</strong><p class="bub" data-r style="font-size:34px!important">“탄소중립 전기, 무엇으로 어디서 만들까?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:#c2e4f7"/><rect x="0" y="260" width="470" height="60" rx="0" style="fill:#8fae7a"/><g transform="translate(80 80) scale(1)"><path d="M0 -40V-54" class="k" transform="rotate(0)"/><path d="M0 -40V-54" class="k" transform="rotate(45)"/><path d="M0 -40V-54" class="k" transform="rotate(90)"/><path d="M0 -40V-54" class="k" transform="rotate(135)"/><path d="M0 -40V-54" class="k" transform="rotate(180)"/><path d="M0 -40V-54" class="k" transform="rotate(225)"/><path d="M0 -40V-54" class="k" transform="rotate(270)"/><path d="M0 -40V-54" class="k" transform="rotate(315)"/><circle cx="0" cy="0" r="30" class="k" style="fill:#ffc83d"/></g><g transform="translate(150 270) scale(1.3)"><path d="M-6 0L-3-98H3L6 0z" class="k" style="fill:#fff"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(0)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(120)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(240)"/><circle cx="0" cy="-100" r="6" class="k" style="fill:#fff"/></g><g transform="translate(260 270) scale(1.2)"><path d="M-26 0L-8-96H8L26 0M-20-32H20M-14-64H14M-20-32L14-64M20-32L-14-64M-40-78H40M-32-94H32" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M308 196Q360 220 400 190" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(400 270) scale(1.2)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g></svg></div><p class="key" data-r>빗물에서 전기로, 다음 질문을 만나러 가요</p>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 16</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+'use strict';
+const LESSON={"act": [["도입", "5분", 5], ["핵심", "20분", 20], ["활동", "12분", 12], ["정리", "8분", 8]], "min": [4, 5, 3], "head": ["세 요소를 증거와 함께 표시해요", "먼저 고칠 시설과 근거를 써요", "고른 대책의 한계를 1줄로 써요"], "done": "대비 계획 완성! 다른 모둠의 근거도 들어 봐요 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+const flat=s=>s.replace(/\s+/g,' ').trim();
+const say=t=>{$('#live').textContent=flat(t)};
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+const textOf=e=>flat(e.dataset.rt||(e instanceof SVGElement?e.textContent:e.innerText));
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;const text=textOf(e);
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 그림 이름표: 지금 보이는 단계까지만 화면 낭독기에 알려 준다 */
+function figures(){slides[cur].querySelectorAll('svg[role=img]').forEach(s=>s.setAttribute('aria-label',[s.dataset.rt,...[...s.querySelectorAll('[data-r]')].filter(seen).map(textOf)].join('. ')))}
+
+/* 이동 */
+LESSON.act.forEach(([n,m,f])=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def})}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s));
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;figures();mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)say(`${n+1}번째, ${slides[n].getAttribute('aria-label')}`)}
+function next(){if(step<+slides[cur].dataset.steps){step++;render();
+  say([...slides[cur].querySelectorAll('.st')].filter(e=>+e.dataset.s===step).map(e=>e.dataset.rt||[...e.querySelectorAll('[data-r]')].map(textOf).join('. ')||textOf(e)).join('. '))}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock')){figures();mirror()}});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('.can button,.chk button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+ const c=b.closest('.chk');if(c){const n=c.querySelectorAll('[aria-pressed=true]').length;$('#'+c.dataset.out).textContent=n?c.dataset.t.replace('#',n):c.dataset.def}}});
+$$('.chk').forEach(c=>$('#'+c.dataset.out).textContent=c.dataset.def);
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def;
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('[data-go]').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.go);go(slides.indexOf(s),+s.dataset.steps)});
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-pressed')!=='true';turn(b,o);say(b.innerText)});
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?'다시 가리기':b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';reveal(b,o);say(o?$$(b.dataset.show).map(textOf).join('. '):'다시 가렸어요')});
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>{const bs=$$('.blank');$('#mshow').textContent=bs.every(opened)?'다시 가리기':bs.length>1?'빈칸 모두 열기':'빈칸 열기'};
+const sayM=()=>say($$('.blank').filter(opened).map(b=>b.getAttribute('aria-label')).join('. ')||'빈칸을 가렸어요');
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM();sayM()});
+$('#mshow').onclick=()=>{memo(!$$('.blank').every(opened));sayM()};
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$$('[data-ans]').forEach(e=>e.toggleAttribute('hidden',!o));$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>{const o=$('#expl').hidden;quiz(o);say(o?$('#expl').textContent:'정답을 가렸어요')};
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 3단계 타이머: 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head,SUM=MIN.reduce((a,b)=>a+b,0);let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const fin=ph>2;$('#clock').textContent=fin?'끝!':mmss(left);
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'활동 완료':`STEP ${ph+1}`);
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/(SUM*6e4));
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-96,Math.max(0,8+r*1136-48))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+setInterval(()=>end&&tick(),250);tick();
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
