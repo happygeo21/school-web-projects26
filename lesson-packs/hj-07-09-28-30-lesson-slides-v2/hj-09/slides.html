@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>공유 모빌리티, 모두의 이동인가? | 한국지리 탐구 09차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--leaf:#14603f;--pat:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 52px);--raw:#0e3832;--deep:#175249;--main:#0f6b5e;--wash:#f2fbf8;--sky:#cdece3;--thread:#ffc766;--stamp:#b03e09;--ink:#0b2622;--shade:#b07117;--board:#12423b;--frame:#8d6c3e;--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+
+/* 장 */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:24px 64px 24px;background:var(--wash)}
+.slide.on{display:flex}
+.slide>*{flex:none}
+.slide>*+*{margin-top:12px}
+.slide>.grow{flex:1;min-height:0}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.top{display:flex;align-items:center;gap:18px;min-height:46px}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.slide>h2{font-size:50px;margin-top:8px}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:13px 24px 15px;font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.gloss{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1.38}
+.gloss b{font-weight:900;color:var(--stamp)}.dark .gloss b{color:var(--thread)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:29px;line-height:1.2;padding:10px 26px;min-height:62px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap;letter-spacing:-.02em}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+svg text{font-family:inherit;font-weight:800;letter-spacing:-.02em}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.k{stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.nf{fill:none}
+.fig{display:block;border-radius:14px;flex:none}
+
+/* 표지 */
+.cover{padding-right:40px}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px}
+.cover h1{font-size:70px;line-height:1.16;margin-top:14px;max-width:610px}
+.cover .ask{margin-top:auto;align-self:flex-start;max-width:600px;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:38px;line-height:1.3;letter-spacing:-.035em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+.cover .art{position:absolute;right:40px;top:44px;margin:0}
+
+/* 목표 */
+.goals{display:grid;grid-template-columns:1fr 510px;gap:40px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;align-items:center;gap:22px;font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.035em}
+.goals li i{flex:none;width:66px;height:66px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:22px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:30px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:29px;font-weight:700;line-height:1.28;min-height:64px;padding:4px 6px;border-radius:8px;letter-spacing:-.03em}
+.can button::before,.chk button::before{content:"";flex:none;width:44px;height:44px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:32px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before,.chk button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+
+/* 고르기 */
+.vote{display:grid;gap:12px}
+.vote button{min-height:72px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:34px;font-weight:900;line-height:1.22;letter-spacing:-.035em;padding:8px 14px}
+.vote button[aria-pressed=true]{background:var(--main);color:#fff;border-style:solid}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;min-height:64px}
+.dark .react{color:var(--thread)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk button{display:flex;align-items:center;gap:18px;text-align:left;border:3px solid var(--thread);border-radius:12px;background:var(--deep);color:#fff;font-size:34px;font-weight:900;min-height:84px;padding:8px 20px;letter-spacing:-.03em}
+
+/* 칸 */
+.g{display:grid;gap:22px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.lr{display:grid;grid-template-columns:var(--l,560px) 1fr;gap:28px;align-items:stretch}
+.lr>div{display:flex;flex-direction:column;min-width:0;gap:14px}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.dark .pan.d{background:var(--deep);color:#fff}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.pan p,.pan li{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan p b{color:var(--stamp);font-weight:900}.pan.d p b,.pan.d h3{color:var(--thread)}
+.pan .ico{font-size:58px;line-height:1.15}
+.pan.mid{align-items:center;text-align:center;justify-content:center}
+.pan .tw{margin-top:auto}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:10px 18px 12px;font-size:28px!important;font-weight:900!important;line-height:1.32;letter-spacing:-.035em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.bub{align-self:flex-start;background:var(--wash);color:var(--ink);border:3px solid var(--main);border-radius:20px 20px 20px 4px;padding:8px 20px 10px;font-size:30px!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.3;max-width:100%}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:18px 20px;text-align:center;font-weight:900;letter-spacing:-.035em;line-height:1.3;font-size:40px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:64px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:30px;font-weight:800;line-height:1.4}.flip .b b{display:block;font-size:36px;font-weight:900;margin-bottom:6px}
+.flip[aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:12px 10px 14px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.035em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:46px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--main);color:#fff}
+.hint{min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+.fl{display:grid;align-items:stretch;gap:0}
+.fl>i{align-self:center;font-size:48px;font-weight:900;text-align:center}
+.fl>div{background:var(--raw);color:#fff;border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dark .fl>div{background:var(--deep)}
+.fl b{font-size:34px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}
+.fl p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+.steps{gap:12px!important;justify-content:space-between}
+.steps>*{background:#fff;color:var(--ink);border-radius:12px;padding:5px 16px 7px;border-left:10px solid var(--thread);font-size:27px;font-weight:700;line-height:1.3;letter-spacing:-.035em;flex:1;display:flex;flex-direction:column;justify-content:center}
+.steps b{font-size:30px;font-weight:900}
+.steps.wide{display:flex;flex-direction:column}.steps.wide>*{display:block;flex:none}.steps.wide b{margin-right:10px;color:var(--main)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin-left:-8px;margin-right:-8px}
+th,td{border-radius:10px;padding:9px 12px 11px;font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1.28;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}.dark th{background:var(--thread);color:var(--ink)}
+.tag{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:6px;padding:4px 14px 5px;font-size:26px!important;font-weight:900!important;line-height:1.25}
+.src{font-size:26px;font-weight:700;line-height:1.4;letter-spacing:-.025em}
+u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:var(--stamp)}
+.dark u{text-decoration-color:var(--thread)}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 20px;border-radius:8px;background:#fff;color:var(--raw);letter-spacing:-.03em}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.slide.timer>h2{font-size:42px}
+#clock{font-size:168px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+#bar{width:1152px;height:96px;margin-top:2px}
+.tsum{align-self:stretch;background:#fff;color:var(--ink);border-radius:12px;border:3px solid var(--main);padding:9px 18px 11px;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.38;margin-top:8px!important}
+.ctl{display:flex;gap:18px;margin-top:auto!important}
+
+/* 빈칸 */
+.memo{align-content:center;font-size:58px;font-weight:900;line-height:1.86;letter-spacing:-.035em}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:86px;padding:0 24px;margin:0 8px;position:relative;top:-5px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:52px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.slide.quiz>h2{font-size:33px;line-height:1.34;letter-spacing:-.04em}
+.qx{display:grid;grid-template-columns:470px 1fr;gap:18px;align-items:stretch}.qx .fig{width:470px;height:320px}
+.opts{display:grid;grid-auto-rows:1fr;gap:10px}
+.opts button{display:flex;align-items:center;gap:14px;text-align:left;padding:4px 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:27px;font-weight:700;letter-spacing:-.045em;line-height:1.26}
+.opts b{font-size:34px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{display:flex;align-items:center;gap:26px;min-height:112px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.36;letter-spacing:-.035em}
+
+/* 판서 */
+.board{background:var(--board);color:#fff;border:14px solid var(--frame);border-radius:8px;padding:0 40px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.songs{display:grid;gap:24px}
+.sg{background:var(--deep);border-radius:16px;padding:22px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.sg.one{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:center}
+.sg.one>div{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.sg span{font-size:29px;font-weight:700}
+.sg strong{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+.sg p{font-size:28px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.sg .find{border:3px dashed var(--thread);border-radius:10px;padding:7px 18px 9px;font-size:27px;align-self:flex-start}
+.sg .btn{align-self:flex-start;font-size:27px;white-space:normal;text-align:left;min-height:56px}
+.sg.half{padding:14px 26px;gap:7px}.sg.half .btn,.sg.half .find{font-size:26px;letter-spacing:-.045em;padding-left:16px;padding-right:16px}
+.nx{display:grid;grid-template-columns:1fr 470px;gap:34px;align-items:center}
+.nx>div{display:flex;flex-direction:column;gap:18px}
+.nx span{font-size:32px;font-weight:800}
+.nx strong{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+
+/* 조작 막대: 칸 길이 = 수업 시간 */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:max-content}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+
+.sg.half strong{font-size:36px}
+.sg.half p{font-size:26px}
+.sg.half span{font-size:26px}
+.layers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.layer{background:#fff;color:var(--ink);border-radius:14px;padding:14px 20px;border-left:10px solid var(--main);display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.layer h3{font-size:31px;font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.layer .lv{align-self:flex-start;background:var(--raw);color:#fff;border-radius:6px;padding:3px 12px;font-size:24px;font-weight:800;line-height:1.2}
+.layer p{font-size:27px;font-weight:700;line-height:1.32;letter-spacing:-.03em}
+.dark .layer{background:var(--deep);color:#fff;border-left-color:var(--thread)}
+.dark .layer .lv{background:var(--thread);color:var(--ink)}
+.pan ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.pan ul li{font-size:28px;font-weight:700;line-height:1.34}
+.pan ul li b{color:var(--stamp);font-weight:900}
+.dark .pan.d ul li b{color:var(--thread)}
+.actcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.acard{background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;border-top:8px solid var(--main);display:flex;flex-direction:column;gap:6px;min-width:0}
+.acard h3{font-size:30px;font-weight:900;letter-spacing:-.035em}
+.acard p{font-size:26px;font-weight:700;line-height:1.34;letter-spacing:-.03em}
+.dark .acard{background:var(--deep);color:#fff;border-top-color:var(--thread)}
+.dark .acard h3{color:var(--thread)}
+.linkbox{display:flex;flex-direction:column;gap:10px;background:#fff;color:var(--ink);border-radius:12px;padding:14px 18px;border:3px solid var(--main)}
+.linkbox a.btn{font-size:25px;min-height:54px;padding:8px 18px;white-space:normal;text-align:left}
+.linkbox p{font-size:24px;font-weight:700;line-height:1.32}
+.dark .linkbox{background:var(--deep);color:#fff;border-color:var(--thread)}
+.slide.quiz>h2{font-size:31px;line-height:1.32}
+.opts button{font-size:25px;padding:4px 14px}
+.ans p{font-size:26px}
+.tsum{font-size:25px;line-height:1.36}
+.memo{font-size:52px;line-height:1.82}
+.blank{height:80px;font-size:48px;min-width:210px}
+.board{font-size:40px}
+.dark .pan td{background:var(--wash);color:var(--ink)}
+.dark .pan th{background:var(--main);color:#fff}
+</style>
+</head>
+<body>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐02-03]</span></div>
+<p class="unit" data-r>Ⅱ. 생활 속 지리 탐구 · 09차시</p>
+<h1 data-r="h">공유 모빌리티,<br>모두의 이동인가?</h1>
+<p class="ask" data-r><small>오늘의 질문</small> 공유 모빌리티는<br>이동 불평등을 줄일 수 있을까?</p>
+<svg class="art fig" viewBox="0 0 560 568" width="560" height="568" aria-hidden="true">
+<rect x="0" y="0" width="560" height="568" rx="24" style="fill:var(--wash)"/>
+<!-- 공유 자전거 -->
+<circle cx="150" cy="240" r="56" fill="none" stroke="var(--ink)" stroke-width="8"/>
+<circle cx="320" cy="240" r="56" fill="none" stroke="var(--ink)" stroke-width="8"/>
+<path d="M150 240l66-92h80l24 92M194 148h-28M216 148l28 92h76" fill="none" stroke="var(--main)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="296" y="130" width="38" height="14" rx="7" fill="var(--stamp)"/>
+<!-- 호출버스 -->
+<rect x="132" y="346" width="296" height="132" rx="22" class="k" style="fill:#fff"/>
+<rect x="132" y="346" width="296" height="36" rx="16" style="fill:var(--main)"/>
+<rect x="158" y="396" width="70" height="44" rx="8" style="fill:var(--sky)" stroke="var(--ink)" stroke-width="3"/>
+<rect x="244" y="396" width="70" height="44" rx="8" style="fill:var(--sky)" stroke="var(--ink)" stroke-width="3"/>
+<rect x="330" y="396" width="72" height="44" rx="8" style="fill:var(--sky)" stroke="var(--ink)" stroke-width="3"/>
+<circle cx="204" cy="480" r="24" class="k" style="fill:var(--raw)"/>
+<circle cx="356" cy="480" r="24" class="k" style="fill:var(--raw)"/>
+<!-- 물음 배지 -->
+<circle cx="430" cy="144" r="46" class="k" style="fill:var(--thread)"/>
+<text x="430" y="160" font-size="48" text-anchor="middle" class="t">?</text>
+<rect x="150" y="36" width="260" height="38" rx="10" class="k" style="fill:var(--thread)"/>
+<text x="280" y="62" font-size="24" text-anchor="middle" class="t">[개념 도식] 공유 이동</text>
+</svg>
+</section>
+
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
+<p class="gloss" data-r>공유 모빌리티의 편리함과 빈틈을 이용자별로 따져 대안을 제시한다.</p>
+<div class="goals grow">
+<ol>
+<li><i>1</i><span data-r>교통 서비스 개념 네 층위를 섞지 않고 구분해요.</span></li>
+<li><i>2</i><span data-r>이용자별 걸림돌을 찾아 근거와 한계가 있는 대안을 골라요.</span></li>
+</ol>
+<div class="can">
+<p data-r>오늘 끝나면 할 수 있어요</p>
+<button>개념 4층위 구분하기</button>
+<button>점검 기준 3가지 말하기</button>
+<button>역할별 걸림돌·대안 제안하기</button>
+</div>
+</div>
+<p class="gloss" data-r><b>공유 모빌리티</b>(자전거·차량 등을 여러 사람이 나누어 쓰는 이동 방식) · <b>교통약자</b>(이동할 때 더 많은 배려가 필요한 사람)</p>
+<p class="src" data-r>성취기준 [12한탐02-03] 교통 서비스의 이용 조건을 따져 이동 불평등과 대안 판단</p>
+</section>
+
+<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
+<div class="top"><span class="badge">도입 · 의견 나누기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">마을에 호출버스가 왔다.<br>휴대폰이 꺼졌다면 어떻게 부를까?</h2>
+<div class="lr grow" style="--l:460px">
+<svg class="fig" viewBox="0 0 460 280" width="460" height="280" role="img" aria-label="[개념 도식] 배터리가 다 된 휴대폰과 정류장 호출버스" data-r data-rt="그림: [개념 도식] 배터리가 다 된 휴대폰과 정류장 호출버스">
+<rect x="0" y="0" width="460" height="280" style="fill:var(--sky)"/>
+<rect x="44" y="42" width="128" height="196" rx="18" class="k" style="fill:var(--raw)"/>
+<rect x="58" y="68" width="100" height="142" rx="8" style="fill:#2d3d3a"/>
+<rect x="82" y="122" width="52" height="28" rx="4" fill="none" stroke="#fff" stroke-width="4"/>
+<rect x="134" y="130" width="6" height="12" fill="#fff"/>
+<rect x="88" y="128" width="10" height="16" fill="#ff9f66"/>
+<text x="108" y="182" font-size="24" text-anchor="middle" class="w">꺼짐</text>
+<rect x="220" y="88" width="204" height="106" rx="18" class="k" style="fill:#fff"/>
+<rect x="220" y="88" width="204" height="30" rx="12" style="fill:var(--main)"/>
+<text x="322" y="160" font-size="26" text-anchor="middle" class="t">호출버스</text>
+<circle cx="268" cy="194" r="18" class="k" style="fill:var(--raw)"/>
+<circle cx="376" cy="194" r="18" class="k" style="fill:var(--raw)"/>
+</svg>
+<div>
+<p data-r style="font-size:30px;font-weight:800;line-height:1.35">여러분이라면 지금 어떤 방법을 떠올리나요?</p>
+<div class="vote" data-out="v1" data-def="가장 먼저 떠오른 방법을 눌러 봐요." style="grid-template-columns:1fr 1fr">
+<button data-t="오! 정류장 전화기나 호출 벨이 있으면 앱이 없어도 부를 수 있겠죠?">☎️ 전화·버튼으로</button>
+<button data-t="오! 정해진 시각에 오는 버스가 있으면 휴대폰 없이도 탈 수 있죠!">🚌 정해진 시간 버스로</button>
+<button data-t="오! 주변 사람 도움은 급할 때 좋지만, 언제나 기대긴 어렵죠.">🙋 다른 사람에게 부탁</button>
+<button data-t="오! 결국 기다리는 시간이 길어질 수도 있겠네요. 대안이 필요하죠!">⏳ 그냥 기다리기</button>
+</div>
+<p class="react" id="v1" aria-live="polite" data-r></p>
+</div>
+</div>
+<p class="key st" data-s="1" data-r>앱은 문을 열었지만 모두가 들어온 건 아니에요</p>
+</section>
+
+<section class="slide" id="meme" data-steps="2" data-act="0" aria-label="도입 · 상담 상황극">
+<div class="top"><span class="badge">도입 · 상담 한 컷</span><span class="chip" data-r>누구를 바꿀까요?</span></div>
+<h2 data-r="h">“앱은 어디서 불러요?”</h2>
+<div class="pan grow" style="gap:18px;justify-content:center;padding:30px 64px">
+<p class="bub" data-r>“버스 타려면 <b>앱</b>으로 부르세요!”</p>
+<p class="bub me st" data-s="1" data-r>“그… 앱은 어디서 불러요? 전화는 안 돼요?”</p>
+<p class="bub st" data-s="1" data-r>“어… 잠깐만요, 방법부터 다시 살펴봐야겠어요.”</p>
+</div>
+<p class="key st" data-s="2" data-r>사람이 못 쓰는 건 사람이 아니라, 바꿀 쪽이 서비스일 수 있어요</p>
+</section>
+
+<section class="slide dark" id="pros" data-steps="2" data-act="1" aria-label="핵심 1 · 편리함과 빈틈">
+<div class="top"><span class="badge">핵심 1 · 공유 자전거·차량</span><span class="chip" data-r>교과서에서 편리함과 문제 견주기</span></div>
+<h2 data-r="h">공유 자전거·차량, 편한 점과 불편한 점</h2>
+<div class="g c2 grow">
+<div class="pan" style="border-top:10px solid var(--leaf)">
+<svg class="fig" viewBox="0 0 420 110" width="420" height="110" aria-hidden="true">
+<rect x="0" y="0" width="420" height="110" rx="10" style="fill:var(--sky)"/>
+<circle cx="110" cy="68" r="24" fill="none" stroke="var(--ink)" stroke-width="5"/>
+<circle cx="182" cy="68" r="24" fill="none" stroke="var(--ink)" stroke-width="5"/>
+<path d="M110 68l28-36h32l12 36" fill="none" stroke="var(--main)" stroke-width="6" stroke-linecap="round"/>
+<rect x="242" y="38" width="128" height="46" rx="12" class="k" style="fill:#fff"/>
+<circle cx="272" cy="84" r="12" class="k" style="fill:var(--raw)"/>
+<circle cx="340" cy="84" r="12" class="k" style="fill:var(--raw)"/>
+</svg>
+<h3 data-r>👍 편리한 점</h3>
+<p data-r>짧은 거리를 필요할 때만 빌려 탈 수 있어요.</p>
+<p class="st" data-s="1" data-r>소유·주차 부담을 나누고 대중교통 빈틈을 메워요.</p>
+</div>
+<div class="pan st" data-s="1" style="border-top:10px solid var(--stamp)">
+<svg class="fig" viewBox="0 0 420 110" width="420" height="110" aria-hidden="true">
+<rect x="0" y="0" width="420" height="110" rx="10" style="fill:#f7e4d8"/>
+<text x="140" y="72" font-size="48" text-anchor="middle" class="t">🚧</text>
+<text x="280" y="72" font-size="48" text-anchor="middle" class="t">⚠️</text>
+</svg>
+<h3 data-r>⚠️ 주차·안전 문제</h3>
+<p data-r>보도 위 아무 곳에나 세워 <b>보행 안전</b>을 해칠 수 있어요.</p>
+<p data-r>보호 장비·이용 규칙·전용 공간이 부족하면 사고 위험이 커져요.</p>
+</div>
+</div>
+<p class="key st" data-s="2" data-r>편리함을 키우려면 주차·안전 규칙도 함께 갖춰야 해요</p>
+</section>
+
+<section class="slide" id="layers" data-steps="3" data-act="1" aria-label="핵심 2 · 개념 4층위">
+<div class="top"><span class="badge">핵심 2 · 개념 4층위</span><span class="chip" data-r>서로 다른 층위를 섞지 않아요</span></div>
+<h2 data-r="h">네 가지 말, 각각 다른 층위예요</h2>
+<div class="layers grow">
+<div class="layer" data-r>
+<span class="lv">층위 1 · 공유 방식</span>
+<h3>공유 모빌리티</h3>
+<p>이동수단(자전거·차량 등)을 여러 사람이 나누어 쓰는 <b>공유 방식</b>이에요.</p>
+</div>
+<div class="layer st" data-s="1" data-r>
+<span class="lv">층위 2 · 서비스 방식</span>
+<h3>수요응답형 호출버스</h3>
+<p>정해진 노선 대신 <b>이용자의 요청</b>에 따라 운행하는 <b>서비스 방식</b>이에요.</p>
+</div>
+<div class="layer st" data-s="2" data-r>
+<span class="lv">층위 3 · 운행 기술</span>
+<h3>자율주행</h3>
+<p>사람 대신 차량 스스로 길과 위험을 읽고 달리는 <b>운행 기술</b>이에요.</p>
+</div>
+<div class="layer st" data-s="3" data-r>
+<span class="lv">층위 4 · 대체 정책</span>
+<h3>고정 노선 증편</h3>
+<p>정해진 노선의 버스 운행 횟수를 늘리는 <b>대체 정책</b>이에요.</p>
+</div>
+</div>
+<p class="key st" data-s="3" data-r>공유 방식 · 서비스 방식 · 운행 기술 · 대체 정책은 따로 구분해요</p>
+</section>
+
+<section class="slide dark" id="criteria" data-steps="2" data-act="1" aria-label="핵심 3 · 점검 기준 세 가지">
+<div class="top"><span class="badge">핵심 3 · 점검 기준</span><span class="chip" data-r>누가 빠졌는지 살펴봐요</span></div>
+<h2 data-r="h">모두의 이동인지 묻는 세 가지 기준</h2>
+<div class="g c3 grow">
+<div class="pan d mid">
+<span class="ico">📱</span>
+<h3 data-r>디지털 접근성</h3>
+<p data-r>앱·결제·화면 안내를 누구나 쉽게 쓸 수 있는가?</p>
+</div>
+<div class="pan d mid st" data-s="1">
+<span class="ico">♿</span>
+<h3 data-r>교통약자</h3>
+<p data-r>고령층·휠체어 이용자·어린이도 편히 탈 수 있는가?</p>
+</div>
+<div class="pan d mid st" data-s="1">
+<span class="ico">📍</span>
+<h3 data-r>서비스 지역</h3>
+<p data-r>수요가 적은 외곽이나 마을 끝까지 닿는가?</p>
+</div>
+</div>
+<p class="tw st" data-s="2" data-r style="text-align:center">이용자 수 차이는 원인이나 결과로 바로 단정하지 않아요 (상관 ≠ 인과)</p>
+<p class="key st" data-s="2" data-r>기술 도입과 모두의 이용은 서로 다른 문제예요</p>
+</section>
+
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 · 모두의 호출버스 정책">
+<div class="top"><span class="badge">활동 · 역할 토론</span><span class="chip" data-r>4인 역할 · 12분 · 비용 자료가 없어 예산액은 정하지 않아요</span></div>
+<h2 data-r="h">우리 팀은 어떤 정책을 고를까요?</h2>
+<div class="pan" style="padding:10px 20px"><p data-r style="font-size:26px;font-weight:800">역할: <b>고령 주민</b> · <b>휠체어 이용자</b> · <b>학생</b> · <b>군청 담당</b></p></div>
+<div class="actcards grow">
+<div class="acard"><p class="tag">[가상 자료] A</p><h3 data-r>앱 전용</h3><p data-r>호출 앱으로만<br>버스를 부르는 방식</p></div>
+<div class="acard"><p class="tag">[가상 자료] B</p><h3 data-r>앱 + 전화</h3><p data-r>앱과 전화 호출을<br>함께 여는 방식</p></div>
+<div class="acard"><p class="tag">[가상 자료] C</p><h3 data-r>고정 노선 증편</h3><p data-r>정해진 노선의<br>운행 횟수를 늘림</p></div>
+</div>
+<div class="steps wide">
+<p data-r><b>STEP 1 (3분)</b> 역할별 걸림돌 1개씩 적기</p>
+<p data-r><b>STEP 2 (5분)</b> 팀 정책 1개 선택과 근거 1줄 (예산액은 정하지 않아요)</p>
+<p data-r><b>STEP 3 (4분)</b> 선택한 정책의 한계 1줄 쓰기</p>
+</div>
+</section>
+
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>걸림돌 3분</span><span>정책·근거 5분</span><span>한계 4분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">3:00</div>
+<svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M292 42v50M765 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 54)"><rect x="-30" y="-22" width="60" height="34" rx="8" class="k" style="fill:#fff"/><circle cx="-16" cy="12" r="8" class="k" style="fill:var(--raw)"/><circle cx="16" cy="12" r="8" class="k" style="fill:var(--raw)"/></g></g></svg>
+<p class="tsum" data-r>4인 역할(고령 주민·휠체어 이용자·학생·군청 담당) · [가상 자료] A 앱 전용 · B 앱+전화 · C 고정 노선 증편<br>걸림돌 1개(3분) → 팀 정책 1개·근거 1줄(5분, 예산액 정하지 않음) → 한계 1줄(4분)</p>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
+</section>
+
+<section class="slide dark" id="ask2" data-steps="0" data-act="3" aria-label="정리 · 더 조사할 자료">
+<div class="top"><span class="badge">정리 · 생각 넓히기</span><span class="chip" data-r>발표 전 잠깐!</span></div>
+<h2 data-r="h">이용자 수가 달라진 이유를 알려면<br>어떤 자료를 더 조사해야 할까요?</h2>
+<div class="g c3 grow">
+<div class="pan d mid"><span class="ico">🗣️</span><h3 data-r>이용자 목소리</h3><p data-r>실제로 불편했던 순간 묻기</p></div>
+<div class="pan d mid"><span class="ico">🗺️</span><h3 data-r>노선·정류장</h3><p data-r>어디까지 닿고 얼마나 기다리는지</p></div>
+<div class="pan d mid"><span class="ico">🕒</span><h3 data-r>시간대·운행</h3><p data-r>언제 가장 많이 필요로 하는지</p></div>
+</div>
+<p class="key" data-r>숫자 하나만 보고 성급히 결론 내리지 않아요</p>
+</section>
+
+<section class="slide" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
+<p class="memo grow" data-r>기술 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>도입</span></button>과 모두의<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>이용</span></button>은 다르다.</p>
+<div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+
+<section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<h2 data-r="h">[가상 자료] 앱 전용 호출버스를 들이자 청년 이용은 늘고 고령층 이용은 그대로다. 먼저 할 일은?</h2>
+<div class="qx grow">
+<svg class="fig" viewBox="0 0 470 320" width="440" height="300" role="img" aria-label="[가상 자료] 앱 전용 호출버스 이용 변화 두 막대. 청년 늘어남, 고령층 그대로" data-r data-rt="그림: [가상 자료] 앱 전용 호출버스 이용 변화 두 막대. 청년 늘어남, 고령층 그대로">
+<rect x="0" y="0" width="470" height="320" style="fill:#fff"/>
+<text x="16" y="32" font-size="24" text-anchor="start" class="t">[가상 자료]</text>
+<text x="454" y="32" font-size="24" text-anchor="end" class="t">수치·% 없음</text>
+<!-- 기준선 -->
+<line x1="56" y1="240" x2="414" y2="240" stroke="var(--ink)" stroke-width="4"/>
+<!-- 청년 막대 (도입 전 -> 후 늘어남) -->
+<rect x="92" y="166" width="44" height="74" rx="6" style="fill:var(--sky)" stroke="var(--ink)" stroke-width="3"/>
+<rect x="148" y="96" width="44" height="144" rx="6" style="fill:var(--main)" stroke="var(--ink)" stroke-width="3"/>
+<text x="142" y="84" font-size="24" text-anchor="middle" class="t">늘어남</text>
+<text x="142" y="274" font-size="26" text-anchor="middle" class="t">청년</text>
+<!-- 고령층 막대 (도입 전 -> 후 그대로) -->
+<rect x="278" y="166" width="44" height="74" rx="6" style="fill:var(--sky)" stroke="var(--ink)" stroke-width="3"/>
+<rect x="334" y="166" width="44" height="74" rx="6" style="fill:var(--stamp)" stroke="var(--ink)" stroke-width="3"/>
+<text x="330" y="152" font-size="24" text-anchor="middle" class="t">그대로</text>
+<text x="330" y="274" font-size="26" text-anchor="middle" class="t">고령층</text>
+<!-- 범례 -->
+<rect x="64" y="290" width="18" height="18" rx="3" style="fill:var(--sky)" stroke="var(--ink)" stroke-width="2"/>
+<text x="90" y="307" font-size="24" text-anchor="start" class="t">전</text>
+<rect x="146" y="290" width="18" height="18" rx="3" style="fill:var(--main)" stroke="var(--ink)" stroke-width="2"/>
+<text x="172" y="307" font-size="24" text-anchor="start" class="t">후(청년)</text>
+<rect x="294" y="290" width="18" height="18" rx="3" style="fill:var(--stamp)" stroke="var(--ink)" stroke-width="2"/>
+<text x="320" y="307" font-size="24" text-anchor="start" class="t">후(고령층)</text>
+<g data-ans hidden data-r data-rt="이용자 수 차이만으로는 원인을 단정할 수 없어 더 조사해야 한다">
+<rect x="204" y="46" width="252" height="72" rx="8" class="k" style="fill:var(--thread)"/>
+<text x="330" y="75" font-size="24" text-anchor="middle" class="t">원인 단정 금지</text>
+<text x="330" y="106" font-size="24" text-anchor="middle" class="t">여건과 목적을 조사해요</text>
+</g>
+</svg>
+<div class="opts" id="opts">
+<button><b>①</b> <span>고령층은 이동 수요가 적다고 정리한다.</span></button>
+<button data-ok><b>②</b> <span>고령층의 앱 이용 여건과 이동 목적을 조사한다.</span></button>
+<button><b>③</b> <span>고령화가 이용 부진의 원인이라고 발표한다.</span></button>
+<button><b>④</b> <span>전체 이용이 늘어 격차가 줄었다고 평가한다.</span></button>
+</div>
+</div>
+<div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ②</b> 까닭은 더 조사해야 안다. 이용자 수 차이를 바로 원인이나 결과로 단정하지 않는다.</p></div>
+</section>
+
+<section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
+<div class="board grow">
+<p data-r>① <em>도입≠모두의 이용</em></p>
+<p class="st" data-s="1" data-r>② <em>앱·전화·노선</em>을 함께</p>
+<p class="st" data-s="2" data-r>③ <em>상관≠인과</em></p>
+</div>
+<p data-r style="font-size:28px;font-weight:800">Ⅱ단원 ‘생활 속 지리 탐구’를 마쳤어요. 다음엔 Ⅲ단원으로 넘어가요!</p>
+</section>
+
+<section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>한 곡을 골라 60~90초 감상</span></div>
+<h2 data-r="h">누구나 출발할 수 있는지 물으며 들어요</h2>
+<div class="songs c2 grow">
+<div class="sg half">
+<span data-r>김동률 · 2008</span>
+<strong data-r>출발</strong>
+<p data-r>‘누구나 출발할 수 있나’를 되물으며 들어 봐요.</p>
+<p class="find" data-r>🔎 검색어: 김동률 출발</p>
+<a class="btn" href="https://www.youtube.com/watch?v=xgvckGs6xhU" target="_blank" rel="noopener">M/V 보기 (외부 링크 · 새 창에서 열림)</a>
+</div>
+<div class="sg half">
+<span data-r>Daft Punk · 2001</span>
+<strong data-r>Harder, Better, Faster, Stronger</strong>
+<p data-r>‘더 빠르게’의 빈틈을 함께 떠올리며 들어요.</p>
+<p class="find" data-r>🔎 검색어: Daft Punk Harder Better Faster Stronger</p>
+<a class="btn" href="https://www.youtube.com/watch?v=x84m3YyO2oU" target="_blank" rel="noopener">Live 2007 보기 (외부 링크 · 새 창에서 열림)</a>
+</div>
+</div>
+<p class="key" data-r>더 빠른 이동 서비스, 누가 먼저 챙겨야 할까요?</p>
+</section>
+
+<section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
+<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>28차시 예고 · Ⅲ단원 시작</span></div>
+<h2 data-r="h">다음 시간에는 Ⅲ단원으로 넘어가요</h2>
+<div class="nx grow">
+<div>
+<span data-r>Ⅲ. 국토의 변화와 균형 발전 탐구 · 28차시</span>
+<strong data-r>인구가 줄어도 같은 방식으로 줄지는 않는다</strong>
+<p class="bub" data-r style="font-size:32px!important">“인구가 준 두 지역에 같은 정책이 통할까?”</p>
+</div>
+<svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true">
+<rect x="0" y="0" width="470" height="320" style="fill:var(--sky)"/>
+<rect x="74" y="130" width="76" height="140" rx="8" class="k" style="fill:var(--main)"/>
+<rect x="197" y="182" width="76" height="88" rx="8" class="k" style="fill:var(--stamp)"/>
+<rect x="320" y="96" width="76" height="174" rx="8" class="k" style="fill:var(--thread)"/>
+<line x1="40" y1="270" x2="430" y2="270" stroke="var(--ink)" stroke-width="6"/>
+</svg>
+</div>
+<p class="key" data-r>출생·사망과 전입·전출을 나누어 읽는 법을 배워요!</p>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 15</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+'use strict';
+const LESSON={"act": [["도입", "5분", 5], ["핵심", "20분", 20], ["활동", "12분", 12], ["정리", "8분", 8]], "min": [3, 5, 4], "head": ["네 역할별 걸림돌을 1개씩 적어요", "팀 정책 1개를 고르고 근거를 1줄 써요", "선택한 정책의 한계를 1줄로 써요"], "done": "정책 제안 완성! 각 모둠의 근거와 한계를 들어 봐요 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+const flat=s=>s.replace(/\s+/g,' ').trim();
+const say=t=>{$('#live').textContent=flat(t)};
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 자동 맞춤: 글꼴이 달라 내용이 상자보다 커지면 그 상자 안에서만 비율을 줄여 .key·#dock과 겹치지 않게 한다 */
+function autofit(s){const sc=s.getBoundingClientRect().width/s.offsetWidth||1;
+ const bottom=s.getBoundingClientRect().bottom-parseFloat(getComputedStyle(s).paddingBottom)*sc+0.5;
+ const g=s.querySelector(':scope>.grow');
+ if(g){const fits=()=>g.scrollHeight<=g.clientHeight+1&&g.scrollWidth<=g.clientWidth+1;
+  if(g.style.zoom)g.style.zoom='';if(fits())return;
+  let z=1;while(z>0.55&&!fits()){z=Math.round((z-0.02)*100)/100;g.style.zoom=z}
+  if(z>=1)g.style.zoom='';return}
+ if(!s.classList.contains('timer'))return;
+ const kids=[...s.children].filter(c=>!c.classList.contains('top'));
+ const over=()=>kids.some(c=>c.getBoundingClientRect().bottom>bottom);
+ kids.forEach(c=>c.style.zoom='');if(!over())return;
+ let z=1;while(z>0.55&&over()){z=Math.round((z-0.02)*100)/100;kids.forEach(c=>c.style.zoom=z)}
+ if(z>=1)kids.forEach(c=>c.style.zoom='')}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+const textOf=e=>flat(e.dataset.rt||(e instanceof SVGElement?e.textContent:e.innerText));
+function mirror(){autofit(slides[cur]);const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;const text=textOf(e);
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 그림 이름표: 지금 보이는 단계까지만 화면 낭독기에 알려 준다 */
+function figures(){slides[cur].querySelectorAll('svg[role=img]').forEach(s=>s.setAttribute('aria-label',[s.dataset.rt,...[...s.querySelectorAll('[data-r]')].filter(seen).map(textOf)].join('. ')))}
+
+/* 이동 */
+LESSON.act.forEach(([n,m,f])=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def})}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s));
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;figures();mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)say(`${n+1}번째, ${slides[n].getAttribute('aria-label')}`)}
+function next(){if(step<+slides[cur].dataset.steps){step++;render();
+  say([...slides[cur].querySelectorAll('.st')].filter(e=>+e.dataset.s===step).map(e=>e.dataset.rt||[...e.querySelectorAll('[data-r]')].map(textOf).join('. ')||textOf(e)).join('. '))}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock')){figures();mirror()}});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('.can button,.chk button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+ const c=b.closest('.chk');if(c){const n=c.querySelectorAll('[aria-pressed=true]').length;$('#'+c.dataset.out).textContent=n?c.dataset.t.replace('#',n):c.dataset.def}}});
+$$('.chk').forEach(c=>$('#'+c.dataset.out).textContent=c.dataset.def);
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def;
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('[data-go]').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.go);go(slides.indexOf(s),+s.dataset.steps)});
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-pressed')!=='true';turn(b,o);say(b.innerText)});
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?'다시 가리기':b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';reveal(b,o);say(o?$$(b.dataset.show).map(textOf).join('. '):'다시 가렸어요')});
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>{const bs=$$('.blank');$('#mshow').textContent=bs.every(opened)?'다시 가리기':bs.length>1?'빈칸 모두 열기':'빈칸 열기'};
+const sayM=()=>say($$('.blank').filter(opened).map(b=>b.getAttribute('aria-label')).join('. ')||'빈칸을 가렸어요');
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM();sayM()});
+$('#mshow').onclick=()=>{memo(!$$('.blank').every(opened));sayM()};
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$$('[data-ans]').forEach(e=>e.toggleAttribute('hidden',!o));$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>{const o=$('#expl').hidden;quiz(o);say(o?$('#expl').textContent:'정답을 가렸어요')};
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 3단계 타이머: 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head,SUM=MIN.reduce((a,b)=>a+b,0);let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const fin=ph>2;$('#clock').textContent=fin?'끝!':mmss(left);
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'활동 완료':`STEP ${ph+1}`);
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/(SUM*6e4));
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-96,Math.max(0,8+r*1136-48))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+setInterval(()=>end&&tick(),250);tick();
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
