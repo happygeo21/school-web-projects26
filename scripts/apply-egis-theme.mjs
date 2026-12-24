@@ -1,4 +1,4 @@
-// e-GIS 학생 페이지 13쪽에 공통 디자인과 상단 메뉴를 넣는다.
+// e-GIS 학생 페이지 15쪽에 공통 디자인과 상단 메뉴를 넣는다.
 // 사용: node scripts/apply-egis-theme.mjs          → 페이지 갱신
 //       node scripts/apply-egis-theme.mjs --check  → 어긋난 페이지가 있으면 실패
 import {readFile,writeFile} from 'node:fs/promises';
@@ -19,6 +19,8 @@ export const pages=[
  [G+'assessment-2027-presentation-example.html','exam',null],
  [G+'assessment-2027-urban-example.html','exam',null],
  [G+'assessment-2027-urban-presentation.html','exam',null],
+ [G+'korea-v5.html','exam',null],
+ [G+'urban-v5.html','exam',null],
  ['kosis-egis/aging-practice.html','first',/<header(?: class="[^"]*")?>/],
  ['kosis-egis/easy.html','easy',/<header(?: class="[^"]*")?>/],
  ['kosis-egis/index.html','',/<header(?: class="[^"]*")?>/],
