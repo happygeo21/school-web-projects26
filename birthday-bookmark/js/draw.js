@@ -21,7 +21,28 @@
     'nebula': 'assets/scene-nebula.webp',
     'earth-night': 'assets/scene-earth-night.webp',
     'moon-earth': 'assets/scene-moon-earth.webp',
-    'birthflower': 'assets/scene-birthflower.webp'
+    'birthflower': 'assets/scene-birthflower.webp',
+    'spiral-galaxy': 'assets/scene-spiral-galaxy.webp',
+    'ringed-planet': 'assets/scene-ringed-planet.webp',
+    'solar-eclipse': 'assets/scene-solar-eclipse.webp',
+    'milky-way': 'assets/scene-milky-way.webp',
+    'jade-nebula': 'assets/scene-jade-nebula.webp',
+    'red-planet': 'assets/scene-red-planet.webp',
+    'seven-stars': 'assets/scene-seven-stars.webp',
+    'comet': 'assets/scene-comet.webp',
+    'rose-nebula': 'assets/scene-rose-nebula.webp',
+    'edge-galaxy': 'assets/scene-edge-galaxy.webp',
+    'storm-planet': 'assets/scene-storm-planet.webp',
+    'ring-nebula': 'assets/scene-ring-nebula.webp',
+    'black-hole': 'assets/scene-black-hole.webp',
+    'dust-pillars': 'assets/scene-dust-pillars.webp',
+    'star-globe': 'assets/scene-star-globe.webp',
+    'blue-planet': 'assets/scene-blue-planet.webp',
+    'supernova-remnant': 'assets/scene-supernova-remnant.webp',
+    'twin-galaxies': 'assets/scene-twin-galaxies.webp',
+    'butterfly-nebula': 'assets/scene-butterfly-nebula.webp',
+    'dark-cloud': 'assets/scene-dark-cloud.webp',
+    'blue-mist': 'assets/scene-blue-mist.webp'
   };
 
   var cache = {};
@@ -69,7 +90,27 @@
     if ('letterSpacing' in ctx) ctx.letterSpacing = (spacing || 0) + 'px';
   }
 
+  // 줄 수는 그대로 두고 폭을 좁혀, 마지막 줄에 한 단어만 남지 않게 한다
   function wrap(ctx, text, maxWidth) {
+    var out = [];
+    text.split('\n').forEach(function (para) {
+      var lines = wrapGreedy(ctx, para, maxWidth);
+      if (lines.length > 1) {
+        // 가장 긴 낱말보다 좁히지 않는다 (낱말이 글자 단위로 끊기지 않게)
+        var widest = Math.max.apply(null, para.split(' ').map(function (w) { return ctx.measureText(w).width; }));
+        var lo = Math.min(maxWidth, Math.max(maxWidth * 0.5, widest + 1)), hi = maxWidth;
+        for (var i = 0; i < 8; i++) {
+          var mid = (lo + hi) / 2;
+          if (wrapGreedy(ctx, para, mid).length <= lines.length) hi = mid; else lo = mid;
+        }
+        lines = wrapGreedy(ctx, para, hi);
+      }
+      out = out.concat(lines);
+    });
+    return out;
+  }
+
+  function wrapGreedy(ctx, text, maxWidth) {
     var out = [];
     text.split('\n').forEach(function (para) {
       if (!para.trim()) { out.push(''); return; }
@@ -251,7 +292,8 @@
     var q = st.quote;
     ctx.fillStyle = INK;
     ctx.textAlign = 'left';
-    var body = fitQuote(ctx, q.text, 812, 430, [50, 46, 42, 38, 34]);
+    // 문장 + 출처가 이름(1516) 위에서 끝나도록 쓸 수 있는 높이를 정한다
+    var body = fitQuote(ctx, q.text, 812, st.name ? 200 : 290, [50, 46, 42, 38, 34, 30]);
     var boxTop = 1200;
     drawLines(ctx, body.lines, 134, boxTop + body.size, body.lh);
 
@@ -426,14 +468,27 @@
 
     var g = ctx.createLinearGradient(0, 320, 0, H);
     g.addColorStop(0, 'rgba(6,10,24,0)');
-    g.addColorStop(0.42, 'rgba(6,10,24,0.55)');
+    g.addColorStop(0.3, 'rgba(6,10,24,0.12)');
+    g.addColorStop(0.48, 'rgba(6,10,24,0.66)');
     g.addColorStop(0.72, 'rgba(6,10,24,0.88)');
     g.addColorStop(1, 'rgba(6,10,24,0.96)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
+    // 밝은 배경에서도 날짜·꽃 이름이 읽히도록 뒤를 부드럽게 어둡게 한다
+    ctx.save();
+    ctx.translate(W / 2, 500);
+    ctx.scale(1, 0.36);
+    var sg = ctx.createRadialGradient(0, 0, 60, 0, 0, 470);
+    sg.addColorStop(0, 'rgba(6,10,24,.74)');
+    sg.addColorStop(0.5, 'rgba(6,10,24,.5)');
+    sg.addColorStop(1, 'rgba(6,10,24,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(-470, -470, 940, 940);
+    ctx.restore();
+
     // 탄생화 메달
-    var cx = W / 2, cy = 300, r = 118;
+    var cx = W / 2, cy = 272, r = 118;
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -462,27 +517,31 @@
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.55)';
     ctx.shadowBlur = 14;
-    setFont(ctx, 23, '500', SANS, 5);
+    setFont(ctx, 28, '500', SANS, 3);
     ctx.fillStyle = 'rgba(255,255,255,.94)';
-    ctx.fillText(dayLabel(st) + ' · ' + flower.name, W / 2, 484);
+    ctx.fillText(dayLabel(st) + '의 탄생화', W / 2, 446);
+    setFont(ctx, 54, '600', SERIF, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(flower.name, W / 2, 516);
 
     // 테마 캡슐
     var themeText = st.themeLabel || '';
-    setFont(ctx, 20, '500', SANS, 1);
-    var tw = ctx.measureText(themeText).width;
-    ctx.fillStyle = 'rgba(10,16,30,.42)';
-    roundRect(ctx, W / 2 - tw / 2 - 22, 516, tw + 44, 46, 23);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.3)';
-    ctx.lineWidth = 1;
-    roundRect(ctx, W / 2 - tw / 2 - 22, 516, tw + 44, 46, 23);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.92)';
-    ctx.fillText(themeText, W / 2, 547);
+    if (themeText) {
+      setFont(ctx, 22, '500', SANS, 1);
+      var tw = ctx.measureText(themeText).width;
+      ctx.fillStyle = 'rgba(10,16,30,.55)';
+      roundRect(ctx, W / 2 - tw / 2 - 24, 546, tw + 48, 48, 24);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.3)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.94)';
+      ctx.fillText(themeText, W / 2, 578);
+    }
 
     ctx.fillStyle = '#ffffff';
-    var body2 = fitQuote(ctx, st.quote.text, 800, 440, [46, 44, 40, 36, 32]);
-    var top2 = 1010;
+    var body2 = fitQuote(ctx, st.quote.text, 860, 300, [54, 50, 46, 42, 38, 34, 30]);
+    var top2 = 1070;
     ctx.textAlign = 'center';
     drawLines(ctx, body2.lines, W / 2, top2, body2.lh);
 
@@ -494,17 +553,14 @@
     ctx.lineTo(W / 2 + 36, lineY);
     ctx.stroke();
 
-    setFont(ctx, 24, '400', SERIF, 1);
-    ctx.fillStyle = 'rgba(238,243,252,.95)';
-    ctx.fillText('꽃말 · ' + flower.meaning, W / 2, lineY + 54);
-    setFont(ctx, 21, '400', SERIF, 2);
-    ctx.fillStyle = 'rgba(210,220,238,.8)';
-    ctx.fillText('오늘의 한 문장', W / 2, lineY + 94);
+    setFont(ctx, 32, '500', SERIF, 1);
+    ctx.fillStyle = 'rgba(244,247,253,.98)';
+    ctx.fillText('꽃말 · ' + flower.meaning, W / 2, lineY + 62);
 
     if (st.name) {
-      setFont(ctx, 30, '500', SERIF, 2);
+      setFont(ctx, 36, '500', SERIF, 2);
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(st.name + ' 님께', W / 2, 1500);
+      ctx.fillText(st.name + ' 님께', W / 2, 1512);
     }
     setFont(ctx, 24, '400', SANS, 3);
     ctx.fillStyle = 'rgba(240,245,253,.95)';

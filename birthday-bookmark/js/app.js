@@ -29,7 +29,7 @@
 
   var MODE_DESC = {
     original: '생일을 알려 주면 그날의 고전·문학·지리 문장 가운데 마음에 드는 한 편을 골라 드려요.',
-    custom: '그날의 탄생화와 허블 우주·지구 이미지, 오늘의 한 문장을 조합한 에디션이에요.'
+    custom: '그날의 탄생화와 우주 배경 24종, 오늘의 한 문장을 조합한 에디션이에요.'
   };
 
   var state = {
@@ -39,6 +39,7 @@
     qi: 0,
     style: 'color',
     art: 'auto',          // 'auto' 또는 삽화 id
+    space: 'auto',        // 'auto'(문장마다 다른 배경) 또는 우주 배경 id
     textOverride: null,
     name: '',
     tag1: '',
@@ -71,11 +72,23 @@
     return SEASON_ART[d ? d.season : '가을'] || 'autumn-window';
   }
 
+  function themes() { return catalog ? catalog.meta.themes : []; }
+  function themeById(id) {
+    return themes().filter(function (t) { return t.id === id; })[0] || null;
+  }
+  function resolvedTheme(q) { return themeById(state.space) || { id: q.theme, label: q.themeLabel, line: q.themeLine }; }
+  // 우주 배경 24종 미리보기는 이미지 한 장(space-thumbs.webp)을 나눠 쓴다
+  function spaceThumb(id) {
+    var ids = themes().map(function (t) { return t.id; });
+    var i = Math.max(0, ids.indexOf(id));
+    return '<i class="space-thumb" style="background-position:' + (i / (ids.length - 1) * 100) + '% 0"></i>';
+  }
+
   // ------------------------------------------------------------ canvas
   function buildDrawState() {
     var d = dayData();
     var q = currentQuote();
-    var textOverride = state.textOverride;
+    var theme = state.mode === 'custom' ? resolvedTheme(q) : null;
     return {
       mode: state.mode,
       style: state.style,
@@ -83,9 +96,9 @@
       date: { m: state.month, d: state.day },
       season: d ? d.season : '',
       art: resolvedArt(),
-      theme: state.mode === 'custom' ? q.theme : 'nebula',
-      themeLine: state.mode === 'custom' ? q.themeLine : '',
-      themeLabel: state.mode === 'custom' ? q.themeLabel : '',
+      theme: theme ? theme.id : 'nebula',
+      themeLine: theme ? theme.line : '',
+      themeLabel: theme ? theme.label : '',
       flower: d ? d.custom.flower : { name: '', meaning: '' },
       quote: {
         text: quoteText(),
@@ -152,6 +165,7 @@
     p.set('s', state.style);
     if (state.mode === 'original' && state.art !== 'auto') p.set('a', state.art);
     if (state.mode === 'original' && state.art === 'auto') p.set('a', 'auto');
+    if (state.mode === 'custom' && state.space !== 'auto') p.set('b', state.space);
     // 이름·해시태그·고친 문구는 주소·QR에 넣지 않는다 (주소창 기록과 공유 링크로 남지 않게).
     // 예전 링크의 n·t·u 값은 readParams에서 한 번 읽어 화면에만 채운다.
     return p;
@@ -179,6 +193,8 @@
     else state.style = state.mode === 'custom' ? 'space' : 'color';
     var a = p.get('a');
     if (a === 'auto' || SCENES.some(function (x) { return x.id === a; })) state.art = a;
+    var b = p.get('b');
+    if (b && /^[a-z-]{3,24}$/.test(b)) state.space = b; // 목록에 없는 값이면 자동 배경으로 그린다
     var q = parseInt(p.get('q'), 10);
     state.qi = isNaN(q) ? 0 : Math.max(0, q);
     var t = p.get('t'); if (t != null) state.tag1 = t;
@@ -249,7 +265,7 @@
         b.setAttribute('aria-pressed', i === state.qi ? 'true' : 'false');
         b.dataset.i = String(i);
         b.innerHTML =
-          '<span class="combo-thumb"><img src="assets/scene-' + esc(c.theme) + '.webp" alt=""></span>' +
+          '<span class="combo-thumb">' + spaceThumb(c.theme) + '</span>' +
           '<span class="combo-body">' +
             '<span class="combo-theme">' + esc(c.themeLabel) + '</span>' +
             '<span class="combo-flower">' + esc(d.custom.flower.name) + ' · ' + esc(d.custom.flower.meaning) + '</span>' +
@@ -271,6 +287,7 @@
       el.classList.toggle('is-on', idx === i);
       el.setAttribute('aria-pressed', idx === i ? 'true' : 'false');
     });
+    renderArtRow();
     scheduleDraw();
   }
 
@@ -296,12 +313,20 @@
 
   function renderArtRow() {
     var field = $('#artField');
+    var row = $('#artRow');
+    var isSpace = state.mode === 'custom' && state.style === 'space';
+    row.classList.toggle('is-space', isSpace);
+    field.querySelector('.label').textContent = isSpace ? '우주 배경' : '삽화';
+    if (isSpace) {
+      field.style.display = '';
+      renderSpaceRow(row);
+      return;
+    }
     if (state.mode !== 'original' || state.style !== 'color') {
       field.style.display = 'none';
       return;
     }
     field.style.display = '';
-    var row = $('#artRow');
     row.innerHTML = '';
     var items = [{ id: 'auto', label: '계절 자동' }].concat(SCENES);
     items.forEach(function (a) {
@@ -318,6 +343,29 @@
       });
       row.appendChild(b);
     });
+  }
+
+  function renderSpaceRow(row) {
+    var left = row.scrollLeft;
+    row.innerHTML = '';
+    var q = currentQuote();
+    if (!q) return;
+    if (!themeById(state.space)) state.space = 'auto';
+    [{ id: 'auto', label: '자동 (문장마다 다름)' }].concat(themes()).forEach(function (t) {
+      var on = state.space === t.id;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'art-chip' + (on ? ' is-on' : '');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = '<span class="thumb">' + spaceThumb(t.id === 'auto' ? q.theme : t.id) + '</span><span>' + esc(t.label.split(' · ')[0]) + '</span>';
+      b.addEventListener('click', function () {
+        state.space = t.id;
+        renderSpaceRow(row);
+        scheduleDraw();
+      });
+      row.appendChild(b);
+    });
+    row.scrollLeft = left;
   }
 
   // ------------------------------------------------------------ notes
