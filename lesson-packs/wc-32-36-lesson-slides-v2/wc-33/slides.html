@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>글로벌 지리 탐구 발표 1/4 | 세계시민과 지리 33차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--raw:#0b3b40;--deep:#12525a;--main:#0f6b74;--wash:#eff8f8;--sky:#bfe0e2;--thread:#ffb45c;--stamp:#a43d0a;--ink:#06262a;--shade:#b56d1d;--board:#12525a;--frame:#7a4a1c;--pat:repeating-linear-gradient(90deg,rgba(255,180,92,.045) 0 3px,transparent 3px 52px);--leaf:#14603f;--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 64px 26px;background:var(--wash)}
+.slide.on{display:flex}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.gold{background:var(--thread)}
+.abs{position:absolute}
+.top{display:flex;align-items:center;gap:18px;min-height:46px;position:relative}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+h2{font-size:54px;margin-top:12px}
+.lead{font-size:32px;font-weight:700;line-height:1.4;letter-spacing:-.02em}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:30px;line-height:1.2;padding:12px 28px;min-height:64px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn.ink{background:var(--raw);color:#fff}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+svg text{font-family:inherit;font-weight:800}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.end{margin-top:auto!important}
+.row{display:flex;align-items:center;gap:26px}
+@keyframes pop{0%{transform:scale(.86);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{margin-top:auto;text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:15px 26px 17px;font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+
+/* 표지 */
+.cover h1{font-size:88px;line-height:1.14;margin-top:20px;position:relative}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px;position:relative}
+.cover .ask{position:relative;margin-top:auto;align-self:flex-start;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:40px;line-height:1.28;letter-spacing:-.03em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+
+/* 목표 */
+.goals{flex:1;display:grid;grid-template-columns:1fr 500px;gap:44px;margin-top:26px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;gap:24px;font-size:35px;font-weight:800;line-height:1.38;letter-spacing:-.03em}
+.goals li i{flex:none;width:72px;height:72px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:42px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:26px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:32px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:30px;font-weight:700;line-height:1.3;min-height:84px;padding:4px 6px;border-radius:8px;letter-spacing:-.02em}
+.can button::before{content:"";flex:none;width:46px;height:46px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:34px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+.std{font-size:28px;font-weight:700;margin-top:14px}
+
+/* 투표 */
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.vote button{min-height:92px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:38px;font-weight:900;line-height:1.2;letter-spacing:-.03em;padding:8px 16px}
+.vote small{display:block;font-size:27px;font-weight:700}
+.vote button[aria-pressed=true]{background:var(--raw);color:#fff;border-style:solid;border-color:var(--raw)}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:32px;font-weight:800;line-height:1.38;letter-spacing:-.02em;min-height:88px;margin-top:20px}
+.dark .react{color:var(--thread)}
+
+/* 카드 */
+.grid{flex:1;display:grid;gap:22px;margin-top:20px;min-height:0}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;color:var(--ink);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;min-width:0;border:0;text-align:left}
+.card h3{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.card p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.025em}
+.card .big{font-size:36px;font-weight:900;line-height:1.35}
+.card svg{display:block;width:100%}
+.card.m{background:var(--main);color:#fff}.card.r{background:var(--raw);color:#fff}.card.s{background:var(--stamp);color:#fff}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:14px 22px 16px;font-size:32px;font-weight:900;line-height:1.35;letter-spacing:-.03em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:20px 22px;text-align:center;font-weight:900;letter-spacing:-.03em;line-height:1.3;font-size:38px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:62px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:32px;font-weight:800;line-height:1.42}
+.flip[aria-pressed=true]{background:var(--raw);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px;margin-top:20px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:14px 12px 16px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.03em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:48px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--raw);color:#fff}
+.hint{margin-top:18px;min-height:112px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:36px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+
+/* 활동 */
+.mission{list-style:none;flex:1;display:grid;gap:20px;margin-top:20px}
+.mission li{background:#fff;color:var(--ink);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column}
+.mission b{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:8px;font-size:28px;padding:6px 16px;font-weight:900}
+.mission strong{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1.2;margin-top:8px}
+.mission p{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;margin-top:6px}
+.mission svg{margin-top:auto;width:100%;height:112px}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 22px;border-radius:8px;background:#fff;color:var(--raw)}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.timer h2{font-size:48px;position:relative;z-index:1}
+#clock{font-size:206px;font-weight:900;letter-spacing:-.03em;line-height:1.02;font-variant-numeric:tabular-nums}
+#bar{width:1152px;height:116px;margin-top:auto}
+.ctl{display:flex;gap:20px;margin-top:18px}
+
+/* 빈칸 */
+.memo{font-size:62px;font-weight:900;line-height:1.86;letter-spacing:-.035em;margin-top:20px}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:96px;padding:0 20px;margin:0 6px;position:relative;top:-6px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:56px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.quiz{padding-top:22px;padding-bottom:18px}
+.quiz h2{font-size:36px;line-height:1.3;margin-top:8px}
+.data{display:flex;gap:16px;margin-top:8px}.data span{font-size:28px;font-weight:800;background:#fff;border:3px solid var(--main);border-radius:8px;padding:6px 16px}
+.opts{margin-top:12px;display:grid;gap:10px}
+.opts button{display:flex;align-items:center;gap:16px;min-height:66px;text-align:left;padding:6px 22px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:29px;font-weight:700;letter-spacing:-.035em;line-height:1.24}
+.opts b{font-size:36px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 6px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{margin-top:auto;display:flex;align-items:center;gap:28px;min-height:128px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+
+/* 판서 */
+.board{flex:1;margin:20px 0 6px;background:var(--board);color:#fff;border:14px solid var(--frame);border-radius:8px;padding:0 46px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+.song{display:grid;grid-template-columns:270px 1fr;gap:44px;align-items:center;margin-top:18px}
+.song svg{width:260px;height:260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.song strong{display:block;font-size:58px;font-weight:900;letter-spacing:-.035em;line-height:1.18}
+.song span{font-size:32px;font-weight:700}
+.find{display:inline-block;margin-top:18px;border:4px dashed var(--thread);border-radius:12px;padding:12px 24px;font-size:30px;font-weight:800}
+.nextup{margin-top:auto;display:flex;align-items:center;gap:28px;background:var(--thread);color:var(--ink);border-radius:12px;padding:14px 32px 16px}
+.nextup small{display:block;font-size:28px;font-weight:800}.nextup b{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.28}
+
+/* 조작 막대: 칸 길이 = 수업 시간 */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:max-content}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+
+/* 공통 부품 */
+.note{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;min-height:0}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.pan p{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan>svg{display:block;width:100%;flex:none}
+.pan .btn{align-self:flex-start}.pan .tw{font-size:28px;padding:10px 18px 12px}.dark .flip[aria-pressed=true]{background:var(--deep)}
+.bub{align-self:flex-start;background:var(--wash);border-radius:20px 20px 20px 4px;padding:9px 20px;font-size:29px!important;font-weight:800!important;letter-spacing:-.02em}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.judge{list-style:none;display:grid;gap:12px;margin-top:18px}
+.judge li{display:grid;grid-template-columns:1fr auto 270px;gap:18px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;padding:10px 20px;min-height:86px;font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.seg{display:flex;gap:10px}
+.seg button{border:0;border-radius:10px;min-height:64px;padding:6px 18px;font-size:28px;font-weight:800;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--main);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--main);color:#fff}
+.jv{background:var(--thread);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:28px;font-weight:900;text-align:center}
+.slot{text-align:center;color:#565e69;font-size:26px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:12px}
+.list>*{background:#fff;color:var(--ink);border-radius:12px;padding:12px 20px;font-size:29px;font-weight:700;line-height:1.32;letter-spacing:-.03em}
+.dark .list>*{background:var(--deep);color:#fff}
+.list b{display:block;font-size:33px;font-weight:900}.dark .list b{color:var(--thread)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin:12px -8px 0}
+th,td{border-radius:10px;padding:12px 18px;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.3;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}
+.qx{display:grid;grid-template-columns:480px 1fr;gap:24px;margin-top:10px;align-items:center}.qx .opts{margin:0}.qx svg{width:480px;display:block}
+.quiz .opts button{min-height:64px}
+
+/* 배치 부품 */
+.cover h1{font-size:76px}.cover .unit{line-height:1.35;margin-top:14px;font-size:26px}.lr .tw{margin-top:8px}
+.lr{display:grid;grid-template-columns:560px 1fr;gap:28px;margin-top:18px;align-items:start}
+.pan>svg{height:auto}.chain>*{padding:10px 20px;border-left:10px solid var(--thread)}.chain p{font-size:28px;line-height:1.3}.chain b{font-size:32px}
+.flip .ic{height:150px;width:100%;display:block;margin:0 auto 10px}.c3 .flip .b,.c4 .flip .b{font-size:30px;line-height:1.38}.blank{height:80px;font-size:50px;top:-4px}.flip .b b{font-size:40px;display:block;margin-bottom:8px}
+.fl{display:grid;align-items:center;margin-top:28px}.fl>i{font-size:52px;font-weight:900;text-align:center}.fl>div{background:var(--raw);color:#fff;border-radius:14px;text-align:center;padding:34px 12px;min-height:236px}.dark .fl>div{background:var(--deep)}.fl b{display:block;font-size:46px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}.fl span{display:block;font-size:30px;font-weight:700;margin-top:12px;line-height:1.35}
+.fig{display:block;border-radius:14px}.wm{display:block;width:1080px;height:405px;margin:8px auto 0;border-radius:12px}.bd{border:4px solid var(--main)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;align-items:center}
+.judge{gap:10px;margin-top:14px}.judge li{grid-template-columns:1fr auto 200px;min-height:80px;padding:7px 20px}.pan p b{color:var(--stamp)}.jbox{display:block;text-align:center}.jbox .jv{display:block}
+.case{background:#fff;color:var(--ink);border:5px solid var(--stamp);border-radius:14px;padding:14px 22px}.case .tag{display:inline-block;background:var(--stamp);color:#fff;border-radius:6px;padding:3px 14px;font-size:26px;font-weight:900}.case p{font-size:29px;font-weight:800;line-height:1.4;letter-spacing:-.03em}
+.tagv{display:inline-block;background:var(--stamp);color:#fff;border-radius:6px;padding:3px 14px;font-size:26px;font-weight:900;margin-right:10px}
+.st.key,.key{flex:none}#song .find{margin-top:14px;padding:8px 20px}
+
+#act .mission{gap:18px;margin-top:14px}#act .mission li{padding:16px 22px}#act .mission svg{height:88px}
+#quiz .opts{gap:8px;margin-top:8px}#quiz .opts button{min-height:58px;padding:4px 18px;font-size:27px;line-height:1.2}#quiz .opts b{font-size:32px}#quiz .o2{grid-template-columns:1fr 1fr}#quiz .o2 button{min-height:70px}
+#quiz .ans{min-height:104px;padding-top:8px}#quiz .ans p{font-size:25px;line-height:1.32}#quiz .qf{margin-top:8px;border-radius:12px}.qx{align-items:start}
+.lb{paint-order:stroke;stroke:#fff;stroke-width:7px;stroke-linejoin:round;fill:var(--ink)}
+.mission strong{font-size:40px}.mission svg{height:104px}
+.songs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}.songs>div{background:var(--deep);border-radius:14px;padding:22px 28px 26px}.songs span{font-size:30px;font-weight:700}.songs strong{display:block;font-size:48px;font-weight:900;letter-spacing:-.035em;line-height:1.2}.songs p{font-size:27px;font-weight:700;margin:12px 0 18px}
+#song .src{font-size:28px;font-weight:700;margin-top:12px}
+.fx{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.3}
+/* 이번 묶음 배치 */
+.slide{padding-bottom:28px}.quiz{padding-top:24px;padding-bottom:28px}
+.lr{align-items:stretch;flex:1;min-height:0}.lr>div{display:flex;flex-direction:column;min-width:0}.lr .react{margin-top:10px;font-size:28px;min-height:78px}.lr .tw{font-size:28px;margin-top:4px;padding:10px 18px 12px}.lr .vote{margin-top:0;gap:12px}.lr .vote button{min-height:72px;font-size:33px}.push{margin-top:auto}
+#meme .pan{padding:14px 24px;gap:10px}#meme .bub{padding:7px 20px}#meme .pan .tw{padding:7px 14px 9px;margin-top:auto;font-size:27px;letter-spacing:-.05em}
+#quiz h2{font-size:30px;line-height:1.32;margin-top:8px;letter-spacing:-.04em}#quiz .qx{grid-template-columns:440px 1fr;gap:22px;margin-top:12px;align-items:stretch}#quiz .qx svg{width:440px;height:330px}
+#quiz .opts{grid-auto-rows:1fr;gap:10px}#quiz .opts button{min-height:0;font-size:27px;line-height:1.28;padding:4px 16px;gap:14px}
+#quiz .ans{min-height:112px;padding-top:0}#quiz .ans p{font-size:26px;line-height:1.36}
+#act .mission svg{height:96px}.mission p{font-size:29px}
+.steps{display:flex;flex-direction:column;gap:12px}.steps>*{background:#fff;color:var(--ink);border-radius:12px;padding:12px 20px 14px;border-left:10px solid var(--main);font-size:28px;font-weight:700;line-height:1.34;letter-spacing:-.03em}.steps b{display:block;font-size:32px;font-weight:900}
+.dark .steps>*{border-color:var(--thread)}.lr .steps{gap:8px;justify-content:space-between}#act .mission li{padding:12px 20px}#act .mission strong{font-size:36px}#act .mission svg{height:76px}.lr .steps>*{padding:7px 18px 9px;line-height:1.26}
+#song .song svg{width:250px;height:250px}#song .find{display:table}
+table.l td{text-align:left}
+#song .song{margin-top:8px}#song .src{margin-top:10px}#song .find{margin-top:10px}
+
+/* 32~36차시 부품 */
+.k{stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.nf{fill:none}
+.gb{background:#fff;border-radius:14px;padding:24px 30px;border-left:12px solid var(--main);font-size:38px;font-weight:900;line-height:1.42;letter-spacing:-.03em}
+.gl{display:flex;flex-direction:column;justify-content:center;gap:18px}.gl .note{line-height:1.4}
+.gloss{font-size:27px;font-weight:700;letter-spacing:-.025em;line-height:1.38;margin-top:12px}.gloss b{font-weight:900}
+.dark .gloss b{color:var(--thread)}
+.plan{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.35;border:4px dashed var(--main);border-radius:12px;padding:10px 20px 12px;background:#fff;color:var(--ink);text-align:center}
+.dark .plan{border-color:var(--thread);background:transparent;color:#fff}
+.opb{background:var(--stamp);color:#fff;border-radius:8px;font-size:26px;font-weight:900;padding:7px 16px;line-height:1.2}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1;margin:22px 0 20px}
+.chk button{display:flex;align-items:center;gap:20px;text-align:left;border:0;border-radius:14px;background:#fff;color:var(--ink);font-size:33px;font-weight:900;line-height:1.28;letter-spacing:-.03em;padding:14px 26px}
+.chk small{display:block;font-size:27px;font-weight:700;margin-top:4px}
+.chk button::before{content:"";flex:none;width:58px;height:58px;border:5px solid var(--main);border-radius:10px;display:grid;place-items:center;font-size:42px;font-weight:900;line-height:1}
+.chk button[aria-pressed=true]::before{content:"✓";background:var(--main);color:#fff}
+.goals .can{justify-content:center;gap:14px}
+#clock{font-size:172px}#bar{margin-top:6px}.timer .ctl{margin-top:auto}
+.tsum{align-self:stretch;margin-top:8px;background:#fff;color:var(--ink);border-radius:12px;border:3px solid var(--main);padding:9px 18px 11px;font-size:26px;font-weight:800;letter-spacing:-.035em;line-height:1.36}
+.timer.warn{background:var(--thread)}.timer.warn .btn{background:var(--raw);color:#fff}.timer.warn .btn.sub{background:#fff;color:var(--raw)}
+.hint.warn{background:var(--thread);color:var(--ink);border-radius:12px}.hint.over{background:var(--stamp);color:#fff;border-radius:12px}
+.write{flex:1;margin:22px 0;background:#fff;border:5px dashed var(--main);border-radius:16px;padding:24px 36px;display:flex;flex-direction:column;justify-content:space-evenly}
+.write p{font-size:32px;font-weight:800;letter-spacing:-.03em;border-bottom:4px solid var(--sky);padding-bottom:14px}
+.quiz .top{padding-right:250px}
+#board .lead{font-size:29px;margin-top:8px}
+.x5{grid-template-columns:repeat(5,1fr)}
+.c3.help .card{align-items:center;text-align:center;justify-content:center;gap:10px}.help i{font-size:74px;line-height:1.2}
+.mini{display:flex;align-items:center;gap:22px;margin-top:auto}#mclock{font-size:84px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;min-width:210px}
+.bye{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:22px}
+.long .ans{min-height:170px!important;align-items:flex-start!important}.long .ans p{font-size:25px!important;line-height:1.34!important}
+.long #qshow{position:absolute;right:64px;top:20px;min-height:56px;padding:8px 24px}
+#quiz.long .qx svg{height:290px}#quiz.long h2{font-size:29px}#quiz.long .opts{gap:8px}#quiz.long .opts button{font-size:25.5px;line-height:1.24}
+.cover .ask{font-size:36px;line-height:1.3}
+.sw{display:inline-block;width:26px;height:26px;border:3px solid var(--ink);border-radius:5px;vertical-align:-4px}.dark .sw{border-color:#fff}
+.vote.big button{min-height:120px}.vote.big{gap:24px;margin-top:28px}
+.hint.sm{margin-top:8px;min-height:64px;font-size:32px}.lr .bub{border:3px solid var(--main)}
+.tight .can button{min-height:58px}.tight .can{padding:20px 28px}#signal .pick button{padding:8px 12px 10px}
+.lr.act .case{padding:10px 20px}.lr.act .case p{font-size:26px}.lr.act .steps>*{font-size:27px;padding:6px 16px 8px}.lr.act .steps b{font-size:29px}
+#five .hint{min-height:100px;margin-top:12px}
+#quiz.long .qx{margin-top:8px}#quiz.long h2{margin-top:4px}#quiz.long .qx svg{height:268px}.long .ans{min-height:164px!important}.long .ans p{line-height:1.3!important}#quiz.long .opts button{line-height:1.2}
+#meme h2{font-size:48px!important;margin-top:8px}#meme .two{margin-top:12px}#meme .key{padding:10px 20px 12px;margin-top:12px!important}#meme .pan{gap:8px;padding:12px 24px}
+#goal .tight~.gloss,#goal .gloss{line-height:1.3}#goal h2{margin-top:8px}.tight .can button{min-height:54px}.tight li{font-size:33px}
+#wonder .react{min-height:50px;margin-top:16px}
+#note .lr{margin-top:12px}#note .vote button{min-height:64px}#note .vote{gap:10px}#note .fig{height:374px!important}#note h2{font-size:48px!important}
+.tight .can button{min-height:50px}#goal .tight{margin-top:8px!important}#goal .tight .can{padding:16px 28px}.tight ol{gap:16px}.mission svg{margin-top:0}#goal .tight~.std{margin-top:4px!important}
+.long #qshow{top:14px;min-height:50px;padding:6px 22px;font-size:28px}#quiz.long h2{margin-top:8px}#quiz.long .ans{padding-top:12px;min-height:158px!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 156)"><g transform="translate(0 -26) scale(1.25)"><path d="M0-40V20M-22 20H22" class="k nf" style="stroke-width:7"/><rect x="-14" y="-88" width="28" height="50" rx="14" class="k" style="fill:var(--stamp)"/></g></g></symbol></defs></svg>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<svg class="abs" style="left:690px;top:64px" width="526" height="528" viewBox="0 0 526 528" aria-hidden="true"><rect width="526" height="528" rx="24" style="fill:var(--wash)"/><path d="M0 420H526V504q0 24-24 24H24q-24 0-24-24z" style="fill:var(--sky)"/><rect x="40" y="60" width="250" height="170" rx="10" class="k" style="fill:#fff"/><path d="M165.0 230v26M131.0 256h68" class="k nf"/><g transform="translate(165 146) scale(1.2)"><circle r="50" class="k" style="fill:#cfe6f5"/><path d="M-30-34q18-14 34-2 6 14-10 20-22 8-30-2zM4 4q24-10 34 4 0 22-20 30-16-8-14-34zM-40 8q14 0 18 14-2 14-8 16-12-10-10-30z" style="fill:#7fb26a"/><circle r="50" class="k nf"/></g><g transform="translate(390 410) scale(1.55)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(318 410) scale(1.1)"><path d="M0-40V20M-22 20H22" class="k nf" style="stroke-width:7"/><rect x="-14" y="-88" width="28" height="50" rx="14" class="k" style="fill:var(--stamp)"/></g><path d="M346 60h128q16 0 16 16v64q0 16-16 16H400l-34 30 4-30h-24q-16 0-16-16V76q0-16 16-16z" class="k" style="fill:var(--thread)"/><text x="410" y="126" font-size="56" text-anchor="middle" class="t" >?</text><g transform="translate(90 528) scale(0.95)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--sky)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g><g transform="translate(200 528) scale(0.95)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--thread)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g><g transform="translate(310 528) scale(0.95)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:#fff"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g><g transform="translate(420 528) scale(0.95)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--sky)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g></svg>
+<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>수행평가 · 발표 차시</span></div>
+<p class="unit" data-r>수행평가 · 발표<br>33차시 · 1회차</p>
+<h1 data-r="h" style="font-size:76px">글로벌 지리<br>탐구 발표 1/4</h1><p class="ask" data-r style="font-size:38px"><small>오늘의 질문</small> 좋은 발표는<br>무엇으로 판가름될까?</p>
+</section>
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h" style="font-size:52px">오늘 우리가 해낼 목표예요</h2><div class="goals"><div class="gl"><p class="gb" data-r>탐구 질문 → 자료 근거 → 결론과 한계 순서로 4분 안에 말하고, 근거를 묻는 질문 1개를 한다.</p><p class="gloss" data-r style="margin:0"><b>근거</b> = 결론을 뒷받침하는 자료와 이유</p><p class="gloss" data-r style="margin:0"><b>한계</b> = 이 탐구로 아직 알 수 없는 부분</p></div><div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>세 단계 순서로 말하기</button><button>4분 안에 마치기</button><button>근거를 묻는 질문 1개 하기</button></div></div><p class="std" data-r>수행평가 · 발표 차시</p>
+</section>
+<section class="slide dark" id="wonder" data-steps="0" data-act="0" aria-label="오늘의 호기심">
+<div class="top"><span class="badge">오늘의 호기심</span><span class="chip" data-r>손은 들지 않아요. 마음속으로 하나 골라요</span></div>
+<h2 data-r="h" style="font-size:50px">좋은 발표는 무엇으로 판가름될까?</h2><div class="vote big" id="v1" data-out="v1r" data-def="마음속으로 고르고, 까닭도 하나 떠올려 봐요." style="grid-template-columns:repeat(2,1fr)"><button data-v="크고 또렷한 목소리" data-t="오! ‘크고 또렷한 목소리’. 잘 들리면 좋죠. 그걸로 충분할까요? 정답은 몇 장 뒤에!">📢 크고 또렷한 목소리</button><button data-v="멋진 발표 화면" data-t="오! ‘멋진 발표 화면’. 눈길이 가죠. 내용은 어떻게 믿을까요? 정답은 몇 장 뒤에!">🎨 멋진 발표 화면</button><button data-v="확인할 수 있는 근거" data-t="오! ‘확인할 수 있는 근거’. 무엇을 확인하면 될까요? 정답은 몇 장 뒤에!">🔎 확인할 수 있는 근거</button><button data-v="길고 자세한 설명" data-t="오! ‘길고 자세한 설명’. 자세하면 좋죠. 시간은 어떨까요? 정답은 몇 장 뒤에!">⏱️ 길고 자세한 설명</button></div><p class="react" id="v1r" aria-live="polite" data-r></p>
+</section>
+<section class="slide" id="plan" data-steps="0" data-act="0" aria-label="오늘의 45분">
+<div class="top"><span class="badge">오늘의 45분</span><span class="opb" data-r>오늘의 운영안</span></div>
+<h2 data-r="h" style="font-size:48px">오늘 45분은 어떻게 흘러갈까요?</h2><div class="lr" style="grid-template-columns:340px 1fr;margin-top:12px;flex:none"><svg class="fig" viewBox="0 0 340 340" role="img" aria-label="45분을 준비 5분, 발표 36분, 마무리 4분으로 나눈 시계 모양 도식" data-r data-rt="그림: 45분을 준비 5분, 발표 36분, 마무리 4분으로 나눈 시계 모양 도식" style="width:340px;height:340px;flex:none;"><path d="M170 170L170.0 20.0A150 150 0 0 1 266.4 55.1z" class="k" style="fill:var(--thread)"/><path d="M170 170L266.4 55.1A150 150 0 1 1 90.5 42.8z" class="k" style="fill:var(--main)"/><path d="M170 170L90.5 42.8A150 150 0 0 1 170.0 20.0z" class="k" style="fill:var(--stamp)"/><circle cx="170" cy="170" r="66" class="k" style="fill:#fff"/><text x="170" y="182" font-size="36" text-anchor="middle" class="t" >45분</text></svg><div class="steps"><p data-r style="border-left-color:var(--thread)"><b>준비 5분</b>자료 파일과 발표 순서를 확인해요</p><p data-r style="border-left-color:var(--main)"><b>발표 36분</b>6명 × 6분 (발표 4분 + 근거 질문 1분 + 교체 1분)</p><p data-r style="border-left-color:var(--stamp)"><b>마무리 4분</b>기록을 정리해요. 기기가 멈출 때 쓸 여유 시간이기도 해요</p></div></div><p class="gloss" data-r><b>운영안</b> = 오늘 시간을 어떻게 쓸지 정한 계획</p><p class="plan" data-r style="margin-top:auto">발표 시간과 방법은 우리 반 운영안이에요. 선생님 안내에 따라 조정될 수 있어요.</p>
+</section>
+<section class="slide dark" id="signal" data-steps="0" data-act="0" aria-label="오늘의 시간 신호">
+<div class="top"><span class="badge">오늘의 시간 신호</span><span class="opb" data-r>오늘의 운영안</span></div>
+<h2 data-r="h" style="font-size:46px">끝날 때가 된 걸 어떻게 알까요?</h2><svg class="fig" viewBox="0 0 1152 256" role="img" aria-label="시간 막대 두 줄. 기본안은 3분 30초 예고, 4분 종료. 단축안은 3분 예고, 3분 30초 종료" data-r data-rt="그림: 시간 막대 두 줄. 기본안은 3분 30초 예고, 4분 종료. 단축안은 3분 예고, 3분 30초 종료" style="width:1152px;height:256px;flex:none;margin-top:10px;border-radius:14px"><rect width="1152" height="262" style="fill:#fff"/><text x="24" y="82" font-size="32" text-anchor="start" class="t" >기본안</text><rect x="250" y="52" width="760" height="36" rx="8" class="k" style="fill:#fff"/><rect x="250" y="52" width="665" height="36" rx="8" class="k" style="fill:var(--sky)"/><path d="M915 36V88" class="k nf" style="stroke-width:6"/><path d="M1010 52V97" class="k nf" style="stroke-width:6"/><text x="905" y="26" font-size="28" text-anchor="middle" class="t" >🔔 3분 30초 예고</text><text x="1010" y="128" font-size="28" text-anchor="middle" class="t" >■ 4분 종료</text><text x="24" y="192" font-size="32" text-anchor="start" class="t" >단축안</text><rect x="250" y="162" width="665" height="36" rx="8" class="k" style="fill:#fff"/><rect x="250" y="162" width="570" height="36" rx="8" class="k" style="fill:var(--thread)"/><path d="M820 146V198" class="k nf" style="stroke-width:6"/><path d="M915 162V207" class="k nf" style="stroke-width:6"/><text x="820" y="136" font-size="28" text-anchor="middle" class="t" >🔔 3분 예고</text><text x="915" y="238" font-size="28" text-anchor="middle" class="t" >■ 3분 30초 종료</text></svg><p class="gloss" data-r><b>시간 신호</b> = 남은 시간을 알려 주는 표시와 소리 · 우리 반에서 정한 <b>한 종류만</b> 써요</p><div class="row" style="margin-top:8px;align-items:stretch"><div class="pick" data-out="sgo" data-def="단추를 눌러 신호를 미리 만나 봐요." style="grid-template-columns:250px 250px;margin:0"><button data-demo="warn" data-t="예고! 화면 색이 바뀌면 결론과 한계로 마무리해요">예고 신호</button><button data-demo="over" data-t="종료! 짧은 소리가 나면 하던 말을 맺어요">종료 신호</button></div><p class="hint" id="sgo" aria-live="polite" data-r style="flex:1;margin:0;min-height:70px;font-size:28px;padding:4px 14px"></p></div><p class="plan" data-r style="margin-top:auto">발표 시간과 방법은 우리 반 운영안이에요. 선생님 안내에 따라 조정될 수 있어요.</p>
+</section>
+<section class="slide" id="order" data-steps="3" data-act="0" aria-label="발표 순서 3단">
+<div class="top"><span class="badge">발표 순서 3단</span><span class="chip" data-r>한 단계씩 이어 말해요</span></div>
+<h2 data-r="h" style="font-size:52px">발표는 어떤 순서로 말할까요?</h2><ol class="mission" style="grid-template-columns:repeat(3,1fr)"><li><b data-r>STEP 1</b><strong data-r>탐구 질문</strong><p data-r>무엇을 알아보려<br>했나요?</p><svg viewBox="0 0 300 80" style="height:78px" aria-hidden="true"><text x="150" y="64" font-size="58" text-anchor="middle" class="t" >🔍</text></svg></li><li class=st data-s=1><b data-r>STEP 2</b><strong data-r>지도·자료 근거</strong><p data-r>무엇을 보고<br>알았나요?</p><svg viewBox="0 0 300 80" style="height:78px" aria-hidden="true"><text x="150" y="64" font-size="58" text-anchor="middle" class="t" >🗺️</text></svg></li><li class=st data-s=2><b data-r>STEP 3</b><strong data-r>결론과 한계</strong><p data-r>무엇을 알았고, 무엇은<br>아직 모르나요?</p><svg viewBox="0 0 300 80" style="height:78px" aria-hidden="true"><text x="150" y="64" font-size="58" text-anchor="middle" class="t" >💡</text></svg></li></ol><p class="gloss" data-r><b>근거</b> = 결론을 뒷받침하는 자료와 이유 · <b>한계</b> = 이 탐구로 아직 알 수 없는 부분</p><p class="key st" data-s=3 data-r style="font-size:37px;margin-top:14px">자료가 없으면 결론도 없어요</p>
+</section>
+<section class="slide dark" id="basis" data-steps="0" data-act="0" aria-label="근거의 조건">
+<div class="top"><span class="badge">근거의 조건</span><span class="chip" data-r>출처·시점·범위를 살펴요</span></div>
+<h2 data-r="h" style="font-size:52px">믿을 만한 근거는 무엇을 밝힐까요?</h2><div class="grid c3"><div class="card" style="align-items:center;text-align:center;justify-content:center;gap:8px"><p data-r style="font-size:66px;line-height:1.2">🕒</p><h3 data-r style="font-size:44px">언제</h3><p data-r><b>자료의 시점</b></p><p data-r style="font-size:28px">만든 때가 오래되면<br>지금과 다를 수 있어요.</p></div><div class="card" style="align-items:center;text-align:center;justify-content:center;gap:8px"><p data-r style="font-size:66px;line-height:1.2">📍</p><h3 data-r style="font-size:44px">어디서</h3><p data-r><b>자료의 출처</b></p><p data-r style="font-size:28px">누가, 어디서 만들었는지<br>알면 찾아볼 수 있어요.</p></div><div class="card" style="align-items:center;text-align:center;justify-content:center;gap:8px"><p data-r style="font-size:66px;line-height:1.2">📏</p><h3 data-r style="font-size:44px">어디까지</h3><p data-r><b>자료의 범위</b></p><p data-r style="font-size:28px">한 도시 자료로 나라 전체를<br>말할 수는 없어요.</p></div></div><p class="key" data-r style="font-size:36px;margin-top:18px">언제, 어디서, 어디까지를 밝히면 듣는 사람이 확인할 수 있어요</p>
+</section>
+<section class="slide" id="seat" data-steps="0" data-act="0" aria-label="오늘의 자리">
+<div class="top"><span class="badge">오늘의 자리</span><span class="opb" data-r>오늘의 운영안</span></div>
+<h2 data-r="h" style="font-size:52px">한 사람의 6분은 어떻게 나뉠까요?</h2><svg class="fig" viewBox="0 0 1152 240" role="img" aria-label="6명의 자리. 한 자리는 발표 4분, 근거 질문 1분, 교체 1분이고 아래 순서 칸은 비어 있다" data-r data-rt="그림: 6명의 자리. 한 자리는 발표 4분, 근거 질문 1분, 교체 1분이고 아래 순서 칸은 비어 있다" style="width:1152px;height:240px;flex:none;margin-top:16px;border-radius:14px"><rect width="1152" height="250" style="fill:#fff"/><text x="108" y="40" font-size="30" text-anchor="middle" class="t" >1번째</text><rect x="18" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="138" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="168" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="78" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="153" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="183" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="18" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="295" y="40" font-size="30" text-anchor="middle" class="t" >2번째</text><rect x="205" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="325" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="355" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="265" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="340" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="370" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="205" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="482" y="40" font-size="30" text-anchor="middle" class="t" >3번째</text><rect x="392" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="512" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="542" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="452" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="527" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="557" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="392" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="669" y="40" font-size="30" text-anchor="middle" class="t" >4번째</text><rect x="579" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="699" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="729" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="639" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="714" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="744" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="579" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="856" y="40" font-size="30" text-anchor="middle" class="t" >5번째</text><rect x="766" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="886" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="916" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="826" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="901" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="931" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="766" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="1043" y="40" font-size="30" text-anchor="middle" class="t" >6번째</text><rect x="953" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="1073" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="1103" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="1013" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="1088" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="1118" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="953" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/></svg><p class="leg note" style="margin-top:12px"><span data-r><i class="sw" style="background:var(--main)"></i> 발표 4분</span><span data-r><i class="sw" style="background:var(--thread)"></i> 근거 질문 1분</span><span data-r><i class="sw" style="background:var(--sky)"></i> 교체 1분</span><span data-r>점선 칸: 오늘의 순서를 적는 곳</span></p><p class="plan" data-r style="margin-top:auto">발표 시간과 방법은 우리 반 운영안이에요. 선생님 안내에 따라 조정될 수 있어요.</p><p class="key" data-r style="font-size:34px;margin-top:14px">내 6분에는 친구의 질문 1분도 들어 있어요</p>
+</section>
+<section class="slide dark" id="ask" data-steps="2" data-act="0" aria-label="질문 규칙">
+<div class="top"><span class="badge">질문 규칙</span><span class="chip" data-r>한 발표에 근거를 묻는 질문 1개</span></div>
+<h2 data-r="h" style="font-size:52px">발표를 듣고 무엇을 물어볼까요?</h2><div class="lr" style="grid-template-columns:430px 1fr"><svg class="fig" viewBox="0 0 430 310" role="img" aria-label="자료 화면 앞에서 발표하는 사람과 듣는 사람들" data-r data-rt="그림: 자료 화면 앞에서 발표하는 사람과 듣는 사람들" style="width:430px;height:310px;flex:none;"><rect width="430" height="310" style="fill:var(--sky)"/><rect x="26" y="40" width="190" height="130" rx="10" class="k" style="fill:#fff"/><path d="M121.0 170v26M87.0 196h68" class="k nf"/><g transform="translate(121 106) scale(0.92)"><circle r="50" class="k" style="fill:#cfe6f5"/><path d="M-30-34q18-14 34-2 6 14-10 20-22 8-30-2zM4 4q24-10 34 4 0 22-20 30-16-8-14-34zM-40 8q14 0 18 14-2 14-8 16-12-10-10-30z" style="fill:#7fb26a"/><circle r="50" class="k nf"/></g><g transform="translate(300 290) scale(1.3)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(232 290) scale(0.9)"><path d="M0-40V20M-22 20H22" class="k nf" style="stroke-width:7"/><rect x="-14" y="-88" width="28" height="50" rx="14" class="k" style="fill:var(--stamp)"/></g><g transform="translate(70 310) scale(0.8)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--sky)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g><g transform="translate(160 310) scale(0.8)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--thread)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g></svg><div style="gap:16px"><p class="lead" data-r>이렇게 물어봐요</p><p class="bub" data-r style="color:var(--ink);font-size:32px!important">“그 자료는 언제, 어디서 나온 거야?”</p><p class="bub me st" data-s="1" data-r style="font-size:32px!important;line-height:1.35">“다른 지역에서도<br>같은 결론이 나올까?”</p></div></div><p class="gloss" data-r><b>근거</b> = 결론을 뒷받침하는 자료와 이유</p><p class="key st" data-s=2 data-r style="font-size:37px;margin-top:12px">질문은 사람이 아니라 근거에!</p>
+</section>
+<section class="slide" id="listen" data-steps="2" data-act="0" aria-label="듣는 사람">
+<div class="top"><span class="badge">듣는 사람</span><span class="chip" data-r>발표마다 두 줄</span></div>
+<h2 data-r="h" style="font-size:52px">듣는 사람은 무엇을 적을까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="기록지 두 줄. 첫째 줄은 새로 안 점, 둘째 줄은 더 궁금한 점" data-r data-rt="그림: 기록지 두 줄. 첫째 줄은 새로 안 점, 둘째 줄은 더 궁금한 점" style="width:560px;height:330px;flex:none;"><rect width="560" height="330" style="fill:var(--sky)"/><g transform="translate(280 180) scale(1.05)"><rect x="-170" y="-130" width="340" height="260" rx="14" class="k" style="fill:#fffdf4"/><rect x="-60" y="-146" width="120" height="32" rx="10" class="k" style="fill:var(--thread)"/><path d="M-142-14H142M-142 86H142" class="k nf"/><text x="-140" y="-34" font-size="26" text-anchor="start" class="t" >① 새로 안 점</text><text x="-140" y="66" font-size="26" text-anchor="start" class="t" >② 더 궁금한 점</text></g></svg><div class="steps" style="justify-content:flex-start;gap:16px"><p data-r><b>① 새로 안 점 1줄</b>발표를 듣고 처음 알게 된 것</p><p data-r><b>② 더 궁금한 점 1줄</b>근거를 더 확인하고 싶은 것</p><p class="st" data-s="1" data-r><b>말투·외모는 적지 않아요</b>사람이 아니라 내용과 근거를 적어요</p></div></div><p class="key st" data-s=2 data-r style="font-size:36px;margin-top:18px">두 줄이면 다음 질문이 보여요</p>
+</section>
+<section class="slide dark" id="ready" data-steps="0" data-act="0" aria-label="준비 5분">
+<div class="top"><span class="badge">준비 5분</span><span class="chip" data-r>눌러서 하나씩 표시해요</span></div>
+<h2 data-r="h" style="font-size:52px">첫 발표 전에 무엇을 확인할까요?</h2><div class="chk"><button><span>자료 파일 열어 보기<small>화면과 소리까지 한 번에</small></span></button><button><span>발표 순서 확인하기<small>내 앞사람과 뒷사람도 함께</small></span></button><button><span>예비 파일 챙기기<small>파일이 안 열릴 때 쓸 하나 더</small></span></button><button><span>시간 신호 확인하기<small>남은 시간을 알리는 표시와 소리</small></span></button></div><p class="key" data-r style="font-size:34px;margin-top:auto">미리 열어 본 파일은 발표 때 당황할 일을 줄여 줘요</p>
+</section>
+<section class="slide" id="help" data-steps="0" data-act="0" aria-label="도움 안내">
+<div class="top"><span class="badge">도움 안내</span><span class="chip" data-r>필요한 만큼 말해 주세요</span></div>
+<h2 data-r="h" style="font-size:52px">발표할 때 도움이 필요한가요?</h2><div class="grid c3 help"><div class="card"><i>🔠</i><h3 data-r>큰 글씨</h3><p data-r>화면이나 원고 글자를<br>크게 볼 수 있어요</p></div><div class="card"><i>💬</i><h3 data-r>자막</h3><p data-r>말과 함께 글자로도<br>전할 수 있어요</p></div><div class="card"><i>🪑</i><h3 data-r>앉아서 발표</h3><p data-r>편한 자세로<br>말해도 괜찮아요</p></div></div><p class="key" data-r style="font-size:36px;margin-top:18px">필요한 도움이 있으면 선생님께 미리 알려 주세요</p>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="1" aria-label="타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>발표 4분</span><span>근거 질문 1분</span><span>교체 1분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite" style="font-size:44px;margin-top:8px"></h2>
+<div id="clock" role="timer">4:00</div>
+<svg id="bar" viewBox="0 0 1152 116" role="progressbar" aria-label="6분 진행" aria-valuemin="0" aria-valuemax="100"><rect x="0" y="34" width="1152" height="56" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="42" width="0" height="40" rx="5" style="fill:var(--thread)"/><path d="M765 34v56M955 34v56" stroke="#fff" stroke-width="6"/><g id="run"><use href="#runner" x="-6" y="14" width="110" height="88"/></g></svg>
+<p class="tsum" data-r>🎤 탐구 질문 → 지도·자료 근거 → 결론과 한계 · 🙋 질문은 근거를 향해 1개 · ✏️ 새로 안 점, 더 궁금한 점<br>이 타이머는 기본안(3분 30초 예고, 4분 종료)이에요. 단축안을 쓰는 반은 이 타이머 대신 선생님 신호를 따라요.</p>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="ask">질문 규칙 다시 보기</button></div>
+</section>
+<section class="slide dark" id="memo" data-steps="0" data-act="2" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h" style="font-size:52px">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.75">발표는 질문 → <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>근거</span></button> → 결론 →<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>한계</span></button> 순서이고,<br>질문은 사람이 아니라 첫째 빈칸을 향해요.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz " id="quiz" data-steps="0" data-act="2" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<h2 data-r="h">발표를 들은 뒤 할 질문으로 알맞은 것은?</h2><div class="qx"><svg class="fig" viewBox="0 0 440 330" role="img" aria-label="마이크 앞의 발표자와 듣는 두 사람, 듣는 사람 위의 빈 말풍선" data-r data-rt="그림: 마이크 앞의 발표자와 듣는 두 사람, 듣는 사람 위의 빈 말풍선" style="width:440px;height:330px;flex:none;"><rect width="440" height="330" style="fill:var(--sky)"/><rect x="18" y="24" width="130" height="96" rx="10" class="k" style="fill:#fff"/><path d="M83.0 120v26M49.0 146h68" class="k nf"/><g transform="translate(178 300) scale(0.8)"><path d="M0-40V20M-22 20H22" class="k nf" style="stroke-width:7"/><rect x="-14" y="-88" width="28" height="50" rx="14" class="k" style="fill:var(--stamp)"/></g><g transform="translate(100 300) scale(1.15)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(300 300) scale(1.05)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--stamp)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(388 300) scale(1.05)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--thread)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><path d="M228 36h178q16 0 16 16v84q0 16-16 16H282l-34 30 4-30h-24q-16 0-16-16V52q0-16 16-16z" class="k" style="fill:#fff"/><g data-ans hidden data-r data-rt="그림에 더해진 말: 출처, 시점, 범위"><text x="317" y="82" font-size="28" text-anchor="middle" class="t" >출처·시점</text><text x="317" y="120" font-size="28" text-anchor="middle" class="t" >범위</text></g></svg><div class="opts" id="opts"><button><b>①</b> <span>발표자의 목소리가 조금 작았던 것 같아요.</span></button>
+<button data-ok><b>②</b> <span>그 자료는 언제, 어디서 만든 건가요?</span></button>
+<button><b>③</b> <span>발표 자료의 글씨체가 마음에 들었어요.</span></button>
+<button><b>④</b> <span>다음에는 조금 더 크게 말해 주세요.</span></button></div></div>
+<div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ②</b> 질문은 사람이 아니라 근거를 향해요. 자료의 출처·시점·범위를 물으면 발표의 결론이 어디까지 믿을 만한지 확인할 수 있어요. 말투·목소리·글씨체는 근거와 관계없는 반응이에요.</p></div>
+</section>
+<section class="slide" id="board" data-steps="2" data-act="2" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h" style="font-size:52px">오늘 수업, 세 줄이면 끝!</h2><div class="board" style="font-size:42px"><p  data-r>① 탐구 질문 → 지도·자료 <em>근거</em> → 결론과 <em>한계</em></p><p class=st data-s=1 data-r>② 근거는 <em>언제 · 어디서 · 어디까지</em></p><p class=st data-s=2 data-r>③ 질문은 사람이 아니라 <em>근거</em>에</p></div><p class="lead" data-r data-echo="v1">처음 고른 답을 떠올려 봐요. 지금은요?</p>
+</section>
+<section class="slide dark" id="nextup" data-steps="0" data-act="2" aria-label="다음 회차">
+<div class="top"><span class="badge">다음 회차</span></div>
+<h2 data-r="h" style="font-size:52px">오늘 나온 질문, 하나만 고른다면?</h2><div class="fl" style="grid-template-columns:1fr 56px 1fr 56px 1fr;margin-top:40px"><div><b data-r style="font-size:40px">떠올리기</b><span data-r>오늘 들은 질문을<br>떠올려요</span></div><i>→</i><div><b data-r style="font-size:40px">고르기</b><span data-r>근거를 잘 물은<br>질문 1개를 골라요</span></div><i>→</i><div><b data-r style="font-size:40px">적어 두기</b><span data-r>다음 시간에 소개할<br>수 있게 적어요</span></div></div><div class="nextup"><p data-r><small>34차시 · 글로벌 지리 탐구 발표 2/4</small> <b>다음 회차는 지난 시간의 좋은 근거 질문 1개를<br>소개하고 시작해요.</b></p></div>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 17</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<script>
+'use strict';
+const LESSON={"act": [["준비", "5분", 5], ["발표", "36분", 36], ["마무리", "4분", 4]], "min": [4, 1, 1], "head": ["발표를 시작해요", "근거를 묻는 질문 1개를 해요", "다음 발표자와 자리를 바꿔요"], "tag": ["발표 중", "질문 시간", "교체 시간"], "done": "이번 발표 끝! 다음 발표를 준비해요 👏", "fin": "발표 완료", "again": "다음 발표", "warn": {"left": 30, "text": "30초 남았어요. 결론과 한계로 마무리해요", "badge": "🔔 3분 30초 예고"}};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;
+  const text=(e.dataset.rt||(e instanceof SVGElement?e.textContent:e.innerText)).replace(/\s+/g,' ').trim();
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 이동 */
+const ACT=LESSON.act;
+ACT.forEach(([n,m,f],i)=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.seg').forEach(g=>press([...g.children],null));$$('.pick').forEach(p=>{press([...p.children],null);const o=$('#'+p.dataset.out);o.textContent=p.dataset.def;o.classList.remove('warn','over')});
+ $$('[data-scene]').forEach(g=>g.toggleAttribute('hidden',g.dataset.scene!=='0'))}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s&&step<=+(e.dataset.to||99)));
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)$('#live').textContent=`${n+1}번째, ${slides[n].getAttribute('aria-label')}`}
+function next(){if(step<+slides[cur].dataset.steps){step++;render()}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock'))mirror()});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('.can button,.chk button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def||'';
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t;$$(`[data-fill=${v.id}]`).forEach(e=>e.textContent=b.dataset.v);$$(`[data-echo=${v.id}]`).forEach(e=>e.textContent=`처음 고른 답: ${b.dataset.v} → 지금은요?`)})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);const o=$('#'+p.dataset.out);o.textContent=b.dataset.t;o.classList.remove('warn','over');if(b.dataset.demo)o.classList.add(b.dataset.demo);if(b.dataset.demo==='over'){audio();chime()}}));
+$$('[data-go]').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.go);go(slides.indexOf(s),+s.dataset.steps)});
+$$('.seg').forEach(g=>[...g.children].forEach(b=>b.onclick=()=>press([...g.children],b)));
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>turn(b,b.getAttribute('aria-pressed')!=='true'));
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?(b.dataset.on||'다시 가리기'):b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>reveal(b,b.getAttribute('aria-expanded')!=='true'));
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>$('#mshow').textContent=$$('.blank').every(opened)?'다시 가리기':$$('.blank').length>1?'빈칸 모두 열기':'빈칸 열기';
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM()});
+$('#mshow').onclick=()=>memo(!$$('.blank').every(opened));
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$$('[data-ans]').forEach(e=>e.toggleAttribute('hidden',!o));$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>quiz($('#expl').hidden);
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 3단계 타이머: 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head,WARN=LESSON.warn,SUM=MIN.reduce((a,b)=>a+b,0);let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const fin=ph>2,warn=!!WARN&&ph===0&&left<=WARN.left*1000;
+ $('#clock').textContent=fin?'끝!':mmss(left);$('#timer').classList.toggle('warn',warn);
+ let ch=put('#phead',fin?LESSON.done:warn?WARN.text:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?LESSON.fin:warn?WARN.badge:LESSON.tag[ph]);
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=fin;
+ ch=put('#tnext',fin&&LESSON.again?LESSON.again:'다음 단계')||ch;$('#tnext').disabled=fin&&!LESSON.again;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/(SUM*6e4));
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-88,Math.max(0,8+r*1136-44))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+$('#tnext').onclick=()=>{if(ph>2){$('#treset').onclick();return}if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+setInterval(()=>end&&tick(),250);tick();
+/* 한 줄 쓰기 3분 타이머(있는 차시만) */
+if($('#mclock')){let ml=18e4,me=0;const mt=()=>{if(me){ml=me-Date.now();if(ml<=0){ml=0;me=0;chime()}}
+  $('#mclock').textContent=ml?mmss(ml):'끝!';$('#mgo').textContent=me?'일시정지':ml===18e4||!ml?'시작':'이어서 시작';$('#mgo').disabled=!ml};
+ $('#mgo').onclick=()=>{if(me){ml=Math.max(1,me-Date.now());me=0}else{audio();me=Date.now()+ml}mt()};
+ $('#mreset').onclick=()=>{ml=18e4;me=0;mt()};setInterval(()=>me&&mt(),250);mt()}
+/* 단추에 따라 그림 장면 바꾸기 */
+$$('[data-sc]').forEach(b=>b.addEventListener('click',()=>b.closest('.slide').querySelectorAll('[data-scene]').forEach(g=>g.toggleAttribute('hidden',g.dataset.scene!==b.dataset.sc))));
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
