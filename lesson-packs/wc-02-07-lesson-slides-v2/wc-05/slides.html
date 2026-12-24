@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>국가들이 팀을 만드는 이유 | 세계시민과 지리 05차시</title>
+<link rel="icon" href="data:,">
+<!-- 지도: Natural Earth(퍼블릭 도메인) 경계를 단순화해 내장. 외부 요청 없음. -->
+<style>
+:root{--raw:#4a2207;--deep:#6d3914;--main:#a84a0c;--wash:#fdf0e0;--sky:#f4c793;--thread:#ffc43d;--stamp:#0b5968;--leaf:#14603f;--ink:#2c1505;--shade:#a06400;--board:#5c2d0c;--pat:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 10px,transparent 10px 24px);--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 64px 26px;background:var(--wash)}
+.slide.on{display:flex}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.gold{background:var(--thread)}
+.abs{position:absolute}
+.top{display:flex;align-items:center;gap:18px;min-height:46px;position:relative}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+h2{font-size:54px;margin-top:12px}
+.lead{font-size:32px;font-weight:700;line-height:1.4;letter-spacing:-.02em}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:30px;line-height:1.2;padding:12px 28px;min-height:64px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn.ink{background:var(--raw);color:#fff}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+svg text{font-family:inherit;font-weight:800}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.end{margin-top:auto!important}
+.row{display:flex;align-items:center;gap:26px}
+@keyframes pop{0%{transform:scale(.86);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{margin-top:auto;text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:15px 26px 17px;font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+
+/* 표지 */
+.cover h1{font-size:88px;line-height:1.14;margin-top:20px;position:relative}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px;position:relative}
+.cover .ask{position:relative;margin-top:auto;align-self:flex-start;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:40px;line-height:1.28;letter-spacing:-.03em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+
+/* 목표 */
+.goals{flex:1;display:grid;grid-template-columns:1fr 500px;gap:44px;margin-top:26px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;gap:24px;font-size:35px;font-weight:800;line-height:1.38;letter-spacing:-.03em}
+.goals li i{flex:none;width:72px;height:72px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:42px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:26px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:32px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:30px;font-weight:700;line-height:1.3;min-height:84px;padding:4px 6px;border-radius:8px;letter-spacing:-.02em}
+.can button::before{content:"";flex:none;width:46px;height:46px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:34px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+.std{font-size:28px;font-weight:700;margin-top:14px}
+
+/* 투표 */
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.vote button{min-height:92px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:38px;font-weight:900;line-height:1.2;letter-spacing:-.03em;padding:8px 16px}
+.vote small{display:block;font-size:27px;font-weight:700}
+.vote button[aria-pressed=true]{background:var(--raw);color:#fff;border-style:solid;border-color:var(--raw)}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:32px;font-weight:800;line-height:1.38;letter-spacing:-.02em;min-height:88px;margin-top:20px}
+.dark .react{color:var(--thread)}
+
+/* 카드 */
+.grid{flex:1;display:grid;gap:22px;margin-top:20px;min-height:0}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;color:var(--ink);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;min-width:0;border:0;text-align:left}
+.card h3{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.card p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.025em}
+.card .big{font-size:36px;font-weight:900;line-height:1.35}
+.card svg{display:block;width:100%}
+.card.m{background:var(--main);color:#fff}.card.r{background:var(--raw);color:#fff}.card.s{background:var(--stamp);color:#fff}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:14px 22px 16px;font-size:32px;font-weight:900;line-height:1.35;letter-spacing:-.03em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:20px 22px;text-align:center;font-weight:900;letter-spacing:-.03em;line-height:1.3;font-size:38px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:62px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:32px;font-weight:800;line-height:1.42}
+.flip[aria-pressed=true]{background:var(--raw);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px;margin-top:20px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:14px 12px 16px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.03em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:48px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--raw);color:#fff}
+.hint{margin-top:18px;min-height:112px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:36px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+
+/* 활동 */
+.mission{list-style:none;flex:1;display:grid;gap:20px;margin-top:20px}
+.mission li{background:#fff;color:var(--ink);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column}
+.mission b{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:8px;font-size:28px;padding:6px 16px;font-weight:900}
+.mission strong{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1.2;margin-top:8px}
+.mission p{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;margin-top:6px}
+.mission svg{margin-top:auto;width:100%;height:112px}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 22px;border-radius:8px;background:#fff;color:var(--raw)}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.timer h2{font-size:48px;position:relative;z-index:1}
+#clock{font-size:206px;font-weight:900;letter-spacing:-.03em;line-height:1.02;font-variant-numeric:tabular-nums}
+#bar{width:1152px;height:116px;margin-top:auto}
+.ctl{display:flex;gap:20px;margin-top:18px}
+
+/* 빈칸 */
+.memo{font-size:62px;font-weight:900;line-height:1.86;letter-spacing:-.035em;margin-top:20px}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:96px;padding:0 20px;margin:0 6px;position:relative;top:-6px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:56px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.quiz{padding-top:22px;padding-bottom:18px}
+.quiz h2{font-size:36px;line-height:1.3;margin-top:8px}
+.data{display:flex;gap:16px;margin-top:8px}.data span{font-size:28px;font-weight:800;background:#fff;border:3px solid var(--main);border-radius:8px;padding:6px 16px}
+.opts{margin-top:12px;display:grid;gap:10px}
+.opts button{display:flex;align-items:center;gap:16px;min-height:66px;text-align:left;padding:6px 22px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:29px;font-weight:700;letter-spacing:-.035em;line-height:1.24}
+.opts b{font-size:36px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 6px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{margin-top:auto;display:flex;align-items:center;gap:28px;min-height:128px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+
+/* 판서 */
+.board{flex:1;margin:20px 0 6px;background:var(--board);color:#fff;border:14px solid #7a4a1c;border-radius:8px;padding:0 46px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+.song{display:grid;grid-template-columns:270px 1fr;gap:44px;align-items:center;margin-top:18px}
+.song svg{width:260px;height:260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.song strong{display:block;font-size:58px;font-weight:900;letter-spacing:-.035em;line-height:1.18}
+.song span{font-size:32px;font-weight:700}
+.find{display:inline-block;margin-top:18px;border:4px dashed var(--thread);border-radius:12px;padding:12px 24px;font-size:30px;font-weight:800}
+.nextup{margin-top:auto;display:flex;align-items:center;gap:28px;background:var(--thread);color:var(--ink);border-radius:12px;padding:14px 32px 16px}
+.nextup small{display:block;font-size:28px;font-weight:800}.nextup b{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.28}
+
+/* 조작 막대: 칸 길이 = 수업 시간(5·20·12·8분) */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:0}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+
+/* 이 차시 전용 */
+.stair{position:absolute;right:52px;top:140px;width:610px;display:flex;flex-direction:column-reverse;gap:14px}.stair div{border-radius:12px;padding:15px 24px 17px;color:#fff;background:var(--main)}.stair b{display:block;font-size:37px;font-weight:900;letter-spacing:-.03em}.stair span{display:block;font-size:29px;font-weight:700;letter-spacing:-.03em;line-height:1.35;margin-top:3px}
+.sign{background:#fff;color:var(--ink);border:8px solid var(--raw);border-radius:14px;padding:20px 30px;font-size:38px;font-weight:900;line-height:2;letter-spacing:-.03em}
+.sign p{display:flex;justify-content:space-between;gap:20px}.sign p+p{border-top:4px dashed var(--sky)}
+#bloc{padding:0;background:#fbe3c6}#bloc .top{padding:0 40px;height:84px}#bloc h2{margin:0;font-size:42px}#bloc>svg{position:absolute;left:0;top:66px;width:1280px;height:498px}#bloc text{paint-order:stroke;stroke:#fff;stroke-width:8px;stroke-linejoin:round;text-anchor:middle;font-size:32px}
+#bloc .pick{position:absolute;left:40px;bottom:18px;width:680px;margin:0;gap:12px}#bloc .pick button{font-size:28px;padding:12px 6px}#bloc .hint{position:absolute;right:40px;bottom:18px;width:500px;min-height:72px;margin:0;font-size:27px;line-height:1.3}
+.steps3{display:flex;flex-direction:column;gap:14px;margin-top:20px}.steps3 p{background:var(--deep);border-radius:12px;padding:12px 28px;font-size:39px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:14px;min-height:108px}.steps3 em{color:var(--thread);min-width:200px}.steps3 .blank{height:84px;font-size:44px;top:0}.steps3 .blank:not(.open){background:var(--raw)}#song .card{padding:14px 26px 18px}#song h2{font-size:44px;margin-top:6px}#song .two2{margin-top:12px}#song .find{font-size:26px;white-space:nowrap;padding:10px 14px}#song .card strong{font-size:40px}#song .btn{margin-top:14px!important}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px}.two2 .card strong{font-size:44px;font-weight:900;letter-spacing:-.035em;line-height:1.2}.two2 .card span{font-size:29px;font-weight:700}.two2 .btn{align-self:flex-start}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="box" viewBox="0 0 120 90"><rect x="4" y="8" width="112" height="76" rx="5" fill="#ffc43d" stroke="#2c1505" stroke-width="5"/><path d="M24 12v68M44 12v68M64 12v68M84 12v68" stroke="#2c1505" stroke-width="4"/></symbol>
+<symbol id="truck" viewBox="0 0 170 100"><rect x="4" y="10" width="104" height="64" rx="5" fill="#ffc43d" stroke="#2c1505" stroke-width="5"/><path d="M108 32h30l24 24v18h-54z" fill="#fff" stroke="#2c1505" stroke-width="5" stroke-linejoin="round"/><g fill="#2c1505"><circle cx="38" cy="78" r="16"/><circle cx="132" cy="78" r="16"/></g><g fill="#fff"><circle cx="38" cy="78" r="6"/><circle cx="132" cy="78" r="6"/></g></symbol></defs></svg>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<svg class="abs" style="left:640px;top:0" width="640" height="656" viewBox="0 0 640 656" aria-hidden="true"><path d="M0 560h640v96H0z" fill="#0b5968"/><path d="M0 560q40-18 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0" fill="none" stroke="#f4c793" stroke-width="6"/><g stroke="#2c1505" stroke-width="6" stroke-linejoin="round"><path d="M70 470h520l-44 112H122z" fill="#a84a0c"/><path d="M470 330h84v140h-84z" fill="#fff"/><path d="M484 350h56v34h-56z" fill="#f4c793"/></g><use href="#box" x="120" y="396" width="112" height="76"/><use href="#box" x="232" y="396" width="112" height="76"/><use href="#box" x="344" y="396" width="112" height="76"/><use href="#box" x="176" y="322" width="112" height="76"/><use href="#box" x="288" y="322" width="112" height="76"/><use href="#box" x="232" y="248" width="112" height="76"/><g transform="translate(470 90)" stroke="#2c1505" stroke-width="6"><path d="M0 170V20h26v150z" fill="#fff"/><path d="M-250 26H20v24h-270z" fill="#fff"/><path d="M-220 26h40v24h-40zM-140 26h40v24h-40zM-60 26h40v24h-40z" fill="#0b5968" stroke="none"/><rect x="-14" y="0" width="54" height="60" rx="8" fill="#ffc43d"/></g></svg><div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12세지01-02]</span></div>
+<p class="unit" data-r>Ⅰ. 세계시민, 세계화와 지역 이해 · 05차시</p>
+<h1 data-r="h">국가들이 팀을<br>만드는 이유</h1><p class="ask" data-r><small>오늘의 질문</small> 우리끼리 관세를 없애면<br>팀 밖의 나라는 어떻게 될까?</p>
+</section>
+
+<section class="slide " id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
+<div class="goals"><ol><li><i>1</i><span data-r>역내 관세, 역외 공동 관세, 생산 요소 이동을 기준으로 통합 단계를 구별해요.</span></li><li><i>2</i><span data-r>통합의 이익과 부담이 누구에게 돌아가는지 설명해요.</span></li></ol>
+<div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>세 단계를 규칙으로 구별하기</button><button>근거를 대며 단계 판정하기</button><button>손해 보는 쪽도 찾아내기</button></div></div>
+<p class="std" data-r>[12세지01-02] 지역 통합의 사례와 원인을 탐구해요.</p>
+</section>
+
+<section class="slide " id="trade" data-steps="0" data-act="0" aria-label="도입, 교실 무역">
+<div class="top"><span class="badge">도입 · 교실 무역</span><span class="chip" data-r>상품 카드 1장을 바꿀 때마다 통행료 1장!</span></div>
+<h2 data-r="h">세 줄이 무역을 시작했어요</h2><svg style="width:1152px;height:320px;margin-top:20px" viewBox="0 0 1152 320" role="img" aria-label="교실 세 줄이 상품 카드를 바꾸며 통행료를 내는 그림">
+<g id="tr0"><path d="M320 226h130M702 226h130" stroke="#a84a0c" stroke-width="9" stroke-dasharray="14 10"/><g font-size="28" text-anchor="middle"><rect x="325" y="150" width="120" height="52" rx="8" fill="#fff" stroke="#a84a0c" stroke-width="5"/><rect x="707" y="150" width="120" height="52" rx="8" fill="#fff" stroke="#a84a0c" stroke-width="5"/><text x="385" y="186" class="t">통행료</text><text x="767" y="186" class="t">통행료</text></g></g>
+<g id="tr1" hidden><path d="M320 226h130" stroke="#14603f" stroke-width="14"/><text x="385" y="190" text-anchor="middle" font-size="34" fill="#14603f">면제!</text><path d="M702 226h130" stroke="#a84a0c" stroke-width="9" stroke-dasharray="14 10"/><rect x="697" y="150" width="140" height="52" rx="8" fill="#0b5968"/><text x="767" y="186" text-anchor="middle" font-size="28" class="w">그대로</text></g>
+<g id="kid0"><g transform="translate(190 60)" stroke="#2c1505" stroke-width="4"><path d="M-34 92q0-54 34-54t34 54z" fill="#f4c793"/><circle cy="10" r="32" fill="#f5cda6"/><path d="M-32 6q0-36 32-36T32 6q-14-14-32-13T-32 6z" fill="#2c1505"/><g fill="#2c1505" stroke="none"><circle cx="-11" cy="12" r="4"/><circle cx="11" cy="12" r="4"/></g><path d="M-10 22q10 9 20 0" fill="none"/></g></g><rect x="70" y="150" width="240" height="120" rx="10" fill="#8a5a2b" stroke="#2c1505" stroke-width="5"/><use href="#box" x="146" y="166" width="88" height="66"/><text x="190" y="308" text-anchor="middle" font-size="34" class="t">첫째 줄</text><g id="kid1"><g transform="translate(576 60)" stroke="#2c1505" stroke-width="4"><path d="M-34 92q0-54 34-54t34 54z" fill="#ffd97f"/><circle cy="10" r="32" fill="#f5cda6"/><path d="M-32 6q0-36 32-36T32 6q-14-14-32-13T-32 6z" fill="#2c1505"/><g fill="#2c1505" stroke="none"><circle cx="-11" cy="12" r="4"/><circle cx="11" cy="12" r="4"/></g><path d="M-10 22q10 9 20 0" fill="none"/></g></g><rect x="456" y="150" width="240" height="120" rx="10" fill="#8a5a2b" stroke="#2c1505" stroke-width="5"/><use href="#box" x="532" y="166" width="88" height="66"/><text x="576" y="308" text-anchor="middle" font-size="34" class="t">둘째 줄</text><g id="kid2"><g transform="translate(962 60)" stroke="#2c1505" stroke-width="4"><path d="M-34 92q0-54 34-54t34 54z" fill="#f3ab8b"/><circle cy="10" r="32" fill="#f5cda6"/><path d="M-32 6q0-36 32-36T32 6q-14-14-32-13T-32 6z" fill="#2c1505"/><g fill="#2c1505" stroke="none"><circle cx="-11" cy="12" r="4"/><circle cx="11" cy="12" r="4"/></g><path d="M-10 22q10 9 20 0" fill="none"/></g></g><rect x="842" y="150" width="240" height="120" rx="10" fill="#8a5a2b" stroke="#2c1505" stroke-width="5"/><use href="#box" x="918" y="166" width="88" height="66"/><text x="962" y="308" text-anchor="middle" font-size="34" class="t">셋째 줄</text><g id="sad" hidden><g transform="translate(962 60)" stroke="#2c1505" stroke-width="4"><path d="M-34 92q0-54 34-54t34 54z" fill="#f3ab8b"/><circle cy="10" r="32" fill="#f5cda6"/><path d="M-32 6q0-36 32-36T32 6q-14-14-32-13T-32 6z" fill="#2c1505"/><g fill="#2c1505" stroke="none"><circle cx="-11" cy="12" r="4"/><circle cx="11" cy="12" r="4"/></g><path d="M-10 28q10-9 20 0" fill="none"/></g><rect x="842" y="150" width="240" height="120" rx="10" fill="#8a5a2b" stroke="#2c1505" stroke-width="5"/><use href="#box" x="918" y="166" width="88" height="66"/></g></svg>
+<div class="row end"><button class="btn rv" data-show="#tr1,#sad,#tw0" data-hide="#tr0,#kid2" data-on="면제 취소">“너희끼리만 통행료 면제!”</button><p class="tw pop" id="tw0" data-r hidden>셋째 줄의 표정이…? 지금 기분을 한마디로 말해 볼까요?</p></div>
+</section>
+
+<section class="slide dark" id="meme1" data-steps="0" data-act="0" aria-label="도입 이야기, 매점 동맹">
+<div class="top"><span class="badge">도입 · 매점 동맹</span></div>
+<h2 data-r="h">매점 동맹이 결성됐어요</h2><div class="two2" style="grid-template-columns:1fr 480px;flex:1"><div class="sign" style="align-self:center"><p data-r><span>🍞 우리끼리 간식 가격</span><b>그대로</b></p><p data-r><span>🎫 우리끼리 통행료</span><b style="color:var(--stamp)">면제</b></p><p data-r><span>🚪 밖에서 오면 통행료</span><b>모두 똑같이</b></p></div><svg viewBox="0 0 480 300" style="width:480px;height:300px" role="img" aria-label="차양이 달린 매점"><g stroke="#2c1505" stroke-width="6" stroke-linejoin="round"><path d="M50 110h380v180H50z" fill="#fdf0e0"/><path d="M30 40h420l24 76H6z" fill="#ffc43d"/><path d="M114 40l-14 76h80l6-76zM258 40l4 76h80l-12-76z" fill="#fff"/><path d="M80 210h320v34H80z" fill="#a84a0c"/></g><g font-size="52"><text x="104" y="202">🍞</text><text x="206" y="202">🥛</text><text x="308" y="202">🍫</text></g></svg></div>
+<div class="row end"><button class="btn rv" data-show="#tw1">그럼 간식이 공짜?</button><p class="tw pop" id="tw1" data-r hidden>아니요! 관세가 없어질 뿐, 가격이 0원은 아니에요.</p></div>
+</section>
+
+<section class="slide " id="meme2" data-steps="0" data-act="0" aria-label="도입 이야기, 나만 유료야">
+<div class="top"><span class="badge">도입 · 나만 유료야?</span></div>
+<h2 data-r="h" style="width:620px">“어…<br>나만 유료야?”</h2><p class="lead" style="width:560px;margin-top:22px" data-r>같은 간식을 팔러 왔는데 팀 밖 친구만 통행료를 내요. 이 친구의 간식은 값이 어떻게 될까요?</p><svg class="abs" style="right:70px;top:60px" width="500" height="430" viewBox="0 0 500 430" role="img" aria-label="차단기 앞에 혼자 멈춰 선 팀 밖 학생"><path d="M0 400h500" stroke="#2c1505" stroke-width="8"/><g stroke="#2c1505" stroke-width="6"><rect x="250" y="190" width="50" height="210" rx="6" fill="#fff"/><path d="M10 216h270v28H10z" fill="#fff"/></g><path d="M30 219h44v22H30zM118 219h44v22h-44zM206 219h36v22h-36z" fill="#0b5968"/><g transform="translate(110 210) scale(1.9)"><g transform="translate(0 8)" stroke="#2c1505" stroke-width="4"><path d="M-34 92q0-54 34-54t34 54z" fill="#f3ab8b"/><circle cy="10" r="32" fill="#f5cda6"/><path d="M-32 6q0-36 32-36T32 6q-14-14-32-13T-32 6z" fill="#2c1505"/><g fill="#2c1505" stroke="none"><circle cx="-11" cy="12" r="4"/><circle cx="11" cy="12" r="4"/></g><path d="M-10 28q10-9 20 0" fill="none"/></g></g><g><g transform="translate(380 300)" stroke="#2c1505" stroke-width="4"><path d="M-34 92q0-54 34-54t34 54z" fill="#f4c793"/><circle cy="10" r="32" fill="#f5cda6"/><path d="M-32 6q0-36 32-36T32 6q-14-14-32-13T-32 6z" fill="#2c1505"/><g fill="#2c1505" stroke="none"><circle cx="-11" cy="12" r="4"/><circle cx="11" cy="12" r="4"/></g><path d="M-10 22q10 9 20 0" fill="none"/></g><g transform="translate(456 300)" stroke="#2c1505" stroke-width="4"><path d="M-34 92q0-54 34-54t34 54z" fill="#ffd97f"/><circle cy="10" r="32" fill="#f5cda6"/><path d="M-32 6q0-36 32-36T32 6q-14-14-32-13T-32 6z" fill="#2c1505"/><g fill="#2c1505" stroke="none"><circle cx="-11" cy="12" r="4"/><circle cx="11" cy="12" r="4"/></g><path d="M-10 22q10 9 20 0" fill="none"/></g></g><path d="M180 20h300q14 0 14 14v66q0 14-14 14H224l-34 34 4-34h-14q-14 0-14-14V34q0-14 14-14z" fill="#fff" stroke="#2c1505" stroke-width="5"/><text x="330" y="82" text-anchor="middle" font-size="40" class="t">통행료 1장이요!</text></svg>
+<div class="row end"><button class="btn rv" data-show="#tw2">이 친구를 부르는 말은?</button><p class="tw pop" id="tw2" data-r hidden>팀 밖의 나라, 역외국! 값에서 불리해질 수 있어요.</p></div>
+</section>
+
+<section class="slide " id="stair" data-steps="3" data-act="1" aria-label="규칙을 한 줄씩 더하기">
+<div class="top"><span class="badge">핵심 1 · 규칙 더하기</span><span class="chip" data-r>가상의 A·B·C국</span></div>
+<h2 data-r="h" style="margin-top:8px;font-size:46px">벽이 하나씩 바뀌면 무엇이 될까요?</h2><svg viewBox="0 0 560 480" style="position:absolute;left:44px;top:140px;width:560px;height:480px" role="img" aria-label="가상의 A, B, C국 사이의 벽이 사라지고, 바깥 벽이 하나로 이어지고, 사람과 자본이 오가는 그림">
+<g class="st" data-s="2"><circle cx="280" cy="250" r="216" fill="#fff" stroke="#0b5968" stroke-width="16"/></g>
+<g class="st" data-s="0" data-to="1" fill="none" stroke-width="13" stroke="#a84a0c"><path d="M200 92a96 96 0 0 1 160 0" /><path d="M70 370a96 96 0 0 1 8-98M82 388a96 96 0 0 0 82 42" stroke-dasharray="12 9"/><path d="M490 370a96 96 0 0 0-8-98M478 388a96 96 0 0 1-82 42" stroke-dasharray="30 8"/></g>
+<g class="st" data-s="0" data-to="0" stroke="#a84a0c" stroke-width="15" stroke-linecap="round"><path d="M196 214l44 30M364 214l-44 30M280 296v72"/></g>
+<g class="st" data-s="1"><path d="M246 196l-38 64M314 196l38 64M242 322h76" stroke="#14603f" stroke-width="11" stroke-dasharray="4 16" stroke-linecap="round"/><use href="#box" x="196" y="202" width="50" height="38"/><use href="#box" x="314" y="202" width="50" height="38"/><use href="#box" x="255" y="303" width="50" height="38"/></g>
+<circle cx="280" cy="136" r="62" fill="#f4c793" stroke="#2c1505" stroke-width="5"/><text x="280" y="151" text-anchor="middle" font-size="44" class="t">A국</text><circle cx="176" cy="312" r="62" fill="#ffd97f" stroke="#2c1505" stroke-width="5"/><text x="176" y="327" text-anchor="middle" font-size="44" class="t">B국</text><circle cx="384" cy="312" r="62" fill="#f3ab8b" stroke="#2c1505" stroke-width="5"/><text x="384" y="327" text-anchor="middle" font-size="44" class="t">C국</text>
+<g class="st" data-s="3" font-size="42" text-anchor="middle"><text x="280" y="244">🧑‍🔧</text><text x="236" y="296">💰</text><text x="324" y="296">🧑‍🍳</text></g></svg>
+<p class="lead st" data-s="0" data-to="0" data-r style="position:absolute;right:64px;top:290px;width:540px;font-size:38px">지금은 서로에게도, 바깥에도 관세를 매기고 있어요. 약속을 하나씩 더해 볼까요?</p><div class="stair" style="bottom:28px;top:auto"><div class="st" data-s="1" style="margin-right:0"><b data-r>STEP 1 · FTA</b><span data-r>역내 관세를 없애요. 바깥 관세는 각자 정해요.</span></div><div class="st" data-s="2" style="margin-left:50px;background:var(--stamp)"><b data-r>STEP 2 · 관세 동맹</b><span data-r>+ 바깥에 똑같은 관세 (공동 역외 관세)</span></div><div class="st" data-s="3" style="margin-left:100px;background:var(--raw)"><b data-r>STEP 3 · 공동 시장</b><span data-r>+ 노동·자본(생산 요소)의 자유 이동</span></div></div>
+</section>
+
+<section class="slide dark" id="order" data-steps="0" data-act="1" aria-label="통합 단계는 꼭 순서대로일까">
+<div class="top"><span class="badge">핵심 2 · 잠깐!</span></div>
+<h2 data-r="h">통합은 게임 레벨처럼 차례로만 올라갈까요?</h2><svg style="width:1152px;height:236px;margin-top:16px" viewBox="0 0 1152 270" role="img" aria-label="세 칸 계단 앞에 물음표가 놓인 그림"><g stroke="#ffc43d" stroke-width="5"><path d="M60 180h300v84H60z" fill="#a84a0c"/><path d="M380 110h300v154H380z" fill="#0b5968"/><path d="M700 40h300v224H700z" fill="#6d3914"/></g><g class="w" font-size="38" text-anchor="middle"><text x="210" y="236">FTA</text><text x="530" y="204">관세 동맹</text><text x="850" y="170">공동 시장</text></g><text x="1080" y="190" text-anchor="middle" font-size="150" fill="#ffc43d">?</text></svg>
+<p class="lead pop" id="tw3" data-r hidden style="margin-top:14px;font-size:35px">반드시 이 순서로 발전하는 건 아니에요. 필요한 만큼만 묶고 한 단계에 오래 머물 수도 있어요.</p><div class="row end"><button class="btn rv" data-show="#tw3">반전 카드 열기</button></div>
+</section>
+
+<section class="slide " id="bloc" data-steps="0" data-act="1" aria-label="경제 블록 지도">
+
+<div class="top"><span class="badge">핵심 3 · 경제 블록 지도</span><h2 data-r="h">왜 가까운 나라끼리 묶일까요?</h2></div><svg viewBox="0 36 1200 510" role="img" aria-label="유럽 연합, 미국·멕시코·캐나다, 동남아시아 국가 연합, 남아메리카 공동 시장을 표시한 세계 지도"><path d="M1191,403L1191,403L1191,403ZM1199,397L1198,399L1196,400L1199,397ZM701,349L701,365L705,373L706,391L701,399L693,403L684,412L686,422L684,432L675,437L676,441L674,448L659,466L650,471L639,471L629,475L625,471L625,462L618,449L615,443L611,422L603,402L606,385L609,380L608,366L605,355L604,354L603,351L600,347L592,335L595,326L595,321L591,310L582,312L576,304L570,304L567,305L564,305L554,310L550,309L540,309L533,312L520,302L513,293L507,284L501,279L501,275L501,274L498,269L503,263L504,246L501,243L502,241L512,221L518,213L529,205L529,200L533,192L539,188L543,181L556,184L568,178L584,175L591,176L599,178L597,187L602,192L614,196L616,199L628,204L634,194L640,194L648,199L661,201L665,199L680,200L682,192L684,186L685,181L680,177L672,180L656,177L650,166L660,158L666,159L679,155L690,160L700,157L694,149L683,142L687,134L679,136L677,140L682,142L674,145L669,142L672,139L663,136L660,142L657,148L656,155L659,159L651,163L650,160L639,161L643,171L636,177L630,165L627,156L624,153L616,149L609,141L609,140L604,141L605,147L616,157L624,162L617,172L615,163L606,158L593,145L588,148L579,149L574,153L566,159L564,169L556,177L548,177L545,180L538,175L533,176L532,169L534,156L533,151L538,148L558,149L561,139L551,128L560,128L574,118L576,117L581,110L587,109L593,107L592,103L591,97L599,92L600,97L597,103L600,107L605,105L610,108L620,103L626,105L631,102L630,99L632,93L637,95L640,92L636,87L650,85L650,82L635,84L630,81L629,74L633,69L641,64L636,61L631,62L629,67L620,73L618,78L623,83L617,88L615,98L606,101L600,88L598,85L592,90L584,89L583,76L599,67L610,55L622,48L632,46L636,43L646,43L655,45L654,49L669,50L681,54L684,58L677,61L664,59L668,67L674,69L674,64L681,67L681,63L687,60L693,59L689,52L697,53L698,59L703,56L717,51L717,53L730,51L734,53L734,48L742,49L758,54L759,52L749,43L755,37L762,38L762,42L768,50L772,53L768,60L772,61L776,55L770,48L770,45L765,42L781,39L787,41L781,35L797,34L796,30L809,27L818,27L827,25L828,23L853,25L863,27L864,29L855,33L868,36L872,34L883,36L894,37L892,34L903,35L908,37L911,40L922,44L922,41L943,42L940,37L966,39L980,44L996,44L1007,49L1025,49L1033,52L1030,47L1045,47L1055,49L1061,51L1084,57L1092,58L1101,61L1096,63L1097,68L1086,64L1074,62L1077,65L1077,65L1071,66L1083,72L1072,77L1068,84L1062,81L1057,84L1048,84L1049,90L1055,93L1060,103L1057,105L1059,110L1055,111L1055,119L1039,101L1035,92L1039,91L1044,79L1042,74L1036,81L1030,77L1023,78L1021,84L1026,87L1016,88L1014,85L1007,87L988,87L979,104L990,108L995,106L1002,110L1009,129L1008,137L1003,149L995,150L992,154L991,160L986,164L991,169L997,177L999,184L991,187L985,173L979,171L979,166L975,164L966,168L964,160L954,169L964,175L967,172L974,176L969,177L965,185L970,187L979,198L982,206L975,228L967,235L960,236L950,241L940,240L934,251L947,267L950,282L937,294L933,286L926,279L917,274L915,289L920,299L926,304L931,310L932,325L924,319L919,303L913,295L913,289L913,283L905,260L899,265L895,263L894,254L886,244L881,235L873,238L867,241L866,246L861,249L846,264L846,287L838,297L834,293L822,264L816,241L809,243L800,231L793,224L776,226L761,223L757,217L752,220L740,214L734,205L729,205L727,205L729,211L736,219L739,227L741,228L742,229L750,230L756,222L757,223L758,226L771,237L765,251L757,258L749,261L746,265L734,272L716,278L713,262L705,249L699,241L698,236L683,213L682,208L682,207L679,215L675,211L691,239L693,253L697,255L700,264L714,277L715,282L718,287L735,283L743,280L743,286L738,302L728,318L715,329L710,337L705,341ZM726,170L728,173L738,177L744,175L743,168L738,160L744,160L740,155L736,156L727,144L736,142L734,135L728,134L722,137L716,144L723,156L727,161ZM189,48L198,51L226,45L229,49L239,48L258,53L257,55L267,54L280,51L283,54L299,55L300,53L310,54L313,50L310,47L318,40L323,42L325,49L328,50L328,57L336,51L339,47L349,50L344,57L337,60L331,59L322,66L313,68L293,80L287,87L291,88L290,95L299,96L308,102L316,102L313,114L316,118L323,112L323,104L336,97L335,88L340,84L343,75L356,74L360,79L365,79L362,87L366,90L379,82L383,95L380,98L391,104L394,110L393,114L377,122L357,122L349,126L337,135L355,126L362,128L358,130L358,138L367,139L371,135L372,139L351,149L350,145L357,142L348,142L333,152L334,157L324,158L311,172L309,169L308,182L296,189L283,202L285,218L279,225L275,205L266,203L255,204L254,209L247,206L237,207L225,216L224,222L219,237L223,252L228,255L241,250L244,243L256,240L251,254L250,253L246,264L248,265L262,264L266,268L262,285L266,290L270,294L277,290L284,294L290,291L291,286L305,278L307,281L306,284L315,282L317,286L340,286L338,289L347,295L356,305L367,306L375,313L381,326L380,330L386,331L405,340L417,342L427,350L434,353L435,367L422,387L423,395L421,411L415,426L400,430L393,438L394,449L382,471L377,476L365,471L373,484L366,491L356,492L359,499L349,501L357,507L352,511L353,517L348,522L355,526L352,537L349,540L353,547L347,549L348,553L334,546L326,532L328,525L323,524L323,513L327,515L326,506L322,510L318,485L319,465L316,450L317,445L315,419L313,406L291,391L275,360L270,355L269,350L273,344L270,339L273,327L278,324L284,314L282,300L278,293L274,299L264,296L254,288L255,284L250,276L249,274L241,273L233,270L226,263L219,265L196,254L190,245L191,235L183,220L176,209L175,200L171,198L169,204L175,219L179,233L171,227L172,222L166,217L168,211L165,207L164,195L161,188L156,187L152,168L157,152L165,141L170,129L175,133L177,127L167,119L170,113L167,112L169,104L168,91L161,90L155,85L145,83L139,80L133,84L119,87L126,81L113,86L113,88L88,99L69,104L63,104L81,99L95,93L102,88L95,89L91,85L86,84L86,78L97,72L110,69L114,66L101,67L97,62L111,59L117,61L115,54L135,46L153,42L162,45ZM326,74L326,74L326,74ZM361,37L362,34L368,35L371,37ZM336,76L336,76L336,76ZM331,30L323,30L330,28ZM338,22L338,22L338,22ZM335,18L330,21L330,18ZM344,32L334,31L334,26L330,23L341,24L344,28L365,28L366,30L360,32ZM297,20L297,20L297,20ZM300,18L300,18L300,18ZM392,117L387,123L396,126L397,133L376,132L377,129L386,120ZM333,65L340,70L332,68L323,72L323,68L328,62ZM363,39L366,38L380,44L386,45L388,50L382,52L398,58L389,65L383,60L378,62L384,67L381,73L373,69L377,76L370,75L357,67L348,68L350,64L361,63L369,57L368,54L360,51L357,46L350,48L332,46L332,39L341,35L349,36L357,34ZM326,33L336,34L321,40L319,37ZM260,26L275,22L282,22L279,24L267,27ZM160,106L160,106L160,106ZM315,17L325,18L325,21L318,19ZM174,129L168,127L164,119L171,121ZM257,32L267,33L270,35L257,38L250,42L241,44L237,41L248,34L248,32ZM297,27L303,27L298,30L281,32L285,30L270,29L280,25L293,29L292,25L298,25ZM292,36L291,44L298,47L290,51L282,50L260,52L253,47L268,46L254,45L261,43L253,42L261,38L270,36L269,38L283,37L283,41L287,36ZM307,38L310,34L318,34L317,38L308,43L301,38ZM293,35L293,35L293,35ZM324,25L319,30L313,30L312,26ZM342,13L353,11L361,14L363,16L352,20L343,19L345,16L341,16ZM358,9L375,7L406,6L422,6L429,8L413,10L418,10L406,13L400,15L385,16L387,19L372,24L368,26L362,25L346,25L353,21L360,22L355,19L365,16ZM362,56L356,57L359,54ZM309,49L307,51L299,49L306,47ZM363,123L363,123L363,123ZM360,135L360,135L360,135ZM14,247L14,247L14,247ZM13,244L13,244L13,244ZM11,242L11,242L11,242ZM7,240L7,240L7,240ZM3,238L3,238L3,238ZM80,82L80,82L80,82ZM110,91L112,93L104,96ZM1105,69L1105,69L1105,69ZM1066,341L1079,346L1092,368L1099,373L1089,372L1083,363L1078,362L1070,369L1065,368L1062,364L1053,365L1057,360L1055,352L1040,345L1037,347L1035,339L1029,334L1035,332L1041,333L1042,341L1057,337ZM1108,345L1108,345L1108,345ZM1102,354L1097,356L1092,353ZM1115,352L1115,352L1115,352ZM1007,369L1007,367L1007,369ZM1041,359L1041,359L1041,359ZM974,307L978,301L987,308L983,313L981,317L987,326L983,327L979,336L977,347L967,343L956,342L952,332L954,322L959,322L970,311ZM1024,342L1024,342L1024,342ZM1015,346L1015,346L1015,346ZM1019,321L1022,324L1020,334L1017,326ZM1001,326L1010,324L1007,328L992,329L994,336L1003,333L996,338L1002,352L998,352L992,342L992,353L988,352L986,342L991,328L994,325ZM990,373L990,373L990,373ZM994,365L994,365L994,365ZM983,365L983,365L983,365ZM949,357L964,359L974,365L970,366L948,362L938,358L940,354ZM935,334L941,343L940,354L936,354L928,348L914,322L902,309L910,308L921,321L925,321ZM354,548L358,553L368,556L363,557L360,560L350,557L335,549L348,554L349,549ZM308,255L304,247L309,248L320,253ZM798,12L803,11L817,15L819,18L814,18L801,16L794,13ZM825,17L833,20L820,21L821,17ZM925,26L943,28L943,31L930,31L923,29ZM951,29L957,31L947,30ZM937,36L941,34L947,36ZM681,13L694,12L697,12L689,14ZM711,34L715,30L727,26L744,24L745,26L730,29L723,32L717,39L725,45L714,44L708,42ZM1005,108L1011,116L1023,127L1017,125L1019,131L1024,135L1021,139L1010,119L1002,109ZM1050,42L1057,43L1053,44L1050,44L1048,43ZM288,219L288,219L288,219ZM293,217L293,217L293,217ZM290,225L290,225L290,225ZM376,545L383,542L382,546ZM610,15L615,14L626,18L620,19L615,24L607,22L609,21L601,18L599,15L605,14ZM640,14L636,16L622,16L615,14L629,13ZM634,21L629,22L624,20L629,19ZM465,7L474,6L482,6L494,5L512,5L526,7L521,8L499,8L515,9L520,9L518,11L537,9L545,11L530,14L524,18L526,24L517,25L522,27L519,30L521,32L516,33L517,35L510,36L512,40L507,38L512,45L507,45L503,42L499,46L510,47L494,52L483,54L474,59L457,63L451,70L445,73L440,83L427,80L421,70L420,57L429,52L433,47L425,50L425,44L432,45L422,41L427,38L422,28L416,26L398,27L393,24L405,22L395,22L392,19L412,16L409,14L426,11L426,9L440,8L449,9L456,8L468,10ZM593,153L593,153L593,153ZM327,253L327,253L327,253ZM287,253L287,253L287,253ZM274,234L287,236L300,246L288,247L290,245L285,240L272,236ZM737,382L740,393L726,434L720,436L715,434L713,422L717,413L717,402L718,397L725,396ZM1154,396L1154,396L1154,396ZM1152,395L1152,395L1152,395ZM652,183L652,183L652,183ZM547,107L545,114L535,115L537,107L544,102L549,104ZM1144,418L1144,418L1144,418ZM1139,374L1139,374L1139,374ZM1138,370L1138,370L1138,370ZM1135,371L1135,371L1135,371ZM1132,363L1132,363L1132,363ZM1123,359L1123,359L1123,359ZM1149,497L1143,502L1140,495L1144,492L1148,482L1147,474L1151,477L1150,485L1160,487ZM1116,511L1134,499L1136,504L1107,524L1100,522L1104,518ZM1051,500L1046,510L1039,511L1041,499ZM993,464L982,471L969,471L961,476L952,472L957,464L956,447L957,431L962,420L987,412L997,398L1007,389L1013,387L1017,392L1026,382L1033,380L1033,376L1049,381L1042,391L1054,402L1059,402L1064,392L1065,382L1069,374L1072,390L1077,392L1077,409L1085,415L1086,423L1093,435L1092,447L1085,462L1078,468L1065,486L1050,493L1033,488L1032,481L1028,478L1030,473L1024,477L1031,467L1022,475L1020,466L1011,461ZM853,299L848,305L846,296L847,289ZM948,254L945,248L951,247ZM986,229L985,239L981,232L984,225ZM613,171L614,177L605,173ZM592,160L596,167L591,167ZM604,98L603,104L600,100ZM557,109L555,104L550,102L548,96L552,89L558,89L555,93L561,92L557,99L560,99L568,111L571,112L567,119L547,122L552,118L552,109ZM529,60L531,64L526,67L515,70L504,69L507,67L501,63L508,60L511,62ZM991,277L991,277L991,277ZM998,289L1003,283L1000,293ZM1012,295L1010,307L1005,304L1003,297L998,297L1012,291ZM984,291L984,291L984,291ZM993,254L993,271L1002,273L990,272L987,268L987,253ZM996,283L996,283L996,283ZM1008,280L1006,288L1003,278ZM1035,167L1033,171L1037,181L1033,186L1027,186L1024,191L1019,186L1007,189L1011,192L1011,199L1002,191L1010,182L1020,182L1021,175L1024,177L1028,171L1026,158L1029,158ZM1034,147L1038,150L1033,155L1027,152L1024,157L1021,150L1025,149L1022,141ZM1012,191L1016,187L1020,189L1015,194ZM673,184L678,184L673,184ZM341,285L341,285L341,285Z" fill="#dcc3a2"/><path d="M597,103L600,107L605,105L610,108L620,103L626,105L636,105L631,102L630,99L632,93L637,95L640,92L636,87L650,85L649,93L652,98L647,100L644,106L638,107L639,116L641,120L637,126L635,129L637,131L650,130L655,135L656,141L660,142L657,148L656,155L650,156L650,160L639,161L643,171L636,177L630,165L633,160L639,158L637,154L638,146L630,138L625,139L626,143L615,144L625,152L624,153L616,149L609,141L609,140L604,141L605,147L616,157L624,162L617,172L615,163L606,158L593,145L588,148L579,149L574,153L566,159L564,169L556,177L548,177L545,180L538,175L533,176L532,169L534,156L533,151L538,148L558,149L561,139L551,128L560,128L574,118L576,117L581,110L587,109L593,107L592,103L591,97L599,92L600,97ZM589,132L584,136L587,139L598,135L596,133ZM593,153L593,153L593,153ZM648,50L652,55L650,58L654,62L654,70L659,73L650,82L635,84L630,81L629,74L633,69L641,64L636,61L631,62L629,67L620,73L618,78L623,83L617,88L615,98L606,101L600,88L605,79L603,72L616,54L624,53L626,50L638,52L641,48L649,48ZM652,183L652,183L652,183ZM547,107L545,114L535,115L537,107L544,102ZM613,171L614,177L605,173ZM592,160L596,167L591,167ZM604,98L603,104L600,100ZM673,184L678,184L673,184Z" fill="#0b5968"/><path d="M189,48L198,51L226,45L229,49L239,48L258,53L257,55L267,54L280,51L283,54L299,55L300,53L310,54L313,50L310,47L318,40L323,42L325,49L328,50L328,57L336,51L339,47L349,50L344,57L337,60L331,59L322,66L313,68L293,80L287,87L291,88L290,95L299,96L308,102L316,102L313,114L316,118L323,112L323,104L336,97L335,88L340,84L343,75L356,74L360,79L365,79L362,87L366,90L379,82L383,95L380,98L391,104L394,110L393,114L377,122L357,122L349,126L337,135L355,126L362,128L358,130L358,138L367,139L371,135L372,139L351,149L350,145L357,142L348,142L333,152L334,157L324,158L311,172L309,169L308,182L296,189L283,202L285,218L279,225L275,205L266,203L255,204L254,209L247,206L237,207L225,216L224,222L219,237L223,252L228,255L241,250L244,243L256,240L251,254L250,253L246,256L238,258L233,270L226,263L219,265L196,254L190,245L191,235L183,220L176,209L175,200L171,198L169,204L175,219L179,233L171,227L172,222L166,217L168,211L165,207L164,195L161,188L156,187L152,168L157,152L165,141L170,129L175,133L177,127L167,119L170,113L167,112L169,104L168,91L161,90L155,85L145,83L139,80L133,84L119,87L126,81L113,86L113,88L88,99L69,104L63,104L81,99L95,93L102,88L95,89L91,85L86,84L86,78L97,72L110,69L114,66L101,67L97,62L111,59L117,61L115,54L135,46L153,42L162,45ZM326,74L326,74L326,74ZM361,37L362,34L368,35L371,37ZM336,76L336,76L336,76ZM331,30L323,30L330,28ZM338,22L338,22L338,22ZM335,18L330,21L330,18ZM344,32L334,31L334,26L330,23L341,24L344,28L365,28L366,30L360,32ZM297,20L297,20L297,20ZM300,18L300,18L300,18ZM392,117L387,123L396,126L397,133L376,132L377,129L386,120ZM333,65L340,70L332,68L323,72L323,68L328,62ZM363,39L366,38L380,44L386,45L388,50L382,52L398,58L389,65L383,60L378,62L384,67L381,73L373,69L377,76L370,75L357,67L348,68L350,64L361,63L369,57L368,54L360,51L357,46L350,48L332,46L332,39L341,35L349,36L357,34ZM326,33L336,34L321,40L319,37ZM260,26L275,22L282,22L279,24L267,27ZM160,106L160,106L160,106ZM315,17L325,18L325,21L318,19ZM174,129L168,127L164,119L171,121ZM257,32L267,33L270,35L257,38L250,42L241,44L237,41L248,34L248,32ZM297,27L303,27L298,30L281,32L285,30L270,29L280,25L293,29L292,25L298,25ZM292,36L291,44L298,47L290,51L282,50L260,52L253,47L268,46L254,45L261,43L253,42L261,38L270,36L269,38L283,37L283,41L287,36ZM307,38L310,34L318,34L317,38L308,43L301,38ZM293,35L293,35L293,35ZM324,25L319,30L313,30L312,26ZM342,13L353,11L361,14L363,16L352,20L343,19L345,16L341,16ZM358,9L375,7L406,6L422,6L429,8L413,10L418,10L406,13L400,15L385,16L387,19L372,24L368,26L362,25L346,25L353,21L360,22L355,19L365,16ZM362,56L356,57L359,54ZM309,49L307,51L299,49L306,47ZM363,123L363,123L363,123ZM360,135L360,135L360,135ZM14,247L14,247L14,247ZM13,244L13,244L13,244ZM11,242L11,242L11,242ZM7,240L7,240L7,240ZM3,238L3,238L3,238ZM80,82L80,82L80,82ZM110,91L112,93L104,96ZM1105,69L1105,69L1105,69Z" fill="#a84a0c"/><path d="M1066,341L1065,368L1062,364L1053,365L1057,360L1055,352L1040,345L1037,347L1035,339L1029,334L1035,332L1041,333L1042,341L1057,337ZM1007,369L1007,367L1007,369ZM1041,359L1041,359L1041,359ZM974,307L978,301L987,308L983,313L981,317L987,326L983,327L979,336L977,347L967,343L956,342L952,332L954,322L959,322L970,311ZM1024,342L1024,342L1024,342ZM1015,346L1015,346L1015,346ZM1019,321L1022,324L1020,334L1017,326ZM1001,326L1010,324L1007,328L992,329L994,336L1003,333L996,338L1002,352L998,352L992,342L992,353L988,352L986,342L991,328L994,325ZM990,373L990,373L990,373ZM994,365L994,365L994,365ZM983,365L983,365L983,365ZM949,357L964,359L974,365L970,366L948,362L938,358L940,354ZM935,334L941,343L940,354L936,354L928,348L914,322L902,309L910,308L921,321L925,321ZM919,303L913,295L913,289L913,283L905,260L899,265L895,263L894,254L886,244L886,238L887,230L890,231L892,219L898,217L898,212L903,216L904,222L902,231L906,230L909,238L916,241L919,237L930,233L940,240L934,251L947,267L950,282L937,294L933,286L926,279L917,274L915,289L920,299L926,304L931,310L932,325L924,319ZM991,277L991,277L991,277ZM998,289L1003,283L1000,293ZM1012,295L1010,307L1005,304L1003,297L998,297L1012,291ZM984,291L984,291L984,291ZM993,254L993,271L1002,273L990,272L987,268L987,253ZM996,283L996,283L996,283ZM1008,280L1006,288L1003,278Z" fill="#14603f"/><path d="M354,548L358,553L368,556L363,557L357,557ZM365,471L373,484L366,491L356,492L359,499L349,501L357,507L352,511L353,517L348,522L355,526L352,537L349,540L353,547L343,545L336,539L334,516L328,506L325,483L326,472L321,461L322,448L325,442L323,432L327,425L324,425L320,415L320,411L315,403L316,382L313,375L309,369L303,372L296,361L300,352L310,348L312,336L310,323L321,325L330,324L329,313L334,314L343,308L347,314L346,319L349,325L358,322L365,320L372,320L375,313L381,326L380,330L386,331L405,340L417,342L427,350L434,353L435,367L422,387L423,395L421,411L415,426L400,430L393,438L394,449L382,471L377,476Z" fill="#8a2f5c"/><g class="t"><text x="560" y="86" data-r>유럽 연합 (EU)</text><text x="226" y="170" data-r>미국·멕시코·캐나다</text><text x="226" y="206" data-r>협정 (USMCA)</text><text x="865" y="402" data-r>동남아시아</text><text x="865" y="438" data-r>국가 연합 (ASEAN)</text><text x="370" y="402" data-r>남아메리카</text><text x="370" y="438" data-r>공동 시장 (MERCOSUR)</text></g></svg>
+<div class="pick" data-out="bh" data-def="지도에서 묶인 나라들의 공통점은?" style="grid-template-columns:repeat(3,1fr)"><button data-t="가까우면 물건을 옮기는 시간과 비용을 줄이기 쉬워요.">🚚 거리</button><button data-t="오래 오가던 이웃이라면 약속을 맺기가 더 쉽지 않을까요?">🤝 교류</button><button data-t="서로 잘 만드는 것이 다르면 나눠 맡고 바꿀 수 있어요.">🧩 역할</button></div><p class="hint" id="bh" aria-live="polite" data-r></p>
+</section>
+
+<section class="slide " id="gain" data-steps="1" data-act="1" aria-label="누가 웃고 누가 울까">
+<div class="top"><span class="badge">핵심 4 · 손익 비교</span><span class="chip" data-r>먼저 예상하고 눌러 봐요</span></div>
+<h2 data-r="h">팀이 생기면 누가 웃고 누가 울까요?</h2><div class="grid c3"><button class="flip" style=""><span class="f"><i>🛒</i>소비자<small>물건을 사는 사람</small></span><span class="b" hidden>😀 역내 상품을 더 싸고 다양하게 고를 수 있어요<br><br>😟 역외 상품은 여전히 비쌀 수 있어요</span></button><button class="flip" style=""><span class="f"><i>🏭</i>경쟁 산업<small>같은 물건을 만드는 역내 기업</small></span><span class="b" hidden>😀 팔 수 있는 시장이 넓어져요<br><br>😟 값싼 역내 상품과 겨루다 밀릴 수 있어요</span></button><button class="flip" style=""><span class="f"><i>🚢</i>역외국<small>팀 밖의 나라</small></span><span class="b" hidden>😟 관세가 남아 값에서 불리해져요<br><br>🤔 다른 팀을 찾거나 새 협정을 맺을까요?</span></button></div><p class="key st" data-s="1" data-r style="margin-top:18px">역내의 이익이 모두의 이익은 아니에요</p>
+</section>
+
+<section class="slide dark" id="act" data-steps="0" data-act="2" aria-label="활동 안내">
+<div class="top"><span class="badge">MISSION · 활동 안내</span><span class="chip" data-r>짝 활동 · 12분</span></div>
+<h2 data-r="h">카드를 보고 통합 단계를 판정해요</h2><ol class="mission" style="grid-template-columns:1fr 1fr 1fr"><li><b data-r>STEP 1 판정</b><strong data-r>어느 단계?</strong><p data-r>관세 카드와 노동 이동 카드를 읽고 통합 단계를 판정해요.</p><svg viewBox="0 0 300 112" aria-hidden="true"><g stroke="#2c1505" stroke-width="4"><rect x="40" y="8" width="100" height="96" rx="8" fill="#ffc43d"/><rect x="160" y="8" width="100" height="96" rx="8" fill="#f4c793"/></g><g font-size="30" text-anchor="middle" class="t"><text x="90" y="68">관세</text><text x="210" y="50">노동</text><text x="210" y="86">이동</text></g></svg></li><li><b data-r>STEP 2 근거</b><strong data-r>판정표 쓰기</strong><p data-r>왜 그 단계인지 근거 카드를 대고 판정표를 채워요.</p><svg viewBox="0 0 300 112" aria-hidden="true"><g fill="#fdf0e0" stroke="#2c1505" stroke-width="4"><path d="M30 8h240v96H30zM110 8v96M190 8v96M30 40h240M30 72h240"/></g><path d="M56 56l10 10 18-20M136 88l10 10 18-20" fill="none" stroke="#0b5968" stroke-width="7"/></svg></li><li><b data-r>STEP 3 뒤집기</b><strong data-r>손해 보는 쪽</strong><p data-r>‘손해 보는 쪽’을 한 줄로 쓰고 다른 짝과 나눠요.</p><svg viewBox="0 0 300 112" aria-hidden="true"><path d="M150 104V14M70 34l160-20" stroke="#2c1505" stroke-width="7"/><path d="M36 66h68q-6 26-34 26t-34-26zM196 46h68q-6 26-34 26t-34-26z" fill="#ffc43d" stroke="#2c1505" stroke-width="4"/><path d="M70 34L44 66M70 34l26 32M230 14l-26 32M230 14l26 32" stroke="#2c1505" stroke-width="4"/></svg></li></ol><p class="chip" style="margin-top:12px" data-r>시간이 남으면 경제 블록 분류 활동도 골라서 해 볼 수 있어요.</p>
+</section>
+
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>단계 판정 5분</span><span>근거·판정표 4분</span><span>손해·공유 3분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">5:00</div>
+<svg id="bar" viewBox="0 0 1152 116" role="progressbar" aria-label="활동 12분 진행" aria-valuemin="0" aria-valuemax="100"><rect x="0" y="34" width="1152" height="56" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="42" width="0" height="40" rx="5" style="fill:var(--thread)"/><path d="M480 34v56M864 34v56" stroke="#fff" stroke-width="6"/><g id="run"><use href="#truck" x="-6" y="28" width="100" height="60"/></g></svg>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button></div>
+</section>
+
+<section class="slide " id="app" data-steps="0" data-act="2" aria-label="수업 열기 앱, 어느 쪽이 더 복잡할까">
+<div class="top"><span class="badge">선택 자료 · 도입 앱</span><span class="chip" data-r>인터넷 연결 필요</span></div>
+<h2 data-r="h">「어느 쪽이 더 복잡할까」</h2><p class="lead" data-r>두 나라의 약속을 하나씩 더하며 트럭과 사람이 국경을 지나는 모습을 견줘 봐요.</p><svg style="width:1152px;height:300px;margin-top:20px" viewBox="0 0 1152 300" role="img" aria-label="국경 검문소를 지나는 트럭과 사람"><path d="M0 250h1152v50H0z" fill="#8a5a2b"/><path d="M0 274h1152" stroke="#ffc43d" stroke-width="6" stroke-dasharray="40 26"/><path d="M0 250V120q290-70 560 0v130z" fill="#f4c793"/><path d="M592 250V120q290-70 560 0v130z" fill="#ffd97f"/><g class="t" font-size="46" text-anchor="middle"><text x="150" y="170">A국</text><text x="1000" y="170">B국</text></g><g stroke="#2c1505" stroke-width="5"><rect x="520" y="70" width="112" height="180" rx="8" fill="#fff"/><rect x="540" y="96" width="72" height="54" fill="#0b5968"/><path d="M632 176h200v20H632z" fill="#fff"/></g><path d="M660 178h36v16h-36zM730 178h36v16h-36zM800 178h30v16h-30z" fill="#a84a0c"/><use href="#truck" x="270" y="150" width="210" height="124"/></svg>
+<div class="row end"><a class="btn" href="https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-02" target="_blank" rel="noopener noreferrer">앱 열기 · 새 창에서 열림</a><p class="lead" style="font-size:30px" data-r>열지 않아도 수업은 그대로 이어져요.</p></div>
+</section>
+
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><div class="steps3"><p data-r><em>FTA</em>역내 관세를 원칙적으로 철폐, 역외 관세는 각자</p><p data-r style="margin-left:50px"><em>관세 동맹</em>+ <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>공동 역외 관세</span></button></p><p data-r style="margin-left:100px"><em>공동 시장</em>+ <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>생산 요소</span></button>의 자유 이동</p></div><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+
+<section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<h2 data-r="h">A·B·C국은 서로 관세를 없애고 역외 상품에 같은 관세를 매긴다. 노동력 이동은 자유롭지 않다. 이 통합 단계는?</h2><div class="opts" id="opts"><button><b>①</b> <span>FTA(자유 무역 협정)</span></button>
+<button data-ok><b>②</b> <span>관세 동맹</span></button>
+<button><b>③</b> <span>공동 시장</span></button>
+<button><b>④</b> <span>경제 동맹</span></button></div>
+<div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ②</b> 공동 역외 관세가 있어 FTA보다 높고, 생산 요소 이동이 없어 공동 시장은 아니에요. 통합 단계가 반드시 이 순서로 발전하는 것은 아니에요. 다른 보기를 골랐다면 어디서 헷갈렸는지 짝에게 말해 봐요.</p></div>
+</section>
+
+<section class="slide " id="board" data-steps="2" data-act="3" aria-label="판서 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2><div class="board"><p data-r>① <em>규칙이 늘수록</em> 통합 심화</p><p data-r class="st" data-s="1">② <em>국가의 선택</em>이 지역 블록을 만든다</p><p data-r class="st" data-s="2">③ 역내 이익 <em>≠</em> 모두의 이익</p></div>
+</section>
+
+<section class="slide dark" id="song" data-steps="1" data-act="3" aria-label="노래와 다음 차시 예고">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초, 한 곡 또는 짧게 이어 듣기</span></div>
+<h2 data-r="h">물건도 사람도 움직여요</h2><div class="two2"><div class="card"><span data-r>악뮤 (2016)</span><strong data-r>사람들이<br>움직이는 게</strong><p style="margin-top:6px" data-r>사람의 이동을 떠올리며 들어요.</p><a class="btn" style="margin-top:20px" href="https://www.youtube.com/watch?v=sbc2yBheAbo" target="_blank" rel="noopener noreferrer">유튜브에서 듣기 (외부 링크)</a></div><div class="card"><span data-r>Harry Belafonte (1956)</span><strong data-r>Day-O<br>(The Banana Boat Song)</strong><p style="margin-top:6px" data-r>바나나를 싣는 노동자의 노래예요.</p><p class="find" style="align-self:flex-start;border-color:var(--main)" data-r>🔎 검색어: Harry Belafonte Day-O</p></div></div>
+<div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 06차시 함께할까, 따로 갈까?</small> <b>뭉치면 이익이라는데 왜 어떤 지역은 떠나려 할까?</b></p></div>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 16</output><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<script>
+'use strict';
+const LESSON={"min":[5,4,3],"head":["관세·노동 이동 카드로 판정해요","근거 카드를 대고 판정표를 채워요","손해 보는 쪽을 한 줄로 나눠요"],"done":"판정표 완성! 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;
+  const text=(e instanceof SVGElement?e.textContent:e.innerText).replace(/\s+/g,' ').trim();
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 이동 */
+const ACT=[['도입','5분',5],['핵심','20분',20],['활동','12분',12],['정리·확인','8분',8]];
+ACT.forEach(([n,m,f],i)=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${i===3?'정리':n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def});
+ if(LESSON.reset)LESSON.reset()}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s&&step<=+(e.dataset.to||99)));
+ if(LESSON.draw)LESSON.draw(slides[cur].id,step);
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)$('#live').textContent=`${n+1}번째, ${slides[n].getAttribute('aria-label')}`}
+function next(){if(step<+slides[cur].dataset.steps){step++;render()}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock'))mirror()});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('#can button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def||'';
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t;$$(`[data-echo=${v.id}]`).forEach(e=>e.textContent=`처음에는 ‘${b.dataset.v}’을 골랐어요. 지금은요?`)})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>turn(b,b.getAttribute('aria-pressed')!=='true'));
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?(b.dataset.on||'다시 가리기'):b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>reveal(b,b.getAttribute('aria-expanded')!=='true'));
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>$('#mshow').textContent=$$('.blank').every(opened)?'다시 가리기':$$('.blank').length>1?'빈칸 모두 열기':'빈칸 열기';
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM()});
+$('#mshow').onclick=()=>memo(!$$('.blank').every(opened));
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>quiz($('#expl').hidden);
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 타이머 12분 = 3단계, 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head;let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const s=Math.ceil(Math.max(0,left)/1000),fin=ph>2;
+ $('#clock').textContent=fin?'끝!':`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'MISSION 완료':'STEP '+(ph+1));
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/72e4);
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-88,Math.max(0,8+r*1136-44))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+setInterval(()=>end&&tick(),250);tick();
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
