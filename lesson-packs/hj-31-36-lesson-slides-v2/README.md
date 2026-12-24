@@ -56,14 +56,12 @@
 
 | 차시 | 곡 | 링크 | 검색어 |
 |---|---|---|---|
-| 31 | Petula Clark, Downtown (1964) | https://www.youtube.com/watch?v=16opJYqRKr4 | `Petula Clark Downtown` |
-| 32 | Joni Mitchell, Big Yellow Taxi (1970) | https://www.youtube.com/watch?v=BlWLRHsHdV4 | - |
+| 31 | 이무진, 꿈 (원곡 조용필 1991), 싱어게인 무대 | https://www.youtube.com/watch?v=JVI7aev075U | `이무진 꿈 싱어게인` |
 | 32 | 태연, 제주도의 푸른 밤 (2016) | https://www.youtube.com/watch?v=PM4XIv5oyNw | `태연 제주도의 푸른 밤` |
-| 33 | CCR, Have You Ever Seen the Rain (1971), 공식 영상 | https://www.youtube.com/watch?v=u1V8YRJnr4Q | `CCR Have You Ever Seen the Rain` |
-| 33 | CCR, Have You Ever Seen the Rain (1971), 공식 음원 | https://www.youtube.com/watch?v=bO28lB1uwp4 | `CCR Have You Ever Seen the Rain` |
-| 34 | ELO, Mr. Blue Sky (1977) | https://www.youtube.com/watch?v=aQUlA8Hcv4s | `ELO Mr. Blue Sky` |
-| 35 | 강산에, 라구요 (1992) | https://www.youtube.com/watch?v=WA6LcemmCzY | `강산에 라구요` |
-| 36 | 코리아나, 손에 손잡고 (1988) | https://www.youtube.com/watch?v=dFdIezJz6Vk | `코리아나 손에 손잡고` |
+| 33 | 헤이즈, 비도 오고 그래서 (2017) | https://www.youtube.com/watch?v=afxLaQiLu-o | `헤이즈 비도 오고 그래서` |
+| 34 | f(x), Electric Shock (2012) | https://www.youtube.com/watch?v=n8I8QGFA1oM | `f(x) Electric Shock` |
+| 35 | 강산에, 라구요 (1992) | https://www.youtube.com/watch?v=Efw6x5EvuJ0 | `강산에 라구요` |
+| 36 | 세븐틴, 손오공 (2023) | https://www.youtube.com/watch?v=-GQg25oP0S4 | `세븐틴 손오공` |
 
 ## 출처와 계승
 
