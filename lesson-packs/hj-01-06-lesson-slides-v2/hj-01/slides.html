@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>지리적 질문을 던지는 사람 + OT | 한국지리 탐구 01차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--leaf:#14603f;--pat:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 52px);--raw:#0a2a4a;--deep:#134172;--main:#1a5c96;--wash:#f8f2e4;--sky:#bcdcf0;--thread:#f4cf8b;--stamp:#9c3f12;--ink:#0a1c30;--shade:#b98d3e;--board:#0f3558;--frame:#8a6a3c;--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+
+/* 장 */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:28px 64px 28px;background:var(--wash)}
+.slide.on{display:flex}
+.slide>*{flex:none}
+.slide>*+*{margin-top:16px}
+.slide>.grow{flex:1;min-height:0}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.top{display:flex;align-items:center;gap:18px;min-height:46px}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.slide>h2{font-size:50px;margin-top:8px}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:13px 24px 15px;font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.gloss{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1.38}
+.gloss b{font-weight:900;color:var(--stamp)}.dark .gloss b{color:var(--thread)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:29px;line-height:1.2;padding:10px 26px;min-height:62px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap;letter-spacing:-.02em}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+svg text{font-family:inherit;font-weight:800;letter-spacing:-.02em}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.k{stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.nf{fill:none}
+.fig{display:block;border-radius:14px;flex:none}
+
+/* 표지 */
+.cover{padding-right:40px}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px}
+.cover h1{font-size:70px;line-height:1.16;margin-top:14px;max-width:610px}
+.cover .ask{margin-top:auto;align-self:flex-start;max-width:600px;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:38px;line-height:1.3;letter-spacing:-.035em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+.cover .art{position:absolute;right:40px;top:44px;margin:0}
+
+/* 목표 */
+.goals{display:grid;grid-template-columns:1fr 510px;gap:40px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;align-items:center;gap:22px;font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.035em}
+.goals li i{flex:none;width:66px;height:66px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:22px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:30px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:29px;font-weight:700;line-height:1.28;min-height:64px;padding:4px 6px;border-radius:8px;letter-spacing:-.03em}
+.can button::before,.chk button::before{content:"";flex:none;width:44px;height:44px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:32px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before,.chk button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+
+/* 고르기 */
+.vote{display:grid;gap:12px}
+.vote button{min-height:84px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:34px;font-weight:900;line-height:1.22;letter-spacing:-.035em;padding:8px 14px}
+.vote button[aria-pressed=true]{background:var(--main);color:#fff;border-style:solid}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;min-height:84px}
+.dark .react{color:var(--thread)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk button{display:flex;align-items:center;gap:18px;text-align:left;border:3px solid var(--thread);border-radius:12px;background:var(--deep);color:#fff;font-size:34px;font-weight:900;min-height:84px;padding:8px 20px;letter-spacing:-.03em}
+
+/* 칸 */
+.g{display:grid;gap:22px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.lr{display:grid;grid-template-columns:var(--l,560px) 1fr;gap:28px;align-items:stretch}
+.lr>div{display:flex;flex-direction:column;min-width:0;gap:14px}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.dark .pan.d{background:var(--deep);color:#fff}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.pan p,.pan li{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan p b{color:var(--stamp);font-weight:900}.pan.d p b,.pan.d h3{color:var(--thread)}
+.pan .ico{font-size:58px;line-height:1.15}
+.pan.mid{align-items:center;text-align:center;justify-content:center}
+.pan .tw{margin-top:auto}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:10px 18px 12px;font-size:28px!important;font-weight:900!important;line-height:1.32;letter-spacing:-.035em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.bub{align-self:flex-start;background:var(--wash);color:var(--ink);border:3px solid var(--main);border-radius:20px 20px 20px 4px;padding:8px 20px 10px;font-size:30px!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.3;max-width:100%}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:18px 20px;text-align:center;font-weight:900;letter-spacing:-.035em;line-height:1.3;font-size:40px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:64px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:30px;font-weight:800;line-height:1.4}.flip .b b{display:block;font-size:36px;font-weight:900;margin-bottom:6px}
+.flip[aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:12px 10px 14px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.035em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:46px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--main);color:#fff}
+.hint{min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+.fl{display:grid;align-items:stretch;gap:0}
+.fl>i{align-self:center;font-size:48px;font-weight:900;text-align:center}
+.fl>div{background:var(--raw);color:#fff;border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dark .fl>div{background:var(--deep)}
+.fl b{font-size:34px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}
+.fl p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+.steps{gap:12px!important;justify-content:space-between}
+.steps>*{background:#fff;color:var(--ink);border-radius:12px;padding:6px 18px 8px;border-left:10px solid var(--thread);font-size:28px;font-weight:700;line-height:1.32;letter-spacing:-.035em;flex:1;display:flex;flex-direction:column;justify-content:center}
+.steps b{font-size:30px;font-weight:900}
+.steps.wide{display:flex;flex-direction:column}.steps.wide>*{display:block;flex:none}.steps.wide b{margin-right:10px;color:var(--main)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin-left:-8px;margin-right:-8px}
+th,td{border-radius:10px;padding:9px 12px 11px;font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1.28;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}.dark th{background:var(--thread);color:var(--ink)}
+.tag{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:6px;padding:4px 14px 5px;font-size:26px!important;font-weight:900!important;line-height:1.25}
+.src{font-size:26px;font-weight:700;line-height:1.4;letter-spacing:-.025em}
+u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:var(--stamp)}
+.dark u{text-decoration-color:var(--thread)}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 20px;border-radius:8px;background:#fff;color:var(--raw);letter-spacing:-.03em}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.slide.timer>h2{font-size:42px}
+#clock{font-size:168px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+#bar{width:1152px;height:96px;margin-top:2px}
+.tsum{align-self:stretch;background:#fff;color:var(--ink);border-radius:12px;border:3px solid var(--main);padding:9px 18px 11px;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.38;margin-top:8px!important}
+.ctl{display:flex;gap:18px;margin-top:auto!important}
+
+/* 빈칸 */
+.memo{align-content:center;font-size:58px;font-weight:900;line-height:1.86;letter-spacing:-.035em}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:86px;padding:0 24px;margin:0 8px;position:relative;top:-5px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:52px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.slide.quiz>h2{font-size:33px;line-height:1.34;letter-spacing:-.04em}
+.qx{display:grid;grid-template-columns:440px 1fr;gap:18px;align-items:stretch}.qx .fig{width:440px;height:300px}
+.opts{display:grid;grid-auto-rows:1fr;gap:10px}
+.opts button{display:flex;align-items:center;gap:14px;text-align:left;padding:4px 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:27px;font-weight:700;letter-spacing:-.045em;line-height:1.26}
+.opts b{font-size:34px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{display:flex;align-items:center;gap:26px;min-height:112px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.36;letter-spacing:-.035em}
+
+/* 판서 */
+.board{background:var(--board);color:#fff;border:14px solid var(--frame);border-radius:8px;padding:0 40px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.songs{display:grid;gap:24px}
+.sg{background:var(--deep);border-radius:16px;padding:22px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.sg.one{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:center}
+.sg.one>div{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.sg span{font-size:29px;font-weight:700}
+.sg strong{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+.sg p{font-size:28px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.sg .find{border:3px dashed var(--thread);border-radius:10px;padding:7px 18px 9px;font-size:27px;align-self:flex-start}
+.sg .btn{align-self:flex-start;font-size:27px;white-space:normal;text-align:left;min-height:56px}
+.sg.half{padding:14px 26px;gap:7px}.sg.half .btn,.sg.half .find{font-size:26px;letter-spacing:-.045em;padding-left:16px;padding-right:16px}
+.nx{display:grid;grid-template-columns:1fr 470px;gap:34px;align-items:center}
+.nx>div{display:flex;flex-direction:column;gap:18px}
+.nx span{font-size:32px;font-weight:800}
+.nx strong{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+
+/* 조작 막대: 칸 길이 = 수업 시간 */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:max-content}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐01-01]</span></div>
+<p class="unit" data-r>Ⅰ. 공간정보와 지리 탐구 · 01차시</p>
+<h1 data-r="h">지리적 질문을<br>던지는 사람 + OT</h1>
+<p class="ask" data-r><small>오늘의 질문</small> 왜 같은 해변인데<br>사진과 실제 모습이 다를까?</p>
+<svg class="art fig" viewBox="0 0 560 568" width="560" height="568" aria-hidden="true"><rect x="0" y="0" width="560" height="568" rx="24" style="fill:#dff0fa" /><circle cx="450" cy="90" r="42" class=k style="fill:#ffd66b" /><path d="M0 250V190Q80 120 190 180T400 214L560 250z" style="fill:#7fa588"/><rect x="0" y="248" width="560" height="320" rx="0" style="fill:#5aa6d6" /><path d="M280 248H560V568H280z" style="fill:#b69a76"/><path d="M330 262Q440 330 380 400T470 568" fill="none" style="stroke:#5aa6d6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" /><path d="M30 300q16-12 32 0t32 0" fill="none" style="stroke:#e4f3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M150 340q16-12 32 0t32 0" fill="none" style="stroke:#e4f3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M40 390q16-12 32 0t32 0" fill="none" style="stroke:#e4f3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M180 300q16-12 32 0t32 0" fill="none" style="stroke:#e4f3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(140 350) rotate(0) scale(1.25)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><g transform="translate(460 370) rotate(14) scale(1.0)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><path d="M0 480Q160 440 300 470T560 460V568H0z" style="fill:#efd9a7"/><path d="M280 20V568" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="16 14"/><g transform="translate(280 548) scale(1.25)" ><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--stamp)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(330 400) scale(1.2)" ><path d="M-14 26Q-20 4 0-4Q18-10 18-30Q18-50-2-50Q-20-50-22-32" fill="none" style="stroke:var(--stamp)" stroke-width="13" stroke-linecap="round"/><circle cx="-14" cy="48" r="8" style="fill:var(--stamp)"/></g></svg>
+</section>
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
+<p class="gloss" data-r>같은 장소의 두 모습을 시간 조건으로 견주고, 궁금증을 탐구 질문으로 고쳐 쓴다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>같은 장소의 두 모습을 시간 조건으로 견줘 봐요.</span></li><li><i>2</i><span data-r>궁금한 점을 탐구 질문으로 고쳐 써요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>두 모습이 다른 까닭 말하기</button><button>궁금증을 탐구 질문으로 고치기</button><button>질문에 필요한 자료 떠올리기</button></div></div><p class="src" data-r>성취기준 [12한탐01-01] 지리적 관점으로 질문을 던지고 탐구 계획을 수립</p>
+</section>
+<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
+<div class="top"><span class="badge">도입 · 의견 나누기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">조개 캐러 영종도에 갔는데 바다가 가득하다면?</h2>
+<div class="lr grow" style="--l:540px"><svg class="fig" viewBox="0 0 540 300" width="540" height="300" role="img" aria-label="물이 가득 찬 바다 앞에서 바구니를 든 사람이 놀라 서 있다" data-r data-rt="그림: 물이 가득 찬 바다 앞에서 바구니를 든 사람이 놀라 서 있다"><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M40 156q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M150 180q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 160q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M60 214q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M230 216q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M460 200q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 232q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 176) rotate(0) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /><g transform="translate(250 296) scale(1.0)" ><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--stamp)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(300 284) scale(1)" ><path d="M-24 0L-30-28H30L24 0z" class=k style="fill:#e8b45f" /><path d="M-24-28Q0-64 24-28" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></g><g data-fit><rect x="20" y="16" width="250" height="50" rx="10" class="k" style="fill:#fff"/><text x="145.0" y="51.8" font-size="30" text-anchor="middle" class="t">어? 갯벌은요?</text></g></svg><div><p data-r style="font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em">사진이 거짓말한 걸까? 손가락으로 의견을 나눠 봐요.</p><div class="vote" data-out="v1" data-def="손가락 하나 또는 둘을 들고, 단추도 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 사진을 의심했군요. 반전은 몇 장 뒤에!">☝️ 사진이 거짓말했다</button><button data-t="오! 숨은 까닭을 찾는 눈이네요. 반전은 몇 장 뒤에!">✌️ 다른 까닭이 있다</button></div><p class="react" id="v1" aria-live="polite" data-r></p></div></div><p class="key st" data-s="1" data-r>사진도 진짜, 눈앞의 바다도 진짜라면?</p>
+</section>
+<section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
+<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<h2 data-r="h">떡볶이 트럭은 어디에 세울까요?</h2>
+<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:var(--sky)" /><rect x="0" y="226" width="420" height="74" rx="0" style="fill:#8d97a5" /><path d="M20 262H400" fill="none" style="stroke:#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="34 24"/><rect x="110" y="110" width="190" height="104" rx="12" class=k style="fill:var(--stamp)" /><path d="M300 140h46l28 40v34h-74z" class=k style="fill:#fff" /><rect x="128" y="128" width="116" height="46" rx="4" class=k style="fill:#fff3d6" /><path d="M118 128l12-34h112l12 34z" class=k style="fill:var(--thread)" /><circle cx="158" cy="218" r="22" class=k style="fill:#33404f" /><circle cx="320" cy="218" r="22" class=k style="fill:#33404f" /><circle cx="158" cy="218" r="7" style="fill:#fff" /><circle cx="320" cy="218" r="7" style="fill:#fff" /><g data-fit><rect x="20" y="18" width="96" height="48" rx="10" class="k" style="fill:#fff"/><text x="68.0" y="52.1" font-size="28" text-anchor="middle" class="t">낮</text></g><g data-fit><rect x="162" y="18" width="96" height="48" rx="10" class="k" style="fill:#fff"/><text x="210.0" y="52.1" font-size="28" text-anchor="middle" class="t">오후</text></g><g data-fit><rect x="304" y="18" width="96" height="48" rx="10" class="k" style="fill:#fff"/><text x="352.0" y="52.1" font-size="28" text-anchor="middle" class="t">밤</text></g></svg><div><p class="tag">hjgeo-intro 01-01</p><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「왜 하필 여기에 있을까?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">떡볶이 트럭을 낮·오후·밤마다 옮겨 세우며, 잘 팔리는 자리가 시간에 따라 달라지는 까닭에서 '왜 여기인가'라는 지리적 질문을 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=01-01" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+</section>
+<section class="slide dark" id="meme" data-steps="2" data-act="0" aria-label="도입 · 두 장면">
+<div class="top"><span class="badge">도입 · 두 장면</span><span class="chip" data-r>웃다 보면 질문이 보여요</span></div>
+<h2 data-r="h">같은 곳에 갔는데 왜 이래요?</h2>
+<div class="g c2 grow"><div class="pan"><h3 data-r>① 사진 보고 간 나 vs 도착한 나</h3><div class="g c2" style="gap:12px"><svg class="fig" viewBox="0 0 540 300" width="246" height="150" role="img" aria-label="사진 속 갯벌" data-r data-rt="그림: 사진 속 갯벌"><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M0 156Q140 144 270 158T540 150V300H0z" style="fill:#b69a76"/><path d="M150 158Q190 200 150 236T190 300" fill="none" style="stroke:#5aa6d6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><path d="M180 214Q250 226 300 300" fill="none" style="stroke:#5aa6d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="60" cy="196" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="96" cy="226" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="50" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="250" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="330" cy="214" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="350" cy="186" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="480" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="470" cy="230" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="260" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 200) rotate(14) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /></svg><svg class="fig" viewBox="0 0 540 300" width="246" height="150" role="img" aria-label="물이 가득한 실제 바다" data-r data-rt="그림: 물이 가득한 실제 바다"><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M40 156q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M150 180q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 160q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M60 214q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M230 216q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M460 200q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 232q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 176) rotate(0) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /></svg></div><p class="bub" data-r>“조개 다 내 거!”</p><p class="bub me" data-r>“…갯벌 어디 갔어?”</p></div><div class="pan st" data-s="1"><h3 data-r>② 말 한마디 바꾸기</h3><p class="bub" data-r>“어디?”</p><p data-r>위치를 확인하는 말이에요.</p><p class="bub me" data-r>“왜 이 자리?”</p><p data-r>까닭을 묻는 순간, 지리적 질문이 돼요.</p></div></div><p class="key st" data-s="2" data-r>같은 장소도 시간 조건에 따라 경관이 달라질 수 있어요</p>
+</section>
+<section class="slide" id="ot" data-steps="2" data-act="1" aria-label="OT · 한 학기 흐름">
+<div class="top"><span class="badge">OT · 한 학기 흐름</span><span class="chip" data-r>6분만 빠르게</span></div>
+<h2 data-r="h">오늘 던진 질문은 어디로 갈까요?</h2>
+<div class="fl grow" style="grid-template-columns:1fr 60px 1fr 60px 1fr"><div><b data-r>오늘 · 질문</b><p data-r>지리적 질문을 던지고 고쳐 써요</p></div><i>→</i><div class="st" data-s="1"><b data-r>4월 · 결과물</b><p data-r>질문을 풀어 탐구 결과물로 만들어요</p></div><i>→</i><div class="st" data-s="2"><b data-r>5월 · 발표</b><p data-r>내가 찾은 답과 근거를 친구들에게 들려줘요</p></div></div><p class="key st" data-s="2" data-r>오늘 만든 질문 하나가 출발점이에요</p>
+</section>
+<section class="slide dark" id="tide" data-steps="2" data-act="1" aria-label="핵심 1 · 영종도 조석 경관">
+<div class="top"><span class="badge">핵심 1 · 영종도 조석 경관</span><span class="chip" data-r>[가상 도식] 같은 위치에서 본 두 모습</span></div>
+<h2 data-r="h">사진이 아니라 물때가 달랐어요</h2>
+<div class="g c2"><svg class="fig" viewBox="0 0 540 277" width="565" height="290" role="img" aria-label="[가상 도식] 만조. 말뚝과 배가 있는 바닷가에 물이 가득 차 있다" data-r data-rt="그림: [가상 도식] 만조. 말뚝과 배가 있는 바닷가에 물이 가득 차 있다"><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M40 156q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M150 180q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 160q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M60 214q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M230 216q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M460 200q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 232q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 176) rotate(0) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /><g data-fit><rect x="118" y="222" width="140" height="42" rx="10" class="k" style="fill:#fff"/><text x="188.0" y="252.4" font-size="26" text-anchor="middle" class="t">같은 위치</text></g><g data-fit><rect x="14" y="14" width="96" height="48" rx="10" class="k" style="fill:var(--raw)"/><text x="62.0" y="48.8" font-size="30" text-anchor="middle" class="w">만조</text></g></svg><div class="st" data-s="1"><svg class="fig" viewBox="0 0 540 277" width="565" height="290" role="img" aria-label="[가상 도식] 간조. 같은 위치의 바닷가에 물이 빠져 갯벌이 드러나 있다" data-r data-rt="그림: [가상 도식] 간조. 같은 위치의 바닷가에 물이 빠져 갯벌이 드러나 있다"><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M0 156Q140 144 270 158T540 150V300H0z" style="fill:#b69a76"/><path d="M150 158Q190 200 150 236T190 300" fill="none" style="stroke:#5aa6d6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><path d="M180 214Q250 226 300 300" fill="none" style="stroke:#5aa6d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="60" cy="196" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="96" cy="226" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="50" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="250" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="330" cy="214" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="350" cy="186" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="480" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="470" cy="230" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="260" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 200) rotate(14) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /><g data-fit><rect x="118" y="222" width="140" height="42" rx="10" class="k" style="fill:#fff"/><text x="188.0" y="252.4" font-size="26" text-anchor="middle" class="t">같은 위치</text></g><g data-fit><rect x="14" y="14" width="96" height="48" rx="10" class="k" style="fill:var(--raw)"/><text x="62.0" y="48.8" font-size="30" text-anchor="middle" class="w">간조</text></g></svg></div></div><p class="gloss" data-r><b>만조</b> = 바닷물이 가장 높이 들어온 때 · <b>간조</b> = 가장 낮게 빠진 때 · <b>조석</b> = 바닷물 높이가 오르내리는 일 · <b>물때</b> = 밀물과 썰물이 드는 때</p><p class="key st" data-s="2" data-r style="font-size:34px">갯벌이 보이는 정도는 물때와 지형 조건에 따라 달라질 수 있어요</p>
+</section>
+<section class="slide" id="lens" data-steps="3" data-act="1" aria-label="핵심 2 · 세 열쇠말">
+<div class="top"><span class="badge">핵심 2 · 세 열쇠말</span><span class="chip" data-r>영종도 바닷가를 다시 봐요</span></div>
+<h2 data-r="h">지리의 눈으로 보면 무엇이 보일까요?</h2>
+<div class="g c3 grow"><div class="pan mid"><span class="ico">📍</span><h3 data-r>위치</h3><p data-r><b>어디에 있나요?</b></p><p data-r>섬과 바다가 만나는 바닷가</p></div><div class="pan mid st" data-s=1><span class="ico">🗺️</span><h3 data-r>분포</h3><p data-r><b>어떻게 퍼져 있나요?</b></p><p data-r>갯벌이 넓은 곳도, 좁은 곳도 있어요</p></div><div class="pan mid st" data-s=2><span class="ico">🔁</span><h3 data-r>상호 작용</h3><p data-r><b>무엇이 서로 영향을 주나요?</b></p><p data-r>바닷물의 움직임, 땅의 모양, 찾아오는 사람</p></div></div><p class="gloss" data-r><b>경관</b> = 눈에 보이는 땅과 바다, 마을의 모습</p><p class="key st" data-s="3" data-r>같은 장소도 시간 조건에 따라 경관이 달라져요</p>
+</section>
+<section class="slide dark" id="fix" data-steps="3" data-act="1" aria-label="핵심 3 · 질문 고치기">
+<div class="top"><span class="badge">핵심 3 · 질문 고치기</span><span class="chip" data-r>버스 정류장으로 연습해요</span></div>
+<h2 data-r="h">궁금증은 어떻게 탐구 질문이 될까요?</h2>
+<div class="g grow" style="gap:12px;grid-auto-rows:1fr"><div class="pan" style="display:grid;grid-template-columns:210px 1fr;align-items:center;gap:24px;padding:10px 24px"><h3 data-r style="color:var(--main)">1 사실</h3><p data-r style="font-size:31px">아침에는 학교 앞 정류장 줄이 길고, 낮에는 텅 비어요.</p></div><div class="pan st" data-s=1 style="display:grid;grid-template-columns:210px 1fr;align-items:center;gap:24px;padding:10px 24px"><h3 data-r style="color:var(--main)">2 궁금증</h3><p data-r style="font-size:31px">왜 이 정류장만 아침에 붐빌까?</p></div><div class="pan st" data-s=2 style="display:grid;grid-template-columns:210px 1fr;align-items:center;gap:24px;padding:10px 24px"><h3 data-r style="color:var(--main)">3 탐구 질문</h3><p data-r style="font-size:31px">학교 앞과 시장 앞 정류장은 시간대에 따라 기다리는 사람 수가 어떻게 다를까?</p></div></div><p class="key st" data-s="3" data-r>사실 → 궁금증 → 탐구 질문, 자료로 답할 수 있게!</p>
+</section>
+<section class="slide" id="photo" data-steps="0" data-act="1" aria-label="실제 사진 예시(선택)">
+<div class="top"><span class="badge">실제 사진 예시(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<h2 data-r="h">진짜 사진으로 견주면 무엇을 볼까요?</h2>
+<div class="g c3 grow"><div class="pan mid"><span class="ico">📌</span><h3 data-r>어디서 찍었나요?</h3><p data-r>같은 위치, 같은 범위여야 견줄 수 있어요</p></div><div class="pan mid"><span class="ico">🕒</span><h3 data-r>언제 찍었나요?</h3><p data-r>조석 자료와 함께 보면 때를 짐작할 수 있어요</p></div><div class="pan mid"><span class="ico">🔍</span><h3 data-r>무엇이 달라졌나요?</h3><p data-r>달라진 것과 그대로인 것을 하나씩 찾아요</p></div></div><div class="row"><a class="btn" href="https://commons.wikimedia.org/wiki/File:Weston-super-Mare_tidal_range.jpg" target="_blank" rel="noopener">만조·간조 사진 보기 (외부 링크 · 새 창에서 열림)</a></div><p class="src" data-r>외부 링크 · 영국 웨스턴슈퍼메어 · CC BY-SA 3.0/GFDL · Geof Sheppard (Wikimedia Commons)</p>
+</section>
+<section class="slide dark" id="act" data-steps="0" data-act="2" aria-label="활동 · 질문 카드">
+<div class="top"><span class="badge">활동 · 질문 카드</span><span class="chip" data-r>짝 활동 · 12분</span></div>
+<h2 data-r="h">짝과 질문 카드 1장을 만들어요</h2>
+<div class="lr grow" style="--l:470px"><div><svg class="fig" viewBox="0 0 470 122" width="470" height="122" role="img" aria-label="[가상 도식] 만조와 간조의 같은 바닷가" data-r data-rt="그림: [가상 도식] 만조와 간조의 같은 바닷가"><g transform="translate(0 0) scale(0.43)" ><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M40 156q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M150 180q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 160q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M60 214q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M230 216q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M460 200q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 232q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 176) rotate(0) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /></g><g transform="translate(238 0) scale(0.43)" ><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M0 156Q140 144 270 158T540 150V300H0z" style="fill:#b69a76"/><path d="M150 158Q190 200 150 236T190 300" fill="none" style="stroke:#5aa6d6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><path d="M180 214Q250 226 300 300" fill="none" style="stroke:#5aa6d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="60" cy="196" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="96" cy="226" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="50" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="250" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="330" cy="214" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="350" cy="186" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="480" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="470" cy="230" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="260" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 200) rotate(14) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /></g><g data-fit><rect x="8" y="8" width="76" height="40" rx="10" class="k" style="fill:var(--raw)"/><text x="46.0" y="37.4" font-size="26" text-anchor="middle" class="w">만조</text></g><g data-fit><rect x="246" y="8" width="76" height="40" rx="10" class="k" style="fill:var(--raw)"/><text x="284.0" y="37.4" font-size="26" text-anchor="middle" class="w">간조</text></g></svg><div class="pan" style="flex:1;justify-content:space-evenly"><p class="tag">질문 카드</p><p data-r>👀 관찰 2개</p><p data-r>❓ 장소·시각을 묻는 질문 2개</p><p data-r>✏️ 고친 질문 1개 + 필요한 자료</p></div></div><div class="steps"><p data-r><b>STEP 1 · 관찰 (3분)</b> 두 모습에서 보이는 사실 2개를 적어요</p><p data-r><b>STEP 2 · 질문 (4분)</b> ‘왜 이 장소일까’, ‘왜 이 시각일까’를 묻는 질문 2개를 만들어요</p><p data-r><b>STEP 3 · 고치기 (5분)</b> 하나를 골라 고치고, 필요한 자료를 써요</p></div></div><p class="key" data-r>사실을 먼저, 까닭은 그다음에!</p>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>관찰 3분</span><span>질문 4분</span><span>고치기·자료 5분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">3:00</div>
+<svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M292 42v50M671 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 58) scale(0.95)" ><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-54" class="k nf"/><path d="M4-52L38-8H4z" class="k" style="fill:#fff"/></g></g></svg>
+<p class="tsum" data-r>관찰 2개 → ‘왜 이 장소·왜 이 시각’ 질문 2개 → 하나를 골라 고치고 필요한 자료 쓰기<br>남길 것: 질문 카드 1장</p>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
+</section>
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
+<p class="memo grow" data-r style="font-size:58px">지리 탐구는 “왜 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>여기</span></button>이고,<br>왜 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>지금</span></button>인가”에서 시작한다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<h2 data-r="h">만조·간조 해변 사진을 보고 만든 질문 중 자료로 탐구하기에 가장 알맞은 것은?</h2>
+<div class="qx grow"><svg class="fig" viewBox="0 0 470 320" width="470" height="320" role="img" aria-label="[가상 도식] 같은 위치의 해변 두 모습. 왼쪽 만조는 물이 가득 찬 해변, 오른쪽 간조는 갯벌이 드러난 해변" data-r data-rt="그림: [가상 도식] 같은 위치의 해변 두 모습. 왼쪽 만조는 물이 가득 찬 해변, 오른쪽 간조는 갯벌이 드러난 해변"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:#fff" /><text x="14" y="32" font-size="26" text-anchor="start" class="t">[가상 도식]</text><svg x="8" y="46" width="223" height="220" viewBox="40 0 304 300" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M40 156q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M150 180q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 160q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M60 214q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M230 216q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M460 200q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M330 232q14-10 28 0t28 0" fill="none" style="stroke:#e4f3fb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 176) rotate(0) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /></svg><svg x="239" y="46" width="223" height="220" viewBox="40 0 304 300" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="540" height="300" rx="0" style="fill:#dff0fa" /><circle cx="470" cy="46" r="24" style="fill:#ffd66b" /><path d="M0 126V96Q60 52 130 88T260 108L330 126z" style="fill:#7fa588"/><rect x="0" y="124" width="540" height="176" rx="0" style="fill:#5aa6d6" /><path d="M0 156Q140 144 270 158T540 150V300H0z" style="fill:#b69a76"/><path d="M150 158Q190 200 150 236T190 300" fill="none" style="stroke:#5aa6d6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><path d="M180 214Q250 226 300 300" fill="none" style="stroke:#5aa6d6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="60" cy="196" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="96" cy="226" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="50" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="250" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="330" cy="214" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="350" cy="186" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="480" cy="190" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="470" cy="230" rx="7" ry="3.5" style="fill:#7c6243"/><ellipse cx="260" cy="250" rx="7" ry="3.5" style="fill:#7c6243"/><path d="M0 270Q180 246 340 268T540 262V300H0z" style="fill:#efd9a7"/><g transform="translate(400 200) rotate(14) scale(0.8)"><path d="M-46 0H46L32 24H-32z" class="k" style="fill:var(--stamp)"/><path d="M0 0V-64" class="k nf"/><path d="M4-60L40-10H4z" class="k" style="fill:#fff"/></g><rect x="80" y="118" width="14" height="150" rx="3" class=k style="fill:#7a4a24" /><rect x="66" y="112" width="42" height="16" rx="4" class=k style="fill:#fff" /></svg><g data-fit><rect x="16" y="54" width="82" height="44" rx="10" class="k" style="fill:var(--raw)"/><text x="57.0" y="86.1" font-size="28" text-anchor="middle" class="w">만조</text></g><g data-fit><rect x="247" y="54" width="82" height="44" rx="10" class="k" style="fill:var(--raw)"/><text x="288.0" y="86.1" font-size="28" text-anchor="middle" class="w">간조</text></g><text x="235" y="302" font-size="28" text-anchor="middle" class="t">같은 위치</text><path d="M150.0 293.0L35.6 293.0" fill="none" style="stroke:var(--main)" stroke-width="6"/><path d="M20.0 293.0L35.6 302.7L35.6 283.3z" style="fill:var(--main)"/><path d="M320.0 293.0L434.4 293.0" fill="none" style="stroke:var(--main)" stroke-width="6"/><path d="M450.0 293.0L434.4 283.3L434.4 302.7z" style="fill:var(--main)"/></svg><div class="opts" id="opts"><button><b>①</b> <span>두 사진 중 어느 쪽이 진짜 모습일까?</span></button>
+<button><b>②</b> <span>이 해변은 옆 해변보다 아름다울까?</span></button>
+<button data-ok><b>③</b> <span>물때에 따라 갯벌이 드러나는 넓이는 얼마나 다를까?</span></button>
+<button><b>④</b> <span>물 높이로 촬영 시각을 분 단위까지 맞힐 수 있을까?</span></button>
+</div></div><div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ③</b> 물때를 확인하고 같은 위치·범위에서 촬영한 사진 또는 지도에서 갯벌 면적을 비교할 수 있다. 사진만으로 촬영 시각을 분 단위까지 알 수는 없다.</p></div>
+</section>
+<section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
+<div class="board grow" style="font-size:42px"><p data-r>① <em>같은 장소</em>도 시간 조건에 따라 경관이 달라질 수 있다</p><p class="st" data-s="1" data-r>② 사실→궁금증→<em>탐구 질문</em></p><p class="st" data-s="2" data-r>③ <em>왜 여기? 왜 지금?</em></p></div><p data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">처음에 든 손가락을 떠올려 봐요. 지금은 뭐라고 말할 수 있나요?</p>
+</section>
+<section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초 감상</span></div>
+<h2 data-r="h">낯선 길을 걷는 마음으로 들어요</h2>
+<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><path d="M96 118l36-14 36 14 36-14v78l-36 14-36-14-36 14z" fill="#fff" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M132 104v78M168 118v78" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M110 172q24-36 42-18t36-34" fill="none" stroke="var(--stamp)" stroke-width="6" stroke-dasharray="9 8" stroke-linecap="round"/></g></svg><div><span data-r>김동률 · 2008</span><strong data-r>출발</strong><p data-r>지도와 카메라를 챙겨 낯선 길을 걷는 노래예요</p><a class="btn" href="https://www.youtube.com/watch?v=xgvckGs6xhU" target="_blank" rel="noopener">공식 MV (외부 링크 · 새 창에서 열림)</a></div></div></div><p class="key" data-r>낯선 길에서 가장 먼저 궁금해지는 것은 무엇일까요?</p>
+</section>
+<section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
+<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>02차시 예고</span></div>
+<h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
+<div class="nx grow"><div><span data-r>02차시</span><strong data-r>나의 질문을 연구 계획으로 바꾸기</strong><p class="bub" data-r style="font-size:34px!important">“학교 주변의 그늘막은 정말 필요한 곳에 있을까?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:var(--sky)" /><rect x="0" y="230" width="470" height="90" rx="0" style="fill:#8d97a5" /><rect x="150" y="240" width="22" height="70" rx="0" style="fill:#fff" /><rect x="188" y="240" width="22" height="70" rx="0" style="fill:#fff" /><rect x="226" y="240" width="22" height="70" rx="0" style="fill:#fff" /><rect x="264" y="240" width="22" height="70" rx="0" style="fill:#fff" /><rect x="302" y="240" width="22" height="70" rx="0" style="fill:#fff" /><rect x="66" y="84" width="10" height="150" rx="0" class=k style="fill:#33404f" /><path d="M-10 104Q70 20 150 104z" class=k style="fill:var(--thread)" /><g transform="translate(50 232) scale(1.5)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g><g transform="translate(100 232) scale(1.5)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(390 232) scale(1.5)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g><g transform="translate(430 232) scale(1.5)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><circle cx="400" cy="60" r="34" class=k style="fill:#ffd66b" /></svg></div><p class="key" data-r>질문이 생겼으니, 이제 조사할 방법을 세울 차례예요</p>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 17</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+'use strict';
+const LESSON={"act": [["도입", "5분", 5], ["핵심", "20분", 20], ["활동", "12분", 12], ["정리", "8분", 8]], "min": [3, 4, 5], "head": ["두 모습에서 보이는 사실 2개를 적어요", "‘왜 이 장소·왜 이 시각’ 질문 2개를 만들어요", "하나를 골라 고치고 필요한 자료를 써요"], "done": "질문 카드 완성! 짝과 바꿔 읽어 봐요 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+const flat=s=>s.replace(/\s+/g,' ').trim();
+const say=t=>{$('#live').textContent=flat(t)};
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+const textOf=e=>flat(e.dataset.rt||(e instanceof SVGElement?e.textContent:e.innerText));
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;const text=textOf(e);
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 그림 이름표: 지금 보이는 단계까지만 화면 낭독기에 알려 준다 */
+function figures(){slides[cur].querySelectorAll('svg[role=img]').forEach(s=>s.setAttribute('aria-label',[s.dataset.rt,...[...s.querySelectorAll('[data-r]')].filter(seen).map(textOf)].join('. ')))}
+
+/* 이동 */
+LESSON.act.forEach(([n,m,f])=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def})}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s));
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;figures();mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)say(`${n+1}번째, ${slides[n].getAttribute('aria-label')}`)}
+function next(){if(step<+slides[cur].dataset.steps){step++;render();
+  say([...slides[cur].querySelectorAll('.st')].filter(e=>+e.dataset.s===step).map(e=>e.dataset.rt||[...e.querySelectorAll('[data-r]')].map(textOf).join('. ')||textOf(e)).join('. '))}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock')){figures();mirror()}});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('.can button,.chk button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+ const c=b.closest('.chk');if(c){const n=c.querySelectorAll('[aria-pressed=true]').length;$('#'+c.dataset.out).textContent=n?c.dataset.t.replace('#',n):c.dataset.def}}});
+$$('.chk').forEach(c=>$('#'+c.dataset.out).textContent=c.dataset.def);
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def;
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('[data-go]').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.go);go(slides.indexOf(s),+s.dataset.steps)});
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-pressed')!=='true';turn(b,o);say(b.innerText)});
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?'다시 가리기':b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';reveal(b,o);say(o?$$(b.dataset.show).map(textOf).join('. '):'다시 가렸어요')});
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>{const bs=$$('.blank');$('#mshow').textContent=bs.every(opened)?'다시 가리기':bs.length>1?'빈칸 모두 열기':'빈칸 열기'};
+const sayM=()=>say($$('.blank').filter(opened).map(b=>b.getAttribute('aria-label')).join('. ')||'빈칸을 가렸어요');
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM();sayM()});
+$('#mshow').onclick=()=>{memo(!$$('.blank').every(opened));sayM()};
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$$('[data-ans]').forEach(e=>e.toggleAttribute('hidden',!o));$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>{const o=$('#expl').hidden;quiz(o);say(o?$('#expl').textContent:'정답을 가렸어요')};
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 3단계 타이머: 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head,SUM=MIN.reduce((a,b)=>a+b,0);let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const fin=ph>2;$('#clock').textContent=fin?'끝!':mmss(left);
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'활동 완료':`STEP ${ph+1}`);
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/(SUM*6e4));
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-96,Math.max(0,8+r*1136-48))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+setInterval(()=>end&&tick(),250);tick();
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
