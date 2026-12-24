@@ -66,14 +66,11 @@
 | 차시 | 곡 | 링크 또는 검색어 |
 |---|---|---|
 | 07 | 버스커 버스커, 여수 밤바다 (2012) | https://www.youtube.com/watch?v=K2MFPTekyMM (검색어 `버스커 버스커 여수 밤바다`) |
-| 08 | 이적, 하늘을 달리다 (2003) | https://www.youtube.com/watch?v=SZyaDpPlSog |
-| 08 | Tracy Chapman, Fast Car (1988) | https://www.youtube.com/watch?v=AIOAlaACuv4 |
-| 09 | 김동률, 출발 (2008) | https://www.youtube.com/watch?v=xgvckGs6xhU |
-| 09 | Daft Punk, Harder, Better, Faster, Stronger (2001) | https://www.youtube.com/watch?v=x84m3YyO2oU |
-| 28 | 김광석, 바람이 불어오는 곳 (1994) | https://www.youtube.com/watch?v=V20kfzhjVw8 |
-| 28 | 이애란, 백세인생 (2015) | https://www.youtube.com/watch?v=WxOJFYkWAAk (검색어 `이애란 백세인생`) |
+| 08 | 뉴진스, ETA (2023) | https://www.youtube.com/watch?v=jOTfBlKSQYY (검색어 `뉴진스 ETA`) |
+| 09 | 이무진, 신호등 (2021) | https://www.youtube.com/watch?v=SK6Sm2Ki9tI (검색어 `이무진 신호등`) |
+| 28 | 최유리, 동네 | https://www.youtube.com/watch?v=u5HM8RKzf_Q (검색어 `최유리 동네`) |
 | 29 | 악뮤, 라면인건가 (2013) | https://www.youtube.com/watch?v=VvWD-DQGuvc (검색어 `악뮤 라면인건가`) |
-| 30 | Billy Joel, Allentown (1982, 음원) | https://www.youtube.com/watch?v=BopLuwJJEkY (검색어 `Billy Joel Allentown`) |
+| 30 | 에스파, Dirty Work (2025), 장면 관찰용 | https://www.youtube.com/watch?v=M2WTUoy4y6E (검색어 `에스파 Dirty Work`) |
 
 ## 출처와 계승
 
