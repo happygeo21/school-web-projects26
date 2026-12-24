@@ -498,7 +498,8 @@
     var art = M.artOf(recipe, choice);
     var notice = '';
     var own = art === 'own' ? (env.photos && env.photos[recipe.photoId]) || null : null;
-    var fallback = M.artOf(Object.assign({}, recipe, { art: 'auto' }), choice);
+    // 사진을 못 불러왔을 때는 실제 사진을 다시 고르지 않도록 추천 그림(opt.noPhoto)으로 돌린다
+    var fallback = M.artOf(Object.assign({}, recipe, { art: 'auto' }), choice, { noPhoto: true });
     var want = art === 'own' ? Promise.resolve(own)
       : art === 'real-photo' ? A.loadRemote(choice.photo && choice.photo.url)
       : A.loadScene(art);

@@ -125,6 +125,19 @@
     };
   }
 
+  // NASA 생일 관측 기록에는 같은 천체 이름이 여러 날에 배정돼 있다. 그런 날이면 카드 안내에 한 줄 적는다.
+  var HUBBLE_NAME_COUNT = (function () {
+    var c = {};
+    Object.keys(D.hubble || {}).forEach(function (k) {
+      var n = D.hubble[k] && D.hubble[k][0];
+      if (n) c[n] = (c[n] || 0) + 1;
+    });
+    return c;
+  })();
+  function hubbleDupNote(name) {
+    return HUBBLE_NAME_COUNT[name] > 1 ? 'NASA 공식 자료에서 같은 관측 사진이 여러 날에 배정된 천체입니다.' : '';
+  }
+
   // ---------------------------------------------------------------- 고를 이야기
   function buildChoices(r) {
     var key = dayKey(r);
@@ -183,11 +196,13 @@
     } else if (r.mode === 'hubble') {
       var h = hubbleOf(key, r);
       if (h) {
+        var dupNote = hubbleDupNote(h.name);
         add({
           badge: '허블 관측 기록', title: h.name, main: h.name, hubble: h,
           credit: '허블 우주망원경, ' + h.when + ' 관측',
           note: (h.yearUnsure ? '자료 안에서 관측 연도가 서로 달라 카드에는 연도를 쓰지 않습니다. ' : '') +
-            '관측 연도는 태어난 해가 아닙니다.' + (h.credit ? '' : ' 이 사진은 개별 크레딧이 자료에 없어 원본 확인이 필요합니다.'),
+            '관측 연도는 태어난 해가 아닙니다.' + (h.credit ? '' : ' 이 사진은 개별 크레딧이 자료에 없어 원본 확인이 필요합니다.') +
+            (dupNote ? ' ' + dupNote : ''),
           photo: { url: h.image, origin: 'NASA', credit: '사진: ' + (h.credit || 'NASA 허블 (개별 크레딧은 원본에서 확인)') },
           sources: h.links
         });
@@ -228,19 +243,20 @@
   // ---------------------------------------------------------------- 그림
   var SEASON_SCENE = { '봄': 'spring-blossom', '여름': 'summer-lighthouse', '가을': 'autumn-window', '겨울': 'snow-village' };
 
-  function artOf(r, choice) {
+  function artOf(r, choice, opt) {
     if (r.art !== 'auto') {
       // 실제 사진이 없는 이야기에서 '실제 사진'을 고르면 추천 그림을 쓴다
-      if (r.art === 'real-photo' && !(choice && choice.photo)) return autoArt(r, choice);
+      if (r.art === 'real-photo' && !(choice && choice.photo)) return autoArt(r, choice, opt);
       return r.art;
     }
-    return autoArt(r, choice);
+    return autoArt(r, choice, opt);
   }
-  function autoArt(r, choice) {
+  function autoArt(r, choice, opt) {
     if (choice && choice.art) return choice.art;
     if (r.mode === 'flower') return 'birthflower';
     if (r.mode === 'geo') return 'world';
-    if (r.mode === 'hubble') return 'stars';
+    // 허블 관측 기록 카드는 NASA 실제 사진이 기본 그림. 사진을 못 불러올 때(opt.noPhoto)는 별 그림.
+    if (r.mode === 'hubble') return choice && choice.photo && !(opt && opt.noPhoto) ? 'real-photo' : 'stars';
     if (r.mode === 'authors') return 'library-fox';
     if (r.mode === 'daily') return 'none';
     return SEASON_SCENE[season(dayKey(r))] || 'autumn-window';
