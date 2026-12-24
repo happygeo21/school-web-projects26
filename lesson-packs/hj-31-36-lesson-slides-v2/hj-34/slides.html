@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>전기는 어디에서 오는가? | 한국지리 탐구 34차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--leaf:#14603f;--pat:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 52px);--raw:#0c3550;--deep:#14507a;--main:#1766a0;--wash:#fff7ea;--sky:#c2e4f7;--thread:#ffb84d;--stamp:#a8400a;--ink:#0b2233;--shade:#b9771c;--board:#0f4164;--frame:#c07a2a;--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+
+/* 장 */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:28px 64px 28px;background:var(--wash)}
+.slide.on{display:flex}
+.slide>*{flex:none}
+.slide>*+*{margin-top:16px}
+.slide>.grow{flex:1;min-height:0}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.top{display:flex;align-items:center;gap:18px;min-height:46px}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.slide>h2{font-size:50px;margin-top:8px}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:13px 24px 15px;font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.gloss{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1.38}
+.gloss b{font-weight:900;color:var(--stamp)}.dark .gloss b{color:var(--thread)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:29px;line-height:1.2;padding:10px 26px;min-height:62px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap;letter-spacing:-.02em}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+svg text{font-family:inherit;font-weight:800;letter-spacing:-.02em}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.k{stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.nf{fill:none}
+.fig{display:block;border-radius:14px;flex:none}
+
+/* 표지 */
+.cover{padding-right:40px}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px}
+.cover h1{font-size:70px;line-height:1.16;margin-top:14px;max-width:610px}
+.cover .ask{margin-top:auto;align-self:flex-start;max-width:600px;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:38px;line-height:1.3;letter-spacing:-.035em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+.cover .art{position:absolute;right:40px;top:44px;margin:0}
+
+/* 목표 */
+.goals{display:grid;grid-template-columns:1fr 510px;gap:40px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;align-items:center;gap:22px;font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.035em}
+.goals li i{flex:none;width:66px;height:66px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:22px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:30px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:29px;font-weight:700;line-height:1.28;min-height:64px;padding:4px 6px;border-radius:8px;letter-spacing:-.03em}
+.can button::before,.chk button::before{content:"";flex:none;width:44px;height:44px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:32px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before,.chk button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+
+/* 고르기 */
+.vote{display:grid;gap:12px}
+.vote button{min-height:84px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:34px;font-weight:900;line-height:1.22;letter-spacing:-.035em;padding:8px 14px}
+.vote button[aria-pressed=true]{background:var(--main);color:#fff;border-style:solid}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;min-height:84px}
+.dark .react{color:var(--thread)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk button{display:flex;align-items:center;gap:18px;text-align:left;border:3px solid var(--thread);border-radius:12px;background:var(--deep);color:#fff;font-size:34px;font-weight:900;min-height:84px;padding:8px 20px;letter-spacing:-.03em}
+
+/* 칸 */
+.g{display:grid;gap:22px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.lr{display:grid;grid-template-columns:var(--l,560px) 1fr;gap:28px;align-items:stretch}
+.lr>div{display:flex;flex-direction:column;min-width:0;gap:14px}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.dark .pan.d{background:var(--deep);color:#fff}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.pan p,.pan li{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan p b{color:var(--stamp);font-weight:900}.pan.d p b,.pan.d h3{color:var(--thread)}
+.pan .ico{font-size:58px;line-height:1.15}
+.pan.mid{align-items:center;text-align:center;justify-content:center}
+.pan .tw{margin-top:auto}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:10px 18px 12px;font-size:28px!important;font-weight:900!important;line-height:1.32;letter-spacing:-.035em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.bub{align-self:flex-start;background:var(--wash);color:var(--ink);border:3px solid var(--main);border-radius:20px 20px 20px 4px;padding:8px 20px 10px;font-size:30px!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.3;max-width:100%}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:18px 20px;text-align:center;font-weight:900;letter-spacing:-.035em;line-height:1.3;font-size:40px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:64px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:30px;font-weight:800;line-height:1.4}.flip .b b{display:block;font-size:36px;font-weight:900;margin-bottom:6px}
+.flip[aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:12px 10px 14px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.035em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:46px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--main);color:#fff}
+.hint{min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+.fl{display:grid;align-items:stretch;gap:0}
+.fl>i{align-self:center;font-size:48px;font-weight:900;text-align:center}
+.fl>div{background:var(--raw);color:#fff;border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dark .fl>div{background:var(--deep)}
+.fl b{font-size:34px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}
+.fl p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+.steps{gap:12px!important;justify-content:space-between}
+.steps>*{background:#fff;color:var(--ink);border-radius:12px;padding:6px 18px 8px;border-left:10px solid var(--thread);font-size:28px;font-weight:700;line-height:1.32;letter-spacing:-.035em;flex:1;display:flex;flex-direction:column;justify-content:center}
+.steps b{font-size:30px;font-weight:900}
+.steps.wide{display:flex;flex-direction:column}.steps.wide>*{display:block;flex:none}.steps.wide b{margin-right:10px;color:var(--main)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin-left:-8px;margin-right:-8px}
+th,td{border-radius:10px;padding:9px 12px 11px;font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1.28;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}.dark th{background:var(--thread);color:var(--ink)}
+.tag{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:6px;padding:4px 14px 5px;font-size:26px!important;font-weight:900!important;line-height:1.25}
+.src{font-size:26px;font-weight:700;line-height:1.4;letter-spacing:-.025em}
+u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:var(--stamp)}
+.dark u{text-decoration-color:var(--thread)}
+
+.tri{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;color:var(--ink);border-radius:14px;overflow:hidden}
+.tri>div{padding:16px 24px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.tri>div+div{border-left:6px dashed var(--main)}
+.tri h3{font-size:36px;font-weight:900;letter-spacing:-.035em}.tri p{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.act td{font-size:26px;padding:8px 8px 10px;line-height:1.25}.act th{font-size:27px;padding:6px 8px 8px}
+#c2 table.act td{font-size:25px;padding:5px 4px 7px}#c2 table.act th{font-size:25px;padding:4px 4px 6px}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 20px;border-radius:8px;background:#fff;color:var(--raw);letter-spacing:-.03em}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.slide.timer>h2{font-size:42px}
+#clock{font-size:var(--ck,168px);font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+#bar{width:1152px;height:96px;margin-top:2px}
+.tsum{align-self:stretch;background:#fff;color:var(--ink);border-radius:12px;border:3px solid var(--main);padding:9px 18px 11px;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.38;margin-top:8px!important}
+.ctl{display:flex;gap:18px;margin-top:auto!important}
+
+/* 빈칸 */
+.memo{align-content:center;font-size:58px;font-weight:900;line-height:1.86;letter-spacing:-.035em}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:86px;padding:0 24px;margin:0 8px;position:relative;top:-5px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:52px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항: 왼쪽 줄기와 자료, 오른쪽 선지, 아래 해설 */
+.slide.quiz{padding:22px 40px 28px}
+.slide.quiz>*+*{margin-top:12px}
+.qx{display:grid;grid-template-columns:var(--ql,510px) 1fr;gap:18px;align-items:stretch}
+.qx>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.qx h2{font-size:var(--qs,28px);line-height:1.32;letter-spacing:-.04em}
+.qx .fig{margin-top:auto;margin-bottom:auto}
+.opts{display:grid!important;grid-auto-rows:1fr;gap:10px}
+.opts button{display:flex;align-items:center;gap:12px;text-align:left;padding:4px 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:var(--qo,27px);font-weight:700;letter-spacing:-.04em;line-height:1.3}
+.opts b{font-size:34px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{min-height:var(--qa,76px);display:flex;align-items:center}
+.ans .btn{position:absolute;top:20px;right:40px;min-height:50px;font-size:27px;padding:6px 26px}
+.ans p{font-size:var(--qe,26px);font-weight:700;line-height:1.34;letter-spacing:-.035em}
+.v3w .vote button{min-height:62px;font-size:31px;padding:4px 10px}
+.vote.v3 button{min-height:62px;font-size:31px;padding:4px 14px}
+.dc{background:#fff;border-radius:10px;border-left:10px solid var(--main);padding:7px 14px 9px;font-size:25px;font-weight:700;line-height:1.3;letter-spacing:-.04em}
+.dc b{color:var(--main);font-weight:900}
+
+/* 판서 */
+.board{background:var(--board);color:#fff;border:14px solid var(--frame);border-radius:8px;padding:0 40px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.songs{display:grid;gap:24px}
+.sg{background:var(--deep);border-radius:16px;padding:22px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.sg.one{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:center}
+.sg.one>div{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.sg span{font-size:29px;font-weight:700}
+.sg strong{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+.sg p{font-size:28px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.sg .find{border:3px dashed var(--thread);border-radius:10px;padding:7px 18px 9px;font-size:27px;align-self:flex-start}
+.sg .btn{align-self:flex-start;font-size:27px;white-space:normal;text-align:left;min-height:56px}
+.sg.half{padding:14px 26px;gap:7px}.sg.half .btn,.sg.half .find{font-size:26px;letter-spacing:-.045em;padding-left:16px;padding-right:16px}
+.nx{display:grid;grid-template-columns:1fr 470px;gap:34px;align-items:center}
+.nx>div{display:flex;flex-direction:column;gap:18px}
+.nx span{font-size:32px;font-weight:800}
+.nx strong{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+
+/* 조작 막대: 칸 길이 = 수업 시간 */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:max-content}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐04-04]</span></div>
+<p class="unit" data-r>Ⅳ. 환경과 지속가능성 탐구 · 34차시</p>
+<h1 data-r="h">전기는<br>어디에서 오는가?</h1>
+<p class="ask" data-r><small>오늘의 질문</small> 탄소중립 전기, 무엇으로<br>어디서 만들까?</p>
+<svg class="art fig" viewBox="0 0 560 568" width="560" height="568" aria-hidden="true"><rect x="0" y="0" width="560" height="568" rx="24" style="fill:#c2e4f7"/><rect x="0" y="378" width="560" height="190" rx="0" style="fill:#a9c98a"/><g transform="translate(450 96) scale(1.4)"><path d="M0 -40V-54" class="k" transform="rotate(0)"/><path d="M0 -40V-54" class="k" transform="rotate(45)"/><path d="M0 -40V-54" class="k" transform="rotate(90)"/><path d="M0 -40V-54" class="k" transform="rotate(135)"/><path d="M0 -40V-54" class="k" transform="rotate(180)"/><path d="M0 -40V-54" class="k" transform="rotate(225)"/><path d="M0 -40V-54" class="k" transform="rotate(270)"/><path d="M0 -40V-54" class="k" transform="rotate(315)"/><circle cx="0" cy="0" r="30" class="k" style="fill:#ffc83d"/></g><path d="M0 400Q140 350 280 392T560 370V568H0z" style="fill:#8db96e"/><g transform="translate(90 400) scale(1.7)"><path d="M-6 0L-3-98H3L6 0z" class="k" style="fill:#fff"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(0)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(120)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(240)"/><circle cx="0" cy="-100" r="6" class="k" style="fill:#fff"/></g><g transform="translate(200 390) scale(1.3)"><path d="M-6 0L-3-98H3L6 0z" class="k" style="fill:#fff"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(0)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(120)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(240)"/><circle cx="0" cy="-100" r="6" class="k" style="fill:#fff"/></g><g transform="translate(110 520) scale(1.2)"><path d="M0-24V0M-22 0H22" fill="none" style="stroke:var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-52-22L-36-74H56L40-22z" class="k" style="fill:#1d4f91"/><path d="M-44-48H48M-12-74L-28-22M22-74L6-22" fill="none" style="stroke:#cfe6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(300 500) scale(1.6)"><path d="M-26 0L-8-96H8L26 0M-20-32H20M-14-64H14M-20-32L14-64M20-32L-14-64M-40-78H40M-32-94H32" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M364 376Q420 420 470 400M364 350Q420 390 470 380" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(470 520) scale(1.7)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:#a8400a"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><circle cx="470" cy="466" r="12" class="k" style="fill:#ffd84a"/></svg>
+</section>
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
+<p class="gloss" data-r>발전원의 장점·부담을 비교해 정책 조합을 제안하고, 생산지와 소비지가 나누는 부담을 말한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>발전원의 장점과 부담을 같은 기준으로 견줘요.</span></li><li><i>2</i><span data-r>두 발전원을 골라 조합하고 근거를 말해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>전기가 오는 흐름 말하기</button><button>발전원의 장점·부담 견주기</button><button>조합의 근거와 한계 말하기</button></div></div><p class="src" data-r>성취기준 [12한탐04-04] 에너지 자원의 특성과 발전원의 장점·부담을 비교해 정책 조합 제안</p>
+</section>
+<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 스위치 켜기">
+<div class="top"><span class="badge">도입 · 스위치 켜기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">스위치를 켜면 무슨 일이 생길까요?</h2>
+<div class="lr grow" style="--l:500px"><svg class="fig" viewBox="0 0 500 306" width="500" height="306" role="img" aria-label="스위치를 켜자 전구에 불이 들어온다" data-r data-rt="그림: 스위치를 켜자 전구에 불이 들어온다"><rect x="0" y="0" width="500" height="306" rx="0" style="fill:#0f4164"/><circle cx="180" cy="130" r="104" style="fill:#1766a0"/><g transform="translate(180 220) scale(1.9)"><path d="M-18-20Q-40-44-26-70a36 36 0 0 1 52 0Q40-44 18-20z" class="k" style="fill:#ffd84a"/><rect x="-14" y="-20" width="28" height="18" rx="4" class="k" style="fill:#b9c0c6"/><path d="M-10-46l10 10 10-10M0-36V-20" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="340" y="90" width="96" height="130" rx="12" class="k" style="fill:#fff"/><rect x="364" y="116" width="48" height="78" rx="8" class="k" style="fill:var(--sky)"/><rect x="364" y="116" width="48" height="40" rx="8" class="k" style="fill:var(--thread)"/><path d="M218 214Q280 260 340 180" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="388" y="262" font-size="34" text-anchor="middle" class="w">딸깍!</text></svg><div style="justify-content:center"><p data-r style="font-size:31px;font-weight:800;line-height:1.36;letter-spacing:-.03em">스위치를 켠다. “이 전기, 어디서 왔을까?”</p><div class="vote" data-out="v1" data-def="떠오르는 곳을 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 콘센트 너머에는 무엇이 있을까요? 몇 장 뒤에!">🔌 벽 속 콘센트</button><button data-t="오! 그곳에는 무엇이 필요할까요? 몇 장 뒤에!">🏭 멀리 있는 발전소</button></div></div></div><p class="react" id="v1" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><p class="key st" data-s="1" data-r>전기는 내가 쓰지만, 부담은 다른 곳에 있을 수 있어요</p>
+</section>
+<section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
+<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<h2 data-r="h">공연 무대에 전기가 모자라면?</h2>
+<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#0f4164"/><rect x="40" y="210" width="340" height="60" rx="8" class="k" style="fill:#a8400a"/><path d="M100 40L40 210H180z" style="fill:#ffd84a"/><path d="M320 40L240 210H380z" style="fill:#ffd84a"/><g transform="translate(210 214) scale(1.3)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:#1766a0"/><circle cx="0" cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><text x="330" y="150" font-size="60" text-anchor="middle" class="t">⚡</text><text x="90" y="150" font-size="50" text-anchor="middle" class="t">🎸</text></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「전기는 어디에서 오는가?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">공연 무대에 모자란 전기를 새 송전선, 도시 지붕 태양광, 아껴 쓰기로 채워 보며 발전지·소비지 불일치와 송전·분산형 전원을 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-04" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+</section>
+<section class="slide dark" id="meme" data-steps="3" data-act="0" aria-label="도입 · 발전원 조별 과제">
+<div class="top"><span class="badge">도입 · 발전원 조별 과제</span><span class="chip" data-r>짝과 읽어 봐요</span></div>
+<h2 data-r="h">발전원끼리 조별 과제를 한다면?</h2>
+<div class="lr grow" style="--l:430px"><svg class="fig" viewBox="0 0 430 370" width="430" height="370" role="img" aria-label="구름에 가린 해 아래에 태양광 판, 풍력 발전기, 원자력 발전소가 모여 있다" data-r data-rt="그림: 구름에 가린 해 아래에 태양광 판, 풍력 발전기, 원자력 발전소가 모여 있다"><rect x="0" y="0" width="430" height="370" rx="0" style="fill:#c2e4f7"/><rect x="0" y="280" width="430" height="90" rx="0" style="fill:#a9c98a"/><g transform="translate(110 90) scale(1)"><path d="M0 -40V-54" class="k" transform="rotate(0)"/><path d="M0 -40V-54" class="k" transform="rotate(45)"/><path d="M0 -40V-54" class="k" transform="rotate(90)"/><path d="M0 -40V-54" class="k" transform="rotate(135)"/><path d="M0 -40V-54" class="k" transform="rotate(180)"/><path d="M0 -40V-54" class="k" transform="rotate(225)"/><path d="M0 -40V-54" class="k" transform="rotate(270)"/><path d="M0 -40V-54" class="k" transform="rotate(315)"/><circle cx="0" cy="0" r="30" class="k" style="fill:#ffc83d"/></g><g transform="translate(150 96) scale(1.1)"><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#fff"/></g><g transform="translate(110 320) scale(1)"><path d="M0-24V0M-22 0H22" fill="none" style="stroke:var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-52-22L-36-74H56L40-22z" class="k" style="fill:#1d4f91"/><path d="M-44-48H48M-12-74L-28-22M22-74L6-22" fill="none" style="stroke:#cfe6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(230 320) scale(1.3)"><path d="M-6 0L-3-98H3L6 0z" class="k" style="fill:#fff"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(0)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(120)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(240)"/><circle cx="0" cy="-100" r="6" class="k" style="fill:#fff"/></g><g transform="translate(350 320) scale(1)"><path d="M-44 0Q-26-50-34-92H14Q6-50 24 0z" class="k" style="fill:#e8edf1"/><path d="M26 0V-40a24 24 0 0 1 48 0V0z" class="k" style="fill:#dfe6eb"/><path d="M-30-100q-14-22 8-26q14-16 28 0q22 2 8 26z" class="k" style="fill:#fff"/></g></svg><div class="pan" style="justify-content:space-evenly;padding:14px 32px"><p class="bub" data-r style="font-size:36px!important">“오늘 발표 준비, 다 됐죠?”</p><p class="bub me st" data-s="1" data-r style="font-size:36px!important">“흐려서 오늘은 조금만.”</p><p class="bub st" data-s="2" data-r style="font-size:36px!important">“그럼 오늘은 우리가 더 할게요.”</p></div></div><p class="key st" data-s="3" data-r>날씨에 따라 달라지니, 서로 채워 줄 조합이 필요해요</p>
+</section>
+<section class="slide" id="c1" data-steps="2" data-act="1" aria-label="핵심 1 · 전기가 오는 흐름">
+<div class="top"><span class="badge">핵심 1 · 전기가 오는 흐름</span><span class="chip" data-r>[개념 도식] 교과서에서도 찾아봐요</span></div>
+<h2 data-r="h">전기는 어떤 단계를 거쳐 올까요?</h2>
+<svg class="fig" viewBox="0 0 1152 268" width="1152" height="268" role="img" aria-label="[개념 도식] 1차 에너지원: 햇빛·바람·석탄·우라늄처럼 자연에서 얻어요" data-r data-rt="그림: [개념 도식] 1차 에너지원: 햇빛·바람·석탄·우라늄처럼 자연에서 얻어요"><rect x="0" y="0" width="1152" height="268" rx="14" style="fill:#fff"/><rect x="20" y="24" width="300" height="226" rx="14" class="k" style="fill:var(--sky)"/><text x="170" y="66" font-size="34" text-anchor="middle" class="t">1차 에너지원</text><text x="95" y="140" font-size="50" text-anchor="middle" class="t">☀️</text><text x="170" y="140" font-size="50" text-anchor="middle" class="t">🌬️</text><text x="245" y="140" font-size="50" text-anchor="middle" class="t">🪨</text><text x="170" y="204" font-size="26" text-anchor="middle" class="t">햇빛·바람·석탄·우라늄</text><text x="170" y="238" font-size="26" text-anchor="middle" class="t">자연에서 얻어요</text><g class="st" data-s="1" data-r data-rt="화살표. 에너지 전환(발전): 발전소에서 전기로 바꿔요"><path d="M332 146L390 146" fill="none" style="stroke:var(--stamp)" stroke-width="10" stroke-linecap="round"/><path d="M412 146L390 162 390 130z" style="fill:var(--stamp)"/><rect x="424" y="24" width="310" height="226" rx="14" class="k" style="fill:var(--thread)"/><text x="579" y="66" font-size="34" text-anchor="middle" class="t">에너지 전환(발전)</text><g transform="translate(510 190) scale(0.68)"><path d="M-6 0L-3-98H3L6 0z" class="k" style="fill:#fff"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(0)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(120)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(240)"/><circle cx="0" cy="-100" r="6" class="k" style="fill:#fff"/></g><g transform="translate(620 190) scale(0.8)"><path d="M-44 0Q-26-50-34-92H14Q6-50 24 0z" class="k" style="fill:#e8edf1"/><path d="M26 0V-40a24 24 0 0 1 48 0V0z" class="k" style="fill:#dfe6eb"/><path d="M-30-100q-14-22 8-26q14-16 28 0q22 2 8 26z" class="k" style="fill:#fff"/></g><text x="579" y="232" font-size="28" text-anchor="middle" class="t">전기로 바꿔요</text></g><g class="st" data-s="2" data-r data-rt="화살표. 전력 소비: 집·학교·공장에서 전기를 써요"><path d="M746 146L804 146" fill="none" style="stroke:var(--stamp)" stroke-width="10" stroke-linecap="round"/><path d="M826 146L804 162 804 130z" style="fill:var(--stamp)"/><rect x="838" y="24" width="294" height="226" rx="14" class="k" style="fill:var(--sky)"/><text x="985" y="66" font-size="34" text-anchor="middle" class="t">전력 소비</text><g transform="translate(910 180) scale(1.1)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g><g transform="translate(1050 184) scale(1)"><path d="M-18-20Q-40-44-26-70a36 36 0 0 1 52 0Q40-44 18-20z" class="k" style="fill:#ffd84a"/><rect x="-14" y="-20" width="28" height="18" rx="4" class="k" style="fill:#b9c0c6"/><path d="M-10-46l10 10 10-10M0-36V-20" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="985" y="232" font-size="28" text-anchor="middle" class="t">집·학교·공장에서 써요</text></g></svg><p class="gloss" data-r><b>1차 에너지원</b> = 자연에서 얻은 그대로의 에너지 · <b>전력 소비</b> = 전기를 쓰는 일</p><p class="gloss" data-r><b>에너지 전환(발전)</b> = 1차 에너지원을 전기로 바꾸는 일</p><p class="key st" data-s="2" data-r>1차 에너지원 → 에너지 전환(발전) → 전력 소비</p>
+</section>
+<section class="slide dark" id="c2" data-steps="3" data-act="1" aria-label="핵심 2 · 발전원 카드">
+<div class="top"><span class="badge">핵심 2 · 발전원 카드</span><span class="chip" data-r>숫자 대신 특징으로 견줘요</span></div>
+<h2 data-r="h">같은 기준으로 보면 무엇이 다를까요?</h2>
+<table class="act grow" style="height:0"><tr data-r><th>발전원</th><th>단가</th><th>탄소배출</th><th>에너지 자립</th><th>입지와 지역 부담</th></tr><tr data-r data-rt="태양광: 단가 설치비 듦·연료비 없음, 탄소배출 발전 때 없음, 에너지 자립 국내 햇빛, 입지와 지역 부담 햇볕·넓은 땅"><td>☀️ 태양광</td><td>설치비 듦·연료비 없음</td><td>발전 때 없음</td><td>국내 햇빛</td><td>햇볕·넓은 땅</td></tr><tr data-r data-rt="풍력: 단가 설치비 듦·연료비 없음, 탄소배출 발전 때 없음, 에너지 자립 국내 바람, 입지와 지역 부담 바람·경관" class="st" data-s="1"><td>🌬️ 풍력</td><td>설치비 듦·연료비 없음</td><td>발전 때 없음</td><td>국내 바람</td><td>바람·경관</td></tr><tr data-r data-rt="원자력: 단가 건설비 큼·연료비 적음, 탄소배출 발전 때 없음, 에너지 자립 연료 수입, 입지와 지역 부담 안전·폐기물" class="st" data-s="2"><td>⚛️ 원자력</td><td>건설비 큼·연료비 적음</td><td>발전 때 없음</td><td>연료 수입</td><td>안전·폐기물</td></tr><tr data-r data-rt="화력: 단가 건설비는 원자력보다 적음·연료값 따라 변함, 탄소배출 발전 때 많음, 에너지 자립 연료 주로 수입, 입지와 지역 부담 연료 운반·대기" class="st" data-s="3"><td>🔥 화력</td><td>건설비는 원자력보다 적음·연료값 따라 변함</td><td>발전 때 많음</td><td>연료 주로 수입</td><td>연료 운반·대기</td></tr></table><p class="gloss" data-r><b>단가</b> = 전기를 같은 양 만드는 데 드는 값(짓는 값+연료비) · <b>에너지 자립</b> = 다른 나라에 덜 기대기 · <b>입지</b> = 들어설 자리</p><p class="key st" data-s="3" data-r>장점만 있는 발전원도, 부담만 있는 발전원도 없어요</p>
+</section>
+<section class="slide" id="c3" data-steps="3" data-act="1" aria-label="핵심 3 · 약점과 조합">
+<div class="top"><span class="badge">핵심 3 · 약점과 조합</span><span class="chip" data-r>발전원마다 약한 날이 달라요</span></div>
+<h2 data-r="h">흐린 날엔? 연료가 끊기면?</h2>
+<div class="g c3 grow"><div class="pan mid"><span class="ico">🌥️</span><h3 data-r>흐린 날엔?</h3><p data-r>태양광은 발전량이 줄어요. 바람이 멎으면 풍력도 줄어요</p></div><div class="pan mid st" data-s="1"><span class="ico">🚢</span><h3 data-r>연료가 끊기면?</h3><p data-r>원자력과 화력은 날씨의 영향은 적지만 수입 연료에 기대요</p></div><div class="pan mid st" data-s="2"><span class="ico">🤝</span><h3 data-r>둘을 섞으면?</h3><p data-r>한쪽이 약한 날을 다른 쪽이 채워 줄 수 있어요</p></div></div><p class="gloss" data-r><b>변동성</b> = 날씨와 시간에 따라 발전량이 달라지는 성질</p><p class="key st" data-s="3" data-r>정답 조합은 하나가 아니에요. 근거와 한계를 함께 말해요</p>
+</section>
+<section class="slide dark" id="c4" data-steps="3" data-act="1" aria-label="핵심 4 · 부담 나누기">
+<div class="top"><span class="badge">핵심 4 · 부담 나누기</span><span class="chip" data-r>[개념 도식] 만드는 곳과 쓰는 곳</span></div>
+<h2 data-r="h">어떤 부담을 나누어야 할까요?</h2>
+<p data-r style="font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em">“전기를 쓰는 곳과 발전소가 있는 곳은 어떤 부담을 나누어야 할까?”</p><svg class="fig" viewBox="0 0 1152 190" width="1152" height="190" role="img" aria-label="[개념 도식] 생산지: 경관·안전·환경 부담" data-r data-rt="그림: [개념 도식] 생산지: 경관·안전·환경 부담"><rect x="0" y="0" width="1152" height="190" rx="14" style="fill:#fff"/><rect x="16" y="14" width="340" height="162" rx="12" class="k" style="fill:#e3f3d8"/><text x="110" y="56" font-size="32" text-anchor="middle" class="t">생산지</text><text x="110" y="98" font-size="26" text-anchor="middle" class="t">경관·안전</text><text x="110" y="130" font-size="26" text-anchor="middle" class="t">환경 부담</text><g transform="translate(230 164) scale(0.75)"><path d="M-6 0L-3-98H3L6 0z" class="k" style="fill:#fff"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(0)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(120)"/><path d="M0 0Q12-34 0-62Q-9-30 0 0" class="k" style="fill:#fff" transform="translate(0 -100) rotate(240)"/><circle cx="0" cy="-100" r="6" class="k" style="fill:#fff"/></g><g transform="translate(300 164) scale(0.7)"><path d="M-44 0Q-26-50-34-92H14Q6-50 24 0z" class="k" style="fill:#e8edf1"/><path d="M26 0V-40a24 24 0 0 1 48 0V0z" class="k" style="fill:#dfe6eb"/><path d="M-30-100q-14-22 8-26q14-16 28 0q22 2 8 26z" class="k" style="fill:#fff"/></g><g class="st" data-s="1" data-r data-rt="화살표. 송전: 송전선이 지나는 지역의 부담"><path d="M366 120L424 120" fill="none" style="stroke:var(--stamp)" stroke-width="10" stroke-linecap="round"/><path d="M446 120L424 136 424 104z" style="fill:var(--stamp)"/><g transform="translate(508 170) scale(1.15)"><path d="M-26 0L-8-96H8L26 0M-20-32H20M-14-64H14M-20-32L14-64M20-32L-14-64M-40-78H40M-32-94H32" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><text x="660" y="56" font-size="32" text-anchor="middle" class="t">송전</text><text x="660" y="98" font-size="26" text-anchor="middle" class="t">송전선이 지나는</text><text x="660" y="130" font-size="26" text-anchor="middle" class="t">지역의 부담</text><path d="M758 120L802 120" fill="none" style="stroke:var(--stamp)" stroke-width="10" stroke-linecap="round"/><path d="M824 120L802 136 802 104z" style="fill:var(--stamp)"/></g><g class="st" data-s="2" data-r data-rt="소비지: 전기를 많이 쓰는 곳"><rect x="832" y="14" width="304" height="162" rx="12" class="k" style="fill:var(--sky)"/><text x="925" y="56" font-size="32" text-anchor="middle" class="t">소비지</text><text x="925" y="98" font-size="26" text-anchor="middle" class="t">전기를 많이</text><text x="925" y="130" font-size="26" text-anchor="middle" class="t">쓰는 곳</text><g transform="translate(1064 164) scale(1)"><rect x="-36.0" y="-124" width="72" height="124" rx="0" class="k" style="fill:#1766a0"/><rect x="-30.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="-30.0" y="-60" width="12" height="14" style="fill:#ffe08a"/><rect x="-30.0" y="-34" width="12" height="14" style="fill:#ffe08a"/><rect x="-6.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="-6.0" y="-86" width="12" height="14" style="fill:#ffe08a"/><rect x="-6.0" y="-34" width="12" height="14" style="fill:#ffe08a"/><rect x="18.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="18.0" y="-86" width="12" height="14" style="fill:#ffe08a"/><rect x="18.0" y="-60" width="12" height="14" style="fill:#ffe08a"/></g></g></svg><p class="gloss" data-r><b>송전</b> = 만든 전기를 먼 곳까지 보내는 일 · <b>생산지</b> = 전기를 만드는 곳 · <b>소비지</b> = 전기를 쓰는 곳</p><p class="gloss" data-r><b>탄소중립</b> = 탄소를 내보내는 양과 흡수·제거하는 양을 맞춰 더하지 않는 것</p><p class="tw st" data-s="3" data-r>송전과 지역별 부담을 나누는 것은 이미 다 이뤄진 현실이 아니라 정책적으로 지향하는 과제예요. 다른 공급원·저장 조건이 없으면 공급 계획이 필요해요.</p>
+</section>
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 · 발전원 조합">
+<div class="top"><span class="badge">활동 · 발전원 조합</span><span class="chip" data-r>4인 모둠 · 12분 · 확인 문항의 솔빛시·한들시와는 별개의 자료예요</span></div>
+<h2 data-r="h">발전원 카드 2장을 조합해요</h2>
+<div class="g c4 grow" style="gap:14px"><div class="pan mid" style="padding:10px;gap:2px"><span class="ico">☀️</span><h3 data-r>A 태양광</h3><p data-r>일사·부지·연료비 없음</p></div><div class="pan mid" style="padding:10px;gap:2px"><span class="ico">🌬️</span><h3 data-r>B 풍력</h3><p data-r>바람·경관·연료비 없음</p></div><div class="pan mid" style="padding:10px;gap:2px"><span class="ico">⚛️</span><h3 data-r>C 원자력</h3><p data-r>안전·폐기물·발전 때 탄소 없음</p></div><div class="pan mid" style="padding:10px;gap:2px"><span class="ico">🔥</span><h3 data-r>D 화력</h3><p data-r>배출·연료·날씨 영향 적음</p></div></div><div class="g c3" style="gap:14px"><div class="steps" style="display:flex"><p data-r><b>STEP 1 · 장점·부담 (4분)</b> 카드 1장씩 맡아 하나씩 말하기</p></div><div class="steps" style="display:flex"><p data-r><b>STEP 2 · 2장 조합 (5분)</b> 함께 쓸 2장과 근거 쓰기</p></div><div class="steps" style="display:flex"><p data-r><b>STEP 3 · 생산지 지원 (3분)</b> 주체·재원·한계 쓰기</p></div></div><p class="gloss" data-r><b>일사</b> = 땅에 닿는 햇볕 · <b>재원</b> = 쓸 돈이 나오는 곳</p><p class="key" data-r style="font-size:34px">어느 조합이든 좋아요. 근거와 한계를 함께 말해요</p>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>장점·부담 4분</span><span>조합·근거 5분</span><span>주체·재원·한계 3분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">4:00</div>
+<svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M387 42v50M860 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 86) scale(0.8)"><path d="M-18-20Q-40-44-26-70a36 36 0 0 1 52 0Q40-44 18-20z" class="k" style="fill:#ffd84a"/><rect x="-14" y="-20" width="28" height="18" rx="4" class="k" style="fill:#b9c0c6"/><path d="M-10-46l10 10 10-10M0-36V-20" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
+<p class="tsum" data-r>A 태양광(일사·부지·연료비 없음) / B 풍력(바람·경관·연료비 없음) / C 원자력(안전·폐기물·발전 때 탄소 없음) / D 화력(배출·연료·날씨 영향 적음)<br>장점·부담 → 2장 조합과 근거 → 생산지 지원의 주체·재원·한계</p>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
+</section>
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
+<p class="memo grow" data-r style="font-size:56px">전력의 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>생산지</span></button>와 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>소비지</span></button>가<br>다르면 송전과 지역별 부담을<br>고려한다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz" style="--qs:27px;--qo:28px;--qe:25px;--qa:102px" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<div class="qx grow"><div><h2 data-r="h">[가상 자료, 연간 GWh — 다른 지역에서 들여오거나 저장하는 전력은 없다고 가정] 발전량/예상 전력 수요량: 솔빛시 80/20, 한들시 10/70. 옳은 것은?</h2><svg class="fig" viewBox="0 0 510 236" width="510" height="236" role="img" aria-label="[가상 자료] 도시 카드 두 장. 솔빛시: 발전량 80GWh, 예상 전력 수요량 20GWh. 한들시: 발전량 10GWh, 예상 전력 수요량 70GWh" data-r data-rt="그림: [가상 자료] 도시 카드 두 장. 솔빛시: 발전량 80GWh, 예상 전력 수요량 20GWh. 한들시: 발전량 10GWh, 예상 전력 수요량 70GWh"><rect x="0" y="0" width="510" height="236" rx="10" style="fill:#fff"/><text x="10" y="26" font-size="25" text-anchor="start" class="t">[가상 자료] 연간</text><rect x="4" y="36" width="248" height="144" rx="10" class="k" style="fill:var(--wash)"/><path d="M4 76V46Q4 36 14 36H242Q252 36 252 46V76z" class="k" style="fill:var(--main)"/><text x="128" y="66" font-size="27" text-anchor="middle" class="w">솔빛시</text><text x="14" y="106" font-size="24" text-anchor="start" class="t">발전량</text><text x="242" y="106" font-size="25" text-anchor="end" class="t">80GWh</text><text x="14" y="138" font-size="24" text-anchor="start" class="t">예상 전력 수요량</text><text x="242" y="170" font-size="25" text-anchor="end" class="t">20GWh</text><rect x="258" y="36" width="248" height="144" rx="10" class="k" style="fill:var(--wash)"/><path d="M258 76V46Q258 36 268 36H496Q506 36 506 46V76z" class="k" style="fill:var(--main)"/><text x="382" y="66" font-size="27" text-anchor="middle" class="w">한들시</text><text x="268" y="106" font-size="24" text-anchor="start" class="t">발전량</text><text x="496" y="106" font-size="25" text-anchor="end" class="t">10GWh</text><text x="268" y="138" font-size="24" text-anchor="start" class="t">예상 전력 수요량</text><text x="496" y="170" font-size="25" text-anchor="end" class="t">70GWh</text><g data-ans hidden><rect x="4" y="184" width="502" height="48" rx="10" class="k" style="fill:#14603f"/><text x="255" y="217" font-size="26" text-anchor="middle" class="w">솔빛시 60GWh 남음 · 한들시 60GWh 부족</text></g></svg></div><div class="opts" id="opts"><button><b>①</b> <span>솔빛시는 발전량도 예상 전력 수요량도 한들시보다 많다.</span></button>
+<button><b>②</b> <span>한들시는 발전량이 예상 전력 수요량보다 더 많다고 본다.</span></button>
+<button><b>③</b> <span>두 도시 모두 예상 전력 수요량만큼 전력을 발전한다.</span></button>
+<button data-ok><b>④</b> <span>한들시는 예상 전력 수요량이 자체 발전량보다 60GWh 많다.</span></button>
+</div></div><div class="ans"><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ④</b> 한들시는 예상 전력 수요량 70에서 발전량 10을 빼면 60GWh가 모자라고, 솔빛시는 발전량 80에서 수요 20을 빼면 60GWh가 남는다. 수요는 실제 소비량이 아니라 충족 여부를 보기 전 예상 수요이며, 다른 공급원·저장 조건이 없으므로 두 지역 사이의 송전 같은 공급 계획이 필요하다.</p><button class="btn" id="qshow">정답 확인</button></div>
+</section>
+<section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
+<div class="board grow" style="font-size:44px"><p data-r>① <em>1차 에너지원→에너지 전환(발전)→전력 소비</em></p><p class="st" data-s="1" data-r>② <em>장점+부담</em></p><p class="st" data-s="2" data-r>③ <em>생산지≠소비지</em></p></div><p data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">처음에 켠 스위치를 떠올려 봐요. 이제 그 전기가 온 길을 말할 수 있나요?</p>
+</section>
+<section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초 감상</span></div>
+<h2 data-r="h">맑은 하늘과 태양광을 떠올리며 들어요</h2>
+<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><g transform="translate(150 150) scale(1)"><path d="M0 -40V-54" class="k" transform="rotate(0)"/><path d="M0 -40V-54" class="k" transform="rotate(45)"/><path d="M0 -40V-54" class="k" transform="rotate(90)"/><path d="M0 -40V-54" class="k" transform="rotate(135)"/><path d="M0 -40V-54" class="k" transform="rotate(180)"/><path d="M0 -40V-54" class="k" transform="rotate(225)"/><path d="M0 -40V-54" class="k" transform="rotate(270)"/><path d="M0 -40V-54" class="k" transform="rotate(315)"/><circle cx="0" cy="0" r="30" class="k" style="fill:#ffc83d"/></g></g></svg><div><span data-r>ELO · 1977</span><strong data-r>Mr. Blue Sky</strong><p data-r>파랗게 갠 하늘 아래, 태양광은 신나겠죠?</p><p class="find" data-r>🔎 검색어: ELO Mr. Blue Sky</p><div class="row" style="gap:16px"><a class="btn" href="https://www.youtube.com/watch?v=aQUlA8Hcv4s" target="_blank" rel="noopener">영상 보기 (외부 링크 · 새 창에서 열림)</a></div></div></div></div><p class="key" data-r>내일 하늘이 흐리다면, 어떤 발전원이 도와줄까요?</p>
+</section>
+<section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
+<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>35차시 예고</span></div>
+<h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
+<div class="nx grow"><div><span data-r>35차시</span><strong data-r>가깝고도 먼<br>국토의 공간</strong><p class="bub" data-r style="font-size:34px!important">“북한의 자연과 지역 특성은 협력에 어떤 영향을 줄까?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:#dfeadf"/><path d="M0 210L90 80 170 190 260 60 370 200 470 110V320H0z" class="k" style="fill:#6b9a70"/><path d="M0 230H470V320H0z" class="k" style="fill:#cfd9a0"/><path d="M20 282H200M270 282H450" fill="none" style="stroke:var(--ink)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 270v24M60 270v24M100 270v24M140 270v24M180 270v24M290 270v24M330 270v24M370 270v24M410 270v24M446 270v24" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="235" y="296" font-size="48" text-anchor="middle" class="t">?</text></svg></div><p class="key" data-r>송전선에서 철길로, 다음 공간을 만나러 가요</p>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 16</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+'use strict';
+const LESSON={"act": [["도입", "5분", 5], ["핵심", "20분", 20], ["활동", "12분", 12], ["정리", "8분", 8]], "min": [4, 5, 3], "head": ["맡은 카드의 장점과 부담을 말해요", "2장을 골라 조합하고 근거를 써요", "생산지 지원의 주체·재원·한계를 써요"], "done": "조합 제안 완성! 다른 모둠의 근거도 들어 봐요 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+const flat=s=>s.replace(/\s+/g,' ').trim();
+const say=t=>{$('#live').textContent=flat(t)};
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+const textOf=e=>flat(e.dataset.rt||(e instanceof SVGElement?e.textContent:e.innerText));
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;const text=textOf(e);
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 그림 이름표: 지금 보이는 단계까지만 화면 낭독기에 알려 준다 */
+function figures(){slides[cur].querySelectorAll('svg[role=img]').forEach(s=>s.setAttribute('aria-label',[s.dataset.rt,...[...s.querySelectorAll('[data-r]')].filter(seen).map(textOf)].join('. ')))}
+
+/* 이동 */
+LESSON.act.forEach(([n,m,f])=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def})}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s));
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;figures();mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)say(`${n+1}번째, ${slides[n].getAttribute('aria-label')}`)}
+function next(){if(step<+slides[cur].dataset.steps){step++;render();
+  say([...slides[cur].querySelectorAll('.st')].filter(e=>+e.dataset.s===step).map(e=>e.dataset.rt||[...e.querySelectorAll('[data-r]')].map(textOf).join('. ')||textOf(e)).join('. '))}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock')){figures();mirror()}});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('.can button,.chk button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+ const c=b.closest('.chk');if(c){const n=c.querySelectorAll('[aria-pressed=true]').length;$('#'+c.dataset.out).textContent=n?c.dataset.t.replace('#',n):c.dataset.def}}});
+$$('.chk').forEach(c=>$('#'+c.dataset.out).textContent=c.dataset.def);
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def;
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('[data-go]').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.go);go(slides.indexOf(s),+s.dataset.steps)});
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-pressed')!=='true';turn(b,o);say(b.innerText)});
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?'다시 가리기':b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';reveal(b,o);say(o?$$(b.dataset.show).map(textOf).join('. '):'다시 가렸어요')});
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>{const bs=$$('.blank');$('#mshow').textContent=bs.every(opened)?'다시 가리기':bs.length>1?'빈칸 모두 열기':'빈칸 열기'};
+const sayM=()=>say($$('.blank').filter(opened).map(b=>b.getAttribute('aria-label')).join('. ')||'빈칸을 가렸어요');
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM();sayM()});
+$('#mshow').onclick=()=>{memo(!$$('.blank').every(opened));sayM()};
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$$('[data-ans]').forEach(e=>e.toggleAttribute('hidden',!o));$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>{const o=$('#expl').hidden;quiz(o);say(o?$('#expl').textContent:'정답을 가렸어요')};
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 3단계 타이머: 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head,SUM=MIN.reduce((a,b)=>a+b,0);let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const fin=ph>2;$('#clock').textContent=fin?'끝!':mmss(left);
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'활동 완료':`STEP ${ph+1}`);
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/(SUM*6e4));
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-96,Math.max(0,8+r*1136-48))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+setInterval(()=>end&&tick(),250);tick();
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
