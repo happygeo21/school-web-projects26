@@ -56,19 +56,19 @@ try{
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
   assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
   const reqText=await page.locator('#requirements').evaluate(el=>el.closest('section').textContent);
-  assert.match(reqText,/통합 PDF 파일 1개/);assert.match(reqText,/4쪽 초과도 가능/);assert.match(reqText,/학번_이름_E-GIS\.pdf/);assert.match(reqText,/번호·모둠명만/);
+  assert.match(reqText,/통합 PDF 파일 1개/);assert.match(reqText,/한국지리 탐구 4쪽 · 도시의 미래 탐구 4쪽 안팎/);assert.match(reqText,/학번_이름_E-GIS\.pdf/);assert.match(reqText,/번호·모둠명만/);
   assert.match(reqText,/질문 2개에 각각 2분 이내로 답합니다\(총 4분 이내\)/);assert.match(reqText,/발표 5분·질의응답 4분\(문항별 2분\) 기준이며, 별도 시간 초과 감점은 없습니다/);assert.match(reqText,/계급 구분 근거/);assert.match(reqText,/현장 사진 2개 이상\(촬영 장소·시점·설명\)/);
   assert.doesNotMatch(reqText,/4~5쪽/);
   const [urbanDownload]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
   const urbanHtml=fs.readFileSync(await urbanDownload.path(),'utf8');assert.match(urbanHtml,/고령친화도시/);assert.match(urbanHtml,/data:image\//);
   const [popup]=await Promise.all([page.waitForEvent('popup'),page.locator('button[onclick="printExample(\'report\')"]').click()]);
-  await popup.locator('h1').first().waitFor();assert.match(await popup.title(),/도시의 미래탐구/);await popup.close();
+  await popup.locator('h1').first().waitFor();assert.match(await popup.title(),/도시의 미래 탐구/);await popup.close();
   await page.locator('[data-course-button="korea"]').click();
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/assessment-2027-report-example\.html$/);
   assert.match(await page.locator('#six-cases').textContent(),/범례·수치의 의미 설명이 일부 부족/);
   await page.goto(origin+'/egis-student-guide/beginner.html');assert.match(await page.locator('#submit').textContent(),/제출 전 자기 점검/);assert.match(await page.locator('#submit').textContent(),/학번_이름_E-GIS\.pdf/);
   await page.goto(origin+'/egis-student-guide/');assert.match(await page.locator('#submit').textContent(),/2027 중간·최종 설문 안내/);assert.match(await page.locator('#submit').textContent(),/학번_이름_E-GIS\.pdf/);
-  await page.goto(origin+'/egis-student-guide/result-guide.html');assert.match(await page.locator('#finalCheck').textContent(),/4쪽 초과도 가능/);assert.match(await page.locator('#finalCheck').textContent(),/학번_이름_E-GIS\.pdf/);assert.match(await page.locator('#finalCheck').textContent(),/게시용 파일에 학번·이름을 넣지 않았다/);assert.match(await page.locator('#finalCheck').textContent(),/계급 구분 근거/);assert.match(await page.locator('#formats').textContent(),/현장 사진 2개 이상/);
+  await page.goto(origin+'/egis-student-guide/result-guide.html');assert.match(await page.locator('#finalCheck').textContent(),/한국지리 탐구 4쪽 · 도시의 미래 탐구 4쪽 안팎/);assert.match(await page.locator('#finalCheck').textContent(),/학번_이름_E-GIS\.pdf/);assert.match(await page.locator('#finalCheck').textContent(),/게시용 파일에 학번·이름을 넣지 않았다/);assert.match(await page.locator('#finalCheck').textContent(),/계급 구분 근거/);assert.match(await page.locator('#formats').textContent(),/현장 사진 2개 이상/);
   await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');await page.locator('#check1').waitFor({state:'attached'});assert.match(await page.locator('#qa').textContent(),/질문 2개 각 2분\(총 4분 이내\)/);assert.match(await page.locator('#rubric2').evaluate(el=>el.closest('section').textContent),/별도 시간 초과 감점은 없습니다/);
  });
  await test('Assessment v5 rubrics: course terms, tags, totals and no overtime penalty on any guide page',async()=>{
@@ -82,7 +82,7 @@ try{
    for(const [tag,count] of [['[모두 충족]',9],['[일부 미흡]',9],['[핵심 누락]',9],['[무응답]',2]])assert.equal(text.split(tag).length-1,count,course+tag);
    const tables=page.locator('.v5-course[data-course="'+course+'"] .v5-rubric');assert.equal(await tables.count(),2);
    for(let i=0;i<2;i++){assert(await tables.nth(i).isVisible());assert.equal(await tables.nth(i).evaluate(t=>[...t.querySelectorAll('td[rowspan]')].reduce((s,td)=>s+Number(td.parentElement.lastElementChild.textContent),0)),100);}
-   assert.match(text,/표절률 40% 이상, 카피킬러 기준/);assert.match(text,/순서는 사전 추첨으로 정한다/);assert.match(text,/글머리표 문장은 15자 이내/);
+   assert.match(text,/표절률 40% 이상, 카피킬러 기준/);assert.match(text,/순서는 미리 추첨으로 정합니다/);assert.match(text,/글머리표 문장은 15자 이내/);
   }
   await page.goto(url+'?course=all');await page.locator('#check1').waitFor({state:'attached'});
   for(const course of ['urban','korea'])assert.equal(await page.locator('.v5-course[data-course="'+course+'"] .v5-rubric:visible').count(),2);

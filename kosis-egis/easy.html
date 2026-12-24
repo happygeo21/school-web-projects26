@@ -6,45 +6,112 @@
 <script defer src="../kosis-egis-tool/core.js"></script>
 <script defer src="../kosis-egis-tool/region-match.js"></script>
 <style>
-:root{--ink:#17342f;--green:#12665a;--soft:#e2f1e9;--line:#c9dcd3;--warn:#8a4b00;--warnbg:#fff3df;--bad:#9b1c1c;--badbg:#fde8e8;color:var(--ink);background:#f3f7f5;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55}
+:root{--ink:#1a2f4f;--green:#295aa3;--soft:#e6eff5;--line:#c7dae8;--warn:#8a4b00;--warnbg:#fff3df;--bad:#9b1c1c;--badbg:#fde8e8;color:var(--ink);background:#f2f7fa;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.55}
 *{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
-header{background:#173f38;color:#fff;padding:20px max(16px,calc((100vw - 860px)/2))}
+header{background:#1b3865;color:#fff;padding:20px max(16px,calc((100vw - 860px)/2))}
 header a{color:#fff;font-weight:700;display:inline-flex;min-height:44px;align-items:center}
 header h1{margin:6px 0;font-size:clamp(1.6rem,5vw,2.3rem)}header p{margin:4px 0}
 main{max-width:860px;margin:0 auto;padding:12px 16px 40px}
 section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
 h2{margin:0 0 8px;font-size:1.2rem}.n{display:inline-grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;background:var(--green);color:#fff;font-size:.9em;margin-right:6px}
 .rule{background:var(--soft);border-left:4px solid var(--green);padding:10px 12px;border-radius:6px;margin:10px 0}
-#drop{display:block;border:2px dashed var(--green);border-radius:12px;padding:22px 14px;text-align:center;cursor:pointer;font-weight:700;background:#f8fcfa}
+#drop{display:block;border:2px dashed var(--green);border-radius:12px;padding:22px 14px;text-align:center;cursor:pointer;font-weight:700;background:#f9fbfd}
 #drop.over{background:var(--soft)}#drop input{display:block;margin:10px auto 0;max-width:100%}
 textarea{width:100%;min-height:96px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
 button,select{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--green);padding:6px 14px;background:#fff;color:var(--green);font-weight:700}
 button.primary{background:var(--green);color:#fff}button:disabled{opacity:.45}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;border:1px solid var(--green);padding:6px 14px;background:#fff;color:var(--green);font-weight:700;text-decoration:none}
 button:focus-visible,select:focus-visible,#drop:focus-within,textarea:focus-visible,a:focus-visible,a.btn:focus-visible{outline:3px solid #f0bc67;outline-offset:2px}
-.sheetbox{background:#f8fcfa;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
-.sheetbox h3{margin:0 0 6px;font-size:1.05rem}
+.sheetbox{background:#f9fbfd;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.sheetbox h3{margin:0 0 6px;font-size:1.05rem}.sheetbox .tag{display:inline-block;background:#ffd84a;color:#16305a;border-radius:8px;padding:1px 9px;font-size:.82rem;vertical-align:middle}
 .sheetbox ol.steps{margin:8px 0 6px}
 td .miss{color:var(--warn);font-weight:700}
 .colhint{margin:4px 0 8px}
 #copyFallback{width:100%;min-height:120px;margin-top:8px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace}
 label.f{display:block;margin:10px 0;font-weight:700}label.f select{display:block;width:100%;margin-top:4px;font-weight:400;color:var(--ink);border-color:var(--line)}
 .status{padding:12px 14px;border-radius:10px;font-weight:700;margin:8px 0}
-.good{background:var(--soft);color:#0d4d43}.check{background:var(--warnbg);color:var(--warn)}.stop{background:var(--badbg);color:var(--bad)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.facts div{background:#f6faf8;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.facts b{display:block;font-size:1.15rem}
-.tbl{overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:6px 8px;border-bottom:1px solid #e5eee9;text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#eef5f1}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.good{background:var(--soft);color:#1f447b}.check{background:var(--warnbg);color:var(--warn)}.stop{background:var(--badbg);color:var(--bad)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.facts div{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.facts b{display:block;font-size:1.15rem}
+.tbl{overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:6px 8px;border-bottom:1px solid #e4edf4;text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#eef4f8}td.num{text-align:right;font-variant-numeric:tabular-nums}
 ul.issues{margin:6px 0;padding-left:20px}ul.issues li{margin:4px 0}
 .toggle{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:10px 0;background:#fffdf7}.toggle input{width:22px;height:22px;margin-top:2px;flex:none}
-ol.steps{padding-left:22px}ol.steps li{margin:8px 0}code,kbd{background:#eef5f1;border-radius:4px;padding:1px 5px}
+ol.steps{padding-left:22px}ol.steps li{margin:8px 0}code,kbd{background:#eef4f8;border-radius:4px;padding:1px 5px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#dl{width:100%;min-height:56px;font-size:1.1rem}.or{text-align:center;color:#56706a;margin:10px 0}.copy{background:#f6faf8;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+#dl{width:100%;min-height:56px;font-size:1.1rem}.or{text-align:center;color:#34709b;margin:10px 0}.copy{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
 summary:focus-visible{outline:3px solid #f0bc67;outline-offset:2px}
 details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 @media(max-width:520px){section{padding:14px 12px}.row button{flex:1 1 100%}}
-</style></head>
-<body>
-<header><a href="../egis-student-guide/10-lessons.html">← 10차시 메인</a><h1>간편 변환기</h1><p>KOSIS 통계표를 넣고 지도용 CSV를 받으세요. 변환 후 숫자가 원본과 같은지 확인하세요.</p></header>
+</style><!--egis-theme:start--><style id="egis-theme">
+/* e-GIS 학생 자료 공통 디자인. 이 파일만 고치고 `node scripts/apply-egis-theme.mjs`를 실행하면 13개 페이지에 같은 내용이 들어갑니다. */
+@font-face{font-family:"EGIS Jua";src:url("../egis-student-guide/egis-theme/jua.woff2") format("woff2");font-display:swap}
+:root{--eg-ink:#16305a;--eg-text:#1d3558;--eg-muted:#3f5f80;--eg-blue:#1b67ad;--eg-blue-d:#124a86;--eg-sky:#eff8fc;--eg-soft:#dcf0f9;--eg-line:#c3dceb;--eg-lemon:#ffe27a;--eg-coral:#ff6f52;--eg-ramp:linear-gradient(90deg,#fff0a8 0 20%,#a6e3c6 0 40%,#4fc0cf 0 60%,#2b86c5 0 80%,#1c4a8f 0);--eg-head:"EGIS Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--eg-body:Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--ink:#1d3558;--muted:#3f5f80;--line:#c3dceb}
+html{background:var(--eg-sky)}
+body{background:var(--eg-sky);color:var(--eg-text);font-family:var(--eg-body);word-break:keep-all;overflow-wrap:anywhere}
+h1,.section h2,main h2,section h2,.lesson h3,.eg-bar b,.big-steps b{font-family:var(--eg-head);font-weight:400;letter-spacing:-.01em;font-synthesis:none}
+/* 모든 페이지 맨 위의 같은 메뉴 */
+.eg-bar{background:#fff;color:var(--eg-ink);font-family:var(--eg-body);position:relative;padding-bottom:6px}
+.eg-bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--eg-ramp)}
+.eg-bar__in{max-width:1160px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:18px}
+.eg-bar .eg-home{display:inline-flex;align-items:center;gap:8px;min-height:52px;text-decoration:none;color:var(--eg-ink);flex:0 0 auto}
+.eg-bar .eg-home svg{width:26px;height:34px}
+.eg-bar b{font-size:1.12rem}
+.eg-bar .eg-bar__links{display:flex!important;flex-wrap:nowrap;position:static;background:none;border:0;max-width:none;backdrop-filter:none;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding:0}
+.eg-bar__links::-webkit-scrollbar{display:none}
+.eg-bar__links a{display:inline-flex;align-items:center;min-height:44px;padding:0 11px;border-radius:10px;border:0;background:none;color:var(--eg-ink);font-size:.9rem;font-weight:700;text-decoration:none;white-space:nowrap}
+.eg-bar__links a:hover{background:var(--eg-soft)}
+.eg-bar__links a[aria-current=page]{background:var(--eg-lemon);color:var(--eg-ink)}
+/* 머리글: 같은 파란 바탕에 지오와 통통이 */
+.eg-hero,.eg-hero.hero{background-color:var(--eg-blue)!important;color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 420 330%22%3E%3Cg transform=%22translate(6 108) scale(1)%22%3E%3Cg transform=%22translate(0 16)%22 fill=%22%2316305a%22 stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 96L92 44L150 66L142 122L78 150Z%22/%3E%3Cpath d=%22M92 44L176 14L236 40L222 84L150 66Z%22/%3E%3Cpath d=%22M150 66L222 84L232 138L142 122Z%22/%3E%3Cpath d=%22M236 40L318 30L356 78L300 112L222 84Z%22/%3E%3Cpath d=%22M222 84L300 112L306 164L232 138Z%22/%3E%3Cpath d=%22M78 150L142 122L232 138L212 190L120 196Z%22/%3E%3Cpath d=%22M232 138L306 164L352 150L340 192L212 190Z%22/%3E%3Cpath d=%22M300 112L356 78L388 118L352 150L306 164Z%22/%3E%3C/g%3E%3Cg stroke=%22%2316305a%22 stroke-width=%224%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 96L92 44L150 66L142 122L78 150Z%22 fill=%22%23fff0a8%22/%3E%3Cpath d=%22M92 44L176 14L236 40L222 84L150 66Z%22 fill=%22%23a6e3c6%22/%3E%3Cpath d=%22M150 66L222 84L232 138L142 122Z%22 fill=%22%234fc0cf%22/%3E%3Cpath d=%22M236 40L318 30L356 78L300 112L222 84Z%22 fill=%22%232b86c5%22/%3E%3Cpath d=%22M222 84L300 112L306 164L232 138Z%22 fill=%22%231c4a8f%22/%3E%3Cpath d=%22M78 150L142 122L232 138L212 190L120 196Z%22 fill=%22%232b86c5%22/%3E%3Cpath d=%22M232 138L306 164L352 150L340 192L212 190Z%22 fill=%22%23a6e3c6%22/%3E%3Cpath d=%22M300 112L356 78L388 118L352 150L306 164Z%22 fill=%22%234fc0cf%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(138 206) scale(1 1) rotate(0)%22%3E%3Cg stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M-44 -26q-14 4 -18 13%22 transform=%22rotate(20 -44 -26)%22/%3E%3Cpath d=%22M44 -26q14 4 18 13%22 transform=%22rotate(-60 44 -26)%22/%3E%3Cpath d=%22M-16 0v10M16 0v10%22/%3E%3C/g%3E%3Cg stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linejoin=%22round%22%3E%3Crect x=%22-46%22 y=%22-52%22 width=%2231%22 height=%2252%22 rx=%227%22 fill=%22%23a6e3c6%22/%3E%3Crect x=%2215%22 y=%22-72%22 width=%2231%22 height=%2272%22 rx=%227%22 fill=%22%232b86c5%22/%3E%3Crect x=%22-19%22 y=%22-92%22 width=%2238%22 height=%2292%22 rx=%228%22 fill=%22%23ffe27a%22/%3E%3C/g%3E%3Cellipse cx=%22-8%22 cy=%22-44%22 rx=%224.5%22 ry=%226.5%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%22-6.4%22 cy=%22-47%22 r=%221.7%22 fill=%22%23fff%22/%3E%3Cellipse cx=%228%22 cy=%22-44%22 rx=%224.5%22 ry=%226.5%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%229.6%22 cy=%22-47%22 r=%221.7%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22-14%22 cy=%22-35%22 r=%223%22 fill=%22%23ffb7a8%22/%3E%3Ccircle cx=%2214%22 cy=%22-35%22 r=%223%22 fill=%22%23ffb7a8%22/%3E%3Cpath d=%22M-9 -33h18q-1 13 -9 13t-9 -13z%22 fill=%22%2316305a%22/%3E%3Cpath d=%22M-4 -24q4 -4 8 0q-1 4 -4 4t-4 -4z%22 fill=%22%23ff6f52%22/%3E%3C/g%3E%3Cg transform=%22translate(252 222) scale(1 1) rotate(0)%22%3E%3Cg stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M-36 -66q-14 6 -18 14%22 transform=%22rotate(60 -36 -66)%22/%3E%3Cpath d=%22M36 -66q14 6 18 14%22 transform=%22rotate(-20 36 -66)%22/%3E%3C/g%3E%3Cpath d=%22M0 0C-10 -26 -46 -46 -46 -86A46 46 0 1 1 46 -86C46 -46 10 -26 0 0z%22 fill=%22%23ff6f52%22 stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M-33 -104A36 36 0 0 1 -8 -122%22 fill=%22none%22 stroke=%22%23ffc2b3%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%220%22 cy=%22-86%22 r=%2228%22 fill=%22%23fff%22 stroke=%22%2316305a%22 stroke-width=%224%22/%3E%3Cellipse cx=%22-13%22 cy=%22-92%22 rx=%225%22 ry=%227%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%22-11.2%22 cy=%22-95%22 r=%221.8%22 fill=%22%23fff%22/%3E%3Cellipse cx=%227%22 cy=%22-92%22 rx=%225%22 ry=%227%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%228.8%22 cy=%22-95%22 r=%221.8%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22-18%22 cy=%22-82%22 r=%224%22 fill=%22%23ffb7a8%22/%3E%3Ccircle cx=%2218%22 cy=%22-82%22 r=%224%22 fill=%22%23ffb7a8%22/%3E%3Cpath d=%22M-9 -78q9 9 18 0%22 fill=%22none%22 stroke=%22%2316305a%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right max(20px,calc((100% - 1120px)/2)) bottom 14px!important;background-size:auto min(230px,78%)!important}
+.eg-hero h1{color:#fff!important;font-family:var(--eg-head)!important}.eg-hero h1 em,.eg-hero h1 span em{color:var(--eg-lemon)!important;font-style:normal}
+.eg-hero p,.eg-hero .eyebrow,.eg-hero .tiny,.eg-hero .path-label,.eg-hero .pathlabel,.eg-hero .hero-foot,.eg-hero .stats,.eg-hero .stats b{color:#eaf5fc!important}
+.eg-hero .hero-foot span{border-left-color:var(--eg-lemon)!important}
+.eg-hero .path-warning{background:#fff!important;color:var(--eg-ink)!important;border:0!important;border-radius:12px;padding:12px 16px}.eg-hero .path-warning a{color:var(--eg-blue-d)!important}
+/* 공통 메뉴와 겹치던 예전 윗줄은 숨긴다(내용은 공통 메뉴에 있음) */
+.topline,.nav .brand,.header .brand{display:none!important}
+.eg-hero h1{font-size:clamp(2rem,4.6vw,3.3rem)!important;line-height:1.2!important;letter-spacing:-.01em!important;font-weight:400!important}
+.eg-hero p{max-width:640px}
+.eg-hero a:focus-visible,.eg-hero button:focus-visible{outline:3px solid var(--eg-lemon)!important;outline-offset:3px}
+@media(min-width:900px){.eg-hero:not(.eg-photo) p,.eg-hero:not(.eg-photo) h1,.eg-hero .top-actions,.eg-hero:not(.eg-photo) .hero-actions,.eg-hero .top-actions,.eg-hero .path-help,.eg-hero .choices,.eg-hero .hero-foot,.eg-hero .path-warning{max-width:min(660px,calc(100% - 380px))}}
+@media(max-width:899px){.eg-hero,.eg-hero.hero{background-position:right 14px bottom 10px!important;background-size:auto 104px!important;padding-bottom:128px!important}}
+/* 버튼: 한 종류의 모양, 가장 중요한 버튼만 노랑 */
+.btn,.button,.hero-actions a,.path-return,.form-links a,main button,#viewSwitch button,.lesson-links a{border-radius:12px}
+.eg-hero .btn,.eg-hero .button,.eg-hero .hero-actions a,.eg-hero .path-help a{background:rgba(255,255,255,.08)!important;color:#fff!important;border:2px solid #ffffff99!important;font-weight:700}
+.eg-hero .btn.primary,.eg-hero .btn.white,.eg-hero .button.primary,.eg-hero .hero-actions a:first-child,.eg-hero .path-help a:first-child{background:var(--eg-lemon)!important;color:var(--eg-ink)!important;border:2px solid var(--eg-ink)!important;box-shadow:0 4px 0 var(--eg-ink)}
+.btn.primary{background:var(--eg-lemon)!important;color:var(--eg-ink)!important;border:2px solid var(--eg-ink)!important}
+.eg-hero .btn:active,.eg-hero .hero-actions a:active{transform:translateY(2px)}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--eg-coral);outline-offset:3px}
+/* 쪽 안 목차 */
+.nav .wrap,.header .wrap{gap:4px 16px}.nav .nav-links,.header .links{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px 18px!important}.nav .nav-links,.header .links{align-items:center;min-width:0}.nav .wrap,.header .wrap{flex-wrap:nowrap!important}.nav .nav-links a,.header .links a{white-space:nowrap;flex:0 0 auto}.nav .print-button,.header .navprint{flex:0 0 auto}
+/* 탐구 4단계 · 4주 일정 */
+.big-steps{list-style:none;margin:20px 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--eg-ink);border-radius:16px;overflow:hidden}
+.big-steps li{padding:16px 16px 14px;color:var(--eg-ink);display:flex;flex-direction:column;gap:2px;counter-increment:egstep}
+.big-steps li+li{border-left:2px solid var(--eg-ink)}
+.big-steps b{font-size:1.18rem;line-height:1.3}.big-steps b::before{content:counter(egstep) ". "}
+.big-steps span{font-size:.88rem;font-weight:600}
+.big-steps li:nth-child(1){background:#fff0a8}.big-steps li:nth-child(2){background:#a6e3c6}.big-steps li:nth-child(3){background:#7fd3de}.big-steps li:nth-child(4){background:var(--eg-blue-d);color:#fff}
+.week-map{background:#fff;border:1px solid var(--eg-line);border-left:6px solid var(--eg-coral);border-radius:10px;padding:12px 14px;margin:12px 0;max-width:none!important;color:var(--eg-text)}
+.soft-note{color:var(--eg-muted)}
+/* 영상 */
+.eg-videos{scroll-margin-top:96px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin:18px 0}
+.eg-videos figure{margin:0;background:#fff;border:2px solid var(--eg-ink);border-radius:16px;overflow:hidden}
+.eg-videos video{display:block;width:100%;aspect-ratio:16/9;background:var(--eg-ink)}
+.eg-videos figcaption{padding:12px 16px 14px;color:var(--eg-text)}.eg-videos figcaption b{display:block;font-family:var(--eg-head);font-weight:400;font-size:1.16rem;color:var(--eg-ink)}
+@media(max-width:760px){.eg-bar__in{flex-direction:column;align-items:stretch;gap:0;padding:0 12px}.eg-bar .eg-home{min-height:46px}.eg-bar .eg-bar__links{margin-left:0;padding-bottom:4px}.header .wrap,.nav .wrap{padding-left:16px!important;padding-right:16px!important;width:auto!important}.header nav.wrap{padding-top:2px!important;padding-bottom:2px!important}.big-steps{grid-template-columns:repeat(2,1fr)}.big-steps li:nth-child(3){border-left:0}.big-steps li:nth-child(n+3){border-top:2px solid var(--eg-ink)}.eg-videos{grid-template-columns:1fr}}
+@media(max-width:340px){.big-steps{grid-template-columns:1fr}.big-steps li+li{border-left:0;border-top:2px solid var(--eg-ink)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*{transition:none!important}}
+@media print{.eg-bar,.eg-videos{display:none!important}html,body{background:#fff}.eg-hero,.eg-hero.hero{background:#fff!important;color:#111!important;padding-bottom:10px!important}.eg-hero h1,.eg-hero h1 em,.eg-hero p,.eg-hero .eyebrow{color:#111!important}}
+/* 10차시 메인: 사진 위에 캐릭터 */
+.eg-hero.eg-photo{background-image:none!important}
+.eg-hero.eg-photo .hero-copy{background:none!important;color:#fff!important}
+.eg-hero.eg-photo .hero-copy>*{max-width:none}
+.eg-hero.eg-photo .hero-photo::after{background:none}
+.eg-hero.eg-photo .hero-photo::before{content:"";position:absolute;left:0;right:0;bottom:26px;height:min(330px,62%);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 420 330%22%3E%3Cg transform=%22translate(6 108) scale(1)%22%3E%3Cg transform=%22translate(0 16)%22 fill=%22%2316305a%22 stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 96L92 44L150 66L142 122L78 150Z%22/%3E%3Cpath d=%22M92 44L176 14L236 40L222 84L150 66Z%22/%3E%3Cpath d=%22M150 66L222 84L232 138L142 122Z%22/%3E%3Cpath d=%22M236 40L318 30L356 78L300 112L222 84Z%22/%3E%3Cpath d=%22M222 84L300 112L306 164L232 138Z%22/%3E%3Cpath d=%22M78 150L142 122L232 138L212 190L120 196Z%22/%3E%3Cpath d=%22M232 138L306 164L352 150L340 192L212 190Z%22/%3E%3Cpath d=%22M300 112L356 78L388 118L352 150L306 164Z%22/%3E%3C/g%3E%3Cg stroke=%22%2316305a%22 stroke-width=%224%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 96L92 44L150 66L142 122L78 150Z%22 fill=%22%23fff0a8%22/%3E%3Cpath d=%22M92 44L176 14L236 40L222 84L150 66Z%22 fill=%22%23a6e3c6%22/%3E%3Cpath d=%22M150 66L222 84L232 138L142 122Z%22 fill=%22%234fc0cf%22/%3E%3Cpath d=%22M236 40L318 30L356 78L300 112L222 84Z%22 fill=%22%232b86c5%22/%3E%3Cpath d=%22M222 84L300 112L306 164L232 138Z%22 fill=%22%231c4a8f%22/%3E%3Cpath d=%22M78 150L142 122L232 138L212 190L120 196Z%22 fill=%22%232b86c5%22/%3E%3Cpath d=%22M232 138L306 164L352 150L340 192L212 190Z%22 fill=%22%23a6e3c6%22/%3E%3Cpath d=%22M300 112L356 78L388 118L352 150L306 164Z%22 fill=%22%234fc0cf%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(138 206) scale(1 1) rotate(0)%22%3E%3Cg stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M-44 -26q-14 4 -18 13%22 transform=%22rotate(20 -44 -26)%22/%3E%3Cpath d=%22M44 -26q14 4 18 13%22 transform=%22rotate(-60 44 -26)%22/%3E%3Cpath d=%22M-16 0v10M16 0v10%22/%3E%3C/g%3E%3Cg stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linejoin=%22round%22%3E%3Crect x=%22-46%22 y=%22-52%22 width=%2231%22 height=%2252%22 rx=%227%22 fill=%22%23a6e3c6%22/%3E%3Crect x=%2215%22 y=%22-72%22 width=%2231%22 height=%2272%22 rx=%227%22 fill=%22%232b86c5%22/%3E%3Crect x=%22-19%22 y=%22-92%22 width=%2238%22 height=%2292%22 rx=%228%22 fill=%22%23ffe27a%22/%3E%3C/g%3E%3Cellipse cx=%22-8%22 cy=%22-44%22 rx=%224.5%22 ry=%226.5%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%22-6.4%22 cy=%22-47%22 r=%221.7%22 fill=%22%23fff%22/%3E%3Cellipse cx=%228%22 cy=%22-44%22 rx=%224.5%22 ry=%226.5%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%229.6%22 cy=%22-47%22 r=%221.7%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22-14%22 cy=%22-35%22 r=%223%22 fill=%22%23ffb7a8%22/%3E%3Ccircle cx=%2214%22 cy=%22-35%22 r=%223%22 fill=%22%23ffb7a8%22/%3E%3Cpath d=%22M-9 -33h18q-1 13 -9 13t-9 -13z%22 fill=%22%2316305a%22/%3E%3Cpath d=%22M-4 -24q4 -4 8 0q-1 4 -4 4t-4 -4z%22 fill=%22%23ff6f52%22/%3E%3C/g%3E%3Cg transform=%22translate(252 222) scale(1 1) rotate(0)%22%3E%3Cg stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M-36 -66q-14 6 -18 14%22 transform=%22rotate(60 -36 -66)%22/%3E%3Cpath d=%22M36 -66q14 6 18 14%22 transform=%22rotate(-20 36 -66)%22/%3E%3C/g%3E%3Cpath d=%22M0 0C-10 -26 -46 -46 -46 -86A46 46 0 1 1 46 -86C46 -46 10 -26 0 0z%22 fill=%22%23ff6f52%22 stroke=%22%2316305a%22 stroke-width=%225%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M-33 -104A36 36 0 0 1 -8 -122%22 fill=%22none%22 stroke=%22%23ffc2b3%22 stroke-width=%226%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%220%22 cy=%22-86%22 r=%2228%22 fill=%22%23fff%22 stroke=%22%2316305a%22 stroke-width=%224%22/%3E%3Cellipse cx=%22-13%22 cy=%22-92%22 rx=%225%22 ry=%227%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%22-11.2%22 cy=%22-95%22 r=%221.8%22 fill=%22%23fff%22/%3E%3Cellipse cx=%227%22 cy=%22-92%22 rx=%225%22 ry=%227%22 fill=%22%2316305a%22/%3E%3Ccircle cx=%228.8%22 cy=%22-95%22 r=%221.8%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22-18%22 cy=%22-82%22 r=%224%22 fill=%22%23ffb7a8%22/%3E%3Ccircle cx=%2218%22 cy=%22-82%22 r=%224%22 fill=%22%23ffb7a8%22/%3E%3Cpath d=%22M-9 -78q9 9 18 0%22 fill=%22none%22 stroke=%22%2316305a%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat;z-index:1}
+@media(max-width:899px){.eg-hero.eg-photo{padding-bottom:0!important}.eg-hero.eg-photo .hero-photo{display:block!important;height:190px!important}.eg-hero.eg-photo .hero-photo::before{height:70%;bottom:34px}}
+@media print{.eg-hero.eg-photo .hero-photo::before{display:none}.eg-hero.eg-photo .hero-copy{color:#111!important}}
+</style><!--egis-theme:end--></head>
+<body><!--egis-bar:start--><div class="eg-bar"><div class="eg-bar__in"><a class="eg-home" href="../egis-student-guide/10-lessons.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -138 104 144" aria-hidden="true"><g transform="translate(0 0) scale(1 1) rotate(0)"><g stroke="#16305a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-36 -66q-14 6 -18 14" transform="rotate(20 -36 -66)"/><path d="M36 -66q14 6 18 14" transform="rotate(-20 36 -66)"/></g><path d="M0 0C-10 -26 -46 -46 -46 -86A46 46 0 1 1 46 -86C46 -46 10 -26 0 0z" fill="#ff6f52" stroke="#16305a" stroke-width="5" stroke-linejoin="round"/><path d="M-33 -104A36 36 0 0 1 -8 -122" fill="none" stroke="#ffc2b3" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-86" r="28" fill="#fff" stroke="#16305a" stroke-width="4"/><ellipse cx="-10" cy="-92" rx="5" ry="7" fill="#16305a"/><circle cx="-8.2" cy="-95" r="1.8" fill="#fff"/><ellipse cx="10" cy="-92" rx="5" ry="7" fill="#16305a"/><circle cx="11.8" cy="-95" r="1.8" fill="#fff"/><circle cx="-18" cy="-82" r="4" fill="#ffb7a8"/><circle cx="18" cy="-82" r="4" fill="#ffb7a8"/><path d="M-9 -78q9 9 18 0" fill="none" stroke="#16305a" stroke-width="4" stroke-linecap="round"/></g></svg><b>지도로 읽는 우리 사회</b></a><nav class="eg-bar__links" aria-label="e-GIS 자료 전체 메뉴"><a href="../egis-student-guide/10-lessons.html">10차시</a><a href="../egis-student-guide/beginner.html">지도 기초</a><a href="../egis-student-guide/index.html">통계 찾기·주제</a><a href="aging-practice.html">첫 지도 실습</a><a href="easy.html" aria-current="page">간편 변환기</a><a href="../egis-student-guide/result-guide.html">보고서·발표</a><a href="../egis-student-guide/assessment-2027.html">수행평가 기준</a></nav></div></div><script>(function(){var n=document.querySelector('.eg-bar__links'),a=n&&n.querySelector('[aria-current]');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-24})()</script><!--egis-bar:end-->
+<header class="eg-hero"><a href="../egis-student-guide/10-lessons.html">← 10차시 메인</a><h1>간편 변환기</h1><p>KOSIS 통계표를 넣으면 지도용 표로 바꿔 드려요. 구글 시트 링크나 CSV 파일로 e-GIS에 연결하세요. 바꾼 뒤에는 숫자가 원본과 같은지 확인하세요.</p></header>
 <main>
 <p class="rule"><b>우리 반 규칙</b> · 처음에는 주제에 맞는 <b>한 해의 연간 통계</b>를 사용하세요. 같은 해의 여러 통계 항목을 포함할 수 있습니다. 지도 경계는 <b>2025년 기준</b>이며, 변환기가 어떤 경계를 쓸지 알려 줍니다. KOSIS 표가 ‘전남광주통합특별시’로 묶여 있어도 광주·전남이 각각 별도 행으로 있을 때만 해당 경계에 연결합니다. 합계 한 줄을 임의로 나누지 않습니다.</p>
 <p class="rule"><b>💻 PC에서 작업해요.</b> 휴대폰은 안내 읽기·미리 연습까지만, KOSIS 내려받기와 e-GIS 지도 만들기는 학교·집 PC에서 해요.</p>
@@ -69,24 +136,30 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <p id="msg" role="status" aria-live="polite">파일은 내 컴퓨터 안에서만 읽어요. 지역 이름을 보고 e-GIS 코드를 자동으로 붙여요.</p>
 </section>
 
-<section id="s3" aria-labelledby="h3" hidden><h2 id="h3">STEP 2 · CSV 받기</h2>
+<section id="s3" aria-labelledby="h3" hidden><h2 id="h3">STEP 2 · 지도용 표 옮기기</h2>
 <div id="status" class="status" role="status" aria-live="polite"></div>
-<button id="dl" class="primary" type="button" disabled>지도용 CSV 받기</button>
-<p id="dlNote"></p>
-<details class="sheetbox" id="sheetBox">
-<summary>선택 · 공개 통계를 구글 시트로 연결하기</summary>
-<p class="rule small" style="margin-top:4px"><b>⚠️ 공유 전 확인:</b> 공개해도 되는 통계만 시트에 올리고, 이름·학번 같은 개인정보는 넣지 마세요. 공유는 <b>링크가 있는 모든 사용자 · 뷰어</b>로만 설정합니다.</p>
-<p class="small">CSV 파일을 내려받는 대신, 표 전체를 복사해 새 구글 시트에 붙여넣고 공유 링크로 e-GIS에 올릴 수 있어요. 통계 열이 여러 개면 <b>모든 통계 열이 함께</b> 복사돼요.</p>
-<div class="row"><button id="copyTsv" class="primary" type="button">📋 원클릭 표 복사</button><a class="btn" id="openSheets" href="https://sheets.new" target="_blank" rel="noopener noreferrer">새 구글 시트 열기 ↗</a></div>
+<p id="wayNote">두 방법 중 <b>하나만</b> 하면 돼요. 결과 지도는 같아요.</p>
+<div class="sheetbox" id="sheetBox">
+<h3>방법 1. 구글 시트 링크 <span class="tag">추천</span></h3>
+<p class="small">파일을 내려받지 않고 링크 하나로 연결해요. 통계 열이 여러 개면 <b>모든 통계 열이 함께</b> 복사돼요.</p>
+<div class="row"><button id="copyTsv" class="primary" type="button" disabled>📋 원클릭 표 복사</button><a class="btn" id="openSheets" href="https://sheets.new" target="_blank" rel="noopener noreferrer">새 구글 시트 열기 ↗</a></div>
 <p id="copyStatus" class="small" role="status" aria-live="polite"></p>
 <textarea id="copyFallback" readonly hidden aria-label="복사할 표(탭 구분)"></textarea>
 <ol class="steps small">
-<li><b>원클릭 표 복사</b>를 누르고, <b>새 구글 시트 열기</b>(<code>sheets.new</code>)로 연 시트의 <b>A1</b> 칸에 붙여넣어요(Ctrl+V / ⌘V).</li>
-<li>시트 오른쪽 위 <b>공유</b> → 일반 액세스를 <b>링크가 있는 모든 사용자</b> · <b>뷰어</b>로 바꾸고 <b>링크 복사</b> → <b>완료</b>.</li>
-<li>e-GIS에서 <b>데이터 불러오기 → 스프레드시트</b> 탭에 링크를 붙여넣고, 데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b> → <b>테이블 결합</b>을 눌러요.</li>
+<li><b>복사</b>: 위의 <b>원클릭 표 복사</b>를 눌러요.</li>
+<li><b>붙여넣기</b>: <b>새 구글 시트 열기</b>로 연 시트의 <b>A1</b> 칸에 붙여넣어요(Ctrl+V / ⌘V). 첫 줄에 <code>code</code>가 보이면 돼요. 숫자는 고치지 마세요.</li>
+<li><b>공유</b>: 오른쪽 위 <b>공유</b> → 일반 액세스의 <b>제한됨</b>을 <b>링크가 있는 모든 사용자</b>로 바꾸고, 역할은 <b>뷰어</b>로 둬요.</li>
+<li><b>링크</b>: <b>링크 복사</b> → <b>완료</b>. 이 링크를 STEP 3에서 써요.</li>
 </ol>
-<p class="small">학교 구글 계정에서 ‘링크가 있는 모든 사용자’ 공유가 막히면, <b>지도용 CSV 받기</b>로 받은 파일을 e-GIS에 직접 올리거나 구글 시트 <b>파일 → 가져오기</b>로 열어요.</p>
-</details>
+<p class="rule small"><b>⚠️ 링크를 아는 사람은 누구나 볼 수 있어요.</b> 공개된 통계만 올리고 이름·학번 같은 개인정보는 넣지 마세요.</p>
+<p class="small"><a href="../egis-student-guide/10-lessons.html#video3">▶ 영상으로 보기: 링크 하나로 연결하기</a></p>
+</div>
+<div class="sheetbox" id="csvBox">
+<h3>방법 2. CSV 파일</h3>
+<p class="small">학교 구글 계정에서 ‘링크가 있는 모든 사용자’ 공유가 막히거나 구글 계정이 없을 때 쓰세요.</p>
+<button id="dl" class="btn" type="button" disabled>지도용 CSV 받기</button>
+<p id="dlNote" class="small"></p>
+</div>
 <div class="facts" id="facts"></div>
 <div id="issueBox"></div>
 <div id="sigunBox" class="rule" hidden><b>구로 나뉜 시는 한 덩어리로 칠해요.</b> <span id="sigunText"></span><div class="row"><button id="bFile" type="button">시군 229 경계 파일 받기</button></div></div>
@@ -103,8 +176,8 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 <ol class="steps">
 <li><a href="https://www.e-gis.kr/" target="_blank" rel="noopener">e-GIS</a>를 열어요. 메뉴가 영어면 왼쪽 위 <b>Language → 한국어</b>.</li>
 <li id="stepPractice"><b>데이터 불러오기 → 실습 데이터 → Area Data(면) → 행정경계</b>에서 <b id="bName">대한민국 시군구(2025)</b>를 불러와요. 이 경계는 252개 시군구예요.</li><li id="stepFile" hidden>위에서 받은 <b>시군229_경계_2025.geojson</b>을 왼쪽 <b>레이어 목록의 '새 레이어 추가(+)'</b> 버튼을 눌러 올리거나, 지도 위로 파일을 끌어 놓아요. 레이어 이름 옆에 <b>(229)</b>가 보이면 돼요.</li>
-<li>위쪽 메뉴 <b>레이어 → 테이블 결합</b>에서 대상 레이어를 고르고 받은 CSV를 올리거나, <b>데이터 불러오기 → 스프레드시트</b> 탭에 위에서 복사한 구글 시트 링크를 붙여넣어요(데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b>). <b>레이어 키</b>(지도 쪽 열)와 <b>테이블 키</b>(CSV) 또는 <b>속성 키</b>(시트)는 모두 <code>code</code>예요. 간편 변환기 출력은 <code>code</code> 열, 4~5차시 실전 페이지에서 직접 내려받은 CSV는 <code>egis_code</code> 열입니다. 같은 code끼리 짝지어 주는 거예요.</li>
-<li><b>조인</b>은 ‘짝짓기’라는 뜻이에요. 조인 미리보기의 <b>매칭</b>(짝지어진 지역) 수가 내 표의 지역 수 <b id="bCount">…</b>곳과 같은지 확인하고 <b>조인 실행</b>을 눌러요. <span id="bExpect">전국 자료면 시군구 252곳, 시군 229곳, 시도 17곳이에요.</span> 구글 시트는 <b>테이블 결합</b>을 누른 뒤 <b>‘N개 가운데 N개가 맞았어요’</b>로 확인해요. 한 지역만 담은 표라면 미매칭이 많아도 정상이에요.</li>
+<li id="joinSheet"><b>구글 시트 링크로 연결하기</b> — <b>데이터 불러오기 → 스프레드시트</b> 탭에 링크를 붙여넣고, 데이터 유형 <b>속성 데이터</b> → <b>시트 불러오기</b>를 눌러요. 표가 보이면 <b>대상 레이어</b>가 방금 불러온 경계인지, <b>레이어 키</b>와 <b>속성 키</b>가 모두 <code>code</code>인지 보고 <b>테이블 결합</b>을 눌러요.<br><b>‘○개 가운데 ○개가 맞았고’</b>의 뒤쪽 숫자가 내 표의 지역 수 <b id="bCount">…</b>곳과 같으면 성공이에요. <span id="bExpect">전국 자료면 시군구 252곳, 시군 229곳, 시도 17곳이에요.</span> 한 지역만 담은 표라면 앞쪽 숫자(지도 전체)보다 작아도 정상이에요.<br><span class="small">‘불러오지 못했습니다’가 뜨면 시트 공유가 아직 <b>제한됨</b>인지 확인하세요.</span></li>
+<li id="joinCsv"><b>CSV 파일로 연결하기</b>(방법 2를 쓴 사람만) — 위쪽 메뉴 <b>레이어 → 테이블 결합</b>에서 대상 레이어를 고르고 받은 CSV를 올려요. <b>레이어 키</b>와 <b>테이블 키</b>는 모두 <code>code</code>예요. 조인 미리보기의 <b>매칭</b>(짝지어진 지역) 수가 내 표의 지역 수와 같으면 <b>조인 실행</b>을 눌러요. <b>조인</b>은 ‘짝짓기’라는 뜻이에요.<br><span class="small">4~5차시 실전 페이지에서 직접 내려받은 CSV는 <code>code</code> 대신 <code>egis_code</code> 열을 써요.</span></li>
 </ol>
 <details><summary>심화 · 막힐 때 보기 — 단계구분도와 범례</summary>
 <ol class="steps small" start="5">
@@ -123,18 +196,20 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 30px;font-size:.9rem}
 const $=id=>document.getElementById(id);
 let ref=null,sref=null,parsed=null,result=null,meta={},fileBase='kosis',cityList=null;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 앞말의 받침에 맞춰 조사를 고릅니다(괄호 안 단위는 빼고 판단, 한글이 아니면 '을(를)'처럼 함께 표시)
+const josa=(w,a,b)=>{const t=String(w??'').replace(/\s*\([^)]*\)\s*$/,'').trim(),ch=t.slice(-1),c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?a:b;if(/\d/.test(ch))return '013678'.includes(ch)?a:b;return `${a}(${b})`;};
 async function init(){
  try{const [a,b]=await Promise.all([fetch('../kosis-egis-tool/reference.json'),fetch('../kosis-egis-tool/sido-reference.json')]);
   if(!a.ok||!b.ok)throw Error();ref=await a.json();sref=await b.json();}
  catch(e){say('지역 기준표를 불러오지 못했어요. 새로고침해 보세요.');}
 }
 function say(t){$('msg').textContent=t;}
-function reset(){parsed=null;result=null;['s3','s4'].forEach(id=>$(id).hidden=true);$('dl').disabled=true;$('status').textContent='';$('preview').innerHTML='';$('copyStatus').textContent='';$('copyFallback').hidden=true;$('copyFallback').value='';}
+function reset(){parsed=null;result=null;['s3','s4'].forEach(id=>$(id).hidden=true);$('dl').disabled=$('copyTsv').disabled=true;$('status').textContent='';$('preview').innerHTML='';$('copyStatus').textContent='';$('copyFallback').hidden=true;$('copyFallback').value='';}
 function missText(raw){const t=String(raw??'').trim();if(/^x$/i.test(t))return 'X (비밀보호)';if(/^[-–—]$/.test(t))return '- (결측)';return t?t+' (자료 없음)':'자료 없음';}
 function cellHtml(v,raw){if(v!=='')return esc(v);const t=String(raw??'').trim();return `<span class="miss" title="${esc(missText(raw))}">${esc(t||'없음')}</span>`;}
 function load(rows,merges,m){
  if(!ref||!sref){say('기준표를 아직 불러오는 중이에요. 잠시 뒤 다시 넣어 주세요.');return;}
- const p=RegionMatch.parse(rows,ref,sref,{merges});
+ const p=RegionMatch.widen(RegionMatch.parse(rows,ref,sref,{merges}));
  if(!p.ok){reset();say(p.error);return;}
  parsed=p;meta=m||{};
  $('col').innerHTML=p.columns.map(c=>`<option value="${c.index}"${c.index===p.defaultColumn?' selected':''}>${esc(c.label)}</option>`).join('');
@@ -142,17 +217,18 @@ function load(rows,merges,m){
  $('level').value=p.level;cityList=null;
  // 구로 나뉜 시가 '시 전체' 값만 있으면 시군 229 경계로 자동 전환
  if(p.level==='sgg'){const probe=RegionMatch.build(p,{level:'sgg'});const only=probe.cityRows.filter(x=>!x.filled);if(only.length){$('level').value='sigun';cityList=only.map(x=>x.city);}}
- $('levelBox').hidden=!(p.counts.sgg>1);
+ $('levelBox').hidden=!(p.counts.sgg+p.counts.city>1);
+ $('more').open=!!p.tooWide;
  ['s3','s4'].forEach(id=>$(id).hidden=false);
  $('copyStatus').textContent='';$('copyFallback').hidden=true;
- say('표를 읽었어요. 아래에서 바로 CSV를 받거나 구글 시트로 옮기세요.');
+ say('표를 읽었어요. 아래에서 구글 시트로 옮기거나 CSV를 받으세요.');
  render(true);
  if($('s3').scrollIntoView)$('s3').scrollIntoView({behavior:'smooth',block:'start'});
 }
 // 통계 연도와 지도 경계(2025) 연도가 다를 때 알림
-function yearNote(y,level){const n=Number(y);if(!n)return '';
+function yearNote(y,level,sidos){const n=Number(y);if(!n)return '';
  if(n<2015)return `${n}년 자료예요. 지금과 행정구역이 다른 곳(예: 옛 청원군, 세종시 출범 전)이 있어 빈칸이나 오류가 생길 수 있어요. 가능하면 2015년 이후 자료를 쓰세요.`;
- if(n<=2022&&level!=='sido')return `${n}년 자료예요. 군위군은 2023년 7월에 경상북도에서 대구로 바뀌었어요. 지도는 2025년 경계라 대구 군위군에 칠해요.`;
+ if(n<=2022&&level!=='sido'&&sidos.some(x=>/^(대구|경상북)/.test(x)))return `${n}년 자료예요. 군위군은 2023년 7월에 경상북도에서 대구로 바뀌었어요. 지도는 2025년 경계라 대구 군위군에 칠해요.`;
  if(n>=2026)return `${n}년 자료예요. 2026년 7월부터 전남·광주가 통합됐고, 지도 경계는 2025년 기준이에요. 새로 생기거나 바뀐 행정구역은 빈칸이 될 수 있어요.`;
  return '';}
 function colInfo(){return parsed.columns.find(c=>c.index===Number($('col').value))||parsed.columns[0];}
@@ -175,12 +251,14 @@ function render(auto){
  if(parsed.months)items.push('이 표는 <b>월별 값</b>이에요. KOSIS 조회설정에서 월을 해제하고 <b>한 해 연간</b> 값으로 다시 받는 것이 좋아요.');
  else if(parsed.halves)items.push(`이 표는 <b>반기 값</b>(1/2 = 1~6월, 2/2 = 7~12월)이에요. <b>${esc(c.label)}</b> 값을 골랐어요. 다른 해와 비교할 때는 같은 반기끼리 비교하세요.`);
  else if(parsed.years.length>1)items.push(`표에 여러 해(${esc(parsed.years.join('·'))}) 값이 있어서 <b>${esc(kind.year||c.label)}</b> 값을 골랐어요.`);
- const yn=yearNote(kind.year,r.level);if(yn)items.push(yn);
+ const yn=yearNote(kind.year,r.level,[...new Set(r.records.map(x=>x.sido_name))]);if(yn)items.push(yn);
+ if(parsed.pivoted&&parsed.pivoted.length)items.push(`${parsed.pivoted.map(k=>`<b>${esc(k.period?'시점':k.label)}</b> ${k.count}가지`).join(', ')}가 아래로 길게 적힌 표예요. 빠지는 값이 없도록 <b>모두 옆으로 펼쳐</b> 담았어요.`);
+ if(parsed.tooWide){const k0=parsed.classes.filter(k=>k.values.length>1);items.push(`${k0.map(k=>`<b>${esc(k.label)}</b> ${k.values.length}가지`).join(', ')}를 한 번에 담기에는 너무 많아요(열 ${parsed.tooWide}개). 지금은 <b>${k0.map(k=>esc(filters()[k.index]||k.default)).join(' · ')}</b> 값만 담았어요. 아래 ‘바꾸기’에서 필요한 것을 고르거나, KOSIS에서 필요한 항목만 골라 다시 받으세요.`);}
  const nonYear=parsed.columns.filter(x=>!(x.kind&&x.kind.year)).length;
- if(!parsed.months&&parsed.columns.length>1&&!(parsed.years.length>1&&parsed.columns.length===parsed.years.length&&!nonYear))items.push(multi?`통계 열이 ${parsed.columns.length}개예요. 모든 열을 표에 담고, 대표로 <b>${esc(c.label)}</b>을(를) 보여 줘요. e-GIS에서 원하는 통계 열을 골라 지도를 그리세요.`:`값이 ${parsed.columns.length}종류라서 <b>${esc(c.label)}</b>을(를) 골랐어요. 다르면 아래 ‘바꾸기’에서 고르세요.`);
- for(const p of r.problems)items.push(`${esc(p.source)} (원본 ${p.row}행): ${esc(p.why)}. 원본에 시도 이름이 함께 있는지 확인하세요.`);
- for(const d of r.dup)items.push(`${esc(d.name)}이(가) 두 번 나와요(원본 ${d.row}행)${d.why?' — '+esc(d.why):''}. 연도·성별 같은 조건을 하나만 고르세요.`);
- for(const t of (r.textValues||[]).slice(0,8))items.push(`${esc(t.name)} (원본 ${t.row}행): 통계값 칸에 숫자가 아닌 ‘${esc(t.raw)}’이(가) 있어요. KOSIS 원본의 그 칸을 확인하고, 표를 고치지 말고 선생님께 보여 주세요.`);
+ if(!parsed.months&&parsed.columns.length>1&&!(parsed.years.length>1&&parsed.columns.length===parsed.years.length&&!nonYear))items.push(multi?`통계 열이 ${parsed.columns.length}개예요. 모든 열을 표에 담고, 대표로 <b>${esc(c.label)}</b>${josa(c.label,'을','를')} 보여 줘요. e-GIS에서 원하는 통계 열을 골라 지도를 그리세요.`:`값이 ${parsed.columns.length}종류라서 <b>${esc(c.label)}</b>${josa(c.label,'을','를')} 골랐어요. 다르면 아래 ‘바꾸기’에서 고르세요.`);
+ for(const p of r.problems)items.push(`${esc(p.source)} (원본 ${p.row}행): ${esc(p.why)}. ${/여러 시도/.test(p.why)?'KOSIS에서 그 지역이 속한 <b>시도(예: 서울특별시)도 함께 체크</b>해 다시 받으세요.':p.row?'표를 고치거나 줄을 덧붙였다면, KOSIS에서 받은 <b>원본 그대로</b> 다시 넣으세요.':''}`);
+ for(const d of r.dup)items.push(`${esc(d.name)}${josa(d.name,'이','가')} 두 번 나와요(원본 ${d.row}행)${d.why?' — '+esc(d.why):''}. 연도·성별 같은 조건을 하나만 고르세요.`);
+ for(const t of (r.textValues||[]).slice(0,8))items.push(`${esc(t.name)} (원본 ${t.row}행): 통계값 칸에 숫자가 아닌 ‘${esc(t.raw)}’${josa(t.raw,'이','가')} 있어요. KOSIS 원본의 그 칸을 확인하고, 표를 고치지 말고 선생님께 보여 주세요.`);
  const cities=r.cityRows.filter(x=>!x.filled),cityGu=new Set(cities.flatMap(x=>x.children));
  const other=r.missing.filter(m=>!cityGu.has(m.name));
  if(cities.length)items.push(`${esc(cities.map(x=>x.city).join('·'))}는 시 전체 값만 있어서 구 ${cityGu.size}곳이 빈칸이에요. 아래 ‘바꾸기’에서 <b>시군 229</b> 지도를 고르면 시 하나로 칠할 수 있어요.`);
@@ -190,15 +268,15 @@ function render(auto){
  if(r.skipped.length)items.push(`전국·합계·소계 같은 행 ${r.skipped.length}개는 지도에 넣지 않았어요.`);
  $('issueBox').innerHTML=items.length?`<ul class="issues">${items.map(i=>`<li>${i}</li>`).join('')}</ul>`:'';
  if(multi){$('previewHead').innerHTML=`<tr><th>code</th><th>지역</th><th>시도</th>${ms.map(m=>`<th>${esc(m.name)}</th>`).join('')}</tr>`;$('preview').innerHTML=r.records.slice(0,300).map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sido_name)}</td>${ms.map(m=>`<td class="num">${cellHtml(x.values[m.index],x.raws?x.raws[m.index]:'')}</td>`).join('')}</tr>`).join('');}else{$('previewHead').innerHTML='<tr><th>code</th><th>지역</th><th>시도</th><th>값</th></tr>';$('preview').innerHTML=r.records.slice(0,300).map(x=>`<tr><td>${x.code}</td><td>${esc(x.name)}</td><td>${esc(x.sido_name)}</td><td class="num">${cellHtml(x.value,x.raw)}${x.fromCity?' *':''}</td></tr>`).join('');}
- $('dl').disabled=r.status==='stop';
- $('dlNote').textContent=r.status==='stop'?'문제를 해결하면 받을 수 있어요.':'받은 CSV는 엑셀로 열어 고치지 말고 그대로 e-GIS에 올리세요. 구글 시트로 옮기려면 위의 ‘원클릭 표 복사’를 쓰세요.';
+ $('dl').disabled=$('copyTsv').disabled=r.status==='stop';$('wayNote').hidden=r.status==='stop';
+ $('dlNote').textContent=r.status==='stop'?'문제를 해결하면 받을 수 있어요.':'받은 CSV는 엑셀로 열어 고치지 말고 그대로 e-GIS에 올리세요.';
  $('bName').textContent=sido?'대한민국 시도(~2026.06.30.) · 17개':sigun?'시군 229':'대한민국 시군구 · 252개 (2025)';$('stepPractice').hidden=sigun;$('stepFile').hidden=!sigun;
  $('bCount').textContent=String(r.records.length);
  $('bExpect').textContent=sido?'지금은 시도 17곳 경계예요. 전국 자료면 최대 17곳이에요.':sigun?'지금은 시군 229곳 경계예요. 전국 자료면 최대 229곳이에요.':'지금은 시군구 252곳 경계예요. 전국 자료면 최대 252곳이에요.';
  const year=kind.year||((meta.period||'').match(/(19|20)\d{2}/)||[''])[0];
  const plain=/^\s*(19|20)\d{2}\s*(년)?\s*$/.test(c.label);
  const name=(meta.title||(plain?'':c.label.replace(/(19|20)\d{2}([.\-\/]\s*\d{1,2})?\s*(년)?(\s*\d{1,2}\s*월)?/,'').replace(/^\s*[·:\-]\s*/,''))).replace(/\(.*?\)/g,'').trim()||'(통계 이름)';
- let titleName=name;if(multi){const ml=c.label.replace(/^(19|20)\d{2}\s*[·•\-_:]?\s*/,'').trim();if(ml&&!titleName.includes(ml))titleName+=' — '+ml;}
+ let titleName=name;if(multi){let ml=c.label.replace(/(^|· )(19|20)\d{2}([.\-\/]\s*\d{1,2}(\/\d)?)?\s*(년)?\s*([·•:]\s*|$)/,'$1').replace(/^[·\s]+|[·\s]+$/g,'').trim();if(meta.unit&&ml.endsWith(`(${meta.unit})`))ml=ml.slice(0,-meta.unit.length-2).trim();if(ml&&!titleName.includes(ml))titleName+=' — '+ml;}
  $('bTitle').textContent=`${year?year+'년 ':''}${r.scopeName} ${titleName}${meta.unit?'('+meta.unit+')':''}`.replace(/\s+/g,' ').trim();
  $('bSource').textContent=`자료: ${meta.source||'(작성기관: KOSIS 표 위에 적힌 기관)'}, 「${meta.title||'(통계표 제목)'}」${year?'('+year+')':''}, KOSIS 제공 / 지도 경계: ${r.level==='sigun'?'통계청 시군구 경계(2025)를 바탕으로 선생님이 합친 시군 229 경계':'e-GIS '+r.boundary}`;
 }

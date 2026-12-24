@@ -3,6 +3,7 @@
    - 코드 포함/미포함, 셀 병합 유지/해제, 머리글 1~3줄, XLSX·CSV·화면 복사(탭) 모두 같은 방식으로 읽습니다.
    - 전남광주통합특별시(2026.07~) 같은 묶음 단계는 건너뛰고 그 아래 전라남도·광주광역시로 맞춥니다.
    - 합계·소계·전국 행은 지도에 넣지 않습니다. 값은 복제·배분하지 않습니다.
+   - 연령·성별·시점처럼 분류가 '행'으로 내려간 표는 widen()이 분류마다 열로 펼쳐 모두 담습니다.
    브라우저와 Node가 같은 코드를 씁니다. */
 (function(root){
 'use strict';
@@ -13,7 +14,8 @@ const TOTAL=/^(전국|소계|합계|계|총계|전체|합|총합계|시도계|�
 const SIDO_ALIASES={'서울':'서울특별시','서울시':'서울특별시','부산':'부산광역시','부산시':'부산광역시','대구':'대구광역시','대구시':'대구광역시','인천':'인천광역시','인천시':'인천광역시','광주':'광주광역시','대전':'대전광역시','대전시':'대전광역시','울산':'울산광역시','울산시':'울산광역시','세종':'세종특별자치시','세종시':'세종특별자치시','경기':'경기도','강원':'강원특별자치도','강원도':'강원특별자치도','충북':'충청북도','충남':'충청남도','전북':'전북특별자치도','전라북도':'전북특별자치도','전남':'전라남도','경북':'경상북도','경남':'경상남도','제주':'제주특별자치도','제주도':'제주특별자치도'};
 // '1236370 화순군', 'Y2024 2024', 'T10 고령인구비율' 처럼 앞에 붙은 코드 떼기
 // '2) 세종특별자치시', '세종특별자치시 2)', '주1) 강원' 같은 주석 번호 떼기
-const stripNote=s=>s.replace(/^(주\s*)?\(?\d{1,2}\)\s*/,'').replace(/\s*(주\s*)?\(?\d{1,2}\)$/,'').replace(/\s*\*+$/,'').trim();
+// ('제조업(10~34)'·'청년(19~34)'처럼 여는 괄호와 짝인 숫자는 주석이 아니므로 남김)
+const stripNote=s=>{const a=s.replace(/^(주\s*)?\(?\d{1,2}\)\s*/,''),b=a.replace(/\s*(주\s*)?\(?\d{1,2}\)$/,'');return ((b.match(/\(/g)||[]).length>(b.match(/\)/g)||[]).length?a:b).replace(/\s*\*+$/,'').trim();};
 function stripCode(v){
  const s=stripNote(clean(v));const m=s.match(/^([A-Za-z]{0,6}[0-9][A-Za-z0-9_.\-]*)\s+(.+)$/);
  return m?stripNote(m[2]):s;
@@ -74,7 +76,8 @@ function resolveRow(idx,cells,context,cityCtx){
  let hit=tryIn(s);
  if(hit)return {kind:'sgg',rec:hit,sido:s,tokens,usedContext:!sido};
  // 한 열짜리 표(예: 합계출산율): '수원시' 다음 줄의 '장안구'는 수원시장안구
- if(s&&cityCtx&&cityCtx.sido===s.name){const m=idx.sgg.get(s.name);const g=m&&m.get(squeeze(cityCtx.city)+joined);if(g)return {kind:'sgg',rec:g,sido:s,tokens,usedContext:true,viaCity:true};}
+ const cs=cityCtx&&(!s||cityCtx.sido===s.name)?idx.sido.get(squeeze(cityCtx.sido)):null;
+ if(cs){const m=idx.sgg.get(cs.name);const g=m&&m.get(squeeze(cityCtx.city)+joined);if(g)return {kind:'sgg',rec:g,sido:cs,tokens,usedContext:true,viaCity:true};}
  if(s&&idx.cities.has(s.name+'|'+places.join(''))&&places.length===1)return {kind:'city',sido:s,city:places[0],children:idx.cities.get(s.name+'|'+places[0]),tokens};
  if(s&&places.length===1&&idx.cities.has(s.name+'|'+places[0]))return {kind:'city',sido:s,city:places[0],children:idx.cities.get(s.name+'|'+places[0]),tokens};
  // 구로 나뉜 시 이름만(예: 고용률 표의 '수원시'): 전국에 하나뿐이면 그 시로
@@ -89,9 +92,32 @@ function resolveRow(idx,cells,context,cityCtx){
  if(cand.length>1)return {kind:'ambiguous',tokens,candidates:cand,reason:'같은 이름이 여러 시도에 있어요'};
  return {kind:'unknown',tokens};
 }
+// 시도 이름이 없는 표에서 겹치는 이름(중구·동구·서구·남구·북구·강서구·고성군)의 소속 찾기.
+// 소속이 확실한 앞뒤 지역 사이를 시도 순서대로 채워 봅니다(앞 시도 → 사이에 낀 시도 → 뒤 시도, 같은 구는 한 번만).
+// 가능한 모든 방법에서 소속이 같은 곳만 붙이고, 둘 이상 가능하면 그대로 두어 build()가 멈추고 알립니다.
+function settleNames(idx,rows){
+ const groups=new Map(),order=idx.sidoRef.map(x=>x.name);
+ for(const x of rows){const k=JSON.stringify(x.cls);if(!groups.has(k))groups.set(k,[[]]);const g=groups.get(k);
+  if(!x.soft){if(g[g.length-1].length)g.push([]);continue;}
+  if(x.res.kind==='ambiguous'||((x.res.kind==='sgg'||x.res.kind==='city')&&x.res.sido))g[g.length-1].push(x);}
+ for(const seg of [...groups.values()].flat()){
+  const used=new Set(seg.filter(x=>x.res.kind==='sgg').map(x=>x.res.rec.code));
+  for(let again=true;again;){again=false;
+   for(let i=0;i<seg.length;i++){if(seg[i].res.kind!=='ambiguous')continue;
+    let j=i;while(j<seg.length&&seg[j].res.kind==='ambiguous')j++;
+    const run=seg.slice(i,j),at=x=>x?order.indexOf(x.res.sido.name):-1,l=at(seg[i-1]),r=at(seg[j]);
+    let path=l<0||r<0||l===r?[l<0?r:l]:l<r?order.map((_,n)=>n).slice(l,r+1):order.map((_,n)=>n).slice(r,l+1).reverse();path=path.filter(n=>n>=0).map(n=>order[n]);
+    const seen=run.map(()=>new Set()),pick=[];let ways=0;
+    const walk=(n,from)=>{if(ways>4000)return;if(n===run.length){ways++;pick.forEach((rec,q)=>seen[q].add(rec));return;}
+     for(let q=from;q<path.length;q++){const rec=run[n].res.candidates.find(c=>c.sido_name===path[q]);if(!rec||used.has(rec.code)||pick.includes(rec))continue;pick.push(rec);walk(n+1,q);pick.pop();}};
+    walk(0,0);
+    if(ways<=4000)run.forEach((x,n)=>{if(seen[n].size!==1)return;const rec=[...seen[n]][0];
+     x.res={kind:'sgg',rec,sido:idx.sido.get(squeeze(rec.sido_name)),tokens:x.res.tokens,usedContext:true,inferred:true};used.add(rec.code);again=true;});
+    i=j;}}}
+}
 // 값 열의 성격: 비율·평균이면 시 값을 구에 칠해도 되고, 인원수·합계면 안 됨
 const RATE=/(율(?=$|[\s(·)%,])|%|‰|지수|평균|밀도|비중|자립도|당(?=$|[\s(·)])|1인당|천명당|만명당)/;
-const COUNT=/(\((명|가구|개|건|원|천원|백만원|호|대|㎡|천㎡|ha|km²)\)|인구수|가구수|사업체수|종사자수|(^|\s)수(?=$|[\s(]))/;
+const COUNT=/(\((명|가구|세대|개|건|원|천원|백만원|호|대|㎡|천㎡|ha|km²)\)|인구수|가구수|사업체수|종사자수|(^|\s)수(?=$|[\s(]))/;
 const MONTH=/((19|20)\d{2})\s*[.\-/년]\s*(0?[1-9]|1[0-2])(\s*월)?(?!\d)/;
 const HALF=/(19|20)\d{2}\s*[.\-]?\s*([12]\s*\/\s*2|상반기|하반기)/; // 반기 자료(2026.1/2)는 월별이 아님
 const YEAR=/(^|\D)((19|20)\d{2})(\D|$)/;
@@ -120,6 +146,22 @@ function fillMerges(rows,merges){
  for(const m of merges||[])for(let r=m.s.r;r<=m.e.r;r++)for(let c=m.s.c;c<=m.e.c;c++){if(!out[r])out[r]=[];if(r!==m.s.r||c!==m.s.c)out[r][c]=out[m.s.r][m.s.c];}
  return out;
 }
+// 행으로 내려간 연도 칸('시점')은 통계값이 아니라 분류입니다.
+const PERIOD_HEAD=/^(시점|시기|기간|연도|년도|기준연도|기준년도|조사연도|조사년도)(\(\d\))?$/;
+const isPeriodCol=(grid,c,end)=>grid.slice(0,end).some(r=>PERIOD_HEAD.test(squeeze(r[c])));
+// KOSIS 엑셀은 같은 지역·분류가 이어지면 아래 칸을 비워 둡니다. 오른쪽 이름 칸에 글자가 있고 값이 있는 줄만 바로 위 이름으로 채웁니다.
+function fillLabels(idx,grid,first){
+ const width=Math.max(0,...grid.map(r=>r.length)),body=grid.slice(first);let V=0;
+ for(;V<width;V++){if(isPeriodCol(grid,V,first))continue;let num=0,any=0;for(const r of body){const v=r[V];if(clean(v)==='')continue;any++;if(toNumber(v).kind!=='text')num++;}if(any&&num>=any*0.5)break;}
+ if(!V||V===width)return;
+ const prev=Array(V).fill('');
+ for(let i=0;i<grid.length;i++){const r=grid[i];
+  if(!r.slice(V).some(v=>toNumber(v).kind==='number'||clean(v)!==''&&MISSING.test(clean(v))))continue;
+  if(i<first&&!r.slice(0,V).some(v=>{const ty=tokenType(idx,stripCode(v));return ty==='total'||ty==='sido'||ty==='wrapper';}))continue;
+  for(let c=0;c<V;c++){
+   if(clean(r[c])!==''){prev[c]=r[c];for(let k=c+1;k<V;k++)prev[k]='';}
+   else if(prev[c]!==''&&r.slice(c+1,V).some(v=>clean(v)!==''))r[c]=prev[c];}}
+}
 function analyzeGrid(idx,rows){
  const width=Math.max(0,...rows.map(r=>r.length));
  const isRegionCell=v=>{const t=stripCode(v);if(!t)return false;const ty=tokenType(idx,t.split(' ')[0])==='sido'?'sido':tokenType(idx,t);return ty==='sido'||ty==='place'||ty==='wrapper'||ty==='city'||(ty==='total'&&false);};
@@ -135,6 +177,8 @@ function parse(rows,ref,sidoRef,options={}){
  let transposed=false;if(b.score>a.score*1.5&&b.score>=2){grid=t;a=b;transposed=true;}
  if(!a.dataRows.length)return {ok:false,error:'표에서 시도나 시군구 이름을 찾지 못했어요. KOSIS에서 지역(행정구역)이 들어 있는 표인지 확인하세요.'};
  let first=a.dataRows[0];
+ fillLabels(idx,grid,first);a=analyzeGrid(idx,grid);first=a.dataRows[0];
+ const periodCols=new Set(Array.from({length:a.width},(_,c)=>c).filter(c=>isPeriodCol(grid,c,first)));
  // 지역 열: 데이터 행 절반 이상에서 지역 이름이 나오는 열
  const dataSet=a.dataRows.map(i=>grid[i]);const W=a.width;
  const colStats=Array.from({length:W},(_,c)=>{let region=0,num=0,text=0,total=0,empty=0;
@@ -144,14 +188,8 @@ function parse(rows,ref,sidoRef,options={}){
    if(ty==='sido'||ty==='place'||ty==='wrapper'||ty==='city')region++;else if(ty==='total')total++;else if(hangul.test(t))text++;}
   return {c,region,num,text,total,empty};});
  const n=dataSet.length;
- const valueCols0=r=>r.some(v=>toNumber(v).kind==='number'||MISSING.test(clean(v))&&clean(v)!=='');
  const regionCols=colStats.filter(s=>s.region>=Math.max(1,n*0.3)||(s.region>0&&s.region+s.total>=n*0.6)||(s.region>=2&&s.region>=s.text*2&&s.num===0&&s.region+s.total+s.empty>=n*0.8)).map(s=>s.c);
- // 화면에서 복사하면 병합된 위 칸이 빈칸 → 오른쪽 지역 칸이 있으면 바로 위 값으로 채움
- const filled=new Map();
- for(const c of regionCols){let prev='';for(let i=first;i<grid.length;i++){const r=grid[i];const v=clean(r[c]);
-  if(v){prev=r[c];continue;}
-  if(prev&&regionCols.some(k=>k>c&&clean(r[k]))&&valueCols0(r)){r[c]=prev;filled.set(c,(filled.get(c)||0)+1);}}}
- const classCols=colStats.filter(s=>!regionCols.includes(s.c)&&s.text+s.total>=n*0.6&&s.num<n*0.3).map(s=>s.c);
+ const classCols=colStats.filter(s=>!regionCols.includes(s.c)&&(periodCols.has(s.c)||s.text+s.total>=n*0.6&&s.num<n*0.3)).map(s=>s.c);
  const valueCols=colStats.filter(s=>!regionCols.includes(s.c)&&!classCols.includes(s.c)&&(s.num>=Math.max(1,n*0.5)||(s.num>=1&&s.text===0))).map(s=>s.c);
  if(!valueCols.length)return {ok:false,error:'숫자가 들어 있는 열을 찾지 못했어요. 통계값이 있는 표를 넣어 주세요.'};
  // 첫 데이터 행: 지역 열에 지역·합계 이름이 있고 값 열에 숫자가 있는 첫 행 ('전국' 행도 데이터로 봄)
@@ -162,22 +200,63 @@ function parse(rows,ref,sidoRef,options={}){
  const headRows=grid.slice(headStart,first);
  const label=c=>{const parts=[];for(const r of headRows){const v=tidyLabel(r[c]);if(v&&!parts.includes(v)&&!/행정구역별|^지역$|시도별|시군구별/.test(v))parts.push(v);}return parts.join(' · ')||('값 '+(c+1));};
  const columns=valueCols.map(c=>({index:c,label:label(c)}));
- const classes=classCols.map(c=>{const values=[...new Set(dataSet.map(r=>stripCode(r[c])).filter(Boolean))];const def=values.find(v=>TOTAL.test(squeeze(v)))||values[0];return {index:c,label:label(c).replace(/^값 \d+$/,'분류'),values,default:def};});
+ const classes=classCols.map(c=>{const values=[...new Set(dataSet.map(r=>stripCode(r[c])).filter(Boolean))];const period=periodCols.has(c),def=period?values.slice().sort().pop():values.find(v=>TOTAL.test(squeeze(v)))||values[0];return {index:c,label:label(c).replace(/^값 \d+$/,'분류'),values,default:def,period};});
  // 행 판정
  let context=null,cityCtx=null;const rowsOut=[];
  for(let i=first;i<grid.length;i++){
   const r=grid[i];const cells=regionCols.map(c=>r[c]);if(!cells.some(v=>clean(v)))continue;
+  // context는 표에 적힌 시도 줄·시도 칸에서만 가져옵니다. 이름만 보고 알아낸 시도는 다음 줄로 이어 쓰지 않습니다(강동구 다음 중구 ≠ 서울 중구).
+  const named=cells.map(c=>stripCode(c)).filter(Boolean),ownSido=named.find(t=>idx.sido.has(squeeze(t))),inCell=!ownSido&&named.some(t=>idx.sido.has(squeeze(t.split(' ')[0])));
   const res=resolveRow(idx,cells,context,cityCtx);
-  if(res.kind==='sido')context=res.sido;else if(res.sido&&!res.note)context=res.sido; // 옛 소속에서 옮겨 맞춘 줄은 시도 흐름을 바꾸지 않음
+  const was=context,sejong=res.kind==='sido'&&squeeze(res.sido.name)==='세종특별자치시'; // 세종은 아래에 구·군이 없어 다음 줄로 이어 쓰지 않음
+  if(res.kind==='sido')context=sejong?null:res.sido;
+  else if(ownSido&&res.sido&&!res.note)context=res.sido; // 옛 소속에서 옮겨 맞춘 줄은 시도 흐름을 바꾸지 않음
+  else if(inCell&&context&&res.sido&&res.sido.name!==context.name)context=null; // '서울 종로구'처럼 한 칸에 적힌 시도는 그 줄에만 씀
+  const soft=sejong?!was:!context&&!ownSido;
   if(res.kind==='city')cityCtx={sido:res.sido.name,city:res.city};else if(!res.viaCity)cityCtx=null;
-  rowsOut.push({row:i+1+(options.rowOffset||0),source:cells.map(stripCode).filter(Boolean).join(' › '),res,cls:Object.fromEntries(classes.map(k=>[k.index,stripCode(r[k.index])])),values:Object.fromEntries(columns.map(k=>[k.index,r[k.index]]))});
+  rowsOut.push({soft,row:i+1+(options.rowOffset||0),source:cells.map(stripCode).filter(Boolean).join(' › '),res,cls:Object.fromEntries(classes.map(k=>[k.index,stripCode(r[k.index])])),values:Object.fromEntries(columns.map(k=>[k.index,r[k.index]]))});
  }
- const counts={sgg:rowsOut.filter(x=>x.res.kind==='sgg').length,sido:rowsOut.filter(x=>x.res.kind==='sido').length};
- const level=options.level||(counts.sgg>=Math.max(2,counts.sido)?'sgg':'sido');
- columns.forEach(c=>c.kind=columnKind(c.label));{const used=new Set();columns.forEach((c,i)=>{c.name=makeFieldName(c.label,i,used);});}
- const years=[...new Set(columns.map(c=>c.kind.year).filter(Boolean))],months=columns.filter(c=>c.kind.month).length,halves=columns.filter(c=>c.kind.half).length;
+ settleNames(idx,rowsOut);
+ const counts={same:rowsOut.filter(x=>x.res.kind==='ambiguous').length,sgg:rowsOut.filter(x=>x.res.kind==='sgg').length,city:rowsOut.filter(x=>x.res.kind==='city').length,sido:rowsOut.filter(x=>x.res.kind==='sido').length};
+ const level=options.level||(counts.sgg+counts.city+counts.same>=Math.max(2,counts.sido)?'sgg':'sido');
+ const {years,months,halves}=describeColumns(columns);
  const pick=pickColumn(columns,options.preferYear);
  return {ok:true,defaultColumn:pick.index,years,months,halves,index:idx,transposed,regionCols,classes,columns,rows:rowsOut,counts,level,headerRows:headRows.length};
+}
+// 열 이름·성격(연도·월별·반기) 정리
+function describeColumns(columns){
+ const used=new Set();columns.forEach((c,i)=>{c.kind=columnKind(c.label);c.name=makeFieldName(c.label,i,used);});
+ return {years:[...new Set(columns.map(c=>c.kind.year).filter(Boolean))],months:columns.filter(c=>c.kind.month).length,halves:columns.filter(c=>c.kind.half).length};
+}
+// 행으로 내려간 분류(연령·성별·시점 등)를 열로 펼칩니다: '0~4세' 행 → '0~4세 · 2024 · 인구' 열.
+// 펼친 열이 max개를 넘으면 그대로 두고 tooWide에 필요한 열 수를 남깁니다(화면에서 분류를 하나 고름).
+function widen(parsed,options={}){
+ if(!parsed||!parsed.ok||!parsed.classes.length)return parsed;
+ const max=options.max||80,classes=parsed.classes,isUnit=k=>/^단위/.test(squeeze(k.label));
+ const combos=[],byKey=new Map(),keyOf=cls=>classes.map(k=>cls[k.index]??'').join('\u0001');
+ for(const x of parsed.rows){const key=keyOf(x.cls);if(byKey.has(key))continue;byKey.set(key,combos.length);combos.push(x.cls);}
+ const total=combos.length*parsed.columns.length;
+ if(total>max)return {...parsed,tooWide:total};
+ const defKey=classes.map(k=>k.default).join('\u0001');let defCombo=byKey.has(defKey)?byKey.get(defKey):0;
+ const columns=[];
+ combos.forEach((cls,ci)=>{
+  const parts=classes.filter(k=>!isUnit(k)&&!(k.values.length===1&&TOTAL.test(squeeze(k.values[0])))).map(k=>cls[k.index]).filter(Boolean);
+  const unit=classes.filter(isUnit).map(k=>cls[k.index]).filter(Boolean)[0]||'';
+  for(const c of parsed.columns){
+   let ps=parts.slice(),own=/^값 \d+$/.test(c.label)?'':c.label;
+   if(unit&&!`${ps.join(' ')} ${own}`.includes(`(${unit})`)){if(ps.length)ps[ps.length-1]+=` (${unit})`;else own=own?`${own} (${unit})`:unit;}
+   columns.push({index:columns.length,label:[...ps,own].filter(Boolean).join(' · ')||c.label,from:{combo:ci,column:c.index}});}});
+ const at=(ci,col)=>columns.find(k=>k.from.combo===ci&&k.from.column===col).index;
+ // 같은 지역의 분류 행을 한 줄로 모음. 같은 분류가 또 나오면 새 줄로 남겨 build()의 중복 검사를 그대로 받음
+ const keyRow=x=>{const r=x.res;return r.kind==='sgg'?'g'+r.rec.code:r.kind==='sido'?'s'+r.sido.code:r.kind==='city'?'c'+r.sido.name+r.city:r.kind+x.source;};
+ const groups=new Map(),rows=[];
+ for(const x of parsed.rows){const ci=byKey.get(keyOf(x.cls)),k=keyRow(x);if(!groups.has(k))groups.set(k,[]);
+  let g=groups.get(k).find(o=>!o.seen.has(ci));
+  if(!g){g={row:{row:x.row,source:x.source,res:x.res,cls:{},values:Object.fromEntries(columns.map(c=>[c.index,'']))},seen:new Set()};groups.get(k).push(g);rows.push(g.row);}
+  g.seen.add(ci);for(const c of parsed.columns)g.row.values[at(ci,c.index)]=x.values[c.index];}
+ const {years,months,halves}=describeColumns(columns);
+ const pivoted=classes.filter(k=>k.values.length>1&&!isUnit(k)).map(k=>({label:k.label,count:k.values.length,period:!!k.period}));
+ return {...parsed,classes:[],columns,rows,years,months,halves,defaultColumn:at(defCombo,parsed.defaultColumn),pivoted};
 }
 // 지도용 결과 만들기
 // 구로 나뉜 시: 구 → 시 (시 코드는 앞 4자리 + 0, 행정표준코드)
@@ -241,6 +320,9 @@ function build(parsed,choice={}){
   if(r.note)notes.push(r.note);
   out.set(rec.code,recOf(rec,cells,{row:x.row,source:x.source}));
  }
+ // 시도 이름이 없어 앞뒤 지역으로 소속을 정한 곳은 학생이 확인하도록 한 줄로 알림
+ const inferred=new Map();for(const x of keep)if(level!=='sido'&&x.res.inferred){const k=x.res.rec.sido_name;if(!inferred.has(k))inferred.set(k,new Set());inferred.get(k).add(x.res.rec.name);}
+ if(inferred.size)notes.unshift(`표에 시도 이름이 없어서 이름이 겹치는 곳은 앞뒤 지역을 보고 소속을 정했어요: ${[...inferred].map(([k,v])=>`${k}(${[...v].join('·')})`).join(', ')}. 맞는지 확인하세요`);
  if(newGu.length)notes.push(`인천의 새 구(${[...new Set(newGu)].join('·')})는 2025년 지도에 없어서 뺐어요. 그 줄의 값은 지도에 칠해지지 않아요`);
  const records=[...out.values()];
  // 기대 지역 수
@@ -266,7 +348,7 @@ function build(parsed,choice={}){
  if(level==='sido'&&wrapperSeen&&missing.some(m=>m.name==='광주광역시'||m.name==='전라남도'))notes.unshift("표에 '전남광주통합특별시' 줄만 있고 광주광역시·전라남도 값이 없어요. KOSIS 조회설정 → 행정구역별에서 한 레벨 아래(광주광역시·전라남도)까지 체크하고 다시 넣으세요.");
  const ok=records.length>0&&!dup.length&&!problems.length&&!textValues.length;
  // 기존 호환: 상태 판정은 대표 열(choice.column ?? defaultColumn) 기준. 다른 통계 열의 빈칸은 metrics에 열별로 담고 화면에서 함께 안내합니다.
- const status=!records.length?'stop':!ok?'stop':(missing.length||empty.length||cityRows.some(c=>!c.filled))?'check':'good';
+ const status=!records.length?'stop':!ok?'stop':(missing.length||empty.length||inferred.size||cityRows.some(c=>!c.filled))?'check':'good';
  return {level,onlySido,column:colInfo,filters,records,metrics:metricStats,expected:expected.length,missing,empty,blankAny,textValues:textValues.map(r=>({row:r.row,name:r.name,raw:metrics.filter(m=>r.kinds[m.index]==='text').map(m=>r.raws[m.index]).join(', ')})),dup,problems,skipped,cityRows,notes:[...new Set(notes)],scopeName,status,boundary:level==='sido'?'대한민국 시도(~2026.06.30.) 17개':level==='sigun'?'시군 229개(2025, 구를 시로 합친 경계)':'대한민국 시군구(2025) 252개'};
 }
 // 내보내기 표의 열 구성: 통계 열이 1개면 기존 5열 그대로, 2개 이상이면 통계 열 이름을 모두 살린 넓은 표.
@@ -289,6 +371,6 @@ function toTSV(result){
  const lines=[exportHeader(result).map(cell).join('\t'),...result.records.map(r=>exportRow(result,r).map(cell).join('\t'))];
  return lines.join('\n')+'\n';
 }
-const api={sigunList,cityOf,columnKind,pickColumn,readMeta,clean,stripCode,tidyLabel,toNumber,buildIndex,resolveRow,parse,build,toCSV,toTSV,exportHeader,exportRow,fillMerges};
+const api={sigunList,cityOf,columnKind,pickColumn,readMeta,clean,stripCode,tidyLabel,toNumber,buildIndex,resolveRow,parse,widen,build,toCSV,toTSV,exportHeader,exportRow,fillMerges};
 if(typeof module!=='undefined')module.exports=api;else root.RegionMatch=api;
 })(globalThis);
