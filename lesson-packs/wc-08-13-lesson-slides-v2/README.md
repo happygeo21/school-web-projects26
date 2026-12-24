@@ -49,13 +49,11 @@
 | 차시 | 노래 | 그 밖의 링크 |
 |---|---|---|
 | 08 | 윤하 「오르트구름」(검색어 안내) | [세계 도시 3D 지도](https://happygeo21.github.io/school-web-projects26/world-city-skyview/) |
-| 09 | [Daft Punk 「Harder, Better, Faster, Stronger」](https://www.youtube.com/watch?v=x84m3YyO2oU) | - |
-| 10 | [Electric Light Orchestra 「Mr. Blue Sky」](https://www.youtube.com/watch?v=aQUlA8Hcv4s) | - |
-| 11 | 이승훈 「비 오는 거리」(검색어 안내) | - |
-| 12 | [태연 「제주도의 푸른 밤」](https://www.youtube.com/watch?v=PM4XIv5oyNw) | - |
-| 13 | [Sons of the Pioneers 「Cool Water」](https://www.youtube.com/watch?v=MhmF15f9mas) | [이 집은 왜 떠 있을까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-01) |
-
-- 12차시 태연 「제주도의 푸른 밤」은 제주삼다수 채널의 광고 협업 영상이고, 13차시 「Cool Water」는 Topic 채널 영상입니다.
+| 09 | [키키 「404 (New Era)」](https://www.youtube.com/watch?v=zhHB4dZTChw) | - |
+| 10 | [QWER 「내 이름 맑음」](https://www.youtube.com/watch?v=AlirzLFEHUI) | - |
+| 11 | [최유리 「숲」](https://www.youtube.com/watch?v=7ihLv8_Vd-4) (가사 영상) | - |
+| 12 | [한로로 「입춘」](https://www.youtube.com/watch?v=pNi9PjmbUrI) | - |
+| 13 | [백예린 「Antifreeze」](https://www.youtube.com/watch?v=74_yqNBhQbA) (가사 영상, 원곡 검정치마) | [이 집은 왜 떠 있을까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-01) |
 
 ## 출처와 계승
 

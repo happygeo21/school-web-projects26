@@ -11,7 +11,7 @@
 | `wc-03/slides.html` | 03차시 내 선택은 세계와 어떻게 연결될까? [12세지01-01] | 15 |
 | `wc-04/slides.html` | 04차시 지역은 누가 나누는가? [12세지01-02] | 15 |
 | `wc-05/slides.html` | 05차시 국가들이 팀을 만드는 이유 [12세지01-02] | 16 |
-| `wc-06/slides.html` | 06차시 함께할까, 따로 갈까? [12세지01-02] | 15 |
+| `wc-06/slides.html` | 06차시 함께할까, 따로 갈까? [12세지01-02] | 16 |
 | `wc-07/slides.html` | 07차시 좋은 세계지도는 하나일까? [12세지01-03] | 17 |
 
 각 차시는 도입 5분, 핵심 20분, 활동 12분, 정리·확인 8분 순서입니다.
@@ -44,12 +44,12 @@
 
 | 차시 | 노래 | 그 밖의 링크 |
 |---|---|---|
-| 02 | 버스커 버스커 「여수 밤바다」(대안곡 · 검색어 안내) | [같은 주문, 두 마을](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-01) |
-| 03 | [Jackie DeShannon 「What the World Needs Now Is Love」](https://www.youtube.com/watch?v=UillI-tSgqY) | - |
+| 02 | [이날치 「범 내려온다」](https://www.youtube.com/watch?v=3P1CnWI62Ik) (한국관광공사 영상) | [같은 주문, 두 마을](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-01) |
+| 03 | [윤하 「별의 조각」](https://www.youtube.com/watch?v=CWTwiE15pdY) | - |
 | 04 | [윤하 「사건의 지평선」](https://www.youtube.com/watch?v=BBdC1rl5sKY) | - |
-| 05 | [악뮤 「사람들이 움직이는 게」](https://www.youtube.com/watch?v=sbc2yBheAbo), Harry Belafonte 「Day-O」(검색어 안내) | [어느 쪽이 더 복잡할까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-02) |
-| 06 | 없음 | - |
-| 07 | [김동률 「출발」](https://www.youtube.com/watch?v=xgvckGs6xhU) | [쉼터를 어디에 지을까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-03), [USGS The National Map](https://apps.nationalmap.gov/viewer/), [OSM Map Compare](https://tools.geofabrik.de/mc/) |
+| 05 | [이적 「같이 걸을까」](https://www.youtube.com/watch?v=VLSNNBJK1qY) (KBS 방송 무대) | [어느 쪽이 더 복잡할까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-02) |
+| 06 | [AKMU 「어떻게 이별까지 사랑하겠어, 널 사랑하는 거지」](https://www.youtube.com/watch?v=m3DZsBw5bnE) | - |
+| 07 | [장기하와 얼굴들 「그건 니 생각이고」](https://www.youtube.com/watch?v=bCMTgsFnc30) | [쉼터를 어디에 지을까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-03), [USGS The National Map](https://apps.nationalmap.gov/viewer/), [OSM Map Compare](https://tools.geofabrik.de/mc/) |
 
 USGS와 OSM 지도는 링크·시연 전용이며 슬라이드가 자동으로 불러오지 않습니다. USGS The National Map은 Public Domain, OSM은 데이터 ODbL·타일 CC BY-SA입니다.
 

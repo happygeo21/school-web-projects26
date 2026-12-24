@@ -46,12 +46,12 @@
 
 | 차시 | 노래 | 도입 앱 |
 |---|---|---|
-| 20 | [김광석 「서른 즈음에」](https://www.youtube.com/watch?v=TdipH7Z3HKQ) (Topic 채널 음원) | [청년 20명이 이사 왔다](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=03-01) |
-| 21 | [이적 「같이 걸을까」](https://www.youtube.com/watch?v=VLSNNBJK1qY) (KBS Kpop 방송 무대), [Tracy Chapman 「Fast Car」](https://www.youtube.com/watch?v=AIOAlaACuv4) (공식 MV) | - |
-| 22 | [Tariq, The Gregory Brothers & Recess Therapy 「It's Corn」](https://www.youtube.com/watch?v=_caMQpiwiaU) (schmoyoho 채널), 검색어 `The Gregory Brothers It's Corn` | - |
-| 23 | Bill Withers 「Lean on Me」, 검색어 `Bill Withers Lean on Me` | - |
-| 24 | Jack Johnson 「Better Together」, 검색어 `Jack Johnson Better Together` | [어느 식탁이 흔들릴까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=03-02) |
-| 25 | [Daft Punk 「Around the World」](https://www.youtube.com/watch?v=K0HSD_i2DvA) (공식 MV) | - |
+| 20 | [김연자 「아모르 파티」](https://www.youtube.com/watch?v=c_50MnyEDvk) (공식 음원) | [청년 20명이 이사 왔다](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=03-01) |
+| 21 | [AKMU 「사람들이 움직이는 게」](https://www.youtube.com/watch?v=sbc2yBheAbo) | - |
+| 22 | [노라조 「빵」](https://www.youtube.com/watch?v=evD1TAf18Lc) | - |
+| 23 | [이적 「당연한 것들」](https://www.youtube.com/watch?v=LYSR0iAF8iw) (가사 영상) | - |
+| 24 | [르세라핌 「ANTIFRAGILE」](https://www.youtube.com/watch?v=pyf8cbqyfPs) | [어느 식탁이 흔들릴까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=03-02) |
+| 25 | [헌트릭스 「Golden」](https://www.youtube.com/watch?v=yebNIHKAC4A), [한글 해석 영상](https://www.youtube.com/watch?v=-NXmMj7RQUc) (유일한 해외 제작곡) | - |
 
 ## 출처와 계승
 

@@ -46,12 +46,12 @@
 
 | 차시 | 노래 | 도입 앱 |
 |---|---|---|
-| 26 | [Dolly Parton 「9 to 5」](https://www.youtube.com/watch?v=UbxUSsFXYo4) (DollyPartonVEVO 공식 영상) | [스마트폰값은 어디로](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=03-03) (wcgeo-intro 03-03) |
-| 27 | [Jackie DeShannon 「Put a Little Love in Your Heart」](https://www.youtube.com/watch?v=CZ8K1sRibCY) (Topic 채널 음원) | - |
-| 28 | [The Chantays 「Pipeline」](https://www.youtube.com/watch?v=4fc57tYou4U) (Topic 채널 음원), 검색어 `The Chantays Pipeline` | - |
-| 29 | Katrina and the Waves 「Walking on Sunshine」, 검색어 `Katrina and the Waves Walking on Sunshine` | [섬의 저녁 7시](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=04-01) (wcgeo-intro 04-01) |
-| 30 | Joni Mitchell 「Big Yellow Taxi」, 검색어 `Joni Mitchell Big Yellow Taxi` | [굴뚝 연기가 줄어든 나라](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=04-02) (wcgeo-intro 04-02) |
-| 31 | [U2 「One」](https://www.youtube.com/watch?v=ftjEcrrf7r0) (U2VEVO 공식 MV) | [반듯하게 나눈 국경](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=04-03) (wcgeo-intro 04-03) |
+| 26 | [스텔라장 「월급은 통장을 스칠 뿐」](https://www.youtube.com/watch?v=s0nDrOM0BDU) | [스마트폰값은 어디로](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=03-03) (wcgeo-intro 03-03) |
+| 27 | [아이브 「REBEL HEART」](https://www.youtube.com/watch?v=g36q0ZLvygQ) | - |
+| 28 | [유다빈밴드 「항해」](https://www.youtube.com/watch?v=Gbb2A5m7d_4) | - |
+| 29 | [엔믹스 「DASH」](https://www.youtube.com/watch?v=7UecFm_bSTU) | [섬의 저녁 7시](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=04-01) (wcgeo-intro 04-01) |
+| 30 | [이찬혁 「멸종위기사랑」](https://www.youtube.com/watch?v=19oT04OuBhg) (영어 감탄 표현이 한 번 나옴) | [굴뚝 연기가 줄어든 나라](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=04-02) (wcgeo-intro 04-02) |
+| 31 | [스텔라장 「빌런」](https://www.youtube.com/watch?v=ghpn99s8I-U) (2절 말장난 때문에 1절까지만) | [반듯하게 나눈 국경](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=04-03) (wcgeo-intro 04-03) |
 
 ## 출처와 계승
 

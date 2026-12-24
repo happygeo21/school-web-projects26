@@ -47,15 +47,14 @@
 
 | 차시 | 노래 | 그 밖의 링크 |
 |---|---|---|
-| 14 | Carole King 「I Feel the Earth Move」(검색어 안내) | - |
-| 15 | 김광석 「바람이 불어오는 곳」, Joni Mitchell 「Big Yellow Taxi」(검색어 안내) | [태풍 1년 뒤의 해변](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-02), [세계 도시 3D 지도](https://happygeo21.github.io/school-web-projects26/world-city-skyview/) |
+| 14 | [데이브레이크 「들었다 놨다」](https://www.youtube.com/watch?v=Cb2EgDeOwow) (공식 음원) | - |
+| 15 | [볼빨간사춘기 「여행」](https://www.youtube.com/watch?v=xRbPAVnqtcs) | [태풍 1년 뒤의 해변](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-02), [세계 도시 3D 지도](https://happygeo21.github.io/school-web-projects26/world-city-skyview/) |
 | 16 | - | [세 건물의 비밀](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-03) |
-| 17 | [Cyndi Lauper 「True Colors」](https://www.youtube.com/watch?v=LPn0KFlbqX8) | - |
-| 18 | [Sérgio Mendes & Brasil '66 「Mas que Nada」](https://www.youtube.com/watch?v=nkPDVC5PrkU) | [1억 뷰, 그다음 해](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-04) |
-| 19 | [Petula Clark 「Downtown」](https://www.youtube.com/watch?v=16opJYqRKr4) | - |
+| 17 | [실리카겔 「NO PAIN」](https://www.youtube.com/watch?v=JaIMSzE5yLA) (2절에 죽음을 빗댄 구절이 있어 앞부분만) | - |
+| 18 | [세븐틴 「음악의 신」](https://www.youtube.com/watch?v=zSQ48zyWZrY) | [1억 뷰, 그다음 해](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-04) |
+| 19 | [치즈 「어떻게 생각해」](https://www.youtube.com/watch?v=Frs7j21R4Cc) | - |
 
 ## 출처와 계승
 
 - 내용: 2027학년도 「세계시민과 지리」 45분 지도안 14\~19차시
 - 화면 구조와 조작 방식: 01차시 슬라이드 v2(PR #174), 02\~07차시(PR #176), 08\~13차시(PR #177)와 같은 구조
-- 유튜브 3곡 채널 출처: 17차시 True Colors — CyndiLauperVEVO 공식 MV · 18차시 Mas que Nada — The Sergio Mendes Band Official Visualizer · 19차시 Downtown — Petula Clark - Topic 음원
