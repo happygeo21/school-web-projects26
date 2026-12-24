@@ -87,6 +87,29 @@ try{
   await page.goto(url+'?course=all');await page.locator('#check1').waitFor({state:'attached'});
   for(const course of ['urban','korea'])assert.equal(await page.locator('.v5-course[data-course="'+course+'"] .v5-rubric:visible').count(),2);
  });
+ await test('Presentation practice: five steps add up to 5 minutes, clock runs, questions get 2 minutes, wording matches v5',async()=>{
+  for(const [course,name] of [['korea','한국지리 탐구'],['urban','도시의 미래 탐구']]){
+   await page.setViewportSize({width:1280,height:720});await page.goto(origin+'/egis-student-guide/'+course+'-v5.html');
+   assert.match(await page.title(),new RegExp(name+' · 발표 연습'));assert.equal(await page.locator('#time').textContent(),'05:00');
+   const steps=await page.locator('.pr-page[data-s] .pr-step').allTextContents();assert.equal(steps.length,5);
+   assert.equal(steps.reduce((sum,t)=>sum+Number((t.match(/(\d+)분/)||[0,0])[1])*60+Number((t.match(/(\d+)초/)||[0,0])[1]),0),300);
+   assert.equal(await page.locator('.pr-page:visible').count(),1);
+   await page.locator('#toggle').click();await page.waitForFunction(()=>document.getElementById('time').textContent==='04:58');assert.match(await page.locator('#cue').textContent(),/질문/);
+   await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#pos').textContent(),'2 / 5단계');assert.match(await page.locator('#time').textContent(),/^04:5/);
+   await page.locator('[data-go="5"]').click();assert.equal(await page.locator('#time').textContent(),'02:00');assert.equal(await page.locator('#toggle').textContent(),'시작');
+   const text=await page.locator('.pr').evaluate(el=>el.textContent);
+   for(const need of [/2차시가 기본/,/최대 6차시/,/학번_이름_E-GIS\.pdf/,/번호·모둠명만/,/발표 3분 전까지/,/15자 이내/])assert.match(text,need,course);
+   assert.equal(/2028년 개설을 준비하며 만든 자료/.test(text),course==='urban');
+   assert.match(text,course==='urban'?/제출할 통합 PDF는 4쪽 안팎입니다/:/제출할 통합 PDF는 4쪽입니다/);
+   for(const [width,height] of [[1280,720],[390,844],[320,640]]){await page.setViewportSize({width,height});await page.locator('[data-go="0"]').click();
+    for(let i=0;i<12;i++){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),course+' '+width+' '+i);if(i<11)await page.locator('#next').click();}
+    assert(await page.locator('#next').isDisabled());}
+   assert.equal(await page.locator('.pr img').evaluateAll(list=>list.filter(i=>i.getAttribute('src')&&i.complete&&!i.naturalWidth).length),0);
+  }
+  await page.setViewportSize({width:1365,height:900});
+  await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=korea');await page.locator('#check1').waitFor({state:'attached'});
+  assert(await page.locator('#qa a[href="korea-v5.html"]').isVisible());assert(!(await page.locator('#qa a[href="urban-v5.html"]').isVisible()));
+ });
  await test('Assessment JSON rejects malformed states atomically and preserves legacy files',async()=>{
   await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');await page.locator('#check1').waitFor({state:'attached'});
   await page.locator('#check1').check();await page.locator('#check2').check();
