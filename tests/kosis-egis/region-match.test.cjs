@@ -160,4 +160,28 @@ ok('분류를 펼쳐도 같은 지역·같은 분류의 값이 서로 다르면 
 ok('구로 나뉜 시(창원시)만 골라 받은 표도 시도 지도로 바뀌지 않음',()=>{
  const p=M.parse([['행정구역(시군구)','2020'],['경상남도',304997],['창원시',105772],['산청군',1094]],ref,sref);assert.equal(p.level,'sgg');const b=M.build(p,{level:'sigun'});assert.deepEqual(b.records.map(r=>r.name),['창원시','산청군']);});
 ok('주석 번호는 떼지만 괄호 안 숫자 범위는 자르지 않음',()=>{assert.equal(M.stripCode('제조업(10~34)'),'제조업(10~34)');assert.equal(M.stripCode('청년(19~34)'),'청년(19~34)');assert.equal(M.stripCode('세종특별자치시 2)'),'세종특별자치시');assert.equal(M.stripCode('2) 세종특별자치시'),'세종특별자치시');assert.equal(M.stripCode('강원특별자치도 (1)'),'강원특별자치도');});
+// ── 겹치는 이름(중구·동구·서구·남구·북구·강서구·고성군): 소속 시도에 맞게 나누기
+const list=(names,cls)=>names.map((n,i)=>[...(Array.isArray(n)?n:[n]),...(cls?[cls]:[]),i+1]);
+const byCode=ref.slice().sort((a,b)=>a.code<b.code?-1:1),DUP=/^(중구|동구|서구|남구|북구|강서구|고성군)$/;
+ok('겹치는 이름: 시도 열·시도 줄·한 칸 표기 어느 모양이든 소속 시도로 나눔',()=>{
+ const A=run([['행정구역(1)','행정구역(2)','2024'],['서울특별시','중구',1],['부산광역시','중구',2],['','서구',3],['대구광역시','중구',4],['','서구',5]],[]).b;
+ const B=run([['행정구역','2024'],...list(['서울특별시','종로구','중구','부산광역시','중구','서구','강원특별자치도','고성군','경상남도','고성군'])],[]).b;
+ const K=run([['행정구역','2024'],...list(['서울특별시 중구','부산 중구','대구 중구','경남 고성군','강원 고성군'])],[]).b;
+ assert.deepEqual([val(A,'중구','서울특별시').value,val(A,'중구','부산광역시').value,val(A,'서구','대구광역시').value],[1,2,5]);
+ assert.deepEqual([val(B,'중구','서울특별시').value,val(B,'중구','부산광역시').value,val(B,'고성군','강원특별자치도').value,val(B,'고성군','경상남도').value],[3,5,8,10]);
+ assert.deepEqual([val(K,'중구','대구광역시').value,val(K,'고성군','경상남도').value,val(K,'고성군','강원특별자치도').value],[3,4,5]);
+ for(const b of [A,B,K])assert.ok(!b.notes.some(t=>/시도 이름이 없/.test(t)));});
+ok('겹치는 이름: 시도 이름이 전혀 없는 전국 252 표 → 앞뒤 지역으로 252/252, 확인 안내',()=>{const {b}=run([['시군구','2024'],...byCode.map((r,i)=>[r.name,i+1])],[]);
+ assert.equal(b.problems.length,0);assert.equal(b.dup.length,0);assert.equal(b.records.length,252);
+ byCode.forEach((r,i)=>assert.equal(b.records.find(x=>x.code===r.code).value,i+1,r.sido_name+' '+r.name));
+ assert.equal(b.status,'check');assert.equal(b.notes.filter(t=>/시도 이름이 없/.test(t)).length,1);assert.ok(!b.notes.some(t=>/현재 소속/.test(t)));});
+ok('겹치는 이름: 광역시 하나만 시도 없이 있어도 그 시의 구로',()=>{for(const sd of ['11','26','27','28','29','30','31']){const rs=byCode.filter(r=>r.sido===sd);const {b}=run([['시군구','2024'],...rs.map((r,i)=>[r.name,i+1])],[]);
+ assert.equal(b.problems.length,0,sd);assert.equal(b.records.length,rs.length);assert.ok(b.records.every(r=>r.code.startsWith(sd)),sd);}});
+ok('겹치는 이름: 성별처럼 분류가 줄로 되풀이되는 표도 분류마다 따로 맞춤',()=>{const rs=byCode.filter(r=>r.sido==='26'||r.sido==='27');
+ const p=M.widen(M.parse([['시군구','성별','2024'],...rs.map((r,i)=>[r.name,'남자',i+1]),...rs.map((r,i)=>[r.name,'여자',100+i])],ref,sref)),b=M.build(p,{});
+ assert.equal(b.problems.length,0);assert.equal(b.dup.length,0);assert.equal(b.records.length,rs.length);const k=rs.findIndex(r=>r.sido==='27'&&r.name==='중구'),v=val(b,'중구','대구광역시');assert.deepEqual(b.metrics.map(m=>v.values[m.index]),[k+1,100+k]);});
+ok('겹치는 이름: 앞뒤로도 하나로 정해지지 않으면 짐작하지 않고 멈춤',()=>{
+ const a=run([['시군구','2024'],...list(['강동구','중구','해운대구'])],[]).b;assert.equal(a.status,'stop');assert.equal(a.problems.length,1);assert.equal(a.problems[0].source,'중구');
+ const c=run([['시군구','2024'],...list(['중구','서구'])],[]).b;assert.equal(c.status,'stop');assert.equal(c.problems.length,2);
+ const d=run([['시군구','2024'],...list(['화순군','중구','담양군'])],[]).b;assert.equal(d.status,'stop');assert.equal(d.problems[0].source,'중구');});
 console.log(`region-match: ${n} tests passed`);

@@ -24,7 +24,7 @@ try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptD
  assert.match(await page.locator('#msg').innerText(),/찾지 못했어요/);assert.equal(await page.locator('#s3').isHidden(),true);
  // 숫자가 아닌 값 때문에 막히면 화면에 지역·행·값을 보여 줌(HTML은 글자로만)
  await page.locator('#paste').fill('시도명\t지역명\t2024\n전라남도\t목포시\t21.2\n전라남도\t화순군\t약 30<b>\n전라남도\t나주시\t25');await page.locator('#readPaste').click();
- await page.waitForFunction(()=>/아직 받을 수 없어요/.test(document.getElementById('status').innerText));assert.equal(await page.locator('#dl').isDisabled(),true);
+ await page.waitForFunction(()=>/아직 받을 수 없어요/.test(document.getElementById('status').innerText));assert.equal(await page.locator('#dl').isDisabled(),true);assert.equal(await page.locator('#copyTsv').isDisabled(),true,'막히면 표 복사도 막음');assert.equal(await page.locator('#wayNote').isHidden(),true);
  assert.match(await page.locator('#issueBox').innerText(),/화순군 \(원본 3행\).*‘약 30<b>’/);
  // 다중 통계 열(소비실적 6열) 실제 원본: 모든 열 변환·원클릭 표 복사·새 구글 시트 링크
  await page.locator('#file').setInputFiles(path.join(__dirname,'fixtures/real-kosis-screen/consumption-2024-sido17-multicol.xlsx'));
@@ -33,7 +33,7 @@ try{for(const width of [390,820,1365]){const page=await browser.newPage({acceptD
  assert.equal(await page.locator('#openSheets').getAttribute('href'),'https://sheets.new');
  const mh=await page.locator('#previewHead th').allTextContents();assert.equal(mh.length,9);assert.deepEqual(mh.slice(3),['2024 · 총계','2024 · 산업','2024 · 건물','2024 · 수송','2024 · 발전','2024 · 계(발전제외)']);
  const sc=await page.locator('#preview tr').first().locator('td').allTextContents();assert.deepEqual(sc.slice(0,3),['11','서울특별시','서울특별시']);assert.equal(sc[3],'X');assert.equal(sc[4],'370535');assert.equal(sc[8],'2467143');
- await page.locator('#sheetBox').evaluate(e=>{e.open=true});await page.locator('#copyTsv').click();
+ assert.equal(await page.locator('#copyTsv').isVisible(),true,'구글 시트 방법이 펼치지 않아도 보임');assert.ok((await page.locator('#sheetBox').boundingBox()).y<(await page.locator('#csvBox').boundingBox()).y,'구글 시트가 첫 방법');assert.equal(await page.locator('#joinSheet').isVisible(),true);await page.locator('#copyTsv').click();
  await page.waitForFunction(()=>/복사했어요/.test(document.getElementById('copyStatus').textContent));
  const clip=(await page.evaluate(()=>navigator.clipboard.readText())).replace(/\r\n?/g,'\n');const cl=clip.trim().split('\n');assert.equal(cl.length,18);
  assert.equal(cl[0],'code\tname\tsido_name\t2024 · 총계\t2024 · 산업\t2024 · 건물\t2024 · 수송\t2024 · 발전\t2024 · 계(발전제외)');

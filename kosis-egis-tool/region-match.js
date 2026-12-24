@@ -76,7 +76,8 @@ function resolveRow(idx,cells,context,cityCtx){
  let hit=tryIn(s);
  if(hit)return {kind:'sgg',rec:hit,sido:s,tokens,usedContext:!sido};
  // 한 열짜리 표(예: 합계출산율): '수원시' 다음 줄의 '장안구'는 수원시장안구
- if(s&&cityCtx&&cityCtx.sido===s.name){const m=idx.sgg.get(s.name);const g=m&&m.get(squeeze(cityCtx.city)+joined);if(g)return {kind:'sgg',rec:g,sido:s,tokens,usedContext:true,viaCity:true};}
+ const cs=cityCtx&&(!s||cityCtx.sido===s.name)?idx.sido.get(squeeze(cityCtx.sido)):null;
+ if(cs){const m=idx.sgg.get(cs.name);const g=m&&m.get(squeeze(cityCtx.city)+joined);if(g)return {kind:'sgg',rec:g,sido:cs,tokens,usedContext:true,viaCity:true};}
  if(s&&idx.cities.has(s.name+'|'+places.join(''))&&places.length===1)return {kind:'city',sido:s,city:places[0],children:idx.cities.get(s.name+'|'+places[0]),tokens};
  if(s&&places.length===1&&idx.cities.has(s.name+'|'+places[0]))return {kind:'city',sido:s,city:places[0],children:idx.cities.get(s.name+'|'+places[0]),tokens};
  // 구로 나뉜 시 이름만(예: 고용률 표의 '수원시'): 전국에 하나뿐이면 그 시로
@@ -90,6 +91,29 @@ function resolveRow(idx,cells,context,cityCtx){
  }
  if(cand.length>1)return {kind:'ambiguous',tokens,candidates:cand,reason:'같은 이름이 여러 시도에 있어요'};
  return {kind:'unknown',tokens};
+}
+// 시도 이름이 없는 표에서 겹치는 이름(중구·동구·서구·남구·북구·강서구·고성군)의 소속 찾기.
+// 소속이 확실한 앞뒤 지역 사이를 시도 순서대로 채워 봅니다(앞 시도 → 사이에 낀 시도 → 뒤 시도, 같은 구는 한 번만).
+// 가능한 모든 방법에서 소속이 같은 곳만 붙이고, 둘 이상 가능하면 그대로 두어 build()가 멈추고 알립니다.
+function settleNames(idx,rows){
+ const groups=new Map(),order=idx.sidoRef.map(x=>x.name);
+ for(const x of rows){const k=JSON.stringify(x.cls);if(!groups.has(k))groups.set(k,[[]]);const g=groups.get(k);
+  if(!x.soft){if(g[g.length-1].length)g.push([]);continue;}
+  if(x.res.kind==='ambiguous'||((x.res.kind==='sgg'||x.res.kind==='city')&&x.res.sido))g[g.length-1].push(x);}
+ for(const seg of [...groups.values()].flat()){
+  const used=new Set(seg.filter(x=>x.res.kind==='sgg').map(x=>x.res.rec.code));
+  for(let again=true;again;){again=false;
+   for(let i=0;i<seg.length;i++){if(seg[i].res.kind!=='ambiguous')continue;
+    let j=i;while(j<seg.length&&seg[j].res.kind==='ambiguous')j++;
+    const run=seg.slice(i,j),at=x=>x?order.indexOf(x.res.sido.name):-1,l=at(seg[i-1]),r=at(seg[j]);
+    let path=l<0||r<0||l===r?[l<0?r:l]:l<r?order.map((_,n)=>n).slice(l,r+1):order.map((_,n)=>n).slice(r,l+1).reverse();path=path.filter(n=>n>=0).map(n=>order[n]);
+    const seen=run.map(()=>new Set()),pick=[];let ways=0;
+    const walk=(n,from)=>{if(ways>4000)return;if(n===run.length){ways++;pick.forEach((rec,q)=>seen[q].add(rec));return;}
+     for(let q=from;q<path.length;q++){const rec=run[n].res.candidates.find(c=>c.sido_name===path[q]);if(!rec||used.has(rec.code)||pick.includes(rec))continue;pick.push(rec);walk(n+1,q);pick.pop();}};
+    walk(0,0);
+    if(ways<=4000)run.forEach((x,n)=>{if(seen[n].size!==1)return;const rec=[...seen[n]][0];
+     x.res={kind:'sgg',rec,sido:idx.sido.get(squeeze(rec.sido_name)),tokens:x.res.tokens,usedContext:true,inferred:true};used.add(rec.code);again=true;});
+    i=j;}}}
 }
 // 값 열의 성격: 비율·평균이면 시 값을 구에 칠해도 되고, 인원수·합계면 안 됨
 const RATE=/(율(?=$|[\s(·)%,])|%|‰|지수|평균|밀도|비중|자립도|당(?=$|[\s(·)])|1인당|천명당|만명당)/;
@@ -181,13 +205,20 @@ function parse(rows,ref,sidoRef,options={}){
  let context=null,cityCtx=null;const rowsOut=[];
  for(let i=first;i<grid.length;i++){
   const r=grid[i];const cells=regionCols.map(c=>r[c]);if(!cells.some(v=>clean(v)))continue;
+  // context는 표에 적힌 시도 줄·시도 칸에서만 가져옵니다. 이름만 보고 알아낸 시도는 다음 줄로 이어 쓰지 않습니다(강동구 다음 중구 ≠ 서울 중구).
+  const named=cells.map(c=>stripCode(c)).filter(Boolean),ownSido=named.find(t=>idx.sido.has(squeeze(t))),inCell=!ownSido&&named.some(t=>idx.sido.has(squeeze(t.split(' ')[0])));
   const res=resolveRow(idx,cells,context,cityCtx);
-  if(res.kind==='sido')context=res.sido;else if(res.sido&&!res.note)context=res.sido; // 옛 소속에서 옮겨 맞춘 줄은 시도 흐름을 바꾸지 않음
+  const was=context,sejong=res.kind==='sido'&&squeeze(res.sido.name)==='세종특별자치시'; // 세종은 아래에 구·군이 없어 다음 줄로 이어 쓰지 않음
+  if(res.kind==='sido')context=sejong?null:res.sido;
+  else if(ownSido&&res.sido&&!res.note)context=res.sido; // 옛 소속에서 옮겨 맞춘 줄은 시도 흐름을 바꾸지 않음
+  else if(inCell&&context&&res.sido&&res.sido.name!==context.name)context=null; // '서울 종로구'처럼 한 칸에 적힌 시도는 그 줄에만 씀
+  const soft=sejong?!was:!context&&!ownSido;
   if(res.kind==='city')cityCtx={sido:res.sido.name,city:res.city};else if(!res.viaCity)cityCtx=null;
-  rowsOut.push({row:i+1+(options.rowOffset||0),source:cells.map(stripCode).filter(Boolean).join(' › '),res,cls:Object.fromEntries(classes.map(k=>[k.index,stripCode(r[k.index])])),values:Object.fromEntries(columns.map(k=>[k.index,r[k.index]]))});
+  rowsOut.push({soft,row:i+1+(options.rowOffset||0),source:cells.map(stripCode).filter(Boolean).join(' › '),res,cls:Object.fromEntries(classes.map(k=>[k.index,stripCode(r[k.index])])),values:Object.fromEntries(columns.map(k=>[k.index,r[k.index]]))});
  }
- const counts={sgg:rowsOut.filter(x=>x.res.kind==='sgg').length,city:rowsOut.filter(x=>x.res.kind==='city').length,sido:rowsOut.filter(x=>x.res.kind==='sido').length};
- const level=options.level||(counts.sgg+counts.city>=Math.max(2,counts.sido)?'sgg':'sido');
+ settleNames(idx,rowsOut);
+ const counts={same:rowsOut.filter(x=>x.res.kind==='ambiguous').length,sgg:rowsOut.filter(x=>x.res.kind==='sgg').length,city:rowsOut.filter(x=>x.res.kind==='city').length,sido:rowsOut.filter(x=>x.res.kind==='sido').length};
+ const level=options.level||(counts.sgg+counts.city+counts.same>=Math.max(2,counts.sido)?'sgg':'sido');
  const {years,months,halves}=describeColumns(columns);
  const pick=pickColumn(columns,options.preferYear);
  return {ok:true,defaultColumn:pick.index,years,months,halves,index:idx,transposed,regionCols,classes,columns,rows:rowsOut,counts,level,headerRows:headRows.length};
@@ -289,6 +320,9 @@ function build(parsed,choice={}){
   if(r.note)notes.push(r.note);
   out.set(rec.code,recOf(rec,cells,{row:x.row,source:x.source}));
  }
+ // 시도 이름이 없어 앞뒤 지역으로 소속을 정한 곳은 학생이 확인하도록 한 줄로 알림
+ const inferred=new Map();for(const x of keep)if(level!=='sido'&&x.res.inferred){const k=x.res.rec.sido_name;if(!inferred.has(k))inferred.set(k,new Set());inferred.get(k).add(x.res.rec.name);}
+ if(inferred.size)notes.unshift(`표에 시도 이름이 없어서 이름이 겹치는 곳은 앞뒤 지역을 보고 소속을 정했어요: ${[...inferred].map(([k,v])=>`${k}(${[...v].join('·')})`).join(', ')}. 맞는지 확인하세요`);
  if(newGu.length)notes.push(`인천의 새 구(${[...new Set(newGu)].join('·')})는 2025년 지도에 없어서 뺐어요. 그 줄의 값은 지도에 칠해지지 않아요`);
  const records=[...out.values()];
  // 기대 지역 수
@@ -314,7 +348,7 @@ function build(parsed,choice={}){
  if(level==='sido'&&wrapperSeen&&missing.some(m=>m.name==='광주광역시'||m.name==='전라남도'))notes.unshift("표에 '전남광주통합특별시' 줄만 있고 광주광역시·전라남도 값이 없어요. KOSIS 조회설정 → 행정구역별에서 한 레벨 아래(광주광역시·전라남도)까지 체크하고 다시 넣으세요.");
  const ok=records.length>0&&!dup.length&&!problems.length&&!textValues.length;
  // 기존 호환: 상태 판정은 대표 열(choice.column ?? defaultColumn) 기준. 다른 통계 열의 빈칸은 metrics에 열별로 담고 화면에서 함께 안내합니다.
- const status=!records.length?'stop':!ok?'stop':(missing.length||empty.length||cityRows.some(c=>!c.filled))?'check':'good';
+ const status=!records.length?'stop':!ok?'stop':(missing.length||empty.length||inferred.size||cityRows.some(c=>!c.filled))?'check':'good';
  return {level,onlySido,column:colInfo,filters,records,metrics:metricStats,expected:expected.length,missing,empty,blankAny,textValues:textValues.map(r=>({row:r.row,name:r.name,raw:metrics.filter(m=>r.kinds[m.index]==='text').map(m=>r.raws[m.index]).join(', ')})),dup,problems,skipped,cityRows,notes:[...new Set(notes)],scopeName,status,boundary:level==='sido'?'대한민국 시도(~2026.06.30.) 17개':level==='sigun'?'시군 229개(2025, 구를 시로 합친 경계)':'대한민국 시군구(2025) 252개'};
 }
 // 내보내기 표의 열 구성: 통계 열이 1개면 기존 5열 그대로, 2개 이상이면 통계 열 이름을 모두 살린 넓은 표.
