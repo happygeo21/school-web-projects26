@@ -60,7 +60,7 @@
 | 32 | 태연, 제주도의 푸른 밤 (2016) | https://www.youtube.com/watch?v=PM4XIv5oyNw | `태연 제주도의 푸른 밤` |
 | 33 | 헤이즈, 비도 오고 그래서 (2017) | https://www.youtube.com/watch?v=afxLaQiLu-o | `헤이즈 비도 오고 그래서` |
 | 34 | f(x), Electric Shock (2012) | https://www.youtube.com/watch?v=n8I8QGFA1oM | `f(x) Electric Shock` |
-| 35 | 강산에, 라구요 (1992) | https://www.youtube.com/watch?v=WA6LcemmCzY | `강산에 라구요` |
+| 35 | 강산에, 라구요 (1992) | https://www.youtube.com/watch?v=Efw6x5EvuJ0 | `강산에 라구요` |
 | 36 | 세븐틴, 손오공 (2023) | https://www.youtube.com/watch?v=-GQg25oP0S4 | `세븐틴 손오공` |
 
 ## 출처와 계승

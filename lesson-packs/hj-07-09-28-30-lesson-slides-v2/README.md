@@ -69,7 +69,7 @@
 | 08 | 뉴진스, ETA (2023) | https://www.youtube.com/watch?v=jOTfBlKSQYY (검색어 `뉴진스 ETA`) |
 | 09 | 이무진, 신호등 (2021) | https://www.youtube.com/watch?v=SK6Sm2Ki9tI (검색어 `이무진 신호등`) |
 | 28 | 최유리, 동네 | https://www.youtube.com/watch?v=u5HM8RKzf_Q (검색어 `최유리 동네`) |
-| 29 | 악뮤, 라면인건가 (2013) | https://www.youtube.com/watch?v=VvWD-DQGuvc (검색어 `악뮤 라면인건가`) |
+| 29 | 악뮤, 라면인건가 (2013) | https://www.youtube.com/watch?v=aim8jMdeKUs (검색어 `악뮤 라면인건가`) |
 | 30 | 에스파, Dirty Work (2025), 장면 관찰용 | https://www.youtube.com/watch?v=M2WTUoy4y6E (검색어 `에스파 Dirty Work`) |
 
 ## 출처와 계승
