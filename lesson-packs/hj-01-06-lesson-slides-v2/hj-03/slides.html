@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>숫자는 어디에서 오는가? | 한국지리 탐구 03차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--leaf:#14603f;--pat:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 52px);--raw:#131f45;--deep:#24376f;--main:#2b4a94;--wash:#eefaf6;--sky:#bfeadd;--thread:#86e6c8;--stamp:#a8324c;--ink:#0e1733;--shade:#35927a;--board:#1b2c5c;--frame:#4b6a7a;--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+
+/* 장 */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:28px 64px 28px;background:var(--wash)}
+.slide.on{display:flex}
+.slide>*{flex:none}
+.slide>*+*{margin-top:16px}
+.slide>.grow{flex:1;min-height:0}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.top{display:flex;align-items:center;gap:18px;min-height:46px}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700;letter-spacing:-.02em}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.slide>h2{font-size:50px;margin-top:8px}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:13px 24px 15px;font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.gloss{font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1.38}
+.gloss b{font-weight:900;color:var(--stamp)}.dark .gloss b{color:var(--thread)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:29px;line-height:1.2;padding:10px 26px;min-height:62px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap;letter-spacing:-.02em}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+svg text{font-family:inherit;font-weight:800;letter-spacing:-.02em}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.k{stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.nf{fill:none}
+.fig{display:block;border-radius:14px;flex:none}
+
+/* 표지 */
+.cover{padding-right:40px}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px}
+.cover h1{font-size:70px;line-height:1.16;margin-top:14px;max-width:610px}
+.cover .ask{margin-top:auto;align-self:flex-start;max-width:600px;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:38px;line-height:1.3;letter-spacing:-.035em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+.cover .art{position:absolute;right:40px;top:44px;margin:0}
+
+/* 목표 */
+.goals{display:grid;grid-template-columns:1fr 510px;gap:40px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;align-items:center;gap:22px;font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.035em}
+.goals li i{flex:none;width:66px;height:66px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:22px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:30px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:29px;font-weight:700;line-height:1.28;min-height:64px;padding:4px 6px;border-radius:8px;letter-spacing:-.03em}
+.can button::before,.chk button::before{content:"";flex:none;width:44px;height:44px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:32px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before,.chk button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+
+/* 고르기 */
+.vote{display:grid;gap:12px}
+.vote button{min-height:84px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:34px;font-weight:900;line-height:1.22;letter-spacing:-.035em;padding:8px 14px}
+.vote button[aria-pressed=true]{background:var(--main);color:#fff;border-style:solid}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;min-height:84px}
+.dark .react{color:var(--thread)}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk button{display:flex;align-items:center;gap:18px;text-align:left;border:3px solid var(--thread);border-radius:12px;background:var(--deep);color:#fff;font-size:34px;font-weight:900;min-height:84px;padding:8px 20px;letter-spacing:-.03em}
+
+/* 칸 */
+.g{display:grid;gap:22px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.lr{display:grid;grid-template-columns:var(--l,560px) 1fr;gap:28px;align-items:stretch}
+.lr>div{display:flex;flex-direction:column;min-width:0;gap:14px}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.dark .pan.d{background:var(--deep);color:#fff}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.035em;line-height:1.25}
+.pan p,.pan li{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan p b{color:var(--stamp);font-weight:900}.pan.d p b,.pan.d h3{color:var(--thread)}
+.pan .ico{font-size:58px;line-height:1.15}
+.pan.mid{align-items:center;text-align:center;justify-content:center}
+.pan .tw{margin-top:auto}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:10px 18px 12px;font-size:28px!important;font-weight:900!important;line-height:1.32;letter-spacing:-.035em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.bub{align-self:flex-start;background:var(--wash);color:var(--ink);border:3px solid var(--main);border-radius:20px 20px 20px 4px;padding:8px 20px 10px;font-size:30px!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.3;max-width:100%}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:18px 20px;text-align:center;font-weight:900;letter-spacing:-.035em;line-height:1.3;font-size:40px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:64px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:30px;font-weight:800;line-height:1.4}.flip .b b{display:block;font-size:36px;font-weight:900;margin-bottom:6px}
+.flip[aria-pressed=true]{background:var(--main);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:12px 10px 14px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.035em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:46px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--main);color:#fff}
+.hint{min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+.fl{display:grid;align-items:stretch;gap:0}
+.fl>i{align-self:center;font-size:48px;font-weight:900;text-align:center}
+.fl>div{background:var(--raw);color:#fff;border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dark .fl>div{background:var(--deep)}
+.fl b{font-size:34px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}
+.fl p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+.steps{gap:12px!important;justify-content:space-between}
+.steps>*{background:#fff;color:var(--ink);border-radius:12px;padding:6px 18px 8px;border-left:10px solid var(--thread);font-size:28px;font-weight:700;line-height:1.32;letter-spacing:-.035em;flex:1;display:flex;flex-direction:column;justify-content:center}
+.steps b{font-size:30px;font-weight:900}
+.steps.wide{display:flex;flex-direction:column}.steps.wide>*{display:block;flex:none}.steps.wide b{margin-right:10px;color:var(--main)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin-left:-8px;margin-right:-8px}
+th,td{border-radius:10px;padding:9px 12px 11px;font-size:29px;font-weight:800;letter-spacing:-.035em;line-height:1.28;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}.dark th{background:var(--thread);color:var(--ink)}
+.tag{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:6px;padding:4px 14px 5px;font-size:26px!important;font-weight:900!important;line-height:1.25}
+.src{font-size:26px;font-weight:700;line-height:1.4;letter-spacing:-.025em}
+u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:var(--stamp)}
+.dark u{text-decoration-color:var(--thread)}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 20px;border-radius:8px;background:#fff;color:var(--raw);letter-spacing:-.03em}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.slide.timer>h2{font-size:42px}
+#clock{font-size:168px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;margin-top:4px}
+#bar{width:1152px;height:96px;margin-top:2px}
+.tsum{align-self:stretch;background:#fff;color:var(--ink);border-radius:12px;border:3px solid var(--main);padding:9px 18px 11px;font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.38;margin-top:8px!important}
+.ctl{display:flex;gap:18px;margin-top:auto!important}
+
+/* 빈칸 */
+.memo{align-content:center;font-size:58px;font-weight:900;line-height:1.86;letter-spacing:-.035em}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:86px;padding:0 24px;margin:0 8px;position:relative;top:-5px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:52px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.slide.quiz>h2{font-size:33px;line-height:1.34;letter-spacing:-.04em}
+.qx{display:grid;grid-template-columns:440px 1fr;gap:18px;align-items:stretch}.qx .fig{width:440px;height:300px}
+.opts{display:grid;grid-auto-rows:1fr;gap:10px}
+.opts button{display:flex;align-items:center;gap:14px;text-align:left;padding:4px 14px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:27px;font-weight:700;letter-spacing:-.045em;line-height:1.26}
+.opts b{font-size:34px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{display:flex;align-items:center;gap:26px;min-height:112px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.36;letter-spacing:-.035em}
+
+/* 판서 */
+.board{background:var(--board);color:#fff;border:14px solid var(--frame);border-radius:8px;padding:0 40px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.songs{display:grid;gap:24px}
+.sg{background:var(--deep);border-radius:16px;padding:22px 30px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.sg.one{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:center}
+.sg.one>div{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.sg span{font-size:29px;font-weight:700}
+.sg strong{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+.sg p{font-size:28px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.sg .find{border:3px dashed var(--thread);border-radius:10px;padding:7px 18px 9px;font-size:27px;align-self:flex-start}
+.sg .btn{align-self:flex-start;font-size:27px;white-space:normal;text-align:left;min-height:56px}
+.sg.half{padding:14px 26px;gap:7px}.sg.half .btn,.sg.half .find{font-size:26px;letter-spacing:-.045em;padding-left:16px;padding-right:16px}
+.nx{display:grid;grid-template-columns:1fr 470px;gap:34px;align-items:center}
+.nx>div{display:flex;flex-direction:column;gap:18px}
+.nx span{font-size:32px;font-weight:800}
+.nx strong{font-size:56px;font-weight:900;letter-spacing:-.04em;line-height:1.2}
+
+/* 조작 막대: 칸 길이 = 수업 시간 */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:max-content}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0;overflow-wrap:anywhere}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐01-02]</span></div>
+<p class="unit" data-r>Ⅰ. 공간정보와 지리 탐구 · 03차시</p>
+<h1 data-r="h">숫자는<br>어디에서 오는가?</h1>
+<p class="ask" data-r><small>오늘의 질문</small> 인터넷에 나온 숫자는<br>모두 믿을 수 있을까?</p>
+<svg class="art fig" viewBox="0 0 560 568" width="560" height="568" aria-hidden="true"><rect x="0" y="0" width="560" height="568" rx="24" style="fill:var(--sky)" /><rect x="110" y="20" width="340" height="528" rx="40" class=k style="fill:var(--raw)" /><rect x="128" y="58" width="304" height="440" rx="10" style="fill:#eefaf6" /><rect x="230" y="34" width="100" height="10" rx="5" style="fill:#fff" /><g data-fit><rect x="144" y="76" width="226" height="62" rx="10" class="k" style="fill:#fff"/><text x="257.0" y="117.8" font-size="30" text-anchor="middle" class="t">인구 줄었대!</text></g><g data-fit><rect x="196" y="156" width="220" height="62" rx="10" class="k" style="fill:var(--thread)"/><text x="306.0" y="197.8" font-size="30" text-anchor="middle" class="t">출처는?</text></g><g data-fit><rect x="144" y="236" width="250" height="62" rx="10" class="k" style="fill:#fff"/><text x="269.0" y="277.8" font-size="30" text-anchor="middle" class="t">친구의 친구요</text></g><text x="280" y="440" font-size="150" text-anchor="middle" class="t">?</text><g transform="translate(60 470) scale(1)" ><rect x="-46" y="-60" width="92" height="110" rx="10" class=k style="fill:#fff" /><text x="0" y="8" font-size="36" text-anchor="middle" class="t">3만</text></g><g transform="translate(500 150) scale(1)" ><rect x="-50" y="-60" width="100" height="110" rx="10" class=k style="fill:#fff" /><text x="0" y="8" font-size="36" text-anchor="middle" class="t">4만</text></g></svg>
+</section>
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
+<p class="gloss" data-r>1차·2차 데이터를 구분하고, 이름표를 점검해 질문에 맞는 자료를 고른다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>직접 모은 자료와 이미 있던 자료를 구분해요.</span></li><li><i>2</i><span data-r>숫자의 이름표를 점검해 질문에 맞는 자료를 골라요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>1차·2차 데이터 구분하기</button><button>숫자의 이름표 점검하기</button><button>질문에 맞는 숫자 고르기</button></div></div><p class="gloss" data-r><b>1차 데이터</b> = 내가 직접 모은 자료 · <b>2차 데이터</b> = 이미 있던 것을 다시 쓰는 자료</p><p class="src" data-r>성취기준 [12한탐01-02] 데이터 수집 방법을 연습하고 질문에 맞게 수집·분석·시각화</p>
+</section>
+<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 채팅방">
+<div class="top"><span class="badge">도입 · 채팅방</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">뭐라고 되물을까요?</h2>
+<div class="lr grow" style="--l:560px"><div class="pan" style="background:var(--sky);justify-content:center;gap:18px"><p class="tag">우리 반 채팅방</p><p class="bub" data-r style="font-size:36px!important">“우리 지역 인구 확 줄었대”</p><p class="bub" data-r>“헐 😱”</p><p class="bub me" data-r>“……?”</p></div><div><div class="vote" data-out="v1" data-def="하나를 골라 되물어 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 누가 낸 숫자인지 물었네요. 이름표의 첫 칸이에요.">📎 “출처는?”</button><button data-t="오! 옛날 숫자일 수도 있죠. 때를 묻는 좋은 질문이에요.">🕒 “언제 기준?”</button><button data-t="오! 의심은 좋은 출발이에요. 무엇을 확인할지는 몇 장 뒤에!">🤨 “정말?”</button></div><p class="react" id="v1" aria-live="polite" data-r></p></div></div><p class="key st" data-s="1" data-r>믿을까 말까보다, 무엇을 확인할까!</p>
+</section>
+<section class="slide" id="meme" data-steps="3" data-act="0" aria-label="도입 · 출처 상황극">
+<div class="top"><span class="badge">도입 · 출처 상황극</span><span class="chip" data-r>짝과 읽어 봐요</span></div>
+<h2 data-r="h">이 숫자, 어디서 왔니?</h2>
+<div class="pan grow" style="background:var(--sky);justify-content:space-evenly;padding:14px 60px"><p class="bub me" data-r style="font-size:38px!important">“출처는?”</p><p class="bub st" data-s=1 data-r style="font-size:38px!important">“친구의 친구요”</p><p class="bub me st" data-s=2 data-r style="font-size:38px!important">“그 친구는 어디서 봤는데?”</p><p class="bub st" data-s=2 data-r style="font-size:38px!important">“……”</p></div><p class="key st" data-s="3" data-r>출처 없는 숫자는 약한 근거예요</p>
+</section>
+<section class="slide dark" id="two" data-steps="2" data-act="1" aria-label="핵심 1 · 1차와 2차">
+<div class="top"><span class="badge">핵심 1 · 1차와 2차</span><span class="chip" data-r>누가 모았는지 봐요</span></div>
+<h2 data-r="h">이 자료는 누가 모았을까요?</h2>
+<div class="g c2 grow"><div class="pan d"><span class="ico">✍️</span><h3 data-r>1차 데이터</h3><p data-r>해당 탐구를 위해 <b>직접 수집</b>한 자료</p><p class="tw" data-r>예: 우리 모둠이 교문 앞에서 센 사람 수</p></div><div class="pan d st" data-s="1"><span class="ico">🗂️</span><h3 data-r>2차 데이터</h3><p data-r><b>기존 자료를 재사용</b>한 것</p><p class="tw" data-r>예: 기관이 발표한 인구 통계</p></div></div><p class="key st" data-s="2" data-r>둘 다 쓸 수 있어요. 어떻게 모았는지 알고 써요</p>
+</section>
+<section class="slide" id="pop" data-steps="3" data-act="1" aria-label="핵심 2 · 두 가지 인구">
+<div class="top"><span class="badge">핵심 2 · 두 가지 인구</span><span class="chip" data-r>개념 도식</span></div>
+<h2 data-r="h">같은 지역인데 왜 숫자가 다를까요?</h2>
+<div class="g c2 grow"><div class="pan"><h3 data-r>주민등록인구</h3><svg class="fig" viewBox="0 0 516 130" width="516" height="130" role="img" aria-label="지역 테두리 안에 집과 주소를 둔 사람들" data-r data-rt="그림: 지역 테두리 안에 집과 주소를 둔 사람들"><rect x="4" y="6" width="508" height="118" rx="14" class=k style="fill:var(--wash)" /><g transform="translate(60 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(156 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(252 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(348 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g></svg><p data-r>(<b>주소</b>를 그 지역에 둔 사람 수)</p></div><div class="pan st" data-s="1"><h3 data-r>생활인구</h3><svg class="fig" viewBox="0 0 516 130" width="516" height="130" role="img" aria-label="주소를 둔 사람에 일정한 시간 머무는 사람이 더해진 모습" data-r data-rt="그림: 주소를 둔 사람에 일정한 시간 머무는 사람이 더해진 모습"><rect x="4" y="6" width="508" height="118" rx="14" class=k style="fill:var(--wash)" /><g transform="translate(50 112) scale(1)" ><path d="M-20 0V-24H20V0zM-27-22L0-48 27-22z" class=k style="fill:#fff" /><g transform="translate(36 0) scale(1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(126 112) scale(1)" ><path d="M-20 0V-24H20V0zM-27-22L0-48 27-22z" class=k style="fill:#fff" /><g transform="translate(36 0) scale(1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(202 112) scale(1)" ><path d="M-20 0V-24H20V0zM-27-22L0-48 27-22z" class=k style="fill:#fff" /><g transform="translate(36 0) scale(1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><text x="286" y="84" font-size="44" text-anchor="middle" class="t">＋</text><g transform="translate(336 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(380 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(424 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(468 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g></svg><p data-r>(등록인구와 <b>일정한 체류 요건</b>을 충족하는 사람을 합해 산정한 인구)</p></div></div><p class="tw st" data-s="2" data-r style="text-align:center">생활인구 공식 기준: 월 1회 이상 방문, 하루 3시간 이상 체류, 등록외국인 포함</p><p class="key st" data-s="3" data-r>누구까지 세느냐에 따라 숫자가 달라져요</p>
+</section>
+<section class="slide dark" id="label" data-steps="4" data-act="1" aria-label="핵심 3 · 숫자의 이름표">
+<div class="top"><span class="badge">핵심 3 · 숫자의 이름표</span><span class="chip" data-r>네 칸을 먼저 읽어요</span></div>
+<h2 data-r="h">숫자에는 어떤 이름표가 붙을까요?</h2>
+<div class="g c4 grow"><div class="pan mid"><span class="ico">📎</span><h3 data-r>출처</h3><p data-r>누가 낸 숫자인가요?</p></div><div class="pan mid st" data-s=1><span class="ico">🕒</span><h3 data-r>시점</h3><p data-r>언제를 기준으로 셌나요?</p></div><div class="pan mid st" data-s=2><span class="ico">📏</span><h3 data-r>단위</h3><p data-r>명인가요, 천 명인가요?</p></div><div class="pan mid st" data-s=3><span class="ico">🔖</span><h3 data-r>정의</h3><p data-r>누구까지, 무엇까지 셌나요?</p></div></div><p class="key st" data-s="4" data-r>이름표가 비어 있으면, 숫자도 반쪽이에요</p>
+</section>
+<section class="slide" id="use" data-steps="2" data-act="1" aria-label="핵심 4 · 통계의 쓰임">
+<div class="top"><span class="badge">핵심 4 · 통계의 쓰임</span><span class="chip" data-r>질문에 맞는 자료를 찾아요</span></div>
+<h2 data-r="h">인구만 알면 화장실 칸 수를 정할까요?</h2>
+<div class="g c2 grow"><div class="pan mid"><span class="ico">👥</span><h3 data-r>인구 통계</h3><p data-r>그 지역에 살거나 머무는 사람이 얼마나 되는지 알려 줘요</p></div><div class="pan mid st" data-s="1"><span class="ico">🚻</span><h3 data-r>시설 자료</h3><p data-r>시설이 어디에 있고, 얼마나 쓰이는지 알려 줘요</p></div></div><p class="tw st" data-s="2" data-r style="text-align:center;font-size:31px!important">생활인구 같은 인구 통계만으로 시설 필요량을 바로 정할 수 없어요</p><p class="key st" data-s="2" data-r>인구 통계 ≠ 시설 자료</p>
+</section>
+<section class="slide dark" id="tool" data-steps="2" data-act="1" aria-label="핵심 5 · 자료를 모으는 도구">
+<div class="top"><span class="badge">핵심 5 · 자료를 모으는 도구</span><span class="chip" data-r>이름만 익혀 둬요</span></div>
+<h2 data-r="h">하늘과 컴퓨터도 자료를 모은다고요?</h2>
+<div class="g c2 grow"><div class="pan d mid"><svg class="fig" viewBox="0 0 480 170" width="480" height="170" role="img" aria-label="인공위성이 멀리서 땅의 영상을 찍는 모습" data-r data-rt="그림: 인공위성이 멀리서 땅의 영상을 찍는 모습"><rect x="0" y="0" width="480" height="170" rx="12" style="fill:#0e1733" /><path d="M210 50L90 160H390L270 50z" style="fill:#86e6c8" opacity=".45"/><rect x="214" y="24" width="52" height="40" rx="6" class=k style="fill:#fff" /><rect x="140" y="32" width="64" height="24" rx="2" class=k style="fill:#7fb4ff" /><rect x="276" y="32" width="64" height="24" rx="2" class=k style="fill:#7fb4ff" /><path d="M20 170Q130 130 240 150T460 170z" class=k style="fill:#7fa588" /></svg><h3 data-r>원격 탐사</h3><p data-r>(멀리서 영상을 수집하는 방법)</p></div><div class="pan d mid st" data-s="1"><svg class="fig" viewBox="0 0 480 170" width="480" height="170" role="img" aria-label="길, 집, 숲 정보를 담은 지도 층이 겹쳐진 모습" data-r data-rt="그림: 길, 집, 숲 정보를 담은 지도 층이 겹쳐진 모습"><rect x="0" y="0" width="480" height="170" rx="12" style="fill:#eefaf6" /><path d="M130 128L240 94L350 128L240 162z" class=k style="fill:#a9d8b5" /><path d="M130 88L240 54L350 88L240 122z" class=k style="fill:#ffe08a" /><path d="M130 48L240 14L350 48L240 82z" class=k style="fill:#9cc4ff" /><text x="372" y="58" font-size="26" text-anchor="start" class="t">길</text><text x="372" y="98" font-size="26" text-anchor="start" class="t">집</text><text x="372" y="138" font-size="26" text-anchor="start" class="t">숲</text></svg><h3 data-r>GIS(지리 정보 시스템)</h3><p data-r>(위치 자료를 겹쳐 분석하는 도구)</p></div></div><p class="key st" data-s="2" data-r>도구가 달라도, 숫자의 이름표부터 확인해요</p>
+</section>
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 · 숫자 이름표">
+<div class="top"><span class="badge">활동 · 숫자 이름표</span><span class="chip" data-r>3인 모둠 · 12분 · [가상 자료]</span></div>
+<h2 data-r="h">질문에 맞는 카드를 골라요</h2>
+<div class="g c3" style="gap:16px"><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="A 카드: 2025년 주민등록인구, 5만"><b>A</b> 2025년 주민등록인구</p><p style="font-size:36px;font-weight:900">5만</p></div><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="B 카드: 휴일 생활인구(방문 포함), 8만"><b>B</b> 휴일 생활인구(방문 포함)</p><p style="font-size:36px;font-weight:900">8만</p></div><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="C 카드: 연도·출처 없는 자료, 6만"><b>C</b> 연도·출처 없는 자료</p><p style="font-size:36px;font-weight:900">6만</p></div></div><div class="steps wide grow"><p data-r><b>STEP 1 · 이름표 (4분)</b>출처·시점·단위·정의에 ○·? 표시하고 제목·출처·시점을 찾아 기록<br>(이름표에 없는 것은 ‘?’로 남겨도 좋아요)</p><p data-r><b>STEP 2 · 고르기 (5분)</b>① ‘주민 안내문 — 주민 1명당 1장’에 맞는 카드와 근거 1줄<br>② ‘휴일 화장실은 어떤 자료를 먼저 확인할까?’에 대한 답 쓰기</p><p data-r><b>STEP 3 · 뺀 이유 (3분)</b>뺀 카드의 이유 1줄</p></div>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>이름표 4분</span><span>카드·답 5분</span><span>뺀 이유 3분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">4:00</div>
+<svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M387 42v50M860 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 56) scale(1)" ><rect x="-34" y="-34" width="68" height="68" rx="8" class=k style="fill:#fff" /><text x="0" y="10" font-size="28" text-anchor="middle" class="t">?명</text></g></g></svg>
+<p class="tsum" data-r>[가상 자료] A 2025년 주민등록인구 5만 / B 휴일 생활인구(방문 포함) 8만 / C 연도·출처 없는 6만<br>① 주민 안내문(주민 1명당 1장)에 맞는 카드 ② 휴일 화장실은 어떤 자료를 먼저 확인할까?</p>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
+</section>
+<section class="slide dark" id="check" data-steps="0" data-act="2" aria-label="활동 · 함께 확인">
+<div class="top"><span class="badge">활동 · 함께 확인</span><span class="chip" data-r>다 쓴 뒤에 눌러요</span></div>
+<h2 data-r="h">어떤 카드를 골랐나요?</h2>
+<div class="g c2 grow"><div class="pan"><h3 data-r>① 주민 안내문</h3><p data-r>주민 1명당 1장, 몇 장을 준비할까요?</p><button class="btn rv" data-show="#r1" style="align-self:flex-start">카드 확인</button><p class="tw pop" id="r1" data-r hidden>A 카드예요. 주민으로 등록된 사람을 센 자료라서 안내문 수와 맞아요.</p></div><div class="pan"><h3 data-r>② 휴일 화장실</h3><p data-r>답이 하나로 정해지지 않은 질문이에요.</p><button class="btn rv" data-show="#r2" style="align-self:flex-start">생각할 거리 보기</button><p class="tw pop" id="r2" data-r hidden>생활인구 8만 명으로 칸 수를 바로 정하지 않아요. 시설 이용 자료처럼 먼저 확인할 자료를 썼는지 살펴봐요.</p></div></div><p class="key" data-r>같은 지역이라도, 질문이 바뀌면 자료도 바뀌어요</p>
+</section>
+<section class="slide" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
+<p class="memo grow" data-r style="font-size:62px">숫자는 출처·<button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>시점</span></button>·단위·<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>정의</span></button>부터 읽는다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<h2 data-r="h">[가상 자료] 같은 지역 인구가 한 자료엔 3만, 다른 자료엔 4만 명이다. 먼저 할 일은?</h2>
+<div class="qx grow"><svg class="fig" viewBox="0 0 470 320" width="470" height="320" role="img" aria-label="[가상 자료] 같은 지역 인구 자료 카드 두 장. 자료 1은 3만 명, 자료 2는 4만 명. 이름표 칸은 물음표로 비어 있다" data-r data-rt="그림: [가상 자료] 같은 지역 인구 자료 카드 두 장. 자료 1은 3만 명, 자료 2는 4만 명. 이름표 칸은 물음표로 비어 있다"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:#fff" /><text x="14" y="32" font-size="26" text-anchor="start" class="t">[가상 자료] 같은 지역 인구</text><g transform="translate(14 50) scale(1)" ><rect x="0" y="0" width="212" height="150" rx="14" class=k style="fill:#fff" /><path d="M0 52V14Q0 0 14 0H198Q212 0 212 14V52z" class=k style="fill:var(--main)" /><text x="106.0" y="37" font-size="28" text-anchor="middle" class="w">자료 1</text><text x="106.0" y="115.0" font-size="46" text-anchor="middle" class="t">3만 명</text></g><g transform="translate(244 50) scale(1)" ><rect x="0" y="0" width="212" height="150" rx="14" class=k style="fill:#fff" /><path d="M0 52V14Q0 0 14 0H198Q212 0 212 14V52z" class=k style="fill:var(--main)" /><text x="106.0" y="37" font-size="28" text-anchor="middle" class="w">자료 2</text><text x="106.0" y="115.0" font-size="46" text-anchor="middle" class="t">4만 명</text></g><rect x="14" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="37" y="260" font-size="32" text-anchor="middle" class="t">?</text><rect x="68" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="91" y="260" font-size="32" text-anchor="middle" class="t">?</text><rect x="122" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="145" y="260" font-size="32" text-anchor="middle" class="t">?</text><rect x="176" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="199" y="260" font-size="32" text-anchor="middle" class="t">?</text><rect x="244" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="267" y="260" font-size="32" text-anchor="middle" class="t">?</text><rect x="298" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="321" y="260" font-size="32" text-anchor="middle" class="t">?</text><rect x="352" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="375" y="260" font-size="32" text-anchor="middle" class="t">?</text><rect x="406" y="220" width="46" height="60" rx="8" class=k style="fill:var(--sky)" /><text x="429" y="260" font-size="32" text-anchor="middle" class="t">?</text></svg><div class="opts" id="opts"><button><b>①</b> <span>큰 값을 최근 자료로 보고 고른다.</span></button>
+<button><b>②</b> <span>두 값의 평균을 내어 쓴다.</span></button>
+<button><b>③</b> <span>한쪽은 잘못된 자료로 보고 뺀다.</span></button>
+<button data-ok><b>④</b> <span>누구를 언제 센 값인지 견준다.</span></button>
+</div></div><div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ④</b> 정의·시점이 다르면 둘 다 맞을 수 있다. 숫자의 이름표(출처·시점·단위·정의)를 먼저 견준다.</p></div>
+</section>
+<section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
+<div class="board grow" style="font-size:42px"><p data-r>① 1차=<em>직접 수집</em>, 2차=<em>기존 자료 재사용</em></p><p class="st" data-s="1" data-r>② <em>출처·시점·단위·정의</em></p><p class="st" data-s="2" data-r>③ 질문마다 <em>맞는 숫자</em>가 다르다</p></div><p data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">채팅방의 “확 줄었대”에 이제 뭐라고 되물을까요?</p>
+</section>
+<section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초 감상</span></div>
+<h2 data-r="h">뒤늦게 사랑받은 노래를 들어요</h2>
+<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><circle cx="150" cy="150" r="34" class=k style="fill:#0e1733" /><ellipse cx="150" cy="150" rx="62" ry="18" class="k nf" style="stroke:var(--stamp);stroke-width:8" transform="rotate(-18 150 150)"/></g></svg><div><span data-r>윤하 · 2022</span><strong data-r>사건의 지평선</strong><p data-r>나온 뒤 한참 지나 인기를 얻은 노래예요.<br>숫자도 노래도 ‘시점’이 중요해요</p><a class="btn" href="https://www.youtube.com/watch?v=BBdC1rl5sKY" target="_blank" rel="noopener">M/V (외부 링크 · 새 창에서 열림)</a></div></div></div><p class="key" data-r>인기 순위를 볼 때, 이제 무엇부터 확인할까요?</p>
+</section>
+<section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
+<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>04차시 예고</span></div>
+<h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
+<div class="nx grow"><div><span data-r>04차시</span><strong data-r>같은 숫자, 다른 지도</strong><p class="bub" data-r style="font-size:34px!important">“고령인구가 가장 많은 지역은 고령화율도 가장 높을까?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:var(--sky)" /><path d="M30 60L190 30 230 160 120 290 30 240z" class=k style="fill:#fff" /><path d="M190 30L430 50 440 170 230 160z" class=k style="fill:#fff" /><path d="M230 160L440 170 410 290 120 290z" class=k style="fill:#fff" /><circle cx="120" cy="150" r="46" class=k style="fill:var(--stamp)" /><circle cx="330" cy="104" r="26" class=k style="fill:var(--stamp)" /><circle cx="300" cy="226" r="15" class=k style="fill:var(--stamp)" /></svg></div><p class="key" data-r>숫자를 읽었으니, 이제 지도에 옮겨 볼 차례예요</p>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 17</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>
+'use strict';
+const LESSON={"act": [["도입", "5분", 5], ["핵심", "20분", 20], ["활동", "12분", 12], ["정리", "8분", 8]], "min": [4, 5, 3], "head": ["이름표 네 칸에 ○·?를 표시하고 기록해요", "맞는 카드를 고르고 답을 써요", "뺀 카드의 이유를 1줄 써요"], "done": "숫자 읽기 완료! 다음 장에서 함께 확인해요 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+const flat=s=>s.replace(/\s+/g,' ').trim();
+const say=t=>{$('#live').textContent=flat(t)};
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+const textOf=e=>flat(e.dataset.rt||(e instanceof SVGElement?e.textContent:e.innerText));
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;const text=textOf(e);
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 그림 이름표: 지금 보이는 단계까지만 화면 낭독기에 알려 준다 */
+function figures(){slides[cur].querySelectorAll('svg[role=img]').forEach(s=>s.setAttribute('aria-label',[s.dataset.rt,...[...s.querySelectorAll('[data-r]')].filter(seen).map(textOf)].join('. ')))}
+
+/* 이동 */
+LESSON.act.forEach(([n,m,f])=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def})}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s));
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;figures();mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)say(`${n+1}번째, ${slides[n].getAttribute('aria-label')}`)}
+function next(){if(step<+slides[cur].dataset.steps){step++;render();
+  say([...slides[cur].querySelectorAll('.st')].filter(e=>+e.dataset.s===step).map(e=>e.dataset.rt||[...e.querySelectorAll('[data-r]')].map(textOf).join('. ')||textOf(e)).join('. '))}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock')){figures();mirror()}});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('.can button,.chk button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+ const c=b.closest('.chk');if(c){const n=c.querySelectorAll('[aria-pressed=true]').length;$('#'+c.dataset.out).textContent=n?c.dataset.t.replace('#',n):c.dataset.def}}});
+$$('.chk').forEach(c=>$('#'+c.dataset.out).textContent=c.dataset.def);
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def;
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('[data-go]').forEach(b=>b.onclick=()=>{const s=$('#'+b.dataset.go);go(slides.indexOf(s),+s.dataset.steps)});
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-pressed')!=='true';turn(b,o);say(b.innerText)});
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?'다시 가리기':b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';reveal(b,o);say(o?$$(b.dataset.show).map(textOf).join('. '):'다시 가렸어요')});
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>{const bs=$$('.blank');$('#mshow').textContent=bs.every(opened)?'다시 가리기':bs.length>1?'빈칸 모두 열기':'빈칸 열기'};
+const sayM=()=>say($$('.blank').filter(opened).map(b=>b.getAttribute('aria-label')).join('. ')||'빈칸을 가렸어요');
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM();sayM()});
+$('#mshow').onclick=()=>{memo(!$$('.blank').every(opened));sayM()};
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$$('[data-ans]').forEach(e=>e.toggleAttribute('hidden',!o));$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>{const o=$('#expl').hidden;quiz(o);say(o?$('#expl').textContent:'정답을 가렸어요')};
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 3단계 타이머: 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head,SUM=MIN.reduce((a,b)=>a+b,0);let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return `${s/60|0}:${String(s%60).padStart(2,'0')}`};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const fin=ph>2;$('#clock').textContent=fin?'끝!':mmss(left);
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'활동 완료':`STEP ${ph+1}`);
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/(SUM*6e4));
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-96,Math.max(0,8+r*1136-48))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+setInterval(()=>end&&tick(),250);tick();
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
