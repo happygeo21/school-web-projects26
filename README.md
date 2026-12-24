@@ -1,8 +1,8 @@
-# Happy GEO 학교 웹 허브
+# 행복해지리
 
-지리 수업 자료와 학교 안내를 모았습니다. 자료 이름을 누르면 실행 화면이 열립니다.
+지리 수업과 학급, 학교 업무에 쓰는 자료를 교과·담임·업무로 모은 허브입니다. 전체 목록은 허브 첫 화면에 있고, 목록을 고치는 방법은 [관리 안내](docs/hub/README.md)에 있습니다.
 
-[학교 웹 허브 열기](https://happygeo21.github.io/school-web-projects26/) · [보관 자료 열기](https://happygeo21.github.io/school-web-projects26/archive/)
+[허브 열기](https://happygeo21.github.io/school-web-projects26/) · [보관 자료 열기](https://happygeo21.github.io/school-web-projects26/archive/)
 
 ## 수업·학교 안내
 
