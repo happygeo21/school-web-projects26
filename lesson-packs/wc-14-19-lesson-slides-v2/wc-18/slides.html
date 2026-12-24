@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>음식과 축제로 보는 세계 | 세계시민과 지리 18차시</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--raw:#6b1220;--deep:#851c2c;--main:#a5243b;--wash:#fff6de;--sky:#f6c7b6;--thread:#ffd23f;--stamp:#0b5c73;--leaf:#14603f;--ink:#2b0a10;--shade:#b8860b;--board:#4d1620;--pat:radial-gradient(circle at 15% 25%,rgba(255,210,63,.16) 0 5px,transparent 6px),radial-gradient(circle at 60% 75%,rgba(255,255,255,.10) 0 4px,transparent 5px),radial-gradient(circle at 85% 40%,rgba(255,210,63,.12) 0 6px,transparent 7px);--dk:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--raw);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%;touch-action:pan-y pinch-zoom}
+button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:5px solid #fff;outline-offset:2px;box-shadow:0 0 0 10px var(--stamp)!important}
+[hidden]{display:none!important}
+i,em{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:656px;transform-origin:0 0;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 64px 26px;background:var(--wash)}
+.slide.on{display:flex}
+.dark{background:var(--pat),var(--raw);color:#fff}
+.gold{background:var(--thread)}
+.abs{position:absolute}
+.top{display:flex;align-items:center;gap:18px;min-height:46px;position:relative}
+.badge{flex:none;font-size:26px;font-weight:800;line-height:1;background:var(--raw);color:#fff;border-radius:6px;outline:2px dashed var(--thread);outline-offset:-6px;padding:12px 20px}
+.dark .badge{background:var(--thread);color:var(--ink);outline-color:var(--raw)}
+.chip{font-size:26px;font-weight:700}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:1.2}
+h2{font-size:54px;margin-top:12px}
+.lead{font-size:32px;font-weight:700;line-height:1.4;letter-spacing:-.02em}
+.st{visibility:hidden;opacity:0;transition:opacity .35s}
+.st.vis{visibility:visible;opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:var(--thread);color:var(--ink);font-weight:800;font-size:30px;line-height:1.2;padding:12px 28px;min-height:64px;text-decoration:none;box-shadow:0 5px 0 var(--shade);white-space:nowrap}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+.btn.sub{background:#fff;color:var(--raw);box-shadow:0 5px 0 var(--main)}
+.btn.ink{background:var(--raw);color:#fff}
+.btn[disabled]{background:#d5d9de;color:#3b4350;box-shadow:none;cursor:default}
+svg text{font-family:inherit;font-weight:800}
+svg .t{fill:var(--ink)}svg .w{fill:#fff}
+.end{margin-top:auto!important}
+.row{display:flex;align-items:center;gap:26px}
+@keyframes pop{0%{transform:scale(.86);opacity:0}100%{transform:none;opacity:1}}
+.pop:not([hidden]){animation:pop .28s ease-out}
+.key{margin-top:auto;text-align:center;background:var(--thread);color:var(--ink);border-radius:10px;padding:15px 26px 17px;font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+
+/* 표지 */
+.cover h1{font-size:88px;line-height:1.14;margin-top:20px;position:relative}
+.cover .unit{font-size:28px;font-weight:700;margin-top:18px;position:relative}
+.cover .ask{position:relative;margin-top:auto;align-self:flex-start;background:var(--thread);color:var(--ink);padding:18px 30px 20px;border-radius:8px;outline:3px dashed var(--raw);outline-offset:-9px;font-weight:900;font-size:40px;line-height:1.28;letter-spacing:-.03em}
+.ask small{display:block;font-size:26px;font-weight:800;letter-spacing:0}
+
+/* 목표 */
+.goals{flex:1;display:grid;grid-template-columns:1fr 500px;gap:44px;margin-top:26px}
+.goals ol{list-style:none;display:flex;flex-direction:column;gap:26px;justify-content:center}
+.goals li{display:flex;gap:24px;font-size:35px;font-weight:800;line-height:1.38;letter-spacing:-.03em}
+.goals li i{flex:none;width:72px;height:72px;border-radius:50%;background:var(--main);color:#fff;display:grid;place-items:center;font-size:42px;font-weight:900}
+.can{background:var(--raw);color:#fff;border-radius:10px;padding:26px 28px;outline:3px dashed var(--thread);outline-offset:-10px;display:flex;flex-direction:column;justify-content:space-evenly}
+.can p{font-size:32px;font-weight:900;color:var(--thread);padding-left:6px}
+.can button{display:flex;align-items:center;gap:18px;text-align:left;background:none;border:0;font-size:30px;font-weight:700;line-height:1.3;min-height:84px;padding:4px 6px;border-radius:8px;letter-spacing:-.02em}
+.can button::before{content:"";flex:none;width:46px;height:46px;border:4px solid var(--thread);border-radius:8px;display:grid;place-items:center;font-size:34px;font-weight:900;line-height:1}
+.can button[aria-pressed=true]::before{content:"✓";background:var(--thread);color:var(--ink)}
+.std{font-size:28px;font-weight:700;margin-top:14px}
+
+/* 투표 */
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.vote button{min-height:92px;border-radius:12px;border:4px dashed var(--main);background:#fff;color:var(--ink);font-size:38px;font-weight:900;line-height:1.2;letter-spacing:-.03em;padding:8px 16px}
+.vote small{display:block;font-size:27px;font-weight:700}
+.vote button[aria-pressed=true]{background:var(--raw);color:#fff;border-style:solid;border-color:var(--raw)}
+.dark .vote button{border-color:var(--thread);background:transparent;color:#fff}
+.dark .vote button[aria-pressed=true]{background:var(--thread);color:var(--ink);border-style:solid}
+.react{font-size:32px;font-weight:800;line-height:1.38;letter-spacing:-.02em;min-height:88px;margin-top:20px}
+.dark .react{color:var(--thread)}
+
+/* 카드 */
+.grid{flex:1;display:grid;gap:22px;margin-top:20px;min-height:0}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;color:var(--ink);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;min-width:0;border:0;text-align:left}
+.card h3{font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.card p{font-size:30px;font-weight:700;line-height:1.38;letter-spacing:-.025em}
+.card .big{font-size:36px;font-weight:900;line-height:1.35}
+.card svg{display:block;width:100%}
+.card.m{background:var(--main);color:#fff}.card.r{background:var(--raw);color:#fff}.card.s{background:var(--stamp);color:#fff}
+.tw{background:var(--raw);color:#fff;border-radius:10px;padding:14px 22px 16px;font-size:32px;font-weight:900;line-height:1.35;letter-spacing:-.03em}
+.dark .tw{background:var(--thread);color:var(--ink)}
+.flip{border:0;border-radius:14px;background:#fff;color:var(--ink);padding:20px 22px;text-align:center;font-weight:900;letter-spacing:-.03em;line-height:1.3;font-size:38px;border-bottom:8px solid var(--main);display:grid;place-items:center;min-width:0}
+.flip i{display:block;font-size:62px;line-height:1.25}
+.flip small{display:block;font-size:27px;font-weight:700;margin-top:8px;letter-spacing:-.02em}
+.flip .b{font-size:32px;font-weight:800;line-height:1.42}
+.flip[aria-pressed=true]{background:var(--raw);color:#fff;border-color:var(--thread)}
+.pick{display:grid;gap:14px;margin-top:20px}
+.pick button{border:0;border-radius:12px;background:#fff;color:var(--ink);padding:14px 12px 16px;font-size:32px;font-weight:900;line-height:1.25;letter-spacing:-.03em;box-shadow:0 0 0 3px var(--main)}
+.pick button i{display:block;font-size:48px;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--raw);color:#fff}
+.hint{margin-top:18px;min-height:112px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:36px;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+
+/* 활동 */
+.mission{list-style:none;flex:1;display:grid;gap:20px;margin-top:20px}
+.mission li{background:#fff;color:var(--ink);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column}
+.mission b{align-self:flex-start;background:var(--stamp);color:#fff;border-radius:8px;font-size:28px;padding:6px 16px;font-weight:900}
+.mission strong{font-size:52px;font-weight:900;letter-spacing:-.04em;line-height:1.2;margin-top:8px}
+.mission p{font-size:30px;font-weight:800;line-height:1.36;letter-spacing:-.03em;margin-top:6px}
+.mission svg{margin-top:auto;width:100%;height:112px}
+
+/* 타이머 */
+.timer{text-align:center;align-items:center}
+.phases{display:flex;gap:14px}
+.phases span{font-size:27px;font-weight:800;padding:10px 22px;border-radius:8px;background:#fff;color:var(--raw)}
+.phases .now{background:var(--stamp);color:#fff}.phases .done{background:var(--sky);color:var(--ink)}
+.timer h2{font-size:48px;position:relative;z-index:1}
+#clock{font-size:206px;font-weight:900;letter-spacing:-.03em;line-height:1.02;font-variant-numeric:tabular-nums}
+#bar{width:1152px;height:116px;margin-top:auto}
+.ctl{display:flex;gap:20px;margin-top:18px}
+
+/* 빈칸 */
+.memo{font-size:62px;font-weight:900;line-height:1.86;letter-spacing:-.035em;margin-top:20px}
+.blank{display:inline-grid;place-items:center;vertical-align:middle;min-width:270px;height:96px;padding:0 20px;margin:0 6px;position:relative;top:-6px;border:5px dashed var(--thread);border-radius:12px;background:var(--deep);font-weight:900;font-size:56px;line-height:1;letter-spacing:-.03em;color:#fff;white-space:nowrap}
+.blank.open{background:var(--thread);border-style:solid;color:var(--ink)}
+
+/* 문항 */
+.quiz{padding-top:22px;padding-bottom:18px}
+.quiz h2{font-size:36px;line-height:1.3;margin-top:8px}
+.data{display:flex;gap:16px;margin-top:8px}.data span{font-size:28px;font-weight:800;background:#fff;border:3px solid var(--main);border-radius:8px;padding:6px 16px}
+.opts{margin-top:12px;display:grid;gap:10px}
+.opts button{display:flex;align-items:center;gap:16px;min-height:66px;text-align:left;padding:6px 22px;border:0;border-radius:10px;background:#fff;color:var(--ink);font-size:29px;font-weight:700;letter-spacing:-.035em;line-height:1.24}
+.opts b{font-size:36px;font-weight:900}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 6px var(--main)}
+.opts.open .ok{background:var(--leaf);color:#fff}
+.ans{margin-top:auto;display:flex;align-items:center;gap:28px;min-height:128px}
+.ans .btn{flex:none}
+.ans p{font-size:27px;font-weight:700;line-height:1.38;letter-spacing:-.03em}
+
+/* 판서 */
+.board{flex:1;margin:20px 0 6px;background:var(--board);color:#fff;border:14px solid #7a4a1c;border-radius:8px;padding:0 46px;display:flex;flex-direction:column;justify-content:space-evenly;font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
+.board em{color:#ffe27a}
+
+/* 노래 */
+.song{display:grid;grid-template-columns:270px 1fr;gap:44px;align-items:center;margin-top:18px}
+.song svg{width:260px;height:260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{transform-origin:150px 150px;animation:spin 12s linear infinite}
+.song strong{display:block;font-size:58px;font-weight:900;letter-spacing:-.035em;line-height:1.18}
+.song span{font-size:32px;font-weight:700}
+.find{display:inline-block;margin-top:18px;border:4px dashed var(--thread);border-radius:12px;padding:12px 24px;font-size:30px;font-weight:800}
+.nextup{margin-top:auto;display:flex;align-items:center;gap:28px;background:var(--thread);color:var(--ink);border-radius:12px;padding:14px 32px 16px}
+.nextup small{display:block;font-size:28px;font-weight:800}.nextup b{font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.28}
+
+/* 조작 막대: 칸 길이 = 수업 시간(5·20·12·8분) */
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(64px*var(--dk));background:#fff;color:var(--ink);display:flex;align-items:center;gap:calc(22px*var(--dk));padding:0 calc(16px*var(--dk)) 0 calc(24px*var(--dk));z-index:5}
+#seam{flex:1;display:flex;gap:calc(8px*var(--dk));min-width:0}
+#seam div{min-width:0}
+#seam b{display:block;font-size:calc(19px*var(--dk));font-weight:700;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;color:#464c58}
+#seam .now b{color:var(--stamp);font-weight:900}
+#seam i{display:block;height:calc(12px*var(--dk));margin-top:calc(5px*var(--dk));border-radius:3px;background:var(--sky);overflow:hidden}
+#seam em{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--stamp) 0 14px,var(--thread) 14px 19px);transition:width .3s}
+#nav{display:flex;align-items:center;gap:calc(8px*var(--dk))}
+#nav button{height:max(44px,calc(50px*var(--dk)));min-width:max(44px,calc(60px*var(--dk)));border:0;border-radius:8px;background:var(--raw);color:#fff;font-size:calc(20px*var(--dk));font-weight:800;display:grid;place-items:center}
+#nav output{font-size:calc(24px*var(--dk));font-weight:800;min-width:calc(88px*var(--dk));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#nav svg{width:1.1em;height:1.1em}
+
+/* 세로 화면: 그림 아래에 같은 내용을 큰 글자와 큰 단추로 다시 보여 준다 */
+#read{display:none}
+.tall #read{display:block;position:fixed;left:0;right:0;overflow-y:auto;background:#fff;color:var(--ink);padding:18px 20px 24px}
+#read .turn{font-size:15px;font-weight:600;color:#464c58;margin-bottom:12px}
+#read strong{display:block;font-size:24px;font-weight:900;line-height:1.3;letter-spacing:-.03em;margin-bottom:10px}
+#read p{font-size:18px;font-weight:600;line-height:1.5;margin:7px 0}
+#read button{display:block;width:100%;text-align:left;min-height:48px;margin:8px 0;padding:10px 16px;border:2px solid var(--main);border-radius:10px;background:#fff;color:var(--raw);font-size:18px;font-weight:700;line-height:1.35}
+#read button[aria-pressed=true]{background:var(--raw);color:#fff}
+#read button.ok{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+#read button:disabled{opacity:1;background:#d5d9de;color:#3b4350;border-color:#d5d9de}
+.tall #dock{height:104px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;padding:0 14px}
+.tall #seam{flex:none;gap:4px}.tall #seam b{font-size:14px}.tall #seam b span{display:none}.tall #seam i{height:9px;margin-top:3px}
+.tall #nav button{flex:1;height:48px;font-size:18px}.tall #nav output{font-size:19px;min-width:76px}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+
+/* 배치 2 공통 */
+.note{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px;min-height:0}
+.pan{background:#fff;color:var(--ink);border-radius:14px;padding:18px 24px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.pan h3{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.pan p{font-size:29px;font-weight:700;line-height:1.36;letter-spacing:-.03em}
+.pan>svg{display:block;width:100%;flex:none}
+.pan .btn{align-self:flex-start}.pan .tw{font-size:28px;padding:10px 18px 12px}.dark .flip[aria-pressed=true]{background:var(--deep)}
+.bub{align-self:flex-start;background:var(--wash);border-radius:20px 20px 20px 4px;padding:9px 20px;font-size:29px!important;font-weight:800!important;letter-spacing:-.02em}
+.bub.me{align-self:flex-end;background:var(--main);color:#fff;border-radius:20px 20px 4px 20px}
+.judge{list-style:none;display:grid;gap:12px;margin-top:18px}
+.judge li{display:grid;grid-template-columns:1fr auto 270px;gap:18px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;padding:10px 20px;min-height:86px;font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.seg{display:flex;gap:10px}
+.seg button{border:0;border-radius:10px;min-height:64px;padding:6px 18px;font-size:28px;font-weight:800;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--main);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--main);color:#fff}
+.jv{background:var(--thread);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:28px;font-weight:900;text-align:center}
+.slot{text-align:center;color:#565e69;font-size:26px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:12px}
+.list>*{background:#fff;color:var(--ink);border-radius:12px;padding:12px 20px;font-size:29px;font-weight:700;line-height:1.32;letter-spacing:-.03em}
+.dark .list>*{background:var(--deep);color:#fff}
+.list b{display:block;font-size:33px;font-weight:900}.dark .list b{color:var(--thread)}
+table{border-collapse:separate;border-spacing:8px;width:calc(100% + 16px);margin:12px -8px 0}
+th,td{border-radius:10px;padding:12px 18px;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.3;text-align:center;background:#fff;color:var(--ink)}
+th{background:var(--main);color:#fff;font-weight:900}
+.dark td{background:var(--deep);color:#fff}
+.qx{display:grid;grid-template-columns:480px 1fr;gap:24px;margin-top:10px;align-items:center}.qx .opts{margin:0}.qx svg{width:480px;display:block}
+.quiz .opts button{min-height:64px}
+
+/* 이 차시 전용 */
+.cover h1{font-size:76px}.cover .unit{line-height:1.35;margin-top:14px;font-size:26px}.lr .tw{margin-top:8px}
+.lr{display:grid;grid-template-columns:560px 1fr;gap:28px;margin-top:18px;align-items:start}
+.pan>svg{height:auto}.chain>*{padding:10px 20px;border-left:10px solid var(--thread)}.chain p{font-size:28px;line-height:1.3}.chain b{font-size:32px}
+.flip .ic{height:150px;width:100%;display:block;margin:0 auto 10px}.c3 .flip .b,.c4 .flip .b{font-size:30px;line-height:1.38}.blank{height:80px;font-size:50px;top:-4px}.flip .b b{font-size:40px;display:block;margin-bottom:8px}
+.fl{display:grid;align-items:center;margin-top:28px}.fl>i{font-size:52px;font-weight:900;text-align:center}.fl>div{background:var(--raw);color:#fff;border-radius:14px;text-align:center;padding:34px 12px;min-height:236px}.dark .fl>div{background:var(--deep)}.fl b{display:block;font-size:46px;font-weight:900;color:var(--thread);letter-spacing:-.04em;line-height:1.2}.fl span{display:block;font-size:30px;font-weight:700;margin-top:12px;line-height:1.35}
+.fig{display:block;border-radius:14px}.wm{display:block;width:1080px;height:405px;margin:8px auto 0;border-radius:12px}.bd{border:4px solid var(--main)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:center;align-items:center}
+.judge{gap:10px;margin-top:14px}.judge li{grid-template-columns:1fr auto 200px;min-height:80px;padding:7px 20px}.pan p b{color:var(--stamp)}.jbox{display:block;text-align:center}.jbox .jv{display:block}
+.case{background:#fff;color:var(--ink);border:5px solid var(--stamp);border-radius:14px;padding:14px 22px}.case .tag{display:inline-block;background:var(--stamp);color:#fff;border-radius:6px;padding:3px 14px;font-size:26px;font-weight:900}.case p{font-size:29px;font-weight:800;line-height:1.4;letter-spacing:-.03em}
+.tagv{display:inline-block;background:var(--stamp);color:#fff;border-radius:6px;padding:3px 14px;font-size:26px;font-weight:900;margin-right:10px}
+.st.key,.key{flex:none}#song .find{margin-top:14px;padding:8px 20px}
+.dark{background-size:240px 240px}#meme .vote button{min-height:84px;font-size:34px}#act .fl b{font-size:38px}#act .fl span{margin-top:6px}#meme .vote{gap:12px}#meme .react{font-size:27px;min-height:76px;margin-top:10px}#pork h2,#act h2{font-size:50px}#samba .flip small{font-size:26px}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="olive" viewBox="0 0 200 160"><path d="M20 30Q100 40 180 130" fill="none" stroke="#6b7a2e" stroke-width="8"/><path d="M50 36q10-28 40-26-6 28-40 26zM90 54q26-24 54-8-20 26-54 8zM128 84q32-10 50 14-30 12-50-14zM60 42q-24 18-14 44 26-12 14-44z" fill="#8fa04a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><ellipse cx="88" cy="98" rx="20" ry="26" fill="#4c5a22" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><ellipse cx="134" cy="126" rx="18" ry="24" fill="#6b7a2e" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="wheat" viewBox="0 0 200 160"><path d="M100 154V40" stroke="#b8860b" stroke-width="7"/><path d="M100 118q-34-4-34-30 32 2 34 30zM100 118q34-4 34-30-32 2-34 30z" fill="#ffd23f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M100 90q-34-4-34-30 32 2 34 30zM100 90q34-4 34-30-32 2-34 30z" fill="#ffd23f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M100 62q-34-4-34-30 32 2 34 30zM100 62q34-4 34-30-32 2-34 30z" fill="#ffd23f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M100 40q-14-18 0-34 14 16 0 34z" fill="#ffd23f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="mask" viewBox="0 0 200 160"><path d="M20 60q36-30 80-8 44-22 80 8 0 60-44 60-24 0-36-28-12 28-36 28-44 0-44-60z" fill="#a5243b" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M44 72q22-14 40 6-18 18-40-6zM156 72q-22-14-40 6 18 18 40-6z" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M100 50Q84 20 60 6M100 50q0-30 0-46M100 50q16-30 40-44" fill="none" stroke="#0b5c73" stroke-width="9" stroke-linecap="round"/><circle cx="60" cy="8" r="7" fill="#ffd23f"/><circle cx="100" cy="6" r="7" fill="#ffd23f"/><circle cx="140" cy="8" r="7" fill="#ffd23f"/></symbol>
+<symbol id="runner" viewBox="0 0 200 160"><path d="M14 96h172l-14 40H28z" fill="#ffd23f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M24 116h150" stroke="#a5243b" stroke-width="8"/><circle cx="58" cy="140" r="13" fill="#2b0a10"/><circle cx="142" cy="140" r="13" fill="#2b0a10"/><svg x="46" y="6" width="108" height="90" viewBox="0 0 200 160"><use href="#mask" width="200" height="160"/></svg></symbol>
+</defs></svg>
+<div id="view"><main id="stage">
+
+<section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
+<svg class="abs" style="left:650px;top:0" width="630" height="656" viewBox="0 0 630 656" aria-hidden="true"><g transform="translate(10 70)"><rect width="590" height="500" rx="24" fill="#fff6de"/><path d="M0 24q0-24 24-24h542q24 0 24 24v206H0z" fill="#ffd23f"/><use href="#mask" x="160" y="16" width="270" height="216"/><path d="M40 420h510v26H40z" fill="#b98a5a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M150 410q0-70 145-70t145 70z" fill="#e8b06b" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M120 410h350q-10 22-60 22H180q-50 0-60-22z" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><use href="#olive" x="30" y="296" width="140" height="112"/><use href="#wheat" x="450" y="280" width="120" height="130"/><g transform="translate(60 290) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#0b5c73" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#b9805a" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(520 282) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#ffd23f" stroke="#2b0a10" stroke-width="4"/></g></g></svg><div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12세지02-04]</span></div>
+<p class="unit" data-r>Ⅱ. 모자이크 세계, 세계의 다양한 자연환경과 문화<br>18차시</p>
+<h1 data-r="h">음식과 축제로<br>보는 세계</h1><p class="ask" data-r><small>오늘의 질문</small> 축제가 바뀌어도<br>‘우리 문화’일까?</p>
+</section>
+<section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
+<div class="top"><span class="badge">학습목표</span></div>
+<h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>음식과 축제를 자연환경과 인문환경으로 설명해요.</span></li><li><i>2</i><span data-r>지킬 것과 바꿀 것을 정해요.</span></li></ol>
+<div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>같은 재료, 다른 식탁 설명하기</button><button>축제에 섞인 문화 찾기</button><button>근거를 들어 지킬 것 정하기</button></div></div>
+<p class="std" data-r>[12세지02-04] 음식과 축제에 담긴 자연환경과 인문환경을 살펴봐요.</p>
+</section>
+<section class="slide dark" id="vote" data-steps="0" data-act="0" aria-label="도입 · 식탁 예측">
+<div class="top"><span class="badge">도입 · 식탁 예측</span><span class="chip" data-r>오늘의 호기심</span></div>
+<h2 data-r="h">기후가 비슷하면 식탁도 같을까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="같은 햇볕 아래 놓인 두 식탁. 요리는 물음표로 가려져 있다" style="width:560px;height:330px"><rect width="560" height="330" fill="#fff6de"/><circle cx="280" cy="60" r="38" fill="#ffd23f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><use href="#olive" x="180" y="96" width="90" height="72"/><use href="#wheat" x="294" y="96" width="90" height="72"/><path d="M30 230h220v18H30zM50 248h14v60h-14zM216 248h14v60h-14z" fill="#b98a5a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M70 224q70-90 140 0z" fill="#cdd6d6" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="140" y="214" font-size="48" text-anchor="middle" class="t">?</text><path d="M310 230h220v18H310zM330 248h14v60h-14zM496 248h14v60h-14z" fill="#b98a5a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M350 224q70-90 140 0z" fill="#cdd6d6" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="420" y="214" font-size="48" text-anchor="middle" class="t">?</text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="햇볕도 비슷, 올리브와 밀도 비슷한 두 나라! 식탁은 어떨까요?" style="grid-template-columns:repeat(2,1fr);margin-top:0"><button data-v="같다" data-t="오! 재료가 같으니 그럴듯해요. 요리법까지 같을까요?">같다</button><button data-v="다르다" data-t="오! 재료가 같은데 무엇이 다르게 만들까요?">다르다</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>비슷한 재료, 다른 식탁! 역사와 교류, 종교가 함께 요리하거든요.</p><button class="btn rv" style="margin-top:16px" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div>
+</section>
+<section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 밸런스 게임">
+<div class="top"><span class="badge">도입 · 밸런스 게임</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<h2 data-r="h">지킬 것 vs 바꿀 것, 골라 볼까요?</h2><div class="two"><div class="pan" style="gap:12px"><h3 data-r>① 같은 재료, 다른 식탁</h3><p class="bub" data-r>🫒🌾 올리브랑 밀 있어요!</p><p class="bub me" data-r>좋아, 빵에 올리브유 콕 🥖</p><p class="bub me" data-r>난 고운 밀 알갱이를 쪄 볼게 🍲</p><p class="tw pop" id="m1" data-r hidden>역사와 교류가 달랐기 때문이에요. 재료는 출발점일 뿐!</p><button class="btn rv end" data-show="#m1" data-on="다시 가리기">왜 달라졌을까요?</button></div>
+<div class="pan" style="gap:12px"><h3 data-r>② 축제 밸런스 게임</h3><p data-r>축제가 유명해졌어요. ‘좁은 골목 행렬’은 어느 쪽?</p><div class="vote" id="v2" data-out="v2r" data-def="정답은 없어요. 고른 이유가 중요해요! 누가 정하면 좋을지도 생각해 봐요." style="grid-template-columns:repeat(2,1fr);margin-top:0"><button data-v="지킬 것" data-t="오! 그 장소에 담긴 느낌과 기억이 중요하다고 보는군요.">지킬 것</button><button data-v="바꿀 것" data-t="오! 더 많은 사람이 안전하게 보면 좋겠다고 생각했군요.">바꿀 것</button></div><p class="react" id="v2r" aria-live="polite" data-r></p></div></div>
+</section>
+<section class="slide" id="map" data-steps="2" data-act="1" aria-label="STEP 1 · 바다를 사이에 둔 두 나라">
+<div class="top"><span class="badge">STEP 1 · 바다를 사이에 둔 두 나라</span></div>
+<h2 data-r="h" style="font-size:44px;margin-top:6px">에스파냐와 모로코는 무엇이 닮았을까요?</h2><div class="lr" style="grid-template-columns:540px 1fr;margin-top:12px"><svg class="fig bd" viewBox="0 0 560 400" role="img" aria-label="지중해를 사이에 둔 에스파냐와 모로코의 위치, 기후 특징을 담은 개념 지도" style="width:540px;height:386px"><rect width="560" height="400" fill="#bfe0ea"/><path d="M122,400L123,397L124,376L128,366L137,353L139,348L141,336L153,323L160,314L169,307L191,297L204,291L211,286L215,280L227,256L239,223L240,219L249,218L256,214L260,215L258,221L265,231L273,238L279,240L288,242L299,239L307,238L310,240L322,239L329,233L333,243L351,244L361,245L368,241L378,235L385,227L405,216L412,218L420,215L423,209L434,201L447,195L456,192L477,190L488,188L496,189L507,182L524,181L532,178L560,178L560,400ZM488,0L487,1L481,8L465,11L449,17L440,26L445,30L436,35L429,46L416,64L408,77L408,81L412,95L417,102L424,107L417,114L407,119L399,130L398,136L393,147L396,150L393,152L378,153L369,159L364,165L360,176L352,183L349,181L340,181L334,184L320,183L315,185L303,183L287,184L278,192L270,192L263,195L257,206L249,210L237,204L233,199L230,189L226,184L230,178L226,180L223,176L211,166L203,166L196,167L183,174L174,171L160,169L148,173L153,158L154,146L152,138L154,129L152,119L158,120L154,116L141,119L140,111L145,109L149,105L149,97L144,108L137,109L134,108L137,85L143,77L153,54L151,52L155,35L157,29L158,18L156,8L155,0L488,0ZM466,110L460,110L461,107ZM512,67L522,68L522,71L516,83L510,86L501,82L497,76L493,79L489,74L505,62L513,60ZM547,65L533,60L534,56L545,57ZM461,101L460,103L455,101L459,94L465,93L467,96Z" fill="#efe3c6" stroke="#a88f6b" stroke-width="1.5"/><path d="M466,110L460,110L461,107ZM512,67L522,68L522,71L516,83L510,86L501,82L497,76L493,79L489,74L505,62L513,60ZM547,65L533,60L534,56L545,57ZM461,101L460,103L455,101L459,94L465,93L467,96ZM488,0L487,1L481,8L465,11L449,17L440,26L445,30L436,35L429,46L416,64L408,77L408,81L412,95L417,102L424,107L417,114L407,119L399,130L398,136L393,147L396,150L393,152L378,153L369,159L364,165L360,176L352,183L349,181L340,181L334,184L320,183L315,185L303,183L287,184L278,192L270,192L263,195L257,206L249,210L237,204L233,199L230,189L226,184L230,178L226,180L223,176L211,166L203,166L196,167L193,152L195,146L202,136L207,134L209,129L205,129L198,119L200,109L207,101L208,95L203,92L198,80L192,72L207,70L211,58L208,51L214,45L212,43L213,33L210,19L217,11L226,4L230,0L488,0Z" fill="#f2b84b" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M122,400L123,397L124,376L128,366L137,353L139,348L141,336L153,323L160,314L169,307L191,297L204,291L211,286L215,280L227,256L239,223L240,219L249,218L256,214L260,215L258,221L265,231L273,238L279,240L288,242L299,239L307,238L310,240L322,239L329,233L333,243L351,244L351,244L354,249L364,257L363,262L366,267L364,271L367,278L367,295L369,300L368,309L372,318L373,325L378,331L385,336L386,339L381,344L381,352L380,353L345,351L330,355L327,362L315,366L303,368L304,379L303,384L309,389L307,393L298,394L291,400L122,400Z" fill="#e98b6a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="290" y="110" font-size="34" text-anchor="middle" class="t">에스파냐</text><text x="262" y="350" font-size="34" text-anchor="middle" class="t">모로코</text><text x="450" y="196" font-size="28" text-anchor="middle" class="t" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">지중해</text><text x="96" y="226" font-size="28" text-anchor="middle" class="t" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">대서양</text><text x="128" y="110" font-size="22" text-anchor="middle" class="t" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">포르투갈</text><text x="490" y="340" font-size="24" text-anchor="middle" class="t" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">알제리</text><g class="st" data-s="1"><use href="#olive" x="370" y="80" width="80" height="64"/><use href="#wheat" x="170" y="120" width="76" height="62"/><use href="#olive" x="300" y="290" width="70" height="56"/><use href="#wheat" x="180" y="280" width="66" height="54"/></g><g class="st" data-s="2"><path d="M262 178l-6 66m-13-14l13 16 15-14M243 192l13-16 15 14" fill="none" stroke="#0b5c73" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div class="list chain"><p data-r><b>이웃한 두 나라</b>좁은 바다를 사이에 두고 마주 봐요.</p><p class="st " data-s="1" data-r><b>지중해성 기후</b>두 나라 일부 지역은 여름이 덥고 건조해 올리브와 밀을 길러 왔어요.</p><p class="st " data-s="2" data-r><b>교류의 역사</b>사람과 음식, 조리법이 바다를 건너 오갔어요.</p></div></div><p class="note end" data-r style="font-size:22px">개념 지도 (재료 그림은 대략적 위치) · 해안선: Natural Earth</p>
+</section>
+<section class="slide dark" id="dish" data-steps="1" data-act="1" aria-label="STEP 2 · 두 식탁 비교">
+<div class="top"><span class="badge">STEP 2 · 두 식탁 비교</span><span class="chip" data-r>대표 음식의 예</span></div>
+<h2 data-r="h">재료는 닮았는데, 무엇이 다를까요?</h2><div class="two" style="flex:none"><div class="pan" style="gap:8px"><h3 data-r>🇪🇸 에스파냐 식탁</h3><svg viewBox="0 0 500 190" aria-hidden="true"><rect width="500" height="190" rx="10" fill="#fff6de"/><path d="M20 140h460v18H20z" fill="#b98a5a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><ellipse cx="90" cy="132" rx="66" ry="14" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="90" y="122" font-size="62" text-anchor="middle" class="t">🥖</text><text x="90" y="184" font-size="24" text-anchor="middle" class="t">빵·올리브유</text><ellipse cx="250" cy="132" rx="66" ry="14" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="250" y="122" font-size="62" text-anchor="middle" class="t">🥘</text><text x="250" y="184" font-size="24" text-anchor="middle" class="t">파에야</text><ellipse cx="410" cy="132" rx="66" ry="14" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="410" y="122" font-size="62" text-anchor="middle" class="t">🍖</text><text x="410" y="184" font-size="24" text-anchor="middle" class="t">돼지고기 햄</text></svg><p data-r>빵, 쌀 요리 파에야, 돼지고기를 절여 말린 햄이 알려져 있어요.</p></div><div class="pan" style="gap:8px"><h3 data-r>🇲🇦 모로코 식탁</h3><svg viewBox="0 0 500 190" aria-hidden="true"><rect width="500" height="190" rx="10" fill="#fff6de"/><path d="M20 140h460v18H20z" fill="#b98a5a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><ellipse cx="90" cy="132" rx="66" ry="14" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="90" y="122" font-size="62" text-anchor="middle" class="t">🫓</text><text x="90" y="184" font-size="24" text-anchor="middle" class="t">빵·올리브</text><ellipse cx="250" cy="132" rx="66" ry="14" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><g transform="translate(160 126)"><path d="M44 0q46-66 92 0z" fill="#f2c95a" stroke="#2b0a10" stroke-width="4"/><path d="M70-22l12-10 12 12 14-8" fill="none" stroke="#b8492a" stroke-width="7"/></g><text x="250" y="184" font-size="24" text-anchor="middle" class="t">쿠스쿠스</text><ellipse cx="410" cy="132" rx="66" ry="14" fill="#fff" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="410" y="122" font-size="62" text-anchor="middle" class="t">🍲</text><text x="410" y="184" font-size="24" text-anchor="middle" class="t">타진</text></svg><p data-r>밀로 만든 쿠스쿠스, 양고기나 닭고기를 넣은 찜 요리 타진이 알려져 있어요.</p></div></div><p class="key st" data-s="1" data-r style="font-size:36px">닮은 점: 올리브와 밀 · 다른 점: 고기와 조리법</p>
+</section>
+<section class="slide" id="pork" data-steps="1" data-act="1" aria-label="STEP 3 · 하나로 설명하지 않기">
+<div class="top"><span class="badge">STEP 3 · 하나로 설명하지 않기</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h">돼지고기는 왜 한쪽 식탁에서 더 흔할까요?</h2><div class="grid c4" style=""><button class="flip" style="font-size:38px"><span class="f"><i>🕌</i>종교<small>무엇이 달랐을까요?</small></span><span class="b" hidden><b>먹지 않는 음식</b>모로코는 이슬람교를 믿는 사람이 많고, 이슬람교에서는 돼지고기를 금해요</span></button><button class="flip" style="font-size:38px"><span class="f"><i>🐑</i>목축 환경<small>무엇이 달랐을까요?</small></span><span class="b" hidden><b>기르는 가축</b>에스파냐 일부는 도토리 숲에서 돼지를, 모로코의 건조한 땅에서는 양과 염소를 길러요</span></button><button class="flip" style="font-size:38px"><span class="f"><i>📜</i>역사<small>무엇이 달랐을까요?</small></span><span class="b" hidden><b>섞이고 바뀐 시간</b>에스파냐는 이슬람 세력과 크리스트교 세력의 지배를 차례로 겪었어요</span></button><button class="flip" style="font-size:38px"><span class="f"><i>🐟</i>해안·내륙<small>한 나라 안은 같을까요?</small></span><span class="b" hidden><b>나라 안도 달라요</b>해안은 해산물, 내륙은 고기나 콩 요리가 발달한 곳이 많아요</span></button></div><p class="key st" data-s="1" data-r style="font-size:34px;margin-top:20px">종교 하나만이 아니라 종교 + 목축 환경 + 역사가 함께 작용해요</p>
+</section>
+<section class="slide dark" id="sum" data-steps="3" data-act="1" aria-label="STEP 4 · 식탁의 공식">
+<div class="top"><span class="badge">STEP 4 · 식탁의 공식</span><span class="chip" data-r>자연 + 인문</span></div>
+<h2 data-r="h">식탁은 무엇이 함께 차렸을까요?</h2><div class="fl" style="grid-template-columns:1fr 56px 1.25fr 56px 1fr"><div><b data-r>자연환경</b><span data-r>기후, 땅,<br>바다와의 거리</span></div><i>＋</i><div class="st" data-s="1"><b data-r>인문환경</b><span data-r>역사, 종교, 교류,<br>가축을 기르는 방식</span></div><i>→</i><div class="st" data-s="2"><b data-r>오늘의 식탁</b><span data-r>닮은 재료,<br>다른 요리</span></div></div><p class="lead st" data-s="2" data-r style="text-align:center;margin-top:28px">그럼 축제도 이 공식으로 읽을 수 있을까요?</p><p class="key st" data-s="3" data-r style="font-size:38px">음식은 자연환경과 인문환경의 상호 작용이에요</p>
+</section>
+<section class="slide" id="rio" data-steps="2" data-act="1" aria-label="STEP 5 · 리우 카니발">
+<div class="top"><span class="badge">STEP 5 · 리우 카니발</span><span class="chip" data-r>브라질 리우데자네이루</span></div>
+<h2 data-r="h">이 축제에는 어떤 문화가 만났을까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="탈과 깃털 장식을 한 사람들이 북소리에 맞춰 행진하는 리우 카니발 개념 그림" style="width:560px;height:330px"><rect width="560" height="330" fill="#ffd23f"/><path d="M0 330V200q80-150 150-20 60 60 110 10 90-160 170-10 70 60 130 10v140z" fill="#1c8a6a"/><path d="M0 250h560v80H0z" fill="#efe3c6"/><g transform="translate(60 250) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#0b5c73" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#b9805a" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(140 242) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#ffd23f" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(420 250) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#ffd23f" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#8a5a3c" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#1c8a6a" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(500 242) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#0b5c73" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#b9805a" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/></g><use href="#runner" x="180" y="130" width="200" height="160"/><path d="M20 20l20 14M80 40l-14 18M520 24l-18 16M470 50l16 14M300 24l4 22M200 40l-16 12" stroke="#a5243b" stroke-width="8" stroke-linecap="round"/><text x="280" y="318" font-size="28" text-anchor="middle" class="t">리우데자네이루 · 브라질</text></svg><div class="list chain"><p data-r><b>가톨릭 절기</b>경건하게 지내는 사순절을 앞두고 즐기던 축제에서 이어졌어요.</p><p class="st " data-s="1" data-r><b>아프리카계 주민의 음악과 춤</b>리듬과 춤이 만나 삼바로 자라났어요.</p></div></div><p class="key st" data-s="2" data-r style="font-size:34px">가톨릭 절기 + 아프리카계 주민의 음악·춤 = 만나서 생긴 문화</p>
+</section>
+<section class="slide dark" id="samba" data-steps="1" data-act="1" aria-label="STEP 6 · 축제를 잇는 사람들">
+<div class="top"><span class="badge">STEP 6 · 축제를 잇는 사람들</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요 · 해안선: Natural Earth</span></div>
+<h2 data-r="h">축제는 누가 이어 갈까요?</h2><div class="lr" style="grid-template-columns:300px 1fr 1fr"><svg class="fig" viewBox="0 0 300 330" role="img" aria-label="남아메리카 브라질과 리우데자네이루의 대략적 위치" style="width:300px;height:330px"><rect width="300" height="330" fill="#bfe0ea"/><path d="M158,0L158,0L160,1L166,3L174,9L175,12L178,12L180,16L184,29L188,30L188,35L182,42L185,44L198,45L198,53L204,48L213,50L226,55L229,59L228,64L237,61L252,65L263,65L274,71L283,80L289,82L296,82L298,84L300,91L300,108L300,108L299,111L295,116L285,127L280,135L274,142L273,142L270,148L271,162L269,174L268,180L266,183L264,193L257,204L255,212L249,216L248,221L239,221L228,224L222,227L214,230L205,236L199,244L198,251L199,255L198,264L196,268L191,273L182,288L176,295L171,299L167,308L162,313L159,319L150,324L145,322L141,323L134,319L129,319L124,314L124,319L133,327L133,330L18,330L18,330L18,329L23,314L27,301L25,288L27,280L26,270L31,259L32,243L34,226L37,208L36,195L35,183L27,179L26,176L12,168L0,160L0,0Z" fill="#efe3c6" stroke="#a88f6b" stroke-width="1.5"/><path d="M300,108L299,111L295,116L285,127L280,135L274,142L273,142L270,148L271,162L269,174L268,180L266,183L264,193L257,204L255,212L249,216L248,221L239,221L228,224L222,227L214,230L205,236L199,244L198,251L199,255L198,264L196,268L191,273L182,288L176,295L171,299L167,308L162,313L162,313L160,308L163,304L159,297L153,293L145,287L143,287L135,280L130,281L140,270L149,261L154,258L160,253L160,247L157,242L153,243L154,239L155,234L155,229L153,228L150,229L147,229L146,225L145,218L144,216L139,213L136,215L128,213L128,202L126,198L129,196L128,192L130,188L131,182L129,177L125,175L125,172L126,167L111,167L108,158L111,158L111,154L109,152L109,148L104,145L100,146L97,143L91,142L88,139L80,138L72,131L73,126L72,123L72,117L63,118L59,121L52,124L50,127L47,127L41,126L37,127L33,126L34,115L28,119L21,119L18,115L13,115L15,111L11,107L8,100L9,99L9,95L14,93L13,89L15,86L16,83L24,78L30,76L31,75L38,76L42,55L42,52L41,47L37,45L37,39L42,38L43,39L43,36L39,35L39,30L53,31L56,28L58,30L59,35L61,34L65,38L71,37L72,35L78,33L81,32L82,29L87,27L87,25L80,25L79,20L80,15L76,13L78,12L83,13L89,15L91,13L97,12L105,9L108,6L107,4L111,4L113,6L112,9L114,10L116,14L114,16L113,23L115,26L115,30L120,33L123,34L124,32L127,32L130,31L132,29L137,29L138,29L143,30L143,28L142,27L143,24L146,25L149,24L154,26L157,28L159,25L161,26L162,28L165,27L168,25L171,19L175,12L178,12L180,16L184,29L188,30L188,35L182,42L185,44L198,45L198,53L204,48L213,50L226,55L229,59L228,64L237,61L252,65L263,65L274,71L283,80L289,82L296,82L298,84L300,91L300,108Z" fill="#6fb98f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="166" y="130" font-size="32" text-anchor="middle" class="t">브라질</text><circle cx="239" cy="220" r="10" fill="#a5243b" stroke="#fff" stroke-width="4"/><text x="222" y="262" font-size="22" text-anchor="middle" class="t" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">리우데자네이루</text></svg><button class="flip" style="height:330px;font-size:38px;padding:20px"><span class="f"><i>🥁</i>삼바 학교<small>학교라고요?</small></span><span class="b" hidden><b>주민이 함께 준비해요</b>동네 사람들이 모여 음악, 춤, 의상, 행렬을 준비하는 모임이에요</span></button><button class="flip" style="height:330px;font-size:38px;padding:20px"><span class="f"><i>📸</i>관광의 영향<small>좋기만 할까요?</small></span><span class="b" hidden><b>기회와 고민이 함께</b>일자리와 관심이 늘지만, 보여 주기에 치우칠 걱정도 있어요</span></button></div><p class="key st" data-s="1" data-r style="font-size:36px">만나서 생기고, 주민이 이어 가고, 관광으로 또 달라져요</p>
+</section>
+<section class="slide" id="keep" data-steps="1" data-act="1" aria-label="STEP 7 · 반전">
+<div class="top"><span class="badge">STEP 7 · 반전</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h">바뀌면 보존이 아닐까요?</h2><div class="grid c1" style="grid-template-columns:1fr"><button class="flip" style="font-size:46px"><span class="f"><i>🎭</i>“문화 보존은 옛 모습 그대로 두는 것이다”<small>눌러서 확인해요</small></span><span class="b" hidden><b style="font-size:44px">변화를 모두 막는 것이 아니에요</b>주민이 주도해 지킬 것과 바꿀 것을 정하는 일이에요.<br>그래서 문화 보존에는 주민 참여가 중요해요.</span></button></div><p class="key st" data-s="1" data-r style="font-size:34px;margin-top:20px">축제가 바뀌어도 주민이 주도하면 ‘우리 문화’로 이어질 수 있어요</p>
+</section>
+<section class="slide dark" id="app" data-steps="0" data-act="2" aria-label="선택 자료 · 도입 앱">
+<div class="top"><span class="badge">선택 자료 · 도입 앱</span><span class="chip" data-r>인터넷 연결 필요 · 외부 링크</span></div>
+<h2 data-r="h">「1억 뷰, 그다음 해」</h2><p class="lead" data-r>북춤 영상이 유명해진 마을에서 공연과 배움에 시간과 돈을 나눠 쓰며, 관광객과 배우는 청소년을 함께 늘려 봐요.</p><svg style="width:1152px;height:200px;margin-top:14px;border-radius:14px" viewBox="0 0 1152 200" role="img" aria-label="북춤 공연을 보는 관광객과 북춤을 배우는 청소년"><rect width="1152" height="200" fill="#ffd23f"/><path d="M576 0h576v200H576z" fill="#fff6de"/><path d="M0 164h1152v36H0z" fill="#b98a5a"/><g transform="translate(150 150) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#0b5c73" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(250 142) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#ffd23f" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(350 150) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#ffd23f" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#1c8a6a" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(700 142) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#0b5c73" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(800 150) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#a5243b" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#ffd23f" stroke="#2b0a10" stroke-width="4"/></g><g transform="translate(900 142) scale(1.15)"><path d="M-16-44Q-20-74 0-70 20-74 16-44z" fill="#ffd23f" stroke="#2b0a10" stroke-width="4"/><circle cx="0" cy="-36" r="13" fill="#f0c9a0" stroke="#2b0a10" stroke-width="4"/><path d="M-14-14L-34-40M14-14l20-26" stroke="#2b0a10" stroke-width="6" stroke-linecap="round"/><path d="M-16 24l4-44q12-8 24 0l4 44z" fill="#1c8a6a" stroke="#2b0a10" stroke-width="4"/></g><text x="480" y="110" font-size="36" text-anchor="middle" class="t">공연 🥁</text><text x="1066" y="110" font-size="36" text-anchor="middle" class="t">배움 📖</text></svg><p class="note" data-r style="margin-top:12px">도입 5분 안에 이 앱만 사용해요.</p><div class="row end"><a class="btn" href="https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-04" target="_blank" rel="noopener noreferrer">앱 열기 · 새 창에서 열림</a><p class="note" data-r>링크 전용이에요. 자동으로 불러오지 않아요.<br>열지 않아도 수업은 그대로 이어져요.</p></div>
+</section>
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="MISSION · 활동 안내">
+<div class="top"><span class="badge">MISSION · 활동 안내</span><span class="chip" data-r>3인 모둠 · 12분 · 가상 카드 3장</span></div>
+<h2 data-r="h">축제 회의, 무엇을 지키고 무엇을 바꿀까요?</h2><div class="grid c3" style="flex:none"><div class="card" style="padding:16px 22px"><h3 data-r>🏡 주민</h3><p data-r style="margin-top:6px;font-size:32px">“함께 연습하는 시간이 축제다.”</p></div><div class="card" style="padding:16px 22px"><h3 data-r>🏪 상인</h3><p data-r style="margin-top:6px;font-size:32px">“행사 구역을 넓히고 싶다.”</p></div><div class="card" style="padding:16px 22px"><h3 data-r>🎒 방문객</h3><p data-r style="margin-top:6px;font-size:32px">“행렬의 뜻을 모르겠다.”</p></div></div><h3 data-r style="font-size:36px;font-weight:900;margin-top:16px">결과물 1장에 담을 것</h3><div class="fl" style="grid-template-columns:repeat(3,1fr);gap:22px;margin-top:12px"><div style="padding:14px 12px;min-height:0"><b data-r>지킬 요소 1</b><span data-r>이것만은 그대로!</span></div><div style="padding:14px 12px;min-height:0"><b data-r>바꿀 요소 1</b><span data-r>이건 바꿔도 좋아요</span></div><div style="padding:14px 12px;min-height:0"><b data-r>근거</b><span data-r>누구의 말에서 찾았나요?</span></div></div><p class="tw end" data-r style="text-align:center;font-size:29px">세 사람의 말을 모두 읽고, 결정은 주민의 자리에서 해 봐요</p>
+</section>
+<section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
+<div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>카드 읽기 4분</span><span>결과물 작성 5분</span><span>공유 3분</span></div></div>
+<h2 id="phead" data-r="h" aria-live="polite"></h2>
+<div id="clock" role="timer">4:00</div>
+<svg id="bar" viewBox="0 0 1152 116" role="progressbar" aria-label="활동 12분 진행" aria-valuemin="0" aria-valuemax="100"><rect x="0" y="34" width="1152" height="56" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="42" width="0" height="40" rx="5" style="fill:var(--thread)"/><path d="M387 34v56M860 34v56" stroke="#fff" stroke-width="6"/><g id="run"><use href="#runner" x="-6" y="14" width="110" height="88"/></g></svg>
+<div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button></div>
+</section>
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.68">음식·축제는 자연환경과<br><button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>인문환경</span></button>의 상호 작용이며,<br>문화 보존에는 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>주민 참여</span></button>가 중요하다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
+</section>
+<section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
+<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<h2 data-r="h">[가상 자료] 종교 절기와 이주민 음악으로 생긴 축제에 관광객이 늘었다. 주민 회의는 공동 연습은 지키고 관람 안내는 바꾸기로 했다. 옳은 해석은?</h2><div class="opts" id="opts"><button style="font-size:32px"><b>①</b> <span>축제 내용은 계절과 기온에 따라 정해졌다.</span></button>
+<button style="font-size:32px"><b>②</b> <span>운영 방식을 바꿨으므로 보존으로 보기 어렵다.</span></button>
+<button style="font-size:32px"><b>③</b> <span>관광객이 늘어 방문객이 방향을 정한다.</span></button>
+<button data-ok style="font-size:32px"><b>④</b> <span>교류로 생긴 문화를 주민이 주도해 조정한다.</span></button></div>
+<div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ④</b> 종교·이주로 형성된 축제를 주민의 결정으로 조정한 사례예요. 문화 보존은 변화를 모두 막는 것이 아니라 주민이 주도해 지킬 것과 바꿀 것을 정하는 일이에요.</p></div>
+</section>
+<section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2><div class="board" style="font-size:46px"><p data-r>① 식탁 = <em>자연 + 역사·종교·교류</em></p><p class="st" data-s="1" data-r>② <em>한 나라 안도</em> 다양</p><p class="st" data-s="2" data-r>③ <em>주민이 정하는</em> 유지와 변화</p></div>
+</section>
+<section class="slide dark" id="song" data-steps="1" data-act="3" aria-label="마무리 · 노래">
+<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60초 감상</span></div>
+<h2 data-r="h">삼바 리듬에 어깨가 들썩이나요?</h2><div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><svg x="92" y="96" width="116" height="96" viewBox="0 0 200 160"><use href="#mask" width="200" height="160"/></svg><circle cx="150" cy="150" r="9" style="fill:var(--stamp)"/></g></svg><div><span data-r>Sérgio Mendes &amp; Brasil ’66</span><strong data-r>Mas que Nada</strong><a class="btn" style="margin-top:20px" href="https://www.youtube.com/watch?v=nkPDVC5PrkU" target="_blank" rel="noopener noreferrer">유튜브에서 듣기 (외부 링크)</a><br><p class="find" data-r>🔎 검색어: Sergio Mendes Mas que Nada</p></div></div>
+<div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 19차시 사람들은 왜 모여 살까?</small> <b>빈 땅이 저렇게 많은데 왜 좁은 곳에 몰려 살까?</b></p></div>
+</section>
+</main></div>
+
+<div id="read" aria-hidden="true"></div>
+<nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
+<div id="nav"><output id="num">1 / 18</output><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<script>
+'use strict';
+const LESSON={"min": [4, 5, 3], "head": ["세 사람의 말을 읽어요", "지킬 것 1, 바꿀 것 1, 근거를 써요", "다른 모둠과 나눠요"], "done": "축제 회의 끝! 🎉"};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),root=document.documentElement;let cur=0,step=0;
+
+
+/* 화면 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,tall=h>w;root.classList.toggle('tall',tall);
+ const dk=tall?1:Math.max(.78,Math.min(w/1280,h/720)),dock=tall?104:64*dk;
+ const k=tall?w/1280:Math.min(w/1280,(h-dock)/656);root.style.setProperty('--dk',dk);
+ $('#stage').style.transform=`translate(${(w-1280*k)/2}px,${tall?0:Math.max(0,(h-dock-656*k)/2)}px) scale(${k})`;
+ $('#read').style.top=656*k+'px';$('#read').style.bottom=dock+'px';mirror()}
+
+/* 세로 화면용 큰 글자 보기: 지금 보이는 글과 단추만 옮긴다(가려진 내용은 옮기지 않음) */
+const seen=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility==='visible';
+function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.textContent='';return}
+ const top=box.scrollTop,same=box.dataset.at==cur;box.dataset.at=cur;box.textContent='';
+ const add=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=x;box.append(e);return e};
+ add('p','turn','가로로 돌리면 크게 보입니다. 옆으로 밀어 넘기세요.');
+ slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;
+  const text=(e instanceof SVGElement?e.textContent:e.innerText).replace(/\s+/g,' ').trim();
+  if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
+  else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ box.scrollTop=same?top:0}
+
+/* 이동 */
+const ACT=[['도입','5분',5],['핵심','20분',20],['활동','12분',12],['정리·확인','8분',8]];
+ACT.forEach(([n,m,f],i)=>{const d=document.createElement('div');d.style.flex=f+' 1 0';d.innerHTML=`<b>${i===3?'정리':n}<span> ${m}</span></b><i><em></em></i>`;$('#seam').append(d)});
+$('#seam').setAttribute('aria-valuemax',slides.length);
+function hideAnswers(){memo(false);quiz(false);press($$('#opts button'),null);$('#picked').textContent='먼저 하나를 골라 보세요. 왜 그렇게 생각했나요?';
+ $$('.rv').forEach(b=>reveal(b,false));$$('.flip').forEach(b=>turn(b,false));
+ $$('.seg').forEach(g=>press([...g.children],null));$$('.pick').forEach(p=>{press([...p.children],null);$('#'+p.dataset.out).textContent=p.dataset.def});
+ if(LESSON.reset)LESSON.reset()}
+function render(){slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+ slides[cur].querySelectorAll('.st').forEach(e=>e.classList.toggle('vis',step>=+e.dataset.s&&step<=+(e.dataset.to||99)));
+ if(LESSON.draw)LESSON.draw(slides[cur].id,step);
+ const act=+slides[cur].dataset.act;[...$('#seam').children].forEach((d,i)=>{const all=slides.filter(s=>+s.dataset.act===i);
+  d.classList.toggle('now',i===act);d.querySelector('em').style.width=(i<act?100:i>act?0:(all.indexOf(slides[cur])+1)/all.length*100)+'%'});
+ $('#seam').setAttribute('aria-valuenow',cur+1);$('#num').textContent=`${cur+1} / ${slides.length}`;mirror()}
+function go(n,st){if(n<0||n>=slides.length)return;const moved=n!==cur;
+ if(moved){hideAnswers();if(document.activeElement&&slides[cur].contains(document.activeElement))document.activeElement.blur()}
+ cur=n;step=st;render();if(moved)$('#live').textContent=`${n+1}번째, ${slides[n].getAttribute('aria-label')}`}
+function next(){if(step<+slides[cur].dataset.steps){step++;render()}else go(cur+1,0)}
+function prev(){if(step>0){step--;render()}else if(cur>0)go(cur-1,+slides[cur-1].dataset.steps)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+ else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
+$('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k===' '&&e.target.closest&&e.target.closest('button'))return;
+ if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+/* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
+addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&(e.detail>0||!b.closest('#dock')))b.blur();if(b&&!b.closest('#read,#dock'))mirror()});
+let tx=null,ty=0;
+addEventListener('touchstart',e=>{tx=e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))dx<0?next():prev()},{passive:true});
+addEventListener('touchcancel',()=>tx=null,{passive:true});
+
+/* 고르기·뒤집기·펼치기 */
+function press(list,b){list.forEach(x=>x.setAttribute('aria-pressed',x===b))}
+$$('#can button').forEach(b=>{b.setAttribute('aria-pressed',false);b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+$$('.vote').forEach(v=>{const bs=[...v.children],o=$('#'+v.dataset.out);press(bs,null);o.textContent=v.dataset.def||'';
+ bs.forEach(b=>b.onclick=()=>{press(bs,b);o.textContent=b.dataset.t;$$(`[data-echo=${v.id}]`).forEach(e=>e.textContent=`처음 고른 답: ${b.dataset.v} → 지금은요?`)})});
+$$('.pick').forEach(p=>[...p.children].forEach(b=>b.onclick=()=>{press([...p.children],b);$('#'+p.dataset.out).textContent=b.dataset.t}));
+$$('.seg').forEach(g=>[...g.children].forEach(b=>b.onclick=()=>press([...g.children],b)));
+function turn(b,o){b.setAttribute('aria-pressed',o);b.querySelector('.f').hidden=o;b.querySelector('.b').hidden=!o}
+$$('.flip').forEach(b=>b.onclick=()=>turn(b,b.getAttribute('aria-pressed')!=='true'));
+function reveal(b,o){b.dataset.lbl=b.dataset.lbl||b.textContent;$$(b.dataset.show).forEach(e=>e.toggleAttribute('hidden',!o));if(b.dataset.hide)$$(b.dataset.hide).forEach(e=>e.toggleAttribute('hidden',o));b.textContent=o?(b.dataset.on||'다시 가리기'):b.dataset.lbl;b.setAttribute('aria-expanded',o)}
+$$('.rv').forEach(b=>b.onclick=()=>reveal(b,b.getAttribute('aria-expanded')!=='true'));
+
+/* 정답은 단추를 직접 눌러야만 열리고, 다른 장에 다녀오면 다시 가려진다 */
+function blank(b,o){b.classList.toggle('open',o);b.querySelector('.a').hidden=!o;b.querySelector('.q').hidden=o;b.setAttribute('aria-label',b.dataset.n+(o?': '+b.querySelector('.a').textContent:' 열기'))}
+const opened=b=>b.classList.contains('open'),syncM=()=>$('#mshow').textContent=$$('.blank').every(opened)?'다시 가리기':$$('.blank').length>1?'빈칸 모두 열기':'빈칸 열기';
+function memo(o){$$('.blank').forEach(b=>blank(b,o));syncM()}
+$$('.blank').forEach(b=>b.onclick=()=>{blank(b,!opened(b));syncM()});
+$('#mshow').onclick=()=>memo(!$$('.blank').every(opened));
+function quiz(o){$('#opts').classList.toggle('open',o);$('#opts [data-ok]').classList.toggle('ok',o);$('#expl').hidden=!o;$('#picked').hidden=o;$('#qshow').textContent=o?'다시 가리기':'정답 확인'}
+$('#qshow').onclick=()=>quiz($('#expl').hidden);
+$$('#opts button').forEach(b=>b.onclick=()=>{press($$('#opts button'),b);$('#picked').textContent=`${b.querySelector('b').textContent}번을 골랐어요. 짝에게 근거를 하나 말해 볼까요?`});
+
+/* 타이머 12분 = 3단계, 다른 장에 있어도 계속 간다 */
+const MIN=LESSON.min,HEAD=LESSON.head;let ph=0,left=MIN[0]*6e4,end=0,ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}}
+function chime(){if(!ac)return;try{[0,.25,.5].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=[660,784,988][i];o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.start(t);o.stop(t+.45)})}catch(_){}}
+const put=(s,t)=>{const e=$(s);if(e.textContent!==t){e.textContent=t;return true}return false};
+function tick(){if(end){left=end-Date.now();
+  while(end&&left<=0){chime();if(ph<2){ph++;end+=MIN[ph]*6e4;left=end-Date.now()}else{ph=3;left=0;end=0}}}
+ const s=Math.ceil(Math.max(0,left)/1000),fin=ph>2;
+ $('#clock').textContent=fin?'끝!':`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+ let ch=put('#phead',fin?LESSON.done:HEAD[ph]);ch=put('#tgo',end?'일시정지':fin||left===MIN[ph]*6e4?'시작':'이어서 시작')||ch;
+ put('#tbadge',fin?'MISSION 완료':'STEP '+(ph+1));
+ $$('#phases span').forEach((e,i)=>e.className=i<ph?'done':i===ph?'now':'');$('#tgo').disabled=$('#tnext').disabled=fin;
+ const past=MIN.slice(0,ph).reduce((a,b)=>a+b,0)*6e4+(fin?0:MIN[ph]*6e4-left),r=Math.min(1,past/72e4);
+ $('#fill').setAttribute('width',r*1136);$('#run').setAttribute('transform',`translate(${Math.min(1152-88,Math.max(0,8+r*1136-44))} 0)`);$('#bar').setAttribute('aria-valuenow',Math.round(r*100));
+ if(ch&&slides[cur].id==='timer')mirror()}
+$('#tgo').onclick=()=>{if(end){left=Math.max(1,end-Date.now());end=0}else{audio();end=Date.now()+left}tick()};
+$('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
+$('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
+setInterval(()=>end&&tick(),250);tick();
+/* 단추에 따라 그림 장면 바꾸기 */
+$$('[data-sc]').forEach(b=>b.addEventListener('click',()=>b.closest('.slide').querySelectorAll('[data-scene]').forEach(g=>g.toggleAttribute('hidden',g.dataset.scene!==b.dataset.sc))));
+hideAnswers();render();fit();addEventListener('resize',fit);
+</script>
+</body>
+</html>
