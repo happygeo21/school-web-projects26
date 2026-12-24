@@ -50,16 +50,14 @@
 
 60\~90초 감상합니다.
 
-| 차시 | 곡 | 링크 또는 검색어 |
+| 차시 | 곡 | 링크 |
 |---|---|---|
-| 01 | Otis Redding, (Sittin' On) The Dock of the Bay (1968) | https://www.youtube.com/watch?v=rTVjnBo96Ug |
-| 02 | 이적, 같이 걸을까 (2007) | https://www.youtube.com/watch?v=VLSNNBJK1qY |
-| 02 | Katrina and the Waves, Walking on Sunshine (1985) | https://www.youtube.com/watch?v=iPUmE-tne5U |
-| 03 | 윤하, 사건의 지평선 (2022) | https://www.youtube.com/watch?v=BBdC1rl5sKY |
-| 04 | Daft Punk, Around the World (1997) | https://www.youtube.com/watch?v=K0HSD_i2DvA |
-| 05 | 악뮤, 사람들이 움직이는 게 (2016) | https://www.youtube.com/watch?v=sbc2yBheAbo |
-| 05 | Harry Belafonte, Day-O (The Banana Boat Song) (1956) | 검색어 `Harry Belafonte Day-O` |
-| 06 | Jack Johnson, Better Together (2005) | https://www.youtube.com/watch?v=9nPOCfOLbTo |
+| 01 | 김동률, 출발 (2008) | https://www.youtube.com/watch?v=xgvckGs6xhU |
+| 02 | 투어스, 첫 만남은 계획대로 되지 않아 (2024) | https://www.youtube.com/watch?v=hVAc1Vf2ITU |
+| 03 | 윤하, 비밀번호 486 (2007) | https://www.youtube.com/watch?v=r5MM2iI8-58 |
+| 04 | 장기하, 부럽지가 않어 (2022) | https://www.youtube.com/watch?v=SzyB2xBqkps |
+| 05 | 비비, 밤양갱 (2024) | https://www.youtube.com/watch?v=smdmEhkIRVc |
+| 06 | AKMU, 후라이의 꿈 (2023) | https://www.youtube.com/watch?v=3kGAlp_PNUg |
 
 ## 출처와 계승
 
