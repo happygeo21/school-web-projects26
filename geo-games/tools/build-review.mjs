@@ -21,11 +21,11 @@ const text = `# 교사 검토표
 
 ${first.map(q => `- [ ] **${q.id} ${answer(q.answer)}** ${safe(q.q)}\n  - ⚠️ ${safe(q.check)}`).join('\n')}
 
-⚠️ \\[교사 대조 필요\\] 용어의 띄어쓰기는 수업 슬라이드에 맞췄다. 교과서와 다르면 교과서를 따른다: 세계유산, 기후변화, 고령인구, 생활인구, 주민등록인구, 영구동토, 군사분계선, 멸종위기, 생물다양성, 자연현상, 계약재배, 상품사슬
+⚠️ \\[교사 대조 필요\\] 용어의 띄어쓰기는 수업 슬라이드에 맞췄다. 교과서와 다르면 교과서를 따른다: 세계유산, 기후변화, 고령인구, 생활인구, 주민등록인구, 영구동토, 군사분계선, 멸종위기, 생물다양성, 자연현상, 계약재배, 상품사슬, 고속철도, 호출버스, 대한해협, 사회집단, 접속수역
 
 ## 2. 지도 오류 찾기 ${maps.items.length}판
 
-${maps.items.map(m => `### ${m.id} ${safe(m.title)}\n\n${m.standard}\n\n${m.check ? `⚠️ \\[교사 대조 필요\\] ${safe(m.check)}\n\n` : ''}${m.spots.map((s, i) => s.error ? `- [ ] **틀린 곳 ${i + 1}번** ${safe(s.label)}\n  - ${safe(s.why)}\n` : '').join('')}- [ ] **덧붙임 ${answer(m.trap.answer)}** ${safe(m.trap.statement)}\n  - ${safe(m.trap.why)}`).join('\n\n')}
+${maps.items.map(m => `### ${m.id} ${safe(m.title)}\n\n${m.standard}\n\n${m.check ? `⚠️ \\[교사 대조 필요\\] ${safe(m.check)}\n\n` : ''}${m.spots.map((s, i) => s.error ? `- [ ] **틀린 곳 ${i + 1}번** ${safe(s.label)}\n  - ${safe(s.why)}\n` : '').join('')}${m.spots.map((s, i) => s.error ? '' : `- [ ] 맞는 곳 ${i + 1}번 ${safe(s.label)}\n  - ${safe(s.why)}\n`).join('')}- [ ] **덧붙임 ${answer(m.trap.answer)}** ${safe(m.trap.statement)}\n  - ${safe(m.trap.why)}`).join('\n\n')}
 
 ## 3. 개념 카드 ${cards.items.length}쌍
 

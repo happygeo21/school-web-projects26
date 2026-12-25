@@ -71,14 +71,21 @@ const drafts = name => json(name).status === 'reviewed' ? [] : json(name).items;
 
 test('O/X 초안: 단정하는 말만 보고 X를 고를 수 없다', () => {
   const sure = drafts('speed-ox').filter(q => /항상|언제나|반드시|모든/.test(q.q)); assert.ok(sure.length <= 1, sure.map(q => q.id + q.answer).join(' '));
+  /* 같은 말투가 O에도 X에도 나와야 말투만 보고 고를 수 없다. */
+  for (const cue of [/만으로|에서만|에만|만 알면/, /기 쉽다/, /대체로/]) { const got = new Set(drafts('speed-ox').filter(q => cue.test(q.q)).map(q => q.answer)); assert.notEqual(got.size, 1, String(cue)); }
 });
 
 test('개념 카드: 뜻에 용어의 낱말이 들어 있지 않고, 관련 차시가 있다', () => {
   for (const c of drafts('cards-12')) { assert.match(c.lesson, /^\d\d$/, c.id); const leak = c.term.replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w.length > 1 && c.meaning.includes(w)); assert.deepEqual(leak, [], c.id); }
 });
 
+test('개념 카드의 단원은 관련 차시의 단원과 같다', () => {
+  const unit = Object.fromEntries(json('speed-ox').items.map(q => [q.subject + q.lesson, q.unit]));
+  for (const c of drafts('cards-12')) if (unit[c.subject + c.lesson]) assert.equal(c.unit, unit[c.subject + c.lesson], c.id);
+});
+
 test('용어의 띄어쓰기는 수업 슬라이드에 맞춘다(원본 문항인 M01·M04는 예외)', () => {
-  const spaced = /세계 유산|자연 유산|기후 변화|고령 인구|생활 인구|주민 등록|영구 동토|군사 분계선|멸종 위기|생물 다양성|자연 현상|계약 재배|상품 사슬|경제 수역/;
+  const spaced = /세계 유산|자연 유산|기후 변화|고령 인구|생활 인구|주민 등록|영구 동토|군사 분계선|멸종 위기|생물 다양성|자연 현상|계약 재배|상품 사슬|경제 수역|고속 철도|호출 버스|대한 해협|사회 집단|접속 수역/;
   for (const name of names) for (const i of drafts(name)) if (!i.shown) assert.doesNotMatch(JSON.stringify({ ...i, check: '' }), spaced, i.id);
 });
 

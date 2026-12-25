@@ -125,7 +125,7 @@
     const right = { field: `제목의 ‘${m.title}’에 맞는 기준이다.`, unit: '비율에 맞는 단위다.', denominator: `제목의 비율은 ${top} ÷ ${base} × 100이다.`, bands: '겹치거나 비는 값이 없다.' };
     const label = { field: `색칠 기준: ${s.field}`, unit: `범례 단위: ${s.unit.trim() || '빈칸'}`, denominator: `계산식: ${top} ÷ ${s.denominator} × 100`, bands: `범례: ${s.bands.map(bandText).join(', ')}` };
     for (const k of REGION) { const [r, b] = m.source[k], v = Math.round(r / b * 1000) / 10; label[k] = `${k} 지역: ${s[k]}단계 색`; right[k] = `${comma(r)} ÷ ${comma(b)} × 100 = ${v}%이므로 ${step(mended(m).bands, r / b * 100)}단계다.`; }
-    const mend = e => REGION.includes(e.key) ? '' : ` 고친 값: ${e.key === 'bands' ? e.fix.filter((v, i) => v !== s.bands[i]).map(bandText).join(', ') : e.fix}`;
+    const mend = e => REGION.includes(e.key) ? '' : `${e.key === 'field' ? ' 구역마다 적힌 계산식은 비율인데 기준은 원수치라고 적혀 있다.' : ''} 고친 값: ${e.key === 'bands' ? e.fix.filter((v, i) => v !== s.bands[i]).map(bandText).join(', ') : e.fix}`;
     const at = { field: [24, 54], denominator: [24, 102], A: [40, 154], B: [206, 154], C: [40, 238], D: [206, 238], unit: [24, 318], bands: [24, 366] };
     return {
       id: m.id, ...course(m.code), title: m.title, concept: '비율 지도는 색칠 기준, 분모, 단위, 계급, 지역별 단계를 차례로 확인한다.', virtual: true,
