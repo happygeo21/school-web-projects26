@@ -17,6 +17,7 @@
 
 - 지도 M01·M04는 원본 `map10`의 문항이다. `lesson-packs/hj-print-31-35-36/map10-adapter/`에 남아 있던 표본 두 개를 글자 그대로 옮겼다.
 - 나머지 지도 8판, O/X 100문항, 카드 12쌍은 새로 쓴 초안이다. 원본 `bank100`과 `map10`의 나머지 문항은 저장소에 없다.
+- 새로 쓴 지도 8판은 수업 슬라이드와 한 번 견주었다. 슬라이드에 없는 내용이 남은 판에는 `check`를 적어 검토표에 표시한다.
 - O/X는 `lesson-packs/`의 수업 슬라이드를 바탕으로 썼다. 문항마다 `lesson`에 관련 차시를 적었다. 단원마다 10문항 이상이고 O와 X의 수가 같다.
 
 ## 교사 검토
@@ -63,6 +64,7 @@ node --test geo-games/tests/schema.test.cjs
 
 - `spots`: `{ "id", "at": [x, y], "label", "error", "why" }`. `error: true`는 꼭 3개다. 표시끼리는 46 이상 띄운다.
 - `trap`: `{ "statement", "answer", "why" }`. 점수에 넣지 않는 덧붙임 O/X다.
+- `check`(선택): 교과서와 대조할 내용. 검토표에만 나온다.
 
 #### 원본 `map10` 형식
 
@@ -79,7 +81,7 @@ node --test geo-games/tests/schema.test.cjs
 | 비율 지도 | `shape`(맨 위 `shapes`의 이름), `mapTitle`, `year`, `stats` |
 | 모식도 | `size`와 `scene`(`area`, `line`, `text`, `peak`를 아래에서 위로 쌓는 순서) |
 
-비율 지도는 검사기가 `raw ÷ base × per`를 다시 계산한다. 계산이나 색이 틀린 곳과 `error: true`인 곳이 다르면 막는다.
+비율 지도는 검사기가 `raw ÷ base × per`를 다시 계산한다. 계산이나 색이 틀린 곳과 `error: true`인 곳이 다르면 막는다. 색은 「두 번째로 연한 색」처럼 진하기로 부른다. 「두 번째 색」이라고 쓰면 범례의 두 번째 칸으로 읽힐 수 있다.
 
 `trap`에 `"compare": "max"`를 적으면 원수치 1위와 비율 1위를 계산해 답과 맞는지도 본다. M10에는 이 검사를 켜 두었다.
 

@@ -51,6 +51,21 @@ test('원수치 1위와 비율 1위를 묻는 선지는 수치와 어긋나면 �
   assert.ok(check('map-error-10', d).some(p => p.includes('모순')));
 });
 
+test('통계 지도의 색은 진하기로 부르고, 이름이 실제 색과 맞는다', () => {
+  /* M10은 범례 순서를 일부러 섞는다. "두 번째 색"이라고 쓰면 범례의 두 번째 칸으로 읽혀 맞는 곳이 틀려 보인다. */
+  const tone = { t1: '가장 연한 색', t2: '두 번째로 연한 색', t3: '두 번째로 진한 색', t4: '가장 진한 색' }, maps = json('map-error-10').items.filter(m => m.stats); assert.ok(maps.length >= 2);
+  for (const m of maps) for (const r of m.stats.rows) assert.ok(m.spots.find(s => s.id === r.spot).label.endsWith(tone[r.tone]), `${m.id} ${r.name}`);
+  assert.doesNotMatch(JSON.stringify(maps), /[한두세네] 번째 색/);
+});
+
+test('M02와 M03의 그림은 적힌 수와 비율이 맞는다', () => {
+  const [, two, three] = json('map-error-10').items, minutes = { A: 30, B: 20, C: 45 }, km = { s1: 6, s3: 20, s4: 4 };
+  for (const [id, n] of Object.entries(km)) { const { at } = two.spots.find(s => s.id === id); assert.ok(Math.abs(Math.hypot(at[0] - 60, at[1] - 112) / 12 - n) < 0.1, id); }
+  const bars = two.scene.filter(p => p.type === 'area' && p.tone === 't2').map(p => +/h(\d+)/.exec(p.d)[1] / 24); assert.deepEqual(bars, [6, 4, 7]);
+  assert.deepEqual(Object.values(minutes).map((n, i) => bars[i] === n / 5), [true, true, false]); assert.deepEqual(two.spots.slice(5).map(s => s.error), [false, false, true]);
+  assert.equal(three.scene.filter(p => p.type === 'area' && p.tone === 't3').length * 5, 30 + 5, '파란 집 하나는 5채');
+});
+
 test('잘못된 자료는 이유를 알려 준다', () => {
   const bad = (name, change) => { const d = copy(json(name)); change(d); assert.ok(check(name, d).length > 0, `${name}: ${change}`); };
   bad('speed-ox', d => { d.items[0].answer = '맞음'; }); bad('speed-ox', d => { d.items[1].id = d.items[0].id; }); bad('speed-ox', d => { d.items[0].why = ''; });

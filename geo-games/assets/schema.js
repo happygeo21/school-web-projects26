@@ -3,7 +3,7 @@
 (root => {
   const text = v => typeof v === 'string' && v.trim() !== '';
   const TONES = ['t1', 't2', 't3', 't4'];
-  const AREA = ['sea', 'deep', 'land', 'high', 'sand', 'wet', 'cold'];
+  const AREA = ['sea', 'deep', 'land', 'high', 'sand', 'wet', 'cold', 't1', 't2', 't3', 't4'];
   const LINE = ['river', 'contour', 'dash', 'ink', 'coast'];
   const PATH = /^[MLHVCSQTAZmlhvcsqtaz0-9 .,-]+$/;
   const VIRTUAL = '[가상 자료]';

@@ -23,7 +23,7 @@ ${first.map(q => `- [ ] **${q.id} ${answer(q.answer)}** ${safe(q.q)}\n  - ⚠️
 
 ## 2. 지도 오류 찾기 ${maps.items.length}판
 
-${maps.items.map(m => `### ${m.id} ${safe(m.title)}\n\n${m.standard}\n\n${m.spots.map((s, i) => s.error ? `- [ ] **틀린 곳 ${i + 1}번** ${safe(s.label)}\n  - ${safe(s.why)}\n` : '').join('')}- [ ] **덧붙임 ${answer(m.trap.answer)}** ${safe(m.trap.statement)}\n  - ${safe(m.trap.why)}`).join('\n\n')}
+${maps.items.map(m => `### ${m.id} ${safe(m.title)}\n\n${m.standard}\n\n${m.check ? `⚠️ \\[교사 대조 필요\\] ${safe(m.check)}\n\n` : ''}${m.spots.map((s, i) => s.error ? `- [ ] **틀린 곳 ${i + 1}번** ${safe(s.label)}\n  - ${safe(s.why)}\n` : '').join('')}- [ ] **덧붙임 ${answer(m.trap.answer)}** ${safe(m.trap.statement)}\n  - ${safe(m.trap.why)}`).join('\n\n')}
 
 ## 3. 개념 카드 ${cards.items.length}쌍
 
