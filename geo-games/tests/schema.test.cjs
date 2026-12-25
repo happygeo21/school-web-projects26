@@ -84,8 +84,8 @@ test('개념 카드의 단원은 관련 차시의 단원과 같다', () => {
   for (const c of drafts('cards-12')) if (unit[c.subject + c.lesson]) assert.equal(c.unit, unit[c.subject + c.lesson], c.id);
 });
 
-test('용어의 띄어쓰기는 수업 슬라이드에 맞춘다(원본 문항인 M01·M04는 예외)', () => {
-  const spaced = /세계 유산|자연 유산|기후 변화|고령 인구|생활 인구|주민 등록|영구 동토|군사 분계선|멸종 위기|생물 다양성|자연 현상|계약 재배|상품 사슬|경제 수역|고속 철도|호출 버스|대한 해협|사회 집단|접속 수역/;
+test('용어의 띄어쓰기는 교과서에 맞추고, 교과서에서 못 찾은 말은 수업 슬라이드에 맞춘다(원본 문항인 M01·M04는 예외)', () => {
+  const spaced = /자연유산|고령인구|영구동토|군사분계선|멸종위기|생물다양성|자연현상|경제수역|고속철도|대한해협|세계 유산|기후 변화|상품 사슬|생활 인구|주민 등록|계약 재배|호출 버스|사회 집단|접속 수역/;
   for (const name of names) for (const i of drafts(name)) if (!i.shown) assert.doesNotMatch(JSON.stringify({ ...i, check: '' }), spaced, i.id);
 });
 
