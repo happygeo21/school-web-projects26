@@ -12,8 +12,8 @@ const TYPES = [['all', '전체'], ['cap', '수도'], ['met', '주요 도시'], [
 const GROWTH = [['up', '성장 전망 (+5% 초과)'], ['flat', '정체 전망 (±5% 이내)'], ['down', '감소 전망 (−5% 미만)']];
 const DOTS = [['city-r1', 1, 0], ['city-r2', 2, 2.2], ['city-r3', 3, 3.4], ['city-r4', 4, 4.8]];
 const NONE = '__none__';
-/* 설명문에 함께 적힌 새 이름·옛 이름 — 이름을 숨길 때 같이 가린다 */
-const OLD_NAME = { kyiv: ['키예프'], hochiminh: ['사이공'], portelizabeth: ['그케베라'], luxor: ['테베'], newdelhi: ['델리'], budapest: ['페스트'], guangzhou: ['캔톤'] };
+/* 설명문에 함께 적힌 새 이름·옛 이름과 답이 바로 드러나는 지역명 — 이름을 숨길 때 같이 가린다 */
+const OLD_NAME = { kyiv: ['키예프'], hochiminh: ['사이공'], portelizabeth: ['그케베라'], luxor: ['테베'], newdelhi: ['델리'], budapest: ['페스트'], guangzhou: ['캔톤'], fukuoka: ['하카타'], yeosu: ['여천'] };
 /* 도시 이름이 나라 이름 속에 들어가 일부만 가리면 빈칸 채우기가 되는 곳 — 나라 이름을 통째로 가린다 */
 const NAME_PARTS = { porto: ['포르투갈'], algiers: ['알제리'] };
 
