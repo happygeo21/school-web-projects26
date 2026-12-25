@@ -20,7 +20,9 @@ export function safeDecode (s) {
 
 /* q=이름 숨기기 코드(core/question.mjs). 코드만 있고 도시가 없으면 'w'·'k' 한 글자 */
 const Q_CODE = /^[wk]([0-9a-z]{7})?$/;
-const modeFromQ = p => (Q_CODE.test(p.get('q') || '') ? (p.get('q')[0] === 'k' ? 'korea' : 'world') : '');
+const modeFromQ = p => (p.has('q') ? (/^k/i.test(p.get('q')) ? 'korea' : 'world') : '');
+/* 메신저에서 잘리거나 깨진 코드는 이름을 드러내지 않도록 '도시 없는 숨기기'로 연다 */
+const readQ = p => (Q_CODE.test(p.get('q')) ? { q: p.get('q') } : { q: modeFromQ(p)[0], badQ: true });
 
 function modeFromKeys (p) {
   if (modeFromQ(p)) return modeFromQ(p);
@@ -65,7 +67,7 @@ export function route (hash, search = '') {
       p = merged; mode = qMode; source = 'query';
     } else mode = DEFAULTS.mode;
   }
-  const out = { mode, source, q: modeFromQ(p) ? p.get('q') : '', ...common(p) };
+  const out = { mode, source, ...(p.has('q') ? readQ(p) : { q: '' }), ...common(p) };
   /* 숨기기 주소에 도시 이름이 섞여 있어도 코드만 따른다 */
   if (out.q) return { ...out, key: '', poi: '', wb: null, ...(mode === 'korea' ? { rg: '', cat: '', st: '' } : {}) };
   if (mode === 'world') out.key = bare || p.get('city') || '';
