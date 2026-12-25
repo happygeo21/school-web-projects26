@@ -56,7 +56,7 @@ try{
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
   assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
   const reqText=await page.locator('#requirements').evaluate(el=>el.closest('section').textContent);
-  assert.match(reqText,/통합 PDF 파일 1개/);assert.match(reqText,/한국지리 탐구 4쪽 · 도시의 미래 탐구 4쪽 안팎/);assert.match(reqText,/학번_이름_E-GIS\.pdf/);assert.match(reqText,/번호·모둠명만/);
+  assert.match(reqText,/통합 PDF 파일 1개/);assert.match(reqText,/한국지리 탐구 4쪽 · 도시의 미래 탐구 4쪽 안팎/);assert.match(reqText,/학번_이름_E-GIS\.pdf/);assert.match(reqText,/번호만/);
   assert.match(reqText,/질문 2개에 각각 2분 이내로 답합니다\(총 4분 이내\)/);assert.match(reqText,/발표 5분·질의응답 4분\(문항별 2분\) 기준이며, 별도 시간 초과 감점은 없습니다/);assert.match(reqText,/계급 구분 근거/);assert.match(reqText,/현장 사진 2개 이상\(촬영 장소·시점·설명\)/);
   assert.doesNotMatch(reqText,/4~5쪽/);
   const [urbanDownload]=await Promise.all([page.waitForEvent('download'),page.locator('button[onclick="downloadExample(\'report\')"]').click()]);
@@ -73,7 +73,7 @@ try{
  });
  await test('Assessment v5 rubrics: course terms, tags, totals and no overtime penalty on any guide page',async()=>{
   const penalty=/2점 감점|2점을 뺍니다|질의응답 점수에서 2점|2분을 30초|30초 이상 초과|5분을 30초|30초 이상 넘기면|시간을 크게 넘김/;
-  for(const name of fs.readdirSync(path.join(root,'egis-student-guide')).filter(n=>n.endsWith('.html'))){const html=fs.readFileSync(path.join(root,'egis-student-guide',name),'utf8');assert.doesNotMatch(html,penalty,name);assert.match(html,/별도 시간 초과 감점은 없습니다/,name);}
+  for(const name of fs.readdirSync(path.join(root,'egis-student-guide')).filter(n=>n.endsWith('.html'))){const html=fs.readFileSync(path.join(root,'egis-student-guide',name),'utf8');assert.doesNotMatch(html,penalty,name);assert.doesNotMatch(html,/모둠|○학년 ○반/,name);assert.match(html,/별도 시간 초과 감점은 없습니다/,name);}
   const url=origin+'/egis-student-guide/assessment-2027.html';
   for(const [course,terms,absent] of [['urban',[/공간 분석 및 대안/,/소요 예산·기대 효과/,/도시의 변화·공간 정의·지속가능성/,/대안의 예산은 어떻게 확보/],/재원/],['korea',[/지역 분석 및 대안/,/재원·파급 효과/,/지역 구조·균형 발전·지속가능성/,/대안의 재원은 어떻게 마련/],/예산/]]){
    await page.goto(url+'?course='+course);await page.locator('#check1').waitFor({state:'attached'});
@@ -98,7 +98,7 @@ try{
    await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#pos').textContent(),'2 / 5단계');assert.match(await page.locator('#time').textContent(),/^04:5/);
    await page.locator('[data-go="5"]').click();assert.equal(await page.locator('#time').textContent(),'02:00');assert.equal(await page.locator('#toggle').textContent(),'시작');
    const text=await page.locator('.pr').evaluate(el=>el.textContent);
-   for(const need of [/2차시가 기본/,/최대 6차시/,/학번_이름_E-GIS\.pdf/,/번호·모둠명만/,/발표 3분 전까지/,/15자 이내/])assert.match(text,need,course);
+   for(const need of [/2차시가 기본/,/최대 6차시/,/학번_이름_E-GIS\.pdf/,/번호만/,/발표 3분 전까지/,/15자 이내/])assert.match(text,need,course);
    assert.equal(/2028년 개설을 준비하며 만든 자료/.test(text),course==='urban');
    assert.match(text,course==='urban'?/제출할 통합 PDF는 4쪽 안팎입니다/:/제출할 통합 PDF는 4쪽입니다/);
    for(const [width,height] of [[1280,720],[390,844],[320,640]]){await page.setViewportSize({width,height});await page.locator('[data-go="0"]').click();
