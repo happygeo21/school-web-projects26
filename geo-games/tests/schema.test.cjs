@@ -49,4 +49,9 @@ test('이름, 반, 번호를 받는 입력칸이 없다', () => {
   for (const f of files().filter(f => /\.(html|js)$/.test(f) && !f.startsWith('tests'))) assert.doesNotMatch(read(f), /type: 'text'|type="text"|textarea|contenteditable|학번|firebase/i, f);
 });
 
-test('공개 목록에 들어 있지 않다', () => assert.doesNotMatch(fs.readFileSync(path.join(root, '../scripts/public-files.json'), 'utf8'), /geo-games/));
+// 2026-12-25 교사 결정으로 공개한다. 개발용 파일과 검토표는 계속 막는다.
+test('게임 파일만 공개 목록에 있다', () => {
+  const files = JSON.parse(fs.readFileSync(path.join(root, '../scripts/public-files.json'), 'utf8')).files.filter(f => f.startsWith('geo-games/'));
+  assert.ok(files.includes('geo-games/index.html'));
+  assert.deepEqual(files.filter(f => !/^geo-games\/((index|speed-ox|map-error-10|cards-12)\.html|assets\/[\w-]+\.(js|css)|data\/[\w-]+\.(js|json))$/.test(f)), []);
+});
