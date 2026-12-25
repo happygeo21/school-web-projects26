@@ -17,6 +17,21 @@ const MapSheet = (() => {
     ];
   }
 
+  /* 원본 map10 문항: 색칠 기준, 계산식, 네 구역, 단위, 계급을 위에서 아래로 놓는다. */
+  function sheet(m) {
+    /* 이름이 긴 자료(예: 태양광 발전량 ÷ 전체 설비 용량)는 글자를 줄여 한 줄에 넣는다. */
+    const s = m.sheet, line = (y, text) => { const n = words(46, y, text, 'head', 'start'), em = [...text].reduce((a, c) => a + (c > '\u2e80' ? 0.95 : 0.45), 0); n.style.fontSize = `${Math.min(16, 300 / em).toFixed(1)}px`; return n; };
+    return [
+      words(180, 28, s.title, 'big'), line(59, s.field), line(107, s.formula),
+      ...s.regions.flatMap((r, i) => {
+        const x = 14 + i % 2 * 166, y = 128 + (i >> 1) * 84, ink = r.step > 2 ? 'on-dark' : '';
+        return [svg('rect', { x, y, width: 166, height: 84, class: `region a-t${r.step}`, 'data-region': r.name }), words(x + 98, y + 36, `${r.name} ${r.step}단계`, `big ${ink}`), words(x + 98, y + 60, r.text, ink)];
+      }),
+      line(323, s.unit),
+      ...s.bands.flatMap((b, i) => { const x = 46 + i % 2 * 156, y = 342 + (i >> 1) * 24; return [svg('rect', { x, y, width: 24, height: 19, class: `region a-t${i + 1}` }), words(x + 12, y + 15, i + 1, i > 1 ? 'on-dark' : ''), words(x + 30, y + 15, b, null, 'start')]; })
+    ];
+  }
+
   const scene = m => m.scene.map(p => {
     if (p.type === 'area') return svg('path', { d: p.d, class: `a-${p.tone}` });
     if (p.type === 'line') return svg('path', { d: p.d, class: `l-${p.tone}${p.arrow ? ' arrow' : ''}`, 'marker-end': p.arrow ? 'url(#tip)' : null });
@@ -30,7 +45,7 @@ const MapSheet = (() => {
     const marks = m.spots.map((p, i) => svg('g', { class: 'spot', 'data-spot': i, transform: `translate(${p.at[0]} ${p.at[1]})`, onclick: () => onPick(i) }, svg('circle', { r: 23, class: 'hit' }), svg('circle', { r: 14.5, class: 'dot' }), words(0, 5.5, i + 1)));
     const node = svg('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': m.alt },
       svg('defs', null, svg('marker', { id: 'tip', viewBox: '0 0 10 10', refX: 6, refY: 5, markerWidth: 13, markerHeight: 13, markerUnits: 'userSpaceOnUse', orient: 'auto' }, svg('path', { d: 'M0 0 L10 5 L0 10 Z', fill: 'context-stroke' }))),
-      m.stats ? ratio(m, shape) : scene(m), marks);
+      m.sheet ? sheet(m) : m.stats ? ratio(m, shape) : scene(m), marks);
     return {
       node,
       paint: picked => marks.forEach((g, i) => g.classList.toggle('picked', picked.includes(i))),

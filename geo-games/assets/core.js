@@ -41,13 +41,13 @@ const GG = (() => {
     else { const r = await fetch(`data/${name}.json`, { cache: 'no-cache' }); if (!r.ok) throw Error(`data/${name}.json 파일을 열지 못했어요(${r.status}).`); data = await r.json(); }
     const problems = GeoSchema.check(name, data);
     if (problems.length) throw Object.assign(Error(`data/${name}.json의 형식을 확인해 주세요.`), { problems });
-    return data;
+    return GeoSchema.read(name, data);
   }
   const start = (name, run) => load(name).then(run).catch(e => {
     show(el('div', { class: 'stack', role: 'alert' }, el('h1', null, '자료를 열지 못했어요'), el('p', null, e.message),
       e.problems && el('ul', { class: 'stack' }, e.problems.slice(0, 8).map(p => el('li', null, p))), el('p', { class: 'soft' }, '자료 파일을 고친 뒤 새로 고침하세요. 형식은 README.md에 있어요.')));
   });
-  const sample = data => data.status === 'reviewed' ? null : el('p', { class: 'soft' }, '[교사 대조 필요] 교사 검토 전 표본 자료예요.');
+  const sample = data => data.status === 'reviewed' ? null : el('p', { class: 'soft' }, '[교사 대조 필요] 교사 검토 전 초안이에요.');
 
   return { store, el, svg, shuffle, progress, virtual, show, reveal, start, sample };
 })();
