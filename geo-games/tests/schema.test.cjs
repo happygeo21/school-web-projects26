@@ -1,41 +1,73 @@
 /* 자료 형식과 폴더 경계 검사. 실행: node --test geo-games/tests/schema.test.cjs */
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const { check } = require('../assets/schema.js');
+const { check, read: convert, course } = require('../assets/schema.js');
 const root = path.join(__dirname, '..'), read = p => fs.readFileSync(path.join(root, p), 'utf8'), names = ['speed-ox', 'map-error-10', 'cards-12'];
 const json = name => JSON.parse(read(`data/${name}.json`)), copy = v => JSON.parse(JSON.stringify(v));
 const files = (dir = '') => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? files(path.join(dir, e.name)) : path.join(dir, e.name));
 
 for (const name of names) test(`${name}.json은 형식에 맞는다`, () => assert.deepEqual(check(name, json(name)), []));
 
-test('수량: O/X는 10문제 이상, 지도는 10판(8곳 중 오류 3곳), 카드는 12쌍', () => {
-  const ox = json('speed-ox').items, maps = json('map-error-10').items;
-  assert.ok(ox.length >= 10); assert.equal(maps.length, 10); assert.equal(json('cards-12').items.length, 12);
+test('수량: O/X는 100문항, 지도는 10판(8곳 중 오류 3곳), 카드는 12쌍', () => {
+  const ox = json('speed-ox').items, maps = convert('map-error-10', json('map-error-10')).items;
+  assert.equal(ox.length, 100); assert.equal(maps.length, 10); assert.equal(json('cards-12').items.length, 12);
   for (const m of maps) { assert.equal(m.spots.length, 8, m.id); assert.equal(m.spots.filter(s => s.error).length, 3, m.id); }
   assert.equal(new Set(maps.map(m => m.spots.map(s => +s.error).join(''))).size > 5, true, '오류 자리가 판마다 비슷하면 외워서 맞힐 수 있다');
 });
 
-test('M01: 원수치 1위(B)와 비율 1위가 서로 다르고 함정 문장의 답은 X이다', () => {
-  const m = json('map-error-10').items.find(x => x.id === 'M01'), rows = m.stats.rows, top = f => rows.reduce((a, b) => f(b) > f(a) ? b : a).name;
-  assert.equal(top(r => r.raw), 'B'); assert.notEqual(top(r => r.raw / r.base), 'B'); assert.equal(m.trap.answer, 'X');
+test('O/X 100문항: 단원마다 10문항 이상이고 O와 X가 반반이며 같은 문장이 없다', () => {
+  const { items, perRun } = json('speed-ox'), units = Map.groupBy ? Map.groupBy(items, q => q.unit) : items.reduce((m, q) => m.set(q.unit, [...(m.get(q.unit) || []), q]), new Map());
+  assert.equal(units.size, 9); assert.equal(new Set(items.map(q => q.q)).size, items.length);
+  for (const [unit, list] of units) { assert.ok(list.length >= perRun, unit); assert.equal(list.filter(q => q.answer === 'O').length * 2, list.length, unit); }
+  for (const q of items) { assert.ok(q.q.length <= 55, `${q.id}: 10초 안에 읽기에 길다`); assert.match(q.lesson, /^\d\d$/, q.id); }
+  /* 말투만 보고 답을 고를 수 있으면 안 된다. */
+  const share = v => items.filter(q => q.answer === v && q.q.includes('수 있다')).length; assert.ok(Math.abs(share('O') - share('X')) <= 3, `"수 있다": O ${share('O')}, X ${share('X')}`);
 });
 
-test('M01: B를 원수치와 비율 모두 1위로 바꾸면 검사기가 막는다', () => {
-  const d = copy(json('map-error-10')), b = d.items[0].stats.rows.find(r => r.name === 'B'); b.base = 100; b.shown = 60; b.tone = 't4';
-  assert.ok(check('map-error-10', d).some(p => p.includes('M01')));
+test('성취기준 번호와 과목·단원이 서로 맞는다', () => {
+  for (const name of names) for (const i of convert(name, json(name)).items) if (i.standard) assert.deepEqual({ subject: i.subject, unit: i.unit, standard: i.standard }, course(i.standard), i.id);
+});
+
+test('M01: B가 고령 인구와 비율 모두 1위라도 함정 문장의 답 X가 성립한다', () => {
+  const m = json('map-error-10').items[0], ratio = k => m.source[k][0] / m.source[k][1], ks = ['A', 'B', 'C', 'D'];
+  assert.equal(m.id, 'M01'); for (const f of [k => m.source[k][0], ratio]) assert.equal(ks.reduce((a, b) => f(b) > f(a) ? b : a), 'B');
+  assert.equal(m.trap.answer, 'X'); assert.match(m.trap.question, /많은 곳일수록/); assert.ok(m.source.A[0] > m.source.C[0] && ratio('A') < ratio('C'), '반례: A는 C보다 많지만 비율은 낮다');
+  assert.ok(m.trap.why.includes('A') && m.trap.why.includes('C'));
+});
+
+test('원본 map10 문항은 보이는 값과 고친 값을 다시 계산해 확인한다', () => {
+  const src = json('map-error-10').items.filter(m => m.shown); assert.deepEqual(src.map(m => m.id), ['M01', 'M04']);
+  const bad = (n, change) => { const d = { items: [copy(src[n])] }; change(d.items[0]); assert.ok(check('map-error-10', d).length > 0, String(change)); };
+  bad(0, m => { m.shown.A = 2; }); bad(0, m => { m.errors[2].fix = 3; }); bad(0, m => { m.errors.pop(); }); bad(0, m => { m.errors[1].key = 'field'; }); bad(0, m => { m.source.C = [60, 0]; }); bad(0, m => { m.code = ''; });
+  bad(0, m => { m.shown.denominator = '총면적'; }); bad(0, m => { m.shown.bands[1] = '[10,16)'; }); bad(1, m => { m.errors[2].fix[0] = '[0,9)'; }); bad(1, m => { m.shown.unit = ''; }); bad(1, m => { m.errors[1].fix = m.shown.denominator; }); bad(1, m => { delete m.trap.why; });
+  /* shapes와 과목 이름이 없는 원본 파일을 통째로 넣어도 읽는다. */
+  const whole = { game: '지도 범례 탐정', layout: [['A', 'B'], ['C', 'D']], palette: [], items: src }; assert.deepEqual(check('map-error-10', whole), []);
+  const [m] = convert('map-error-10', whole).items; assert.equal(m.spots.find(s => s.id === 'bands').label, '범례: 0 이상 10 미만, 10 이상 15 미만, 15 이상 20 미만, 20 이상 100 이하');
+  for (const [i, a] of m.spots.entries()) for (const b of m.spots.slice(i + 1)) assert.ok(Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]) >= 46);
+  for (const e of src[0].errors) assert.ok(m.spots.find(s => s.id === e.key).why.startsWith(e.why), '원본의 해설을 그대로 쓴다');
+});
+
+test('원수치 1위와 비율 1위를 묻는 선지는 수치와 어긋나면 막는다', () => {
+  const d = json('map-error-10'), m = d.items.find(x => x.trap.compare === 'max'); assert.equal(m.id, 'M10'); const b = m.stats.rows.find(r => r.name === 'B'); b.base = 30; b.shown = 30; b.tone = 't4';
+  assert.ok(check('map-error-10', d).some(p => p.includes('모순')));
 });
 
 test('잘못된 자료는 이유를 알려 준다', () => {
   const bad = (name, change) => { const d = copy(json(name)); change(d); assert.ok(check(name, d).length > 0, `${name}: ${change}`); };
   bad('speed-ox', d => { d.items[0].answer = '맞음'; }); bad('speed-ox', d => { d.items[1].id = d.items[0].id; }); bad('speed-ox', d => { d.items[0].why = ''; });
   bad('speed-ox', d => { delete d.items.find(q => q.virtual).virtual; });
-  bad('map-error-10', d => { d.items[0].spots.pop(); }); bad('map-error-10', d => { d.items[2].spots[0].error = true; }); bad('map-error-10', d => { d.items[2].scene[0].tone = 'url(http://x)'; });
-  bad('map-error-10', d => { const r = d.items[0].stats.rows.find(x => x.name === 'B'); r.shown += 1; }); bad('cards-12', d => { d.items[0].meaning = ''; });
+  bad('map-error-10', d => { d.items[1].spots.pop(); }); bad('map-error-10', d => { d.items[2].spots[0].error = true; }); bad('map-error-10', d => { d.items[2].scene[0].tone = 'url(http://x)'; });
+  bad('map-error-10', d => { const r = d.items[8].stats.rows.find(x => x.name === 'A'); r.shown += 1; }); bad('cards-12', d => { d.items[0].meaning = ''; });
   bad('cards-12', d => { d.items = {}; }); bad('speed-ox', d => { d.items = []; });
 });
 
 test('data/offline.js는 JSON 세 개와 내용이 같다', () => {
   const window = {}; new Function('window', read('data/offline.js'))(window);
   for (const name of names) assert.deepEqual(window.GEO_GAMES_OFFLINE[name], json(name), 'node geo-games/tools/build-offline.mjs를 다시 실행한다');
+});
+
+test('REVIEW.md는 자료와 같은 내용이다', () => {
+  const file = path.join(root, 'REVIEW.md'), now = fs.readFileSync(file, 'utf8'), run = require('node:child_process').spawnSync(process.execPath, [path.join(root, 'tools/build-review.mjs')]);
+  const made = fs.readFileSync(file, 'utf8'); fs.writeFileSync(file, now); assert.equal(run.status, 0); assert.equal(now, made, 'node geo-games/tools/build-review.mjs를 다시 실행한다');
 });
 
 test('외부 주소, 그림 파일, HTML 문자열 삽입, 통신이 없다', () => {

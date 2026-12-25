@@ -3,7 +3,7 @@
 const { test, describe, before, after } = require('node:test'), assert = require('node:assert/strict'), http = require('node:http'), fs = require('node:fs'), path = require('node:path'), { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const root = path.join(__dirname, '..'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
-const json = name => JSON.parse(fs.readFileSync(path.join(root, `data/${name}.json`), 'utf8')), ox = json('speed-ox'), maps = json('map-error-10'), cards = json('cards-12');
+const json = name => JSON.parse(fs.readFileSync(path.join(root, `data/${name}.json`), 'utf8')), ox = json('speed-ox'), maps = require('../assets/schema.js').read('map-error-10', json('map-error-10')), cards = json('cards-12');
 let browser, server, base;
 before(async () => {
   server = http.createServer((q, r) => fs.readFile(path.join(root, path.normalize(new URL(q.url, 'http://x').pathname)), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(q.url)] || 'text/plain' }); r.end(b); }));
@@ -122,12 +122,12 @@ test('O/X 시간: 10초가 지나면 정답과 해설, 15초·무제한 전환, 
   await p.reload(); await p.check('input[value="15"]', { force: true }); await p.click('#go'); await p.clock.runFor(14000); assert.equal(await p.locator('.verdict').count(), 0); await p.clock.runFor(1500); assert.equal(await p.locator('.verdict').count(), 1);
   await p.reload(); assert.equal(await p.isChecked('input[value="15"]'), true, '고른 시간이 이어진다'); await p.check('input[value="0"]', { force: true }); await p.click('#go'); await p.clock.runFor(120000); assert.equal(await p.locator('.verdict').count(), 0); assert.equal(await p.locator('.scale.time').count(), 0);
   await p.reload(); const unit = ox.items[0].unit, own = ox.items.filter(q => q.unit === unit); await p.selectOption('#unit', `${ox.items[0].subject}|${unit}`); assert.match(await p.textContent('#size'), new RegExp(`${own.length}문제`)); await p.click('#go');
-  for (let i = 0; i < own.length; i++) { const q = await question(p); assert.equal(q.unit, unit); await p.click(`[data-v=${q.answer}]`); await p.click('#next'); } assert.match(await p.textContent('h1'), new RegExp(`${own.length}문제 중 ${own.length}개`)); await close();
+  assert.ok(own.length >= 10); for (let i = 0; i < 10; i++) { const q = await question(p); assert.equal(q.unit, unit); await p.click(`[data-v=${q.answer}]`); await p.click('#next'); } assert.match(await p.textContent('h1'), /^10문제 중 10개/); await close();
 });
 
 test('JSON 교체: 100문제 자료를 넣어도 10문제만 나오고, 검수 완료 표시와 형식 오류 안내가 바뀐다', async () => {
   const bank = { ...ox, status: 'reviewed', items: Array.from({ length: 100 }, (_, i) => ({ ...ox.items[i % 20], id: `B${i}`, answer: ox.items[i % 20].answer === 'O' })) }, swap = body => p => p.route('**/data/speed-ox.json', r => r.fulfill({ json: body }));
-  const a = await open('speed-ox.html', [390, 844], { setup: swap(bank) }); await a.p.waitForSelector('#go'); assert.equal(await a.p.textContent('#size'), '100문제 가운데 10문제가 나와요.'); assert.equal(await a.p.locator('text=표본 자료').count(), 0); await a.p.click('#go'); assert.equal(await a.p.textContent('#count'), '1 / 10');
+  const a = await open('speed-ox.html', [390, 844], { setup: swap(bank) }); await a.p.waitForSelector('#go'); assert.equal(await a.p.textContent('#size'), '100문제 가운데 10문제가 나와요.'); assert.equal(await a.p.locator('text=교사 검토 전').count(), 0); await a.p.click('#go'); assert.equal(await a.p.textContent('#count'), '1 / 10');
   const q = await question(a.p); await a.p.click(`[data-v=${q.answer}]`); assert.match(await a.p.textContent('.verdict'), /맞았어요/, 'true/false로 적은 답도 읽는다'); await a.close();
   const b = await open('speed-ox.html', [390, 844], { setup: swap({ ...ox, items: [{ ...ox.items[0], answer: '?' }] }) }); await b.p.waitForSelector('[role=alert]'); assert.match(await b.p.textContent('[role=alert]'), /자료를 열지 못했어요.*W01/s); await b.look('안내'); await b.close();
 });
