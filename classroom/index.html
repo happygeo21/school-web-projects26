@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>학급경영실 | 행복해지리</title>
+<meta name="description" content="자리표와 시간표, 청소구역, 1인 1역을 정하고 A4로 인쇄하는 담임용 편집 화면. 입력한 내용은 이 브라우저에만 저장됩니다.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&amp;family=IBM+Plex+Sans+KR:wght@400;500;600&amp;display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcf8,#121a17);--paper:light-dark(#fff,#1b2622);--ink:light-dark(#1b2b26,#eaf1ea);--mut:light-dark(#56665f,#a7b8af);--line:light-dark(#d5ded6,#34433c);
+--board:light-dark(#1d5647,#17463a);--board2:light-dark(#17483b,#113a30);--chalk:#f7faf2;--dust:#c5dccf;--pink:#ffb3c0;--lemon:#ffe37d;
+--floor:light-dark(#d9e8dc,#22352d);--wood:light-dark(#ffd98c,#8a6426);--wood2:light-dark(#e8b659,#6b4c1a);--woodink:light-dark(#3a2707,#fff3d8);--chair:light-dark(#e4775a,#a94f38);
+--go:light-dark(#1d5647,#8fd6b8);--goink:light-dark(#fff,#0e2b22);--soft:light-dark(#e8f1ea,#25362f);--warnbg:light-dark(#fff1c9,#46391a);--warnink:light-dark(#6b4800,#ffe2a0);--bad:light-dark(#b3331f,#ff9d8a);
+--disp:"Do Hyeon","Malgun Gothic",sans-serif;--body:"IBM Plex Sans KR",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);word-break:keep-all;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}h1,h2,.tabs button,.big{font-family:var(--disp);font-weight:400;line-height:1.15}
+h2{font-size:24px}h3{font-size:16px;font-weight:600}small,.muted{color:var(--mut)}small{font-size:14px}a{color:var(--go)}ol{margin:8px 0;padding-left:22px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 15px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);font-weight:600}
+button:hover{border-color:var(--go)}button.primary{background:var(--go);border-color:var(--go);color:var(--goink)}button.ghost{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px}button.danger{color:var(--bad)}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{min-height:44px;padding:8px 11px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper)}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--go);flex:none}input[type=number]{width:78px}textarea{width:100%;resize:vertical;display:block}
+:focus-visible{outline:3px solid light-dark(#e4775a,#ffb3c0);outline-offset:2px}
+.wide{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+/* 칠판 머리 */
+#board{background:var(--board);color:var(--chalk);padding-block:16px 0;position:relative}
+#board::after{content:"";display:block;height:14px;margin-inline:calc(50% - 50vw);background:var(--wood2);border-top:3px solid var(--wood);margin-top:20px}
+.bt{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--dust)}.bt b{font:400 18px/1 var(--disp);color:var(--chalk)}
+.bt a{color:var(--chalk);margin-right:auto;padding:10px 6px;font-weight:500;text-underline-offset:4px}.status.bad{color:var(--lemon);font-weight:600}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:14px 24px;flex-wrap:wrap;padding-top:14px}
+.hd h1{font-size:clamp(32px,5vw,46px)}.hd p{color:var(--dust);margin-top:4px;max-width:34em}
+#board button,#board select,#board input{background:transparent;color:var(--chalk);border-color:#ffffff66}#board button:hover{border-color:#fff}#board button.primary,#board button.on{background:var(--lemon);color:#2b2200;border-color:var(--lemon)}#board input[type=month]{color-scheme:dark}
+.today{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:20px 40px;padding-top:16px}
+.today h1{font-size:clamp(36px,6vw,60px)}.today .sub{color:var(--dust)}
+.days{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}.days button{min-width:44px;padding:6px 10px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px 0;margin:18px 0 0;list-style:none;padding:0}
+.lessons li{border-left:2px solid #ffffff40;padding:2px 8px 4px 12px;min-height:62px;font:400 24px/1.15 var(--disp);overflow-wrap:anywhere}.lessons li span{display:block;font:500 14px/1.4 var(--body);color:var(--lemon)}.lessons li.no{color:#ffffff80}
+.duty{align-self:stretch;display:grid;align-content:end;border-left:2px solid #ffffff40;padding-left:28px}.duty p{color:var(--pink);font-weight:600;font-size:15px}.duty strong{display:block;font:400 34px/1.2 var(--disp)}.duty small{color:var(--dust)}
+/* 탭 */
+.tabs{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:none;font-size:20px;padding:6px 16px;position:relative}.tabs button.on{background:var(--board);color:var(--chalk)}.tabs .need{position:absolute;right:5px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--chair)}
+main{padding-block:24px 110px;display:grid;gap:24px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ct{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}.stack{display:grid;gap:16px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--soft);font-size:14px;font-weight:600}.pill.warn{background:var(--warnbg);color:var(--warnink);border:0;margin:0}
+.note,.warn{border-radius:12px;padding:10px 14px;font-size:15px;background:var(--soft)}.warn{background:var(--warnbg);color:var(--warnink)}.card .note,.card .warn{margin-block:10px}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;background:var(--warnbg);color:var(--warnink);border-radius:18px;padding:14px 20px}
+.field{display:grid;gap:5px}.field label{font-size:14px;font-weight:600;color:var(--mut)}.inline{display:inline-flex;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;background:var(--soft);border-radius:10px;padding:5px 11px;font-size:15px;font-weight:500}
+.chip button{min-height:32px;min-width:32px;padding:0;margin:-5px -9px -5px 2px;border:0;background:none;color:var(--mut)}button.chip{min-height:44px;border:1.5px solid transparent}button.chip.on{background:var(--go);color:var(--goink)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:14px;padding:3px;background:var(--paper)}.seg button{border:0;min-height:40px;border-radius:10px;background:none}.seg button.on{background:var(--go);color:var(--goink)}
+.step{display:inline-flex;align-items:center;gap:4px}.step button{width:44px;padding:0;font-size:20px}.step b{min-width:34px;text-align:center}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}td.num,th.num{width:64px;text-align:center}.tw{overflow-x:auto}
+.task{display:flex;align-items:center;gap:10px 14px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.task:last-child{border:0;padding-bottom:0}.task .grow{flex:1 1 170px}.task b{display:block}.task small{display:block}
+.st{width:28px;height:28px;border-radius:50%;border:2px dashed var(--mut);display:grid;place-items:center;flex:none}.st.ok{border:0;background:var(--go);color:var(--goink)}
+/* 교실 바닥과 책상 */
+.floor{background:var(--floor);border-radius:22px;padding:clamp(12px,2.4vw,28px);container-type:inline-size}
+.seats{display:grid;gap:clamp(12px,2.6cqi,22px) clamp(5px,1.4cqi,12px)}
+.desk{position:relative;display:grid;place-content:center;justify-items:center;min-height:clamp(54px,calc(62cqi/var(--c)),96px);padding:4px 2px;border:0;border-radius:9px;background:var(--wood);color:var(--woodink);box-shadow:inset 0 -5px 0 var(--wood2);font-weight:600;overflow:visible;top:0;transition:top .15s}
+.desk::before{content:"";position:absolute;z-index:-1;left:24%;right:24%;top:-8px;height:14px;border-radius:7px 7px 0 0;background:var(--chair)}
+.seats{isolation:isolate;min-width:calc(var(--c)*50px)}.floor{overflow-x:auto}.podtop .desk::before{top:auto;bottom:-8px;border-radius:0 0 7px 7px}
+.desk b{font-size:clamp(13px,calc(19cqi/var(--c)),25px);line-height:1.15;font-weight:600;white-space:nowrap}.desk i{font-style:normal;font-size:clamp(13px,calc(11cqi/var(--c)),15px);font-weight:500;line-height:1.2;opacity:.85}
+button.desk:hover{top:-3px}.desk.empty{background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);color:var(--mut)}.desk.empty b,.desk.off b{font-size:14px;font-weight:500}.floor.mini .desk.empty b{display:none}.reveal .desk b{font-size:clamp(14px,calc(24cqi/var(--c)),40px)}.desk.empty::before,.desk.off::before{display:none}
+.desk.off{background:none;box-shadow:none;border:0;color:color-mix(in srgb,var(--mut) 70%,transparent)}.desk.sel{outline:4px solid var(--chair);outline-offset:3px;top:-3px}.desk.dup{outline:3px solid var(--bad)}
+.desk.lock::after{content:"고정";position:absolute;right:-3px;top:-9px;background:var(--board);color:#fff;font:600 13px/1 var(--body);padding:4px 6px;border-radius:7px}
+.desk.over{outline:3px dashed var(--go);outline-offset:3px}.desk.hid{background:var(--board);box-shadow:inset 0 -5px 0 var(--board2);color:var(--lemon)}.desk.hid b{font-family:var(--disp)}
+.pod{width:min(52%,420px);margin:26px auto 0;background:var(--board);color:var(--chalk);border-bottom:6px solid var(--wood2);border-radius:8px 8px 4px 4px;text-align:center;font:400 18px/1 var(--disp);padding:11px}.podtop .pod{margin:0 auto 24px}
+.sides{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:8px}
+#selbar{position:sticky;bottom:12px;z-index:20;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 14px 12px 18px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px #0004;margin-top:14px}#selbar[hidden]{display:none}#selbar b{flex:1 1 200px;font-weight:500}#selbar button,#selbar input{background:transparent;border-color:color-mix(in srgb,var(--bg) 45%,transparent);color:inherit;padding-inline:12px}#selbar input{width:84px}#selbar input::placeholder{color:inherit;opacity:.7}
+.floor.mini .desk{cursor:pointer}
+/* 시간표 */
+#tt{table-layout:fixed;border-collapse:separate;border-spacing:5px}#tt th{border:0;text-align:center;font:400 20px/1.2 var(--disp);color:var(--ink);padding:4px 0;vertical-align:middle}#tt th:first-child{width:38px}#tt th.now{background:var(--board);color:var(--chalk);border-radius:10px}
+#tt td{padding:0;border:0;border-radius:12px;background:var(--s,var(--soft));height:66px;vertical-align:middle}#tt textarea{resize:none;border:2px solid transparent;background:none;border-radius:12px;height:66px;min-height:0;padding:6px 4px;text-align:center;font-weight:600;font-size:16px;line-height:1.25;field-sizing:content;height:auto;min-height:66px;align-content:center;overflow:hidden;overflow-wrap:anywhere}#tt textarea:focus{border-color:var(--go);outline:0}#tt.stamp textarea{cursor:copy;caret-color:transparent}
+.stamps .chip{background:var(--s,var(--soft))}.stamps .chip.on{background:var(--s,var(--soft));color:inherit;border-color:var(--ink);outline:2px solid var(--ink)}
+/* 배정 카드 */
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.job{border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}.job.off{border-color:var(--chair)}
+.job .top{display:flex;gap:6px;align-items:center}.job .ttl{flex:1;font:400 20px/1.2 var(--disp);border-color:transparent;padding-inline:4px;background:none}.job .ttl:hover,.job .ttl:focus{border-color:var(--line)}.job textarea{font-size:15px;min-height:0;field-sizing:content}.job input[type=number]{width:62px}.job summary{font-size:14px}.job .who input{width:118px}
+/* 출력 미리보기·교실 화면·대화상자 */
+#preview,#room{position:fixed;inset:0;z-index:100;background:light-dark(#cbdccf,#0d1512);display:flex;flex-direction:column}#preview[hidden],#room[hidden]{display:none}
+.pv-top,.room-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--board);color:var(--chalk);padding:10px 16px}.pv-top b,.room-bar b{font:400 20px/1.2 var(--disp)}.pv-top button,.room-bar button{background:transparent;color:inherit;border-color:#ffffff66}.pv-top button.primary{background:var(--lemon);color:#2b2200}
+.pv-scroll{flex:1;overflow:auto;padding:16px;min-height:0}.pv-page{background:#fff;box-shadow:0 8px 30px #0003;margin:0 auto;overflow:hidden;position:relative}.pv-foot{min-height:44px;padding:8px 16px 14px;font-size:14px;text-align:center}.fitbad{color:var(--bad);font-weight:600}
+#roomBody{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px;min-height:0}.reveal{width:min(1200px,100%);display:grid;gap:14px}.reveal .bar{justify-content:center}
+dialog{border:0;border-radius:20px;padding:24px;max-width:min(420px,calc(100vw - 32px));background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0006}dialog::backdrop{background:#0b1a14a6}dialog p{white-space:pre-line;margin-bottom:18px}dialog .bar{justify-content:flex-end}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;width:max-content;max-width:calc(100% - 32px);z-index:200;display:none}
+#stage{position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none}#printArea{display:none}
+.big{font-size:52px;text-align:center;padding:10px 0;font-variant-numeric:tabular-nums}summary{cursor:pointer;font-weight:600;min-height:32px}
+.linkcard{display:block;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;text-decoration:none;color:var(--ink);background:var(--paper);text-align:left;font-weight:400}.linkcard b{display:block;font:400 21px/1.25 var(--disp)}.linkcard small{display:block;margin-top:4px}.linkcard:hover{border-color:var(--go)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.cal div{background:var(--soft);border-radius:8px;padding:5px;min-height:58px;font-size:13px}.cal .h{min-height:0;text-align:center}.cal .x{opacity:.4}.cal .c{min-height:0;background:var(--wood);color:var(--woodink);overflow-wrap:anywhere}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid2,.grid3,.today{grid-template-columns:minmax(0,1fr)}.duty{border-left:0;border-top:2px solid #ffffff40;padding:12px 0 0}.lessons{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 0}.lessons li{font-size:19px;padding:0 4px 0 8px;min-height:50px}.tabs button{padding:6px 11px;font-size:18px}.tabs{gap:0}.card{padding:16px}main{padding-block:16px 100px;gap:16px}.floor{margin-inline:-6px;padding:16px 10px}#tt{border-spacing:3px}#tt th:first-child{width:22px}#tt textarea{font-size:14px;padding:4px 1px;min-height:58px}#tt td{height:58px}}
+.rota{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:16px}.rota div{background:var(--soft);border-radius:12px;padding:9px 12px;font-weight:600;line-height:1.4}.rota small{display:block;font-weight:500}.rota .late{background:var(--warnbg);color:var(--warnink)}.rota .now{background:var(--board);color:var(--chalk)}.rota .now small{color:var(--dust)}
+@media(max-width:380px){.tabs button{padding:6px 7px;font-size:17px}}
+@media(max-width:600px){#selbar{padding:10px 12px;gap:8px}#selbar b{flex-basis:100%}#selbar input{width:74px}.rota{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea .sheet{break-after:page;margin:0}#printArea .sheet:last-child{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.job .x{border:0;background:none;min-width:36px;padding:0;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style id="sheetCSS">
+.sheet{position:relative;overflow:hidden;background:#fff;color:#1f2d28;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;font-size:11px;line-height:1.35;word-break:keep-all;box-sizing:border-box}
+.sheet *{box-sizing:border-box}
+.sheet.land{width:276mm;height:188mm}.sheet.port{width:188mm;height:275mm}
+.sheet .fit{transform-origin:0 0;width:100%;height:100%;display:flex;flex-direction:column}
+.sheet h1,.sheet h2,.sheet h3,.sheet h4,.sheet p{margin:0}
+.sh-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.4px solid #1d5647;padding:0 1mm 1.6mm;margin-bottom:3mm}
+.sh-head .t{font-size:21px;font-weight:800;letter-spacing:-.5px;color:#1f5546}.sh-head .t span{font-size:13px;font-weight:600;color:#4d5d56;margin-left:6px;letter-spacing:0}
+.sh-head .m{font-size:11px;color:#6a6555}
+.sh-foot{margin-top:auto;padding-top:2mm;display:flex;justify-content:space-between;font-size:8.5px;color:#8a8576}
+.cs{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 50mm;gap:5mm;min-height:0}
+.cs.nosd{grid-template-columns:minmax(0,1fr)}
+.cs-main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.sh-orient{display:flex;justify-content:space-between;font-size:9px;color:#7b7666;padding:0 1mm 1mm}
+.sh-seats{flex:1;display:grid;gap:1.6mm;min-height:24mm}
+.sh-seat{border:1px solid #d9a94e;border-bottom-width:1mm;border-radius:2mm;background:#ffefc9;display:flex;align-items:center;justify-content:center;position:relative;min-width:0;padding:0 1mm;max-height:22mm}
+.sh-seat i{position:absolute;left:1.4mm;top:.8mm;font-style:normal;font-size:9.5px;color:#6b5320}
+.sh-seat b{font-size:16px;letter-spacing:-.3px;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+.sh-seat.num b{font-size:20px}.sh-seat.off{background:repeating-linear-gradient(45deg,#f1efe9 0 2mm,#e9e6de 2mm 4mm);border:1px dashed #cfc8b6}.sh-seat.empty{background:#fff;border:1px dashed #b9b19e}
+.sh-desk{width:34%;margin:1.8mm auto;text-align:center;background:#1d5647;border-radius:1.5mm;padding:1.2mm;font-weight:800;font-size:11px;color:#fff;letter-spacing:.3em}
+.tt2{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:3mm}
+.tt h3{font-size:10.5px;font-weight:800;color:#1f5546;padding:0 0 1mm}.tt.teacher h3{color:#2f5571}
+.sheet table{border-collapse:collapse;width:100%;table-layout:fixed}
+.sheet th,.sheet td{border:.8px solid #a9a391;padding:1mm 1.2mm;overflow-wrap:anywhere;vertical-align:middle}
+.sheet th{background:#eef2ea;font-weight:800;color:#24433a}
+.tt th,.tt td{text-align:center;font-size:9.5px;height:5.2mm;padding:.4mm .8mm;line-height:1.15}.tt th:first-child{width:9%}.tt.teacher th{background:#e8eef3;color:#2a4a62}
+.cs-side{border-left:1px solid #cfc8b6;padding-left:4mm;display:flex;flex-direction:column;min-height:0;min-width:0}
+.happy{text-align:center;font-size:16px;font-weight:800;color:#1f5546;letter-spacing:-.4px;padding:.5mm 0 1.6mm}
+.ros-h{display:flex;justify-content:space-between;background:#eef2ea;border:1px solid #c5ccbd;padding:1mm 1.6mm;font-size:10px;font-weight:800;color:#24433a}
+.ros{display:grid;grid-auto-flow:row;column-gap:2mm}
+.ros div{display:grid;grid-template-columns:7mm 1fr;border-bottom:.6px solid #ddd7c8;font-size:10.5px;align-items:center;min-height:4.9mm}
+.ros span{color:#7b7666;text-align:center;font-size:9.5px}.ros b{font-weight:700;overflow-wrap:anywhere}
+.memo{margin-top:2.5mm;border:1px solid #c5ccbd;border-radius:1.5mm;padding:1.4mm 1.8mm;flex:1;display:flex;flex-direction:column;min-height:18mm}
+.memo h4{font-size:9.5px;color:#7a5a2a;margin-bottom:.8mm}
+.memo .lines{flex:1;font-size:9.5px;line-height:5mm;white-space:pre-wrap;overflow-wrap:anywhere;background-image:linear-gradient(to bottom,transparent 4.75mm,#ddd7c8 4.75mm);background-size:100% 5mm;background-repeat:repeat-y}
+.sec{margin-top:4mm}.sec h2{font-size:12.5px;font-weight:800;color:#1f5546;margin-bottom:1.6mm;display:flex;justify-content:space-between;align-items:baseline}.sec h2 small{font-size:9.5px;font-weight:500;color:#6a6555}
+.ctab td,.ctab th{font-size:11.5px;padding:2.2mm 2mm}
+.rot{display:grid;grid-template-columns:1fr 1fr;column-gap:4mm}
+.rot>div>div{display:grid;grid-template-columns:27mm 1fr;border-bottom:.6px solid #ddd7c8;font-size:11.5px;min-height:8.4mm;align-items:center;padding:0 1mm}
+.rot>div>div span{color:#55625b;font-size:10px}.rot>div>div.dl{background:#fbf3e4}.rot>div>div.wk{border-top:1.2px solid #b9b19e}
+.fine{font-size:10px;color:#6f6a5b;margin-top:1.6mm;line-height:1.45}
+.rtab td,.rtab th{font-size:11.5px;padding:2mm 2mm}.rtab tr.g td{background:#f5f2ea;font-weight:800;color:#1f5546;font-size:10px;padding:1mm 1.8mm}.rtab .ev{display:block;color:#8a6a37;font-size:9px;margin-top:.6mm}
+.big-tt .tt h3{font-size:14px;padding-bottom:2mm}.big-tt .tt th,.big-tt .tt td{font-size:14px;font-weight:600;height:var(--h,9mm)}
+</style>
+<style id="pageStyle">@page{size:A4 landscape;margin:10mm}</style></head>
+<body>
+<header id="board" class="wide"></header>
+<nav id="nav" class="tabs wide" aria-label="학급경영실 메뉴"></nav>
+<main id="main" class="wide"></main>
+<section id="preview" hidden role="dialog" aria-label="출력 미리보기"></section>
+<div id="room" hidden role="dialog" aria-label="교실 화면"><div class="room-bar"><b id="roomTitle">교실 화면</b><div class="bar"><button onclick="roomFull()">전체 화면</button><button id="roomClose" onclick="closeRoom()">닫기</button></div></div><div id="roomBody"></div></div>
+<dialog id="ask"><p id="askText"></p><div class="bar"><button id="askNo">취소</button><button id="askYes" class="primary">확인</button></div></dialog>
+<div id="stage" aria-hidden="true"></div><div id="printArea"></div><div id="toast" role="status" aria-live="polite"></div>
+<datalist id="freeStudents"></datalist><input type="file" id="backupInput" accept=".json,application/json" hidden><input type="file" id="timeImportInput" accept=".json,application/json" hidden>
+<script>
+'use strict';
+/* ───────── 기본 도구 ───────── */
+const $=s=>document.querySelector(s),
+ esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+ clone=o=>JSON.parse(JSON.stringify(o)), uniq=a=>[...new Set(a)],
+ shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const key='happygeo-classroom-draft-v1', MODE_KEY='happygeo-classroom-storage-mode', APP_VER='0.8';
+const DOW='일월화수목금토';
+/* 가명 예시 (실제 학생 아님) */
+const SAMPLE_NAMES=['김하늘','이도윤','박서연','최지후','정유나','강민준','조은채','윤시우','장다은','임현우','한수빈','오지안','서준호','신아린','권예준','황소율','안태윤','송채원','전하린','홍우진','유나현','문시온','배서진','노하율','허지원'];
+/* v0.6 기본 1인 1역 (호환·비교용으로 보존) */
+const roleTemplates=[['리더','반장',1,'회의 진행·합의 정리, 건의 후속 조치 확인'],['리더','부반장',1,'수업 준비·생활 불편 확인, 개선안 실행'],['리더','대의원·생활안전',1,'생활규칙 의견 수렴, 학생회 전달·회신 확인'],['리더','대의원·소통',1,'학생회 안건·학급 건의 정리 및 결과 공유'],['학습환경','수업준비팀',2,'교구·활동지 준비와 회수, 누락·개선 사례 확인'],['학습환경','학습지원팀',2,'공용 물품 정리, 공통 질문 취합·교사 전달'],['학습환경','IT지원팀',2,'교사 요청 시 기기 연결 보조, 문제 해결 사례 확인'],['생활안전','휴대폰팀',2,'담임 감독 아래 수거·배부 보조, 누락 즉시 보고'],['생활안전','보안·에너지팀',2,'퇴실 때 문·조명·냉난방 확인, 이상은 교사에게 보고'],['생활안전','청소지원팀',1,'청소도구·분리수거 확인, 누락 구역 지원'],['소통','공지·화이트보드팀',2,'교사 확인 공지·일정 업데이트, 오래된 공지 정리'],['소통','가정통신문팀',2,'유인물 배부·제출 여부 확인, 내용 열람 금지'],['공동체','학급행사팀',2,'학생 의견 반영한 행사 기획·분담·정리, 결과 확인'],['공동체','공동체지원팀',1,'결석·전입 학생에게 교사 확인 공지 전달, 적응 지원']];
+const baseRoles=()=>roleTemplates.map(([group,title,count,task])=>({group,title,count,task,evidence:'',ids:[]}));
+/* v0.7 추천 구성: 실제 업무·관찰 근거가 있는 역할만 */
+const ROLE_REC=[
+ ['자치','반장',1,'학급회의 진행·안건 정리, 담임 전달사항 공유, 이동수업 인원 확인','회의 진행, 안건·결정 정리 (Notion 회의록)'],
+ ['자치','부반장',1,'회의 결정사항 실행 점검, 학급 건의 수합, 반장 부재 시 대행','건의 수합과 후속 조치 사례'],
+ ['자치','회의 기록',1,'학급회의 결정사항을 Notion 회의록 양식에 정리 (교사 확인 후 게시)','회의록 작성 건수와 정확성'],
+ ['수업지원','교과 도우미',4,'과목을 나눠 맡아 수행평가·준비물 일정을 일정판에 기록, 활동지 배부·회수','일정판 기록, 배부·회수 누락 감소'],
+ ['수업지원','IT 도우미',2,'수업 전 TV·PC 켜기, 마친 뒤 끄기, 문제는 교사에게 즉시 알림 (직접 수리·설정 변경 금지)','장비 준비 지연 감소, 알림 사례'],
+ ['생활환경','에너지·문단속',2,'이동수업·하교 때 소등·냉난방·창문 확인 (열쇠·잠금 책임은 교사)','담임 순회 때 누락 여부'],
+ ['생활환경','환기·공용 물품',2,'쉬는 시간 환기, 분실물함·공용 물품 정리','공용 공간 정돈 상태'],
+ ['생활환경','휴대폰 보관 보조',2,'담임 입회 아래 보관함 여닫기 보조 (학교 규정이 있을 때만, 분실 책임은 학생에게 두지 않음)','규정이 없으면 이 역할은 삭제'],
+ ['소통','주간 일정판',2,'교사가 확인한 공지·학사일정을 주 1회 화이트보드에 정리, 지난 공지 지우기','매주 일정판 갱신 (사진 1장으로 확인)'],
+ ['소통','가정통신문',2,'유인물 배부, 회신서는 매수만 세어 교사에게 전달 (내용 열람·명단 확인 금지)','회신 수합 속도'],
+ ['공동체','학급 행사',2,'학기 1~2회 학급 행사 기획안 작성 → 학급회의 상정 → 분담·정리','기획안과 행사 운영 결과'],
+ ['공동체','결석생 자료 챙김',1,'결석생 자리 배부물을 봉투에 모아 다음 날 전달','자료 전달 누락 여부']];
+const REC_ADD=['교과 도우미','학급 행사','결석생 자료 챙김','환기·공용 물품','주간 일정판','IT 도우미'];
+const REC_CUT=['휴대폰 보관 보조','휴대폰 보관 보조','환기·공용 물품','교과 도우미','가정통신문','학급 행사'];
+function recRoles(n){let items=ROLE_REC.map(([group,title,count,task,evidence])=>({group,title,count,task,evidence,ids:[]}));let d=n-22,i=0;while(d>0){items.find(x=>x.title===REC_ADD[i%REC_ADD.length]).count++;d--;i++}i=0;while(d<0&&i<REC_CUT.length*3){let it=items.find(x=>x.title===REC_CUT[i%REC_CUT.length]);if(it&&it.count>0){it.count--;d++}i++}return items.filter(x=>x.count>0)}
+const baseClean=()=>[{title:'책상·의자 정리',count:3,task:'책상 줄 맞춤, 의자 올리기·내리기',ids:[]},{title:'교실 쓸기',count:4,task:'교탁·책상 아래, 구석까지 쓸기',ids:[]},{title:'교실 닦기',count:4,task:'물걸레로 바닥 전체 닦기',ids:[]},{title:'복도·신발장·분리수거',count:3,task:'복도·신발장 쓸고 닦기, 분리수거 배출',ids:[]},{title:'특별구역 A',count:3,task:'학교 지정 외부 구역',ids:[]},{title:'특별구역 B',count:3,task:'학교 지정 특별실·공용 구역',ids:[]},{title:'청소 지원',count:2,task:'결석·누락 구역 지원, 청소도구 정리',ids:[]}];
+function blankTime(semester='1'){return {semester:String(semester),periods:7,values:Array.from({length:7},()=>Array(5).fill('')),teacherPeriods:7,teacherValues:Array.from({length:7},()=>Array(5).fill(''))}}
+/* 예시 시간표 (실제 학교 시간표 아님) */
+const SAMPLE_TIME=[['국어','수학','영어','통합사회','체육'],['수학','영어','통합과학','국어','한국사'],['통합사회','국어','수학','영어','통합과학'],['영어','통합과학','체육','수학','국어'],['한국사','음악','통합사회','정보','영어'],['통합과학','음악','국어','정보','수학'],['','진로','동아리','한국사','자율']],
+ SAMPLE_TEACH=[['','지리 2-5','','통합사회 1-4',''],['지리 2-6','','','',''],['통합사회 1-4','','지리 2-5','','지리 2-6'],['','','','지리 2-6',''],['','지리 2-6','통합사회 1-4','','지리 2-5'],['지리 2-5','','','',''],['','','동아리','','자율']];
+const sampleTime=()=>({...blankTime('1'),values:clone(SAMPLE_TIME),teacherValues:clone(SAMPLE_TEACH)});
+const defaults=()=>({version:1,year:2027,className:'우리 반',motto:'',roster:SAMPLE_NAMES.slice(0,22).map((name,i)=>({id:String(i+1),name})),seat:{month:'2027-03',rows:5,cols:5,cells:Array.from({length:25},(_,i)=>({id:i>2?String(i-2):'',lock:false,off:false})),desk:'bottom',memo:''},time:sampleTime(),clean:{month:'2027-03',areas:baseClean(),rotationSize:2,rotationStart:0,rotationUnit:'일',rotationIds:[],rotationStartDate:'2027-03-02',rotationSkipDates:'2027-03-01',rotationEndDate:'',rotationDelayDates:'',rotationAlgo:'v07',skipLabels:{'2027-03-01':'삼일절'}},roles:{semester:'1',items:recRoles(22)},history:[]});
+
+/* ───────── 저장 (로컬 / 공용 PC 세션) ───────── */
+let storageMode='local';try{storageMode=localStorage.getItem(MODE_KEY)==='session'?'session':'local'}catch(e){}
+const store=()=>storageMode==='session'?sessionStorage:localStorage;
+function valid(s){return s?.version===1&&Array.isArray(s.roster)&&s.roster.length<=60&&s.roster.every(x=>typeof x.id==='string'&&typeof x.name==='string')&&s.seat&&s.seat.rows>=1&&s.seat.rows<=8&&s.seat.cols>=1&&s.seat.cols<=8&&Array.isArray(s.seat.cells)&&s.seat.cells.length===s.seat.rows*s.seat.cols&&s.seat.cells.every(c=>c&&typeof c.id==='string')&&s.time&&Array.isArray(s.time.values)&&s.time.values.length>=1&&s.time.values.length<=10&&s.time.values.every(r=>Array.isArray(r)&&r.length===5)&&Array.isArray(s.clean?.areas)&&Array.isArray(s.roles?.items)&&[...s.clean.areas,...s.roles.items].every(x=>x&&Array.isArray(x.ids)&&typeof x.title==='string'&&typeof x.task==='string'&&Number.isInteger(x.count)&&x.count>=0&&x.count<=60)&&Array.isArray(s.clean.rotationIds)&&[2,3,4,5].includes(Number(s.clean.rotationSize))&&Array.isArray(s.history)&&s.history.every(h=>h&&['seat','time','clean','roles'].includes(h.type)&&typeof h.period==='string'&&typeof h.id==='string'&&/^[a-z0-9-]+$/.test(h.id)&&h.data&&Array.isArray(h.roster))}
+/* 이전 버전 자료를 지우지 않고 새 항목만 보충 */
+function migrate(s){
+ s.seat.memo=typeof s.seat.memo==='string'?s.seat.memo:'';
+ let c=s.clean;c.rotationSize=Number(c.rotationSize)||2;c.rotationStart=Number(c.rotationStart)||0;
+ if(typeof c.rotationEndDate!=='string')c.rotationEndDate='';if(typeof c.rotationDelayDates!=='string')c.rotationDelayDates='';if(typeof c.rotationSkipDates!=='string')c.rotationSkipDates='';
+ if(!c.skipLabels||typeof c.skipLabels!=='object'||Array.isArray(c.skipLabels))c.skipLabels={};
+ c.rotationAlgo='v07';c.rotationUnit='일';
+ s.roles.items.forEach(x=>{if(typeof x.evidence!=='string')x.evidence='';if(typeof x.group!=='string')x.group=''});
+ if(!s.meta||typeof s.meta!=='object')s.meta={};
+ let r=s.rules&&typeof s.rules==='object'?s.rules:{},str=x=>typeof x==='string';
+ s.rules={front:Array.isArray(r.front)?r.front.filter(str):[],apart:Array.isArray(r.apart)?r.apart.filter(p=>Array.isArray(p)&&p.length===2&&p.every(str)):[],fresh:r.fresh!==false};
+ return s}
+let state=defaults(),page='home',storageOK=true,loadNote='';
+try{let v=store().getItem(key);if(v){let p=JSON.parse(v);if(valid(p))state=p;else loadNote='저장된 자료 형식을 읽지 못해 예시로 시작했습니다. 원본은 지우지 않았습니다.'}}catch(e){storageOK=false}
+migrate(state);
+function persist(){syncTimetableBank();try{if(!loadNote)store().setItem(key,JSON.stringify(state));storageOK=true}catch(e){storageOK=false}
+ let st=$('#storageStatus');if(st){st.textContent=!storageOK?'저장 실패, 백업 필요':loadNote?'저장 보류, 백업 확인':storageMode==='session'?'공용 PC 모드, 창을 닫으면 삭제':'이 기기에 자동 저장';st.classList.toggle('bad',!storageOK||!!loadNote)}requestPreview()}
+/* 확인 창: 브라우저 기본 창 대신 화면 안에서 묻는다. <dialog>를 못 쓰는 브라우저만 기본 창 */
+function ask(msg,yes,ok='확인',no,noText='취소'){let d=$('#ask');if(typeof d.showModal!=='function'){if(confirm(msg))yes();else no?.();return}$('#askText').textContent=msg;$('#askYes').textContent=ok;$('#askYes').onclick=()=>{d.close();yes()};$('#askNo').textContent=noText;$('#askNo').onclick=()=>{d.close();no?.()};d.showModal()}
+/* 되돌리기: 자리·시간표·청소·역할을 바꾸기 직전 상태로 */
+let undoStack=[];
+function snap(t){undoStack.push([t,JSON.stringify(state[t])]);if(undoStack.length>60)undoStack.shift()}
+function undo(t){let i=undoStack.map(x=>x[0]).lastIndexOf(t);if(i<0)return toast('되돌릴 작업이 없습니다.');let v=JSON.parse(undoStack.splice(i,1)[0][1]);if(t==='seat')v.memo=state.seat.memo;syncTimetableBank();state[t]=t==='time'?normalizeTime(v):v;sel=null;hold='';render();toast('한 단계 되돌렸습니다.')}
+const undoBtn=t=>'<button onclick="undo(\''+t+'\')"'+(undoStack.some(x=>x[0]===t)?'':' disabled')+' class="undo">되돌리기</button>';
+function setC(k,v){snap('clean');state.clean[k]=v;render()}
+let toastT;function toast(t){let el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>el.style.display='none',4200)}
+
+/* ───────── 명단 도우미 ───────── */
+const normalize=v=>String(v??'').trim().replace(/^0+(?=\d)/,'');
+const studentIds=()=>state.roster.map(x=>x.id);
+const findName=(id,roster=state.roster)=>roster.find(s=>s.id===id)?.name;
+const name=(id,roster=state.roster)=>findName(id,roster)||(id?'미등록 번호':'');
+const names=(ids,roster=state.roster)=>ids.filter(Boolean).map(id=>id+' '+(findName(id,roster)||'미등록')).join(', ');
+/* 1101처럼 학번을 넣어도 번호 1로, 1을 넣어도 학번 1101로 연결 */
+function resolveId(v){let n=normalize(v);if(!n)return '';let ids=studentIds();if(ids.includes(n))return n;if(/^\d{3,5}$/.test(n)){let t=normalize(n.slice(-2));if(ids.includes(t))return t}if(/^\d{1,2}$/.test(n)){let m=ids.filter(id=>/^\d{3,5}$/.test(id)&&normalize(id.slice(-2))===n);if(m.length===1)return m[0]}return n}
+const sortedRoster=r=>[...r].sort((a,b)=>a.id.localeCompare(b.id,'ko',{numeric:true}));
+function maskName(n){n=String(n||'');if(n.length<=1)return n;if(n.length===2)return n[0]+'○';return n[0]+'○'.repeat(n.length-2)+n[n.length-1]}
+
+/* ───────── 날짜 ───────── */
+const pd=s=>{let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null};
+const ymd=d=>d.toISOString().slice(0,10);
+const md=s=>{let d=pd(s);return d?(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+DOW[d.getUTCDay()]+')':''};
+const monthEnd=m=>{let [y,n]=m.split('-').map(Number);return ymd(new Date(Date.UTC(y,n,0)))};
+const mLabel=m=>m?m.replace(/^(\d{4})-0?(\d+)$/,'$1년 $2월'):'';
+function monthShift(m,d){let [y,n]=m.split('-').map(Number);let v=new Date(y,n-1+d,1);return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')}
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const dateList=s=>uniq(String(s||'').split(/[\s,;]+/).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))).sort();
+
+/* ───────── 화면 골격 ───────── */
+const PAGES={home:['우리 반',homeView],seat:['자리표',seatView],time:['시간표',timeView],clean:['청소',cleanView],roles:['1인 1역',rolesView],more:['더보기',moreView],roster:['학급 명단',rosterView],history:['기록 보관함',historyView],room:['교실 게시',roomView],notion:['Notion 연결',notionView],tools:['학급 도구',toolsView],settings:['백업과 저장',settingsView],archive:['이전 메뉴 보관',archiveView],calendar:['학급 캘린더',calendarView],birthday:['생일',birthdayView],check:['역할 자체 점검',roleCheckView],meeting:['학급회의·건의',meetingView],announcements:['학급 공지',announcementsView],reflection:['연간 회고',reflectionView]};
+const NAV=['home','seat','time','clean','roles','more'];
+function go(p){if(!PAGES[p])p='home';page=p;sel=null;hold='';pvOpen=false;render();window.scrollTo(0,0)}
+function renderNav(){let needs=monthNeeds(),cur=NAV.includes(page)?page:'more';$('#nav').innerHTML=NAV.map(p=>'<button class="'+(p===cur?'on':'')+'"'+(p===page?' aria-current="page"':'')+' onclick="go(\''+p+'\')">'+PAGES[p][0]+(needs.includes(p)?'<span class="need" title="이번 기간 기록을 아직 확정하지 않음"></span>':'')+'</button>').join('')}
+let boardHTML='';
+const boardTop=()=>'<div class="bt"><b>학급경영실</b><a href="../">행복해지리로 가기</a><span class="bar"><span class="status" id="storageStatus" title="서버로 보내지 않고 이 브라우저에만 저장합니다"></span>'+'</span></div>';
+/* 제목은 본문이 아니라 위쪽 칠판에 쓴다 */
+const head=(t,d,a='')=>{boardHTML='<div class="hd"><div><h1>'+t+'</h1>'+(d?'<p>'+d+'</p>':'')+'</div><div class="bar">'+a+'</div></div>';return ''};
+const btn=(s,f,cls='')=>'<button class="'+cls+'" onclick="'+f+'">'+s+'</button>';
+const outBtns=t=>btn('교실 화면',"showRoom('"+t+"')")+btn('인쇄·저장','openPreview()')+btn('확정해서 보관',"saveRecord('"+t+"')",'primary');
+function render(){renderNav();let m=PAGES[page][1]();$('#board').innerHTML=boardTop()+boardHTML;$('#main').innerHTML=m;persist();refreshPreview();if(page==='tools')updateTimer()}
+
+/* ───────── 이번 달 (홈) ───────── */
+const labels={seat:'자리표',clean:'청소구역',roles:'1인 1역',time:'시간표'};
+function periodOf(t){return (t==='seat'||t==='clean')?state[t].month:state.year+' '+(t==='time'?state.time.semester:state.roles.semester)+'학기'}
+const confirmed=t=>state.history.some(h=>h.type===t&&h.period===periodOf(t));
+function monthNeeds(){return ['seat','clean','roles'].filter(t=>!confirmed(t))}
+let boardDay=0,boardKind='class';
+/* 주말에는 다가오는 월요일 수업을 보여 준다 */
+function schoolDay(){let w=new Date().getDay();return w===0||w===6?1:w}
+const isSample=()=>state.roster.length>0&&state.roster.every((x,i)=>x.name===SAMPLE_NAMES[i]);
+function homeView(){
+ let now=new Date(),day=boardDay||schoolDay(),vals=(boardKind==='teacher'?state.time.teacherValues:state.time.values).map(r=>r[day-1]),any=vals.some(Boolean),duty=rotationSchedule().rows.find(r=>r.date>=today()&&!r.delayed),dutyToday=duty?.date===today();
+ boardHTML='<div class="today"><div><h1>'+esc(state.className)+'</h1><p class="sub">'+(now.getMonth()+1)+'월 '+now.getDate()+'일 '+DOW[now.getDay()]+'요일'+(state.motto?', '+esc(state.motto):'')+'</p><div class="days">'+[...'월화수목금'].map((d,i)=>'<button class="'+(day===i+1?'on':'')+'" aria-pressed="'+(day===i+1)+'" onclick="boardDay='+(i+1)+';render()">'+d+'</button>').join('')+'<button onclick="boardKind=boardKind===\'class\'?\'teacher\':\'class\';render()">'+(boardKind==='class'?'내 수업 보기':'학급 수업 보기')+'</button></div>'+
+ (any?'<ol class="lessons">'+vals.map((v,i)=>'<li class="'+(v?'':'no')+'"><span>'+(i+1)+'교시</span>'+(v?esc(v):'빈 시간')+'</li>').join('')+'</ol>':'<p style="margin:16px 0">'+(boardKind==='class'?'학급':'내')+' 시간표가 비어 있습니다.</p>'+btn('시간표 넣기',"go('time')",'primary'))+'</div>'+
+ '<div class="duty">'+(duty?'<p>'+(dutyToday?'오늘 칠판 당번':'다음 칠판 당번')+'</p><strong>'+duty.ids.map(id=>esc(name(id))).join('<br>')+'</strong><small>'+md(duty.date)+'</small>':'<p>칠판 당번</p><small>청소 탭에서 이번 달 시작일을 정하면 여기에 나옵니다.</small>')+'</div></div>';
+ let items=[['seat','자리표',mLabel(state.seat.month)],['clean','청소구역과 칠판 당번',mLabel(state.clean.month)],['roles','1인 1역',state.year+'년 '+state.roles.semester+'학기']],lb=state.meta.lastBackup;
+ return (loadNote?'<div class="warn">'+esc(loadNote)+'</div>':'')+
+ (isSample()?'<div class="hello"><span><b>지금은 예시 학급입니다.</b> 이름과 시간표는 지어낸 것입니다. 명단을 붙여넣으면 우리 반으로 바뀝니다.</span>'+btn('명단 넣기',"go('roster')",'primary')+'</div>':'')+
+ '<div class="split"><section><div class="ct"><h2>'+esc(mLabel(state.seat.month))+' 자리</h2><div class="bar">'+btn('교실 화면',"showRoom('seat')")+btn('자리 바꾸기',"go('seat')",'primary')+'</div></div>'+floorHTML({mode:'mini'})+'</section>'+
+ '<div class="stack"><section class="card"><h2>이번에 확정할 것</h2>'+items.map(([t,tt,p])=>{let ok=confirmed(t);return '<div class="task"><span class="st '+(ok?'ok':'')+'" aria-hidden="true">'+(ok?'✓':'')+'</span><div class="grow"><b>'+tt+'</b><small>'+esc(p)+(ok?' 보관함':' 확정 전')+'</small></div>'+btn('열기',"go('"+t+"')")+'</div>'}).join('')+'</section>'+
+ '<section class="card"><h2>백업</h2><p class="muted" style="margin:6px 0 12px">'+(lb?'마지막 백업 '+esc(lb):'아직 백업하지 않았습니다.')+' 자료는 이 브라우저에만 있습니다.</p>'+btn('백업 파일 저장','backup()')+'</section></div></div>'}
+const MORE=[['roster','번호와 이름을 붙여넣어 우리 반을 만듭니다.'],['history','확정한 달의 자리표와 청소구역을 다시 꺼냅니다.'],['room','교실 PC에서 보여 줄 파일을 따로 만듭니다.'],['tools','발표자 뽑기, 타이머, 모둠 만들기'],['settings','백업하고 불러오기, 공용 PC 모드'],['notion','학급 안내 페이지와 폼으로 이동합니다.'],['archive','예전에 쓰던 캘린더·생일·회의 기록']];
+function moreView(){return head('더보기')+'<div class="grid3">'+MORE.map(([p,d])=>'<button class="linkcard" onclick="go(\''+p+'\')"><b>'+PAGES[p][0]+'</b><small>'+d+'</small></button>').join('')+'</div>'}
+
+/* ───────── 명단 ───────── */
+function rosterView(){return head('학급 명단','번호와 이름을 한 번 넣으면 자리표, 청소, 역할에 모두 이어집니다.')+'<div class="note">이름은 이 브라우저에만 저장되고 서버로 보내지 않습니다. 이 주소를 다른 사람이 열어도 예시 학급만 보입니다. 학교에서 허용한 기기에서만 쓰고, 공용 PC라면 [백업과 저장]에서 공용 PC 모드를 켜세요.</div>'+
+ '<div class="card"><div class="grid3"><div class="field"><label>학년도</label><input type="number" min="2020" max="2100" value="'+esc(state.year)+'" onchange="state.year=Number(this.value);render()"></div><div class="field"><label>학급명</label><input value="'+esc(state.className)+'" onchange="state.className=this.value;persist()"></div><div class="field"><label>학급 문구</label><input value="'+esc(state.motto)+'" onchange="state.motto=this.value;persist()"></div></div></div>'+
+ '<div class="grid2"><div class="card"><div class="ct"><h2>명단 붙여넣기</h2><span class="pill">'+state.roster.length+'명</span></div><p class="muted">시트에서 [번호, 이름] 두 열을 복사해 붙여넣으세요. 이름만 넣으면 1번부터 번호를 붙입니다.</p><textarea id="rosterInput" rows="14" aria-label="명단" style="margin:12px 0">'+esc(state.roster.map(s=>s.id+'\t'+s.name).join('\n'))+'</textarea><div class="bar">'+btn('명단 적용','applyRoster()','primary')+btn('가명 22명',"fillSample(22)")+btn('가명 25명',"fillSample(25)")+'</div></div>'+
+ '<div class="card"><h2>확인</h2>'+rosterCheck()+'<div class="tw" style="max-height:420px;overflow:auto;margin-top:8px"><table><tr><th class="num">번호</th><th>이름</th><th>1인 1역</th></tr>'+sortedRoster(state.roster).map(s=>'<tr><td class="num">'+esc(s.id)+'</td><td>'+esc(s.name)+'</td><td class="muted">'+esc(roleFor(s.id))+'</td></tr>').join('')+'</table></div></div></div>'}
+function fillSample(n){$('#rosterInput').value=SAMPLE_NAMES.slice(0,n).map((s,i)=>(i+1)+'\t'+s).join('\n');toast('가명 '+n+'명을 넣었습니다. [명단 적용]을 눌러야 반영됩니다.')}
+function rosterCheck(){let ids=studentIds(),dup=uniq(ids.filter((x,i)=>ids.indexOf(x)!==i)),nm=state.roster.map(x=>x.name),dn=uniq(nm.filter((x,i)=>nm.indexOf(x)!==i));return (dup.length||dn.length)?'<div class="warn">'+(dup.length?'중복 번호: '+esc(dup.join(', '))+' ':'')+(dn.length?'동명이인: '+esc(dn.join(', '))+' (번호로 구분됩니다)':'')+'</div>':'<div class="note">번호 중복 없음 · '+state.roster.length+'명</div>'}
+function applyRoster(){let lines=$('#rosterInput').value.trim().split(/\r?\n/).filter(x=>x.trim());let r=lines.map((x,i)=>{let a=x.trim().split(/[\t,]+|\s+/);return a.length>1&&/^\d+$/.test(a[0])?{id:normalize(a.shift()),name:a.join(' ')}:{id:String(i+1),name:x.trim()}});if(!r.length||r.length>60||r.some(x=>!x.name)||uniq(r.map(x=>x.id)).length!==r.length)return toast('1~60명, 중복 없는 번호와 이름을 입력하세요.');ask('명단 '+r.length+'명을 적용할까요?\n자리·청소·역할에 넣은 번호는 그대로 두고, 보관한 기록도 바뀌지 않습니다.',()=>{state.roster=r;picked=[];render();toast('명단 '+r.length+'명을 적용했습니다.')},'명단 적용')}
+
+/* ───────── 자리표 ───────── */
+let sel=null,hold='',flip=false;
+const seatsNeeded=k=>k.seats<state.roster.length;
+/* 짝 배열이면 두 줄마다 통로를 둔다. 화면과 A4가 같은 계산을 쓴다 */
+function seatGrid(cols,rows,pair,rev,aisle){let A=pair?Math.floor((cols-1)/2):0,col=x=>{let d=rev?cols-1-x:x;return d+(pair?(rev?A-Math.floor(x/2):Math.floor(x/2)):0)},t=Array(cols+A).fill(aisle);for(let x=0;x<cols;x++)t[col(x)]='minmax(0,1fr)';return{cols:t.join(' '),pos:i=>{let y=Math.floor(i/cols);return 'grid-column:'+(col(i%cols)+1)+';grid-row:'+((rev?rows-1-y:y)+1)}}}
+/* mode: edit(자리표) · mini(첫 화면) · reveal(뽑기 공개) */
+function floorHTML(o){let s=state.seat,k=seatStats(),rev=!!o.flip,top=rev!==(s.desk==='top'),g=seatGrid(s.cols,s.rows,s.pair,rev,'clamp(4px,2.4cqi,26px)');
+ let order=s.cells.map((c,i)=>i);if(rev)order.reverse();
+ let pod='<div class="pod">칠판과 교탁</div>';
+ return '<div class="floor '+o.mode+(top?' podtop':'')+'" style="--c:'+s.cols+'">'+(top?pod:'')+'<div class="seats" style="grid-template-columns:'+g.cols+'">'+order.map(i=>seatCell(s.cells[i],i,k,o,g.pos(i))).join('')+'</div>'+(top?'':pod)+'</div>'}
+function seatStats(){let s=state.seat,ids=s.cells.filter(c=>!c.off&&c.id).map(c=>c.id),dup=uniq(ids.filter((x,i)=>ids.indexOf(x)!==i)),mis=studentIds().filter(id=>!ids.includes(id)),unknown=uniq(ids.filter(id=>!studentIds().includes(id))),seats=s.cells.filter(c=>!c.off).length;return{ids,dup,mis,unknown,seats}}
+function seatCheckHTML(){let k=seatStats(),r=ruleReport(),bad=[];if(seatsNeeded(k))bad.push('좌석이 '+(state.roster.length-k.seats)+'석 모자랍니다. 교실 모양에서 줄을 늘리세요.');if(k.unknown.length)bad.push('명단에 없는 번호: '+k.unknown.join(', '));if(k.dup.length)bad.push('두 자리에 있는 번호: '+k.dup.join(', '));if(r.apart.length)bad.push('떨어뜨리기로 한 학생이 붙어 있음: '+r.apart.map(p=>p.map(id=>name(id)).join('·')).join(', '));if(r.front.length)bad.push('앞쪽이 아닌 학생: '+r.front.map(id=>name(id)).join(', '));if(r.again.length)bad.push('지난번과 같은 짝: '+r.again.map(p=>p.map(id=>name(id)).join('·')).join(', '));
+ return (k.mis.length?'<div class="note"><p style="margin-bottom:8px"><b>아직 자리가 없는 학생 '+k.mis.length+'명</b>, 이름을 누르고 앉힐 자리를 누르세요.</p><div class="chips">'+k.mis.map(id=>'<button class="chip'+(hold===id?' on':'')+'" onclick="holdStudent('+studentIds().indexOf(id)+')">'+esc(id+' '+name(id))+'</button>').join('')+'</div></div>':'')+bad.map(x=>'<div class="warn">'+esc(x)+'</div>').join('')}
+function seatView(){let s=state.seat,k=seatStats(),R=state.rules,last=lastSeatRecord(),opts='<option value="">학생 고르기</option>'+sortedRoster(state.roster).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.id+' '+x.name)+'</option>').join('');
+ let stepper=(l,v,f)=>'<div class="ct" style="margin:0"><span>'+l+'</span><span class="step"><button aria-label="'+l+' 줄이기" onclick="'+f(v-1)+'"'+(v<=1?' disabled':'')+'>−</button><b>'+v+'</b><button aria-label="'+l+' 늘리기" onclick="'+f(v+1)+'"'+(v>=8?' disabled':'')+'>+</button></span></div>';
+ return head('자리표','두 자리를 차례로 누르면 서로 바뀝니다. 마우스로는 끌어다 놓아도 됩니다.','<input type="month" aria-label="기준 월" value="'+esc(s.month)+'" onchange="if(this.value){state.seat.month=this.value;render()}">'+outBtns('seat'))+
+ '<div class="split"><section><div class="ct"><div class="bar">'+btn('자리 뽑기','randomSeats()','primary')+btn('두근두근 공개','showDraw()')+btn('번호순','orderedSeats()')+btn('비우기','clearSeats()')+'<span id="undoSlot">'+undoBtn('seat')+'</span></div><button onclick="flip=!flip;render()">'+(flip?'교탁에서 보기':'학생 자리에서 보기')+'</button></div><div id="seatCheck" class="stack" style="gap:8px;margin-bottom:12px">'+seatCheckHTML()+'</div><div id="floor">'+floorHTML({mode:'edit',flip})+'</div><div class="sides"><span>'+(flip?'칠판을 볼 때 왼쪽':'교사의 왼쪽')+'</span><span id="seatCount">'+uniq(k.ids).length+'/'+state.roster.length+'명</span><span>'+(flip?'칠판을 볼 때 오른쪽':'교사의 오른쪽')+'</span></div><div id="selbar" hidden></div></section>'+
+ '<div class="stack"><section class="card"><h2>뽑기 조건</h2><div class="field" style="margin-top:12px"><label for="frontPick">앞쪽에 앉힐 학생</label><div class="chips">'+R.front.map((id,i)=>'<span class="chip">'+esc(id+' '+name(id))+'<button aria-label="빼기" onclick="ruleDrop(\'front\','+i+')">×</button></span>').join('')+'</div><select id="frontPick" onchange="ruleFront(this.value)">'+opts+'</select></div>'+
+ '<div class="field" style="margin-top:14px"><label for="apartA">서로 떨어뜨릴 두 학생</label><div class="chips">'+R.apart.map((p,i)=>'<span class="chip">'+esc(p.map(id=>name(id)).join(' ↔ '))+'<button aria-label="빼기" onclick="ruleDrop(\'apart\','+i+')">×</button></span>').join('')+'</div><div class="bar" style="flex-wrap:nowrap"><select id="apartA" style="flex:1" onchange="ruleApart()">'+opts+'</select><select id="apartB" aria-label="두 번째 학생" style="flex:1" onchange="ruleApart()">'+opts+'</select></div></div>'+
+ '<label class="inline" style="margin-top:14px"><input type="checkbox" '+(R.fresh?'checked':'')+' onchange="state.rules.fresh=this.checked;render()"> 지난번 짝은 다시 붙이지 않기</label><small style="display:block;margin-top:4px">'+(last?mLabel(last.period)+' 기록과 비교합니다.':'다른 달 자리표를 확정해 두면 비교합니다.')+'</small><small style="display:block;margin-top:10px">조건은 출력물과 교실 화면에 나오지 않습니다. 백업 파일에는 들어갑니다.</small></section>'+
+ '<section class="card stack" style="gap:8px"><h2>교실 모양</h2>'+stepper('가로 자리',s.cols,v=>'resizeSeats(state.seat.rows,'+v+')')+stepper('세로 줄',s.rows,v=>'resizeSeats('+v+',state.seat.cols)')+'<label class="inline"><input type="checkbox" '+(s.pair?'checked':'')+' onchange="snap(\'seat\');state.seat.pair=this.checked;render()"> 두 명씩 짝으로 붙이기</label></section>'+
+ '<section class="card"><h2>담임 메모</h2><p class="muted" style="margin:6px 0 10px">교사용 출력에만 나옵니다. 건강이나 상담 내용은 적지 마세요.</p><textarea id="memoInput" aria-label="담임 메모" maxlength="160" rows="3" placeholder="예: 7번 화·목 7교시 운동부 이동" oninput="state.seat.memo=this.value;persist()">'+esc(s.memo||'')+'</textarea></section></div></div>'}
+function seatCell(c,i,k,o={mode:'edit'},pos=''){let hid=o.mode==='reveal'&&c.id&&!o.open.has(i),numOnly=o.mode==='reveal'&&!o.names,lab=c.off?'없음':!c.id?'빈자리':hid?'?':numOnly?c.id+'번':name(c.id);
+ let cls='desk'+(c.off?' off':!c.id?' empty':'')+(hid?' hid':'')+(o.mode==='edit'?(c.lock?' lock':'')+(k.dup.includes(c.id)?' dup':'')+(sel===i?' sel':''):'');
+ let act=o.mode==='edit'?'seatClick(event,'+i+')':o.mode==='mini'?"go('seat')":'openDesk('+i+')';
+ if(o.mode==='mini'&&c.off)return '<span class="'+cls+'" style="'+pos+'"></span>';
+ return '<button class="'+cls+'" id="'+(o.mode==='edit'?'seat':'d')+i+'" style="'+pos+'" onclick="'+act+'"'+(o.mode==='edit'?' data-i="'+i+'" aria-pressed="'+(sel===i)+'"':'')+(o.mode==='reveal'&&!c.id?' disabled':'')+'>'+(c.id&&!hid&&!numOnly?'<i>'+esc(c.id)+'</i>':'')+'<b>'+esc(lab)+'</b></button>'}
+function resizeSeats(r,c){r=Math.max(1,Math.min(8,+r||1));c=Math.max(1,Math.min(8,+c||1));let old=state.seat,cut=old.cells.filter((x,i)=>x.id&&(Math.floor(i/old.cols)<old.rows-r||i%old.cols>=c)).length;snap('seat');old=state.seat;let dy=old.rows-r;
+ /* 교탁 쪽 줄을 지키고 뒷줄에서 늘리고 줄인다 */
+ old.cells=Array.from({length:r*c},(_,i)=>{let y=Math.floor(i/c)+dy,x=i%c;return y>=0&&y<old.rows&&x<old.cols?old.cells[y*old.cols+x]:{id:'',lock:false,off:false}});old.rows=r;old.cols=c;sel=null;render();if(cut)toast(cut+'명의 자리가 없어졌습니다. 되돌리기로 복구할 수 있습니다.')}
+function seatId(i,v){let c=state.seat.cells[i],id=resolveId(v),j=id?state.seat.cells.findIndex((x,n)=>n!==i&&x.id===id):-1;if(id&&!studentIds().includes(id))return toast('명단에 없는 번호입니다.');if(c.lock||(j>=0&&state.seat.cells[j].lock))return toast('고정된 자리입니다. 고정을 먼저 푸세요.');snap('seat');if(j>=0)state.seat.cells[j].id=c.id;c.id=id;persist();refreshSeatCells()}
+function refreshSeatCells(){let k=seatStats(),f=$('#floor');if(!f)return;f.innerHTML=floorHTML({mode:'edit',flip});$('#seatCheck').innerHTML=seatCheckHTML();$('#seatCount').textContent=uniq(k.ids).length+'/'+state.roster.length+'명';$('#undoSlot').innerHTML=undoBtn('seat');renderSel();renderNav()}
+function renderSel(){let b=$('#selbar'),c=sel===null?null:state.seat.cells[sel];b.hidden=!c&&!hold;if(b.hidden)return;
+ if(hold){b.innerHTML='<b>'+esc(name(hold))+' 학생을 앉힐 자리를 누르세요.</b>'+btn('취소',"hold='';refreshSeatCells()");return}
+ b.innerHTML='<b>'+(c.off?'쓰지 않는 자리':c.id?esc(c.id+' '+name(c.id))+(c.lock?' 자리는 고정되어 있습니다.':', 바꿀 자리를 누르세요.'):'빈자리, 옮겨 올 학생을 누르세요.')+'</b>'+(c.off?btn('자리 다시 쓰기','toggleOff('+sel+')'):(c.lock?'':'<input id="seatNo" inputmode="numeric" aria-label="이 자리에 앉힐 번호" placeholder="번호" onkeydown="seatEnter(event,'+sel+')">')+(c.id?btn(c.lock?'고정 풀기':'고정','toggleLock('+sel+')'):'')+(c.lock?'':btn('자리 없애기','toggleOff('+sel+')')))+'<button aria-label="선택 취소" onclick="sel=null;refreshSeatCells()">×</button>'}
+function holdStudent(i){let id=studentIds()[i];hold=hold===id?'':id;sel=null;refreshSeatCells()}
+/* 번호를 넣고 Enter를 누르면 다음 자리로 넘어가 연속 입력 */
+function seatEnter(e,i){if(e.key!=='Enter')return;e.preventDefault();if(e.target.value.trim())seatId(i,e.target.value);let next=state.seat.cells.findIndex((c,j)=>j>i&&!c.off&&!c.lock);sel=next>=0?next:null;refreshSeatCells();if(next>=0)$('#seatNo')?.focus()}
+function seatClick(e,i){if(dragged){dragged=false;return}let c=state.seat.cells[i];
+ if(hold){if(c.off||c.lock)return toast(c.off?'쓰지 않는 자리입니다.':'고정된 자리입니다.');snap('seat');c.id=hold;hold='';persist();return refreshSeatCells()}
+ if(sel===null||c.off||state.seat.cells[sel].off){sel=sel===i?null:i;return refreshSeatCells()}
+ if(sel===i){sel=null;return refreshSeatCells()}swapSeats(sel,i)}
+function swapSeats(x,y){let a=state.seat.cells[x],c=state.seat.cells[y];sel=null;if(!a.id&&!c.id){sel=y;return refreshSeatCells()}if(a.off||c.off)return refreshSeatCells();if(a.lock||c.lock){toast('고정된 자리는 바꾸지 않습니다. 고정을 먼저 푸세요.');return refreshSeatCells()}snap('seat');[a.id,c.id]=[c.id,a.id];persist();refreshSeatCells()}
+/* 마우스 끌어 놓기 (터치는 화면 스크롤과 겹쳐 두 번 누르기만 사용) */
+let drag=null,dragged=false;
+document.addEventListener('pointerdown',e=>{dragged=false;let d=e.pointerType==='mouse'&&e.button===0&&e.target.closest?.('#floor .desk');if(d&&!hold)drag={i:+d.dataset.i,x:e.clientX,y:e.clientY,el:d}});
+document.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on&&Math.hypot(dx,dy)<8)return;drag.on=true;drag.el.style.cssText+=';transition:none;pointer-events:none;z-index:5;opacity:.9;left:'+dx+'px;top:'+dy+'px';let t=document.elementFromPoint(e.clientX,e.clientY)?.closest('#floor .desk');if(drag.over!==t){drag.over?.classList.remove('over');t?.classList.add('over');drag.over=t}});
+document.addEventListener('pointerup',()=>{let d=drag;drag=null;if(!d?.on)return;dragged=true;setTimeout(()=>dragged=false);if(d.over)swapSeats(d.i,+d.over.dataset.i);else refreshSeatCells()});
+document.addEventListener('pointercancel',()=>{if(drag?.on)refreshSeatCells();drag=null});
+function toggleLock(i){let c=state.seat.cells[i];if(c.off||!c.id)return toast('학생이 앉은 자리만 고정할 수 있습니다.');snap('seat');c.lock=!c.lock;sel=null;persist();refreshSeatCells()}
+function toggleOff(i){let c=state.seat.cells[i];snap('seat');c.off=!c.off;if(c.off){c.id='';c.lock=false}sel=null;persist();refreshSeatCells()}
+/* 교탁에 가까운 줄부터 세운 자리 순서 */
+function frontOrder(d=state.seat){let o=[];for(let r=0;r<d.rows;r++)for(let x=0;x<d.cols;x++)o.push((d.desk==='top'?r:d.rows-1-r)*d.cols+x);return o}
+const rowOf=(i,d=state.seat)=>d.desk==='top'?Math.floor(i/d.cols):d.rows-1-Math.floor(i/d.cols);
+const pairKey=(a,b)=>[a,b].sort().join('|');
+/* 옆자리 짝. 짝 배열이면 같은 책상 둘만, 아니면 좌우 이웃 모두 */
+function neighbors(d){let out=[];d.cells.forEach((c,i)=>{let x=i%d.cols,n=d.cells[i+1];if(x+1<d.cols&&!(d.pair&&x%2)&&c.id&&n?.id)out.push([c.id,n.id])});return out}
+function lastSeatRecord(){return state.history.find(h=>h.type==='seat'&&h.period!==state.seat.month)}
+/* 앞쪽 학생을 앉히는 데 필요한 줄 수 */
+function frontDepth(ids){let n=ids.length,rows=state.seat.rows;for(let r=0;r<rows;r++){n-=state.seat.cells.filter((c,i)=>!c.off&&rowOf(i)===r&&(!c.lock||ids.includes(c.id))).length;if(n<=0)return r+1}return rows}
+function ruleReport(){let s=state.seat,R=state.rules,at=id=>s.cells.findIndex(c=>c.id===id),near=(a,b)=>a>=0&&b>=0&&Math.abs(rowOf(a)-rowOf(b))<=1&&Math.abs(a%s.cols-b%s.cols)<=1,front=R.front.filter(id=>studentIds().includes(id)),depth=front.length?frontDepth(front):0,h=R.fresh&&lastSeatRecord(),old=new Set(h?neighbors(h.data).map(p=>pairKey(...p)):[]);
+ return{apart:R.apart.filter(([a,b])=>near(at(a),at(b))),front:front.filter(id=>at(id)>=0&&rowOf(at(id))>=depth),again:old.size?neighbors(s).filter(p=>old.has(pairKey(...p))):[]}}
+function fillSeats(random){let s=state.seat,locked=s.cells.filter(c=>c.lock&&!c.off).map(c=>c.id);if(uniq(locked).length!==locked.length||locked.some(x=>!studentIds().includes(x)))return toast('고정 자리의 번호를 확인하세요.');snap('seat');let pool=studentIds().filter(x=>!locked.includes(x)),free=frontOrder().filter(i=>!s.cells[i].lock&&!s.cells[i].off),put=m=>free.forEach(i=>s.cells[i].id=m.get(i)||''),miss=Math.max(0,pool.length-free.length);
+ if(!random){let m=new Map();[...free].sort((a,b)=>a-b).forEach((i,n)=>m.set(i,pool[n]));put(m)}
+ else{let front=state.rules.front.filter(x=>pool.includes(x)),depth=front.length?frontDepth(state.rules.front.filter(x=>studentIds().includes(x))):0,best=null,use=free.slice(0,pool.length);
+  for(let t=0;t<800;t++){let m=new Map(),near=shuffle(use.filter(i=>rowOf(i)<depth));shuffle(front).forEach(id=>{let i=near.pop();if(i!==undefined)m.set(i,id)});let placed=new Set(m.values()),rest=shuffle(pool.filter(x=>!placed.has(x)));for(let i of use)if(!m.has(i))m.set(i,rest.pop());put(m);let r=ruleReport(),score=r.apart.length*10+r.front.length*10+r.again.length;if(!best||score<best.score)best={score,m};if(!score)break}
+  if(best)put(best.m)}
+ sel=null;hold='';render();
+ if(miss)toast('좌석이 모자라 '+miss+'명이 남았습니다. 교실 모양에서 줄을 늘리세요.');else if(random){let r=ruleReport(),n=r.apart.length+r.front.length+r.again.length;toast(n?'조건 '+n+'가지는 지키지 못했습니다. 위 안내를 확인하세요.':'자리를 뽑았습니다.')}}
+function ruleFront(id){if(id&&!state.rules.front.includes(id))state.rules.front.push(id);render()}
+function ruleApart(){let a=$('#apartA').value,b=$('#apartB').value;if(!a||!b)return;if(a===b)return toast('서로 다른 두 학생을 고르세요.');if(!state.rules.apart.some(p=>pairKey(...p)===pairKey(a,b)))state.rules.apart.push([a,b]);render()}
+function ruleDrop(k,i){state.rules[k].splice(i,1);render()}
+/* 두근두근 공개: 교실 화면에서 책상을 하나씩 뒤집는다 */
+let rv={open:new Set(),names:false};
+function showDraw(){if(!seatStats().ids.length)return toast('먼저 자리를 뽑으세요.');rv={open:new Set(),names:false};$('#roomTitle').textContent=mLabel(state.seat.month)+' 자리 공개';$('#room').hidden=false;drawReveal();$('#roomClose').focus()}
+function drawReveal(){let all=state.seat.cells.map((c,i)=>c.id?i:-1).filter(i=>i>=0),done=all.every(i=>rv.open.has(i));$('#roomBody').innerHTML='<div class="reveal"><div class="bar">'+(done?btn('다시 가리기','rv.open.clear();drawReveal()'):btn('한 자리 열기','openNext()','primary')+btn('모두 열기','openAll()'))+btn(rv.names?'번호만 보기':'이름 보기','rv.names=!rv.names;drawReveal()')+'</div>'+floorHTML({mode:'reveal',flip:true,open:rv.open,names:rv.names})+'</div>'}
+function openDesk(i){rv.open.add(i);drawReveal()}
+function openAll(){state.seat.cells.forEach((c,i)=>{if(c.id)rv.open.add(i)});drawReveal()}
+function openNext(){let left=state.seat.cells.map((c,i)=>c.id&&!rv.open.has(i)?i:-1).filter(i=>i>=0);if(left.length)openDesk(shuffle(left)[0])}
+function randomSeats(){fillSeats(true)}function orderedSeats(){fillSeats(false)}
+function clearSeats(){snap('seat');state.seat.cells.forEach(c=>{if(!c.lock)c.id=''});sel=null;hold='';render()}
+
+/* ───────── 시간표 (v0.6 구조 유지) ───────── */
+function cleanTimeRows(v,n){return Array.from({length:n},(_,i)=>Array.from({length:5},(_,j)=>typeof v?.[i]?.[j]==='string'?v[i][j].slice(0,120):''))}
+function normalizeTime(t,semester=t?.semester){let b=blankTime(semester==='2'?'2':'1');if(t&&typeof t==='object'){let n=Array.isArray(t.values)?Math.max(1,Math.min(10,t.values.length)):7,tn=Array.isArray(t.teacherValues)?Math.max(1,Math.min(10,t.teacherValues.length)):7;b.periods=n;b.values=cleanTimeRows(t.values,n);b.teacherPeriods=tn;b.teacherValues=cleanTimeRows(t.teacherValues,tn)}return b}
+function ensureTimeState(){let k=state.time?.semester==='2'?'2':'1',bank=state.timeBank&&typeof state.timeBank==='object'?state.timeBank:{};state.timeBank={'1':normalizeTime(bank['1'],'1'),'2':normalizeTime(bank['2'],'2')};state.time=normalizeTime(state.time,k);state.timeBank[k]=clone(state.time)}
+function syncTimetableBank(){if(!state.timeBank||!state.time?.teacherValues)ensureTimeState();state.timeBank[state.time.semester]=clone(state.time)}
+function changeSemester(v){if(v!=='1'&&v!=='2')return;syncTimetableBank();state.time=normalizeTime(state.timeBank[v],v);render()}
+function importTimetable(payload,ask1=true){
+ if(!payload||payload.format!=='happygeo-timetable-v1'||Number(payload.year)!==Number(state.year)||!['1','2'].includes(String(payload.semester)))return false;
+ let k=String(payload.semester),keys=['classValues','teacherValues'].filter(x=>Object.prototype.hasOwnProperty.call(payload,x));
+ if(!keys.length||keys.some(x=>!Array.isArray(payload[x])||payload[x].length<1||payload[x].length>10||payload[x].some(r=>!Array.isArray(r)||r.length!==5||r.some(v=>typeof v!=='string'||v.length>120))))return false;
+ let run=()=>{syncTimetableBank();let next=normalizeTime(state.timeBank[k],k);
+ if(keys.includes('classValues')){next.values=clone(payload.classValues);next.periods=next.values.length}
+ if(keys.includes('teacherValues')){next.teacherValues=clone(payload.teacherValues);next.teacherPeriods=next.teacherValues.length}
+ state.time=next;syncTimetableBank();go('time')};
+ if(ask1){ask(state.year+'학년도 '+k+'학기 '+keys.map(x=>x==='classValues'?'학급 시간표':'내 시간표').join('와 ')+'만 바꿀까요?\n다른 학기, 명단, 자리표, 보관 기록은 그대로입니다.',()=>{run();toast('시간표를 가져왔습니다.')},'바꾸기');return null}
+ run();return true}
+$('#timeImportInput').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>100000)throw Error('size');let result=importTimetable(JSON.parse(await f.text()));if(result===true)toast('시간표를 가져왔습니다.');else if(result===false)toast('형식 또는 학년도가 맞지 않습니다. 기존 자료는 그대로입니다.')}catch{toast('시간표 파일을 읽을 수 없습니다. 기존 자료는 그대로입니다.')}});
+function pasteTimetable(){let t=$('#ttPaste').value.trim();if(!t)return toast('JSON을 붙여넣으세요.');try{let r=importTimetable(JSON.parse(t));if(r===true)toast('시간표를 가져왔습니다.');else if(r===false)toast('형식 또는 학년도가 맞지 않습니다. 기존 자료는 그대로입니다.')}catch{toast('JSON 형식이 아닙니다. 기존 자료는 그대로입니다.')}}
+const AI_PROMPT=()=>'첨부한 시간표 캡처를 아래 JSON 형식으로만 변환해 줘. 설명 없이 JSON만 출력.\n- format: "happygeo-timetable-v1"\n- year: '+state.year+'\n- semester: "1" 또는 "2"\n- classValues: 우리 학급 시간표. 1교시부터 순서대로, 각 교시는 [월,화,수,목,금] 문자열 5개 배열\n- teacherValues: 담임교사 개인 시간표(과목+반, 예: "여행지리 2-6"). 없으면 이 항목 생략\n- 빈 칸은 ""\n예: {"format":"happygeo-timetable-v1","year":'+state.year+',"semester":"1","classValues":[["국어","수학","영어","통합사회","과학"]],"teacherValues":[["","여행지리 2-6","","",""]]}\n학생 이름 등 개인정보는 넣지 마.';
+function copyPrompt(){let t=AI_PROMPT();(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('AI 요청문을 복사했습니다. 캡처와 함께 붙여넣으세요.')).catch(()=>{$('#ttPaste').value=t;toast('복사가 막혀 아래 칸에 요청문을 넣었습니다.')})}
+function timeEdit(kind,i,j,v){let k=kind==='teacher'?'teacherValues':'values';if(!state.time[k]?.[i]||state.time[k][i][j]===v)return;snap('time');state.time[k][i][j]=v.slice(0,120).trim();persist();paintTime()}
+/* 과목마다 색을 하나씩. 나온 순서대로 정해 화면과 A4가 같다 */
+const TINT=[['#ffe19c','#5b4513'],['#cbe5ff','#1f4463'],['#ffd0d8','#632c39'],['#d2efc4','#2e5126'],['#e2d7ff','#43356d'],['#ffd5b8','#643c1d'],['#c4eee7','#1b504a'],['#f3dcec','#583649'],['#e6e9b8','#4a4d1b'],['#dadfe8','#3a4350']];
+function tints(vals){let u=uniq(vals.flat().filter(Boolean));return v=>v?TINT[u.indexOf(v)%TINT.length]:null}
+const tintVar=c=>c?'--s:light-dark('+c[0]+','+c[1]+')':'';
+let ttKind='class',stamp=null,stampExtra=[];
+const ttVals=()=>ttKind==='teacher'?state.time.teacherValues:state.time.values;
+function editTimeTable(kind){let vals=ttVals(),t=tints(vals),d=new Date().getDay();return '<table id="tt" class="'+(stamp!==null?'stamp':'')+'"><tr><th></th>'+[...'월화수목금'].map((x,i)=>'<th class="'+(d===i+1?'now':'')+'">'+x+'</th>').join('')+'</tr>'+vals.map((r,i)=>'<tr><th>'+(i+1)+'</th>'+r.map((v,j)=>'<td style="'+tintVar(t(v))+'"><textarea id="t'+i+'-'+j+'" rows="1" maxlength="120" aria-label="'+'월화수목금'[j]+'요일 '+(i+1)+'교시"'+(stamp!==null?' readonly':'')+' onchange="timeEdit(\''+kind+'\','+i+','+j+',this.value)" onclick="stampCell('+i+','+j+')" onkeydown="timeKey(event,'+i+','+j+')" onpaste="timePaste(event,'+i+','+j+')">'+esc(v)+'</textarea></td>').join('')+'</tr>').join('')+'</table>'}
+function stampsHTML(){let vals=ttVals(),t=tints(vals),u=uniq([...vals.flat().filter(Boolean),...stampExtra]);return '<button class="chip'+(stamp===null?' on':'')+'" onclick="stamp=null;render()">직접 쓰기</button>'+u.map((v,i)=>'<button class="chip'+(stamp===v?' on':'')+'" style="'+tintVar(t(v))+'" onclick="pickStamp('+i+')">'+esc(v)+'</button>').join('')+'<button class="chip'+(stamp===''?' on':'')+'" onclick="stamp=\'\';render()">지우개</button><input id="stampNew" aria-label="새 과목" placeholder="새 과목" style="width:120px" onkeydown="if(event.key===\'Enter\')addStamp()">'+btn('추가','addStamp()')}
+function pickStamp(i){stamp=uniq([...ttVals().flat().filter(Boolean),...stampExtra])[i];render()}
+function addStamp(){let v=$('#stampNew').value.trim().slice(0,40);if(!v)return;if(!stampExtra.includes(v))stampExtra.push(v);stamp=v;render()}
+function stampCell(i,j){if(stamp===null)return;let el=$('#t'+i+'-'+j);el.value=stamp;timeEdit(ttKind,i,j,stamp)}
+function paintTime(){let vals=ttVals(),t=tints(vals);if(page!=='time')return;vals.forEach((r,i)=>r.forEach((v,j)=>{let el=$('#t'+i+'-'+j);if(el?.parentElement)el.parentElement.style.cssText=tintVar(t(v))}));$('#stamps').innerHTML=stampsHTML();$('#undoTime').innerHTML=undoBtn('time')}
+function timeKey(e,i,j){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();($('#t'+(i+1)+'-'+j)||$('#t0-'+(j+1))||e.target).focus()}
+/* 엑셀·시트에서 여러 칸을 복사해 붙이면 그대로 펼친다 */
+function timePaste(e,i,j){let t=e.clipboardData?.getData('text')||'';if(!/[\t\n]/.test(t.trim()))return;e.preventDefault();snap('time');let vals=ttVals();t.replace(/\r/g,'').replace(/\n$/,'').split('\n').forEach((r,y)=>r.split('\t').forEach((v,x)=>{if(vals[i+y]&&j+x<5)vals[i+y][j+x]=v.trim().slice(0,120)}));render();toast('붙여넣은 칸을 채웠습니다.')}
+function clearTime(){snap('time');let k=ttKind==='teacher'?'teacherValues':'values';state.time[k]=state.time[k].map(r=>r.map(()=>''));stamp=null;render()}
+function resizeTime(n,kind='class'){n=Math.max(1,Math.min(10,Math.floor(+n||7)));let t=state.time,k=kind==='teacher'?'teacherValues':'values',p=kind==='teacher'?'teacherPeriods':'periods',lost=n<t[p]&&t[k].slice(n).some(r=>r.some(Boolean));snap('time');t[k]=cleanTimeRows(t[k],n);t[p]=n;render();if(lost)toast('줄어든 교시의 내용이 지워졌습니다. 되돌리기로 복구할 수 있습니다.')}
+function timeView(){let t=state.time,p=ttVals().length,seg=(arr,cur,f)=>'<div class="seg">'+arr.map(([v,l])=>'<button class="'+(cur===v?'on':'')+'" aria-pressed="'+(cur===v)+'" onclick="'+f(v)+'">'+l+'</button>').join('')+'</div>';
+ return head('시간표','과목을 고르고 칸을 누르면 채워집니다. 엑셀에서 복사한 표도 붙여넣을 수 있습니다.',outBtns('time'))+
+ '<section><div class="ct"><div class="bar">'+seg([['class','학급 시간표'],['teacher','내 시간표']],ttKind,v=>"ttKind='"+v+"';stamp=null;stampExtra=[];render()")+seg([['1','1학기'],['2','2학기']],t.semester,v=>"stamp=null;changeSemester('"+v+"')")+'</div><div class="bar"><span class="step"><button aria-label="교시 줄이기" onclick="resizeTime('+(p-1)+',ttKind)"'+(p<=1?' disabled':'')+'>−</button><b>'+p+'교시</b><button aria-label="교시 늘리기" onclick="resizeTime('+(p+1)+',ttKind)"'+(p>=10?' disabled':'')+'>+</button></span>'+btn('모두 지우기','clearTime()')+'<span id="undoTime">'+undoBtn('time')+'</span></div></div>'+
+ '<div class="chips stamps" id="stamps" style="margin-bottom:12px">'+stampsHTML()+'</div>'+editTimeTable(ttKind)+'</section>'+
+ '<details class="card"><summary>시간표 사진으로 한 번에 넣기</summary><ol><li>'+btn('AI 요청문 복사','copyPrompt()')+' 시간표 사진과 함께 AI에게 보냅니다.</li><li style="margin-top:8px">받은 답을 아래에 붙여넣습니다. 지정한 학기만 바뀝니다.</li></ol><textarea id="ttPaste" aria-label="AI가 준 답" rows="4" placeholder="{ &quot;format&quot;: &quot;happygeo-timetable-v1&quot; ... }"></textarea><div class="bar" style="margin-top:10px">'+btn('붙여넣은 내용 적용','pasteTimetable()','primary')+btn('파일로 가져오기',"$('#timeImportInput').click()")+'</div></details>'}
+
+/* ───────── 배정 공통 (청소·역할) ───────── */
+const parseIds=v=>v.split(/[\s,;]+/).filter(Boolean).map(resolveId);
+const allocation=type=>type==='clean'?state.clean.areas:state.roles.items;
+function assignmentCheck(items,roster=state.roster){let ids=items.flatMap(x=>x.ids),valid=roster.map(s=>s.id),dups=uniq(ids.filter((x,i)=>ids.indexOf(x)!==i)),unknown=uniq(ids.filter(x=>!valid.includes(x))),missing=valid.filter(x=>!ids.includes(x)),over=items.filter(x=>x.ids.length!==x.count);return{ids,dups,unknown,missing,over}}
+function checkHTML(items){let c=assignmentCheck(items),sum=items.reduce((a,x)=>a+x.count,0),out=[];if(sum!==state.roster.length)out.push('정원을 더하면 '+sum+'명인데 학생은 '+state.roster.length+'명입니다.');if(c.dups.length)out.push('두 곳에 든 학생: '+c.dups.map(id=>name(id)).join(', '));if(c.unknown.length)out.push('명단에 없는 번호: '+c.unknown.join(', '));
+ $('#freeStudents').innerHTML=c.missing.map(id=>'<option value="'+esc(id)+'">'+esc(name(id))+'</option>').join('');
+ return out.map(x=>'<div class="warn">'+esc(x)+'</div>').join('')+(c.missing.length?'<div class="note"><b>아직 맡지 않은 학생 '+c.missing.length+'명</b> '+esc(c.missing.map(id=>id+' '+name(id)).join(', '))+'</div>':'')}
+function assignmentTable(type){let R=type==='roles',f=(i,k)=>'onchange="editItem(\''+type+'\','+i+',\''+k+'\',this.value)"';return '<div class="jobs">'+allocation(type).map((x,i)=>'<article class="job'+(x.ids.length&&x.ids.length!==x.count?' off':'')+'">'+
+ '<div class="top"><input class="ttl" aria-label="이름" value="'+esc(x.title)+'" '+f(i,'title')+'><input type="number" min="0" max="60" aria-label="정원" value="'+x.count+'" '+f(i,'count')+'>명<button class="x" aria-label="'+esc(x.title)+' 삭제" onclick="removeItem(\''+type+'\','+i+')">×</button></div>'+
+ '<div class="chips who">'+x.ids.map((id,j)=>'<span class="chip">'+esc(id+' '+name(id))+'<button aria-label="'+esc(name(id))+' 빼기" onclick="dropId(\''+type+'\','+i+','+j+')">×</button></span>').join('')+'<input list="freeStudents" aria-label="'+esc(x.title)+'에 넣을 번호" placeholder="번호 추가" onchange="addIds(\''+type+'\','+i+',this.value)"></div>'+
+ '<textarea rows="2" aria-label="하는 일" '+f(i,'task')+'>'+esc(x.task)+'</textarea>'+
+ (R?'<details><summary>팀과 관찰 포인트</summary><div class="field"><label>팀</label><input value="'+esc(x.group)+'" '+f(i,'group')+'></div><div class="field"><label>관찰 포인트 (교사용)</label><textarea rows="2" '+f(i,'evidence')+'>'+esc(x.evidence||'')+'</textarea></div></details>':'')+'</article>').join('')+'</div>'}
+function addIds(t,i,v){let ids=parseIds(v).filter(x=>studentIds().includes(x));if(!ids.length)return toast('명단에 있는 번호를 넣으세요.');snap(t);let arr=allocation(t);arr.forEach(x=>x.ids=x.ids.filter(id=>!ids.includes(id)));arr[i].ids.push(...uniq(ids));render()}
+function dropId(t,i,j){snap(t);allocation(t)[i].ids.splice(j,1);render()}
+function editItem(t,i,k,v){snap(t);allocation(t)[i][k]=k==='count'?Math.max(0,Math.min(60,Math.floor(+v||0))):k==='ids'?parseIds(v):v;if(k==='ids'||k==='count')render();else persist()}
+function removeItem(t,i){snap(t);allocation(t).splice(i,1);render();toast('항목을 지웠습니다. 되돌리기로 복구할 수 있습니다.')}
+function addItem(t){snap(t);allocation(t).push({group:t==='roles'?'기타':'',title:'새 항목',count:1,task:'',evidence:'',ids:[]});render()}
+function assign(t,random){let arr=allocation(t);snap(t);let p=random?shuffle(studentIds()):studentIds();arr.forEach(x=>x.ids=p.splice(0,x.count));render();if(p.length)toast(p.length+'명이 남았습니다. 정원을 늘리세요.')}
+
+/* ───────── 청소 · 칠판 순환 ───────── */
+/* v0.6 방식(1주기만, 기록 재현용) */
+function rotationGroups(clean=state.clean,roster=state.roster){let all=roster.map(x=>x.id),ids=clean.rotationIds?.length?clean.rotationIds.filter(x=>all.includes(x)):all;ids=uniq(ids);if(!ids.length)return[];let start=((Number(clean.rotationStart)||0)%ids.length+ids.length)%ids.length;ids=[...ids.slice(start),...ids.slice(0,start)];let groups=[];for(let i=0;i<ids.length;i+=clean.rotationSize)groups.push(ids.slice(i,i+clean.rotationSize));return groups}
+function rotationScheduleLegacy(clean,roster){let g=rotationGroups(clean,roster),date=new Date((clean.rotationStartDate||'')+'T00:00:00Z'),skip=new Set(dateList(clean.rotationSkipDates)),out=[];for(let i=0;i<g.length;i++){let label='날짜 미설정';if(!isNaN(date)){while(date.getUTCDay()===0||date.getUTCDay()===6||skip.has(ymd(date)))date.setUTCDate(date.getUTCDate()+1);label=ymd(date);date.setUTCDate(date.getUTCDate()+1)}out.push({n:i+1,date:label,ids:g[i]})}return out}
+/* v0.7: 시작일~종료일의 등교일마다 순환, 끝나면 처음부터 이어서. 연기일은 같은 조가 다음 등교일로 */
+function rotationOrder(clean=state.clean,roster=state.roster){let all=sortedRoster(roster).map(x=>x.id),ids=clean.rotationIds?.length?clean.rotationIds.filter(x=>all.includes(x)):all;return uniq(ids)}
+function rotationSchedule(clean=state.clean,roster=state.roster){
+ let ids=rotationOrder(clean,roster),n=ids.length,size=Math.max(1,Number(clean.rotationSize)||2),start=pd(clean.rotationStartDate),end=pd(clean.rotationEndDate)||(start?pd(monthEnd(ymd(start).slice(0,7))):null);
+ let skip=new Set(dateList(clean.rotationSkipDates)),delay=new Set(dateList(clean.rotationDelayDates)),out=[],p=((Number(clean.rotationStart)||0)%Math.max(1,n)+n)%Math.max(1,n),k=0;
+ if(!n||!start||!end||end<start)return{rows:[],next:p,days:0};
+ for(let d=new Date(start);d<=end&&out.length<80;d.setUTCDate(d.getUTCDate()+1)){let w=d.getUTCDay(),s=ymd(d);if(w===0||w===6||skip.has(s))continue;let g=Array.from({length:Math.min(size,n)},(_,j)=>ids[(p+j)%n]);let dl=delay.has(s);out.push({n:++k,date:s,ids:g,delayed:dl});if(!dl)p=(p+g.length)%n}
+ return{rows:out,next:p,days:out.length}}
+function cleanView(){let c=state.clean,sch=rotationSchedule(),skips=dateList(c.rotationSkipDates),delays=dateList(c.rotationDelayDates),ord=rotationOrder(),cycle=Math.ceil(ord.length/c.rotationSize);
+ return head('청소','구역은 달마다 한 칸씩 돌고, 칠판은 등교일마다 차례로 맡습니다.',outBtns('clean'))+
+ '<div class="card"><div class="ct"><h2>'+esc(mLabel(c.month))+' 청소구역</h2><div class="bar"><input type="month" aria-label="기준 월" value="'+esc(c.month)+'" onchange="if(this.value)setC(\'month\',this.value)">'+btn('다음 달로 순환','rotateCleaning()','primary')+'</div></div>'+
+ '<div class="bar" style="margin-bottom:6px">'+btn('담당 뽑기',"assign('clean',true)")+btn('번호순',"assign('clean',false)")+btn('구역 추가',"addItem('clean')")+undoBtn('clean')+'</div>'+checkHTML(c.areas)+assignmentTable('clean')+'</div>'+
+ '<div class="card"><div class="ct"><h2>칠판 닦기 순환</h2><span class="pill">등교일 '+sch.days+'일, 한 바퀴 '+cycle+'일</span></div>'+
+ '<div class="grid3"><div class="field"><label>시작일</label><input type="date" value="'+esc(c.rotationStartDate)+'" onchange="setC(\'rotationStartDate\',this.value)"></div><div class="field"><label>종료일 (비우면 그 달 말일)</label><input type="date" value="'+esc(c.rotationEndDate)+'" onchange="setC(\'rotationEndDate\',this.value)"></div><div class="field"><label>하루 인원</label><select onchange="setC(\'rotationSize\',+this.value)">'+[2,3,4,5].map(n=>'<option value="'+n+'" '+(c.rotationSize===n?'selected':'')+'>'+n+'명 1조</option>').join('')+'</select></div></div>'+
+ '<div class="bar" style="margin-top:10px"><label class="inline">첫 담당 <select onchange="setC(\'rotationStart\',+this.value)">'+ord.map((id,i)=>'<option value="'+i+'" '+(((c.rotationStart%ord.length)+ord.length)%ord.length===i?'selected':'')+'>'+esc(id+' '+name(id))+'</option>').join('')+'</select></label><span class="muted" style="font-size:13px">다음 달로 순환하면 이어지는 번호부터 자동 시작</span></div>'+
+ '<div class="grid2" style="margin-top:12px"><div><div class="field"><label>쉬는 날 (토·일은 자동으로 뺍니다)</label><div class="bar"><input type="date" id="skipDate"><input id="skipLabel" placeholder="사유 (선택)" style="width:130px">'+btn('추가','addSkip()')+'</div></div><div class="chips" style="margin-top:6px">'+(skips.length?skips.map(d=>'<span class="chip">'+md(d)+(c.skipLabels[d]?' '+esc(c.skipLabels[d]):'')+'<button aria-label="제외일 삭제" onclick="removeDate(\'rotationSkipDates\',\''+d+'\')">×</button></span>').join(''):'<small>없음</small>')+'</div><div class="bar" style="margin-top:6px">'+btn('이 달 고정 공휴일 넣기','addFixedHolidays()','ghost')+'</div><small>설날·추석·석가탄신일·대체공휴일·개교기념일은 학사일정을 보고 직접 넣으세요.</small></div>'+
+ '<div><div class="field"><label>결석한 날 (그날 조가 다음 등교일에 맡습니다)</label><div class="bar"><input type="date" id="delayDate">'+btn('연기','addDelay()')+'</div></div><div class="chips" style="margin-top:6px">'+(delays.length?delays.map(d=>'<span class="chip">'+md(d)+' 연기<button aria-label="연기 취소" onclick="removeDate(\'rotationDelayDates\',\''+d+'\')">×</button></span>').join(''):'<small>없음</small>')+'</div><small>연기한 날 이후 순번이 하루씩 밀려 누구도 빠지지 않습니다.</small></div></div>'+
+ '<div class="rota">'+(sch.rows.length?sch.rows.map(r=>'<div class="'+(r.delayed?'late':r.date===today()?'now':'')+'"><small>'+md(r.date)+(r.delayed?' 결석, 다음 날로':'')+'</small>'+esc(r.ids.map(id=>name(id)).join(' · '))+'</div>').join(''):'<p class="muted">시작일을 정하세요.</p>')+'</div></div>'}
+function addSkip(){let d=$('#skipDate').value,l=$('#skipLabel').value.trim();if(!d)return toast('날짜를 고르세요.');snap('clean');let c=state.clean;c.rotationSkipDates=uniq([...dateList(c.rotationSkipDates),d]).sort().join(', ');if(l)c.skipLabels[d]=l.slice(0,20);render()}
+function addDelay(){let d=$('#delayDate').value;if(!d)return toast('날짜를 고르세요.');snap('clean');let c=state.clean;c.rotationDelayDates=uniq([...dateList(c.rotationDelayDates),d]).sort().join(', ');render()}
+function removeDate(f,d){snap('clean');let c=state.clean;c[f]=dateList(c[f]).filter(x=>x!==d).join(', ');if(f==='rotationSkipDates')delete c.skipLabels[d];render()}
+const FIXED_HOL={'01-01':'신정','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절'};
+function addFixedHolidays(){snap('clean');let c=state.clean,m=(c.rotationStartDate||c.month+'-01').slice(0,7),add=Object.entries(FIXED_HOL).filter(([k])=>k.startsWith(m.slice(5))).map(([k,v])=>{let d=m.slice(0,4)+'-'+k;c.skipLabels[d]=v;return d});if(!add.length)return toast('이 달에는 고정 공휴일이 없습니다. 대체공휴일은 직접 확인하세요.');c.rotationSkipDates=uniq([...dateList(c.rotationSkipDates),...add]).sort().join(', ');render();toast(add.length+'일 추가 · 대체공휴일은 학사일정으로 확인하세요.')}
+function rotateCleaning(){let c=state.clean,ids=c.areas.flatMap(x=>x.ids);if(ids.length!==state.roster.length||uniq(ids).length!==ids.length||ids.some(x=>!studentIds().includes(x)))return toast('먼저 모든 학생을 한 번씩 구역에 배정하세요.');
+ ask((confirmed('clean')?'':'이번 달 청소구역을 아직 확정하지 않았습니다.\n')+mLabel(c.month)+' 담당을 한 구역씩 옮기고, 칠판 순번을 이어서 '+mLabel(monthShift(c.month,1))+'로 넘길까요?',()=>{snap('clean');
+ let next=rotationSchedule().next,offset=Math.max(1,c.areas[0]?.count||1);ids=[...ids.slice(offset),...ids.slice(0,offset)];c.areas.forEach(x=>x.ids=ids.splice(0,x.count));
+ c.month=monthShift(c.month,1);c.rotationStart=next;let d=pd(c.month+'-01');while(d.getUTCDay()===0||d.getUTCDay()===6)d.setUTCDate(d.getUTCDate()+1);c.rotationStartDate=ymd(d);c.rotationEndDate='';
+ let keep=x=>x.slice(0,7)>=c.month;c.rotationSkipDates=dateList(c.rotationSkipDates).filter(keep).join(', ');c.rotationDelayDates='';render();toast(mLabel(c.month)+' 초안을 만들었습니다. 쉬는 날을 확인하세요.')},'다음 달로')}
+
+/* ───────── 1인 1역 ───────── */
+function roleFor(id){return state.roles.items.filter(r=>r.ids.includes(id)).map(r=>r.title).join(', ')||'미배정'}
+function rolesView(){let r=state.roles,rec=recRoles(state.roster.length);return head('1인 1역','학기 초에 한 번 정합니다. 관찰 포인트는 교사만 봅니다.',outBtns('roles'))+
+ '<div class="card"><div class="ct"><div class="bar"><label class="inline">학기 <select onchange="snap(\'roles\');state.roles.semester=this.value;render()"><option value="1" '+(r.semester==='1'?'selected':'')+'>1학기</option><option value="2" '+(r.semester==='2'?'selected':'')+'>2학기</option></select></label>'+btn('담당 뽑기',"assign('roles',true)")+btn('번호순',"assign('roles',false)")+btn('역할 추가',"addItem('roles')")+undoBtn('roles')+'</div><label class="inline"><input type="checkbox" '+(r.showEvidence?'checked':'')+' onchange="state.roles.showEvidence=this.checked;persist()"> 교사용 출력에 관찰 포인트 표시</label></div>'+checkHTML(r.items)+assignmentTable('roles')+'</div>'+
+ '<div class="card"><details><summary>2027 추천 구성 보기 · '+state.roster.length+'명 기준 '+rec.length+'개 역할</summary><p class="muted" style="margin:8px 0">기준: 실제 할 일이 있는가 · 담임 업무가 줄어드는가 · 결과를 관찰할 수 있는가. 대의원은 학교 규정상 반장·부반장이 겸하는 경우가 많아 별도 역할에서 뺐고, 청소지원은 청소구역과 겹쳐 뺐습니다. 개인정보 확인·학생 통제·갈등 중재·시설 수리는 학생 업무에 넣지 않았습니다.</p><div class="tw"><table><tr><th>팀</th><th>역할</th><th class="num">인원</th><th>하는 일</th><th>관찰 포인트</th></tr>'+rec.map(x=>'<tr><td>'+esc(x.group)+'</td><td><b>'+esc(x.title)+'</b></td><td class="num">'+x.count+'</td><td>'+esc(x.task)+'</td><td class="muted">'+esc(x.evidence)+'</td></tr>').join('')+'</table></div><div class="bar" style="margin-top:10px">'+btn('추천 구성을 새 초안으로 적용','applyRec()','primary')+'<small>현재 배정은 먼저 기록 보관함에 자동 보관한 뒤 바꿉니다.</small></div></details></div>'+
+ '<div class="card"><h2>점검은 학기 말 한 번</h2><p class="muted" style="margin-top:6px">매달 점검표 대신, 평소에는 관찰 포인트를 보며 구두로 확인하고 학기 말에 Notion 폼(3분)으로 한 번 받습니다. 학생 응답은 참고자료이며 기록은 담임이 확인한 활동만 씁니다. '+btn('폼 설계 보기',"go('notion')",'ghost')+'</p></div>'}
+function applyRec(){let r=state.roles;ask('추천 구성으로 바꿀까요? 담당자는 비워집니다.\n지금 배정은 먼저 기록 보관함에 넣어 둡니다.',()=>{snap('roles');if(r.items.some(x=>x.ids.length))state.history.unshift({...current('roles'),id:newId(),note:'추천 구성 적용 전 자동 보관'});r.items=recRoles(state.roster.length);render();toast('추천 구성을 적용했습니다. 담당자를 배정하세요.')},'바꾸기')}
+
+/* ───────── 기록 (스냅샷) ───────── */
+const newId=()=>Date.now()+'-'+Math.random().toString(36).slice(2,8);
+function current(t){return{type:t,period:periodOf(t),year:state.year,className:state.className,motto:state.motto,roster:clone(state.roster),data:t==='clean'?{...clone(state.clean),rotationUnit:'일',rotationAlgo:'v07'}:t==='time'?clone(state.time):clone(state[t]),timetable:t==='seat'?clone(state.time):null,date:new Date().toISOString()}}
+function saveRecord(t){if((t==='seat'||t==='clean')&&!state[t].month)return toast('기준 월을 정하세요.');let warning='';if(t==='seat'){let k=seatStats();if(k.dup.length||k.unknown.length||k.mis.length)warning='자리가 없거나 겹친 학생이 있습니다.\n'}if(t==='clean'||t==='roles'){let c=assignmentCheck(allocation(t));if(c.dups.length||c.unknown.length||c.missing.length||c.over.length)warning='배정하지 않았거나 정원이 맞지 않는 항목이 있습니다.\n'}let again=confirmed(t)?'이 기간 기록이 이미 있습니다. 하나 더 보관합니다.\n':'';let per=periodOf(t);ask(warning+again+(/^\d{4}-\d{2}$/.test(per)?mLabel(per):per)+' '+labels[t]+' 기록을 보관할까요?\n보관한 기록은 바뀌지 않으며 언제든 다시 인쇄할 수 있습니다.',()=>{state.history.unshift({...current(t),id:newId()});render();toast('기록 보관함에 넣었습니다.')},'보관')}
+let histFilter='all';
+function historyView(){let h=state.history.filter(x=>histFilter==='all'||x.type===histFilter);return head('기록 보관함','확정한 날의 명단과 배치를 그대로 보관합니다.',btn('백업 파일 저장','backup()'))+'<section class="card"><div class="chips">'+[['all','전체'],...Object.entries(labels)].map(([k,v])=>'<button class="chip'+(histFilter===k?' on':'')+'" onclick="histFilter=\''+k+'\';render()">'+v+'</button>').join('')+'</div>'+(h.length?h.map(x=>'<div class="task"><div class="grow"><b>'+esc(/^\d{4}-\d{2}$/.test(x.period)?mLabel(x.period):x.period)+' '+esc(labels[x.type])+(x.note?' <span class="pill warn">'+esc(x.note)+'</span>':'')+'</b><small>'+esc(x.className)+' '+x.roster.length+'명, '+esc(new Date(x.date).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'}))+' 보관</small></div><div class="bar">'+btn('보기·인쇄',"pvRecord='"+x.id+"';openPreview()")+btn('다시 편집하기',"restoreRecord('"+x.id+"')")+'</div></div>').join(''):'<p class="muted" style="padding:32px 0;text-align:center">아직 기록이 없습니다. 자리표나 청소 탭에서 [확정해서 보관]을 누르세요.</p>')+'</section>'}
+function restoreRecord(id){let h=state.history.find(x=>x.id===id);if(!h)return;if(JSON.stringify(h.roster)!==JSON.stringify(state.roster))return toast('지금 명단과 기록 당시 명단이 다릅니다. 인쇄는 할 수 있으며, 다시 편집하려면 명단을 먼저 맞추세요.');ask('편집 중인 '+labels[h.type]+' 내용을 이 기록으로 바꿀까요?\n기록 자체는 그대로 남습니다.',()=>{if(h.type==='seat')snap('time');snap(h.type);if(h.type==='time'){state.time=normalizeTime(h.data);syncTimetableBank()}else{state[h.type]=clone(h.data);if(h.type==='seat'&&h.timetable){state.time=normalizeTime(h.timetable);syncTimetableBank()}if(h.type!=='time')migrate(state)}go(h.type)},'바꾸기')}
+
+/* ───────── A4 출력물 (인쇄·미리보기·JPG·교실 공통) ───────── */
+/* opts.audience: teacher | classroom, opts.nameMode: name | mask | number, opts.view: teacher | student */
+function dispName(id,h,o){let n=findName(id,h.roster);if(!id)return '';if(!n)return '미등록';if(o.audience==='classroom'){if(o.nameMode==='number')return '';if(o.nameMode==='mask')return maskName(n)}return n}
+function shHead(h,title,sub){return '<div class="sh-head"><div class="t">'+esc(h.className)+'<span>'+title+(sub?' · '+esc(sub):'')+'</span></div><div class="m">'+esc(h.motto||'')+'</div></div>'}
+const shFoot=h=>'<div class="sh-foot"><span>Happy GEO 학급경영실</span><span>'+esc(h.year)+'학년도 · '+esc(/^\d{4}-\d{2}$/.test(h.period)?mLabel(h.period):h.period)+' · 출력 '+esc(today())+'</span></div>';
+function ttTable(t,kind){let n=normalizeTime(t),v=kind==='teacher'?n.teacherValues:n.values,c=tints(v);return '<table><tr><th></th>'+[...'월화수목금'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+v.map((r,i)=>'<tr><th>'+(i+1)+'</th>'+r.map(x=>'<td'+(x?' style="background:'+c(x)[0]+'"':'')+'>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>'}
+function ttPair(t,legacy){let n=normalizeTime(t);return '<div class="tt2"><div class="tt"><h3>'+n.semester+'학기 학급 시간표</h3>'+ttTable(n,'class')+'</div><div class="tt teacher"><h3>'+n.semester+'학기 담임 시간표'+(legacy?' (당시 미등록)':'')+'</h3>'+ttTable(n,'teacher')+'</div></div>'}
+function seatSheet(h,o){let d=h.data,cols=d.cols,rows=d.rows,cells=d.cells.map((c,i)=>({...c,i}));
+ let view=o.view==='student'?'student':(d.desk==='top'&&!o.view?'legacyTop':'teacher'),g=seatGrid(cols,rows,d.pair,view==='student','5mm');if(view==='student')cells=[...cells].reverse();
+ let numOnly=o.audience==='classroom'&&o.nameMode==='number';
+ let grid='<div class="sh-seats" style="grid-template-columns:'+g.cols+';grid-template-rows:repeat('+rows+',minmax(0,1fr))">'+cells.map(c=>{let p=' style="'+g.pos(c.i)+'"';return c.off?'<div class="sh-seat off"'+p+'></div>':!c.id?'<div class="sh-seat empty"'+p+'></div>':numOnly?'<div class="sh-seat num"'+p+'><b>'+esc(c.id)+'</b></div>':'<div class="sh-seat"'+p+'><i>'+esc(c.id)+'</i><b>'+esc(dispName(c.id,h,o))+'</b></div>'}).join('')+'</div>';
+ let desk='<div class="sh-desk">교탁</div>',orient=view==='student'?'<div class="sh-orient"><span>칠판을 볼 때 왼쪽</span><span>칠판을 볼 때 오른쪽</span></div>':'<div class="sh-orient"><span>교사의 왼쪽</span><span>교사의 오른쪽</span></div>';
+ let seatBlock=view==='teacher'?orient+grid+desk:desk+grid+orient;
+ let showSide=o.audience==='teacher'||!numOnly,legacy=h.timetable&&!Array.isArray(h.timetable.teacherValues);
+ let ros=sortedRoster(h.roster),rc=ros.length>30?2:1;
+ let side=showSide?'<aside class="cs-side"><div class="happy">행복해지리</div><div class="ros-h"><span>번호순 명렬표</span><span>'+ros.length+'명</span></div><div class="ros" style="grid-template-columns:repeat('+rc+',minmax(0,1fr))">'+ros.map(x=>'<div><span>'+esc(x.id)+'</span><b>'+esc(dispName(x.id,h,o))+'</b></div>').join('')+'</div>'+(o.audience==='teacher'?'<div class="memo"><h4>담임 메모 · 교사용</h4><div class="lines">'+esc(String(d.memo||''))+'</div></div>':'')+'</aside>':'';
+ let tt=(o.audience==='teacher'||o.withTime)&&h.timetable?ttPair(h.timetable,legacy):'';
+ return shHead(h,'자리표',mLabel(h.period)+(view==='student'?' · 학생 시점':''))+'<div class="cs'+(showSide?'':' nosd')+'"><section class="cs-main">'+seatBlock+tt+'</section>'+side+'</div>'+shFoot(h)}
+function cleanSheet(h,o){let d=h.data,legacy=d.rotationAlgo!=='v07',rows=legacy?rotationScheduleLegacy(d,h.roster).map(r=>({...r,legacyDate:r.date})):rotationSchedule(d,h.roster).rows,nm=ids=>ids.map(id=>o.audience==='classroom'&&o.nameMode==='number'?id:id+' '+dispName(id,h,o)).join(' · ');
+ let area='<table class="ctab"><tr><th style="width:24%">구역</th><th style="width:8%;text-align:center">인원</th><th style="width:30%">담당</th><th>하는 일</th></tr>'+d.areas.map(a=>'<tr><td><b>'+esc(a.title)+'</b></td><td style="text-align:center">'+a.count+'</td><td>'+esc(nm(a.ids))+'</td><td>'+esc(a.task)+'</td></tr>').join('')+'</table>';
+ let half=Math.ceil(rows.length/2),col=arr=>'<div>'+arr.map(r=>{let w=!legacy&&pd(r.date)?.getUTCDay()===1;return '<div class="'+(r.delayed?'dl ':'')+(w?'wk':'')+'"><span>'+r.n+'일차 · '+(md(r.date)||esc(r.date))+'</span><b>'+esc(nm(r.ids))+(r.delayed?' (연기)':'')+'</b></div>'}).join('')+'</div>';
+ let skips=dateList(d.rotationSkipDates).filter(x=>!rows.length||(x>=rows[0].date&&x<=(d.rotationEndDate||monthEnd(rows[0].date.slice(0,7))))),lab=d.skipLabels||{};
+ return shHead(h,'청소구역',mLabel(h.period))+'<div class="sec" style="margin-top:0"><h2>청소구역 <small>매일 종례 후</small></h2>'+area+'</div>'+
+ '<div class="sec"><h2>칠판 닦기 순환 <small>'+(legacy?'v0.6 기록':d.rotationSize+'명 1조 · 등교일 '+rows.length+'일')+'</small></h2><div class="rot">'+col(rows.slice(0,half))+col(rows.slice(half))+'</div><p class="fine">수업 후 칠판 지우기 · 지우개와 분필(마커) 정리. 토·일'+(skips.length?', '+skips.map(x=>md(x)+(lab[x]?' '+esc(lab[x]):'')).join(', '):'')+' 제외. 결석하면 다음 등교일로 연기하고 순번은 하루씩 밀립니다.</p></div>'+shFoot(h)}
+function rolesSheet(h,o){let d=h.data,ev=o.audience==='teacher'&&d.showEvidence,groups=uniq(d.items.map(x=>x.group||'기타')),nm=ids=>ids.map(id=>o.audience==='classroom'&&o.nameMode==='number'?id:id+' '+dispName(id,h,o)).join(' · ');
+ return shHead(h,'1인 1역',h.period)+'<div class="sec" style="margin-top:0"><table class="rtab"><tr><th style="width:20%">역할</th><th style="width:7%;text-align:center">인원</th><th style="width:25%">담당</th><th>하는 일</th></tr>'+groups.map(g=>'<tr class="g"><td colspan="4">'+esc(g)+'</td></tr>'+d.items.filter(x=>(x.group||'기타')===g).map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td style="text-align:center">'+x.count+'</td><td>'+esc(nm(x.ids))+'</td><td>'+esc(x.task)+(ev&&x.evidence?'<span class="ev">관찰: '+esc(x.evidence)+'</span>':'')+'</td></tr>').join('')).join('')+'</table><p class="fine">맡은 일을 못 하게 되면 같은 팀 친구에게 부탁하고 담임 선생님께 알립니다. 학기 말에 내가 한 일을 짧게 돌아봅니다.</p></div>'+shFoot(h)}
+function timeSheet(h){let legacy=!Array.isArray(h.data.teacherValues),n=normalizeTime(h.data),rows=Math.max(n.periods,n.teacherPeriods)+1;return shHead(h,'시간표',h.period)+'<div class="big-tt" style="--h:'+(150/rows).toFixed(1)+'mm">'+ttPair(h.data,legacy)+'</div>'+shFoot(h)}
+const isLand=t=>t==='seat'||t==='time';
+function sheetHTML(h,o={audience:'teacher'}){let body=h.type==='seat'?seatSheet(h,o):h.type==='clean'?cleanSheet(h,o):h.type==='roles'?rolesSheet(h,o):timeSheet(h);return '<div class="sheet '+(isLand(h.type)?'land':'port')+'" data-type="'+h.type+'"><div class="fit">'+body+'</div></div>'}
+/* 내용이 넘치면 한 장에 맞도록 축소. 화면·인쇄·JPG가 같은 배율을 씀 */
+function fitSheet(sh){let f=sh.querySelector('.fit');if(!f)return 1;f.style.transform='';f.style.width='100%';f.style.height='100%';let W=sh.clientWidth,H=sh.clientHeight,s=1;for(let k=0;k<4;k++){let need=f.scrollHeight,needW=f.scrollWidth;let ns=Math.min(1,H/need,W/needW);if(Math.abs(ns-s)<.005&&need<=H/s+1)break;s=Math.max(.5,ns);f.style.width=(W/s)+'px';f.style.height=(H/s)+'px'}if(s<1)f.style.transform='scale('+s+')';else{f.style.width='100%';f.style.height='100%'}sh.dataset.fit=s.toFixed(2);return s}
+function stageSheets(html){let st=$('#stage');st.innerHTML=html;let r=[...st.querySelectorAll('.sheet')].map(fitSheet);return r}
+
+/* 인쇄 / PDF */
+function printSheets(html,land){$('#pageStyle').textContent='@page{size:A4 '+(land?'landscape':'portrait')+';margin:10mm}';stageSheets(html);let pa=$('#printArea');pa.innerHTML=$('#stage').innerHTML;$('#stage').innerHTML='';setTimeout(()=>window.print(),30)}
+function printItem(h,o={audience:'teacher'}){printSheets(sheetHTML(h,o),isLand(h.type))}
+function printCurrent(t){printItem(current(t))}function printRecord(id){let h=state.history.find(x=>x.id===id);if(h)printItem(h)}
+
+/* JPG: 같은 출력 HTML을 이미지로 (외부 라이브러리 없음) */
+function fileName(h,ext,tag=''){return 'HappyGEO_'+labels[h.type].replace(/[·]/g,'_')+'_'+h.period.replace(/[^0-9가-힣a-zA-Z-]/g,'_')+tag+'.'+ext}
+async function sheetToJpg(h,o){let html=sheetHTML(h,o);stageSheets(html);let sh=$('#stage .sheet'),W=sh.offsetWidth,H=sh.offsetHeight,scale=2.6;
+ let x=new XMLSerializer().serializeToString(sh);let css=$('#sheetCSS').textContent;
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+css.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</style>'+x+'</div></foreignObject></svg>';
+ $('#stage').innerHTML='';
+ let img=new Image();img.decoding='sync';await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+ let cv=document.createElement('canvas');let M=Math.round(W*.03);cv.width=Math.round((W+2*M)*scale);cv.height=Math.round((H+2*M)*scale);let ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.scale(scale,scale);ctx.drawImage(img,M,M,W,H);
+ return await new Promise((ok,no)=>{try{cv.toBlob(b=>b?ok(b):no(Error('blob')),'image/jpeg',.93)}catch(e){no(e)}})}
+async function jpgItem(h,o={audience:'teacher'},tag=''){try{let b=await sheetToJpg(h,o);download(b,fileName(h,'jpg',tag))}catch(e){toast('이 브라우저에서는 JPG 변환이 막혔습니다. [인쇄·PDF]로 저장하세요.')}}
+function jpgCurrent(t){jpgItem(current(t))}function jpgRecord(id){let h=state.history.find(x=>x.id===id);if(h)jpgItem(h)}
+function download(blob,filename){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+
+/* ───────── 오른쪽 미리보기 ───────── */
+let pvOpen=false,pvRecord='',pvReq=false;
+function requestPreview(){if(pvReq)return;pvReq=true;setTimeout(()=>{pvReq=false;refreshPreview()},60)}
+function openPreview(){pvOpen=true;refreshPreview();$('#pvClose')?.focus()}
+function closePreview(){pvOpen=false;refreshPreview()}
+function previewItem(){if(['seat','time','clean','roles'].includes(page))return current(page);if(page==='history')return state.history.find(x=>x.id===pvRecord)||state.history[0]||null;return null}
+function refreshPreview(){let pane=$('#preview'),h=pvOpen?previewItem():null;pane.hidden=!h;if(!h){pane.innerHTML='';return}
+ let rec=page==='history',f=n=>rec?n+"Record('"+h.id+"')":n+"Current('"+h.type+"')";
+ pane.innerHTML='<div class="pv-top"><b>'+labels[h.type]+' A4 '+(isLand(h.type)?'가로':'세로')+'</b><div class="bar">'+btn('인쇄·PDF',f('print'),'primary')+btn('이미지 저장',f('jpg'))+'<button id="pvClose" onclick="closePreview()">닫기</button></div></div><div class="pv-scroll" id="pvScroll"><div class="pv-page" id="pvPage">'+sheetHTML(h)+'</div></div><div class="pv-foot" id="pvFoot"></div>';
+ sizePreview()}
+function sizePreview(){let pg=$('#pvPage'),sc=$('#pvScroll');if(!pvOpen||!pg||!sc)return;let sh=pg.querySelector('.sheet');sh.style.transform='';let fit=fitSheet(sh),W=sh.offsetWidth,H=sh.offsetHeight,pad=10,mm=W/(isLand(sh.dataset.type)?276:188),pw=W+2*pad*mm,ph=H+2*pad*mm,s=Math.min(1.6,(sc.clientWidth-32)/pw);if(window.innerWidth>760)s=Math.min(s,Math.max(.6,(sc.clientHeight-32)/ph));pg.style.width=pw*s+'px';pg.style.height=ph*s+'px';sh.style.position='absolute';sh.style.left=pad*mm*s+'px';sh.style.top=pad*mm*s+'px';sh.style.transformOrigin='0 0';sh.style.transform='scale('+s+')';
+ $('#pvFoot').innerHTML=fit<1?'<span class="fitbad">내용이 많아 '+Math.round(fit*100)+'%로 줄여 한 장에 맞췄습니다.</span>':'한 장에 맞습니다.'}
+window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(sizePreview,120)});
+
+/* ───────── 교실 화면 · 교실 게시 파일 (담임 메모 항상 제외) ───────── */
+let roomOpt={nameMode:'number',view:'student',withTime:true};
+function roomOpts(){return{audience:'classroom',nameMode:roomOpt.nameMode,view:roomOpt.view,withTime:roomOpt.withTime}}
+function forRoom(t){let h=current(t);if(t==='seat'){h.data=clone(h.data);delete h.data.memo}return h}
+function showRoom(t){let h=forRoom(t),body=$('#roomBody');$('#roomTitle').textContent=labels[t]+' 교실 화면';body.innerHTML='<div id="roomSheet" style="position:relative">'+sheetHTML(h,roomOpts())+'</div>';$('#room').hidden=false;fitRoom();$('#roomClose').focus()}
+function fitRoom(){let wrap=$('#roomSheet');if(!wrap)return;let sh=wrap.querySelector('.sheet');sh.style.transform='';fitSheet(sh);let b=$('#roomBody'),s=Math.min((b.clientWidth-72)/sh.offsetWidth,(b.clientHeight-72)/sh.offsetHeight);s=Math.max(.3,s);sh.style.transformOrigin='0 0';sh.style.transform='scale('+s+')';wrap.style.width=sh.offsetWidth*s+'px';wrap.style.height=sh.offsetHeight*s+'px';sh.style.position='absolute';sh.style.boxShadow='0 0 0 20px #fff,0 10px 40px 18px #0002';wrap.style.margin='20px'}
+function roomFull(){let r=$('#room');(r.requestFullscreen?.()||Promise.resolve()).then(()=>setTimeout(fitRoom,150)).catch(()=>{})}
+function closeRoom(){if(document.fullscreenElement)document.exitFullscreen?.();$('#room').hidden=true;$('#roomBody').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#room').hidden)closeRoom();else if(pvOpen)closePreview();else if(sel!==null||hold){sel=null;hold='';if(page==='seat')refreshSeatCells()}});
+window.addEventListener('resize',()=>{if(!$('#room').hidden)fitRoom()});
+document.addEventListener('fullscreenchange',()=>setTimeout(fitRoom,120));
+let roomPick={seat:true,clean:true,roles:true,time:false};
+function roomView(){let nm=roomOpt.nameMode;return head('교실 게시','교실 PC에서 편집 화면을 열지 않고 보여 줄 자료만 따로 만듭니다.')+
+ '<div class="card"><h2>표시 방식</h2><div class="grid3" style="margin-top:8px"><div class="field"><label>학생 이름</label><select onchange="roomOpt.nameMode=this.value;render()">'+[['number','번호만 (기본)'],['mask','가운데 가림 (김○늘)'],['name','실명 (학교 승인 환경에서만)']].map(([v,t])=>'<option value="'+v+'" '+(nm===v?'selected':'')+'>'+t+'</option>').join('')+'</select></div><div class="field"><label>자리표 방향</label><select onchange="roomOpt.view=this.value;render()"><option value="student" '+(roomOpt.view==='student'?'selected':'')+'>학생 시점 (교탁이 위)</option><option value="teacher" '+(roomOpt.view==='teacher'?'selected':'')+'>교사 시점 (교탁이 아래)</option></select></div><div class="field"><label>자리표에 시간표</label><select onchange="roomOpt.withTime=this.value===\'1\';render()"><option value="1" '+(roomOpt.withTime?'selected':'')+'>학급·담임 시간표 포함</option><option value="0" '+(!roomOpt.withTime?'selected':'')+'>자리표만</option></select></div></div>'+(nm==='name'?'<div class="warn">실명 파일은 학교 승인 저장 공간에만 두고 공개 링크로 공유하지 마세요.</div>':'')+'<div class="note">교실용에는 담임 고정 메모, 관찰 포인트, 백업 정보, 편집 기능이 들어가지 않습니다.</div></div>'+
+ '<div class="card"><h2>바로 보여 주기</h2><p class="muted" style="margin:4px 0 10px">이 기기에서 전체 화면으로 띄웁니다.</p><div class="bar">'+[['seat','자리표'],['clean','청소구역'],['roles','1인 1역'],['time','시간표']].map(([k,v])=>btn(v,"showRoom('"+k+"')")).join('')+'</div></div>'+
+ '<div class="card"><h2>교실 게시 파일 만들기</h2><p class="muted" style="margin:4px 0 10px">고른 자료만 담은 읽기 전용 HTML 한 개를 저장합니다. 교실 PC·iPad에서 열면 탭으로 넘기며 보고 인쇄할 수 있고, 아무것도 저장하지 않습니다.</p><div class="bar">'+[['seat','자리표'],['clean','청소구역'],['roles','1인 1역'],['time','시간표']].map(([k,v])=>'<label class="inline"><input type="checkbox" '+(roomPick[k]?'checked':'')+' onchange="roomPick.'+k+'=this.checked"> '+v+'</label>').join('')+'</div><div class="bar" style="margin-top:10px">'+btn('교실 게시 파일 저장','exportRoom()','primary')+btn('자리표 JPG (교실용)',"jpgItem(forRoom('seat'),roomOpts(),'_교실용')")+btn('청소 JPG (교실용)',"jpgItem(forRoom('clean'),roomOpts(),'_교실용')")+'</div><small>교실용 이미지를 학급 노션에 올려 두면 교실에서 노션만 열어도 됩니다.</small></div>'}
+function exportRoom(sure){let ks=['seat','clean','roles','time'].filter(k=>roomPick[k]);if(!ks.length)return toast('보낼 자료를 하나 이상 고르세요.');if(roomOpt.nameMode==='name'&&!sure)return ask('학생 이름이 그대로 들어간 파일을 만듭니다. 학교 승인 환경에서만 쓰세요. 계속할까요?',()=>exportRoom(true),'만들기');
+ let o=roomOpts(),sheets=ks.map(k=>'<section class="pg" data-land="'+(isLand(k)?1:0)+'" data-k="'+k+'"><div class="wrap">'+sheetHTML(forRoom(k),o)+'</div></section>').join('');
+ let tabs=ks.map((k,i)=>'<button onclick="show('+i+')">'+({seat:'자리표',clean:'청소구역',roles:'1인 1역',time:'시간표'}[k])+'</button>').join('');
+ let css=$('#sheetCSS').textContent+'body{margin:0;background:#cbdccf;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}nav{position:sticky;top:0;display:flex;gap:6px;padding:10px 14px;background:#1d5647;z-index:2;flex-wrap:wrap}nav button{font:inherit;font-weight:700;border:0;border-radius:7px;padding:8px 14px;background:#ffffff22;color:#fff;cursor:pointer}nav button.on{background:#fff;color:#1f5546}nav .sp{flex:1}.pg{display:none;justify-content:center;padding:16px}.pg.on{display:flex}.wrap{position:relative}.sheet{box-shadow:0 0 0 14px #fff,0 8px 30px 12px #0002}.wrap{margin:14px}@page land{size:A4 landscape}@page port{size:A4 portrait}.pg[data-land="1"]{page:land}.pg[data-land="0"]{page:port}@media print{body{background:#fff}nav{display:none}.pg{display:block!important;padding:0;break-after:page}.pg:last-child{break-after:auto}.wrap{margin:0;width:auto!important;height:auto!important}.sheet{transform:none!important;position:static!important;box-shadow:none}}@page{margin:10mm}';
+ let js='var P=document.querySelectorAll(".pg"),B=document.querySelectorAll("nav button[data-t]");function fit(sh){var f=sh.querySelector(".fit");f.style.transform="";f.style.width="100%";f.style.height="100%";var W=sh.clientWidth,H=sh.clientHeight,s=1;for(var k=0;k<4;k++){var ns=Math.min(1,H/f.scrollHeight,W/f.scrollWidth);if(Math.abs(ns-s)<.005)break;s=Math.max(.5,ns);f.style.width=W/s+"px";f.style.height=H/s+"px"}if(s<1)f.style.transform="scale("+s+")"}function size(){P.forEach(function(p){if(!p.classList.contains("on"))return;var w=p.querySelector(".wrap"),sh=w.querySelector(".sheet");sh.style.transform="";fit(sh);var s=Math.min((innerWidth-60)/sh.offsetWidth,(innerHeight-120)/sh.offsetHeight);s=Math.max(.3,s);sh.style.position="absolute";sh.style.transformOrigin="0 0";sh.style.transform="scale("+s+")";w.style.width=sh.offsetWidth*s+"px";w.style.height=sh.offsetHeight*s+"px"})}function show(i){P.forEach(function(p,j){p.classList.toggle("on",i===j)});B.forEach(function(b,j){b.classList.toggle("on",i===j)});size()}addEventListener("resize",size);addEventListener("beforeprint",function(){P.forEach(function(p){var sh=p.querySelector(".sheet");sh.style.transform="";fit(sh)})});addEventListener("afterprint",size);show(0);';
+ let html='<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'+esc(state.className)+' 교실 게시</title><style>'+css+'</style></head><body><nav>'+tabs.replace(/<button /g,'<button data-t="1" ')+'<span class="sp"></span><button onclick="document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()">전체 화면</button><button onclick="print()">인쇄</button></nav>'+sheets+'<script>'+js+'<\/script></body></html>';
+ if(/담임 메모|teacher-memo/.test(html))return toast('안전 점검: 교실용 파일에 담임 메모가 감지되어 저장을 멈췄습니다.');
+ download(new Blob([html],{type:'text/html;charset=utf-8'}),'HappyGEO_교실게시_'+today()+'.html');toast('교실 게시 파일을 저장했습니다. (담임 메모 제외)')}
+
+/* ───────── 백업 · 저장 설정 ───────── */
+function backup(){state.meta.lastBackup=today();persist();download(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),'HappyGEO_학급기록_'+today()+'.json');toast('학생 정보가 든 파일입니다. 학교 승인 저장 공간에 보관하세요.');if(page==='home')render()}
+$('#backupInput').addEventListener('change',async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>5e6)throw Error('size');let s=JSON.parse(await f.text());if(!valid(s))throw Error('형식');ask('지금 학급 자료 전체를 이 백업으로 바꿀까요?\n바꾸기 전에 지금 자료를 백업해 두면 안전합니다.',()=>{state=s;loadNote='';migrate(state);undoStack=[];ensureExtra();ensureTimeState();picked=[];go('home');toast('백업을 불러왔습니다. 기록 '+state.history.length+'건')},'바꾸기')}catch(e){toast('지원하지 않는 백업 형식입니다. 기존 자료는 그대로입니다.')}});
+function settingsView(){return head('백업 · 저장 설정','자료는 이 브라우저에만 저장됩니다. 서버·클라우드로 보내지 않습니다.')+
+ '<div class="grid2"><div class="card"><h2>백업과 복원</h2><p class="muted" style="margin:6px 0 10px">기기를 옮길 때, 월 1회 확정 뒤에 백업하세요. v0.6 백업도 그대로 불러옵니다.</p><div class="bar">'+btn('JSON 백업','backup()','primary')+btn('백업 불러오기',"$('#backupInput').click()")+'</div><small>마지막 백업: '+esc(state.meta.lastBackup||'없음')+'</small></div>'+
+ '<div class="card"><h2>이 기기 저장 방식</h2><p class="muted" style="margin:6px 0 10px">현재: <b>'+(storageMode==='session'?'공용 PC 모드 (창을 닫으면 삭제)':'개인 기기 (계속 저장)')+'</b></p><div class="bar">'+(storageMode==='session'?btn('개인 기기로 전환',"setMode('local')"):btn('공용 PC 모드로 전환',"setMode('session')"))+btn('이 기기 자료 지우기','wipeDevice()','danger')+'</div><small>교실·공용 PC에서는 공용 PC 모드로 쓰거나, 편집 화면 대신 교실 게시 파일을 여세요.</small></div></div>'}
+function setMode(m){let msg=m==='session'?'공용 PC 모드로 바꾸면 이 브라우저의 영구 저장 자료를 지우고, 이 창을 닫을 때까지만 보관합니다. 먼저 백업했는지 확인하세요.':'이 브라우저에 자료를 계속 저장합니다. 개인·학교 승인 기기에서만 사용하세요.';ask(msg,()=>{try{let data=JSON.stringify(state);if(m==='session'){sessionStorage.setItem(key,data);localStorage.removeItem(key);localStorage.setItem(MODE_KEY,'session')}else{localStorage.setItem(key,data);sessionStorage.removeItem(key);localStorage.removeItem(MODE_KEY)}storageMode=m;render();toast('저장 방식을 바꿨습니다.')}catch(e){toast('저장 방식을 바꾸지 못했습니다.')}},'바꾸기')}
+function wipeDevice(){ask('이 브라우저에 저장된 학급 자료를 모두 지울까요?\n백업 파일이 없으면 되돌릴 수 없고, 화면은 예시 학급으로 돌아갑니다.',()=>{try{localStorage.removeItem(key);sessionStorage.removeItem(key)}catch(e){}state=migrate(defaults());undoStack=[];ensureExtra();ensureTimeState();loadNote='';storageMode='local';try{localStorage.removeItem(MODE_KEY)}catch(e){}go('home');toast('이 기기의 자료를 지웠습니다.')},'모두 지우기')}
+
+/* ───────── Notion 연결 ───────── */
+function notionView(){let link=(url,t,d)=>'<a class="linkcard" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><b>'+t+' ↗</b><small>'+d+'</small></a>',a=E().notionUrl,b=E().notionFormUrl;return head('Notion 연결','자주 여는 노션 주소를 넣어 두면 여기서 바로 엽니다.')+
+ (a||b?'<div class="grid2">'+(a?link(a,'학급 안내 페이지','새 창으로 엽니다'):'')+(b?link(b,'1인 1역 성찰 폼','새 창으로 엽니다'):'')+'</div>':'')+
+ '<div class="card stack"><h2>주소 넣기</h2><p class="muted">주소는 이 브라우저에만 저장됩니다. 다른 사람에게는 보이지 않습니다.</p><div class="field"><label for="notionUrl">학급 안내 페이지</label><input id="notionUrl" value="'+esc(a)+'" placeholder="https://..."></div><div class="field"><label for="notionFormUrl">1인 1역 성찰 폼</label><input id="notionFormUrl" value="'+esc(b)+'" placeholder="https://..."></div><div class="bar">'+btn('주소 저장','saveNotionLinks()','primary')+'</div></div>'+
+ '<div class="card"><h2>성찰 폼에 넣을 질문</h2><ol><li>번호와 맡은 역할</li><li>실제로 한 일 한 가지와 그 결과</li><li>어려웠던 점과 다음에 바꿀 행동 한 가지</li></ol></div>'}
+function saveNotionLinks(){let a=$('#notionUrl').value.trim(),b=$('#notionFormUrl').value.trim();if([a,b].some(v=>v&&!/^https:\/\//i.test(v)))return toast('https:// 주소만 저장할 수 있습니다.');E().notionUrl=a;E().notionFormUrl=b;render();toast('링크를 저장했습니다.')}
+
+/* ───────── 학급 도구 (간단한 것만, 나머지는 외부 서비스) ───────── */
+let picked=[],lastPick='',timerSeconds=300,timerInterval=null,timerEnd=0;
+function toolsView(){return head('학급 도구','자주 쓰는 세 가지만 남겼습니다. 더 많은 도구는 외부 서비스로 연결합니다.')+'<div class="grid3"><div class="card"><h2>발표자 뽑기</h2><div id="pickResult" class="toolbig" style="font-size:34px">'+esc(lastPick||'—')+'</div><p class="muted" id="pickCount" style="text-align:center">남은 '+(state.roster.length-picked.length)+'명 · 번호만 표시</p><div class="bar" style="justify-content:center;margin-top:8px">'+btn('한 명 뽑기','pickStudent()','primary')+btn('처음부터',"picked=[];lastPick='';render()")+'</div></div><div class="card"><h2>타이머</h2><div id="timer" class="toolbig">05:00</div><div class="bar" style="justify-content:center"><label class="inline">분 <input type="number" min="0" max="90" value="'+Math.floor(timerSeconds/60)+'" onchange="setTimer(this.value)"></label>'+btn('시작','startTimer()','primary')+btn('멈춤','stopTimer()')+'</div></div><div class="card"><h2>모둠 만들기</h2><div class="bar" style="justify-content:center;margin:14px 0"><label class="inline">모둠 수 <input type="number" id="groupCount" min="1" max="25" value="5"></label>'+btn('나누기','makeGroups()','primary')+'</div><div id="groupResult" style="font-size:14px"></div></div></div><div class="card"><h2>외부 학급 도구</h2><p class="muted" style="margin:4px 0 10px">실명 명단을 외부 사이트에 입력하기 전에 학교 승인 여부를 확인하세요. 번호만 써도 충분합니다.</p><div class="grid3"><a class="linkcard" href="https://toolkit.i-scream.co.kr/" target="_blank" rel="noopener noreferrer"><b>아이스크림 툴킷 ↗</b><small>룰렛·타이머·모둠 등</small></a><a class="linkcard" href="https://redutool.richeon.kr/" target="_blank" rel="noopener noreferrer"><b>REDU TOOL ↗</b><small>수업·학급 도구 모음</small></a></div></div>'}
+function pickStudent(){let pool=studentIds().filter(x=>!picked.includes(x));if(!pool.length)return toast('모두 뽑았습니다. 초기화하세요.');let id=shuffle(pool)[0];picked.push(id);lastPick=id+'번';$('#pickResult').textContent=lastPick;$('#pickCount').textContent='남은 '+(state.roster.length-picked.length)+'명 · 번호만 표시'}
+function updateTimer(){let el=$('#timer');if(el)el.textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0')}
+function stopTimer(){clearInterval(timerInterval);timerInterval=null}function setTimer(v){stopTimer();timerSeconds=Math.max(0,Math.min(90,Math.floor(+v||0)))*60;updateTimer()}
+function startTimer(){if(timerInterval||timerSeconds<=0)return;timerEnd=Date.now()+timerSeconds*1000;timerInterval=setInterval(()=>{timerSeconds=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));updateTimer();if(!timerSeconds){stopTimer();toast('타이머 종료!')}},200)}
+function makeGroups(){let n=Math.min(state.roster.length,Math.max(1,Math.floor(+$('#groupCount').value||1))),g=Array.from({length:n},()=>[]);shuffle(studentIds()).forEach((x,i)=>g[i%n].push(x));$('#groupResult').innerHTML=g.map((a,i)=>'<p><b>'+(i+1)+'모둠</b> '+esc(a.sort((x,y)=>x-y).join(', '))+'</p>').join('')}
+
+/* ───────── v0.6 메뉴 보관 (삭제하지 않음 · 신규 기록은 Notion 권장) ───────── */
+const ARCH=['calendar','birthday','check','meeting','announcements','reflection'];
+const extraDefaults=()=>({month:'2027-03',events:[],birthdays:[],announcements:[],meetings:[],checks:{},reflections:{},notionUrl:'',notionFormUrl:''});
+function safeExtra(x){if(!x||typeof x!=='object')return extraDefaults();const out=extraDefaults();if(/^\d{4}-\d{2}$/.test(x.month))out.month=x.month;for(const k of ['events','birthdays','announcements','meetings'])if(Array.isArray(x[k]))out[k]=x[k].filter(o=>o&&typeof o==='object'&&/^[a-z0-9-]+$/.test(String(o.id))).map(o=>{let n={};for(const f of ['id','date','title','kind','student','day','body','status','decision'])if(typeof o[f]==='string')n[f]=o[f].slice(0,5000);n.show=o.show===true;return n});for(const k of ['checks','reflections'])if(x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k]))for(const [p,v] of Object.entries(x[k]))if(/^\d{4}(-\d{2})?$/.test(p)&&v&&typeof v==='object'&&!Array.isArray(v))out[k][p]=clone(v);if(typeof x.notionUrl==='string'&&/^https:\/\//i.test(x.notionUrl))out.notionUrl=x.notionUrl.slice(0,1500);if(typeof x.notionFormUrl==='string'&&/^https:\/\//i.test(x.notionFormUrl))out.notionFormUrl=x.notionFormUrl.slice(0,1500);return out}
+function ensureExtra(){state.extra=safeExtra(state.extra);return state.extra}
+ensureExtra();
+const E=()=>state.extra,uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+const field=(n,c)=>'<div class="field"><label>'+n+'</label>'+c+'</div>',opt=(v,t,s)=>'<option value="'+esc(v)+'" '+(String(v)===String(s)?'selected':'')+'>'+esc(t)+'</option>';
+const archNote='<div class="warn">보관 메뉴입니다. 이전 기록을 보존하기 위해 남겨 두었으며, 새 기록은 Notion에 남기는 것을 권장합니다. '+'<button class="ghost" onclick="go(\'archive\')">← 보관 메뉴</button></div>';
+function archiveView(){let e=E(),c=[['calendar','학급 캘린더',e.events.length+'건'],['birthday','생일',e.birthdays.length+'건'],['check','역할 자체 점검',Object.keys(e.checks).length+'개월'],['meeting','학급회의·건의',e.meetings.length+'건'],['announcements','학급 공지',e.announcements.length+'건'],['reflection','연간 회고',Object.keys(e.reflections).length+'개년']];return head('이전 메뉴 보관','v0.6에서 쓰던 메뉴입니다. Notion과 중복되어 메뉴에서 내렸지만 자료와 기능은 그대로 있습니다.')+'<div class="card"><table><tr><th>메뉴</th><th>저장된 자료</th><th></th></tr>'+c.map(([k,t,n])=>'<tr><td><b>'+t+'</b></td><td>'+n+'</td><td>'+btn('열기',"go('"+k+"')")+'</td></tr>').join('')+'</table><p class="muted" style="margin-top:10px;font-size:13px">완전히 지울지는 선생님 승인 후 결정합니다. 지금은 아무것도 삭제하지 않았습니다.</p></div>'}
+function extraShow(k,id,v){let o=E()[k].find(x=>x.id===id);if(o){o.show=v;persist()}}
+function deleteExtra(k,id){ask('이 항목을 삭제할까요?',()=>{E()[k]=E()[k].filter(x=>x.id!==id);render()},'삭제')}
+function saveExtra(k,o){E()[k].push({id:uid(),...o});render();toast('저장했습니다.')}
+function changeExtra(k,id,f,v){let o=E()[k].find(x=>x.id===id);if(o){o[f]=v;persist()}}
+const pubLabel=(k,id,show)=>'<label class="inline"><input type="checkbox" '+(show?'checked':'')+' onchange="extraShow(\''+k+'\',\''+id+'\',this.checked)"> 교실 표시</label>';
+function monthControls(){return '<div class="bar">'+btn('◀','E().month=monthShift(E().month,-1);render()')+'<input type="month" aria-label="기준 월" value="'+esc(E().month)+'" onchange="if(this.value){E().month=this.value;render()}">'+btn('▶','E().month=monthShift(E().month,1);render()')+'</div>'}
+function calHTML(m){let [y,n]=m.split('-').map(Number),start=new Date(y,n-1,1).getDay(),days=new Date(y,n,0).getDate(),count=Math.ceil((days+start)/7)*7,ev=E().events.filter(x=>x.date?.startsWith(m)),b=E().birthdays.filter(x=>x.day?.startsWith(m.slice(5)));return '<div class="cal">'+[...DOW].map(v=>'<div class="h">'+v+'</div>').join('')+Array.from({length:count},(_,i)=>{let d=i-start+1;if(d<1||d>days)return '<div class="x"></div>';let ds=m+'-'+String(d).padStart(2,'0');return '<div><b>'+d+'</b>'+ev.filter(x=>x.date===ds).map(x=>'<div class="c">'+esc(x.title)+'</div>').join('')+b.filter(x=>x.day===ds.slice(5)).map(x=>'<div class="c b">생일 '+esc(x.student)+'번</div>').join('')+'</div>'}).join('')+'</div>'}
+function calendarView(){let m=E().month,ev=E().events.filter(x=>x.date?.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date));return head('학급 캘린더 (보관)','')+archNote+'<div class="card"><div class="ct"><h2>'+esc(mLabel(m))+'</h2>'+monthControls()+'</div>'+calHTML(m)+'</div><div class="card"><h2>일정 추가</h2><div class="grid3" style="margin-top:8px">'+field('날짜','<input type="date" id="evDate" value="'+esc(m+'-01')+'">')+field('일정명','<input id="evTitle">')+field('유형','<select id="evKind"><option>학급행사</option><option>학교일정</option><option>기타</option></select>')+'</div><div class="bar" style="margin-top:8px"><label class="inline"><input type="checkbox" id="evShow"> 교실 표시</label>'+btn('추가','addEvent()','primary')+'</div>'+(ev.length?'<table style="margin-top:10px">'+ev.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.title)+'</td><td>'+pubLabel('events',x.id,x.show)+btn('삭제',"deleteExtra('events','"+x.id+"')",'ghost danger')+'</td></tr>').join('')+'</table>':'')+'</div>'}
+function addEvent(){let date=$('#evDate').value,title=$('#evTitle').value.trim();if(!date||!title)return toast('날짜와 일정명을 입력하세요.');E().month=date.slice(0,7);saveExtra('events',{date,title,kind:$('#evKind').value,show:$('#evShow').checked})}
+function birthdayView(){let b=E().birthdays.slice().sort((a,b)=>a.day.localeCompare(b.day));return head('생일 (보관)','')+archNote+'<div class="card"><div class="grid3">'+field('학생','<select id="bdStudent">'+opt('','선택','')+state.roster.map(s=>opt(s.id,s.id+' '+s.name,'')).join('')+'</select>')+field('월','<select id="bdMonth">'+Array.from({length:12},(_,i)=>opt(String(i+1).padStart(2,'0'),(i+1)+'월','')).join('')+'</select>')+field('일','<input type="number" min="1" max="31" id="bdDay" value="1">')+'</div><div class="bar" style="margin-top:8px">'+btn('추가·수정','addBirthday()','primary')+'</div>'+(b.length?'<table style="margin-top:10px">'+b.map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.student+' '+name(x.student))+'</td><td>'+btn('삭제',"deleteExtra('birthdays','"+x.id+"')",'ghost danger')+'</td></tr>').join('')+'</table>':'')+'</div>'}
+function addBirthday(){let student=$('#bdStudent').value,m=$('#bdMonth').value,d=Number($('#bdDay').value),max=new Date(2024,+m,0).getDate();if(!student||!Number.isInteger(d)||d<1||d>max)return toast('학생과 날짜를 확인하세요.');E().birthdays=E().birthdays.filter(x=>x.student!==student);saveExtra('birthdays',{student,day:m+'-'+String(d).padStart(2,'0'),show:false})}
+function announcementsView(){let a=E().announcements.slice().sort((a,b)=>b.date.localeCompare(a.date));return head('학급 공지 (보관)','')+archNote+'<div class="card">'+(a.length?a.map(x=>'<div class="task"><div class="grow"><b>'+esc(x.date)+' · '+esc(x.title)+'</b><small style="white-space:pre-wrap">'+esc(x.body)+'</small></div>'+btn('삭제',"deleteExtra('announcements','"+x.id+"')",'ghost danger')+'</div>').join(''):'<p class="muted">보관된 공지가 없습니다. 새 공지는 학급 노션에 작성하세요.</p>')+'</div>'}
+function meetingView(){let a=E().meetings.slice().sort((a,b)=>b.date.localeCompare(a.date));return head('학급회의·건의 (보관)','')+archNote+'<div class="card">'+(a.length?a.map(x=>'<div class="task"><div class="grow"><b>'+esc(x.date)+' · '+esc(x.title)+'</b><small>'+esc(x.kind+' · '+x.status)+(x.decision?' · 결정: '+esc(x.decision):'')+'</small></div>'+btn('삭제',"deleteExtra('meetings','"+x.id+"')",'ghost danger')+'</div>').join(''):'<p class="muted">보관된 안건이 없습니다. 새 안건은 Notion 회의록에 기록하세요.</p>')+'</div>'}
+function roleCheckView(){let rows=Object.entries(E().checks).sort();return head('역할 자체 점검 (보관)','')+archNote+'<div class="card">'+(rows.length?rows.map(([m,c])=>'<details style="margin:6px 0"><summary>'+esc(mLabel(m))+' · '+(c.rows?.length||0)+'명</summary><table>'+(c.rows||[]).map(r=>'<tr><td>'+esc(r.id+' '+r.name)+'</td><td>'+esc(r.role)+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.note)+'</td></tr>').join('')+'</table></details>').join(''):'<p class="muted">보관된 월별 점검이 없습니다. 학기 말 Notion 폼으로 대신합니다.</p>')+'</div>'}
+function reflectionView(){let y=String(state.year),r=E().reflections[y]||{};return head('연간 회고 (보관)','')+archNote+'<div class="card">'+[['community','학급 공동체'],['learning','학습 환경'],['roles','역할·청소 운영'],['next','다음 해에 바꿀 점']].map(([k,t])=>'<div class="field" style="margin-top:10px"><label>'+t+'</label><textarea rows="3" onchange="E().reflections[\''+y+'\']??={};E().reflections[\''+y+'\'][\''+k+'\']=this.value;persist()">'+esc(r[k]||'')+'</textarea></div>').join('')+'</div>'}
+
+ensureTimeState();render();
+</script></body></html>
