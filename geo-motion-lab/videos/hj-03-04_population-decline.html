@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>줄어드는 마을의 시간표 · 지리 모션 랩</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/player.css">
+</head>
+<body>
+<noscript>이 영상은 자바스크립트를 켜야 볼 수 있습니다.</noscript>
+<script src="../assets/catalog.js"></script>
+<script src="../assets/player.js"></script>
+<script>
+MotionLab.start({
+  id: 'hj-03-04',
+  alt: '가상 지역의 인구가 줄어드는 동안 고령화율이 높아지는 두 그래프와, 청년이 수도권으로 이동하는 그림',
+  steps: [
+    { label: '2000', dur: 7, caps: ['가상의 한 지역, 2000년 인구는 10만 명', '65세 이상은 1만 6천 명, 고령화율 16%'] },
+    { label: '2010', dur: 7, caps: ['10년 뒤 인구는 8만 명으로 줄었다', '노년 인구는 늘어 고령화율 25%'] },
+    { label: '2020', dur: 7, caps: ['인구 6만 명, 청년이 계속 떠난다', '고령화율은 35%로 더 높아진다'] },
+    { label: '2035 가정', dur: 9, caps: ['같은 흐름이 이어진다고 가정한 2035년', '노년 인구가 줄어도 전체 인구가 더 빨리 준다', '그래서 고령화율은 45%까지 오른다'] },
+    { label: '왜?', dur: 10, caps: ['일자리·대학·문화 시설이 수도권에 몰려 있다', '청년이 떠나면 태어나는 아이도 줄어든다', '남은 지역은 지방 소멸 위험이 커진다'] }
+  ],
+  setup({ svg, el, set, show, lerp, seg }) {
+    const Y = [2000, 2010, 2020, 2035], P = [100, 80, 60, 40], O = [16, 20, 21, 18], X = Y.map(y => 62 + (y - 2000) * 7.3), BLUE = '#1757ac', RUST = '#b5491a';
+    const ch = el(svg, 'g');
+    el(ch, 'text', { x: 6, y: 20, 'font-size': 15, 'font-weight': 700 }, '인구(천 명)');
+    el(ch, 'rect', { x: 190, y: 9, width: 13, height: 13, fill: '#8fb2dd' }); el(ch, 'text', { x: 208, y: 20, 'font-size': 13 }, '65세 미만'); el(ch, 'rect', { x: 276, y: 9, width: 13, height: 13, fill: RUST }); el(ch, 'text', { x: 294, y: 20, 'font-size': 13 }, '65세 이상');
+    el(ch, 'path', { d: 'M20 176H350M20 306H350', stroke: '#191919', 'stroke-width': 2 });
+    const bars = Y.map((y, i) => { const g = el(ch, 'g'), last = i === 3;
+      const a = el(g, 'rect', { x: X[i] - 21, width: 42, fill: '#8fb2dd' }), b = el(g, 'rect', { x: X[i] - 21, width: 42, fill: RUST });
+      if (last) set(a, { stroke: BLUE, 'stroke-width': 2, 'stroke-dasharray': '4 3' });
+      const n = el(g, 'text', { x: X[i], 'font-size': 17, 'font-weight': 700, 'text-anchor': 'middle' }), o = el(g, 'text', { x: X[i], y: 171, 'font-size': 13, 'font-weight': 700, 'text-anchor': 'middle' }, O[i]); o.style.fill = '#fff';
+      return { g, a, b, n, o }; });
+    Y.forEach((y, i) => el(ch, 'text', { x: X[i], y: 324, 'font-size': 14, 'text-anchor': 'middle' }, i === 3 ? '2035(가정)' : y));
+    el(ch, 'text', { x: 6, y: 202, 'font-size': 15, 'font-weight': 700 }, '고령화율(%)');
+    const R = P.map((p, i) => O[i] / p * 100), ry = r => 306 - r * 1.75;
+    const line = el(ch, 'path', { fill: 'none', stroke: RUST, 'stroke-width': 4, 'stroke-linejoin': 'round' }), dash = el(ch, 'path', { fill: 'none', stroke: RUST, 'stroke-width': 4, 'stroke-dasharray': '7 6' });
+    const dots = R.map((r, i) => { const g = el(ch, 'g'); el(g, 'circle', { cx: X[i], cy: ry(r), r: 6, fill: RUST }); el(g, 'text', { x: X[i], y: ry(r) - 11, 'font-size': 17, 'font-weight': 700, 'text-anchor': 'middle' }, r.toFixed(0)); return g; });
+    el(svg, 'text', { x: 6, y: 345, 'font-size': 12.5 }, '가상 수치(단순화 모형) — 실제 지역·실제 통계가 아님');
+    // 수도권 집중
+    const why = el(svg, 'g'); el(why, 'rect', { x: 0, y: 0, width: 360, height: 330, fill: '#f2f5f9' });
+    const cap = el(why, 'circle', { cx: 262, cy: 92, fill: '#dfecfb', stroke: BLUE, 'stroke-width': 3 }), loc = el(why, 'circle', { cx: 92, cy: 216, fill: '#fbe9df', stroke: RUST, 'stroke-width': 3 });
+    const people = Array.from({ length: 10 }, () => el(why, 'path', { d: 'M0-11a5 5 0 1 1 .1 0zM-7 11V4a7 7 0 0 1 14 0v7z', fill: BLUE }));
+    const old = [[-22, 32], [0, 32], [22, 32]].map(([x, y]) => el(why, 'path', { d: 'M0-11a5 5 0 1 1 .1 0zM-7 11V4a7 7 0 0 1 14 0v7z', fill: RUST, transform: `translate(${92 + x} ${216 + y}) scale(.86)` }));
+    const tx = (x, y, t, c, size) => { const n = el(why, 'text', { x, y, 'font-size': size || 15, 'font-weight': 700, 'text-anchor': 'middle' }, t); n.style.fill = c || '#191919'; return n; };
+    tx(262, 46, '수도권', BLUE, 18); tx(262, 67, '일자리·대학', '#191919', 14); tx(262, 85, '문화 시설', '#191919', 14); tx(92, 178, '지방', RUST, 18);
+    tx(128, 92, '청년 이동 →', BLUE);
+    const r1 = tx(262, 236, '청년 감소', RUST), r2 = tx(262, 266, '출생 감소', RUST), r3 = tx(262, 296, '지방 소멸 위험 증가', RUST, 17);
+    return s => {
+      const g = [1, seg(s.at(1), 0, .4), seg(s.at(2), 0, .4), seg(s.at(3), 0, .35)], fr = seg(s.at(0), .4, .7);
+      bars.forEach((b, i) => { const from = i ? i - 1 : 0, p = lerp(P[from], P[i], g[i]), o = lerp(O[from], O[i], g[i]), k = 1.2;
+        set(b.a, { y: 176 - p * k, height: (p - o) * k }); set(b.b, { y: 176 - o * k, height: o * k }); set(b.n, { y: 171 - p * k }); b.n.textContent = Math.round(p); show(b.g, i ? Math.min(1, g[i] * 4) : 1); show(b.o, g[i] > .95 ? 1 : 0); });
+      let d = `M${X[0]} ${ry(R[0])}`; for (let i = 1; i < 3; i++) if (g[i] > 0) d += `L${lerp(X[i - 1], X[i], g[i])} ${lerp(ry(R[i - 1]), ry(R[i]), g[i])}`;
+      line.setAttribute('d', d); dash.setAttribute('d', `M${X[2]} ${ry(R[2])}L${lerp(X[2], X[3], g[3])} ${lerp(ry(R[2]), ry(R[3]), g[3])}`); show(dash, g[3] > 0 ? 1 : 0);
+      dots.forEach((n, i) => show(n, i ? seg(g[i], .85, 1) : fr));
+      const w = s.at(4); show(why, seg(w, 0, .06));
+      people.forEach((n, i) => { const q = seg(w, .08 + i * .055, .26 + i * .055), sx = 54 + (i % 5) * 19, sy = i > 4 ? 222 : 197, ex = 224 + (i % 5) * 19, ey = i > 4 ? 142 : 114; n.setAttribute('transform', `translate(${lerp(sx, ex, q)} ${lerp(sy, ey, q) - 24 * Math.sin(Math.PI * q)}) scale(.86)`); });
+      const all = seg(w, .08, .75); cap.setAttribute('r', lerp(66, 78, all)); loc.setAttribute('r', lerp(72, 62, all));
+      show(r1, seg(w, .34, .4)); show(r2, seg(w, .46, .52)); show(r3, seg(w, .68, .74));
+    };
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>지도 범례 탐정 · 지리 모션 랩</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+#app { max-width:1200px; margin:0 auto; display:grid; gap:10px; }
+.bar { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.armed { background:var(--ink); color:#fff; }
+h1 { font-size:22px; line-height:1.3; } h2 { font-size:21px; line-height:1.35; }
+.picks { display:flex; gap:6px; } .picks button { flex:1; border-color:var(--line); } .picks [aria-current] { border-color:var(--accent); background:#dfecfb; }
+.board { background:var(--wash); border-radius:12px; padding:10px; display:grid; gap:6px; align-content:start; }
+.board button { text-align:left; border:1.5px solid var(--line); border-radius:8px; padding:6px 10px; font-weight:400; }
+.board button b { margin-right:4px; }
+.board svg { display:block; width:100%; height:auto; max-height:50vh; }
+.board svg [data-part] { cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; outline:none; }
+.board svg [data-part]:focus-visible path { stroke:#f47230; stroke-width:5; }
+.legend { display:grid; gap:4px; }
+.legend .classes { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.classes button { display:flex; align-items:center; gap:8px; }
+.swatch { flex:none; width:24px; height:24px; border:1px solid var(--ink); }
+.board button.found { border:3px solid var(--old); background:#fcf3ee; }
+.board svg .found path { stroke:#e8590c; stroke-width:6; }
+.row { display:grid; gap:6px; }
+.status { position:sticky; bottom:0; z-index:1; background:var(--paper); border-top:3px solid var(--accent); padding:8px 0 max(8px,env(safe-area-inset-bottom)); display:grid; gap:4px; }
+.side { display:grid; gap:10px; align-content:start; }
+.count { font-weight:700; }
+.panel { border:2px solid var(--accent); border-radius:12px; padding:12px; display:grid; gap:8px; }
+.panel button { text-align:left; font-weight:500; }
+.panel .btn, .panel .center { text-align:center; }
+.ox { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .ox button { text-align:center; font-size:22px; }
+.found-list { display:grid; gap:8px; } .found-list b { display:block; }
+.checks { display:grid; gap:6px; } .checks li { border-left:5px solid var(--accent); background:var(--wash); padding:6px 10px; }
+@media (min-width:900px) { body { font-size:19px; } #play { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); grid-template-rows:auto 1fr; gap:10px 20px; } .board { grid-row:1/3; } .status { bottom:auto; top:0; border-top:0; } .side,.status { grid-column:2; } .row { grid-template-columns:1fr 1fr; } .board svg { max-height:38vh; } h2 { font-size:24px; } }
+@media (max-width:899px) { #play { display:grid; gap:10px; } }
+</style>
+</head>
+<body>
+<main id="app" class="safe">
+  <div class="bar"><a class="home" href="index.html">← 허브</a><button type="button" id="reset">다음 반 초기화</button></div>
+  <h1>지도 범례 탐정</h1>
+  <div class="picks" role="group" aria-label="문제 고르기"></div>
+  <p id="saved"></p>
+  <div id="play"></div>
+  <noscript>이 게임은 자바스크립트를 켜야 할 수 있습니다.</noscript>
+</main>
+<script src="assets/catalog.js"></script>
+<script src="game-legend-detective.problems.js"></script>
+<script>
+(function () {
+  const KEY = 'geoMotionLab.legendDetective.v1', P = window.LEGEND_PROBLEMS, $ = s => document.querySelector(s);
+  const h = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  const button = (text, fn, cls) => { const b = h('button', text, cls); b.type = 'button'; b.onclick = fn; return b; };
+  // 저장이 막힌 브라우저에서도 게임은 진행된다
+  let scores = {};
+  try { const v = JSON.parse(localStorage.getItem(KEY)); for (const p of P) if (Number.isInteger(v?.[p.id])) scores[p.id] = Math.min(v[p.id], p.errors.length * 2); } catch { /* 저장값 없음 */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(scores)); } catch { /* 저장 불가 */ } };
+  const max = P.reduce((n, p) => n + p.errors.length * 2, 0), total = () => Object.values(scores).reduce((a, b) => a + b, 0);
+  let idx = 0, found, points, misses, asking, board, bar, side;
+
+  function header() {
+    $('.picks').replaceChildren(...P.map((p, i) => { const b = button(`${i + 1}번${p.id in scores ? ` ${scores[p.id]}점` : ''}`, () => open(i)); if (i === idx) b.setAttribute('aria-current', 'true'); return b; }));
+    const note = P[idx].standardNote ? ` · ${idx + 1}번 성취기준 [${P[idx].standard}] (${P[idx].standardNote})` : '';
+    $('#saved').textContent = `오류 하나에 2점, 이유를 다시 고르면 1점 · 이 기기의 점수 ${total()}/${max}${note}`;
+  }
+  function open(i) { idx = i; found = []; points = 0; misses = 0; asking = null; header(); drawBoard(); $('#play').replaceChildren(board, bar = h('div', null, 'status'), side = h('div', null, 'side')); status('지도·계산식·범례에서 잘못된 곳 3곳을 찾아 눌러 보자.'); scrollTo(0, 0); }
+
+  function part(id, label, text) { const b = button(null, () => tap(id, b)); b.dataset.part = id; if (label) b.append(h('b', label)); b.append(text); return b; }
+  function drawBoard() {
+    const p = P[idx], l = p.legend; board = h('section', null, 'board'); board.setAttribute('aria-label', '오류가 숨은 지도');
+    const map = h('div'); map.innerHTML = p.map;
+    map.querySelectorAll('[data-part]').forEach(g => {
+      g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', g.dataset.label);
+      g.onclick = () => tap(g.dataset.part, g); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onclick(); } };
+    });
+    const lg = h('div', null, 'legend'), cs = h('div', null, 'classes');
+    l.classes.forEach((c, i) => { const b = part('class-' + i, '', c.label), s = h('i', null, 'swatch'); s.style.background = c.color; b.prepend(s); cs.append(b); });
+    const row = (...n) => { const r = h('div', null, 'row'); r.append(...n); return r; };
+    lg.append(row(part('legend-title', '범례', l.title), part('legend-unit', '단위', l.unit || '(적혀 있지 않음)')), cs);
+    board.append(h('h2', p.title), row(part('map-title', '제목', p.mapTitle), part('time', '기준 시점', p.time || '(적혀 있지 않음)')), map, ...p.facts.map(f => part('fact-' + f.id, f.label, f.text)), lg);
+  }
+  function status(msg, ...more) {
+    const p = P[idx], m = h('p', msg); m.setAttribute('role', 'status');
+    bar.replaceChildren(h('p', `찾은 오류 ${found.length}/${p.errors.length} · 헛짚음 ${misses}번`, 'count')); if (msg) bar.append(m); side.replaceChildren(...more);
+    if (!asking && misses >= 3 && found.length < p.errors.length) bar.append(button('힌트 보기', () => { const e = p.errors.find(e => !found.includes(e.id)); status(`힌트: ‘${e.type}’을 살펴보자.`); }));
+  }
+  function tap(id, node) {
+    const p = P[idx]; if (asking || found.length === p.errors.length) return;
+    const e = p.errors.find(e => e.hotspot.includes(id));
+    if (!e) { misses++; return status('이곳은 잘못되지 않았다. 다른 곳을 살펴보자.'); }
+    if (found.includes(e.id)) return status('이미 찾은 오류다.');
+    ask(e);
+  }
+  function ask(e) {
+    asking = e; let first = true;
+    const box = h('div', null, 'panel'), q = h('h2', '찾았다! 무엇이 왜 틀렸을까?'), note = h('p'); q.tabIndex = -1; note.setAttribute('role', 'status');
+    const opts = [...e.wrong]; opts.splice((idx + P[idx].errors.indexOf(e)) % 3, 0, e.why);
+    box.append(q, ...opts.map(o => { const b = button(o, () => {
+      if (o !== e.why) { first = false; b.disabled = true; note.textContent = '이유가 맞지 않는다. 다시 골라 보자.'; return; }
+      points += first ? 2 : 1; found.push(e.id); asking = null;
+      e.hotspot.forEach(id => board.querySelectorAll(`[data-part="${id}"]`).forEach(n => n.classList.add('found')));
+      if (found.length === P[idx].errors.length) finish(); else { status(`맞다. ${e.label}. 남은 오류를 찾아보자.`); board.scrollIntoView({ block: 'start' }); }
+    }); return b; }), note);
+    status('', box); q.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' });
+  }
+  function finish() {
+    const p = P[idx]; scores[p.id] = Math.max(points, scores[p.id] || 0); save(); header();
+    const list = h('ul', null, 'found-list'); p.errors.forEach(e => { const li = h('li'); li.append(h('b', e.label), e.why); list.append(li); });
+    const box = h('div', null, 'panel'), head = h('h2', `세 곳을 모두 찾았다 · ${points}점`); head.tabIndex = -1; box.append(head, list);
+    const trap = h('div', null, 'trap'), ox = h('div', null, 'ox');
+    trap.append(h('strong', '시험 단골 선지, O일까 X일까?'), h('p', `“${p.trap.statement}”`), ox);
+    for (const [t, v] of [['O', true], ['X', false]]) ox.append(button(t, () => {
+      const a = h('p', `${v === p.trap.answer ? '맞다' : '다시 보자'}. 정답 ${p.trap.answer ? 'O' : 'X'} — ${p.trap.why}`, 'answer'); a.setAttribute('role', 'status'); ox.replaceWith(a);
+      const standard = `[${p.standard}]${p.standardNote ? ` (${p.standardNote})` : ''}`;
+      const dl = h('dl', null, 'facts'); dl.append(h('dt', '핵심 개념'), h('dd', p.concept), h('dt', '교과서 용어'), h('dd', p.term), h('dt', '성취기준'), h('dd', standard));
+      const last = idx === P.length - 1; box.append(dl, button(last ? '체크리스트로 마무리' : '다음 문제', () => last ? summary() : open(idx + 1), 'primary center')); box.lastChild.id = 'next';
+    }));
+    box.append(trap); status('', box); head.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start' });
+  }
+  function summary() {
+    const box = h('section', null, 'panel'), head = h('h2', `지도 읽기 5점 체크리스트 · 점수 ${total()}/${max}`), ul = h('ul', null, 'checks'); head.tabIndex = -1; box.id = 'summary';
+    GML.checklist.forEach(c => { const li = h('li'); li.append(h('b', c.key + ' '), c.ask); ul.append(li); });
+    const hub = h('a', '허브로', 'btn'); hub.href = 'index.html';
+    box.append(head, h('p', 'e-GIS로 지도를 만들거나 읽을 때 이 다섯 가지를 차례로 확인하자.'), ul, button('1번부터 다시', () => open(0), 'primary center'), hub);
+    $('#play').replaceChildren(box); head.focus({ preventScroll: true }); scrollTo(0, 0);
+  }
+  let timer; const reset = $('#reset'), disarm = () => { clearTimeout(timer); reset.classList.remove('armed'); reset.textContent = '다음 반 초기화'; };
+  reset.onclick = () => {
+    if (!reset.classList.contains('armed')) { reset.classList.add('armed'); reset.textContent = '한 번 더 누르면 초기화'; timer = setTimeout(disarm, 4000); return; }
+    disarm(); scores = {}; try { localStorage.removeItem(KEY); } catch { /* 저장 불가 */ } open(0);
+  };
+  open(0);
+})();
+</script>
+</body>
+</html>

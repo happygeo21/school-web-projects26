@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>인구 피라미드 변신 · 지리 모션 랩</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/player.css">
+</head>
+<body>
+<noscript>이 영상은 자바스크립트를 켜야 볼 수 있습니다.</noscript>
+<script src="../assets/catalog.js"></script>
+<script src="../assets/player.js"></script>
+<script>
+MotionLab.start({
+  id: 'wc-03-01',
+  alt: '가상 인구 피라미드가 유소년이 많은 모양에서 고령화된 모양으로 바뀌고, 부양비 세 가지가 함께 변하는 그림',
+  steps: [
+    { label: '유소년 많음', dur: 10, caps: ['아래가 넓은 피라미드, 유소년이 많다', '유소년 40 ÷ 생산가능인구 50 → 유소년 부양비 80', '아이가 많은 사회는 학교가 먼저 필요하다'] },
+    { label: '생산가능인구 증가', dur: 10, caps: ['아이들이 자라 생산가능인구가 늘어난다', '분모가 커지고 유소년은 줄어 총부양비가 내려간다', '일할 사람이 많은 시기다'] },
+    { label: '고령화', dur: 10, caps: ['태어나는 아이가 줄고 노년층이 두꺼워진다', '노년 30 ÷ 생산가능인구 50 → 노년 부양비 60', '이제 병원과 돌봄이 더 필요하다'] },
+    { label: '분모 확인', dur: 10, caps: ['부양비를 계산해 보자', '세 부양비의 분모는 모두 같다', '분모는 전체 인구가 아니라 생산가능인구(15~64세)!'] }
+  ],
+  setup({ svg, el, set, show, lerp, seg }) {
+    // 5세 단위 막대(맨 위는 80세 이상). 묶음별 합계: 유소년 / 생산가능 / 노년 (만 명, 가상)
+    const D = [
+      [14.5, 13.3, 12.2, 8.6, 7.5, 6.6, 5.8, 5.1, 4.5, 3.9, 3.3, 2.7, 2.0, 1.9, 1.5, 1.0, 0.6],   // 40 / 50 / 5
+      [6.2, 6.9, 7.9, 8.4, 8.9, 9.0, 8.6, 7.9, 7.1, 6.3, 5.4, 4.6, 3.8, 2.8, 2.0, 1.3, 0.9],       // 21 / 70 / 7
+      [2.9, 3.3, 3.8, 3.9, 4.1, 4.3, 4.5, 4.8, 5.1, 5.4, 5.7, 6.0, 6.2, 7.9, 7.6, 7.2, 7.3]        // 10 / 50 / 30
+    ];
+    const C = ['#1f7a6b', '#1757ac', '#b5491a'], group = i => i < 3 ? 0 : i < 13 ? 1 : 2, H = 12, TOP = 10;
+    const pyr = el(svg, 'g');
+    const bars = D[0].map((_, i) => [0, 1].map(() => el(pyr, 'rect', { y: TOP + (16 - i) * H, height: H - 1.5, fill: C[group(i)] })));
+    el(pyr, 'text', { x: 150, y: 226, 'font-size': 13, 'text-anchor': 'middle' }, '남');
+    el(pyr, 'text', { x: 210, y: 226, 'font-size': 13, 'text-anchor': 'middle' }, '여');
+    const names = ['유소년', '생산가능', '노년'], ages = ['0~14세', '15~64세', '65세 이상'], ys = [186, 112, 28];
+    const side = names.map((n, g) => {
+      const b = el(pyr, 'g', { fill: C[g] });
+      el(b, 'text', { x: 354, y: ys[g], 'font-size': 14, 'font-weight': 700, 'text-anchor': 'end' }, n).style.fill = C[g];
+      el(b, 'text', { x: 354, y: ys[g] + 15, 'font-size': 12.5, 'text-anchor': 'end' }, ages[g]);
+      return el(b, 'text', { x: 354, y: ys[g] + 34, 'font-size': 17, 'font-weight': 700, 'text-anchor': 'end' });
+    });
+    // 사회 수요: 병원 3칸 / 학교 4칸 (인구 10만 명에 그림 1개)
+    const icons = (y, label, n, color, path) => {
+      el(pyr, 'text', { x: 8, y, 'font-size': 14, 'font-weight': 700 }, label).style.fill = color;
+      return Array.from({ length: n }, (_, i) => el(pyr, 'path', { d: path, transform: `translate(${8 + (i % 2) * 30} ${y + 7 + (i >> 1) * 28})`, fill: color }));
+    };
+    const hosp = icons(24, '병원 수요', 3, C[2], 'M0 0h24v24H0zM10 5v5H5v4h5v5h4v-5h5v-4h-5V5z'); hosp.forEach(n => n.setAttribute('fill-rule', 'evenodd'));
+    const school = icons(148, '학교 수요', 4, C[0], 'M12 0 24 9V24H15V16H9V24H0V9Z');
+    // 부양비 막대
+    const rows = ['유소년 부양비', '노년 부양비', '총부양비'].map((n, i) => {
+      const y = 250 + i * 27, c = [C[0], C[2], '#191919'][i];
+      el(svg, 'text', { x: 8, y: y + 5, 'font-size': 14, 'font-weight': 700 }, n);
+      el(svg, 'rect', { x: 108, y: y - 9, width: 200, height: 18, fill: '#dde3ea' });
+      return { bar: el(svg, 'rect', { x: 108, y: y - 9, height: 18, fill: c }), num: el(svg, 'text', { x: 352, y: y + 6, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'end' }) };
+    });
+    el(svg, 'text', { x: 8, y: 340, 'font-size': 12.5 }, '인구 단위: 만 명 · 부양비 단위: % · 모두 가상 수치');
+    // 공식 판
+    const panel = el(svg, 'g');
+    el(panel, 'rect', { x: 0, y: 0, width: 360, height: 232, fill: '#f2f5f9' });
+    const box = el(panel, 'g');
+    const forms = [['유소년 부양비', '유소년(0~14세) 10', '20'], ['노년 부양비', '노년(65세 이상) 30', '60'], ['총부양비', '유소년 10 + 노년 30', '80']].map(([n, top, v], i) => {
+      const g = el(panel, 'g'), y = 40 + i * 74;
+      el(box, 'rect', { x: 118, y: y + 5, width: 142, height: 26, rx: 6, fill: '#1757ac' });
+      el(g, 'text', { x: 8, y: y + 5, 'font-size': 15, 'font-weight': 700 }, n);
+      el(g, 'text', { x: 189, y: y - 7, 'font-size': 14.5, 'text-anchor': 'middle' }, top);
+      el(g, 'path', { d: `M118 ${y}h142`, stroke: '#191919', 'stroke-width': 2 });
+      const den = el(g, 'text', { x: 189, y: y + 23, 'font-size': 14.5, 'font-weight': 700, 'text-anchor': 'middle' }, '생산가능인구 50');
+      el(g, 'text', { x: 268, y: y + 5, 'font-size': 14.5 }, '× 100');
+      el(g, 'text', { x: 354, y: y + 6, 'font-size': 18, 'font-weight': 700, 'text-anchor': 'end' }, '= ' + v);
+      return { g, den };
+    });
+    return s => {
+      const a = seg(s.at(1), 0, .33), b = seg(s.at(2), 0, .33);
+      const now = D[0].map((v, i) => lerp(lerp(v, D[1][i], a), D[2][i], b)), sum = [0, 0, 0];
+      now.forEach((v, i) => {
+        sum[group(i)] += v; const w = v * 6.7;
+        set(bars[i][0], { x: 179 - w, width: w }); set(bars[i][1], { x: 181, width: w });
+        const focus = s.step === group(i) || s.step === 3;
+        bars[i].forEach(n => n.setAttribute('opacity', focus ? 1 : .5));
+      });
+      side.forEach((n, g) => { n.textContent = Math.round(sum[g]); });
+      hosp.forEach((n, i) => show(n, .15 + .85 * seg(sum[2] / 10, i, i + 1)));
+      school.forEach((n, i) => show(n, .15 + .85 * seg(sum[0] / 10, i, i + 1)));
+      [sum[0], sum[2], sum[0] + sum[2]].forEach((v, i) => { const r = v / sum[1] * 100; rows[i].bar.setAttribute('width', r * 2); rows[i].num.textContent = Math.round(r); });
+      const f = s.at(3), hi = seg(f, .34, .42);
+      show(panel, seg(f, 0, .06)); show(box, hi);
+      forms.forEach((o, i) => { show(o.g, seg(f, .04 + i * .09, .1 + i * .09)); o.den.style.fill = hi > .5 ? '#fff' : '#191919'; });
+    };
+  }
+});
+</script>
+</body>
+</html>
