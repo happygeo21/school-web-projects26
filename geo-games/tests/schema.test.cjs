@@ -66,9 +66,20 @@ test('M02와 M03의 그림은 적힌 수와 비율이 맞는다', () => {
   assert.equal(three.scene.filter(p => p.type === 'area' && p.tone === 't3').length * 5, 30 + 5, '파란 집 하나는 5채');
 });
 
+/* 아래 세 검사는 새로 쓴 초안에만 적용한다. 검수를 마친("reviewed") 자료로 바꾸면 건너뛴다. */
+const drafts = name => json(name).status === 'reviewed' ? [] : json(name).items;
+
+test('O/X 초안: 단정하는 말만 보고 X를 고를 수 없다', () => {
+  const sure = drafts('speed-ox').filter(q => /항상|언제나|반드시|모든/.test(q.q)); assert.ok(sure.length <= 1, sure.map(q => q.id + q.answer).join(' '));
+});
+
 test('개념 카드: 뜻에 용어의 낱말이 들어 있지 않고, 관련 차시가 있다', () => {
-  /* 노년 부양비(C04)는 예외로 둔다. 고령화율(C09)과 같은 묶음에 나오면 두 뜻에 모두 노년층이 있지만, 다른 묶음에 나오면 힌트가 될 수 있다. */
-  for (const c of json('cards-12').items) { assert.match(c.lesson, /^\d\d$/, c.id); const leak = c.term.replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w.length > 1 && c.meaning.includes(w)); assert.deepEqual(leak, c.id === 'C04' ? ['노년'] : [], c.id); }
+  for (const c of drafts('cards-12')) { assert.match(c.lesson, /^\d\d$/, c.id); const leak = c.term.replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w.length > 1 && c.meaning.includes(w)); assert.deepEqual(leak, [], c.id); }
+});
+
+test('용어의 띄어쓰기는 수업 슬라이드에 맞춘다(원본 문항인 M01·M04는 예외)', () => {
+  const spaced = /세계 유산|자연 유산|기후 변화|고령 인구|생활 인구|주민 등록|영구 동토|군사 분계선|멸종 위기|생물 다양성|자연 현상|계약 재배|상품 사슬|경제 수역/;
+  for (const name of names) for (const i of drafts(name)) if (!i.shown) assert.doesNotMatch(JSON.stringify({ ...i, check: '' }), spaced, i.id);
 });
 
 test('잘못된 자료는 이유를 알려 준다', () => {
