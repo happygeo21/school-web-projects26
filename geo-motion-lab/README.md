@@ -84,6 +84,6 @@ node geo-motion-lab/tests/browser.test.cjs
 
 실제 휴대폰·전자칠판·프린터에서는 확인하지 않았다.
 
-## 공개 목록에 넣지 않은 이유
+## 공개 상태
 
-`scripts/public-files.json`에 등록하지 않았으므로 main에 병합해도 공개 사이트에는 올라가지 않는다. 교사가 내용을 확인하고 배포를 승인하면 그때 별도 PR로 등록한다.
+교사 승인으로 2026-12-25에 `scripts/public-files.json`에 등록했다. 이 문서, `HANDOFF.md`, `tests/`는 올리지 않는다. 새 영상이나 파일을 추가하면 공개 목록에도 넣어야 사이트에 나온다.
