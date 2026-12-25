@@ -112,6 +112,13 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
       await p.click('#hideBtn'); assert.notEqual(await name(p), '어디일까요?'); if (u.includes('osm')) assert.equal(await p.inputValue('#baseSelect'), 'osm', '배경지도 복원');
     }
   });
+  await check('잘리거나 깨진 문제 링크는 이름을 숨긴 채 알린다', async o => {
+    for (const [u, mode] of [['#q=w123', 'world'], ['#q=k12', 'korea'], ['#q=', 'world'], ['#q=w123&city=paris', 'world']]) {
+      const p = await o(APP + u); await ready(p, mode); assert(await p.evaluate(() => document.body.classList.contains('veiled')), u);
+      assert.match(await p.textContent('#notice'), /문제 링크가 잘렸거나/); assert.equal(await p.inputValue('#baseSelect'), 'sat'); assert.equal(await p.evaluate(() => __skyview.labels), 0, u);
+      await p.click('#nextBtn'); assert.equal(await name(p), '어디일까요?'); assert.match(await hash(p), /^#q=[wk][0-9a-z]{7}$/);
+    }
+  });
   await check('숨긴 채 모드를 바꾸면 새 지도에서도 숨긴다', async o => {
     const p = await o(APP + '#q=w'); await ready(p, 'world'); assert(await p.locator('#list .row').count() === 0);
     await p.click('#tabKorea'); await ready(p, 'korea'); await bounds(p); assert.equal(await p.evaluate(() => document.querySelectorAll('#labels button').length), 0);
@@ -233,6 +240,13 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
             const r = b.getBoundingClientRect(); if (!r.width || getComputedStyle(b).visibility === 'hidden') continue;
             if (r.left < -0.5 || r.right > W + 0.5 || r.top < -0.5 || r.bottom > H + 0.5 || r.height < 43.5) bad.push((b.id || b.textContent) + JSON.stringify([r.left, r.top, r.right, r.bottom].map(Math.round)));
             else { const t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (!b.contains(t) && !document.body.matches('.list-open,.filters-open')) bad.push((b.id || b.textContent) + ' 가려짐:' + (t?.id || t?.className)); }
+          }
+          /* 왼쪽 '다른 자료' 탭이 조작부·카드·목록을 덮지 않는지 */
+          const tab = document.querySelector('happygeo-menu')?.shadowRoot.querySelector('.open')?.getBoundingClientRect();
+          if (!tab) bad.push('다른 자료 탭 없음');
+          else if (tab.width) {
+            if (tab.left < 0 || tab.right > W || tab.top < 0 || tab.bottom > H) bad.push('다른 자료 탭 화면 밖');
+            for (const q of ['#head', '#topbar', '#cityCard', '#mapBtns', '#listHead', '#list', '#filters']) { const r = document.querySelector(q).getBoundingClientRect(); if (r.width && tab.left < r.right - 1 && tab.right > r.left + 1 && tab.top < r.bottom - 1 && tab.bottom > r.top + 1) bad.push('다른 자료 탭이 덮음:' + q); }
           }
           return { over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - W, bad };
         });

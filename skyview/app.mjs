@@ -428,7 +428,8 @@ function applyRequest (m, req) {
   S.q = !!req.q; S.step = 0; S.prevBase = ''; S.base = req.base || 'sat'; S.view = req.view || '2d';
   if (S.q) {
     m.st.id = req.q.length > 1 ? idFromCode(req.q, S.mode, m.ids()) : ''; m.st.poi = '';
-    if (req.q.length > 1 && !m.st.id) notice('문제 링크의 지역을 찾지 못했어요.');
+    if (req.badQ) notice('문제 링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 열거나 ▼ 다음을 눌러 주세요.');
+    else if (req.q.length > 1 && !m.st.id) notice('문제 링크의 지역을 찾지 못했어요.');
     return null;
   }
   const r = m.resolve(req); m.applyReq(req); m.st.id = r.id; m.st.poi = r.poi;

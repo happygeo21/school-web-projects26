@@ -108,7 +108,9 @@ test('문제 코드: 겹치지 않고 되돌릴 수 있으며 이름이 드러�
     assert.deepEqual([r.mode, r.q, r.key, r.base, r.view], [mode, q, '', 'terrain', '3d']);
     assert.equal(idFromCode(q, mode, ids), id);
   }
-  assert.equal(route('#q=k').mode, 'korea'); assert.equal(route('#q=엉터리').q, '');
+  assert.equal(route('#q=k').mode, 'korea'); assert.equal(route('#q=k').badQ, undefined);
+  /* 깨진 코드는 이름을 드러내지 않고 '도시 없는 숨기기'로 연다 */
+  for (const [h, q] of [['#q=엉터리', 'w'], ['#q=w123', 'w'], ['#q=k12', 'k'], ['#q=', 'w']]) { const r = route(h); assert.deepEqual([r.q, r.badQ, r.key], [q, true, ''], h); }
   assert.equal(route('#city=paris&q=' + placeCode('korea', '11')).key, '');
 });
 test('숨기는 동안 쓰는 배경지도에는 지명 레이어가 없다', () => {

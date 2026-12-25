@@ -144,7 +144,13 @@ body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none
   #mapBtns{right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--card-h) + env(safe-area-inset-bottom,0px) + 44px)}
   .maplibregl-ctrl-bottom-right{bottom:calc(var(--card-h) + env(safe-area-inset-bottom,0px) + 10px)!important}
   #listBtn{display:block}
+  /* 공용 '다른 자료' 탭(hub/menu.js). 감싸는 요소에 transform 을 주어 탭의 기준점을 옮긴다: 카드·조작부를 덮지 않는 자리 */
+  happygeo-menu{position:fixed;z-index:30;left:0;top:min(46dvh,calc(100dvh - var(--card-h) - env(safe-area-inset-bottom,0px) - 114px));width:0;height:0;transform:translate(0)}
+  .list-open happygeo-menu,.filters-open happygeo-menu{display:none}
 }
+@media (min-width:760px) and (max-width:900px),(min-width:760px) and (max-width:1400px) and (pointer:coarse){happygeo-menu{left:auto;right:0;top:max(19dvh,calc(var(--head-h) + 62px))}}
+/* 가로 태블릿: 카드(최대 880px) 오른쪽 빈자리 */
+@media (min-width:960px) and (max-width:1400px) and (pointer:coarse){happygeo-menu{top:calc(100dvh - 130px)}}
 .folded #cardBody>:not(#cardCountry):not(#cardFacts):not(#cardLinks.has-wb){display:none}
 .folded #cardLinks.has-wb>a:not(.wb-open){display:none}
 .folded #cardFacts{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
@@ -160,4 +166,6 @@ body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none
   #mapBtns{bottom:34px}.maplibregl-ctrl-bottom-right{bottom:0!important}
   #filters,.list-open #listHead,.list-open #list{right:auto;width:min(390px,60%)}
 }
+@media (max-height:520px) and (min-width:560px) and (max-width:759px){happygeo-menu{left:calc(max(10px,env(safe-area-inset-left,0px)) + min(370px,56vw));top:46dvh}}
+@media (max-height:520px) and (min-width:760px) and (max-width:900px),(max-height:520px) and (min-width:760px) and (max-width:1400px) and (pointer:coarse){happygeo-menu{top:19dvh}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
