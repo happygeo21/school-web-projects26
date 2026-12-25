@@ -146,6 +146,23 @@ window.HAPPYGEO = {
       주소: "https://nationalatlas.ngii.go.kr/"
     },
     {
+      탭: "교과", 묶음: "수업 도입과 영상", 그림: "🌊",
+      이름: "지리 모션 영상과 지도 범례 탐정",
+      설명: "소리 없이 자막으로 보는 40초 안팎 영상 6편과 지도 오류 찾기 게임입니다.",
+      주소: "geo-motion-lab/",
+      펼침제목: "영상과 게임 모두 보기",
+      더보기: [
+        { 이름: "인구 피라미드 변신", 주소: "geo-motion-lab/videos/wc-03-01_population-pyramid.html" },
+        { 이름: "탄소 발자국 흐름", 주소: "geo-motion-lab/videos/wc-04-02_carbon-footprint.html" },
+        { 이름: "원료에서 매장까지, 국제 분업", 주소: "geo-motion-lab/videos/wc-03-03_trade-division.html" },
+        { 이름: "지형 형성 타임랩스", 주소: "geo-motion-lab/videos/hj-04-02_landform-timelapse.html" },
+        { 이름: "줄어드는 마을의 시간표", 주소: "geo-motion-lab/videos/hj-03-04_population-decline.html" },
+        { 이름: "영해·EEZ·DMZ 겹쳐 보기", 주소: "geo-motion-lab/videos/hj-05-02_maritime-zones.html" },
+        { 이름: "게임: 지도 범례 탐정", 주소: "geo-motion-lab/game-legend-detective.html" },
+        { 이름: "인쇄용 A4 요약 시트", 주소: "geo-motion-lab/print-sheet.html" }
+      ]
+    },
+    {
       탭: "교과", 묶음: "수업 도입과 영상", 그림: "🎬", 메뉴: true,
       이름: "수업 영화관",
       설명: "영화·드라마·다큐를 과목과 단원별로 고르고 수업 질문까지 봅니다.",
