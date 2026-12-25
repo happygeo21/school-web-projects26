@@ -78,6 +78,33 @@ window.HAPPYGEO = {
       주소: "hjgeo-intro/"
     },
     {
+      탭: "교과", 묶음: "한국지리 탐구", 그림: "🌾",
+      이름: "한국지리 탐구 수업 슬라이드",
+      설명: "1~9차시와 28~36차시, 이론 수업 18개를 차시별로 엽니다.",
+      주소: "lesson-packs/hj-01-06-lesson-slides-v2/hj-01/slides.html",
+      펼침제목: "18차시 모두 보기",
+      더보기: [
+        { 이름: "01 지리적 질문을 던지는 사람 + OT", 주소: "lesson-packs/hj-01-06-lesson-slides-v2/hj-01/slides.html" },
+        { 이름: "02 나의 질문을 연구 계획으로 바꾸기", 주소: "lesson-packs/hj-01-06-lesson-slides-v2/hj-02/slides.html" },
+        { 이름: "03 숫자는 어디에서 오는가?", 주소: "lesson-packs/hj-01-06-lesson-slides-v2/hj-03/slides.html" },
+        { 이름: "04 같은 숫자, 다른 지도", 주소: "lesson-packs/hj-01-06-lesson-slides-v2/hj-04/slides.html" },
+        { 이름: "05 급식 한 끼의 지리", 주소: "lesson-packs/hj-01-06-lesson-slides-v2/hj-05/slides.html" },
+        { 이름: "06 착한 식탁은 가능할까?", 주소: "lesson-packs/hj-01-06-lesson-slides-v2/hj-06/slides.html" },
+        { 이름: "07 SNS가 장소를 바꾸는 순간", 주소: "lesson-packs/hj-07-09-28-30-lesson-slides-v2/hj-07/slides.html" },
+        { 이름: "08 시간으로 읽는 우리 국토", 주소: "lesson-packs/hj-07-09-28-30-lesson-slides-v2/hj-08/slides.html" },
+        { 이름: "09 공유 모빌리티, 모두의 이동인가?", 주소: "lesson-packs/hj-07-09-28-30-lesson-slides-v2/hj-09/slides.html" },
+        { 이름: "28 인구가 줄어도 같은 방식으로 줄지는 않는다", 주소: "lesson-packs/hj-07-09-28-30-lesson-slides-v2/hj-28/slides.html" },
+        { 이름: "29 쌀을 덜 먹는 시대의 농촌", 주소: "lesson-packs/hj-07-09-28-30-lesson-slides-v2/hj-29/slides.html" },
+        { 이름: "30 공장 하나가 지역을 바꿀까?", 주소: "lesson-packs/hj-07-09-28-30-lesson-slides-v2/hj-30/slides.html" },
+        { 이름: "31 왜 수도권으로 모일까?", 주소: "lesson-packs/hj-31-36-lesson-slides-v2/hj-31/slides.html" },
+        { 이름: "32 보전할 국토, 개발할 국토", 주소: "lesson-packs/hj-31-36-lesson-slides-v2/hj-32/slides.html" },
+        { 이름: "33 비가 많이 오면 반드시 재해일까?", 주소: "lesson-packs/hj-31-36-lesson-slides-v2/hj-33/slides.html" },
+        { 이름: "34 전기는 어디에서 오는가?", 주소: "lesson-packs/hj-31-36-lesson-slides-v2/hj-34/slides.html" },
+        { 이름: "35 가깝고도 먼 국토의 공간", 주소: "lesson-packs/hj-31-36-lesson-slides-v2/hj-35/slides.html" },
+        { 이름: "36 경계는 벽인가, 만남의 장소인가?", 주소: "lesson-packs/hj-31-36-lesson-slides-v2/hj-36/slides.html" }
+      ]
+    },
+    {
       탭: "교과", 묶음: "한국지리 탐구", 그림: "🗺️", 메뉴: true,
       이름: "e-GIS 10차시",
       설명: "통계를 지도로 만들고 보고서와 발표로 마무리하는 수업입니다.",
@@ -134,6 +161,18 @@ window.HAPPYGEO = {
       주소: "https://topolab.bgnl.kr/"
     },
     {
+      탭: "교과", 묶음: "기후와 지형", 그림: "🏔️",
+      이름: "어나더 지오엑스: 세계의 지형", 원작자: "이왕혁(이솔고)",
+      설명: "건조·빙하·하천·해안·화산·카르스트 지형을 정리하고 퀴즈로 확인합니다.",
+      주소: "https://wanyeok96-web.github.io/world-landform-study/"
+    },
+    {
+      탭: "교과", 묶음: "기후와 지형", 그림: "🌧️",
+      이름: "세계시민과 지리: 기후 완벽 정복", 원작자: "양정여고",
+      설명: "도시를 고르면 기후 그래프와 경관, 핵심어, OX 퀴즈가 나옵니다.",
+      주소: "https://wclimate.leehouse02.workers.dev/"
+    },
+    {
       탭: "교과", 묶음: "통계와 국가 지도", 그림: "📈",
       이름: "KOSIS 통계놀이터", 원작자: "국가데이터처",
       설명: "국가통계를 배우는 교육용 누리집입니다.",
@@ -144,6 +183,12 @@ window.HAPPYGEO = {
       이름: "대한민국 국가지도집", 원작자: "국토지리정보원",
       설명: "우리나라의 자연과 사회를 담은 국가 공식 지도집입니다.",
       주소: "https://nationalatlas.ngii.go.kr/"
+    },
+    {
+      탭: "교과", 묶음: "통계와 국가 지도", 그림: "🗺️",
+      이름: "행정구역 지도 추출기", 원작자: "worlyung",
+      설명: "시도·시군구·읍면동 지도를 골라 통계로 칠하고 그림이나 PPT로 저장합니다.",
+      주소: "https://worlyung.github.io/krmap/"
     },
     {
       탭: "교과", 묶음: "수업 도입과 영상", 그림: "🌊",
@@ -160,6 +205,17 @@ window.HAPPYGEO = {
         { 이름: "영해·EEZ·DMZ 겹쳐 보기", 주소: "geo-motion-lab/videos/hj-05-02_maritime-zones.html" },
         { 이름: "게임: 지도 범례 탐정", 주소: "geo-motion-lab/game-legend-detective.html" },
         { 이름: "인쇄용 A4 요약 시트", 주소: "geo-motion-lab/print-sheet.html" }
+      ]
+    },
+    {
+      탭: "교과", 묶음: "수업 도입과 영상", 그림: "🏆",
+      이름: "지리 미니게임 3종",
+      설명: "스피드 O/X, 지도 오류 찾기, 개념 카드입니다. 교사 검토 전 문항이라 연습용으로만 씁니다.",
+      주소: "geo-games/",
+      더보기: [
+        { 이름: "스피드 O/X", 주소: "geo-games/speed-ox.html" },
+        { 이름: "지도 오류 찾기", 주소: "geo-games/map-error-10.html" },
+        { 이름: "개념 카드", 주소: "geo-games/cards-12.html" }
       ]
     },
     {
@@ -191,6 +247,18 @@ window.HAPPYGEO = {
       이름: "지오챌린지", 원작자: "비그늘",
       설명: "지도·국기·OX 문제를 연속으로 맞히는 게임입니다.",
       주소: "https://geochallenge.bgnl.kr/"
+    },
+    {
+      탭: "교과", 묶음: "다른 분이 만든 지도와 게임", 그림: "🏙️",
+      이름: "URBAN TRAIL", 원작자: "이왕혁(이솔고)",
+      설명: "세계 48개 도시를 지도에서 살펴보고 주사위 보드게임으로 돌아봅니다.",
+      주소: "https://wanyeok96-web.github.io/urban-trail/"
+    },
+    {
+      탭: "교과", 묶음: "다른 분이 만든 지도와 게임", 그림: "🌱",
+      이름: "80억 분의 1", 원작자: "진휘어스",
+      설명: "무작위로 태어나 그 나라의 실제 통계 속에서 한 사람의 삶을 살아 봅니다. 12세 이상 교육용 화면이며 가난·전쟁·죽음이 나오니 먼저 해 보세요.",
+      주소: "https://1in8b.life/ko/?edu=1"
     },
     {
       탭: "교과", 묶음: "다른 분이 만든 지도와 게임", 그림: "🧩",
@@ -235,12 +303,6 @@ window.HAPPYGEO = {
       이름: "너의 날, 생일 책갈피",
       설명: "문학, 지리, 우주, 탄생화로 앞뒤 책갈피를 만들고 반 전체를 A4에 한 번에 인쇄합니다.",
       주소: "birthday-bookmark-studio/"
-    },
-    {
-      탭: "담임", 묶음: "생일과 학급 마무리", 그림: "🎓", 메뉴: true,
-      이름: "너만의 지도를 그려가렴",
-      설명: "학년을 마치며 나눠 주는 책갈피와 편지를 인쇄합니다.",
-      주소: "birthday-bookmarks/farewell.html"
     },
     {
       탭: "담임", 묶음: "생일과 학급 마무리", 그림: "💌",
@@ -333,6 +395,12 @@ window.HAPPYGEO = {
       이름: "덕쌤PDF 도구함", 원작자: "덕쌤",
       설명: "PDF를 합치고 나누고 개인정보를 가립니다. 파일은 내 기기 안에서만 처리됩니다.",
       주소: "https://pdf.deoks.kr/"
+    },
+    {
+      탭: "업무", 묶음: "문서와 행사", 그림: "🖨️",
+      이름: "안내서 만들기", 원작자: "기경민(동덕여고)",
+      설명: "필요한 칸과 사진, QR을 골라 A4 안내문을 만듭니다. 입력한 내용은 이 브라우저에만 저장됩니다.",
+      주소: "https://thecozyforest.github.io/dochis-warehouse/general-guide-maker/"
     },
     {
       탭: "업무", 묶음: "문서와 행사", 그림: "🎤",
