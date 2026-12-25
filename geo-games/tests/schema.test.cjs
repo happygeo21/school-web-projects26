@@ -66,6 +66,11 @@ test('M02와 M03의 그림은 적힌 수와 비율이 맞는다', () => {
   assert.equal(three.scene.filter(p => p.type === 'area' && p.tone === 't3').length * 5, 30 + 5, '파란 집 하나는 5채');
 });
 
+test('개념 카드: 뜻에 용어의 낱말이 들어 있지 않고, 관련 차시가 있다', () => {
+  /* 노년 부양비(C04)는 예외로 둔다. 고령화율(C09)과 같은 묶음에 나오면 두 뜻에 모두 노년층이 있지만, 다른 묶음에 나오면 힌트가 될 수 있다. */
+  for (const c of json('cards-12').items) { assert.match(c.lesson, /^\d\d$/, c.id); const leak = c.term.replace(/\(.*?\)/g, '').split(/\s+/).filter(w => w.length > 1 && c.meaning.includes(w)); assert.deepEqual(leak, c.id === 'C04' ? ['노년'] : [], c.id); }
+});
+
 test('잘못된 자료는 이유를 알려 준다', () => {
   const bad = (name, change) => { const d = copy(json(name)); change(d); assert.ok(check(name, d).length > 0, `${name}: ${change}`); };
   bad('speed-ox', d => { d.items[0].answer = '맞음'; }); bad('speed-ox', d => { d.items[1].id = d.items[0].id; }); bad('speed-ox', d => { d.items[0].why = ''; });

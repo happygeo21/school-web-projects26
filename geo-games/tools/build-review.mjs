@@ -27,7 +27,7 @@ ${maps.items.map(m => `### ${m.id} ${safe(m.title)}\n\n${m.standard}\n\n${m.chec
 
 ## 3. 개념 카드 ${cards.items.length}쌍
 
-${cards.items.map(c => `- [ ] **${c.id} ${safe(c.term)}** ${safe(c.meaning)}`).join('\n')}
+${cards.items.map(c => `- [ ] **${c.id} ${safe(c.term)}** ${safe(c.meaning)}\n  - ${safe(c.tip)}${c.lesson ? `\n  - ${lesson(c)}` : ''}${c.check ? `\n  - ⚠️ \\[교사 대조 필요\\] ${safe(c.check)}` : ''}`).join('\n')}
 
 ## 4. 스피드 O/X ${ox.items.length}문항
 
