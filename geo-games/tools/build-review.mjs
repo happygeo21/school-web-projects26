@@ -17,7 +17,7 @@ const text = `# 교사 검토표
 
 ## 1. 먼저 볼 O/X ${first.length}문항
 
-교과서 표현이나 최신 자료와 다를 수 있어 표시해 둔 문항이다.
+${first.length ? '교과서 표현이나 최신 자료와 다를 수 있어 표시해 둔 문항이다.' : '표시해 둔 O/X 문항이 없다. 교과서 실물 대조는 아직 하지 않았다.'}
 
 ${first.map(q => `- [ ] **${q.id} ${answer(q.answer)}** ${safe(q.q)}\n  - ⚠️ ${safe(q.check)}`).join('\n')}
 
