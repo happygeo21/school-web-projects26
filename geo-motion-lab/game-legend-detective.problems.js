@@ -1,5 +1,4 @@
 /* 문제 자료. 아래 대괄호 안은 순수 JSON이다. 형식은 README.md의 「문제 슬롯」을 따른다. */
-/* 2번 문제(missing-unit)의 성취기준 12한탐01-02는 임시 매핑(교사 확정 전)이다. */
 window.LEGEND_PROBLEMS = [
   {
     "id": "total-as-shade",
@@ -91,7 +90,6 @@ window.LEGEND_PROBLEMS = [
   {
     "id": "missing-unit",
     "standard": "12한탐01-02",
-    "standardNote": "임시 매핑·교사 확정 전",
     "title": "숫자만 남은 지도",
     "concept": "단위와 시점이 없으면 같은 숫자도 뜻을 정할 수 없다.",
     "term": "인구 밀도",
