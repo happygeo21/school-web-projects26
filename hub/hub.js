@@ -49,9 +49,55 @@
     ...kids, isOut(item.주소) && el("span", { class: "sr" }, " (새 창)"));
   const maker = item => item.탭 === "AI" ? item.원작자 : "원작자 " + item.원작자;
 
+  // 제작일·제작 도구 배지: "날짜 · 도구" 한 줄. 제작 정보가 있는 카드에만 붙인다.
+  const hasOrigin = item => Boolean(item.제작일 || item.제작도구);
+  const originText = item => {
+    const d = item.제작일 || "미확인", t = item.제작도구 || "미확인";
+    if (d === "미확인" && t === "미확인") return "제작 정보 미확인";
+    return (d === "미확인" ? "날짜 미확인" : d) + " · " + (t === "미확인" ? "도구 미확인" : t);
+  };
+  const toolOf = item => item.제작도구 || "미확인";
+  // 한눈에 보기 목록에서는 좁은 칸에 맞게 날짜를 "12.26"처럼 줄이고 아티팩트를 줄여 쓴다.
+  const originShort = item => {
+    const d = item.제작일 || "미확인", raw = toolOf(item);
+    const t = raw === "claude.ai 아티팩트" ? "claude.ai" : raw;
+    if (d === "미확인" && t === "미확인") return "제작 정보 미확인";
+    const dd = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(5).replace("-", ".") : "날짜 미확인";
+    return dd + " · " + (t === "미확인" ? "도구 미확인" : t);
+  };
+
+  // 제작 도구 칩: 한 탭(또는 전체) 안의 자료를 도구별로 골라 본다. 누르면 다시 전체로 돌아온다.
+  let toolFilter = "";
+  const toolsIn = items => {
+    const m = new Map();
+    for (const x of items) if (hasOrigin(x)) m.set(toolOf(x), (m.get(toolOf(x)) || 0) + 1);
+    return [...m].sort((a, b) => (a[0] === "미확인") - (b[0] === "미확인") || b[1] - a[1] || a[0].localeCompare(b[0], "ko"));
+  };
+  const matchesTool = item => !toolFilter || (hasOrigin(item) && toolOf(item) === toolFilter);
+  const toolBar = items => {
+    const tools = toolsIn(items);
+    if (tools.length < 2) return null;
+    const chip = (label, value, n) => {
+      const b = el("button", { type: "button", class: "chip", "data-tool": value, "aria-pressed": toolFilter === value ? "true" : "false" },
+        label, n != null && el("span", {}, String(n)));
+      b.addEventListener("click", () => {
+        toolFilter = toolFilter === value ? "" : value;
+        render();
+        const again = [...list.querySelectorAll(".chip")].find(c => c.dataset.tool === (toolFilter || value));
+        if (again) again.focus();
+      });
+      return b;
+    };
+    const box = el("details", { class: "toolbar" },
+      el("summary", {}, "제작 도구별 보기", el("span", {}, `${tools.length}가지`)),
+      el("div", { class: "chips" }, chip("전체", "", items.filter(hasOrigin).length), ...tools.map(([t, n]) => chip(t, t, n))));
+    if (toolFilter) box.setAttribute("open", "");
+    return box;
+  };
+
   const row = (item, n) => el("li", {}, link(item, picture(item, n),
     el("span", {}, el("span", { class: "t" }, item.이름), item.원작자 && el("small", {}, maker(item)),
-      item.제작 && el("small", { class: "tag" }, item.제작))));
+      hasOrigin(item) ? el("small", { class: "origin", title: originText(item) }, originShort(item)) : item.제작 && el("small", { class: "tag" }, item.제작))));
 
   const card = (item, n, words) => {
     let subs = item.더보기 || [], open = false;
@@ -66,7 +112,7 @@
     return el("article", { class: "card " + cssOf(item.탭) }, picture(item, n, true),
       el("div", {},
         el("h3", {}, link(item, item.이름, isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
-        item.제작 && el("p", { class: "tag" }, item.제작),
+        hasOrigin(item) ? el("p", { class: "origin" }, originText(item)) : item.제작 && el("p", { class: "tag" }, item.제작),
         el("p", {}, item.설명),
         el("p", { class: "by" }, item.원작자 ? maker(item) : "직접 만든 자료")),
       more);
@@ -75,24 +121,38 @@
   const madeLink = () => made.length > 0 && el("a", { class: "made-link", href: "#" + MADE.id },
     el("b", {}, MADE.탭), el("span", {}, `${made.length}개 모아보기`));
 
-  const overview = () => el("div", { class: "map-key" }, madeLink(), ...TABS.slice(1).map(t => {
-    const items = data.자료.filter(x => x.탭 === t.탭);
-    return el("section", { class: "region " + t.css },
-      el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
-      el("ul", { class: "rows" }, ...items.map(row)));
-  }));
+  const overview = () => {
+    const shown = data.자료.filter(matchesTool);
+    return el("div", { class: "map-key" },
+      el("div", { class: "top-links" }, madeLink(), toolBar(data.자료),
+        toolFilter && el("p", { class: "filter-note", role: "status" }, `‘${toolFilter}’ 제작 자료 ${shown.length}개`)),
+      ...TABS.slice(1).map(t => {
+        const items = shown.filter(x => x.탭 === t.탭);
+        if (!items.length) return null;
+        return el("section", { class: "region " + t.css },
+          el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
+          el("ul", { class: "rows" }, ...items.map(row)));
+      }));
+  };
 
   const detail = t => {
-    const isMade = t === MADE, items = isMade ? made : data.자료.filter(x => x.탭 === t.탭);
+    const isMade = t === MADE, all = isMade ? made : data.자료.filter(x => x.탭 === t.탭);
+    const bar = isMade || t.id === "ai" ? null : toolBar(all);
+    const items = isMade ? all : all.filter(matchesTool);
     const by = isMade ? "탭" : "묶음", groups = [...new Set(items.map(x => x[by]))];
-    return groups.map(g => el("section", { class: "group" }, el("h2", {}, isMade ? `클로드·듀엣 제작 · ${g}` : g),
-      el("div", { class: "cards" }, ...items.filter(x => x[by] === g).map(x => card(x, items.indexOf(x))))));
+    return [
+      bar && el("div", {}, bar),
+      toolFilter && !isMade && el("p", { class: "filter-note", role: "status" }, `‘${toolFilter}’ 제작 자료 ${items.length}개`),
+      ...groups.map(g => el("section", { class: "group" }, el("h2", {}, isMade ? `클로드·듀엣 제작 · ${g}` : g),
+        el("div", { class: "cards" }, ...items.filter(x => x[by] === g).map(x => card(x, items.indexOf(x))))))
+    ].filter(Boolean);
   };
 
   const search = text => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = data.자료.filter(x => {
-      const own = [x.탭, x.묶음, x.이름, x.설명, x.원작자 || "직접 만든 자료", x.제작 || ""].join(" ").toLowerCase();
+      const own = [x.탭, x.묶음, x.이름, x.설명, x.원작자 || "직접 만든 자료", x.제작 || "",
+        hasOrigin(x) ? originText(x) : ""].join(" ").toLowerCase();
       return words.every(w => own.includes(w)) || (x.더보기 || []).some(s => words.every(w => s.이름.toLowerCase().includes(w)));
     });
     if (hits.length) return [el("section", { class: "found" }, el("h2", { role: "status" }, `‘${text}’ 자료 ${hits.length}개`),
@@ -120,7 +180,7 @@
 
   addEventListener("hashchange", () => {
     if (location.hash === "#list") return;
-    q.value = ""; render(); scrollTo(0, 0);
+    q.value = ""; toolFilter = ""; render(); scrollTo(0, 0);
   });
   q.addEventListener("input", render);
   render();

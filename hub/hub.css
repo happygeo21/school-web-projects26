@@ -55,10 +55,27 @@ body:not([data-view=all]) .name h1{font-size:28px}
 .rows .pic{width:42px;height:42px;border-radius:10px}.rows .pic .em{width:27px}.rows .pic .ct{stroke-width:5}
 .rows small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
 
-/* 클로드·듀엣이 만든 자료 표시 */
+/* 제작일·제작 도구 배지와 제작 도구 칩 */
 .tag{--t:light-dark(#6b3fa0,#cdb2f7)}
 .rows .tag{color:var(--t);font-weight:600}
 .card p.tag{justify-self:start;width:fit-content;margin:6px 0 2px;padding:2px 10px;border-radius:12px;background:color-mix(in srgb,var(--t) 14%,var(--bg));color:var(--t);font-weight:600;font-size:14px}
+.rows small.origin{display:block;margin-top:2px;color:var(--c);font-weight:600;font-size:11.5px;line-height:1.4}
+.card p.origin{justify-self:start;width:fit-content;max-width:100%;margin:6px 0 2px;padding:2px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,var(--bg));color:var(--c);font-weight:600;font-size:13.5px;line-height:1.45}
+.toolbar{grid-column:1/-1;margin:8px 0 2px}
+.toolbar summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:22px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;list-style:none}
+.toolbar summary::-webkit-details-marker{display:none}
+.toolbar summary::before{content:"";border:5px solid transparent;border-left:7px solid var(--c);border-right:0;margin-right:2px}
+.toolbar[open] summary::before{transform:rotate(90deg)}
+.toolbar summary span{font-size:12.5px;font-weight:500}
+.toolbar .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:4px 12px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13px/1.2 "IBM Plex Sans KR","Malgun Gothic",sans-serif;cursor:pointer}
+.chip span{font-size:12px;font-weight:500;color:var(--sub)}
+.chip:hover{border-color:var(--c)}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--bg);font-weight:600}
+.chip[aria-pressed=true] span{color:var(--bg);opacity:.78}
+.top-links{grid-column:1/-1;display:grid;gap:10px;justify-items:start}
+.top-links .made-link{justify-self:stretch}
+.filter-note{grid-column:1/-1;margin:4px 0 0;font-size:14px;font-weight:600;color:var(--c)}
 .made-link{--t:light-dark(#6b3fa0,#cdb2f7);grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:48px;padding:8px 14px;border:2px solid var(--t);border-radius:12px;text-decoration:none}
 .made-link b{font:400 20px/1.2 "Do Hyeon","Malgun Gothic",sans-serif;color:var(--t)}
 .made-link span{margin-left:auto;font-size:14px;text-decoration:underline;text-underline-offset:3px}
