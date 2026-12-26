@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🤖 ChatGPT 초안 (2026-12-26) | 2027학년도 1학년 1반 학부모 소통 템플릿 18종</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#223046;font:16px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:9px 14px;background:#e8edf2;color:#24394b;font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4ca6d5;outline-offset:2px}header{background:#173b4a;color:#fff;padding:30px 20px}header>div,main{max-width:1220px;margin:auto}h1{font-size:clamp(24px,4vw,36px);margin:8px 0 0;line-height:1.3}header p{margin:8px 0 0;color:#c9dce2}.badge{display:inline-block;background:#fce2a0;color:#553b00;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:750}main{padding:20px 16px 50px}.panel,article{background:white;border:1px solid #dce4e8;border-radius:14px;padding:18px;box-shadow:0 2px 6px #18334408}.panel{margin-bottom:18px}h2{font-size:19px;margin:0 0 10px}h3{font-size:18px;line-height:1.4;margin:6px 0 12px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}label{display:block;font-size:13px;font-weight:650;color:#415361}input,select{display:block;width:100%;min-width:0;border:1px solid #bac8ce;background:#fff;color:#223046;border-radius:8px;padding:10px;margin-top:4px}.hint{color:#5c6e77;font-size:13px;margin:7px 0 12px}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar>*{min-width:0}.bar input{flex:2 1 240px;margin:0}.bar select{flex:1 1 170px;margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.tag{font-size:12px;color:#22586a;background:#e6f2f5;border-radius:20px;padding:3px 9px;display:inline-block}.tabs{display:flex;gap:6px;margin:0 0 13px}.tabs button{flex:1;font-size:14px;padding:9px 5px}.tabs button[aria-pressed=true],.copy{background:#17677a;color:white}.body{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fa;border:1px solid #e4e9ed;padding:14px;border-radius:10px;font-size:15px;min-height:100px}.copy{width:100%;margin-top:12px}details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:#17677a;font-weight:650;margin-bottom:8px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);background:#173b4a;color:white;border-radius:12px;padding:12px 20px;z-index:10;box-shadow:0 4px 15px #0003;text-align:center}.empty{text-align:center;padding:35px;color:#657780}.warn{font-size:12px;color:#8c4b18;margin-top:8px}footer{text-align:center;color:#667781;font-size:13px;margin-top:24px}[hidden]{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr}header{padding:22px 16px}.panel,article{padding:14px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.bar input,.bar select{flex:1 1 100%}}
+</style>
+<header><div><span class="badge">🤖 ChatGPT 초안 (2026-12-26)</span><h1>1학년 1반 학부모 소통 템플릿</h1><p>2027학년도 · 18가지 상황별 문안</p></div></header>
+<main>
+<section class="panel">
+<div class="bar" style="justify-content:space-between"><h2>공통 치환 입력</h2><button id="reset" type="button">입력값 모두 지우기</button></div>
+<p class="hint">입력하면 모든 문안에 바로 반영됩니다. 빈 입력값은 [빈칸]으로 남습니다. 입력값은 저장·전송하지 않으며 새로고침하면 초기화됩니다.</p>
+<div id="common" class="fields"></div>
+</section>
+<section class="panel"><div class="bar"><input id="search" type="search" placeholder="제목·내용 검색" aria-label="문안 검색" autocomplete="off"><select id="filter" aria-label="카테고리 선택"></select><span id="count" aria-live="polite"></span></div></section>
+<div id="cards" class="grid"></div><p id="empty" class="empty" hidden>검색 조건과 일치하는 문안이 없습니다.</p>
+<footer>발송 전 치환값·일정·수신 대상을 확인해 주세요.</footer>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+"use strict";
+const data=[
+["입학 첫 주 환영 인사","학기·방학",`안녕하세요. 2027학년도 1학년 1반 담임교사 [담임명]입니다.
+
+아이들이 새로운 학교와 친구들 속에서 즐겁게 생활하고 성장할 수 있도록 곁에서 함께하겠습니다. 학교생활 중 궁금하시거나 걱정되는 부분이 있다면 편하게 말씀해 주세요.
+
+연락 가능 시간은 평일 [연락 시작시간]~[연락 종료시간]이며, 수업 중에는 답변이 늦어질 수 있습니다. 연락처는 [연락처]입니다. 긴급한 상황에는 학교로 연락 부탁드립니다.
+
+아이들과 함께 만들어 갈 1년이 기대됩니다. 잘 부탁드립니다.`,`안녕하세요. 1학년 1반 담임 [담임명]입니다. 아이들과 즐겁고 건강한 1년을 만들어 가겠습니다.
+평일 [연락 시작시간]~[연락 종료시간]에 [연락처]로 연락 가능하며, 수업 중에는 답변이 늦을 수 있습니다.
+올 한 해 잘 부탁드립니다!`],
+["첫 학부모 상담 주간 안내","상담·진로",`안녕하세요. [시작일]부터 [종료일]까지 학부모 상담 주간을 운영합니다.
+
+아이의 학교생활과 학습, 교우관계, 진로 등에 관해 함께 이야기 나누고자 합니다. 가정에서 바라보시는 아이의 모습도 들려주시면 학교에서 지도하는 데 큰 도움이 될 것 같습니다.
+
+상담을 희망하시는 경우 [신청 방법]을 통해 가능한 시간과 상담 방식(전화·방문)을 알려 주세요.`,`[시작일]~[종료일] 학부모 상담 주간을 운영합니다.
+아이의 학교생활과 학습, 진로에 관한 이야기를 함께 나누고자 합니다.
+희망하시는 분은 [신청 방법]으로 신청해 주세요.`],
+["1학기 중간고사 D-7","시험·평가",`안녕하세요. 아이들이 고등학교 입학 후 첫 정기고사를 일주일 앞두고 있습니다.
+
+처음 경험하는 고등학교 시험인 만큼 긴장하고 부담을 느끼는 아이들도 있을 것 같습니다. 가정에서는 성적에 대한 기대나 비교보다는 지금까지의 노력을 격려해 주시고, 충분한 수면과 규칙적인 생활을 유지할 수 있도록 도와주시면 감사하겠습니다.
+
+아이들이 자신이 준비한 만큼 차분하게 시험을 치를 수 있도록 학교에서도 응원하겠습니다.`,`고등학교 첫 중간고사가 일주일 앞으로 다가왔습니다.
+가정에서도 성적에 대한 부담보다는 노력에 대한 격려와 충분한 휴식을 부탁드립니다.
+아이들이 준비한 만큼 잘 해내기를 함께 응원하겠습니다.`],
+["1학기 중간고사 직후 격려","시험·평가",`안녕하세요. 아이들이 고등학교에서의 첫 정기고사를 마쳤습니다.
+
+결과에 만족하는 아이도, 아쉬움을 느끼는 아이도 있을 것입니다. 이번 시험을 통해 자신의 공부 방법을 돌아보고 다음 걸음을 준비할 수 있으면 좋겠습니다.
+
+오늘만큼은 점수보다 시험을 준비하며 애쓴 과정에 대해 따뜻하게 격려해 주세요. 학교에서도 아이들이 이번 경험을 성장의 계기로 삼을 수 있도록 돕겠습니다.`,`아이들이 고등학교 첫 시험을 무사히 마쳤습니다.
+오늘은 점수보다 그동안 애쓴 과정에 대해 칭찬해 주시면 좋겠습니다.
+이번 경험을 바탕으로 한 걸음 더 성장할 수 있도록 함께 돕겠습니다.`],
+["잦은 지각·결석 관련 개별 연락","개별·생활지도",`안녕하세요. [학생명] 담임입니다.
+
+최근 [학생명]이 [기간] 동안 [출결 상황]을 보이고 있어 연락드렸습니다.
+
+혹시 건강이나 생활 리듬 등 학교에서 미처 알지 못하는 어려움이 있는지 궁금합니다. 출결 문제 자체를 지적하기보다는 아이가 안정적으로 학교생활을 이어갈 수 있는 방법을 함께 찾아보고 싶습니다.
+
+가능하실 때 가정에서의 상황을 들려주시면 감사하겠습니다.`,`안녕하세요. 최근 [학생명]의 출결 상황([출결 상황])과 관련하여 연락드립니다.
+혹시 건강이나 생활에 어려움이 있는지 함께 살펴보고 싶습니다.
+편하실 때 말씀해 주시면 감사하겠습니다.`],
+["수업 태도·교우관계 조기 신호","개별·생활지도",`안녕하세요. [학생명] 담임입니다.
+
+최근 학교생활 중 [관찰 상황]이 몇 차례 보여 미리 공유드리고자 연락했습니다.
+
+현재 상황만으로 아이에게 문제가 있다고 판단하는 것은 아닙니다. 다만 작은 변화가 있을 때 학교와 가정이 함께 살펴보면 도움이 될 것이라고 생각합니다.
+
+가정에서 특별히 느끼신 변화가 있다면 말씀해 주세요. 학교에서도 아이와 이야기를 나누며 세심하게 살펴보겠습니다.`,`최근 [학생명]의 학교생활에서 [관찰 상황]이 관찰되어 공유드립니다.
+가정에서도 비슷한 변화가 있는지 궁금합니다.
+학교와 가정이 함께 살펴보면 좋겠습니다.`],
+["수행평가 마감·미제출 안내","시험·평가",`안녕하세요. [학생명]의 [교과명] 수행평가 제출과 관련하여 안내드립니다.
+
+[과제명]의 제출 기한은 [날짜] [시간]이며, 현재 [제출 상태]로 확인됩니다.
+
+아이가 제출 일정을 확인하고 스스로 마무리할 수 있도록 가정에서도 한 번 살펴봐 주시면 감사하겠습니다. 과제 내용이나 제출 방법이 어려운 경우에는 해당 교과 선생님께 문의할 수 있도록 안내하겠습니다.`,`[학생명]의 [교과명] 수행평가([과제명]) 제출 상태는 [제출 상태]입니다.
+제출 기한은 [날짜] [시간]입니다.
+아이가 제출 일정을 확인하고 마무리할 수 있도록 부탁드립니다.`],
+["학교 축제·체육대회","행사·공동체",`안녕하세요. [날짜]에는 학교 [행사명]이 진행됩니다.
+
+아이들이 친구들과 협력하고 즐거운 추억을 만들 수 있는 시간이 되기를 기대합니다.
+
+- 일시: [날짜] [시간]
+- 장소: [장소]
+- 복장 및 준비물: [준비물]
+- 등·하교 안내: [등하교 안내]
+
+아이들이 안전하고 즐겁게 참여할 수 있도록 지도하겠습니다.`,`[날짜]에는 학교 [행사명]이 진행됩니다.
+준비물은 [준비물]이며, 등·하교 안내는 [등하교 안내]입니다.
+아이들이 안전하고 즐겁게 참여할 수 있도록 지도하겠습니다.`],
+["1학기 기말고사 안내","시험·평가",`안녕하세요. 1학기 기말고사가 [시작일]부터 [종료일]까지 진행됩니다.
+
+한 학기를 마무리하는 시험인 만큼 아이들이 자신의 학습 상황을 점검하고 준비한 내용을 충분히 펼칠 수 있기를 바랍니다.
+
+가정에서도 충분한 수면과 건강 관리, 규칙적인 생활을 도와주시고 따뜻한 응원을 부탁드립니다.
+
+시험 일정 및 유의사항은 [안내 자료]를 참고해 주세요.`,`1학기 기말고사는 [시작일]~[종료일]에 진행됩니다.
+세부 일정은 [안내 자료]를 참고해 주세요.
+아이들이 건강하게 시험을 준비할 수 있도록 가정에서도 격려 부탁드립니다.`],
+["여름방학 시작 안내","학기·방학",`안녕하세요. 어느덧 아이들과 함께한 첫 학기를 마무리하고 여름방학을 맞이하게 되었습니다.
+
+새로운 환경에 적응하느라 애쓴 아이들이 방학 동안 충분히 쉬고, 자신이 좋아하는 일과 부족했던 부분을 돌아보는 시간을 보내면 좋겠습니다.
+
+규칙적인 생활과 건강 관리, 물놀이 및 교통안전에도 관심을 부탁드립니다.
+
+- 방학 기간: [시작일]~[종료일]
+- 개학일: [날짜]
+- 전달 사항: [안내 사항]
+
+가족 모두 건강하고 행복한 여름 보내시길 바랍니다.`,`[시작일]부터 여름방학이며, 개학일은 [날짜]입니다.
+아이들이 충분히 쉬면서 규칙적인 생활을 이어갈 수 있도록 부탁드립니다.
+가족 모두 건강하고 즐거운 여름 보내세요!`],
+["2학기 개학 인사","학기·방학",`안녕하세요. 여름방학 잘 보내셨는지요?
+
+아이들과 다시 만나 2학기를 시작하게 되었습니다. 1학기 동안 쌓은 경험을 바탕으로 아이들이 조금 더 자신감을 가지고 학교생활을 이어가면 좋겠습니다.
+
+방학 이후 달라진 생활 리듬에 잘 적응할 수 있도록 학교에서도 살피겠습니다. 2학기에도 가정과 꾸준히 소통하며 아이들의 성장을 함께 돕겠습니다.`,`안녕하세요. 아이들과 다시 만나 2학기를 시작했습니다.
+한 학기 동안 쌓은 경험을 바탕으로 더욱 즐겁고 알찬 학교생활을 만들어 가겠습니다.
+2학기에도 잘 부탁드립니다!`],
+["학부모 총회·공개수업 초대","행사·공동체",`안녕하세요. [날짜]에 [행사명]이 진행됩니다.
+
+아이들의 학교생활과 수업 모습을 살펴보고, 학교 교육활동에 대한 이야기를 나눌 수 있는 자리입니다.
+
+- 일시: [날짜] [시간]
+- 장소: [장소]
+- 주요 내용: [행사 내용]
+- 참석 신청: [신청 방법]
+
+시간이 가능하시다면 함께해 주시면 감사하겠습니다. 참석이 어려우신 경우에도 부담 갖지 않으셔도 됩니다.`,`[날짜] [시간]에 [행사명]이 진행됩니다.
+장소는 [장소]이며, 참석 신청은 [신청 방법]으로 부탁드립니다.
+시간이 되시는 학부모님께서는 편하게 함께해 주세요.`],
+["진로·선택과목 상담 안내","상담·진로",`안녕하세요. 2학년 진급을 앞두고 진로 및 선택과목에 관한 안내를 드립니다.
+
+선택과목을 결정할 때는 희망 진로뿐만 아니라 아이의 관심 분야, 적성, 학업 계획, 과목별 학습 내용 등을 함께 고려할 필요가 있습니다.
+
+아직 진로가 명확하지 않더라도 조급하게 결정하기보다는 아이의 생각을 충분히 들어주시면 좋겠습니다.
+
+관련 상담을 희망하시는 경우 [신청 기간] 내에 [신청 방법]으로 말씀해 주세요. 학교에서 제공하는 교육과정 안내 자료도 함께 참고해 주시기 바랍니다.`,`2학년 진급을 위한 진로·선택과목 안내 및 상담을 진행합니다.
+가정에서도 아이의 관심과 학업 계획에 대해 함께 이야기해 주세요.
+상담을 희망하시면 [신청 방법]으로 신청 부탁드립니다.`],
+["2학기 중간·기말고사 안내","시험·평가",`안녕하세요. 2학기 [시험 구분]고사가 [시작일]부터 [종료일]까지 진행됩니다.
+
+아이들이 이전 시험에서 얻은 경험을 바탕으로 자신에게 맞는 공부 방법을 찾아가기를 바랍니다.
+
+결과도 중요하지만 스스로 계획하고 실천하는 힘을 기르는 것 역시 고등학교 생활에서 중요한 부분이라고 생각합니다.
+
+가정에서도 아이들이 건강하게 시험을 준비할 수 있도록 격려 부탁드립니다.`,`2학기 [시험 구분]고사는 [시작일]~[종료일]에 진행됩니다.
+아이들이 스스로 세운 계획을 차분히 실천할 수 있도록 격려해 주세요.
+건강 관리에도 관심 부탁드립니다.`],
+["학급 소규모 행사 공유","행사·공동체",`안녕하세요. 오늘 우리 반에서는 [행사명]을 진행했습니다.
+
+크고 특별한 행사는 아니지만 친구들을 축하하고 함께 웃으며 지낼 수 있는 시간이었습니다. 이런 작은 순간들이 아이들에게 즐거운 학교생활의 기억으로 남았으면 좋겠습니다.
+
+아이들과의 소소한 일상을 학부모님께도 전해 드리고 싶어 공유합니다.`,`오늘 우리 반에서는 [행사명]을 진행했습니다.
+아이들이 함께 웃고 즐기는 모습을 보니 저도 기분이 좋았습니다.
+가정에서도 오늘 학교에서 있었던 이야기를 한 번 물어봐 주세요!`],
+["학생 칭찬·미담 개별 문자","개별·생활지도",`안녕하세요. [학생명] 담임입니다.
+
+오늘 [학생명]에게서 참 기특한 모습을 보아 학부모님께도 꼭 전해 드리고 싶었습니다.
+
+[칭찬 내용]을 보여 주었는데, [학생명]의 [강점]이 느껴져 담임으로서 참 흐뭇했습니다.
+
+학교에서 보여 주는 좋은 모습이 많습니다. 오늘은 가정에서도 많이 칭찬해 주세요!`,`오늘 [학생명]이 [칭찬 내용]을 보여 주었습니다.
+좋은 모습이라 학부모님께도 꼭 알려 드리고 싶었습니다.
+오늘 [학생명] 많이 칭찬해 주세요!`],
+["겨울방학 및 학년말 감사 인사","학기·방학",`안녕하세요. 어느덧 아이들과 함께한 1년을 마무리하게 되었습니다.
+
+처음 만났을 때보다 한층 성장한 아이들의 모습을 보며 담임으로서 참 행복했습니다. 학부모님께서도 믿고 함께해 주신 덕분에 좋은 한 해를 보낼 수 있었습니다.
+
+담임으로 함께하는 시간은 끝나지만, 한 번 담임은 영원한 담임이라고 생각합니다. 앞으로도 학교에서 아이들을 만나면 반갑게 인사하고 격려하며 응원하겠습니다.
+
+가족 모두 건강하고 행복한 겨울방학 보내시길 바랍니다. 1년 동안 정말 감사했습니다.`,`아이들과 함께한 1년이 참 행복했습니다. 믿고 함께해 주신 학부모님께도 감사드립니다.
+한 번 담임은 영원한 담임이라는 마음으로 앞으로도 아이들을 응원하겠습니다.
+가족 모두 건강하고 행복한 겨울 보내세요!`],
+["민감한 사안 1차 사실 확인","개별·생활지도",`안녕하세요. [학생명] 담임입니다.
+
+오늘 학교에서 [학생명]과 관련하여 확인이 필요한 상황이 있어 연락드립니다.
+
+현재는 관련 내용을 파악하고 있는 단계이며, 구체적인 경위나 책임에 대해 확정된 판단을 내린 상태는 아닙니다. 아이의 안전과 정서적 안정을 우선으로 살피고 있으며, 필요한 절차에 따라 확인하고자 합니다.
+
+가정에서 알고 계신 내용이나 아이가 이야기한 부분이 있다면 들려주시면 감사하겠습니다.
+
+가능하시다면 [날짜] [시간]에 통화하여 말씀을 나누고 싶습니다.`,`오늘 [학생명]과 관련하여 확인이 필요한 상황이 있어 연락드립니다.
+현재 사실관계를 파악 중이며, 아이의 안전과 안정을 우선으로 살피고 있습니다.
+가능하실 때 통화 부탁드립니다.`]
+];
+const $=id=>document.getElementById(id);
+const common=["학생명","담임명","날짜","시간","시작일","종료일","연락처","연락 시작시간","연락 종료시간"];
+const values=Object.create(null), views=[], inputs=[];
+const keys=s=>[...new Set([...s.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]))];
+const fill=s=>s.replace(/\[([^\]]+)\]/g,(m,k)=>values[k]?.trim()||m);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function field(k,parent){const label=el("label","",k), inp=el("input");inp.type="text";inp.placeholder=k==="담임명"?"예: 담임 이름":k==="시험 구분"?"중간 또는 기말":k;inp.autocomplete="off";inp.spellcheck=false;inp.value=values[k]||"";inp.addEventListener("input",()=>{values[k]=inp.value;inputs.forEach(x=>{if(x.k===k&&x.inp!==inp)x.inp.value=inp.value});refresh()});label.append(inp);parent.append(label);inputs.push({k,inp})}
+common.forEach(k=>field(k,$("common")));
+["전체",...new Set(data.map(d=>d[1]))].forEach(c=>{const o=el("option","",c);o.value=c;$("filter").append(o)});
+let timer;
+function toast(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,2500)}
+async function copy(t){
+try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+const a=el("textarea");a.value=t;a.style.cssText="position:fixed;left:-9999px;top:0;font-size:16px";document.body.append(a);a.focus();a.select();a.setSelectionRange(0,a.value.length);
+let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();return ok
+}
+data.forEach((d,i)=>{
+const card=el("article"),tag=el("span","tag",d[1]),title=el("h3","",String(i+1).padStart(2,"0")+". "+d[0]), tabs=el("div","tabs"),body=el("div","body"),warn=el("div","warn"),btn=el("button","copy","📋 복사하기"),v={d,card,body,warn,mode:0,tabs:[]};
+card.append(tag,title,tabs,body,warn);
+["기본 정중 버전","3줄 문자판"].forEach((name,j)=>{const b=el("button","",name);b.type="button";b.addEventListener("click",()=>{v.mode=j;refresh()});tabs.append(b);v.tabs.push(b)});
+const extra=keys(d[2]+" "+d[3]).filter(k=>!common.includes(k));
+if(extra.length){const det=el("details"),sum=el("summary","","이 문안의 추가 빈칸 입력"),fs=el("div","fields");det.append(sum,fs);extra.forEach(k=>field(k,fs));card.append(det)}
+btn.type="button";btn.addEventListener("click",async()=>{const t=fill(d[2+v.mode]),remaining=keys(t);if(await copy(t))toast(remaining.length?"복사 완료 · 남은 빈칸 "+remaining.length+"개 확인":"복사 완료!");else{const r=document.createRange();r.selectNodeContents(body);const s=window.getSelection();s.removeAllRanges();s.addRange(r);toast("자동 복사 제한: 선택된 문안을 직접 복사해 주세요.")}});
+card.append(btn);$("cards").append(card);views.push(v)
+});
+function refresh(){
+const q=$("search").value.trim().toLowerCase(),c=$("filter").value;let n=0;
+views.forEach(v=>{const t=fill(v.d[2+v.mode]);v.body.textContent=t;v.tabs.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===v.mode)));const missing=keys(t);v.warn.textContent=missing.length?"미입력 빈칸 "+missing.length+"개":"";v.warn.hidden=!missing.length;const show=(c==="전체"||v.d[1]===c)&& (v.d.join(" ")+" "+fill(v.d[2])+" "+fill(v.d[3])).toLowerCase().includes(q);v.card.hidden=!show;if(show)n++});
+$("count").textContent=n+" / "+data.length+"종";$("empty").hidden=n!==0
+}
+$("search").addEventListener("input",refresh);$("filter").addEventListener("change",refresh);
+$("reset").addEventListener("click",()=>{Object.keys(values).forEach(k=>delete values[k]);inputs.forEach(x=>x.inp.value="");refresh();toast("입력값을 모두 지웠습니다.")});
+refresh();
+</script>
+</html>

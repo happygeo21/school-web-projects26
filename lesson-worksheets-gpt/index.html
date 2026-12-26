@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🤖 ChatGPT 초안 (2026-12-26) | 2027 지리 학생 활동지 50차시</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#eef2f5;color:#172b39;font:15px/1.5 "맑은 고딕","Apple SD Gothic Neo",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.toolbar{max-width:900px;margin:24px auto 16px;padding:20px;background:white;border:1px solid #d5dfe5;border-radius:16px}.toolbar h1{font-size:24px;margin:0 0 8px}.badge{display:inline-block;background:#fff0c4;color:#734900;border:1px solid #e7c568;padding:4px 10px;border-radius:6px;font-weight:bold}.tabs,.controls,.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tabs button,.actions button{border:1px solid #cbd7df;border-radius:8px;background:white;padding:10px 14px;color:#173b50}.tabs button[aria-pressed=true],.actions .print{background:#173b50;color:white;border-color:#173b50}.controls input,.controls select{min-width:0;flex:1 1 220px;border:1px solid #aebfca;border-radius:8px;padding:10px;background:white;color:#172b39}.actions{align-items:center}.hint{font-size:12px;color:#526675;margin:8px 0 0}.answer{background:#eef8ee;border:1px solid #bed8c0;padding:10px;margin-top:10px;border-radius:8px}.preview{overflow-x:auto;padding:0 12px 24px}.paper{width:210mm;min-height:297mm;margin:auto;background:#fff;color:#111;padding:12mm 14mm;box-shadow:0 4px 24px #152b3a22;font-size:11pt;display:flex;flex-direction:column;gap:3mm}.paper header{text-align:center;border-bottom:1.5px solid #111;padding-bottom:3mm}.paper h2{font-size:21pt;letter-spacing:-.7px;margin:0}.subtitle{font-size:10pt;color:#444}.identity{display:flex;justify-content:space-between;gap:3mm;margin-top:2mm;font-size:10pt}.topic{font-size:13pt;font-weight:bold}.paper section{break-inside:avoid}.paper h3{font-size:12pt;margin:0 0 1.2mm;border-left:3px solid #384e5c;padding-left:2mm}.prompt{font-weight:600;margin:0 0 1.5mm;overflow-wrap:anywhere}.small{font-size:10pt;color:#333}.line{height:8mm;border-bottom:1px solid #aaa}.songline{min-height:6mm;border-bottom:1px solid #aaa}.question{border:1px solid #888;padding:2mm 3mm;border-radius:2mm}.blank{display:inline-block;min-width:28mm;border-bottom:1px solid #111;height:1em;vertical-align:baseline}.checks{display:grid;grid-template-columns:1fr 1fr;gap:1mm 4mm;font-size:10pt}.paper footer{margin-top:auto;border-top:1px solid #aaa;padding-top:2mm;display:flex;justify-content:space-between;gap:3mm;font-size:8pt;color:#555}.empty{display:none}.no-match .paper{opacity:.45}.no-match .print{opacity:.5;cursor:not-allowed}
+@media(max-width:650px){.toolbar{margin:8px;padding:12px}.toolbar h1{font-size:20px}.preview{padding:0 8px 16px}.paper{margin:0;width:100%;min-height:auto;padding:7mm 6mm;font-size:10pt;gap:2.5mm}.paper h2{font-size:17pt}.line{height:6mm}.tabs button{flex:1}}
+@page{size:A4 portrait;margin:0}
+@media print{html,body{margin:0!important;padding:0!important;background:#fff!important}.toolbar{display:none!important}.preview{overflow:visible!important;padding:0!important}.paper{width:210mm;height:296mm;min-height:0;margin:0!important;padding:12mm 14mm;box-shadow:none;break-inside:avoid;break-after:avoid;gap:3mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.paper h3{border-color:#111}.no-match .paper{display:none}}
+</style>
+</head>
+<body>
+<div class="toolbar">
+<h1>2027 지리 학생 활동지</h1>
+<span class="badge">🤖 ChatGPT 초안 (2026-12-26)</span>
+<div class="tabs" role="group" aria-label="과목 선택">
+<button type="button" data-sub="0" aria-pressed="true">세계시민과 지리 32</button>
+<button type="button" data-sub="1" aria-pressed="false">한국지리 탐구 18</button>
+</div>
+<div class="controls">
+<input id="search" type="search" placeholder="차시·주제·노래·개념 검색" aria-label="차시 검색">
+<select id="lesson" aria-label="차시 선택"></select>
+</div>
+<div class="actions">
+<button class="print" id="print" type="button">🖨️ 이 차시 인쇄</button>
+<button id="toggle" type="button" aria-expanded="false" aria-controls="answer">교사용 정답 보기</button>
+<span id="count" role="status"></span>
+</div>
+<div id="answer" class="answer" hidden></div>
+<p class="hint">인쇄 설정: A4 · 세로 · 배율 100% · 머리글/바닥글 끄기. 프린터 대신 PDF 저장을 선택할 수 있습니다. 정답은 인쇄되지 않습니다.</p>
+<p id="empty" class="hint" hidden>검색 결과가 없습니다. 검색어를 바꿔 주세요.</p>
+</div>
+<main class="preview">
+<article class="paper" id="paper" aria-label="A4 학생 활동지">
+<header><h2>오늘, 지리를 생각하다</h2><div class="subtitle" id="subject"></div><div class="identity"><span>학번: __________</span><span>이름: __________</span><span id="num"></span></div></header>
+<div class="topic" id="topic"></div>
+<section><h3>오늘의 노래</h3><div id="song"></div><div class="small">노래를 듣고 떠오른 단어 또는 느낌</div><div class="songline"></div></section>
+<section><h3>오늘의 핵심 질문</h3><div class="question" id="core"></div></section>
+<section><h3>나의 생각 메모 · 3분</h3><p class="prompt" id="fill"></p><div class="small">그렇게 생각한 이유 또는 기억할 내용</div><div class="line"></div><div class="line"></div></section>
+<section><h3>모둠·짝 토론 · 5분</h3><p class="prompt" id="debate"></p><div class="small">나의 의견과 근거</div><div class="line"></div><div class="small">친구의 의견</div><div class="line"></div><div class="small">생각이 달라진 점 또는 새롭게 알게 된 점</div><div class="line"></div></section>
+<section><h3>오늘의 한 줄 · 2분</h3><p class="prompt" id="reflection"></p><div class="line"></div></section>
+<section><h3>나의 수업 체크</h3><div class="checks"><span>□ 핵심 개념을 이해했다.</span><span>□ 내 생각을 표현했다.</span><span>□ 친구의 의견을 경청했다.</span><span>□ 배운 내용을 삶과 연결했다.</span></div></section>
+<footer><span>Happy GEO · 지리로 세상을 읽고, 나의 삶을 생각하다.</span><span>ChatGPT 초안 (2026-12-26)</span></footer>
+</article>
+</main>
+<script>
+// 차시 | 주제 | 노래 | 핵심 질문 | 빈칸(□ 표시) | 정답 | 토론 | 소감
+const world=`
+01|청바지 하나에 담긴 세계|뉴진스 - New Jeans|우리가 매일 입는 청바지는 몇 나라를 거쳐 왔을까?|국가 간 상품·자본·정보 등의 이동과 상호 의존이 확대되는 현상을 □(이)라고 한다.|세계화|청바지 한 벌을 여러 나라에서 나누어 생산하면 누구에게 어떤 이익이 생길까?|내가 입는 옷 한 벌을 통해 새롭게 발견한 세계는 □.
+02|세계화 속 지역의 생존 전략|이날치 - 범 내려온다|이 노래에서 그대로 둔 것과 세계에 맞춰 바꾼 것은 무엇일까?|세계화 과정에서 지역의 고유한 특성을 살려 경쟁력을 높이는 전략을 □(이)라고 한다.|지역화 전략|우리 지역의 문화를 세계에 알리기 위해 무엇을 지키고 무엇을 바꾸면 좋을까?|우리 지역만의 매력 중 지키고 싶은 것은 □.
+03|내 선택은 세계와 어떻게 연결될까?|윤하 - 별의 조각|내가 오늘 한 선택은 이 별의 어디까지 닿을까?|지구 공동체의 구성원으로서 공동의 문제에 관심을 가지고 책임 있게 행동하는 사람을 □(이)라고 한다.|세계시민|값싼 상품을 소비하는 우리에게 생산지의 노동 문제까지 고려할 책임이 있을까?|세상과 연결되어 살아가는 내가 실천할 수 있는 일은 □.
+04|지역은 누가 나누는가?|윤하 - 사건의 지평선|지역의 경계는 넘을 수 없는 선일까, 서서히 바뀌는 띠일까?|공통된 지리적 특성을 가진 일정한 공간 범위를 □(이)라고 한다.|지역|행정구역과 주민의 실제 생활권 중 어느 것을 기준으로 지역을 구분하는 것이 좋을까?|오늘부터 지도 위의 경계선을 볼 때 □을 생각하겠다.
+05|국가들이 팀을 만드는 이유|이적 - 같이 걸을까|함께 걸으면 모두에게 똑같이 이득일까?|여러 국가가 경제적·정치적 협력을 강화하여 공동체를 형성하는 과정을 지역 □(이)라고 한다.|통합|공동체에 참여한 국가들의 이익이 서로 달라도 협력을 유지해야 할까?|함께한다는 것은 단순히 □하는 것 이상의 의미가 있다.
+06|함께할까, 따로 갈까?|AKMU - 어떻게 이별까지 사랑하겠어, 널 사랑하는 거지|헤어지기로 한 뒤에도 남는 비용은 무엇일까?|기존의 지역 공동체나 정치적 결합에서 벗어나려는 움직임을 지역 □(이)라고 한다.|분리|경제적 손해가 발생하더라도 정치적 자율성을 위해 공동체에서 탈퇴하는 것이 옳을까?|관계를 끊는 결정을 내리기 전에 고려해야 할 것은 □.
+07|좋은 세계지도는 하나일까?|장기하와 얼굴들 - 그건 니 생각이고|이 세계지도는 누구의 생각을 담고 있을까?|둥근 지구의 표면을 평면 지도에 나타내는 방법을 지도 □법이라고 한다.|투영|세계지도 한 장만 교실에 걸어야 한다면 어떤 특성을 가장 중요하게 생각할까?|앞으로 지도를 볼 때 가장 먼저 확인할 것은 □.
+08|위성사진으로 읽는 세계 도시|윤하 - 오르트구름|가 보지 않고도 말할 수 있는 것과 말할 수 없는 것은 무엇일까?|인공위성 등을 이용해 대상에 직접 접촉하지 않고 지표 정보를 수집하는 기술을 □(이)라고 한다.|원격 탐사|위성사진만 보고 살기 좋은 도시를 판단할 수 있을까? 추가로 어떤 자료가 필요할까?|하늘에서 세상을 바라보며 새롭게 발견한 것은 □.
+09|지도로 문제를 해결하는 세계시민|키키 - 404 (New Era)|이 자료에서 좌표 밖에 놓인 사람은 누구일까?|위치 정보와 속성 정보를 수집·분석하여 공간 문제 해결에 활용하는 체계를 □(이)라고 한다.|지리정보시스템(GIS)|재난 대응 지도를 만든다면 어떤 사람과 장소의 정보를 우선적으로 표시해야 할까?|지도를 활용해 해결하고 싶은 우리 주변의 문제는 □.
+10|기후를 만드는 다섯 가지 요인|QWER - 내 이름 맑음|오늘 맑다고 이곳의 기후도 맑다고 말할 수 있을까?|특정 지역에서 오랜 기간 나타나는 대기 상태의 통계적 특성을 □(이)라고 한다.|기후|위도가 비슷한 두 도시의 기온과 강수량이 다르다면 무엇을 조사해야 할까?|오늘의 날씨만 보고 지역의 기후를 판단하면 안 되는 이유는 □.
+11|열대 기후의 다양성|최유리 - 숲|열대의 숲은 누구를 위해 자기 자리를 내어주고 있을까?|열대 기후는 강수량과 강수의 계절적 분포에 따라 열대 우림·열대 몬순·□ 기후 등으로 구분된다.|사바나|열대 우림의 보전과 주민의 경제적 생활을 함께 보장하려면 어떤 방법이 필요할까?|열대 지역에 대해 가지고 있던 생각 중 달라진 것은 □.
+12|온대 기후, 같은 온대 다른 생활|한로로 - 입춘|우리의 24절기를 지중해 농부에게 주면 쓸 수 있을까?|여름이 건조하고 겨울에 상대적으로 강수가 많은 온대 기후를 □ 기후라고 한다.|지중해성|우리나라의 농업 달력을 지중해 지역 농부가 그대로 사용하면 어떤 문제가 생길까?|같은 온대 지역에서도 생활 모습이 다른 이유는 □.
+13|건조·냉대·한대·고산의 적응|백예린 - Antifreeze|얼어붙지 않으려고 사람들은 집, 옷, 음식을 어떻게 바꿨을까?|인간이 자연환경의 조건에 맞추어 생활 방식과 기술을 변화시키는 것을 환경에 대한 □(이)라고 한다.|적응|건조·냉대·한대·고산 지역 중 한 곳에 살게 된다면 어떤 집을 짓고 싶을까?|서로 다른 환경에서 살아가는 사람들에게 배울 점은 □.
+14|지구의 판이 움직이면|데이브레이크 - 들었다 놨다|판은 어디에서 땅을 들어 올리고 어디에서 끌어내릴까?|지구의 암석권이 여러 판으로 나뉘어 이동한다는 이론을 □(이)라고 한다.|판 구조론|화산과 지진의 위험이 있는 지역에 사람들이 계속 살아가는 이유는 무엇일까?|내가 딛고 있는 땅을 이전과 다르게 바라보게 된 이유는 □.
+15|관광 지형과 보존의 딜레마|볼빨간사춘기 - 여행|나의 자유로운 여행이 그곳 주민에게는 무엇으로 남을까?|자연환경과 지역 사회를 보호하면서 관광 활동을 장기적으로 이어가는 것을 □ 관광이라고 한다.|지속가능한|자연경관을 보호하기 위해 유명 관광지의 방문객 수를 제한하는 데 찬성할까?|앞으로 여행할 때 관광지에 남기고 싶은 것은 □.
+16|세계 종교는 어떻게 퍼졌을까?|10CM - 그라데이션|종교는 어떤 경로를 따라 퍼지고 지역마다 어떻게 달라졌을까?|종교나 언어와 같은 문화 요소가 한 지역에서 다른 지역으로 퍼지는 현상을 문화 □(이)라고 한다.|전파·확산|같은 종교가 여러 지역으로 전파되었는데 종교 건축물의 모습은 왜 서로 다를까?|종교의 분포 지도를 통해 발견한 인간의 이동과 교류는 □.
+17|다른 신앙, 함께 살아가는 공간|이적 - 걱정말아요 그대|우리가 만든 공간에 아직 초대받지 못한 사람은 누구일까?|서로 다른 문화와 신앙을 인정하며 함께 살아가는 것을 문화적 □(이)라고 한다.|공존|학교에서 종교적 이유로 특정 음식을 먹지 못하는 학생을 어떻게 배려하면 좋을까?|서로 다른 사람들이 함께 살아가기 위해 필요한 태도는 □.
+18|음식과 축제로 보는 세계|세븐틴 - 음악의 신|말이 달라도 축제에서는 왜 금방 어울릴 수 있을까?|각 지역의 자연환경과 역사, 생활 방식 등이 반영된 고유한 특성을 □(이)라고 한다.|지역성|지역의 전통 축제를 관광객의 취향에 맞게 변화시키는 것은 발전일까, 훼손일까?|다른 나라의 음식이나 축제를 만날 때 기억하고 싶은 것은 □.
+19|사람들은 왜 모여 살까?|치즈 - 어떻게 생각해|이 많은 사람은 왜 여기로 모였을까?|일정한 면적에 거주하는 인구의 수를 나타내는 지표는 인구 □이다.|밀도|기후 조건이 불리한 지역에도 대도시가 발달할 수 있는 이유는 무엇일까?|내가 미래에 살고 싶은 지역의 가장 중요한 조건은 □.
+20|인구 피라미드가 알려주는 미래|김연자 - 아모르 파티|나이와 결혼에 대한 생각이 바뀌면 피라미드는 어떻게 달라질까?|성별·연령별 인구 구조를 시각적으로 나타낸 그래프를 인구 □(이)라고 한다.|피라미드|어린이 인구가 줄고 고령 인구가 증가한다면 우리 지역에 가장 필요한 시설은 무엇일까?|미래 사회를 위해 지금부터 준비해야 할 것은 □.
+21|사람의 이동이 지역을 바꾼다|AKMU - 사람들이 움직이는 게|사람들이 움직이면 떠난 곳과 도착한 곳은 각각 어떻게 달라질까?|일자리, 교육, 안전 등의 이유로 국경을 넘어 거주지를 옮기는 현상을 국제 □(이)라고 한다.|이주|청년의 해외 이주가 출발국과 도착국에 각각 어떤 영향을 미칠까?|다른 지역으로 떠나는 사람들을 바라볼 때 이해해야 할 것은 □.
+22|쌀·밀·옥수수의 세계지도|노라조 - 빵|노래에 나온 빵의 밀은 어느 나라에서 왔을까?|쌀·밀·옥수수 중 쌀의 원료가 되며 논에서 주로 재배하는 작물은 □이다.|벼|우리나라에서 소비하는 모든 밀을 국내에서 생산한다면 어떤 장점과 어려움이 있을까?|오늘 내가 먹은 음식과 연결된 세계의 모습은 □.
+23|식량이 있어도 굶주리는 이유|이적 - 당연한 것들|나에게 당연한 한 끼가 왜 어떤 곳에서는 당연하지 않을까?|필요한 식량을 물리적·경제적으로 확보할 수 있는 정도를 식량 □(이)라고 한다.|접근성|세계의 식량 생산량을 늘리는 것만으로 기아 문제를 해결할 수 있을까?|나에게 당연했던 한 끼를 새로운 시선으로 바라보게 된 이유는 □.
+24|식량 안보를 위한 선택|르세라핌 - ANTIFRAGILE|충격을 받고 더 튼튼해지는 식량 정책은 어떤 모습일까?|모든 사람이 언제든 충분하고 안전하며 영양가 있는 식량을 확보할 수 있는 상태를 식량 □(이)라고 한다.|안보|국내 생산 확대, 수입국 다변화, 식량 비축 중 무엇을 우선해야 할까?|우리의 식탁을 위기로부터 지키기 위해 필요한 것은 □.
+25|테니스공의 지구 두 바퀴|헌트릭스 - Golden|이 노래의 기획, 제작, 유통은 각각 어느 나라에서 이뤄졌을까?|여러 국가에 생산·판매 등의 활동 거점을 두고 경영하는 기업을 □ 기업이라고 한다.|초국적|기업은 왜 본사, 연구소, 생산 공장을 서로 다른 지역에 배치할까?|물건 하나를 구매할 때 앞으로 생각해 볼 것은 □.
+26|같은 상품, 다른 몫|스텔라장 - 월급은 통장을 스칠 뿐|상품 하나가 팔릴 때 만든 사람의 통장에는 얼마가 남을까?|생산 과정에서 기존의 투입물에 새롭게 더해진 경제적 가치를 □(이)라고 한다.|부가가치|상품의 기획·생산·판매에 참여하는 사람들의 몫은 어떤 기준으로 결정되어야 할까?|세계 경제가 연결되어 있어도 공평하다고 할 수 없는 이유는 □.
+27|윤리적 소비와 국제 협력|아이브 - REBEL HEART|말로만 끝나지 않으려면 나, 기업, 정부는 각각 무엇을 해야 할까?|상품 구매 과정에서 환경, 노동 조건, 인권 등을 함께 고려하는 행동을 □ 소비라고 한다.|윤리적|윤리적 소비와 기업의 책임을 강화하는 제도 중 어떤 방법이 더 효과적일까?|책임 있는 소비자가 되기 위해 내가 실천할 수 있는 일은 □.
+28|에너지는 왜 국경을 넘을까?|유다빈밴드 - 항해|우리 집 가스는 어떤 바닷길을 항해해 왔을까?|에너지 공급을 해외 수입에 의존하는 정도를 에너지 수입 □(이)라고 한다.|의존도|에너지 자원을 여러 국가에서 나누어 수입하면 어떤 장점과 한계가 있을까?|집에서 사용하는 에너지가 세계와 연결되는 방식은 □.
+29|에너지 드림팀을 스카우트하라|엔믹스 - DASH|장르를 섞듯 에너지를 섞으면 어떤 약점을 메울 수 있을까?|다양한 에너지원의 구성과 비중을 에너지 □(이)라고 한다.|믹스|환경·비용·안정성을 고려해 우리 모둠만의 발전원 조합을 만든다면 어떤 조합이 좋을까?|에너지 정책에서 하나의 정답만 찾기 어려운 이유는 □.
+30|환경 문제는 어디서 생겨 어디로 갈까?|이찬혁 - 멸종위기사랑|내일이면 사라질 목록에 무엇을 올려야 할까?|대기오염이나 해양오염처럼 발생한 지역의 국경을 넘어 영향을 미치는 문제를 □ 환경 문제라고 한다.|초국경적|생산국에서 발생한 환경오염에 상품을 소비하는 국가도 책임을 져야 할까?|미래 세대에게 꼭 남겨 주고 싶은 자연환경은 □.
+31|같은 강을 두고 왜 이해관계가 다를까?|아이브 - Either Way|상류의 나라가 본 정의와 하류의 나라가 본 정의는 왜 다를까?|두 개 이상의 국가를 흐르거나 국가 간 경계를 이루는 하천을 □ 하천이라고 한다.|국제|상류 국가의 댐 건설과 하류 국가의 물 이용 권리가 충돌한다면 어떤 합의가 공정할까?|같은 문제도 공간적 위치에 따라 다르게 보이는 이유는 □.
+32|평화를 말하는 데서 보호를 설계하는 데로|선우정아 - 도망가자|안전하게 떠나고 다시 돌아오려면 무엇이 보장돼야 할까?|박해받을 충분한 근거가 있는 두려움 때문에 자기 나라 밖에 있으며 그 나라의 보호를 받기 어렵거나 원하지 않는 사람을 □(이)라고 한다.|난민|분쟁과 박해로 거주지를 떠난 사람들의 안전을 보장하려면 국가와 국제사회는 무엇을 해야 할까?|세계시민과 지리를 배우며 내가 새롭게 생각하게 된 세상은 □.
+`;
+const korea=`
+01|지리적 질문을 던지는 사람 + OT|김동률 - 출발|낯선 길에서 가장 먼저 궁금해지는 것은 무엇일까?|어떤 현상이 어디에서 나타나고 왜 그곳에 나타나는지를 생각하는 능력을 □ 사고라고 한다.|공간적·지리적|우리 학교 주변에서 지리 탐구를 해 보고 싶은 현상을 하나 선택한다면 무엇일까?|익숙했던 우리 동네를 새롭게 바라보니 □이 궁금해졌다.
+02|나의 질문을 연구 계획으로 바꾸기|투어스 - 첫 만남은 계획대로 되지 않아|내 탐구 계획에서 가장 먼저 어긋날 것 같은 부분은 어디일까?|탐구를 시작하기 전에 조사 대상, 범위, 자료 수집 방법 등을 정리하는 과정을 탐구 □(이)라고 한다.|설계·계획|우리 지역이 살기 좋은 곳인지 조사한다면 어떤 기준 세 가지를 사용하면 좋을까?|내가 궁금한 것을 제대로 조사하려면 먼저 □해야 한다.
+03|숫자는 어디에서 오는가?|윤하 - 비밀번호 486|이 숫자는 무엇을, 언제, 어떻게 센 것일까?|서로 다른 통계를 비교할 때 반드시 확인해야 할 것은 조사 시점, 조사 대상, 통계 □ 등이다.|단위·기준|같은 지역의 인구를 나타내는 두 자료의 수치가 서로 다르다면 무엇부터 확인해야 할까?|앞으로 인터넷에서 숫자나 통계를 볼 때 □을 확인하겠다.
+04|같은 숫자, 다른 지도|장기하 - 부럽지가 않어|총량으로 볼 때와 비율로 볼 때 부러운 지역이 달라질까?|인구 규모가 다른 지역을 비교할 때 총량을 인구 등으로 나누어 계산한 값을 □량이라고 한다.|상대|병원 수가 많은 지역과 인구당 병원 수가 많은 지역 중 어느 곳의 의료 여건이 더 좋다고 할 수 있을까?|지역을 공정하게 비교하기 위해 필요한 기준은 □.
+05|급식 한 끼의 지리|비비 - 밤양갱|밤양갱 하나에 들어간 재료는 각각 어디에서 왔을까?|지역에서 생산한 농산물을 해당 지역이나 가까운 지역에서 소비하는 먹거리 체계를 □푸드라고 한다.|로컬|우리 학교 급식에 지역 농산물을 더 많이 사용하면 어떤 장점과 어려움이 생길까?|앞으로 급식을 먹을 때 생각해 보고 싶은 것은 □.
+06|착한 식탁은 가능할까?|AKMU - 후라이의 꿈|달걀을 고를 때도 환경·생산자·가격을 함께 따질 수 있을까?|환경에 미치는 부담과 사회적 영향을 고려하면서 상품과 서비스를 이용하는 것을 □ 소비라고 한다.|지속가능한|환경과 생산자를 고려한 식품의 가격이 더 비싸다면 그 비용은 누가 부담해야 할까?|나에게 좋은 먹거리란 맛과 가격뿐 아니라 □도 고려한 것이다.
+07|SNS가 장소를 바꾸는 순간|버스커 버스커 - 여수 밤바다|노래가 유명해진 뒤 여수 주민의 밤은 어떻게 달라졌을까?|특정 공간에 인간의 경험과 기억, 의미가 더해져 형성되는 특성을 □(이)라고 한다.|장소성|SNS로 유명해진 관광지가 주민의 생활에 피해를 준다면 어떤 규칙이 필요할까?|누군가의 여행지가 다른 누군가의 생활공간이라는 사실은 □.
+08|시간으로 읽는 우리 국토|DAY6 - 한 페이지가 될 수 있게|우리 동네에서 서울까지의 이동 시간은 30년 전과 얼마나 달라졌을까?|두 장소 사이의 이동에 필요한 시간을 기준으로 나타낸 거리를 □ 거리라고 한다.|시간|우리 지역에서 서울까지 이동 시간이 절반으로 줄어들면 지역 경제는 반드시 좋아질까?|교통의 발전이 내가 살아가는 공간에 가져올 변화는 □.
+09|공유 모빌리티, 모두의 이동인가?|이무진 - 신호등|지금의 도로에서 가장 당황하는 사람은 누구일까?|신체적·경제적 조건 등에 관계없이 자유롭고 안전하게 이동할 수 있는 권리를 □(이)라고 한다.|이동권|전동 킥보드의 편리함과 보행자의 안전을 함께 보장할 방법은 무엇일까?|모두가 편리하게 이동할 수 있는 우리 동네를 만들려면 □.
+28|인구가 줄어도 같은 방식으로 줄지는 않는다|최유리 - 동네|우리 동네에서 사람이 줄면 무엇부터 사라질까?|출생과 사망에 따른 인구 변화는 자연적 변화, 전입과 전출에 따른 인구 변화는 □ 변화라고 한다.|사회적|청년이 떠나는 지역과 출생보다 사망이 많아 인구가 줄어드는 지역에 같은 정책을 적용해도 될까?|우리 동네의 인구 문제를 이해하기 위해 가장 먼저 알아볼 것은 □.
+29|쌀을 덜 먹는 시대의 농촌|AKMU - 라면인건가|우리 집에서 일주일에 밥이 아닌 끼니는 몇 번일까?|농산물의 소비 변화 등을 고려하여 재배 작물이나 생산 방식을 다양하게 바꾸는 것을 농업 생산의 □(이)라고 한다.|다각화|쌀 소비가 줄어들면 벼농사를 유지하는 것과 다른 작물로 전환하는 것 중 무엇이 좋을까?|나의 식습관이 우리나라 농촌과 연결되는 방식은 □.
+30|공장 하나가 지역을 바꿀까?|거북이 - 사계|제철소가 들어온 뒤 당진의 일자리와 환경은 어떻게 달라졌을까?|기업이 원료, 시장, 노동력, 교통 등 여러 조건을 고려하여 공장의 위치를 결정하는 것을 공업 □(이)라고 한다.|입지|일자리 창출 효과가 크지만 환경오염이 우려되는 공장이 우리 지역에 들어온다면 찬성할까?|산업이 발전하는 지역에서 반드시 함께 고려해야 할 것은 □.
+31|왜 수도권으로 모일까?|이무진 - 꿈 (원곡 조용필)|서울로 간 사람은 무엇을 얻고 무엇을 두고 왔을까?|인구, 산업, 각종 기능이 서울·인천·경기 지역에 집중되는 현상을 □ 집중이라고 한다.|수도권|청년이 수도권으로 떠나지 않아도 자신의 꿈을 이룰 수 있으려면 우리 지역에 무엇이 필요할까?|미래에 내가 살고 싶은 지역의 조건은 □.
+32|보전할 국토, 개발할 국토|태연 - 제주도의 푸른 밤|모두가 제주로 떠나면 푸른 밤은 그대로일까?|미래 세대의 필요를 충족할 능력을 해치지 않으면서 현재 세대의 필요를 충족하는 발전을 □ 발전이라고 한다.|지속가능한|제주도의 자연환경을 보호하기 위해 관광시설 개발을 제한하는 데 찬성할까?|다음 세대에게 물려주고 싶은 우리 국토의 모습은 □.
+33|비가 많이 오면 반드시 재해일까?|헤이즈 - 비도 오고 그래서|같은 비가 왜 어떤 곳에서만 재해가 될까?|자연현상으로 인해 인명이나 재산 등의 피해가 발생하는 것을 자연 □(이)라고 한다.|재해|같은 양의 비가 내렸는데 한 지역에서만 침수 피해가 발생했다면 그 이유는 무엇일까?|자연재해의 피해를 줄이기 위해 우리 지역에 필요한 것은 □.
+34|전기는 어디에서 오는가?|f(x) - Electric Shock|지금 이 교실의 전기는 어디에서 만들어졌을까?|한 지역의 전력 소비량에 대한 그 지역의 전력 생산량의 비율을 전력 □률이라고 한다.|자립|전력을 많이 소비하는 지역과 발전시설이 위치한 지역은 부담과 이익을 어떻게 나누어야 할까?|전기를 사용할 때 앞으로 함께 생각하고 싶은 것은 □.
+35|가깝고도 먼 국토의 공간|AKMU - 전쟁터 (with 이선희)|지도에서는 가까운데 왜 갈 수 없는 곳이 되었을까?|군사분계선을 중심으로 군사 활동을 제한하기 위해 설정된 구역을 □(DMZ)이라고 한다.|비무장지대|한반도에서 자유로운 이동과 교류가 가능해진다면 어떤 지역이 어떻게 변화할까?|한반도의 평화가 우리 국토와 일상에 가져올 변화는 □.
+36|경계는 벽인가, 만남의 장소인가?|세븐틴 - 손오공|한·중·일이 함께 나눈 이야기는 국경을 어떻게 넘었을까?|서로 다른 국가들이 공동의 문제를 해결하고 상호 이익을 추구하기 위해 함께 노력하는 것을 국제 □(이)라고 한다.|협력|한국·중국·일본이 함께 해결해야 할 지리적 문제를 하나 선택하고 협력 방안을 제안해 보자.|한국지리 탐구를 마치며 내가 살아가는 국토를 바라보는 시선은 □.
+`;
+const data=[world,korea].map(s=>s.trim().split('\n').map(r=>r.split('|')));
+const names=['세계시민과 지리','한국지리 탐구'];
+const $=id=>document.getElementById(id);
+let subject=0,selected=['01','01'],show=false;
+function put(id,value){$(id).textContent=value}
+function withBlank(id,value){
+  const el=$(id);el.replaceChildren();
+  const parts=value.split('□');
+  parts.forEach((p,i)=>{if(i){const b=document.createElement('span');b.className='blank';b.setAttribute('aria-label','빈칸');el.append(b)}el.append(document.createTextNode(p))});
+}
+function render(){
+  const row=data[subject].find(r=>r[0]===$('lesson').value);
+  if(!row)return;
+  selected[subject]=row[0];
+  put('subject',names[subject]);put('num','제 '+row[0]+' 차시');
+  put('topic',row[1]);put('song',row[2]);put('core',row[3]);
+  withBlank('fill',row[4]);put('answer','교사용 정답: '+row[5]);
+  put('debate',row[6]);withBlank('reflection',row[7]);
+}
+function filter(){
+  const q=$('search').value.trim().toLowerCase().replace(/\s+/g,'');
+  const list=data[subject].filter(r=>r.filter((v,i)=>i!==5).concat(r[0]+'차시',Number(r[0])+'차시').join(' ').toLowerCase().replace(/\s+/g,'').includes(q));
+  $('lesson').replaceChildren();
+  list.forEach(r=>{const o=document.createElement('option');o.value=r[0];o.textContent=r[0]+'차시 · '+r[1];$('lesson').append(o)});
+  const has=list.length>0;
+  $('empty').hidden=has;$('lesson').disabled=!has;$('print').disabled=!has;$('toggle').disabled=!has;
+  document.body.classList.toggle('no-match',!has);$('paper').hidden=!has;
+  put('count',list.length+' / '+data[subject].length+'차시');
+  if(has){$('lesson').value=list.some(r=>r[0]===selected[subject])?selected[subject]:list[0][0];render()}
+  $('answer').hidden=!has||!show;
+}
+document.querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',()=>{
+  subject=Number(b.dataset.sub);
+  document.querySelectorAll('[data-sub]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('search').value='';filter();
+}));
+$('search').addEventListener('input',filter);
+$('lesson').addEventListener('change',render);
+$('toggle').addEventListener('click',()=>{
+  show=!show;$('answer').hidden=!show;
+  $('toggle').setAttribute('aria-expanded',String(show));
+  put('toggle',show?'교사용 정답 숨기기':'교사용 정답 보기');
+});
+$('print').addEventListener('click',()=>{if(!$('print').disabled)window.print()});
+filter();
+</script>
+</body>
+</html>
