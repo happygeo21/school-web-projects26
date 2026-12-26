@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차시별 3분 마무리 퀴즈 카드</title>
+<meta name="description" content="세계시민과 지리, 한국지리 탐구 54차시 수업의 마지막 3분에 쓰는 OX 3문제와 한 줄 출구 질문">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light;
+  --sea:#e6eff4;--sheet:#fff;--ink:#0d2536;--soft:#44606f;--line:#a9bfcb;
+  --o:#1554b5;--x:#bf2d18;--flag:#ffd95c;--flag-ink:#3d2d00;
+  --subj:#1b5b87;--subj-ink:#fff;--ghost:#b9ccd7;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --sea:#0e2838;--sheet:#17384c;--ink:#f1f7fa;--soft:#b5cad6;--line:#4b6d80;
+  --o:#8cc0ff;--x:#ff9d8a;--flag:#ffd95c;--flag-ink:#3d2d00;
+  --subj:#9fd0ee;--subj-ink:#0c2433;--ghost:#3a5b6e;
+}
+[data-subject=hj]{--subj:#24693f}
+:root[data-theme=dark] [data-subject=hj]{--subj:#a3dcb4;--subj-ink:#0b2816}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--sea);color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",sans-serif;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--subj);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{min-height:52px;padding:10px 20px;border:2px solid var(--line);border-radius:10px;background:var(--sheet);font-weight:700}
+.btn.main{background:var(--subj);border-color:var(--subj);color:var(--subj-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* 차시 목록 */
+.home{max-width:1400px;margin:0 auto;padding:28px 32px 36px}
+.home-top{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.home-top h1{font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1.2;margin-right:auto}
+.tabs{display:flex;gap:8px;margin-top:22px;border-bottom:4px solid var(--subj)}
+.tab{min-height:56px;padding:10px 26px;border-radius:12px 12px 0 0;font-size:22px;font-weight:800;color:var(--soft)}
+.tab[aria-selected=true]{background:var(--subj);color:var(--subj-ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 22px;padding:14px 0 4px;color:var(--soft);font-size:16px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot{flex:none;width:13px;height:13px;border-radius:50%;background:var(--subj)}
+.dot.check{width:15px;height:15px;border-radius:2px;background:var(--flag);border:2px solid var(--ink);transform:rotate(45deg) scale(.8)}
+.unit{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:12px 0}
+.unit+.unit{border-top:1px solid var(--line)}
+.unit h2{font-size:18px;font-weight:800;line-height:1.4;letter-spacing:-.02em;padding-top:6px}
+.cells{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.cell{position:relative;min-height:104px;padding:9px 10px;border-radius:8px;background:var(--sheet);text-align:left;display:flex;flex-direction:column;border:2px solid transparent}
+.cell:hover{border-color:var(--subj)}
+.cell.last{border-color:var(--subj)}
+.cell b{font-size:26px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.cell .t{font-size:14px;line-height:1.35;color:var(--soft);margin-top:5px;letter-spacing:-.03em}
+.cell .dot{position:absolute;right:10px;top:13px}
+
+/* 차시 카드 */
+.card{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.card-top{background:var(--subj);color:var(--subj-ink);padding:14px 40px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center}
+[data-theme=dark] .card-top{background:var(--sheet);color:var(--ink);border-bottom:4px solid var(--subj)}
+.card-top button:focus-visible{outline-color:currentColor}
+.where{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.where span{font-weight:500;margin-left:14px}
+.goal{font-size:18px;line-height:1.45;grid-column:1/-1}
+.goal b{margin-right:8px}
+.top-btns{display:flex;gap:8px}
+.top-btns button{min-height:48px;padding:8px 18px;border:2px solid currentColor;border-radius:10px;font-weight:700}
+.flag{background:var(--flag);color:var(--flag-ink);padding:10px 40px;font-size:18px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline}
+.flag b{font-size:22px;font-weight:900}
+.stage{flex:1;display:flex;flex-direction:column;padding:28px 40px 20px;width:100%;max-width:1560px;margin:0 auto}
+.step{font-size:26px;font-weight:800;color:var(--subj)}
+.q{font-size:clamp(33px,min(5.6vw,9.4vh),112px);font-weight:900;line-height:1.27;letter-spacing:-.045em;margin:10px 0 24px;text-wrap:pretty}
+.exit .q{margin:auto 0}
+.judge{margin-top:auto;min-height:clamp(150px,27vh,300px);display:flex;align-items:center;gap:36px}
+.mark{flex:none;width:clamp(96px,23vh,230px);aspect-ratio:1;display:block}
+.mark *{fill:none;stroke:var(--ghost);stroke-width:17;stroke-linecap:round}
+.mark.is-o *{stroke:var(--o)}
+.mark.is-x *{stroke:var(--x)}
+.ask-hand{font-size:28px;font-weight:700;color:var(--soft)}
+.verdict{font-size:clamp(28px,2.9vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.why{font-size:clamp(20px,2.3vw,38px);font-weight:600;line-height:1.42;letter-spacing:-.03em;margin-top:8px}
+.src{font-size:15px;color:var(--soft);margin-top:10px}
+.stamp{animation:stamp .26s ease-out}
+@keyframes stamp{from{transform:scale(1.35);opacity:0}}
+.nav{position:sticky;bottom:0;background:var(--sea);border-top:2px solid var(--line);padding:14px 40px;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:14px}
+.nav .btn{min-height:68px;font-size:24px;font-weight:800}
+
+@media (max-width:1100px){
+  .unit{grid-template-columns:1fr;gap:8px}
+  .cells{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+@media (max-width:640px){
+  .home{padding:18px 16px 28px}
+  .home-top h1{font-size:27px;flex-basis:100%}
+  .home-top .btn{flex:1;padding:8px 10px}
+  .tabs{gap:4px;margin-top:16px}
+  .tab{flex:1;padding:8px 6px;font-size:17px;min-height:52px}
+  .legend{font-size:15px}
+  .cell{min-height:92px}
+  .card-top{padding:10px 16px 12px;grid-template-columns:1fr}
+  .top-btns{grid-row:1}
+  .top-btns button{flex:1;min-height:44px;padding:6px 10px;font-size:16px}
+  .where{font-size:17px}
+  .where span{display:block;margin:0;font-size:15px}
+  .goal{font-size:15px}
+  .flag{padding:8px 16px;font-size:15px}
+  .flag b{font-size:18px}
+  .stage{padding:16px 16px 14px}
+  .step{font-size:19px}
+  .q{font-size:33px;margin:6px 0 18px}
+  .judge{gap:18px;min-height:130px}
+  .judge.open{align-items:flex-start}
+  .mark{width:92px}
+  .judge.open .mark{width:76px}
+  .ask-hand{font-size:18px}
+  .why{font-size:19px;letter-spacing:-.02em}
+  .src{font-size:13px}
+  .nav{padding:10px 16px;grid-template-columns:1fr 1fr;gap:8px}
+  .nav .btn{min-height:52px;font-size:18px;padding:8px}
+  .nav .main{grid-column:1/-1;grid-row:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:32px">퀴즈를 불러오지 못했어요. index.html과 data.js가 같은 폴더에 있는지 확인해 주세요.</p></div>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+var DATA=window.EXIT_QUIZ;
+if(!DATA)return;
+var app=document.getElementById('app'),root=document.documentElement;
+var SUBJECTS={wc:'세계시민과 지리',hj:'한국지리 탐구'};
+var LAST=3; // 0~2는 OX 문제, 3은 출구 질문
+var state={tab:'wc',lesson:null,step:0,open:false};
+
+function load(k){try{return localStorage.getItem('exit-quiz:'+k)}catch(e){return null}}
+function save(k,v){try{localStorage.setItem('exit-quiz:'+k,v)}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function find(id){return DATA.lessons.find(function(l){return l.id===id})}
+function needsCheck(l){return l.status!=='완료'}
+function $(s){return app.querySelector(s)}
+
+/* 밝기: 고르지 않으면 기기 설정을 따른다 */
+var dark=window.matchMedia('(prefers-color-scheme: dark)');
+function theme(){var t=load('theme');root.dataset.theme=t==='dark'||t==='light'?t:(dark.matches?'dark':'light')}
+function themeLabel(){return root.dataset.theme==='dark'?'밝은 화면':'어두운 화면'}
+if(dark.addEventListener)dark.addEventListener('change',function(){theme();var b=$('[data-do=theme]');if(b)b.textContent=themeLabel()});
+
+var SHAPE={O:'<circle cx="50" cy="50" r="36"/>',X:'<path d="M18 18L82 82M82 18L18 82"/>'};
+function mark(v,cls){return '<svg class="mark '+(cls||'')+'" viewBox="0 0 100 100" aria-hidden="true">'+SHAPE[v]+'</svg>'}
+
+function home(){
+  var list=DATA.lessons.filter(function(l){return l.id.slice(0,2)===state.tab});
+  var checks=list.filter(needsCheck).length,last=find(load('last')),units=[];
+  list.forEach(function(l){
+    var u=units[units.length-1];
+    if(!u||u.name!==l.unit)units.push(u={name:l.unit,items:[]});
+    u.items.push(l);
+  });
+  document.title='차시별 3분 마무리 퀴즈 카드';
+  app.innerHTML='<main class="home" data-subject="'+state.tab+'">'+
+    '<div class="home-top"><h1 tabindex="-1" id="focus">차시별 3분 마무리 퀴즈 카드</h1>'+
+    (last?'<button class="btn" data-open="'+last.id+'">지난번 차시 열기: '+esc(SUBJECTS[last.id.slice(0,2)])+' '+last.lesson+'</button>':'')+
+    '<button class="btn" data-do="theme">'+themeLabel()+'</button></div>'+
+    '<div class="tabs" role="tablist" aria-label="과목">'+Object.keys(SUBJECTS).map(function(k){
+      var on=k===state.tab;
+      return '<button class="tab" role="tab" id="tab-'+k+'" data-tab="'+k+'" aria-controls="panel" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'">'+SUBJECTS[k]+'</button>';
+    }).join('')+'</div>'+
+    '<div role="tabpanel" id="panel" aria-labelledby="tab-'+state.tab+'">'+
+    '<p class="legend"><span><i class="dot"></i>완료 '+(list.length-checks)+'</span><span><i class="dot check"></i>교사 확인 필요 '+checks+'</span>'+
+    '<span>완료는 문항 근거를 연결했다는 뜻이에요. 모든 문항은 교사 검토 전 초안이에요.</span></p>'+
+    units.map(function(u){
+      return '<section class="unit"><h2>'+esc(u.name)+'</h2><div class="cells">'+u.items.map(function(l){
+        return '<button class="cell'+(last===l?' last':'')+'" data-open="'+l.id+'"><b>'+l.lesson+'<span class="sr">차시</span></b>'+
+          '<span class="t">'+esc(l.title)+'</span><i class="dot'+(needsCheck(l)?' check':'')+'"></i><span class="sr">'+l.status+'</span></button>';
+      }).join('')+'</div></section>';
+    }).join('')+'</div></main>';
+}
+
+function sourceLabel(l,item){
+  return item.source.type==='speed-ox'
+    ?'출처: 스피드 O/X 100문항 '+item.source.id+' [교사 대조 필요] 초안'
+    :'출처: '+l.lesson+'차시 수업 슬라이드를 근거로 새로 쓴 문항 (교사 검토 전 초안)';
+}
+
+/* 정답을 열기 전에는 정답과 해설을 화면 어디에도 쓰지 않는다 */
+function question(l){
+  var item=l.items[state.step];
+  return '<p class="step">OX 문제 '+(state.step+1)+'/3</p><h1 class="q" id="focus" tabindex="-1">'+esc(item.q)+'</h1>'+
+    '<div class="judge'+(state.open?' open':'')+'" aria-live="polite">'+(state.open
+      ?mark(item.answer,'stamp is-'+item.answer.toLowerCase())+'<div><p class="verdict">정답은 '+item.answer+'</p><p class="why">'+esc(item.why)+'</p><p class="src">'+esc(sourceLabel(l,item))+'</p></div>'
+      :mark('O')+mark('X')+'<p class="ask-hand">손으로 O나 X를 만들어 들어요</p>')+'</div>';
+}
+
+function card(){
+  var l=state.lesson,k=l.id.slice(0,2),exit=state.step===LAST;
+  document.title=l.subject+' '+l.lesson+'차시 마무리 퀴즈';
+  app.innerHTML='<div class="card" data-subject="'+k+'">'+
+    '<header class="card-top"><p class="where">'+esc(l.subject)+' '+l.lesson+'차시<span>'+esc(l.unit)+'</span></p>'+
+    '<div class="top-btns"><button data-do="theme">'+themeLabel()+'</button><button data-do="home">차시 목록</button></div>'+
+    '<p class="goal"><b>학습목표</b>'+esc(l.goals.join(' '))+'</p></header>'+
+    (needsCheck(l)?'<p class="flag"><b>교사 확인 필요</b><span>'+esc(l.note||'')+'</span></p>':'')+
+    '<main class="stage'+(exit?' exit':'')+'">'+(exit
+      ?'<p class="step">나가기 전 한 줄</p><h1 class="q" id="focus" tabindex="-1">'+esc(l.exit.q)+'</h1><p class="ask-hand">공책에 한 줄로 적거나 짝에게 말해요</p>'
+      :question(l))+'</main>'+
+    '<nav class="nav" aria-label="문제 넘기기"><button class="btn" data-do="prev"'+(state.step?'':' disabled')+'>← 이전 문제</button>'+
+    (exit?'<button class="btn main" data-do="home">차시 목록으로</button><button class="btn" data-do="restart">처음부터 다시</button>'
+      :'<button class="btn main" data-do="toggle">'+(state.open?'정답 가리기':'정답 보기')+'</button>'+
+       '<button class="btn" data-do="next">'+(state.step===LAST-1?'출구 질문 →':'다음 문제 →')+'</button>')+'</nav></div>';
+}
+
+function render(focus){
+  if(state.lesson)card();else home();
+  if(focus){var h=document.getElementById('focus');h.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function go(step){
+  if(step<0||step>LAST)return;
+  state.step=step;state.open=false;render(true);
+}
+function toggle(){
+  if(state.step===LAST)return;
+  state.open=!state.open;
+  var box=$('.judge'),tmp=document.createElement('div');
+  tmp.innerHTML=question(state.lesson);
+  var fresh=tmp.querySelector('.judge');
+  box.className=fresh.className;box.innerHTML=fresh.innerHTML;
+  $('[data-do=toggle]').textContent=state.open?'정답 가리기':'정답 보기';
+  if(state.open){
+    var over=box.getBoundingClientRect().bottom-$('.nav').getBoundingClientRect().top;
+    if(over>0)window.scrollBy(0,over+12);
+  }
+}
+/* 주소의 #wc-05 같은 표시로 차시를 바로 연다. 브라우저 뒤로 가기도 된다 */
+function route(focus){
+  var l=find(location.hash.slice(1));
+  state.lesson=l||null;state.step=0;state.open=false;
+  if(l){state.tab=l.id.slice(0,2);save('last',l.id)}
+  render(focus);
+}
+
+app.addEventListener('click',function(e){
+  var b=e.target.closest('button');
+  if(!b)return;
+  if(b.dataset.open)location.hash=b.dataset.open;
+  else if(b.dataset.tab){state.tab=b.dataset.tab;home();document.getElementById('tab-'+state.tab).focus()}
+  else switch(b.dataset.do){
+    case'theme':save('theme',root.dataset.theme==='dark'?'light':'dark');theme();b.textContent=themeLabel();break;
+    case'home':location.hash='';break;
+    case'prev':go(state.step-1);break;
+    case'next':go(state.step+1);break;
+    case'restart':go(0);break;
+    case'toggle':toggle();break;
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  var fwd=e.key==='ArrowRight'||e.key==='PageDown',back=e.key==='ArrowLeft'||e.key==='PageUp';
+  if(!state.lesson){
+    if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.closest&&e.target.closest('[role=tab]')){
+      e.preventDefault();state.tab=state.tab==='wc'?'hj':'wc';home();document.getElementById('tab-'+state.tab).focus();
+    }
+    return;
+  }
+  if(fwd||back){e.preventDefault();if(!e.repeat)go(state.step+(fwd?1:-1))}
+  else if(e.key==='Escape')location.hash='';
+  else if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();if(!e.repeat)toggle()}
+});
+window.addEventListener('hashchange',function(){route(true)});
+theme();route(false);
+})();
+</script>
+</body>
+</html>
