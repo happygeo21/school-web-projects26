@@ -76,15 +76,15 @@ test('세계시민과 지리 33~36차시는 교사 검토 필요이다',()=>{
     if(l.status===REVIEW)assert(l.note.includes('[교사 대조 필요]'),l.id);
   }
 });
-test('교사 전용 경계: 공개 파일 목록에 없고 외부 요청이 없다',()=>{
-  assert.deepEqual(JSON.parse(read('scripts/public-files.json')).files.filter(f=>f.startsWith('exam-setek-bank')),[]);
+test('공개 경계: 화면과 데이터만 공개하고 외부 요청이 없다',()=>{
+  assert.deepEqual(JSON.parse(read('scripts/public-files.json')).files.filter(f=>f.startsWith('exam-setek-bank')).sort(),['exam-setek-bank/data.js','exam-setek-bank/index.html']);
   for(const f of ['index.html','data.js','README.md']){
     const s=readFileSync(new URL(f,dir),'utf8');
     if(f!=='README.md')assert(!/<script[^>]+src=["']?(https?:)?\/\/|<link[^>]+href=["']?(https?:)?\/\/|fetch\(|XMLHttpRequest|@import|url\(["']?(https?:)?\/\//i.test(s),f+' 외부 요청');
     assert(!s.includes('지덕'+'체')&&!s.includes('주간'+' 기록'),f+' 금지 문구');
     assert(!/01[016789]-?\d{3,4}-?\d{4}|[\w.+-]+@[\w-]+\.\w{2,}|\d{6}-[1-4]\d{6}/.test(s),f+' 연락처·주민번호 꼴');
   }
-  const html=read('exam-setek-bank/index.html'),banner='교사 전용 초안 · 공개 배포 전 교사 확인 필요 · 공개 파일 목록 미포함';
+  const html=read('exam-setek-bank/index.html'),banner='연습·참고용 초안 · 정답 포함 · 교사 검토 전 · 실제 평가에 쓰지 않음';
   assert(html.includes(banner)&&read('exam-setek-bank/README.md').includes(banner));
   assert.deepEqual(readdirSync(dir).sort(),['README.md','data.js','data.test.mjs','index.html']);
 });

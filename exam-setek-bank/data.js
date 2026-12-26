@@ -1,5 +1,5 @@
-// 54차시 평가 문항·세특 관찰 키워드 (교사 전용 초안, 공개 배포 전 교사 확인 필요)
-// - 이 파일에는 정답과 채점 기준이 그대로 들어 있다. scripts/public-files.json에 넣지 않는다.
+// 54차시 평가 문항·세특 관찰 키워드 (연습·참고용 초안, 교사 검토 전)
+// - 이 파일에는 정답과 채점 기준이 그대로 들어 있고 공개된다. 실제 평가 문항을 넣지 않는다.
 // - id, subject, lesson, title, unit, standards, slides는 exit-quiz/data.js와 같다(data.test.mjs가 대조).
 // - basis와 setek.scene의 slide는 근거가 된 슬라이드 장의 id, quote는 그 장의 문구이다.
 // - status "초안"은 근거를 연결했다는 뜻이며 교사 검토 완료가 아니다.
