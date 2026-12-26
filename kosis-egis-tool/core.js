@@ -27,12 +27,12 @@ function validateReference(ref){
  const pair=r.sido_name+'|'+norm(r.name);if(codes.has(r.code)||pairs.has(pair))throw Error('기준표 중복: '+r.code);codes.add(r.code);pairs.add(pair);}
  return ref;
 }
-function parseDelimited(text){
+function parseDelimited(text,{keepBlankRows=false}={}){
  text=text.replace(/^\uFEFF/,'');let q=false,commas=0,tabs=0;
  for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(q&&text[i+1]==='"')i++;else q=!q;}else if(!q){if(c==='\n'||c==='\r')break;if(c===',')commas++;if(c==='\t')tabs++;}}
  const delimiter=tabs>commas?'\t':',';let rows=[],row=[],value='';q=false;
- for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){value+='"';i++;}else if(c==='"')q=false;else value+=c;}else if(c==='"'){if(value)throw Error('따옴표 앞 문자를 확인하세요.');q=true;}else if(c===delimiter){row.push(value);value='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(value);if(row.some(x=>clean(x)))rows.push(row);row=[];value='';}else value+=c;}
- if(q)throw Error('닫히지 않은 인용부호가 있습니다.');row.push(value);if(row.some(x=>clean(x)))rows.push(row);return rows;
+ for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){value+='"';i++;}else if(c==='"')q=false;else value+=c;}else if(c==='"'){if(value)throw Error('따옴표 앞 문자를 확인하세요.');q=true;}else if(c===delimiter){row.push(value);value='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(value);if(keepBlankRows||row.some(x=>clean(x)))rows.push(row);row=[];value='';}else value+=c;}
+ if(q)throw Error('닫히지 않은 인용부호가 있습니다.');row.push(value);if(keepBlankRows||row.some(x=>clean(x)))rows.push(row);return rows;
 }
 function decode(buffer){try{return new TextDecoder('utf-8',{fatal:true}).decode(buffer);}catch{return new TextDecoder('euc-kr',{fatal:true}).decode(buffer);}}
 function number(v){const s=clean(v);if(!s||/^(?:[-–—]|\.\.|…|N\/A|NA|X|\*)$/i.test(s))return {value:'',kind:'missing'};

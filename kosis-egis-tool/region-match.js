@@ -21,7 +21,7 @@ function stripCode(v){
  return m?stripNote(m[2]):s;
 }
 // '(14210.MT0001 %)' 같은 내부 코드 괄호 → '(%)'
-function tidyLabel(v){return stripCode(v).replace(/\(\s*[A-Za-z0-9_.]*\d[A-Za-z0-9_.]*\s+([^)]*)\)/g,'($1)').replace(/\s+/g,' ').trim();}
+function tidyLabel(v){return (/^(19|20)\d{2}([.\/-]\d{1,2})?\s+/.test(clean(v))?clean(v):stripCode(v)).replace(/\(\s*[A-Za-z0-9_.]*\d[A-Za-z0-9_.]*\s+([^)]*)\)/g,'($1)').replace(/\s+/g,' ').trim();}
 const MISSING=/^(|-|–|—|\.|\.\.|\.\.\.|x|X|\*|n\/a|N\/A|NA|미상|해당없음)$/;
 function toNumber(v){
  if(typeof v==='number')return Number.isFinite(v)?{value:v,kind:'number'}:{value:'',kind:'invalid'};
@@ -341,7 +341,10 @@ function build(parsed,choice={}){
  const textValues=records.filter(r=>metrics.some(m=>r.kinds[m.index]==='text'));
  // 통계 열마다 값이 있는 지역(valid)·빈칸(blank)·X(비밀보호)·-(결측) 수를 따로 셉니다.
  const metricStats=metrics.map(m=>{let valid=0,blank=0,x=0,dash=0;for(const r of records){if(r.values[m.index]!==''){valid++;continue;}blank++;const raw=r.raws[m.index];if(isSuppressedRaw(raw))x++;else if(/^[-–—]$/.test(raw))dash++;}return {...m,valid,total:records.length,blank,x,dash};});
- const scopeName=level==='sido'?'전국 17개 시도':level==='sigun'?(sidos.length>=10?'전국 시군 229곳':sidos.join('·')+' 시군'):sidos.length>=10?'전국 시군구 252곳':sidos.join('·')+' 시군구';
+ const size={sido:17,sigun:229,sgg:252}[level],unit={sido:'시도',sigun:'시군',sgg:'시군구'}[level];
+ const scopeName=records.length===size?(level==='sido'?'전국 17개 시도':'전국 '+unit+' '+size+'곳')
+  :records.length===1?[...new Set([records[0].sido_name,records[0].name])].join(' ')
+  :(sidos.length<=3?sidos.join('·')+' ':'선택한 ')+unit+' '+records.length+'곳';
  // 시도만 있는 표(KOSIS 기본 화면이 1레벨인 표): 시군구 지도를 원하면 조회설정에서 아래 레벨까지 펼쳐야 함
  const onlySido=level==='sido'&&!parsed.rows.some(x=>x.res.kind==='sgg'||x.res.kind==='city');
  const wrapperSeen=keep.some(x=>x.res.kind==='aggregate'&&x.res.reason==='통합특별시 합계');
