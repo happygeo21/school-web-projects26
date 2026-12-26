@@ -8,6 +8,8 @@
     { 탭: "업무", id: "work", css: "work" },
     { 탭: "AI", id: "ai", css: "ai" }
   ];
+  const MADE = { 탭: "클로드·듀엣이 만든 새 자료", id: "claude", css: "made" };
+  const made = data.자료.filter(x => x.제작);
   const $ = id => document.getElementById(id);
   const list = $("list"), q = $("q");
   const cssOf = tab => TABS.find(t => t.탭 === tab).css;
@@ -48,7 +50,8 @@
   const maker = item => item.탭 === "AI" ? item.원작자 : "원작자 " + item.원작자;
 
   const row = (item, n) => el("li", {}, link(item, picture(item, n),
-    el("span", {}, el("span", { class: "t" }, item.이름), item.원작자 && el("small", {}, maker(item)))));
+    el("span", {}, el("span", { class: "t" }, item.이름), item.원작자 && el("small", {}, maker(item)),
+      item.제작 && el("small", { class: "tag" }, item.제작))));
 
   const card = (item, n, words) => {
     let subs = item.더보기 || [], open = false;
@@ -63,12 +66,16 @@
     return el("article", { class: "card " + cssOf(item.탭) }, picture(item, n, true),
       el("div", {},
         el("h3", {}, link(item, item.이름, isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
+        item.제작 && el("p", { class: "tag" }, item.제작),
         el("p", {}, item.설명),
         el("p", { class: "by" }, item.원작자 ? maker(item) : "직접 만든 자료")),
       more);
   };
 
-  const overview = () => el("div", { class: "map-key" }, ...TABS.slice(1).map(t => {
+  const madeLink = () => made.length > 0 && el("a", { class: "made-link", href: "#" + MADE.id },
+    el("b", {}, MADE.탭), el("span", {}, `${made.length}개 모아보기`));
+
+  const overview = () => el("div", { class: "map-key" }, madeLink(), ...TABS.slice(1).map(t => {
     const items = data.자료.filter(x => x.탭 === t.탭);
     return el("section", { class: "region " + t.css },
       el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
@@ -76,15 +83,16 @@
   }));
 
   const detail = t => {
-    const items = data.자료.filter(x => x.탭 === t.탭), groups = [...new Set(items.map(x => x.묶음))];
-    return groups.map(g => el("section", { class: "group" }, el("h2", {}, g),
-      el("div", { class: "cards" }, ...items.filter(x => x.묶음 === g).map(x => card(x, items.indexOf(x))))));
+    const isMade = t === MADE, items = isMade ? made : data.자료.filter(x => x.탭 === t.탭);
+    const by = isMade ? "탭" : "묶음", groups = [...new Set(items.map(x => x[by]))];
+    return groups.map(g => el("section", { class: "group" }, el("h2", {}, isMade ? `클로드·듀엣 제작 · ${g}` : g),
+      el("div", { class: "cards" }, ...items.filter(x => x[by] === g).map(x => card(x, items.indexOf(x))))));
   };
 
   const search = text => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = data.자료.filter(x => {
-      const own = [x.탭, x.묶음, x.이름, x.설명, x.원작자 || "직접 만든 자료"].join(" ").toLowerCase();
+      const own = [x.탭, x.묶음, x.이름, x.설명, x.원작자 || "직접 만든 자료", x.제작 || ""].join(" ").toLowerCase();
       return words.every(w => own.includes(w)) || (x.더보기 || []).some(s => words.every(w => s.이름.toLowerCase().includes(w)));
     });
     if (hits.length) return [el("section", { class: "found" }, el("h2", { role: "status" }, `‘${text}’ 자료 ${hits.length}개`),
@@ -94,7 +102,7 @@
     return [el("div", { class: "none" }, el("p", { role: "status" }, `‘${text}’에 맞는 자료가 없습니다. 낱말을 줄여서 찾아보세요.`), clear)];
   };
 
-  const current = () => TABS.find(t => "#" + t.id === location.hash) || TABS[0];
+  const current = () => [...TABS, MADE].find(t => "#" + t.id === location.hash) || TABS[0];
   function render() {
     const text = q.value.trim(), t = current();
     document.body.dataset.view = text ? "search" : t.id;
