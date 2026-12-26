@@ -87,6 +87,19 @@ try{
   await page.goto(url+'?course=all');await page.locator('#check1').waitFor({state:'attached'});
   for(const course of ['urban','korea'])assert.equal(await page.locator('.v5-course[data-course="'+course+'"] .v5-rubric:visible').count(),2);
  });
+ await test('Guide Notion links open public pages directly (no app.notion.com interstitial)',async()=>{
+  const guideDir=path.join(root,'egis-student-guide');
+  for(const name of fs.readdirSync(guideDir).filter(n=>n.endsWith('.html'))){const html=fs.readFileSync(path.join(guideDir,name),'utf8');assert.doesNotMatch(html,/https:\/\/app\.notion\.com\/p\//,name);}
+  const lessons=fs.readFileSync(path.join(guideDir,'10-lessons.html'),'utf8');
+  assert.equal((lessons.match(/https:\/\/happygeo\.notion\.site\/78af2e679fa24dd6a5c2b7afb22a9537/g)||[]).length,3);
+  assert.equal((lessons.match(/https:\/\/happygeo\.notion\.site\/0001d81e676549878d680cdfeb703e9b/g)||[]).length,1);
+  const index=fs.readFileSync(path.join(guideDir,'index.html'),'utf8');
+  assert.match(index,/href="https:\/\/happygeo\.notion\.site\/78af2e679fa24dd6a5c2b7afb22a9537"/);
+  await page.goto(origin+'/egis-student-guide/10-lessons.html');
+  const hrefs=await page.locator('a[href*="notion"]').evaluateAll(list=>list.map(a=>a.href));
+  assert.equal(hrefs.length,8);
+  for(const href of hrefs)assert.match(href,/^https:\/\/(happygeo|ksoundmin)\.notion\.site\//,href);
+ });
  await test('Presentation practice: five steps add up to 5 minutes, clock runs, questions get 2 minutes, wording matches v5',async()=>{
   for(const [course,name] of [['korea','한국지리 탐구'],['urban','도시의 미래 탐구']]){
    await page.setViewportSize({width:1280,height:720});await page.goto(origin+'/egis-student-guide/'+course+'-v5.html');
