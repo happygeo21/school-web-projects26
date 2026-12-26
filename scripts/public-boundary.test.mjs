@@ -53,3 +53,21 @@ test('hub links are complete and internal ones are published',async()=>{
  }
  assert.equal(new Set(items.map(x=>x['주소'])).size,items.length,'같은 주소가 두 번 들어 있음');
 });
+
+test('every hub card has a production badge or an original author',async()=>{
+ const window={};
+ new Function('window',await readFile(new URL('hub/links.js',root),'utf8'))(window);
+ const items=window.HAPPYGEO['자료'];
+ for(const x of items){
+  const hasOrigin=x['제작일']||x['제작도구'];
+  if(hasOrigin){
+   assert(x['제작일'],`${x['이름']}: 제작일 없음`);
+   assert(x['제작도구'],`${x['이름']}: 제작도구 없음`);
+   assert(x['제작일']==='미확인'||/^\d{4}-\d{2}-\d{2}$/.test(x['제작일']),`${x['이름']}: 제작일은 YYYY-MM-DD 또는 미확인`);
+   assert(typeof x['제작도구']==='string'&&x['제작도구'].trim(),`${x['이름']}: 제작도구가 비어 있음`);
+  }else{
+   assert(x['원작자'],`${x['이름']}: 제작 정보도 원작자도 없음`);
+  }
+  if(!x['원작자']) assert(hasOrigin,`${x['이름']}: 직접 만든 카드에는 제작일·제작도구가 있어야 함`);
+ }
+});
