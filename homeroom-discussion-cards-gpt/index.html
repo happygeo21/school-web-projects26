@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🤖 ChatGPT 초안 (2026-12-26) | 2027학년도 1학년 1반 학급 토론 카드 10선</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#172d30;--muted:#526b70;--line:#d4e0df;--accent:#146d66;--soft:#e3f3ee;--rule:#9a4d18;--rulebg:#fff1df;--shadow:0 8px 28px #163d3910}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101c20;--surface:#192b30;--ink:#f0f5f3;--muted:#b2c8c9;--line:#365056;--accent:#83dfbf;--soft:#203e39;--rule:#ffc58d;--rulebg:#453323;--shadow:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;line-height:1.55;word-break:keep-all}
+button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 15px;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.4;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:700}
+.wrap{max-width:1280px;margin:auto;padding:28px clamp(16px,4vw,48px)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.badge{display:inline-block;background:#ffdb77;color:#3c2d10;font-size:13px;font-weight:800;padding:6px 11px;border-radius:7px}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.22;margin:14px 0 6px;letter-spacing:-.045em}
+.subtitle{color:var(--muted);margin:0}.tools,.tabs,.controls,.navigation{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{margin:0 0 20px}.tabs button{flex:1;max-width:220px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:21px;line-height:1.3;margin:0;letter-spacing:-.035em}
+.tag{align-self:flex-start;display:inline-block;font-weight:750;font-size:13px;background:var(--soft);color:var(--accent);border-radius:8px;padding:5px 9px}
+.rule .tag{background:var(--rulebg);color:var(--rule)}
+.question{font-weight:650;margin:0}.lines{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.lines li{background:var(--bg);border-radius:10px;padding:9px 12px;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:14px;margin:0}
+.card .open{margin-top:auto;align-self:flex-start}
+footer{color:var(--muted);font-size:13px;margin-top:24px}
+dialog{width:min(1180px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:23px;background:var(--surface);color:var(--ink);box-shadow:0 20px 80px #0005}
+dialog::backdrop{background:#061719bb}
+.stage{padding:clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:16px;min-height:min(650px,calc(100dvh - 28px))}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.stage-top .meta{font-weight:700}
+.slide{flex:1;min-width:0}.slide h2{font-size:clamp(28px,4.3vw,56px);line-height:1.18;letter-spacing:-.04em;margin:14px 0 18px}
+.slide .question{font-size:clamp(19px,2.5vw,31px);line-height:1.45;margin-bottom:16px}
+.slide .lines{font-size:clamp(17px,2.1vw,26px)}.slide .lines li{padding:12px 16px}
+.slide .meta{font-size:clamp(14px,1.6vw,19px);margin-top:12px}
+.candidates{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--rulebg)}.candidates h3{margin:0 0 8px;font-size:18px;color:var(--rule)}
+.candidates .lines li{background:var(--surface)}
+.stage-bottom{border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.clock{font-variant-numeric:tabular-nums;font-size:28px;font-weight:800;min-width:84px;text-align:center;color:var(--accent)}
+.clock.done{color:var(--rule)}.navbtn{font-size:22px;min-width:52px;padding:4px 14px}
+[hidden]{display:none!important}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.wrap{padding:18px 14px}.grid{grid-template-columns:1fr}.tabs{gap:6px}.tabs button{padding:9px 5px;font-size:13px}.card{padding:17px}dialog{width:calc(100% - 12px);max-height:calc(100dvh - 12px);border-radius:16px}.stage{padding:14px;gap:12px;min-height:0}.stage-bottom{gap:8px}.controls{gap:5px}.controls button{padding:8px 9px;font-size:14px}.navigation{margin-left:auto}.clock{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div><span class="badge">🤖 ChatGPT 초안 (2026-12-26)</span>
+<h1>우리 반, 첫 이야기</h1>
+<p class="subtitle">2027학년도 1학년 1반 · 아이스브레이킹 &amp; 규칙 토론 카드 10선</p></div>
+<div class="tools"><button id="theme" aria-pressed="false">◐ 다크 모드</button><button class="primary" id="start">크게 보기</button></div>
+</header>
+<nav class="tabs" aria-label="카드 분류">
+<button data-filter="all" aria-pressed="true">전체(10)</button>
+<button data-filter="ice" aria-pressed="false">아이스브레이킹(5)</button>
+<button data-filter="rule" aria-pressed="false">규칙 토론(5)</button>
+</nav>
+<main class="grid" id="grid"></main>
+<footer>발표 모드: ← / → 카드 이동 · Esc 닫기<br>학급 합의는 학교 생활규정·출결·평가 기준을 우선합니다.</footer>
+</div>
+<dialog id="dialog" aria-label="카드 발표 모드">
+<div class="stage">
+<div class="stage-top">
+<span class="meta" id="position"></span>
+<div class="tools"><button id="fullscreen">전체 화면</button><button id="close">닫기 ✕</button></div>
+</div>
+<div class="slide" id="slide"></div>
+<div class="stage-bottom">
+<div class="controls" aria-label="진행 타이머">
+<span class="clock" id="clock" role="timer" aria-label="남은 시간">00:00</span>
+<button data-min="3">3분</button><button data-min="5">5분</button><button data-min="6">6분</button>
+<button id="pause" disabled>일시정지</button><button id="reset" disabled>초기화</button>
+</div>
+<div class="navigation"><button class="navbtn" id="prev" aria-label="이전 카드">←</button><button class="navbtn" id="next" aria-label="다음 카드">→</button></div>
+</div>
+</div>
+</dialog>
+<script>
+const cards=[
+{type:"ice",kind:"밸런스 게임",title:"나의 고등학교 적응 스타일",q:"둘 중 나와 가까운 쪽은?",lines:["A. 먼저 말을 걸고 친구를 사귄다.","B. 자연스럽게 친해질 때까지 기다린다."],talk:"둘 중 나와 가까운 쪽을 고르고, 옆 친구와 이유를 이야기해 봅시다.",time:3,tip:"손가락으로 A·B를 표시하고 발표는 자율로."},
+{type:"ice",kind:"선택형",title:"학교생활에 능력 하나를 얻는다면?",q:"딱 하나만 고른다면?",lines:["A. 수업 내용을 한 번에 이해하는 능력","B. 누구와도 어색하지 않게 대화하는 능력","C. 아침마다 개운하게 일어나는 능력","D. 시험에서 실수하지 않는 능력"],talk:"옆 친구의 선택도 맞혀 봅시다.",time:4,tip:"선택이 다른 친구끼리 이유를 나누기."},
+{type:"ice",kind:"스토리형",title:"급식실에서 생긴 일",q:"입학 첫날, 급식실에 갔는데 아직 친한 친구가 없다.",lines:["A. 혼자 편하게 먹는다.","B. 빈자리에 앉아 말을 건다.","C. 같은 반 친구를 찾아본다.","D. 상대가 먼저 불러주길 기다린다."],talk:"실제로 여러분이라면 어떻게 할 것 같나요?",time:4,tip:"혼자 있는 것을 부정적으로 평가하지 않기."},
+{type:"ice",kind:"밸런스 게임",title:"극단적인 고등학교 생활",q:"각 줄에서 하나만 선택한다면?",lines:["등교 1시간 늦게 하기 vs 하교 1시간 일찍 하기","매일 맛있는 급식 vs 매일 긴 점심시간","원하는 짝꿍 선택권 vs 원하는 자리 선택권"],talk:"하나씩 골라 봅시다. 선택이 같은 친구를 찾아보세요.",time:3,tip:"정답 없이 빠른 선택과 짧은 이유만 듣기."},
+{type:"ice",kind:"선호도 선택형",title:"1년 뒤, 우리 반이 어떤 반이면 좋을까?",q:"가장 원하는 것 두 가지를 고른다면?",lines:["A. 웃을 일이 많은 반 / B. 서로 눈치 보지 않는 반","C. 공부할 때 집중하는 반 / D. 각자의 취향을 존중하는 반","E. 필요할 때 서로 도와주는 반"],talk:"가장 원하는 것 두 가지를 고르고, 그 이유를 이야기해 봅시다.",time:5,tip:"결과를 기록해 학급 규칙 토론으로 연결하기."},
+{type:"rule",kind:"휴대폰",title:"내 휴대폰인데, 어디까지 자유일까?",q:"자습 시간에 한 친구가 이어폰을 끼고 영상을 본다. 조용하지만 다른 친구들의 집중력이 흐트러진다.",talk:"다른 사람에게 직접 피해를 주지 않으면 괜찮을까?",answers:["수업·자습 시간에는 학습 목적에 한해 사용한다.","쉬는 시간에는 학교 규정 범위에서 자유롭게 사용한다.","특별한 연락이나 긴급한 상황은 예외로 인정한다."]},
+{type:"rule",kind:"지각과 출결",title:"5분 늦는 게 그렇게 큰 문제일까?",q:"한 친구가 매주 몇 분씩 늦는다. 다른 친구들은 시간을 지키는데, 본인은 수업에 큰 지장이 없다고 생각한다.",talk:"개인 사정에 대한 배려와 공동체의 약속은 어떻게 조화를 이룰까?",answers:["정해진 시간까지 수업 준비를 마친다.","늦거나 결석할 상황이면 가능한 한 미리 알린다.","반복되는 문제는 공개 비난 대신 개별 상담으로 해결한다."]},
+{type:"rule",kind:"자리와 청소",title:"성실한 사람만 손해 보는 건 아닐까?",q:"청소 시간마다 대충 끝내고 가는 친구가 있다. 결국 남은 친구들이 뒷정리를 한다.",talk:"모두 똑같이 일하는 것과 각자의 역할을 책임지는 것 중 무엇이 중요할까?",answers:["자리와 청소 역할은 정기적으로 순환한다.","맡은 역할의 완료 기준을 함께 정한다.","불가피한 상황에는 사전에 역할을 조정한다."]},
+{type:"rule",kind:"단톡방 예절",title:"장난인데 왜 문제야?",q:"친구의 웃긴 사진을 허락 없이 단톡방에 올렸다. 대부분 웃었지만 사진 속 친구는 아무 말도 하지 않는다.",talk:"상대가 싫다고 말하지 않았다면 괜찮은 장난일까?",answers:["다른 사람의 사진·영상은 동의를 받고 공유한다.","읽씹·답장 속도 등을 이유로 상대를 압박하지 않는다.","상대가 불편함을 표현하면 즉시 중단한다."]},
+{type:"rule",kind:"시험과 과제",title:"도와주는 것과 대신해 주는 것의 차이",q:"과제 마감 직전, 친한 친구가 시간이 없다며 완성된 과제를 보내 달라고 한다.",talk:"어디까지가 친구를 돕는 행동이고, 어디부터가 공정하지 않은 행동일까?",answers:["개념 설명과 풀이 방향 공유는 서로 장려한다.","그대로 베끼거나 대신 작성하는 행동은 하지 않는다.","시험과 수행평가에서는 교과별 평가 규정을 준수한다."]}
+];
+const $=id=>document.getElementById(id);
+const dialog=$("dialog");
+let filter="all",index=0,theme="light";
+let remaining=0,deadline=0,ticker=null,running=false;
+const visible=()=>cards.filter(c=>filter==="all"||c.type===filter);
+const label=c=>(c.type==="ice"?"아이스브레이킹":"규칙 토론")+" "+String(cards.filter(x=>x.type===c.type).indexOf(c)+1).padStart(2,"0")+" · "+c.kind;
+const list=items=>'<ul class="lines">'+items.map(x=>'<li>'+x+'</li>').join("")+'</ul>';
+function content(c){
+ return '<span class="tag">'+label(c)+'</span><h2>'+c.title+'</h2><p class="question">'+c.q+'</p>'+
+ (c.lines?list(c.lines):"")+
+ '<p class="question" style="margin-top:12px">'+(c.type==="ice"?"진행: ":"토론: ")+c.talk+'</p>'+
+ (c.type==="ice"?'<p class="meta">추천 '+c.time+'분 · TIP. '+c.tip+'</p>':'<p class="meta">추천 6분 · 개인 1분 → 모둠 3분 → 전체 2분</p>');
+}
+function renderGrid(){
+ $("grid").innerHTML=visible().map((c,i)=>'<article class="card '+c.type+'">'+content(c)+'<button class="open" data-index="'+i+'" aria-label="'+c.title+' 크게 보기">크게 보기 →</button></article>').join("");
+}
+function showCard(i){
+ index=Math.max(0,Math.min(i,visible().length-1));
+ const c=visible()[index];
+ $("position").textContent=(index+1)+" / "+visible().length;
+ $("slide").className="slide "+c.type;
+ $("slide").innerHTML=content(c)+(c.answers?'<button id="toggleAnswers" aria-expanded="false" aria-controls="answers">합의 후보 보기 ▾</button><section class="candidates" id="answers" hidden><h3>함께 정할 합의 후보</h3>'+list(c.answers)+'</section>':"");
+ const toggle=$("toggleAnswers");
+ if(toggle)toggle.onclick=()=>{
+  const hidden=$("answers").hidden;
+  $("answers").hidden=!hidden;
+  toggle.setAttribute("aria-expanded",String(hidden));
+  toggle.textContent=hidden?"합의 후보 숨기기 ▴":"합의 후보 보기 ▾";
+ };
+ $("prev").disabled=index===0;
+ $("next").disabled=index===visible().length-1;
+ resetTimer();
+ dialog.scrollTop=0;
+}
+function openCard(i){
+ showCard(i);
+ if(!dialog.open)dialog.showModal();
+ $("close").focus();
+}
+document.querySelectorAll("[data-filter]").forEach(btn=>btn.onclick=()=>{
+ filter=btn.dataset.filter;index=0;
+ document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+ renderGrid();
+});
+$("grid").onclick=e=>{const b=e.target.closest("[data-index]");if(b)openCard(Number(b.dataset.index));};
+$("start").onclick=()=>openCard(index);
+$("close").onclick=()=>dialog.close();
+$("prev").onclick=()=>{if(index>0)showCard(index-1);};
+$("next").onclick=()=>{if(index<visible().length-1)showCard(index+1);};
+document.addEventListener("keydown",e=>{
+ if(!dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+  e.preventDefault();const n=index+(e.key==="ArrowLeft"?-1:1);
+  if(n>=0&&n<visible().length)showCard(n);
+ }
+});
+$("fullscreen").onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(dialog.requestFullscreen)await dialog.requestFullscreen();
+ }catch{ $("fullscreen").textContent="전체 화면 미지원"; }
+};
+document.addEventListener("fullscreenchange",()=>{
+ $("fullscreen").textContent=document.fullscreenElement?"전체 화면 해제":"전체 화면";
+});
+if(!document.fullscreenEnabled)$("fullscreen").hidden=true;
+dialog.addEventListener("close",()=>{
+ resetTimer();
+ if(document.fullscreenElement===dialog)document.exitFullscreen().catch(()=>{});
+});
+try{theme=localStorage.getItem("class-card-theme")||"light";}catch{}
+function applyTheme(){
+ theme=theme==="dark"?"dark":"light";
+ document.documentElement.dataset.theme=theme;
+ $("theme").textContent=theme==="dark"?"☀ 라이트 모드":"◐ 다크 모드";
+ $("theme").setAttribute("aria-pressed",String(theme==="dark"));
+}
+$("theme").onclick=()=>{
+ theme=theme==="dark"?"light":"dark";applyTheme();
+ try{localStorage.setItem("class-card-theme",theme);}catch{}
+};
+function paintTimer(done=false){
+ const m=Math.floor(remaining/60),s=remaining%60;
+ $("clock").textContent=done?"종료!":String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ $("clock").classList.toggle("done",done);
+ $("pause").textContent=running?"일시정지":"계속";
+ $("pause").disabled=remaining===0;
+ $("reset").disabled=remaining===0&&!done;
+}
+function stopTick(){clearInterval(ticker);ticker=null;running=false;}
+function tick(){
+ remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+ if(remaining===0)stopTick();
+ paintTimer(remaining===0);
+}
+function startTimer(seconds){
+ stopTick();remaining=seconds;deadline=Date.now()+seconds*1000;running=true;
+ tick();ticker=setInterval(tick,200);
+}
+function resetTimer(){
+ stopTick();remaining=0;paintTimer();
+ $("pause").textContent="일시정지";
+}
+document.querySelectorAll("[data-min]").forEach(btn=>btn.onclick=()=>startTimer(Number(btn.dataset.min)*60));
+$("pause").onclick=()=>{
+ if(running){tick();stopTick();paintTimer(remaining===0);}
+ else if(remaining>0)startTimer(remaining);
+};
+$("reset").onclick=resetTimer;
+applyTheme();renderGrid();
+</script>
+</body>
+</html>
