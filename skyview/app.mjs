@@ -6,13 +6,20 @@ import { veil, placeCode, idFromCode, SAFE_BASEMAPS, LAST_STEP, STEP_LABEL } fro
 import { assetUrl } from './core/assets.mjs';
 import { createWorld } from './modes/world.mjs';
 import { createKorea } from './modes/korea.mjs';
+import { PRESETS, presetById } from './features/presets.mjs';
+import { createLeague } from './features/league.mjs';
+import { createMeasureTool } from './features/measure-tool.mjs';
+import { listChangeSpots, renderCompareList } from './features/compare-spots.mjs';
+import { createCapture } from './features/capture.mjs';
+import { renderPinCard } from './features/pin.mjs';
 
 const $ = id => document.getElementById(id);
 const compact = () => matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').matches;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function el (tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-const S = { mode: '', q: false, step: 0, base: 'sat', view: '2d', wb: null, ex: 2, rotate: false, prevBase: '' };
+const S = { mode: '', q: false, step: 0, base: 'sat', view: '2d', wb: null, ex: 2, rotate: false, prevBase: '',
+  pin: null, pinMode: false, preset: null, presetPrev: null, presenting: false };
 const Q = window.__skyview = { ready: false, mode: '', errors: [], stage: {} };
 const loader = createLoader({ onStatus: (k, s) => { Q.stage[k.split('/').pop().split('?')[0]] = s; } });
 const enter = createModeGate();
@@ -22,7 +29,8 @@ const BOUNDS_MSG = '행정구역 경계를 받고 있어요. 목록은 먼저 �
 /* 이름 숨기기(퀴즈)는 '숨기기 끝내기' 전까지 진행 중이다. 3/3 이름을 공개해도 목록·검색·지명·배경지도 잠금은 그대로 둔다 */
 const locked = () => S.q;
 const env = { loader, veiled: locked, fail: (text, retry) => notice(text, retry),
-  ready (what) { if (what === 'bounds') doneNotice(BOUNDS_MSG); if (map && M().st.id && !M().st.poi) fly(false); drawLabels(); } };
+  /* 경계를 처음 받았을 때만 범위에 맞춰 이동한다. 철도 노선이 늦게 와도 보던 화면을 되돌리지 않는다 */
+  ready (what) { if (what === 'bounds') { doneNotice(BOUNDS_MSG); if (map && M().st.id && !M().st.poi) fly(false); } drawLabels(); } };
 const mods = { world: createWorld(env), korea: createKorea(env) };
 const M = () => mods[S.mode];
 
@@ -41,18 +49,24 @@ const mapReady = (async () => {
   } catch (e) { mapFail = 'webgl'; Q.errors.push(String(e?.message || e)); return; }
   map.addControl(new window.maplibregl.ScaleControl({ maxWidth: 90, unit: 'metric' }), 'bottom-right');
   try { map.setSky({ 'sky-color': '#6ea8dd', 'sky-horizon-blend': 0.5, 'horizon-color': '#e6f1fa', 'horizon-fog-blend': 0.45, 'fog-color': '#dcebf7', 'fog-ground-blend': 0.05 }); } catch { /* 하늘 표현은 없어도 된다 */ }
-  map.on('move', () => { placeMarkers(); scheduleLabels(); });
+  map.on('move', () => { placeMarkers(); scheduleLabels(); placePinMarker(); });
   map.on('resize', scheduleLabels);
   map.on('rotate', compass);
   map.on('dragstart', () => setRotate(false));
   map.on('click', e => {
-    closeDrops();
+    if (measure.isActive()) { measure.click(e.lngLat); return; }
+    if (S.pinMode) { placePinAt(e.lngLat); return; }
+    closeCompareGuide(); closeDrops();
     const h = M().hit(map, e.point);
     if (!h) return;
     if (h.popup) new window.maplibregl.Popup({ offset: 8 }).setLngLat(e.lngLat).setText(h.popup).addTo(map);
     else select(h.id, { poi: h.poi });
   });
-  map.on('mousemove', e => { if (!map.isMoving()) map.getCanvas().style.cursor = M()?.hit(map, e.point) ? 'pointer' : ''; });
+  map.on('mousemove', e => {
+    if (map.isMoving()) return;
+    map.getCanvas().style.cursor = measure.isActive() || S.pinMode ? 'crosshair' : M()?.hit(map, e.point) ? 'pointer' : '';
+  });
+  measure.ensureLayers();
 })();
 
 function padding () {
@@ -120,11 +134,24 @@ let tileFails = 0, tileT = 0;
 const baseLayers = () => BASEMAPS.find(b => b.id === S.base).layers;
 function tileReset () { clearTimeout(tileT); tileFails = tileT = 0; doneNotice(TILE_MSG); }
 function tileOk (id) { if (baseLayers().includes(id) && (tileFails || tileT)) tileReset(); }
-function tileError (id) { if (baseLayers().includes(id) && (S.base !== 'topo' || topo === 'esri') && ++tileFails >= 3 && !tileT) tileT = setTimeout(tileWarn, 2500); }
+function tileError (id) {
+  if (!baseLayers().includes(id)) return;
+  /* OpenTopoMap 이 잇달아 막히면 고정 타일 1장 확인과 상관없이 Esri 지형도로 바꾼다 */
+  if (S.base === 'topo' && topo === 'otm') {
+    if (++tileFails >= 3) {
+      tileFails = 0; topo = 'esri';
+      try { map.getSource('topo').setTiles([TOPO_FALLBACK]); } catch { /* 무시 */ }
+      credit(); toast('OpenTopoMap 지형도를 받지 못해 Esri 지형도로 바꿨어요.');
+    }
+    return;
+  }
+  if (++tileFails >= 3 && !tileT) tileT = setTimeout(tileWarn, 2500);
+}
 function tileWarn () {
   if (!$('notice').hidden) { tileT = setTimeout(tileWarn, 2500); return; }
   tileT = -1;
-  notice(TILE_MSG, () => { tileReset(); baseLayers().forEach(l => { const s = map.getSource(l); s.setTiles(s.tiles); }); });
+  notice(TILE_MSG, () => { tileReset(); baseLayers().forEach(l => { const s = map.getSource(l); s.setTiles(s.tiles); }); },
+    () => { tileFails = 0; tileT = 0; });   /* 닫아도 다음 실패 때 다시 알리도록 잠금을 풀어 둔다 */
 }
 /* OpenTopoMap 이 막힌 곳에서는 Esri 지형도로 바꾼다. 지형도를 고를 때만 확인한다 */
 let topo = '';
@@ -230,8 +257,18 @@ function renderCard () {
     g.href = c.gmap.zoom ? `https://www.google.com/maps/@?api=1&map_action=map&center=${at}&zoom=${c.gmap.zoom}` : `https://www.google.com/maps/search/?api=1&query=${at}`;
     g.setAttribute('aria-label', `구글 지도에서 ‘${c.gmap.name}’ 열기 (새 탭)`);
   } else { g.removeAttribute('href'); g.removeAttribute('aria-label'); }
-  $('legend').innerHTML = locked() ? '' : M().legendHTML();   /* 모듈이 만든 고정 문구와 숫자만 들어간다 */
+  renderLegend();
   renderReveal(on);
+}
+/* 범례는 모듈이 만든 고정 문구와 숫자만 들어간다. 접기 단추를 붙여 작은 화면에서 지도를 가리지 않게 한다 */
+function renderLegend () {
+  const box = $('legend');
+  box.innerHTML = locked() ? '' : M().legendHTML();
+  box.classList.remove('collapsed', 'hasFold');
+  if (!box.querySelector('b')) return;
+  const fold = el('button', 'lgFold', '범례 접기'); fold.type = 'button'; fold.setAttribute('aria-expanded', 'true');
+  fold.addEventListener('click', () => { const on = box.classList.toggle('collapsed'); fold.textContent = on ? '범례 펼치기' : '범례 접기'; fold.setAttribute('aria-expanded', String(!on)); });
+  box.classList.add('hasFold'); box.append(fold);
 }
 function renderPhoto (ph, name) {
   const f = $('cardPhoto'); f.replaceChildren(); f.hidden = !ph;
@@ -265,11 +302,13 @@ function renderReveal (on) {
   document.body.classList.toggle('veiled', locked());
   $('hideBtn').setAttribute('aria-pressed', String(S.q));
   $('hideBtn').textContent = S.q ? '👁 숨기기 끝내기' : '🙈 이름 숨기기';
-  $('reveal').hidden = !S.q; $('revealReset').hidden = !on || !S.step;
+  $('reveal').hidden = !S.q; $('revealReset').hidden = !on || !S.step; $('revealRandom').hidden = !S.q;
   if (!S.q) return;
-  $('revealState').textContent = !on ? '점이나 지역을 누르거나 ▼ 다음을 누르면 문제가 나와요.' : S.step >= LAST_STEP ? '모두 공개했어요.' : S.step ? STEP_LABEL.slice(1, S.step + 1).join('·') + ' 공개됨' : '이름·국가·설명을 모두 숨겼어요.';
+  const filt = M().filterCount(), fs = filt ? ` · 필터 ${filt} 적용 중` : '';
+  $('revealState').textContent = (!on ? '점이나 지역을 누르거나 ▼ 다음을 누르면 문제가 나와요.' : S.step >= LAST_STEP ? '모두 공개했어요.' : S.step ? STEP_LABEL.slice(1, S.step + 1).join('·') + ' 공개됨' : '이름·국가·설명을 모두 숨겼어요.') + fs;
   $('revealNext').hidden = !on || S.step >= LAST_STEP;
   $('revealNext').textContent = `${S.step + 1}/3 ${STEP_LABEL[Math.min(S.step + 1, LAST_STEP)]} 공개`;
+  $('revealNext').disabled = !on || S.step >= LAST_STEP;
 }
 /* 앞 화면의 비교창·말풍선·검색어를 지운다. 검색어가 남으면 ▲▼가 검색 결과 안에서만 돈다 */
 function clearTraces () {
@@ -284,7 +323,12 @@ function applyVeil () {
   } else if (S.prevBase && !S.q) { S.base = S.prevBase; S.prevBase = ''; }
   renderAll();
 }
-function toggleHide () { S.q = !S.q; S.step = 0; setSettings(false); setList(false); applyVeil(); writeUrl(); if (S.q) fold(false); if (M().st.id) fly(false); }
+function toggleHide () {
+  S.q = !S.q; S.step = 0; setSettings(false); setList(false);
+  if (S.q) { S.pinMode = false; $('pinMemo').value = ''; $('pinTag').value = ''; }   /* 숨기기 중에는 핀 메모를 가린다 */
+  applyVeil(); writeUrl(); renderPin();
+  if (S.q) fold(false); if (M().st.id) fly(false);
+}
 /* 카드가 커져 고른 지점을 덮으면 지도를 다시 맞춘다 */
 function keepInView () {
   const m = M(); if (!map || !m.st.id) return;
@@ -298,6 +342,7 @@ let shown = 60, kbd = -1;
 function renderFilters () {
   $('filters').replaceChildren(...(locked() ? [] : M().filters()).map(f => {
     const pick = v => {
+      if (S.preset) endPreset(true);
       const go = M().setFilter(f.key, v);
       refresh();
       if (go) select(go.id, { fromFilter: true }); else { drawMarkers(); renderCard(); writeUrl(); }
@@ -340,7 +385,10 @@ function renderList () {
   if (!total) box.append(el('p', 'empty', '조건에 맞는 곳이 없습니다. 검색어나 필터를 바꿔 보세요.'));
   if (total > shown) { const b = el('button', 'more', `나머지 ${total - shown}곳 더 보기`); b.type = 'button'; b.addEventListener('click', () => { const y = box.scrollTop; shown += 120; renderList(); box.scrollTop = y; }); box.append(b); }
 }
-function refresh () { M().filter(); shown = 60; renderFilters(); renderList(); if (map) M().update(map); drawLabels(); }
+function refresh () {
+  document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove());
+  M().filter(); shown = 60; renderFilters(); renderList(); if (map) M().update(map); drawLabels();
+}
 function setList (on) { document.body.classList.toggle('list-open', on); $('listBtn').setAttribute('aria-expanded', String(on)); }
 function setFilters (on) { document.body.classList.toggle('filters-open', on); $('filterBtn').setAttribute('aria-expanded', String(on)); }
 function setSettings (on) { $('settings').hidden = !on; $('settingsBtn').setAttribute('aria-expanded', String(on)); }
@@ -350,6 +398,8 @@ function fold (on) { document.body.classList.toggle('folded', on); $('fold').set
 /* ---------------- 고르기와 주소 ---------------- */
 function select (id, { poi = '', instant = false, push = true, fromFilter = false } = {}) {
   const st = M().st, changed = id !== st.id;
+  document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove());
+  if (changed) closeCompareGuide();
   st.id = id; st.poi = S.q ? '' : poi || '';
   if (changed && S.q) { clearTraces(); S.step = 0; if (!SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; applyBase(); } }
   setList(false);
@@ -368,7 +418,7 @@ function urlState () {
   const m = M(), id = m.st.id, base = { mode: S.mode, base: S.base, view: S.view };
   if (S.q) return { ...base, q: id ? placeCode(S.mode, id) : S.mode[0] };
   const wb = window.SkyviewWayback?.state();
-  return { ...base, id, poi: m.st.poi, wb: wb ? wb.mix : null, ...m.urlState() };
+  return { ...base, id, poi: m.st.poi, wb: wb ? wb.mix : null, ...m.urlState(), pin: (!S.q && S.pin) ? S.pin : null };
 }
 function writeUrl (push = false) {
   const to = addressBar(location.pathname, location.search, urlState());
@@ -377,9 +427,268 @@ function writeUrl (push = false) {
 }
 async function share () {
   const url = shareUrl(location.origin, location.pathname, urlState());
-  try { await navigator.clipboard.writeText(url); toast(S.q ? '🔗 이름을 숨긴 문제 링크를 복사했어요.' : '🔗 지금 화면의 링크를 복사했어요.'); }
-  catch { window.prompt('아래 링크를 복사해 학생에게 보내 주세요.', url); }
+  copyText(url, S.q ? '🔗 이름을 숨긴 문제 링크를 복사했어요.' : '🔗 지금 화면의 링크를 복사했어요.');
 }
+/* 클립보드가 막힌 브라우저·앱 안 화면(iframe)에서는 textarea가 든 창으로 대신 보여 준다 */
+async function copyText (url, okMsg) {
+  try { await navigator.clipboard.writeText(url); toast(okMsg); return true; }
+  catch {
+    $('shareText').value = url; if (!$('shareDialog').open) $('shareDialog').showModal();
+    $('shareText').focus(); $('shareText').select(); return false;
+  }
+}
+
+/* ---------------- 학생 핀·1줄 메모 ---------------- */
+function renderPin () {
+  document.body.classList.toggle('pin-picking', S.pinMode);
+  const box = $('pinCard');
+  renderPinCard({ el: box, pin: S.pin, pickMode: S.pinMode, locked: S.q, onCopy: copyPinLink, onEdit: editPin, onDelete: deletePin, onCancel: cancelPinPick });
+  const mk = $('pinMarker');
+  if (S.pin && !S.q) { mk.hidden = false; placePinMarker(); } else mk.hidden = true;
+  updatePinState();
+}
+function placePinMarker () {
+  const mk = $('pinMarker'); if (!mk || mk.hidden || !map || !S.pin) return;
+  const p = map.project([S.pin.lng, S.pin.lat]);
+  mk.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-90%)`;
+}
+function updatePinState () {
+  const s = $('pinState'); if (!s) return;
+  if (locked()) { s.textContent = '이름 숨기기 중에는 핀 메모를 쓰거나 볼 수 없어요. 숨기기를 끝내면 다시 보여요.'; if ($('pinUpdateMemo')) $('pinUpdateMemo').hidden = true; return; }
+  s.textContent = S.pin ? `지금 핀 · ${S.pin.memo || '(메모 없음)'}${S.pin.tag ? ' [' + S.pin.tag + ']' : ''} (${S.pin.lat.toFixed(3)}, ${S.pin.lng.toFixed(3)})` : '아직 찍은 핀이 없어요. 메모를 적고 지도에서 찍거나, 지금 고른 곳에 찍으세요.';
+  if ($('pinUpdateMemo')) $('pinUpdateMemo').hidden = !S.pin;
+}
+function pinTexts () {
+  const memo = $('pinMemo').value.replace(/\s+/g, ' ').trim().slice(0, 80);
+  const tag = $('pinTag').value.replace(/\s+/g, ' ').trim().slice(0, 16);
+  return { memo, tag };
+}
+function startPinPick () {
+  if (locked()) { toast('이름을 숨기는 동안에는 핀을 찍을 수 없어요.'); return; }
+  const { memo } = pinTexts();
+  if (!memo) { toast('1줄 메모를 먼저 적어 주세요.'); $('pinMemo').focus(); return; }
+  closeToolbox(); S.pinMode = true; renderPin(); toast('📌 지도를 눌러 핀을 찍으세요.');
+}
+function cancelPinPick () { S.pinMode = false; renderPin(); }
+function placePinAt (lngLat) {
+  if (locked()) { S.pinMode = false; renderPin(); return; }
+  const ll = typeof lngLat.wrap === 'function' ? lngLat.wrap() : lngLat;
+  const { memo, tag } = pinTexts();
+  if (!memo) { S.pinMode = false; renderPin(); toast('1줄 메모를 먼저 적어 주세요. (🧰 → 핀·메모)'); openToolbox('pin'); $('pinMemo').focus(); return; }
+  S.pin = { lat: Number(ll.lat.toFixed(5)), lng: Number(ll.lng.toFixed(5)), zoom: map ? Number(map.getZoom().toFixed(2)) : 10, memo, tag };
+  S.pinMode = false; renderPin(); writeUrl();
+  toast('📌 핀을 찍었어요. [🔗 링크 복사]로 공유해 보세요.');
+}
+function placePinAtSpot () {
+  if (locked()) { toast('이름을 숨기는 동안에는 핀을 찍을 수 없어요.'); return; }
+  const { memo, tag } = pinTexts();
+  if (!memo) { toast('1줄 메모를 먼저 적어 주세요.'); $('pinMemo').focus(); return; }
+  const m = M(); let at = null;
+  if (m.st.id) { const p = m.spot(); at = { lng: p[0], lat: p[1] }; }
+  else if (map) { const c = map.getCenter(); at = { lng: c.lng, lat: c.lat }; }
+  if (!at) { toast('지도를 먼저 불러와 주세요.'); return; }
+  S.pin = { lat: Number(at.lat.toFixed(5)), lng: Number(at.lng.toFixed(5)), zoom: map ? Number(map.getZoom().toFixed(2)) : 10, memo, tag };
+  S.pinMode = false; closeToolbox(); renderPin(); writeUrl();
+  toast('📌 고른 곳에 핀을 찍었어요.');
+}
+function editPin () {
+  if (locked()) return;
+  if (S.pin) { $('pinMemo').value = S.pin.memo || ''; $('pinTag').value = S.pin.tag || ''; }
+  openToolbox('pin'); updatePinState();
+}
+function updatePinMemo () {
+  if (!S.pin || locked()) return;
+  const { memo, tag } = pinTexts();
+  if (!memo) { toast('1줄 메모를 적어 주세요.'); $('pinMemo').focus(); return; }
+  S.pin = { ...S.pin, memo, tag }; closeToolbox(); renderPin(); writeUrl(); toast('✎ 핀 메모를 고쳤어요.');
+}
+function deletePin () { S.pin = null; S.pinMode = false; renderPin(); writeUrl(); toast('핀을 지웠어요.'); }
+function copyPinLink () {
+  if (!S.pin) return;
+  copyText(shareUrl(location.origin, location.pathname, urlState()), '🔗 핀 메모 링크를 복사했어요. 여는 사람에게 같은 화면·핀·메모가 보여요.');
+}
+
+/* ---------------- 단원 프리셋 ---------------- */
+function renderPresetBar () {
+  const bar = $('presetBar'); if (!bar) return;
+  bar.replaceChildren();
+  const lg = el('button', '', '🎮 교실 리그'); lg.type = 'button'; lg.id = 'presetLeagueBtn'; lg.title = '교실 리그 점수판·타이머 열기/닫기';
+  lg.setAttribute('aria-pressed', String(league.isOpen()));
+  lg.addEventListener('click', () => league.toggle());
+  bar.append(lg, el('span', 'pSep'));
+  for (const p of PRESETS) {
+    const b = el('button', '', p.icon + ' ' + p.label); b.type = 'button'; b.dataset.preset = p.id;
+    b.setAttribute('aria-pressed', String(S.preset === p.id)); b.title = p.subject + ' · ' + p.effect;
+    b.addEventListener('click', () => applyPreset(p.id));
+    bar.append(b);
+  }
+  const active = presetById(S.preset), tip = $('presetTip');
+  if (active) {
+    tip.hidden = false; tip.replaceChildren();
+    tip.append(el('span', '', `${active.icon} ${active.label} · 교사 질문 · ${active.question}`));
+    const x = el('button', '', '닫기'); x.type = 'button'; x.addEventListener('click', clearPreset); tip.append(x);
+  } else { tip.hidden = true; tip.replaceChildren(); }
+  const tl = $('toolboxLeagueToggle');
+  if (tl) { tl.setAttribute('aria-pressed', String(league.isOpen())); tl.textContent = league.isOpen() ? '🏆 교실 리그 바 닫기' : '🏆 교실 리그 바 열기'; }
+  document.querySelectorAll('#presetList .presetItem').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === S.preset)));
+  layoutTop();
+}
+function renderPresetList () {
+  const box = $('presetList'); if (!box) return;
+  box.replaceChildren();
+  for (const p of PRESETS) {
+    const b = el('button', 'presetItem'); b.type = 'button'; b.dataset.preset = p.id; b.setAttribute('aria-pressed', String(S.preset === p.id));
+    b.append(el('b', '', `${p.icon} ${p.label} · ${p.subject}`), el('span', '', 'Q. ' + p.question), el('small', '', p.effect));
+    b.addEventListener('click', () => { applyPreset(p.id); closeToolbox(); });
+    box.append(b);
+  }
+}
+function endPreset (restore = true) {
+  if (!S.preset) return;
+  if (restore && S.presetPrev) {
+    const pv = S.presetPrev;
+    if (pv.base && pv.base !== S.base) setBase(pv.base, { byUser: false });
+    if (pv.view !== S.view) setView(pv.view);
+  }
+  S.preset = null; S.presetPrev = null;
+  renderPresetBar();
+}
+function clearPreset () {
+  if (!S.preset) return;
+  const m = M(); m.resetFilters(); $('search').value = '';
+  if (S.mode === 'korea') mods.korea.st.stat = 'off';
+  endPreset(true);
+  refresh(); koreaSettings();
+  if (m.st.id && !m.order().includes(m.st.id)) select(''); else { drawMarkers(); renderCard(); writeUrl(); }
+}
+function applyPreset (id) {
+  if (locked()) { toast('이름을 숨기는 동안에는 단원 프리셋을 바꿀 수 없어요.'); return; }
+  const p = presetById(id); if (!p) return;
+  if (S.preset === id) { clearPreset(); return; }
+  if (!S.preset) S.presetPrev = { base: S.base, view: S.view }; else endPreset(true);
+  const m = M(); m.resetFilters(); $('search').value = '';
+  const spec = (S.mode === 'korea' ? p.korea : p.world) || {};
+  if (S.mode === 'korea') { if (m.st.stat !== 'off') m.st.stat = 'off'; Object.assign(m.st, spec.filters || {}); if (spec.stat) m.st.stat = spec.stat; }
+  else Object.assign(m.st, spec.filters || {});
+  S.preset = id;
+  if (spec.view) setView(spec.view);
+  if (spec.base) setBase(spec.base, { byUser: false });
+  refresh(); koreaSettings(); renderPresetBar();
+  if (m.st.id && !m.order().includes(m.st.id)) select(''); else { drawMarkers(); renderCard(); writeUrl(); }
+  toast(`${p.icon} ${p.label} 프리셋을 켰어요.`);
+}
+
+/* ---------------- 교실 리그·발표 모드 ---------------- */
+function nextQuestion () {
+  if (!S.q) { toggleHide(); if (!M().st.id) step(1); return; }
+  step(1);
+}
+function stepRandom () {
+  const ids = M().order(); if (!ids.length) { toast('지금 조건에 맞는 곳이 없어요.'); return; }
+  let id = ids[Math.floor(Math.random() * ids.length)];
+  if (ids.length > 1 && id === M().st.id) id = ids[(ids.indexOf(id) + 1) % ids.length];
+  if (!S.q) toggleHide();
+  select(id);
+}
+function setPresent (on) {
+  on = !!on;
+  league.setPresenting(on);
+  if (S.presenting === on) return;
+  S.presenting = on;
+  document.body.classList.toggle('presenting', on);
+  $('presentExit').hidden = !on;
+  if (on) {
+    closeDrops(); setSettings(false); closeToolbox(); closeCompareGuide();
+    if (!league.isOpen()) league.show();
+    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => { /* 전체화면이 막혀도 화면 정리는 유지 */ });
+    }
+  } else if (document.fullscreenElement) { const r = document.exitFullscreen?.(); if (r && r.catch) r.catch(() => {}); }
+  fit();
+}
+
+/* ---------------- 위성 과거·현재 비교 지점 고르기 ---------------- */
+let compareSpots = [], pendingGuide = null;
+function refreshCompareList () {
+  compareSpots = listChangeSpots(window.SKYVIEW_WAYBACK);
+  renderCompareList($('compareList'), compareSpots, openCompareSpot);
+}
+function closeCompareGuide () { const g = $('compareGuide'); if (g) { g.hidden = true; g.replaceChildren(); } }
+function showCompareGuide (spot) {
+  const g = $('compareGuide'); g.replaceChildren();
+  g.append(el('h3', '', `📍 ${spot.title} · ${spot.place}`), el('p', '', spot.note), el('p', 'cgQ', '탐구 질문 · ' + spot.q),
+    el('p', 'cgVer', '검증된 과거 위성 영상 아님 · 가짜 ‘과거’ 사진을 만들지 않고 현재 위성 관찰과 비교 방법만 안내합니다. · 위치: ' + spot.src));
+  const b = el('button', '', '닫기'); b.type = 'button'; b.addEventListener('click', closeCompareGuide); g.append(b);
+  g.hidden = false;
+}
+async function openCompareSpot (spot) {
+  if (locked()) { toast('이름을 숨기는 동안에는 위성 비교를 열 수 없어요.'); return; }
+  closeToolbox(); closeCompareGuide();
+  if (spot.page === S.mode) {
+    select(spot.key, { instant: true });
+    if (spot.verified) { window.SkyviewWayback?.open(spot.key, 0); return; }
+    if (map) map.flyTo({ center: [spot.lng, spot.lat], zoom: spot.zoom, pitch: 0, bearing: 0, duration: 900 });
+    showCompareGuide(spot); return;
+  }
+  const req = { mode: spot.page, key: spot.key, poi: '', base: 'sat', view: spot.verified ? (S.view || '2d') : '2d', wb: spot.verified ? 0 : null,
+    q: '', pin: null, memo: '', tag: '', rg: '', cat: '', st: '' };
+  pendingGuide = spot.verified ? null : spot;
+  await open(spot.page, { req, push: true });
+  if (S.mode !== spot.page) return;
+  if (!spot.verified) {
+    if (map) map.flyTo({ center: [spot.lng, spot.lat], zoom: spot.zoom, pitch: 0, bearing: 0, duration: 900 });
+    if (pendingGuide && pendingGuide.id === spot.id) showCompareGuide(spot); pendingGuide = null;
+  }
+}
+
+/* ---------------- 측정·캡처 카드 ---------------- */
+function updateMeasureState () {
+  const r = measure.result();
+  const on = measure.isActive();
+  $('measureState').textContent = on ? (r && r.text ? '측정 중 · ' + r.text : '측정 중 · 지도를 눌러 점을 추가하세요.') : r && r.count ? '지난 측정 · ' + r.text : '아직 측정한 값이 없어요.';
+  $('measureClearBtn').disabled = !r || !r.count;
+}
+function captureStamp () {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+function buildCaptureInfo () {
+  const m = M(), full = m.card(), on = S.q && !!m.st.id, c = on ? veil(full, S.step) : full;
+  const center = map ? map.getCenter() : { lat: 0, lng: 0 };
+  const bm = BASEMAPS.find(b => b.id === S.base);
+  return {
+    title: c.name || '하늘에서 읽는 지리', subtitle: [c.badge, c.country].filter(Boolean).join(' · '),
+    hidden: !!(S.q && S.step < LAST_STEP), step: S.step,
+    coords: { lat: center.lat, lng: center.lng }, zoom: map ? map.getZoom() : 0,
+    modeLabel: S.mode === 'world' ? '세계 도시' : '한국 도시', baseLabel: bm ? bm.label : S.base,
+    viewLabel: S.view === '3d' ? '3D 하늘뷰' : '수직뷰(2D)',
+    measure: measure.result(), measurePoints: measure.points(),
+    pin: (!S.q && S.pin) ? S.pin : null, spot: m.st.id ? m.spot() : null,
+    credit: $('credit').textContent, dateText: new Date().toLocaleString('ko-KR'), stamp: captureStamp()
+  };
+}
+function openCapture () { closeToolbox(); capture.open(); }
+
+/* ---------------- 수업 도구 창 ---------------- */
+function showToolTab (tab) {
+  document.querySelectorAll('#toolbox [data-tooltab]').forEach(b => { const on = b.dataset.tooltab === tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll('#toolbox .toolPanel').forEach(p => { p.hidden = p.id !== 'panel-' + tab; });
+  if (tab === 'compare') refreshCompareList();
+  if (tab === 'pin') updatePinState();
+  if (tab === 'preset') renderPresetList();
+  if (tab === 'measure') updateMeasureState();
+  if (tab === 'league') {
+    const b = $('toolboxLeagueToggle'); b.setAttribute('aria-pressed', String(league.isOpen()));
+    b.textContent = league.isOpen() ? '🏆 교실 리그 바 닫기' : '🏆 교실 리그 바 열기';
+  }
+}
+function openToolbox (tab = 'league') {
+  closeDrops(); setSettings(false); closeCompareGuide();
+  if (!$('toolbox').open) $('toolbox').showModal();
+  showToolTab(tab);
+  if (tab === 'pin' && S.pin && !locked()) { $('pinMemo').value = S.pin.memo || ''; $('pinTag').value = S.pin.tag || ''; }
+}
+function closeToolbox () { if ($('toolbox').open) $('toolbox').close(); }
 
 /* ---------------- 모드 전환 ---------------- */
 function renderAll () {
@@ -389,7 +698,7 @@ function renderAll () {
   document.querySelectorAll('#baseGrid button, #baseSelect option').forEach(b => { b.disabled = locked() && !SAFE_BASEMAPS.includes(b.dataset.base || b.value); });
   setView(S.view); applyBase(); koreaSettings(); renderFilters(); renderList(); renderCard(); drawMarkers();
   if (map) M().update(map);
-  drawLabels();
+  drawLabels(); renderPresetBar(); renderPin();
 }
 function leave () {
   if (!S.mode) return;
@@ -399,7 +708,8 @@ function leave () {
 function open (mode, { req = null, push = false } = {}) {
   const m = mods[mode], kind = mode === 'world' ? '세계' : '한국';
   loading = mode; notice(kind + ' 지도를 준비하고 있어요…');
-  return enter(() => Promise.all([mapReady, m.load(), loader.script(assetUrl('wayback'))]), () => {
+  /* 위성 비교 스크립트는 선택 기능이라 실패해도 지도·목록·숨기기는 그대로 연다 */
+  return enter(() => Promise.all([mapReady, m.load(), loader.script(assetUrl('wayback')).catch(() => null)]), () => {
     const moved = S.mode !== mode; loading = '';
     if (moved) { leave(); S.mode = Q.mode = mode; if (map) { map.setMinZoom(0); m.mount(map); } }
     let open14 = null;
@@ -408,15 +718,19 @@ function open (mode, { req = null, push = false } = {}) {
     if (locked() && !SAFE_BASEMAPS.includes(S.base)) { S.prevBase = S.base; S.base = 'sat'; }
     if (S.q) m.st.poi = m.st.query = '';
     m.filter(); shown = 60;
-    if (map) window.SkyviewWayback.mount({ map, page: mode, setBasemap: id => setBase(id), flyTo: s => map.flyTo({ center: [s.lng, s.lat], zoom: s.zoom, pitch: 0, bearing: 0, duration: 900 }), onChange: () => writeUrl() });
+    if (map && window.SkyviewWayback) window.SkyviewWayback.mount({ map, page: mode, setBasemap: id => setBase(id), flyTo: s => map.flyTo({ center: [s.lng, s.lat], zoom: s.zoom, pitch: 0, bearing: 0, duration: 900 }), onChange: () => writeUrl() });
     fold(compact() && !S.q);
     renderAll();
     if (map) {
-      if (!req && m.st.cam) { map.jumpTo(m.st.cam); drawLabels(); } else fly(true);
+      if (req && req.pin) { map.jumpTo({ center: [req.pin.lng, req.pin.lat], zoom: req.pin.zoom }); drawLabels(); placeMarkers(); }
+      else if (!req && m.st.cam) { map.jumpTo(m.st.cam); drawLabels(); }
+      else fly(true);
       if (moved) map.setMinZoom(m.minZoom);
+      measure.raise();
     } else document.body.classList.add('no-map');
+    renderPin(); placePinMarker();
     writeUrl(push);
-    if (open14 !== null && map && !S.q) { window.SkyviewWayback.open(m.st.id, open14); }
+    if (open14 !== null && map && !S.q && window.SkyviewWayback) { window.SkyviewWayback.open(m.st.id, open14); }
     if (mapFail) notice(mapFail === 'lib' ? '지도 엔진을 불러오지 못했어요. 목록·검색·설명은 쓸 수 있습니다.' : '이 기기에서는 지도를 그릴 수 없어요(WebGL). 목록·검색·설명은 쓸 수 있습니다.', () => location.reload());
     if (mode === 'korea' && map && !map.getSource('sgg') && $('notice').hidden) notice(BOUNDS_MSG);
     Q.ready = true;
@@ -426,6 +740,9 @@ function open (mode, { req = null, push = false } = {}) {
 /* 주소에 담긴 상태를 옮긴다. 위성 비교를 열어야 하면 밀대값을 돌려준다 */
 function applyRequest (m, req) {
   S.q = !!req.q; S.step = 0; S.prevBase = ''; S.base = req.base || 'sat'; S.view = req.view || '2d';
+  if (S.preset) { S.preset = null; S.presetPrev = null; renderPresetBar(); }
+  S.pin = req.pin ? { ...req.pin, memo: req.memo || '', tag: req.tag || '' } : null;
+  S.pinMode = false;
   if (S.q) {
     m.st.id = req.q.length > 1 ? idFromCode(req.q, S.mode, m.ids()) : ''; m.st.poi = '';
     if (req.badQ) notice('문제 링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 열거나 ▼ 다음을 눌러 주세요.');
@@ -441,15 +758,21 @@ function applyLocation () {
   if (location.href === lastHref) return;
   lastHref = location.href;
   const req = route(location.hash, location.search);
+  /* 이름 숨기기 중에는 뒤로/앞으로 가기로 이름이 보이는 화면으로 나가지 않는다(숨기기 끝내기로만 끝낸다) */
+  if (S.q && !req.q) {
+    writeUrl(false);
+    toast('이름 숨기기 중에는 뒤로 가기로 숨기기가 풀리지 않아요. [👁 숨기기 끝내기]로 끝내 주세요.');
+    return;
+  }
   return open(req.mode, { req });
 }
 
 /* ---------------- 알림 ---------------- */
-function notice (text, retry) {
+function notice (text, retry, onClose) {
   const n = $('notice'); n.replaceChildren(el('span', '', text)); n.hidden = false;
   const add = (t, f) => { const b = el('button', '', t); b.type = 'button'; b.addEventListener('click', f); n.append(b); };
   if (retry) add('다시 시도', () => { hideNotice(); retry(); });
-  if (!text.endsWith('…')) add('닫기', hideNotice);
+  if (!text.endsWith('…')) add('닫기', () => { hideNotice(); if (onClose) onClose(); });
 }
 function hideNotice () { $('notice').hidden = true; }
 function doneNotice (text) { if ($('notice').firstChild?.textContent === text) hideNotice(); }
@@ -464,6 +787,7 @@ function toast (t) { $('toast').textContent = t; $('toast').hidden = false; clea
 function koreaSettings () {
   const st = mods.korea.st;
   $('fillToggle').setAttribute('aria-pressed', String(st.fill)); $('labelToggle').setAttribute('aria-pressed', String(st.labels));
+  $('fillToggle').disabled = locked(); $('labelToggle').disabled = locked();
   document.querySelectorAll('#statSeg button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.stat === st.stat)); b.disabled = locked(); });
   document.querySelectorAll('#selSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sel === st.selFill)));
 }
@@ -472,18 +796,19 @@ const on = (id, f, type = 'click') => $(id).addEventListener(type, f);
 const seg = (id, f) => on(id, e => { const b = e.target.closest('button'); if (b && !b.disabled) f(b.dataset); });
 
 BASEMAPS.forEach(b => { const x = el('button', '', b.icon + ' ' + b.label); x.type = 'button'; x.dataset.base = b.id; $('baseGrid').append(x); $('baseSelect').append(new Option(b.icon + ' ' + b.label, b.id)); });
-seg('baseGrid', d => setBase(d.base)); on('baseSelect', e => setBase(e.target.value), 'change');
-seg('viewSeg', d => { setView(d.view); fly(false); writeUrl(); });
+seg('baseGrid', d => { if (S.preset) endPreset(true); setBase(d.base); }); on('baseSelect', e => { if (S.preset) endPreset(true); setBase(e.target.value); }, 'change');
+seg('viewSeg', d => { if (S.preset) endPreset(true); setView(d.view); fly(false); writeUrl(); });
 seg('exSeg', d => { S.ex = Number(d.ex); document.querySelectorAll('#exSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ex === d.ex))); setTerrain(); });
-seg('statSeg', d => koreaChange('stat', d.stat)); seg('selSeg', d => koreaChange('selFill', d.sel));
+seg('statSeg', d => { if (S.preset) endPreset(true); koreaChange('stat', d.stat); }); seg('selSeg', d => koreaChange('selFill', d.sel));
 on('fillToggle', () => koreaChange('fill', !mods.korea.st.fill)); on('labelToggle', () => koreaChange('labels', !mods.korea.st.labels));
 on('rotate', () => setRotate(!S.rotate));
 const tab = mode => {
+  if (S.preset) endPreset(true);
   if (S.mode !== mode) open(mode, { push: true });
   else if (loading && loading !== mode) enter(() => null, () => { loading = ''; hideNotice(); writeUrl(); });   /* 받던 지도를 그만두고 여기 남는다 */
 };
 on('tabWorld', () => tab('world')); on('tabKorea', () => tab('korea'));
-on('homeBtn', () => select('')); on('hideBtn', toggleHide); on('revealNext', reveal);
+on('homeBtn', () => select('')); on('hideBtn', toggleHide); on('revealNext', reveal); on('revealRandom', stepRandom);
 on('revealReset', () => { S.step = 0; applyVeil(); writeUrl(); $('revealNext').focus({ preventScroll: true }); });
 on('prevBtn', () => step(-1)); on('nextBtn', () => step(1)); on('shareBtn', share);
 on('listBtn', () => setList(!document.body.classList.contains('list-open'))); on('listClose', () => { setList(false); $('listBtn').focus({ preventScroll: true }); });
@@ -492,10 +817,10 @@ on('settingsBtn', () => setSettings($('settings').hidden)); on('fold', () => fol
 on('zoomIn', () => map?.zoomIn()); on('zoomOut', () => map?.zoomOut()); on('north', () => { setRotate(false); map?.easeTo({ bearing: 0, duration: reduced() ? 0 : 600 }); });
 on('helpBtn', () => $('help').showModal()); on('helpClose', () => $('help').close());
 on('help', e => { if (e.target === $('help')) $('help').close(); });
-on('reset', () => { M().resetFilters(); $('search').value = ''; refresh(); drawMarkers(); renderCard(); writeUrl(); });
+on('reset', () => { if (S.preset) endPreset(true); M().resetFilters(); $('search').value = ''; refresh(); drawMarkers(); renderCard(); writeUrl(); });
 
 on('search', () => { if (compact()) setList(true); }, 'focus');
-on('search', e => { M().st.query = e.target.value; M().filter(); shown = 60; renderList(); if (map) M().update(map); drawLabels(); if (compact()) setList(true); }, 'input');
+on('search', e => { if (S.preset) endPreset(true); M().st.query = e.target.value; M().filter(); shown = 60; renderList(); if (map) M().update(map); drawLabels(); if (compact()) setList(true); }, 'input');
 on('search', e => {
   if (e.isComposing) return;
   const rows = [...document.querySelectorAll('#list .row')];
@@ -510,14 +835,65 @@ on('search', e => {
     (rows[kbd] || rows.find(same) || rows[0])?.click(); }
 }, 'keydown');
 document.addEventListener('keydown', e => {
-  if ($('help').open) return;
-  if (e.key === 'Escape') closeDrops();
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') {
+    if (S.presenting) { setPresent(false); return; }
+    if (S.pinMode) { cancelPinPick(); return; }
+    if (measure.isActive()) { measure.stop(); return; }
+    if (window.SkyviewWayback?.isOpen()) { window.SkyviewWayback.close(); return; }
+    closeDrops();
+  }
   if (e.key === '/' && !locked() && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); $('search').focus(); $('search').select(); }
 });
 addEventListener('hashchange', applyLocation); addEventListener('popstate', applyLocation);
+addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && S.presenting) setPresent(false); });
 
-/* 카드 높이에 맞춰 지도 단추를 올린다 */
-const fit = () => { const r = document.documentElement.style; r.setProperty('--card-h', Math.round($('cityCard').getBoundingClientRect().height) + 'px'); r.setProperty('--head-h', Math.round($('head').getBoundingClientRect().height) + 'px'); };
-new ResizeObserver(fit).observe($('cityCard')); new ResizeObserver(fit).observe($('head')); fit();
+/* 카드·머리·맨 위 도구 묶음 높이에 맞춰 범례·알림·지도 단추 자리를 옮긴다 */
+function layoutTop () {
+  const r = document.documentElement.style;
+  const dock = $('topDock').getBoundingClientRect(), bar = $('topbar').getBoundingClientRect();
+  r.setProperty('--top-ui-b', Math.round(Math.max(dock.bottom, bar.bottom) + 8) + 'px');
+  const wb = $('wbPanel');
+  r.setProperty('--wb-h', (wb && !wb.hidden && compact() ? Math.round(wb.getBoundingClientRect().height + 8) : 0) + 'px');
+  r.setProperty('--map-btns-h', Math.round($('mapBtns').getBoundingClientRect().height) + 'px');
+}
+const fit = () => {
+  const r = document.documentElement.style;
+  r.setProperty('--card-h', Math.round($('cityCard').getBoundingClientRect().height) + 'px');
+  r.setProperty('--head-h', Math.round($('head').getBoundingClientRect().height) + 'px');
+  layoutTop();
+};
+
+/* ---- 수업 도구 모듈 ---- */
+const league = createLeague({ bar: $('leagueBar'),
+  onChange: () => { renderPresetBar(); fit(); },
+  onNext: nextQuestion, onRandom: stepRandom,
+  onPresent: () => setPresent(!S.presenting), toast });
+const measure = createMeasureTool({ bar: $('measureBar'), modeEl: $('measureMode'), valueEl: $('measureValue'),
+  undoBtn: $('measureUndo'), clearBtn: $('measureClear'), stopBtn: $('measureStop'), getMap: () => map,
+  onChange: () => { document.body.classList.toggle('measuring', measure.isActive()); updateMeasureState(); fit(); }, toast });
+const capture = createCapture({ dialog: $('captureDialog'), img: $('captureImg'), saveBtn: $('captureSave'), closeBtn: $('captureClose'), getInfo: buildCaptureInfo, toast });
+
+on('toolsBtn', () => { if ($('toolbox').open) closeToolbox(); else openToolbox(); });
+on('toolboxClose', closeToolbox);
+$('toolbox').addEventListener('click', e => { if (e.target === $('toolbox')) closeToolbox(); });
+document.querySelectorAll('#toolbox [data-tooltab]').forEach(b => b.addEventListener('click', () => showToolTab(b.dataset.tooltab)));
+on('toolboxLeagueToggle', () => { league.toggle(); closeToolbox(); });
+on('pinAtPick', startPinPick); on('pinAtSpot', placePinAtSpot); on('pinUpdateMemo', updatePinMemo); on('pinMarker', editPin);
+on('measureLineBtn', () => { closeToolbox(); measure.start('line'); });
+on('measurePolyBtn', () => { closeToolbox(); measure.start('polygon'); });
+on('measureClearBtn', () => { measure.clear(); updateMeasureState(); });
+on('captureBtn', openCapture);
+on('shareClose', () => $('shareDialog').close());
+on('shareSelect', () => { const t = $('shareText'); t.focus(); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* 무시 */ } toast(ok ? '링크를 복사했어요.' : '전체 선택했어요. 길게 눌러 복사해 주세요.'); });
+on('presentExit', () => setPresent(false));
+
+let wbRO = null;
+function watchWaybackPanel () { const wb = $('wbPanel'); if (wb && !wbRO) { wbRO = new ResizeObserver(layoutTop); wbRO.observe(wb); } }
+new ResizeObserver(fit).observe($('cityCard')); new ResizeObserver(fit).observe($('head')); new ResizeObserver(fit).observe($('topDock'));
+new MutationObserver(() => { layoutTop(); watchWaybackPanel(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+fit(); renderPresetBar(); updateMeasureState(); watchWaybackPanel();
+Q.get = () => ({ mode: S.mode, q: S.q, step: S.step, preset: S.preset, pin: S.pin, pinMode: S.pinMode, presenting: S.presenting,
+  measure: measure.result(), league: league.state(), compareGuide: !$('compareGuide').hidden });
 
 applyLocation();

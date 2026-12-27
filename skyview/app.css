@@ -13,13 +13,16 @@ select{background:#13212c;max-width:100%;min-width:0;text-overflow:ellipsis}
 a{color:#9fe9cf}
 #app{position:fixed;inset:0;display:grid;grid-template-columns:356px minmax(0,1fr)}
 #panel{display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,#0c1720,#0a1219);border-right:1px solid var(--line)}
-#head{padding:14px 14px 8px;display:grid;gap:9px}
+#head{padding:14px 14px 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
 .brand{font-size:12px;color:var(--muted)}
 h1{font-size:18px;margin:0;line-height:1.3}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tabs button{font-weight:700}
+.searchRow{display:flex;gap:6px;align-items:stretch;min-width:0;width:100%}
 #search{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:#13212c;padding:0 14px}
+.searchRow #search{flex:1 1 0;min-width:0;width:0}
 #search::placeholder{color:var(--muted)}
+#toolsBtn{width:44px;min-height:44px;padding:0;flex:none;font-size:18px;background:#13212c}
 #filterBtn,#listClose{display:none}
 #filters{display:grid;gap:8px;padding:0 14px 8px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -55,7 +58,9 @@ h1{font-size:18px;margin:0;line-height:1.3}
 .mk{isolation:isolate}
 .mk[aria-pressed=true]{background:none}
 .mk[aria-pressed=true]::before{background:var(--accent);inset:4px}
-#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:7px;z-index:5;pointer-events:none}
+#topDock{position:absolute;top:12px;left:12px;right:12px;z-index:5;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#topDock>*{pointer-events:auto}
+#topbar{display:flex;gap:7px;pointer-events:none}
 #topbar>*{pointer-events:auto;background:var(--glass)}
 #topbar button{white-space:nowrap}
 #topbar button[aria-pressed=true]{background:#123a30}
@@ -68,7 +73,9 @@ h1{font-size:18px;margin:0;line-height:1.3}
 #baseGrid button,.seg button{font-size:12.5px;padding:0 6px}
 .seg.three{grid-template-columns:repeat(3,1fr)}.seg.four{grid-template-columns:repeat(4,1fr)}
 body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none!important}
-#legend{position:absolute;top:66px;left:12px;z-index:3;background:var(--glass);border-radius:12px;padding:9px 11px;font-size:12px;display:grid;gap:3px;max-width:250px}
+#legend{position:absolute;top:var(--top-ui-b,108px);left:12px;z-index:3;background:var(--glass);border-radius:12px;padding:9px 11px;font-size:12px;display:grid;gap:3px;max-width:250px}
+#legend .lgFold{justify-self:end;min-height:28px;padding:0 7px;font-size:11px;border-radius:8px;background:rgba(255,255,255,.08)}
+#legend.collapsed>:not(.lgFold){display:none}
 #legend:empty{display:none}
 #legend em{font-style:normal;color:var(--muted);margin-left:6px}
 #legend small{color:var(--muted);line-height:1.4}
@@ -87,6 +94,7 @@ body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none
 #cardEn{font-size:12px;color:var(--muted)}
 #reveal{display:flex;align-items:center;gap:8px;background:rgba(255,194,71,.13);border:1px solid rgba(255,194,71,.45);border-radius:12px;padding:6px 8px}
 #revealNext{flex:none}
+#revealRandom{flex:none;width:44px;padding:0;background:rgba(255,255,255,.08);border-color:var(--line);color:var(--txt);font-weight:400}
 #revealState{flex:1;min-width:0;font-size:13px}
 #revealNext{background:#ffc247;color:#241a02;border-color:#ffc247;font-weight:800}
 #cityCard>#cardBody{flex:0 1 auto}
@@ -110,14 +118,104 @@ body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none
 .nav a{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:rgba(255,255,255,.07)}
 #listBtn{display:none}
 #credit{font-size:10.5px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#notice{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:12;width:max-content;max-width:calc(100% - 24px);background:#14232e;border:1px solid var(--accent);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-height:60%;overflow:auto}
-#toast{position:fixed;left:50%;bottom:calc(var(--card-h) + 30px);transform:translateX(-50%);z-index:20;background:#14232e;border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:calc(100vw - 24px)}
+body.veiled #credit{display:none}
+#notice{position:absolute;left:50%;top:calc(var(--top-ui-b,108px) + 4px);transform:translateX(-50%);z-index:12;width:max-content;max-width:calc(100% - 24px);background:#14232e;border:1px solid var(--accent);border-radius:14px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-height:60%;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(var(--card-h) + 30px);transform:translateX(-50%);z-index:20;background:#14232e;border:1px solid var(--line);border-radius:12px;padding:10px 14px;max-width:calc(100vw - 24px);pointer-events:none}
 #help{width:min(560px,calc(100vw - 20px));max-height:86dvh;border:1px solid var(--line);border-radius:18px;background:#0f1c26;color:var(--txt);padding:16px 18px;overflow-wrap:anywhere}
 #help::backdrop{background:rgba(0,0,0,.6)}
 #help h2{margin:0 0 8px;font-size:18px}#help ul,#help ol{padding-left:20px}#help summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}#help li{margin:4px 0}#help details{font-size:12.5px}
 .veiled #search,.veiled #filters,.veiled #listHead,.veiled #list,.veiled #filterBtn,.veiled #listBtn{display:none!important}
 .veilNote{display:none;color:var(--muted);padding:14px;margin:0}
 .veiled .veilNote{display:block}
+
+/* ---- 수업 도구: 단원 프리셋·교실 리그·측정·핀·비교·캡처 ---- */
+#presetWrap{display:grid;gap:6px;justify-items:start;min-width:0;pointer-events:none}
+#presetWrap>*{pointer-events:auto}
+#presetBar{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:1px;overscroll-behavior-x:contain}
+#presetBar::-webkit-scrollbar{display:none}
+#presetBar button{white-space:nowrap;flex:none;border-radius:22px;font-size:13px;min-height:38px;padding:0 11px;background:var(--glass)}
+#presetBar button[aria-pressed=true]{background:#123a30;border-color:var(--accent);color:#dcfff2}
+#presetBar .pSep{width:1px;align-self:stretch;background:var(--line);flex:none;margin:4px 2px}
+#presetTip{display:flex;align-items:flex-start;gap:8px;background:rgba(11,20,28,.94);border:1px solid rgba(255,194,71,.45);border-left:4px solid #ffc247;border-radius:12px;padding:6px 10px;font-size:13px;color:#ffe08a;max-width:min(820px,100%);line-height:1.45}
+#presetTip span{flex:1;min-width:0}
+#presetTip button{min-height:32px;padding:0 8px;font-size:12px;flex:none}
+#leagueBar{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:8px 10px;display:grid;gap:7px;max-height:44dvh;overflow:auto}
+#leagueBar.collapsed{padding:4px 8px}
+#leagueBar.collapsed>.lgHead,#leagueBar.collapsed>.lgTeams{display:none}
+#leagueBar:not(.collapsed)>.lgMini{display:none}
+.lgMini{display:flex;align-items:center;gap:6px;font-size:13px}
+.lgMiniText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgMini button{min-height:36px;padding:0 9px;font-size:12px;flex:none}
+.lgHead{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lgHead button,.lgHead select{min-height:38px;font-size:13px;padding:0 9px;background:rgba(255,255,255,.08)}
+.lgTitle{font-size:14px;white-space:nowrap}
+.lgRound{font-weight:800;color:#ffe08a;padding:0 2px;white-space:nowrap}
+.lgTimer{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.lgTime{font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;min-width:56px;text-align:center;background:#0a141c;border:1px solid var(--line);border-radius:8px;padding:5px 6px;white-space:nowrap}
+.lgTime.low{color:#ff8f8f;border-color:#ff8f8f}
+.lgStart[aria-pressed=true],.lgPresent[aria-pressed=true]{background:#123a30;border-color:var(--accent);color:#dcfff2}
+.lgTeams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lgTeam{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:4px 6px;min-width:0}
+.lgTeam b{font-size:13px;white-space:nowrap}
+.lgScore{font-size:18px;font-weight:800;color:#8dffd6;min-width:24px;text-align:center}
+.lgTeam button{min-height:36px;padding:0 7px;font-size:12px;border-radius:9px;background:rgba(255,255,255,.08);white-space:nowrap}
+.lgAdd{color:#8dffd6}.lgSub{color:#ffb3b3}.lgBonus{color:#ffe08a}
+#measureBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--glass);border:1px solid rgba(255,209,102,.55);border-radius:14px;padding:6px 10px;font-size:13px}
+#measureBar b{color:#ffd166;white-space:nowrap}
+#measureValue{flex:1;min-width:120px;font-weight:700}
+.mbBtns{display:flex;gap:5px;flex-wrap:wrap}
+#measureBar button{min-height:36px;padding:0 9px;font-size:12.5px}
+#pinLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+.pinMk{position:absolute;left:0;top:0;min-height:0;width:44px;height:44px;padding:0;border:0;background:none;font-size:26px;pointer-events:auto;transform:translate(-50%,-90%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));z-index:2}
+.pinMk:hover{background:none}
+#pinCard,#compareGuide{position:absolute;top:var(--top-ui-b,150px);left:12px;z-index:7;max-width:min(380px,calc(100% - 24px));background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:9px 11px;display:grid;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#pinCard{border-color:rgba(67,214,164,.6)}
+#pinCard .pcHead{display:flex;align-items:center;gap:6px;font-weight:700;flex-wrap:wrap}
+.pcIcon{font-size:16px}.pcTag{font-size:12px;border:1px solid var(--accent);border-radius:8px;padding:0 6px;color:#8dffd6;font-weight:600}.pcMemo{font-size:14px;overflow-wrap:anywhere}
+.pcMeta{font-size:11.5px;color:var(--muted)}
+.pcBtns{display:flex;gap:5px;flex-wrap:wrap}
+.pcBtns button,#pinCard>button,#compareGuide button{min-height:36px;padding:0 8px;font-size:12px}
+.pcHint{margin:0;font-size:13px}
+#pinCard>button,#compareGuide button{justify-self:start}
+#compareGuide{border-color:rgba(255,194,71,.6)}
+#compareGuide h3{margin:0;font-size:14px;color:#ffe08a}
+#compareGuide p{margin:0;font-size:13px;color:#e9f0f6}
+#compareGuide .cgQ{color:#ffe08a}
+#compareGuide .cgVer{font-size:11.5px;color:#ffb38a}
+body.measuring #labels button,body.measuring #markers button,body.measuring .pinMk,body.pin-picking #labels button,body.pin-picking #markers button,body.pin-picking .pinMk{pointer-events:none}
+#presentExit{position:fixed;top:12px;right:12px;z-index:40;min-height:44px;background:var(--glass)}
+dialog#toolbox,dialog#shareDialog,dialog#captureDialog{width:min(540px,calc(100vw - 16px));max-height:86dvh;border:1px solid var(--line);border-radius:18px;background:#0f1c26;color:var(--txt);padding:14px 16px;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlgHead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dlgHead h2{margin:0;font-size:18px;flex:1}
+.dlgHead button{width:44px;padding:0;font-size:16px;flex:none}
+.toolTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.toolTabs button{font-size:12px;padding:0 4px;min-height:44px;white-space:normal;line-height:1.2}
+.toolTabs button[aria-selected=true]{background:#123a30;border-color:var(--accent);color:#dcfff2;font-weight:700}
+.toolPanel{display:grid;gap:8px}
+.toolPanel p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+.toolPanel .btnRow{display:flex;flex-wrap:wrap;gap:6px}
+.toolPanel .btnRow button{min-height:44px}
+.fld{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.fld input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#13212c;padding:0 10px;font-size:16px;color:var(--txt)}
+.fldNote{font-size:12px;color:var(--muted);margin:0;min-height:1em}
+#compareList h3{margin:8px 0 2px;font-size:13px}
+.cmpHint{margin:0 0 4px!important;font-size:12px!important}
+.cmpList{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.cmpSpot{width:100%;min-height:44px;text-align:left;display:grid;gap:2px;padding:6px 10px;background:rgba(255,255,255,.06)}
+.cmpSpot b{font-size:13.5px}.cmpSpot small{font-size:11.5px;color:var(--muted)}
+#presetList{display:grid;gap:6px}
+.presetItem{display:grid;gap:3px;text-align:left;padding:8px 10px;min-height:44px;background:rgba(255,255,255,.06)}
+.presetItem b{font-size:14px}.presetItem span{font-size:12px;color:#ffe08a}.presetItem small{font-size:11.5px;color:var(--muted)}
+#shareText{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;background:#13212c;color:var(--txt);padding:8px;font-size:13px;resize:vertical;margin:6px 0}
+#captureDialog img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#08121a;margin:4px 0 8px}
+body.presenting #panel,body.presenting #head,body.presenting #topbar,body.presenting #presetWrap,body.presenting #settings,body.presenting #legend,body.presenting #mapBtns,body.presenting #cardBody,body.presenting #cityCard .nav,body.presenting #credit,body.presenting #pinCard,body.presenting #compareGuide,body.presenting #measureBar{display:none!important}
+body.presenting #app{grid-template-columns:minmax(0,1fr)}
+body.presenting #topDock{top:12px;left:12px;right:12px}
+body.presenting #leagueBar{max-height:50dvh}
+body.presenting #cityCard{bottom:12px;left:50%;right:auto;transform:translateX(-50%);width:min(880px,calc(100% - 24px));max-width:none;background:rgba(11,20,28,.9);padding:10px 16px}
+body.presenting #cardName{font-size:24px}
+body.presenting #reveal{padding:8px 10px}
 
 @media (max-width:900px),(max-width:1400px) and (pointer:coarse){
   #app{display:block}
@@ -133,16 +231,26 @@ body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none
   .list-open #listHead{display:flex;top:var(--head-h);height:52px;padding:4px 14px;border-bottom:1px solid var(--line)}
   .list-open #list{display:block;top:calc(var(--head-h) + 52px);bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
   #listClose{display:block}
-  #topbar{top:calc(var(--head-h) + 8px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));gap:6px}
+  #topDock{top:calc(var(--head-h) + 8px);left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));gap:6px}
+  #topbar{gap:6px}
   #topbar button{padding:0 9px;font-size:13px}
   #topbar #settingsBtn{padding:0;font-size:16px}
   #baseSelect{flex:1 1 60px;font-size:16px;padding:0 6px}
   #settings{top:calc(var(--head-h) + 60px);right:10px;max-height:calc(100% - var(--head-h) - 76px)}
-  #legend{top:calc(var(--head-h) + 60px);left:10px;max-width:min(230px,calc(100% - 80px));max-height:calc(100% - var(--head-h) - var(--card-h) - 90px);overflow:auto;font-size:11.5px}
-  #notice{top:calc(var(--head-h) + 62px)}
-  #cityCard{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:9px 10px;max-height:46dvh}
-  #mapBtns{right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--card-h) + env(safe-area-inset-bottom,0px) + 44px)}
-  .maplibregl-ctrl-bottom-right{bottom:calc(var(--card-h) + env(safe-area-inset-bottom,0px) + 10px)!important}
+  #legend{left:10px;max-width:min(230px,calc(100% - 80px));max-height:calc(100% - var(--top-ui-b,160px) - var(--card-h) - 24px);overflow:auto;font-size:11.5px}
+  #presetBar button{min-height:44px}
+  body.veiled #presetWrap{display:none}
+  #pinCard,#compareGuide{left:max(10px,env(safe-area-inset-left,0px));right:auto;max-width:min(340px,calc(100% - 70px))}
+  .lgTeams{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lgTeam{flex-wrap:wrap}
+  .lgScore{flex:1;text-align:right;padding-right:4px}
+  .lgTeam button{flex:1 1 30%;min-height:40px;padding:0 4px}
+  .lgHead button,.lgHead select{min-height:44px}
+  #measureBar button{min-height:40px}
+  #presentExit{top:calc(env(safe-area-inset-top,0px) + 8px)}
+  #cityCard{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:9px 10px;max-height:min(46dvh,calc(100dvh - var(--top-ui-b,180px) - var(--map-btns-h,197px) - 44px - env(safe-area-inset-bottom,0px)))}
+  #mapBtns{right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--card-h) + var(--wb-h,0px) + env(safe-area-inset-bottom,0px) + 44px)}
+  .maplibregl-ctrl-bottom-right{bottom:calc(var(--card-h) + var(--wb-h,0px) + env(safe-area-inset-bottom,0px) + 10px)!important}
   #listBtn{display:block}
   /* 공용 '다른 자료' 탭(hub/menu.js). 감싸는 요소에 transform 을 주어 탭의 기준점을 옮긴다: 카드·조작부를 덮지 않는 자리 */
   happygeo-menu{position:fixed;z-index:30;left:0;top:min(46dvh,calc(100dvh - var(--card-h) - env(safe-area-inset-bottom,0px) - 114px));width:0;height:0;transform:translate(0)}
@@ -156,12 +264,14 @@ body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none
 .folded #cardFacts{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
 .folded #cardCountry{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (min-width:901px) and (pointer:fine),(min-width:901px) and (pointer:none),(min-width:1401px){#fold{display:none}}
-@media (max-height:620px) and (max-width:900px){#zoomIn,#zoomOut{display:none}.veiled #cityCard{max-height:52dvh}#reveal{padding:4px 6px}#revealState{font-size:12px}}
+@media (max-height:620px) and (max-width:900px){#zoomIn,#zoomOut{display:none}.veiled #cityCard{max-height:min(52dvh,calc(100dvh - var(--top-ui-b,180px) - var(--map-btns-h,95px) - 44px - env(safe-area-inset-bottom,0px)))}#reveal{padding:4px 6px}#revealState{font-size:12px}}
+@media (max-width:480px){#revealRandom{display:none}}
+@media (max-height:520px) and (min-width:560px){#presetWrap{display:none}#topDock{gap:4px}#credit{display:none}#revealRandom{display:none}#cityCard,.veiled #cityCard{max-height:calc(100dvh - var(--top-ui-b,200px) - env(safe-area-inset-bottom,0px));gap:2px;padding:4px 10px}}
 /* 휴대폰 가로 화면: 조작부를 왼쪽으로 모으고 오른쪽은 지도로 쓴다 */
 @media (max-height:520px) and (min-width:560px){
-  #head,#topbar,#cityCard{right:auto!important;width:min(370px,56%)}
+  #head,#topDock,#cityCard{right:auto!important;width:min(370px,56%)}
   #head{background:none}.tabs button,#search{background:#13212c}
-  #cityCard,.veiled #cityCard{max-height:calc(100dvh - var(--head-h) - 68px);gap:4px;padding:6px 10px}
+  #cityCard,.veiled #cityCard{gap:2px;padding:4px 10px}
   #reveal{padding:2px 6px}
   #mapBtns{bottom:34px}.maplibregl-ctrl-bottom-right{bottom:0!important}
   #filters,.list-open #listHead,.list-open #list{right:auto;width:min(390px,60%)}

@@ -60,9 +60,10 @@ const SkyviewWayback = (function () {
       '#wbPanel .wb-warn{margin:4px 0 0;font-size:11.5px;color:#ffb38a}',
       '#wbPanel .wb-warn:empty{display:none}',
       '#wbPanel .wb-cr{margin:6px 0 0;font-size:10.5px;color:#9fb0bc}',
-      /* PC는 설명이 늘 보이므로 「설명」 단추는 휴대폰에서만 쓴다 */
+      /* PC는 설명이 늘 보이므로 「설명」 단추는 휴대폰·태블릿에서만 쓴다(화면 분기점을 app.css와 같은 900px로 맞춤) */
       '#wbPanel #wbMore{display:none}',
-      '@media (max-width:600px){body.wb-on #cityCard{display:none !important}#wbPanel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}#wbPanel .wb-note,#wbPanel .wb-q{display:none}#wbPanel.more .wb-note,#wbPanel.more .wb-q{display:block}#wbPanel #wbMore{display:inline-block}}'
+      '@media (max-width:900px),(max-width:1400px) and (pointer:coarse){body.wb-on #cityCard{display:none !important}#wbPanel{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);max-height:60dvh;overflow:auto}#wbPanel .wb-row{flex-wrap:wrap}#wbPanel button{min-height:44px}#wbPanel .wb-note,#wbPanel .wb-q{display:none}#wbPanel.more .wb-note,#wbPanel.more .wb-q{display:block}}',
+      '@media (max-width:900px),(max-width:1400px) and (pointer:coarse){#wbPanel #wbMore{display:inline-block}}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -179,8 +180,10 @@ const SkyviewWayback = (function () {
     if (was) notify();
   }
 
+  let keyBound = false;
+  function onKey (e) { if (e.key === 'Escape' && active) { e.preventDefault(); close(); } }
   return {
-    mount (o) { ctx = o; },
+    mount (o) { ctx = o; if (typeof document !== 'undefined' && !keyBound) { keyBound = true; document.addEventListener('keydown', onKey); } },
     site (key) { return ctx ? siteFor(ctx.page, key) : null; },
     /* 카드의 연결 줄에 넣을 버튼 HTML(대상이 아니면 빈 문자열) */
     linkHTML (key) {
