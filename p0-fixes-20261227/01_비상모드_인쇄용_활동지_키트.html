@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>인터넷 없이 쓰는 지리·통합사회 활동지 3종</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#17231e;--soft:#eef4f0;--line:#8a9a92;--edge:#17231e;--paper:#fff;--board:#1f5a45;--chalk:#ffe27a;--link:#1a5c45;--btn:#1a5c45;--onbtn:#fff;--tag:#ffe99a;--ontag:#3d2f00;--focus:#0b57d0;--river:#1769aa;--sea:#4d8fc4;--cont:#96551a}
+@media screen and (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c17;--ink:#eef3ef;--soft:#1c3129;--line:#7d9087;--edge:#c9d6cf;--paper:#16271f;--link:#93d9b8;--btn:#93d9b8;--onbtn:#0d2a1f;--tag:#f0cf5c;--ontag:#2b2100;--focus:#9cc2ff;--river:#7cc0f5;--sea:#5e9fd0;--cont:#e0a468}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+a{color:var(--link);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+.top{background:var(--board);color:#fff}.top .wrap{padding-top:28px;padding-bottom:24px}
+.top h1{font-size:clamp(25px,3.6vw,36px);line-height:1.25;font-weight:800;letter-spacing:-.02em}
+.top p{margin-top:8px;max-width:42em}
+.top a{color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border:1px solid var(--edge);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{text-decoration:underline}
+.top button{border-color:#fff;background:transparent;color:#fff}.top button.main{background:var(--chalk);border-color:var(--chalk);color:#17231e}
+.top :focus-visible{outline-color:var(--chalk)}
+.jump{display:flex;flex-wrap:wrap;gap:0 22px;padding-top:12px}.jump a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.pick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:44px 0 12px}
+.pick h2{font-size:22px;line-height:1.35;font-weight:800}
+.paper{background:var(--paper);border:2px solid var(--edge);padding:24px 20px}
+.paper h2{font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.paper h3{font-size:18px;line-height:1.45;font-weight:800;margin-top:22px}
+mark{background:var(--tag);color:var(--ontag);padding:0 4px;font-weight:700;border-radius:3px}mark:not(.done){white-space:nowrap}td>mark:only-child{white-space:normal}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{border:1px solid var(--edge);padding:7px 9px;text-align:left;vertical-align:top}
+thead th{border-bottom-width:2.5px}th{font-weight:800}tbody th{white-space:nowrap}
+.scroll{overflow-x:auto}
+
+.who{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-weight:700}
+.who span{white-space:nowrap}.b{font-weight:800}
+.u{display:inline-block;border-bottom:1.3px solid var(--edge);width:3em}.u.w{width:7em}.u.x{width:11em}
+.headline{display:block;border-bottom:4px solid var(--edge);padding-bottom:10px}
+.lead{margin-top:8px}
+.step{margin-top:22px}.step h3{display:flex;align-items:baseline;gap:8px;margin:0}
+.step h3 b{flex:none;width:1.65em;height:1.65em;line-height:1.5em;text-align:center;border:2px solid var(--edge)}
+.step h3 small{margin-left:auto;font-size:.8em;font-weight:700;white-space:nowrap}
+.step>p{margin-top:6px}
+.lines i{display:block;height:34px;border-bottom:1px solid var(--line)}
+.two{display:grid;gap:0 32px}
+.q li{margin-top:6px}
+.map{display:block;width:100%;height:auto;margin-top:10px;font-size:17px;fill:var(--ink)}
+.map .b{font-weight:700}.map .h{font-size:20px}.map .sea{font-size:22px;letter-spacing:.35em}
+.map path,.map .frame,.map .frame2{fill:none;stroke:var(--edge)}
+.map .frame{fill:var(--paper);stroke:none}.map .frame2{stroke-width:2}
+.map .bg{fill:var(--paper)}.map .bg2{fill:var(--paper);stroke:var(--ink);stroke-width:2.2}
+.map path.wave{stroke:var(--sea);stroke-width:1.2}.map path.cont{stroke:var(--cont);stroke-width:1.3}
+.map path.coast{stroke:var(--river);stroke-width:2.8}.map path.river{stroke:var(--river);stroke-width:5.2;stroke-linecap:round}
+.map path.road1{stroke:var(--ink);stroke-width:8.4}.map path.road2{stroke:var(--paper);stroke-width:4.8}
+.map path.sym{stroke:var(--ink);stroke-width:1.4}.map .sym2{fill:none;stroke:var(--ink);stroke-width:2.2}
+.map .dot,.map path.nf{fill:var(--ink);stroke:none}.map path.bar{stroke:var(--ink);stroke-width:2}
+.memo{margin-top:14px}.memo h2{font-size:20px}.memo dl{margin-top:8px}.memo dt{font-weight:800;margin-top:12px}
+.story{margin-top:8px;border:2px dashed var(--edge);padding:12px 14px}
+.cases{display:grid;gap:12px;margin-top:10px}.case{border:1.5px solid var(--edge);padding:10px 14px}
+.case b{display:block}
+.check li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:7px 0}.check input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--btn)}
+.done li{padding:7px 0 7px 26px;position:relative}.done li::before{content:"✓";position:absolute;left:2px;font-weight:800}
+.words{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:8px}.words span{border:1.3px solid var(--edge);padding:1px 10px}
+.box{border:1.3px solid var(--edge);padding:8px 12px}
+@media screen and (max-width:640px){.map{width:760px}.short td{height:44px}.paper{padding:20px 14px}.wrap{padding:0 14px}.hintm{display:block!important}.grid4{min-width:560px}}
+@media screen{.short td{height:46px}.tall td{height:84px}}
+@media screen and (min-width:760px){.paper{padding:36px 44px}.two,.cases{grid-template-columns:1fr 1fr}}
+
+@page{size:A4 portrait;margin:12mm 14mm}
+@media print{
+:root{color-scheme:light;--bg:#fff;--ink:#000;--soft:#fff;--line:#000;--edge:#000;--paper:#fff;--link:#000;--tag:#fff;--ontag:#000;--river:#000;--sea:#000;--cont:#000}
+html,body{background:#fff}
+body{font-size:10.5pt;line-height:1.5}
+.screen{display:none!important}
+.wrap{max-width:none;margin:0;padding:0}
+.paper{border:0;padding:0;break-before:page;break-after:auto}
+.paper h2{font-size:17pt}.paper h3{font-size:12pt;margin-top:3.6mm;break-after:avoid}
+tr,li,p,svg,.keep{break-inside:avoid}
+table{margin-top:1.6mm}th,td{padding:1.3mm 2mm}
+mark{border:1.3pt solid #000;padding:0 1mm;border-radius:0}
+a{text-decoration:none}
+.scroll{overflow:visible}
+html:not([data-print=teacher]) .teacher{display:none}
+html[data-print=teacher] .student{display:none}
+html[data-print=s1] .student:not(#s1),html[data-print=s2] .student:not(#s2),html[data-print=s3] .student:not(#s3){display:none}
+#guide,#s1,html[data-print=s2] #s2,html[data-print=s3] #s3{break-before:auto}
+.who{margin-top:2.5mm;gap:0 5mm}.headline{padding-bottom:1.6mm;border-bottom-width:2.4pt}.lead{margin-top:1.8mm}
+.lines i{height:8mm}.step{margin-top:3mm}.step>p{margin-top:.8mm}.q li{margin-top:1mm}
+.two,.cases{grid-template-columns:1fr 1fr;gap:0 6mm}.cases{gap:4mm;margin-top:2mm}.case{padding:1.6mm 2.6mm}
+.map{margin-top:2mm}.short td{height:8.6mm}.tall td{height:17mm}
+#s2 .short td{height:10.4mm}#s2 .lines i{height:9.6mm}#s3 .short td{height:10mm}#s3 .tall td{height:21mm}#s3 .lines i{height:9.4mm}
+.words{gap:1.5mm;margin-top:1.4mm}.words span{padding:0 2.4mm}
+.memo{break-before:auto;margin-top:5mm;border-top:2pt solid #000;padding-top:2.5mm;break-inside:avoid;font-size:10pt;line-height:1.45}
+#m1{break-before:page;margin-top:0}
+.paper{zoom:var(--fit,1)}
+.paper.tight,#d1.tight,#d3.tight{line-height:1.4}.paper.tight h3{margin-top:2.6mm}.paper.tight th,.paper.tight td{padding:.9mm 1.8mm}.paper.tight .sign{margin-top:2.4mm}.paper.tight p{margin-top:1.2mm}
+mark:not(.done){white-space:normal}
+.memo h2{font-size:13pt}.memo dl{margin-top:1mm}.memo dt{margin-top:1.4mm}.story{margin-top:1.4mm;padding:1.6mm 3mm}
+}
+</style>
+</head>
+<body>
+<header class="top screen"><div class="wrap">
+<h1>인터넷 없이 쓰는 지리·통합사회 활동지 3종</h1>
+<p>화순고등학교 지리·통합사회, 45분 비상 수업용입니다. 활동지는 한 장에 하나씩 인쇄됩니다.</p>
+<div class="btns"><button type="button" class="main" data-go="student">학생용 3장 인쇄</button><button type="button" data-go="teacher">교사용 2장 인쇄</button></div>
+<p>버튼이 움직이지 않으면 Ctrl+P(맥은 Command+P)를 누르세요. 학생용 3장이 나옵니다.</p>
+</div></header>
+<main class="wrap">
+<nav class="jump screen" aria-label="차례"><a href="#guide">1분 안내</a><a href="#s1">지도 분석</a><a href="#s2">기사 분석</a><a href="#s3">사례 분석</a><a href="#check">흑백 인쇄 확인</a></nav>
+<section class="paper teacher" id="guide">
+<h2 class="headline">교사용 1분 안내</h2>
+<p class="lead">와이파이나 유튜브가 끊기거나 전자칠판이 켜지지 않을 때, 활동지 한 장으로 45분을 진행합니다.</p>
+<h3>어떤 활동지를 고를까요?</h3>
+<table><thead><tr><th style="width:36%">지금 상황</th><th style="width:24%">활동지</th><th>운영 방법</th></tr></thead><tbody>
+<tr><td>모두 같은 자료를 보며 참여하게 하고 싶다</td><td><b>1. 지도 분석</b><br>전원 참여</td><td>지도가 활동지 안에 있어 따로 준비할 자료가 없습니다. 급할 때 가장 먼저 고릅니다.</td></tr>
+<tr><td>조용히 혼자 하는 활동이 필요하다</td><td><b>2. 기사 분석</b><br>개인 과제</td><td>신문이나 미리 뽑은 기사를 씁니다. 없으면 교사용 메모의 가상 기사를 읽어 줍니다.</td></tr>
+<tr><td>서로 이야기하며 생각을 넓히게 하고 싶다</td><td><b>3. 사례 분석</b><br>모둠 토론</td><td>3~4명이 예시 하나를 고르고, 개인·지역·국가의 해결 방안을 나눠 맡아 토론합니다.</td></tr></tbody></table>
+<h3>준비물</h3>
+<p>학생 수만큼 뽑은 활동지, 필기구, 칠판. 지도 분석에는 자가 있으면 좋고, 없으면 종이 띠에 축척 길이를 표시해 씁니다.</p>
+<h3>45분 운영 흐름</h3>
+<table><thead><tr><th style="width:20%">시간</th><th>교사가 할 일</th></tr></thead><tbody>
+<tr><th>도입 5분</th><td>활동지를 나눠 주고, 교사용 메모의 도입 질문을 하나 던집니다. 두세 명의 답만 듣습니다.</td></tr>
+<tr><th>활동 30분</th><td>활동지 단계마다 적힌 시간대로 진행합니다. 먼저 혼자 쓰고 짝이나 모둠과 견준 뒤 고쳐 쓰게 합니다. 교사는 돌아다니며 과정을 봅니다.</td></tr>
+<tr><th>정리 10분</th><td>서로 다른 답 두 가지를 칠판에 적고, 어떤 근거가 달랐는지 비교합니다. 활동지는 걷어서 다음 시간에 이어 씁니다.</td></tr></tbody></table>
+<h3>인터넷이 없어도 되는 까닭</h3>
+<p>지도와 예시 글, 가상 기사가 모두 이 파일 안에 들어 있습니다. 파일을 컴퓨터나 USB에 내려받아 두면 인터넷 없이 열고 인쇄할 수 있습니다.</p>
+<h3>학기 초에 미리 해 둘 일</h3>
+<p>학교 통신망이 끊기면 프린터도 함께 멈출 수 있습니다. 활동지 세 종류를 미리 뽑아 두면 안심입니다.</p>
+<p>뽑아 둘 부수: <mark>[교사 확인]</mark> &nbsp; 보관할 곳: <mark>[교사 확인]</mark></p>
+</section>
+<div class="pick screen"><h2>1. 지도 분석</h2><button type="button" data-go="s1">이 활동지만 인쇄</button></div><article class="paper student" id="s1">
+<h2 class="headline">지도 분석 활동지: 대피소는 어디에 지을까?</h2>
+<p class="who"><span><i class="u"></i>학년</span><span><i class="u"></i>반</span><span><i class="u"></i>번</span><span>이름 <i class="u w"></i></span><span>날짜 <i class="u w"></i></span></p>
+<p class="lead">큰비가 내리거나 바닷물이 넘칠 때 주민이 모일 대피소를 한 곳 지으려고 합니다. 후보지는 ㄱ, ㄴ, ㄷ입니다.</p>
+<p class="hintm" hidden>지도를 옆으로 밀면 범례가 보입니다.</p>
+<div class="scroll" tabindex="0" role="group" aria-label="지도"><svg class="map" viewBox="0 0 890 412" role="img" aria-label="수업용으로 단순화한 가상 지도. 북서쪽은 바다, 남동쪽은 산지이고 하천이 산지에서 바다로 이어집니다."><defs><clipPath id="mc"><rect x="1" y="1" width="700" height="410"/></clipPath></defs><rect class="frame" x="1" y="1" width="700" height="410"/><g clip-path="url(#mc)"><path class="wave" d="M-10 10h18M92 10h18M126 10h18M160 10h18M194 10h18M228 10h18M262 10h18M296 10h18M75 25h18M109 25h18M143 25h18M177 25h18M211 25h18M245 25h18M279 25h18M-10 40h18M92 40h18M126 40h18M160 40h18M194 40h18M228 40h18M262 40h18M296 40h18M75 55h18M109 55h18M143 55h18M177 55h18M211 55h18M-10 70h18M194 70h18M75 85h18M-10 100h18M24 100h18M58 100h18M92 100h18M126 100h18M160 100h18M7 115h18M41 115h18M75 115h18M109 115h18M143 115h18M-10 130h18M24 130h18M58 130h18M92 130h18M126 130h18M7 145h18M41 145h18M75 145h18M109 145h18M-10 160h18M24 160h18M58 160h18M92 160h18M7 175h18M41 175h18M75 175h18M109 175h18M-10 190h18M24 190h18M58 190h18M92 190h18M7 205h18M41 205h18M75 205h18M-10 220h18M24 220h18M7 235h18M-10 250h18"/><path class="cont" d="M115.4 460L117.8 454L120 450L124 444.9L128 441.3L132 438.7L138 435.7L168 426.2L174 423.6L180.7 420L186.2 416L192 410.7L210.8 390L216 385.5L222 381.2L228 377.8L236 374.2L260 365.8L270 361.8L278 357.7L286 352.3L292.8 346L299.1 338L303.7 330L313.6 310L318.9 302L322.5 298L328 293.5L333.7 290L340 287.2L350 284.1L360 282.1L404 276.9L416 276.6L434 278.6L444 281L451.3 284L458 288.6L474 302.1L486 310.1L492 313.4L498 316.1L502 316.8L504 316.2L504.7 314L504 310L493.3 286L484.4 260L477.2 242L475.3 236L474.7 230L475.2 226L476.7 222L489.8 200L502.6 172L506 165.6L510 159.3L516 152.1L522.8 146L530 140.8L550.7 128L556.2 124L562 118.8L566.3 114L570.5 108L580 91.1L584 84.9L588.1 80L592.8 76L600.2 72L610 69.2L622 67.7L648 66.7L658 65.8L668 63.8L676 60.7L682 57L688 51.6L692.6 46L703.4 30L708 24.2L714 18.2L720 13.5"/><path class="cont" d="M281.2 460L281.3 452L282 446.6L283.1 442L285.4 436L288.8 430L291.9 426L299.8 418L352 376.7L364 368.1L372 363.5L380 359.9L388 357.1L398 354.6L414 351.8L452 346.9L462 346.6L470 347.4L482 350.3L512 360.2L540 365.6L548 367.8L560 373.7L586 389L592 391.4L596 392.1L602 391.9L608 390.1L612 387.9L616.5 384L619.4 380L621.3 376L622.4 372L622.8 368L622.2 362L620.1 356L617.6 352L602 336.9L588 325.4L576 317.3L552.9 304L544.3 298L540 293.1L535.2 284L532.3 276L530 266L529.1 258L529 248L529.8 238L531.6 228L534.4 218L537.6 210L540.8 204L544.8 198L550 192L554.4 188L560 183.9L566 180.5L574 177L582 174.4L594 171.9L608 170.4L644 170.1L654 169.6L664 168.1L684 163.2L694 161.4L706 160.2L720 159.8"/><path class="cont" d="M593.1 204L600 203.8L608 204.9L614 206.7L621.1 210L627 214L633.4 220L638 226L641.3 232L644.4 240L646.1 248L646.6 256L645.8 264L643.1 272L640 277L636 281.1L630 284.9L622 287.6L612 288.6L602 287.8L592 285L584 281.4L576 275.8L572 272L568.7 268L564.1 260L561.3 252L560.1 242L561.2 232L564 224L566.3 220L569.3 216L576 210.1L584 206.1L593.1 204"/><path class="cont" d="M410.9 460L400 453.4L395.4 450L391 446L386.5 440L384.7 436L383.7 432L383.6 428L384.3 424L385.8 420L388 416L391.2 412L395.6 408L404 402.8L412 399.7L420 397.8L430 396.8L440 396.7L452 397.8L464 399.7L506 409.5L520 411.8L530 412.2L548 411.2L556 411.3L564 412.1L582 415.3L592 416L604 415.2L616 412.8L630.5 408L654 398.4L662 394.2L667.6 390L672 385.1L676.3 378L679.6 370L687.1 348L690 341.7L693.5 336L698 330.7L703.4 326L720 315.4"/><rect class="bg" x="209.0" y="370" width="34" height="18"/><text x="226" y="385" text-anchor="middle">100</text><rect class="bg" x="557.0" y="93" width="34" height="18"/><text x="574" y="108" text-anchor="middle">100</text><rect class="bg" x="336.0" y="367" width="34" height="18"/><text x="353" y="382" text-anchor="middle">200</text><rect class="bg" x="623.0" y="161" width="34" height="18"/><text x="640" y="176" text-anchor="middle">200</text><rect class="bg" x="403.0" y="389" width="34" height="18"/><text x="420" y="404" text-anchor="middle">300</text><rect class="bg" x="575.0" y="195" width="34" height="18"/><text x="592" y="210" text-anchor="middle">300</text><path class="coast" d="M-20 267.3L8 261.4L16 258.7L24 255L32 249.6L48.8 234L55.9 228L66.7 222L78.6 218L104 213.3L112 211.3L118 209.3L126 204.9L130 201.5L133.1 198L137.6 190L140.9 180L145.9 154L148 146.8L152 137.8L158 130L166 123.8L173.1 120L181.8 116L184 115.4L186.2 114L188 113.6L196 109.6L198 108L200 107.3L206 102.7L213.1 96L224 81.9L230 75.3L235.7 70L242 65.9L252 62L262 60.1L304 57L312 55.2L316 53.7L324 49.1L327.5 46L330.8 42L335.4 34L339.3 24L344 9.8L350 -2.3L354 -8L357.9 -12L368 -20"/><path class="river" d="M598 372L573.7 353.8L560 345L551.4 341.3L528.1 334L522.6 331.5L515 326.5L505.4 318.3L496.5 309.2L484.1 295.4L468.2 274L464.2 269.9L457.3 264.6L444.4 257.8L425 250L416.5 247.3L393.3 241.4L385 238L379.7 234.9L372 229.3L357.2 217.2L350 212L343 208.1L320.3 197.4L300.9 184.7L291.4 177.5L283.1 170.1L277.9 164.3L267.2 150.3L260.1 143.4L251.9 137.7L234.2 127.4L200 106"/><path class="road1" d="M352 72L315.8 82.8L305.9 87L302.4 89.4L300 92L298.9 95L298.8 98.2L299.7 101.8L303.4 109.2L309 117L320.9 131.4L331.4 141.1L355 160"/><path class="road1" d="M355 160L383.4 177.4L395 185L405.9 193L430 212"/><path class="road1" d="M355 160L406 149.4L422.7 147.4L432 147L453.7 147.6L528.3 154.5L548 155L562.5 153.5L573.5 150.7L595.2 141.6L644.4 125.6L668.4 119.2L715 108"/><path class="road1" d="M355 160L336.6 192.5L332.7 201.2L330 205.4L325.4 209.7L322 212L312.8 216.9L262 238L218.5 259.6L200 268L188 272.4L152.6 283.3L140 288L126.9 294.2L92.4 312.5L77.7 319.2L62.1 324.4L45.6 328.6L-15 340"/><path class="road2" d="M352 72L315.8 82.8L305.9 87L302.4 89.4L300 92L298.9 95L298.8 98.2L299.7 101.8L303.4 109.2L309 117L320.9 131.4L331.4 141.1L355 160"/><path class="road2" d="M355 160L383.4 177.4L395 185L405.9 193L430 212"/><path class="road2" d="M355 160L406 149.4L422.7 147.4L432 147L453.7 147.6L528.3 154.5L548 155L562.5 153.5L573.5 150.7L595.2 141.6L644.4 125.6L668.4 119.2L715 108"/><path class="road2" d="M355 160L336.6 192.5L332.7 201.2L330 205.4L325.4 209.7L322 212L312.8 216.9L262 238L218.5 259.6L200 268L188 272.4L152.6 283.3L140 288L126.9 294.2L92.4 312.5L77.7 319.2L62.1 324.4L45.6 328.6L-15 340"/><path class="sym" d="M196 150h13M199.5 150v-7M205.5 150v-7M222 166h13M225.5 166v-7M231.5 166v-7M196 182h13M199.5 182v-7M205.5 182v-7M226 198h13M229.5 198v-7M235.5 198v-7M168 170h13M171.5 170v-7M177.5 170v-7M168 202h13M171.5 202v-7M177.5 202v-7M198 216h13M201.5 216v-7M207.5 216v-7M390 262h13M393.5 262v-7M399.5 262v-7M362 254h13M365.5 254v-7M371.5 254v-7M300 248h13M303.5 248v-7M309.5 248v-7"/><rect class="bg2" x="345" y="150" width="20" height="20"/><rect class="dot" x="350" y="155" width="10" height="10"/><rect class="bg" x="370" y="126" width="52" height="19"/><text class="b" x="372" y="141" text-anchor="start">가 도시</text><circle class="dot" cx="300" cy="92" r="6.5"/><rect class="bg" x="245" y="102" width="52" height="19"/><text class="b" x="247" y="117" text-anchor="start">나 마을</text><path class="sym2" d="M286 63v18M280 68h12M277 74q1 8 9 8q8 0 9-8"/><circle class="sym2" cx="286" cy="60" r="3"/><circle class="dot" cx="430" cy="212" r="6.5"/><rect class="bg" x="422" y="181" width="52" height="19"/><text class="b" x="424" y="196" text-anchor="start">다 마을</text><circle class="dot" cx="140" cy="288" r="6.5"/><rect class="bg" x="110" y="301" width="52" height="19"/><text class="b" x="112" y="316" text-anchor="start">라 마을</text><circle class="bg2" cx="352" cy="72" r="12.5"/><text class="b" x="352" y="78" text-anchor="middle">ㄱ</text><circle class="bg2" cx="296" cy="158" r="12.5"/><text class="b" x="296" y="164" text-anchor="middle">ㄴ</text><circle class="bg2" cx="548" cy="155" r="12.5"/><text class="b" x="548" y="161" text-anchor="middle">ㄷ</text><text class="sea" x="145" y="88" text-anchor="middle">바다</text><path class="nf" d="M42 18l11 34l-11-8l-11 8z"/><text class="b" x="42" y="72" text-anchor="middle">북</text><path class="bar" d="M22 384v8h100v-8M72 386v6"/><text x="22" y="378" text-anchor="middle">0</text><text x="72" y="378" text-anchor="middle">1</text><text x="126" y="378" text-anchor="middle">2 km</text></g><rect class="frame2" x="1" y="1" width="700" height="410"/><rect class="frame2" x="712" y="1" width="177" height="410"/><text class="b h" x="800" y="28" text-anchor="middle">범례</text><path class="cont" d="M726 58h48"/><text x="784" y="64">등고선(m)</text><path class="river" d="M726 97h48"/><text x="784" y="103">하천</text><path class="wave" d="M730 143h18M752 143h18M741 150h18"/><path class="coast" d="M726 136h48"/><text x="784" y="142">해안선·바다</text><path class="road1" d="M726 175h48"/><path class="road2" d="M724 175h52"/><text x="784" y="181">도로</text><rect class="bg2" x="740" y="204" width="20" height="20"/><rect class="dot" x="745" y="209" width="10" height="10"/><text x="784" y="220">도시</text><circle class="dot" cx="750" cy="253" r="6.5"/><text x="784" y="259">마을</text><path class="sym2" d="M750 285v18M744 290h12M741 296q1 8 9 8q8 0 9-8"/><circle class="sym2" cx="750" cy="282" r="3"/><text x="784" y="298">항구</text><path class="sym" d="M735 335h13M738.5 335v-7M744.5 335v-7M753 335h13M756.5 335v-7M762.5 335v-7"/><text x="784" y="337">논</text><circle class="bg2" cx="750" cy="370" r="12.5"/><text class="b" x="750" y="376" text-anchor="middle">ㄱ</text><text x="784" y="376">대피소 후보</text></svg></div>
+<p><b>수업용으로 단순화한 가상 지도입니다. 실제 지역이 아닙니다.</b></p>
+<section class="step"><h3><b>1</b><span>범례 읽기</span><small>7분</small></h3>
+<ul class="q">
+<li>등고선은 높이가 같은 곳을 이은 선입니다. 이 지도의 등고선은 <i class="u"></i> m마다 하나씩 있습니다.</li>
+<li>가 도시에서 라 마을까지 직선거리는 약 <i class="u"></i> km입니다. (자나 종이 띠를 축척에 대어 재기)</li>
+<li>하천은 <i class="u"></i>쪽에서 <i class="u"></i>쪽으로 흐릅니다. 그렇게 생각한 까닭: <i class="u x"></i><i class="u w"></i></li>
+</ul></section>
+<section class="step"><h3><b>2</b><span>위치 판단하기</span><small>10분</small></h3>
+<div class="scroll"><table class="short grid4"><thead><tr><th style="width:12%">후보지</th><th style="width:29%">높이 (100 m보다 낮은가?)</th><th style="width:29%">바다나 하천과 가까운가?</th><th>도로와 도시에서 가기 쉬운가?</th></tr></thead>
+<tbody><tr><th>ㄱ</th><td></td><td></td><td></td></tr><tr><th>ㄴ</th><td></td><td></td><td></td></tr><tr><th>ㄷ</th><td></td><td></td><td></td></tr></tbody></table></div></section>
+<section class="step"><h3><b>3</b><span>근거 쓰기</span><small>8분</small></h3>
+<p>나는 <i class="u"></i>을(를) 골랐습니다. 지도에서 찾은 근거를 두 가지 씁니다.</p><div class="lines" aria-hidden="true"><i></i><i></i></div></section>
+<section class="step"><h3><b>4</b><span>다른 해석 쓰기</span><small>5분</small></h3>
+<p>다른 후보지를 고른 친구는 지도에서 무엇을 보았을까요?</p><div class="lines" aria-hidden="true"><i></i><i></i></div></section>
+</article><aside class="paper memo teacher" id="m1"><h2>교사용 메모: 지도 분석</h2><dl><dt>도입 질문</dt><dd>우리 학교에 있을 때 큰비가 쏟아지면 어디로 모이는 게 안전할까요? 왜 그곳인가요?</dd><dt>지도를 읽는 힌트</dt><dd>등고선 간격은 100 m이고, 가 도시에서 라 마을까지는 약 5 km입니다. 하천은 남동쪽 산지에서 북서쪽 바다로 흐릅니다. 등고선 숫자가 작아지는 쪽을 따라가게 하면 됩니다. ㄱ과 ㄴ은 100 m보다 낮고 물이 가깝습니다. ㄷ은 100~200 m 사이라 물에서 멀지만 가 도시에서 약 4 km 떨어져 있습니다. 하나의 정답을 정하기보다 근거가 지도에 있는지를 봅니다.</dd><dt>흔한 오개념</dt><dd>“강물은 지도의 위에서 아래로 흐른다.” 지도의 위쪽은 북쪽일 뿐 높은 곳이 아닙니다. 물은 높은 곳에서 낮은 곳으로 흐르므로 방위가 아니라 등고선을 봐야 합니다. 이 지도에서는 하천이 위쪽으로 흐릅니다.</dd><dt>과정 관찰</dt><dd>등고선 숫자를 손으로 짚어 가며 읽는지, 표에 적은 내용을 근거에 다시 쓰는지, 친구 말을 듣고 고친 자국이 있는지 봅니다. 고칠 때는 지우지 말고 줄을 긋게 합니다.</dd></dl></aside>
+<div class="pick screen"><h2>2. 기사 분석</h2><button type="button" data-go="s2">이 활동지만 인쇄</button></div><article class="paper student" id="s2">
+<h2 class="headline">기사 분석 활동지: 사실과 주장 나누어 읽기</h2>
+<p class="who"><span><i class="u"></i>학년</span><span><i class="u"></i>반</span><span><i class="u"></i>번</span><span>이름 <i class="u w"></i></span><span>날짜 <i class="u w"></i></span></p>
+<p class="lead">선생님이 칠판에 적어 준 내용이나 나눠 준 기사를 보고 채웁니다.</p>
+<table class="short"><tbody><tr><th style="width:17%">기사 제목</th><td colspan="3"></td></tr><tr><th>기사 날짜</th><td style="width:30%"></td><th style="width:15%">출처</th><td></td></tr></tbody></table>
+<section class="step"><h3><b>1</b><span>다섯 가지로 요약하기</span><small>10분</small></h3>
+<p>기사에 나오지 않는 것은 ‘안 나옴’이라고 씁니다.</p>
+<table class="short"><tbody><tr><th style="width:17%">누가</th><td></td></tr><tr><th style="width:17%">무엇을</th><td></td></tr><tr><th style="width:17%">어디서</th><td></td></tr><tr><th style="width:17%">왜</th><td></td></tr><tr><th style="width:17%">어떻게</th><td></td></tr></tbody></table></section>
+<section class="step"><h3><b>2</b><span>사실과 주장 구분하기</span><small>8분</small></h3>
+<p>사실은 자료나 현장에서 맞는지 확인할 수 있는 내용이고, 주장은 누군가의 생각이나 판단입니다.</p>
+<div class="two keep"><div><p class="b">사실 두 가지</p><div class="lines" aria-hidden="true"><i></i><i></i><i></i></div></div><div><p class="b">주장 한 가지 (누구의 말인가?)</p><div class="lines" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
+<section class="step"><h3><b>3</b><span>지리 개념과 연결하기</span><small>7분</small></h3>
+<p>기사와 관련 있는 낱말에 동그라미를 치고, 고른 까닭을 씁니다. 빈칸에 다른 낱말을 써도 됩니다.</p>
+<p class="words"><span>위치</span><span>지형</span><span>기후</span><span>인구 이동</span><span>교통</span><span>도시와 농촌</span><span>산업</span><span>지역 격차</span><span>환경</span><span><i class="u" style="width:5em"></i></span></p><div class="lines" aria-hidden="true"><i></i><i></i></div></section>
+<section class="step"><h3><b>4</b><span>내 생각 한 줄</span><small>5분</small></h3><div class="lines" aria-hidden="true"><i></i><i></i></div></section>
+</article><aside class="paper memo teacher" id="m2"><h2>교사용 메모: 기사 분석</h2><dl><dt>도입 질문</dt><dd>최근에 들은 소식 가운데 ‘이거 진짜인가?’ 싶었던 것이 있나요? 무엇을 보고 그렇게 느꼈나요?</dd><dt>자료를 읽는 힌트</dt><dd>제목과 첫 문단에서 ‘누가, 무엇을’을 먼저 찾게 합니다. 기사 날짜와 일이 일어난 날은 다를 수 있습니다. ‘주장했다, 전망했다, 우려했다’ 같은 말 앞에는 주장이 나오는 때가 많습니다.</dd><dt>흔한 오개념</dt><dd>“따옴표 안에 있으면 사실이다.” 그 사람이 그렇게 말했다는 것은 사실이어도, 말한 내용은 주장일 수 있습니다.</dd><dt>과정 관찰</dt><dd>요약할 때 기사 문장을 통째로 옮기는지 자기 말로 줄이는지, 사실과 주장을 나누기 어려워 망설인 문장이 무엇인지 봅니다. 망설인 문장을 함께 읽으면 좋습니다.</dd></dl><div class="story"><p><b>기사를 준비하지 못했을 때 읽어 줄 글 (수업용으로 지어낸 가상 기사, 지명도 가상)</b></p>
+<p><b>제목: 산들군, 빈 버스 줄이고 ‘부르면 오는 버스’ 늘린다.</b> 산들군은 타는 사람이 적은 마을버스 노선을 줄이고, 주민이 전화하면 오는 버스를 다음 달부터 운행한다. 마을 인구가 줄어 빈 차로 다니는 때가 많아졌기 때문이다. 새 버스는 마을과 읍내 병원, 시장을 잇는다. 군청 담당자는 “필요할 때 부를 수 있어 더 편해질 것”이라고 말했다. 한 주민은 “전화 예약이 어려운 어르신에게는 더 불편하다”며 지금 노선도 남겨야 한다고 주장했다.</p></div></aside>
+<div class="pick screen"><h2>3. 사례 분석</h2><button type="button" data-go="s3">이 활동지만 인쇄</button></div><article class="paper student" id="s3">
+<h2 class="headline">사례 분석 활동지: 달라진 지역, 무엇을 할 수 있을까?</h2>
+<p class="who"><span><i class="u"></i>학년</span><span><i class="u"></i>반</span><span><i class="u"></i>번</span><span>이름 <i class="u w"></i></span><span>날짜 <i class="u w"></i></span></p>
+<p class="lead">두 예시 가운데 하나를 골라 번호에 동그라미를 칩니다. <b>둘 다 수업용으로 지어낸 예시이며 실제 지역이 아닙니다.</b></p>
+<div class="cases">
+<div class="case"><b>예시 1. 학생이 줄어드는 농촌 마을</b>젊은 사람들이 일자리와 학교를 찾아 도시로 떠나면서 마을에 아이가 줄었다. 학교에서는 두 학년이 한 교실에서 함께 배운다. 옆 마을 학교와 합치자는 의견이 있고, 학교가 없어지면 이사 올 사람이 더 줄어든다는 의견도 있다.</div>
+<div class="case"><b>예시 2. 공장이 옮겨 간 도시</b>큰 공장 덕분에 사람이 모여든 도시가 있다. 공장이 땅값과 인건비가 더 싼 곳으로 옮겨 가자 일자리가 줄고, 공장 앞 식당도 문을 닫았다. 빈 공장 터를 문화 공간으로 바꾸자는 의견이 있고, 새 공장을 불러오자는 의견도 있다.</div></div>
+<section class="step"><h3><b>1</b><span>원인과 영향 찾기</span><small>10분</small></h3>
+<div class="two keep"><div><p class="b">원인: 왜 이런 일이 생겼나?</p><div class="lines" aria-hidden="true"><i></i><i></i><i></i></div></div><div><p class="b">영향: 생활이 어떻게 달라졌나?</p><div class="lines" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
+<section class="step"><h3><b>2</b><span>해결 방안 생각하기</span><small>10분</small></h3>
+<table class="tall"><thead><tr><th style="width:14%"></th><th style="width:50%">할 수 있는 일</th><th>어려운 점이나 더 필요한 것</th></tr></thead><tbody><tr><th>개인</th><td></td><td></td></tr><tr><th>지역</th><td></td><td></td></tr><tr><th>국가</th><td></td><td></td></tr></tbody></table></section>
+<section class="step"><h3><b>3</b><span>우리 지역 사례 쓰기</span><small>10분</small></h3>
+<p>내가 사는 곳이나 잘 아는 곳에서 달라진 점을 하나 씁니다. 특정한 사람의 이름이나 사정은 쓰지 않습니다.</p>
+<table class="short"><tbody><tr><th style="width:25%">어디인가?</th><td></td></tr><tr><th>무엇이 달라졌나?</th><td></td></tr><tr><th>어떻게 알았나?</th><td>□ 직접 봄 &nbsp; □ 들음 &nbsp; □ 교과서나 수업 &nbsp; □ 그 밖</td></tr><tr><th>더 확인할 것은?</th><td></td></tr></tbody></table></section>
+</article><aside class="paper memo teacher" id="m3"><h2>교사용 메모: 사례 분석</h2><dl><dt>도입 질문</dt><dd>어릴 때 다니던 길에서 사라진 가게나 새로 생긴 건물이 있나요? 왜 바뀌었을까요?</dd><dt>자료를 읽는 힌트</dt><dd>영향이 다시 원인이 되는 고리를 찾게 합니다. 사람이 줄면 학교와 가게가 줄고, 그러면 떠나는 사람이 또 생깁니다. 해결 방안은 ‘누가 돈과 시간을 들이는가’를 물으면 개인, 지역, 국가의 몫이 나뉩니다.</dd><dt>흔한 오개념</dt><dd>“농촌 인구가 줄어드는 까닭은 아이를 적게 낳기 때문이다.” 태어나는 아이가 적은 것도 이유지만, 젊은 층이 일자리와 교육을 찾아 도시로 옮겨 간 영향이 함께 작용합니다.</dd><dt>과정 관찰</dt><dd>글에서 찾은 원인과 짐작한 원인을 구별하는지, 해결 방안의 어려운 점까지 생각하는지, 우리 지역 사례를 쓰면서 ‘더 확인할 것’을 스스로 찾는지 봅니다.</dd></dl></aside>
+<section class="paper screen" id="check" style="margin-top:44px"><h2>흑백 인쇄 확인</h2><div class="two">
+<div><h3>이 파일에 해 둔 것</h3><ul class="done"><li>배경색 대신 굵은 테두리와 선 모양, 무늬로 구분</li><li>회색 글자 없이 모두 검은색으로 인쇄</li><li>인쇄 글자 9pt 이상</li><li>활동지마다 새 쪽에서 시작</li><li>표의 줄과 지도가 쪽 사이에서 잘리지 않게 설정 (break-inside: avoid)</li><li>활동지에 링크 없음. 링크를 더할 때는 주소를 글자로 적기</li></ul></div>
+<div><h3>인쇄 창에서 볼 것</h3><ul class="check"><li><input type="checkbox" id="c0"><label for="c0">용지 A4, 세로 방향</label></li><li><input type="checkbox" id="c1"><label for="c1">배율 100% (또는 기본값)</label></li><li><input type="checkbox" id="c2"><label for="c2">여백 기본값</label></li><li><input type="checkbox" id="c3"><label for="c3">머리글과 바닥글 끄기</label></li><li><input type="checkbox" id="c4"><label for="c4">흑백으로 바꿔도 하천·도로·등고선이 구별되는지</label></li><li><input type="checkbox" id="c5"><label for="c5">미리보기 쪽수: 학생용 3장, 교사용 2장</label></li><li><input type="checkbox" id="c6"><label for="c6">한 장만 먼저 뽑아 글자가 흐리지 않은지</label></li></ul></div></div></section>
+</main>
+<p class="screen" style="height:40px"></p><script>
+const root = document.documentElement;
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { root.dataset.print = b.dataset.go; window.print(); }));
+addEventListener("afterprint", () => { delete root.dataset.print; });
+/* 인쇄 쪽 맞춤: 문서가 A4 한 쪽을 넘을 때만 줄간격을 좁히고, 그래도 넘치면 글자를 줄입니다. 가장 작게 줄여도 넘치면 자르지 않고 다음 쪽으로 넘깁니다. */
+const FIT_GROUPS = [["guide"], ["s1"], ["s2"], ["s3"], ["m1", "m2", "m3"]], FIT_MIN = .86, FIT_PAGE = 271; /* mm: A4 297 - 위아래 여백 24 - 여유 2 */
+function fitPages(){
+  const main = document.querySelector("main"), all = [...document.querySelectorAll(".paper")], keep = main.style.cssText, media = [];
+  all.forEach(p => { p.classList.remove("tight"); p.style.removeProperty("--fit"); });
+  for (const sheet of document.styleSheets) for (const r of sheet.cssRules) if (r.media && r.cssRules) media.push([r, r.media.mediaText]);
+  try {
+    /* 재는 동안만 인쇄 모양을 화면에 적용합니다 */
+    media.forEach(([r, t]) => { r.media.mediaText = t.includes("print") ? "all" : "not all"; });
+    main.style.cssText = "width:182mm;max-width:none;margin:0;padding:0;display:flow-root";
+    const max = FIT_PAGE * 96 / 25.4;
+    for (const ids of FIT_GROUPS) {
+      const set = ids.map(id => document.getElementById(id));
+      all.forEach(p => { p.style.display = set.includes(p) ? "" : "none"; });
+      const over = () => main.getBoundingClientRect().height > max;
+      if (!over()) continue;
+      set.forEach(p => p.classList.add("tight"));
+      for (let z = 1; over() && z > FIT_MIN;) { z = Math.max(FIT_MIN, z - .01); set.forEach(p => p.style.setProperty("--fit", z.toFixed(2))); }
+    }
+  } finally {
+    all.forEach(p => { p.style.display = ""; });
+    main.style.cssText = keep;
+    media.forEach(([r, t]) => { r.media.mediaText = t; });
+  }
+}
+addEventListener("beforeprint", fitPages);
+</script>
+</body>
+</html>

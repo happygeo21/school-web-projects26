@@ -42,12 +42,13 @@ test('객관식: 정답 번호와 길이가 찍기 단서가 되지 않는다',(
   const rank=lessons.map(({mc:m})=>m.choices.filter(c=>c.text.length>m.choices[m.answer-1].text.length).length);
   for(const r of [0,4])assert(rank.filter(x=>x===r).length<=18,'정답이 가장 길거나 가장 짧은 문항이 너무 많음');
 });
-test('서술형: 필수 2~4개, 보조 1~2개, 배점 합계 10점',()=>{
+test('서술형: 필수 항목만으로 10점, 숨은 보조 배점 없음',()=>{
+  const sum=a=>a.reduce((s,x)=>s+x.points,0);
   for(const {essay:{id,rubric:r,misconception}} of lessons){
-    assert(r.required.length>=2&&r.required.length<=4,id);assert(r.support.length>=1&&r.support.length<=2,id);
+    assert(r.required.length>=2&&r.required.length<=6,id);assert(r.support.length>=0&&r.support.length<=2,id);
     const all=[...r.required,...r.support];
     for(const x of all)assert(x.keyword&&x.criterion&&x.points>0,id);
-    assert.equal(all.reduce((s,x)=>s+x.points,0),10,id);assert.equal(r.total,10,id);assert(misconception,id);
+    assert.equal(sum(r.required),10,id+' 필수 합계');assert.equal(sum(all),10,id);assert.equal(r.total,10,id);assert(misconception,id);
   }
 });
 test('근거 문구가 실제 슬라이드의 그 장에 있다',()=>{
