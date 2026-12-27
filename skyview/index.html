@@ -21,7 +21,10 @@
         <button type="button" id="tabKorea" aria-pressed="false">🇰🇷 한국 도시</button>
         <button type="button" id="filterBtn" aria-expanded="false" aria-controls="filters">필터</button>
       </div>
-      <input id="search" type="search" autocomplete="off" aria-label="도시·지역·명소 검색" title="단축키 / · 방향키 ↑↓로 고르고 Enter">
+      <div class="searchRow">
+        <input id="search" type="search" autocomplete="off" aria-label="도시·지역·명소 검색" title="단축키 / · 방향키 ↑↓로 고르고 Enter">
+        <button type="button" id="toolsBtn" aria-haspopup="dialog" aria-controls="toolbox" aria-label="수업 도구 열기" title="수업 도구 (리그·비교·핀·단원·측정·캡처)">🧰</button>
+      </div>
     </div>
     <div id="filters"></div>
     <div id="listHead"><span id="count" role="status"></span><button type="button" id="reset" hidden>↺ 초기화</button><button type="button" id="listClose">닫기</button></div>
@@ -32,12 +35,28 @@
     <div id="map" aria-label="위성·지형 지도"></div>
     <div id="labels" aria-hidden="true"></div>
     <div id="markers"></div>
-    <div id="topbar">
-      <button type="button" id="homeBtn">🌍 전체</button>
-      <button type="button" id="hideBtn" aria-pressed="false">🙈 이름 숨기기</button>
-      <select id="baseSelect" aria-label="배경지도 고르기"></select>
-      <button type="button" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="지도 설정">⚙</button>
+    <div id="pinLayer"><button type="button" id="pinMarker" class="pinMk" aria-label="학생 핀 (누르면 메모 고치기)" hidden>📌</button></div>
+    <div id="topDock">
+      <div id="topbar">
+        <button type="button" id="homeBtn">🌍 전체</button>
+        <button type="button" id="hideBtn" aria-pressed="false">🙈 이름 숨기기</button>
+        <select id="baseSelect" aria-label="배경지도 고르기"></select>
+        <button type="button" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="지도 설정">⚙</button>
+      </div>
+      <div id="presetWrap">
+        <div id="presetBar" role="group" aria-label="단원 프리셋과 교실 리그"></div>
+        <div id="presetTip" role="status" hidden></div>
+      </div>
+      <section id="leagueBar" aria-label="교실 리그 점수판" hidden></section>
+      <div id="measureBar" role="region" aria-label="거리·면적 측정" hidden>
+        <b id="measureMode">📏 거리 측정</b>
+        <span id="measureValue" role="status"></span>
+        <span class="mbBtns"><button type="button" id="measureUndo">되돌리기</button><button type="button" id="measureClear">지우기</button><button type="button" id="measureStop">끝내기</button></span>
+      </div>
     </div>
+    <section id="pinCard" aria-label="학생 핀 메모" hidden></section>
+    <section id="compareGuide" aria-label="변화 지점 안내" hidden></section>
+    <button type="button" id="presentExit" hidden>⛶ 발표 모드 끝내기</button>
     <div id="legend"></div>
     <section id="settings" aria-label="지도 설정" hidden>
       <a href="compare.html" style="color:#9ce5da;display:block;padding:12px 4px">두 도시 탐구 · 과목별 40개 주제 →</a>
@@ -59,7 +78,7 @@
     </div>
     <section id="cityCard" aria-label="고른 곳 설명">
       <div class="ct"><div class="nm"><span id="cardName" role="status">하늘에서 읽는 지리</span><span id="cardEn"></span><span id="cardBadge" class="badge" hidden></span></div><button type="button" id="fold" aria-expanded="false" aria-controls="cardBody">자세히</button></div>
-      <div id="reveal" hidden><span id="revealState" role="status"></span><button type="button" id="revealNext"></button></div>
+      <div id="reveal" hidden><span id="revealState" role="status"></span><button type="button" id="revealRandom" aria-label="무작위로 다음 문제" title="무작위로 다음 문제">🎲</button><button type="button" id="revealNext"></button></div>
       <div id="cardBody">
         <div id="cardCountry"></div><p id="cardNote"></p><div id="cardFacts"></div>
         <div class="chips" id="cardPois"></div><figure id="cardPhoto" hidden></figure>
@@ -79,6 +98,8 @@
     <li><b>찾기</b> — 검색창에 도시·명소 이름을 넣거나 지도 위 점과 지역을 누르세요.</li>
     <li><b>이름 숨기기</b> — 곳을 고른 뒤 누르면 이름·국가·설명을 가립니다. <b>국가 → 설명 → 이름</b> 순서로 하나씩 공개하세요. 이때 복사한 링크에도 이름이 나오지 않습니다.</li>
     <li><b>배경지도·3D</b> — ⚙에서 바꿉니다. 이름을 숨기는 동안에는 지명이 없는 지도만 쓸 수 있습니다.</li>
+    <li><b>수업 도구(🧰)</b> — 검색창 옆 🧰에서 교실 리그(팀 점수판·60/30초 타이머·라운드·발표 모드), 위성 비교 지점, 학생 핀·1줄 메모, 단원 프리셋, 거리·면적 측정과 캡처 카드를 엽니다. 위쪽 단원 칩으로 필터를 바로 바꿀 수 있어요.</li>
+    <li><b>학생 핀·메모</b> — 지도에 핀을 찍고 1줄 메모를 남기면 링크로 공유됩니다. 실명 대신 모둠·별명만 적고, 이름 숨기기 중에는 핀 메모가 가려집니다.</li>
   </ol>
   <p>이름 숨기기는 화면에서 가리는 기능입니다. 시험처럼 답이 새면 안 되는 상황에는 쓰지 마세요.</p>
   <p>기존 지도: <a href="../world-city-skyview/">하늘에서 읽는 세계</a> · <a href="../korea-city-skyview/">하늘에서 읽는 한국</a></p>
@@ -104,6 +125,53 @@
     <p>Esri 배경지도는 Esri 이용약관에 따라 교육용 비상업 웹 지도로 표시하며, 출처 문구는 각 지도 서비스가 제공하는 저작권 문구를 그대로 옮겼습니다(2026-12-16 확인).</p>
   </details>
   <button type="button" id="helpClose">알겠어요</button>
+</dialog>
+<dialog id="toolbox" aria-labelledby="toolboxTitle">
+  <div class="dlgHead"><h2 id="toolboxTitle">🧰 수업 도구</h2><button type="button" id="toolboxClose" aria-label="도구 닫기">✕</button></div>
+  <div class="toolTabs" role="tablist" aria-label="수업 도구 고르기">
+    <button type="button" role="tab" id="tab-league" data-tooltab="league" aria-selected="true" aria-controls="panel-league">🎮 리그</button>
+    <button type="button" role="tab" id="tab-compare" data-tooltab="compare" aria-selected="false" aria-controls="panel-compare">🕰️ 비교</button>
+    <button type="button" role="tab" id="tab-pin" data-tooltab="pin" aria-selected="false" aria-controls="panel-pin">📌 핀·메모</button>
+    <button type="button" role="tab" id="tab-preset" data-tooltab="preset" aria-selected="false" aria-controls="panel-preset">🏷️ 단원</button>
+    <button type="button" role="tab" id="tab-measure" data-tooltab="measure" aria-selected="false" aria-controls="panel-measure">📏 측정·캡처</button>
+  </div>
+  <section id="panel-league" role="tabpanel" aria-labelledby="tab-league" class="toolPanel">
+    <p>팀별 점수판(+1 · −1 · 근거 보너스 +1), 60초/30초/무제한 타이머, 라운드 자동 전환, 발표 모드를 켭니다. <b>🙈 이름 숨기기</b> 3단계와 함께 쓰세요.</p>
+    <button type="button" id="toolboxLeagueToggle" aria-pressed="false">🏆 교실 리그 바 열기</button>
+  </section>
+  <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" class="toolPanel" hidden>
+    <p>검증된 2014년 위성 비교 지점과, 무료 보관 영상으로는 과거를 볼 수 없어 현재 위성에서 관찰할 지점을 나눠 안내합니다.</p>
+    <div id="compareList"></div>
+  </section>
+  <section id="panel-pin" role="tabpanel" aria-labelledby="tab-pin" class="toolPanel" hidden>
+    <p>지도를 누르거나 지금 고른 곳에 핀을 찍고 1줄 메모를 남겨 링크로 공유합니다. <b>실명은 적지 않아요</b> — 모둠·별명만.</p>
+    <label class="fld">1줄 메모 (최대 80자)<input id="pinMemo" type="text" maxlength="80" placeholder="예: 해안선이 안쪽으로 굽은 까닭은?"></label>
+    <label class="fld">모둠·별명 (선택, 최대 16자)<input id="pinTag" type="text" maxlength="16" placeholder="예: A팀 · 지리탐정"></label>
+    <div class="btnRow"><button type="button" id="pinAtPick">📌 지도에서 찍기</button><button type="button" id="pinAtSpot">지금 고른 곳에 찍기</button><button type="button" id="pinUpdateMemo" hidden>✎ 메모만 바꾸기</button></div>
+    <p class="fldNote" id="pinState"></p>
+  </section>
+  <section id="panel-preset" role="tabpanel" aria-labelledby="tab-preset" class="toolPanel" hidden>
+    <p>단원에 맞춰 필터·레이어를 한 번에 바꾸고 1줄 탐구 질문을 띄웁니다. 위쪽 칩 바로 언제든 누를 수 있어요.</p>
+    <div id="presetList"></div>
+  </section>
+  <section id="panel-measure" role="tabpanel" aria-labelledby="tab-measure" class="toolPanel" hidden>
+    <p>지도를 눌러 점을 이어 거리(km/m)나 면적(km²)을 잽니다. 끝낸 뒤 캡처 카드로 저장할 수 있어요.</p>
+    <div class="btnRow"><button type="button" id="measureLineBtn">📏 거리 재기</button><button type="button" id="measurePolyBtn">⬟ 면적 재기</button></div>
+    <p class="fldNote" id="measureState"></p>
+    <div class="btnRow"><button type="button" id="measureClearBtn">지우기</button><button type="button" id="captureBtn">📸 캡처 카드 만들기</button></div>
+  </section>
+</dialog>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <h2 id="shareTitle">링크를 복사해 주세요</h2>
+  <p>이 환경에서는 자동 복사가 막혀 있어요. 아래 주소를 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+  <textarea id="shareText" readonly rows="3" aria-label="공유 링크"></textarea>
+  <div class="btnRow"><button type="button" id="shareSelect">전체 선택 · 복사</button><button type="button" id="shareClose">닫기</button></div>
+</dialog>
+<dialog id="captureDialog" aria-labelledby="captureTitle">
+  <div class="dlgHead"><h2 id="captureTitle">📸 캡처 카드</h2><button type="button" id="captureClose" aria-label="캡처 카드 닫기">✕</button></div>
+  <img id="captureImg" alt="캡처 카드 미리보기">
+  <p class="fldNote">화면 정보를 정리한 요약 카드예요. 위성 지도 영상 자체는 포함하지 않습니다(기기·브라우저의 WebGL 저장 제약과 무관하게 같은 카드가 나옵니다).</p>
+  <div class="btnRow"><button type="button" id="captureSave">⬇ PNG 저장</button></div>
 </dialog>
 <noscript>이 지도는 JavaScript가 켜져 있어야 합니다.</noscript>
 <script type="module" src="app.mjs"></script>

@@ -45,10 +45,11 @@ export function redact (text, terms) {
     /* 띄어쓰기가 달라도 찾는다. 한글 이름은 어절 시작에서만 찾아 '관광명소' 속 '광명'처럼 낱말 가운데를 건드리지 않는다 */
     const body = [...t.replace(/\s+/g, '')].map(esc).join('\\s*');
     s = s.replace(new RegExp(/^[^가-힣]+$/.test(t) ? `(?<![a-z])${body}(?![a-z])` : `(?<![가-힣])${body}`, 'gi'), MASK);
-    /* 긴 한글 이름은 줄여 부르는 앞부분도 가린다(리우데자네이루 → '리우의') */
+    /* 긴 한글 이름은 줄여 부르는 앞부분도 가린다(리우데자네이루 → '리우의').
+       잘린 앞부분이 다른 낱말 가운데에서 끊기지 않도록 모든 길이에 같은 경계 조건을 쓴다(오스트라비체 → ○○비체 방지) */
     if (/^[가-힣]{4,}$/.test(t)) {
       for (let n = t.length - 1; n >= 2; n--) {
-        const tail = n >= 3 ? '' : `(?=$|[^가-힣]|(?:${JOSA})(?:$|[^가-힣]))`;
+        const tail = `(?=$|[^가-힣]|(?:${JOSA})(?:$|[^가-힣]))`;
         s = s.replace(new RegExp('(?<![가-힣])' + esc(t.slice(0, n)) + tail, 'g'), MASK);
       }
     }
@@ -69,6 +70,19 @@ function hideCountry (text, terms) {
   return { text: out, masked };
 }
 
+/* 행정단위 배지는 광역/기초로 뭉뚱그리고, 전체에서 하나뿐인 세계 배지(신수도 건설지·극지 연구기지)는
+   이름을 공개할 때까지 숨긴다 — 배지 하나로 정답이 바로 정해지지 않게 한다(검수 P1) */
+const KOREA_WIDE = new Set(['특별시', '광역시', '특별자치시', '특별자치도', '도', '통합특별시']);
+const KOREA_BASE = new Set(['시', '군', '구', '특례시']);
+const WORLD_UNIQUE_BADGE = new Set(['신수도 건설지', '극지 연구기지']);
+function veiledBadge (card, R) {
+  const b = card.badge || '';
+  if (!b) return '';
+  if (card.mode === 'korea') return KOREA_WIDE.has(b) ? '광역자치단체' : KOREA_BASE.has(b) ? '기초자치단체' : R(b);
+  if (card.mode === 'world' && WORLD_UNIQUE_BADGE.has(b)) return '';
+  return R(b);
+}
+
 /* card → 단계에 맞는 카드. 3단계 전에는 이름·영문명·현장·사진·링크·구글 지도를 아예 넘기지 않는다 */
 export function veil (card, step) {
   if (step >= LAST_STEP) return card;
@@ -77,11 +91,16 @@ export function veil (card, step) {
     note: '', facts: [], extra: '', questions: [], sources: [], pois: [], photo: null, links: [], gmap: null, wayback: '' };
   if (step >= 1) {
     const hidden = hideCountry(card.country, terms);
-    out.country = hidden.text;
-    if (!hidden.masked) out.flag = card.flag;   /* 도시국가는 국기가 곧 답이다 */
+    let country = hidden.text, masked = hidden.masked;
+    /* 남극은 전체에서 이 한 곳뿐이라 나라 이름이 곧 정답이 된다 */
+    if (card.mode === 'world' && country.split(' · ').includes('남극')) {
+      country = country.split(' · ').map(t => (t === '남극' ? MASK : t)).join(' · '); masked = true;
+    }
+    out.country = country;
+    if (!masked) out.flag = card.flag;   /* 도시국가는 국기가 곧 답이다 */
   }
   if (step >= 2) {
-    out.badge = R(card.badge);
+    out.badge = veiledBadge(card, R);
     out.note = [card.short, card.note].filter(Boolean).map(R).join(' — ');
     out.facts = card.facts.filter(f => !f.names).map(f => ({ ...f, value: R(f.value) }));
     out.extra = R(card.extra);

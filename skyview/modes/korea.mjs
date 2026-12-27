@@ -53,7 +53,7 @@ export function koreaCard (u, { stats, photo = null, links = [], questions = [],
   const sido = u.code.length === 2, rg = REGION[u.region], v = stats && (sido ? stats.sido : stats.sgg)[u.code];
   const kinds = Object.entries(CAT).map(([k, c]) => [c[0], pois.filter(p => p.cat === k).length]).filter(x => x[1]);
   return {
-    mode: 'korea', name: u.name, en: '', aliases: [...(u.alias || []), ...(sido ? [u.short] : [])], flag: '🇰🇷',
+    mode: 'korea', name: u.name, en: '', aliases: [...(u.alias || []), ...(sido ? [u.short] : []), ...(u.code === '26230' ? ['부산'] : [])], flag: '🇰🇷',   /* 부산진구는 상위 \'부산\'이 부산 안에서 유일한 단서 */
     country: ['대한민국', sido ? '' : u.sido, rg.name].filter(Boolean).join(' · '),
     badge: u.kind, badgeKind: 'rg-' + u.region, short: '', note: '',
     facts: [
@@ -324,7 +324,7 @@ export function createKorea (env) {
     if (!env.veiled()) {
       const p = at(['poi-dots', 'transit-dots-major', 'transit-dots-station'], 7);
       if (p) return { id: p.properties.code, poi: p.properties.id };
-      const r = st.cat === 'transit' && at(['rail-hsr', 'rail-line'], 5);
+      const r = st.cat === 'transit' && at(['rail-hsr', 'rail-line'], 12);
       if (r) return { popup: r.properties.name };
     }
     const f = at(['reg-sel', 'reg-r2', 'reg-r3', 'reg-r4'], 8) || at(['sgg-fill'], 0);

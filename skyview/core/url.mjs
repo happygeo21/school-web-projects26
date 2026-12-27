@@ -8,7 +8,7 @@ const POI_CATS = ['tour', 'food', 'film', 'ind', 'transit'];
 const STATS = ['pop', 'aged', 'chg'];
 const REGIONS = ['sudogwon', 'gangwon', 'chungcheong', 'honam', 'yeongnam'];
 const KOREA_KEYS = ['r', 'rg', 'cat', 'st'];
-export const KNOWN_KEYS = ['q', 'mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st'];
+export const KNOWN_KEYS = ['q', 'mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st', 'pin', 'memo', 'tag'];
 
 const isMode = m => m === 'world' || m === 'korea';
 const oneOf = (list, v) => (list.includes(v) ? v : '');
@@ -16,6 +16,18 @@ const oneOf = (list, v) => (list.includes(v) ? v : '');
 /* 깨진 % 기호가 있어도 멈추지 않는다 */
 export function safeDecode (s) {
   try { return decodeURIComponent(s); } catch { return s; }
+}
+
+/* 학생 핀 메모: 한 줄로 눌러 길이를 제한한다 */
+const cleanText = (v, n) => String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+/* pin=위도,경도,확대 — 범위를 벗어나거나 깨진 값은 무시한다 */
+export function parsePin (raw) {
+  const m = String(raw == null ? '' : raw).match(/^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?),(\d{1,2}(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = Number(m[1]), lng = Number(m[2]), zoom = Number(m[3]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(zoom)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180 || zoom < 0 || zoom > 20) return null;
+  return { lat, lng, zoom };
 }
 
 /* q=이름 숨기기 코드(core/question.mjs). 코드만 있고 도시가 없으면 'w'·'k' 한 글자 */
@@ -49,14 +61,22 @@ function common (p) {
     wb: wb !== null && /^\d{1,3}$/.test(wb) && Number(wb) <= 100 ? Number(wb) : null
   };
 }
+/* 학생 핀은 pin 좌표가 있을 때만 메모·별명을 읽는다 */
+function pinState (p) {
+  const pin = parsePin(p.get('pin'));
+  return pin ? { pin, memo: cleanText(p.get('memo'), 80), tag: cleanText(p.get('tag'), 16) } : { pin: null, memo: '', tag: '' };
+}
 
 export function route (hash, search = '') {
-  const raw = safeDecode(String(hash || '').replace(/^#/, ''));
+  /* 해시 값(memo 등)에 %26·%3D가 있어도 끊기지 않도록 원문을 URLSearchParams에 그대로 넘긴다.
+     이름만 있는 짧은 해시(#화순군)는 safeDecode한 결과를 쓴다 */
+  const rawHash = String(hash || '').replace(/^#/, '');
+  const raw = safeDecode(rawHash);
   const query = new URLSearchParams(search);
-  let p = new URLSearchParams(raw.includes('=') ? raw : '');
+  let p = new URLSearchParams(rawHash.includes('=') ? rawHash : '');
   let source = 'default', bare = '', mode = modeFromKeys(p);
   if (mode) source = 'hash';
-  else if (raw && !raw.includes('=') && (mode = modeFromBare(raw.trim()))) { bare = raw.trim(); source = 'bare'; }
+  else if (raw && !rawHash.includes('=') && (mode = modeFromBare(raw.trim()))) { bare = raw.trim(); source = 'bare'; }
   else if (isMode(p.get('mode'))) { mode = p.get('mode'); source = 'hash'; }
   else {
     const qMode = modeFromKeys(query) || (isMode(query.get('mode')) ? query.get('mode') : '');
@@ -67,9 +87,9 @@ export function route (hash, search = '') {
       p = merged; mode = qMode; source = 'query';
     } else mode = DEFAULTS.mode;
   }
-  const out = { mode, source, ...(p.has('q') ? readQ(p) : { q: '' }), ...common(p) };
-  /* 숨기기 주소에 도시 이름이 섞여 있어도 코드만 따른다 */
-  if (out.q) return { ...out, key: '', poi: '', wb: null, ...(mode === 'korea' ? { rg: '', cat: '', st: '' } : {}) };
+  const out = { mode, source, ...(p.has('q') ? readQ(p) : { q: '' }), ...common(p), ...pinState(p) };
+  /* 숨기기 주소에 도시 이름이 섞여 있어도 코드만 따르고, 학생 핀 메모도 싣지 않는다 */
+  if (out.q) return { ...out, key: '', poi: '', wb: null, pin: null, memo: '', tag: '', ...(mode === 'korea' ? { rg: '', cat: '', st: '' } : {}) };
   if (mode === 'world') out.key = bare || p.get('city') || '';
   else Object.assign(out, {
     key: bare || p.get('r') || '', rg: oneOf(REGIONS, p.get('rg')),
@@ -123,6 +143,14 @@ export function buildHash (s) {
   if (s.view && s.view !== DEFAULTS.view) p.set('view', s.view);
   if (s.wb !== null && s.wb !== undefined) p.set('wb', String(s.wb));
   if (korea && s.st) p.set('st', s.st);
+  /* 학생 핀: 좌표·현재 확대·1줄 메모·모둠 별명(선택). 숨기기(q) 주소에는 넣지 않는다 */
+  if (!s.q && s.pin && Number.isFinite(s.pin.lat) && Number.isFinite(s.pin.lng)) {
+    const z = Number.isFinite(s.pin.zoom) ? Math.max(0, Math.min(19, s.pin.zoom)) : 10;
+    p.set('pin', [s.pin.lat.toFixed(5), s.pin.lng.toFixed(5), z.toFixed(2)].join(','));
+    const memo = cleanText(s.pin.memo, 80), tag = cleanText(s.pin.tag, 16);
+    if (memo) p.set('memo', memo);
+    if (tag) p.set('tag', tag);
+  }
   if (korea && !KOREA_KEYS.some(k => p.has(k))) return ['mode=korea', p.toString()].filter(Boolean).join('&');
   return p.toString();
 }

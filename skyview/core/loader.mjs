@@ -17,12 +17,16 @@ export function createLoader ({ fetchImpl = (...a) => globalThis.fetch(...a), on
       if (!r.ok) throw new Error(`${r.status} ${url}`);
       return r.json();
     }),
-    /* 기존 데이터 파일(world-data.js 등)은 고치지 않고 일반 스크립트로 읽는다 */
-    script: (url, doc = globalThis.document) => once(url, () => new Promise((ok, no) => {
+    /* 기존 데이터 파일(world-data.js 등)은 고치지 않고 일반 스크립트로 읽는다.
+       6초 안에 응답이 없으면 실패로 보고 다음 폴백(jsdelivr 등)으로 넘어갈 수 있게 한다 */
+    script: (url, doc = globalThis.document, timeoutMs = 6000) => once(url, () => new Promise((ok, no) => {
       const s = doc.createElement('script');
+      let done = false;
+      const finish = (fn) => { if (done) return; done = true; clearTimeout(timer); fn(); };
+      const timer = setTimeout(() => finish(() => { s.onload = s.onerror = null; s.remove(); no(new Error('timeout ' + url)); }), timeoutMs);
       s.src = url; s.async = false;
-      s.onload = () => ok(url);
-      s.onerror = () => { s.remove(); no(new Error('script ' + url)); };
+      s.onload = () => finish(() => ok(url));
+      s.onerror = () => finish(() => { s.remove(); no(new Error('script ' + url)); });
       doc.head.appendChild(s);
     }))
   };
