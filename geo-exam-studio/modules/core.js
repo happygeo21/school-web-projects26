@@ -117,7 +117,7 @@ export function csv(rows) {
     .join("\r\n");
 }
 export const keys =
-  "subject topic standard type level points prompt material media view choices answer explanation source year tags intent rubric trap image".split(
+  "subject title topic standard type level points prompt material media view choices answer explanation source year tags intent rubric trap image".split(
     " ",
   );
 export function itemCSV(items) {
@@ -229,16 +229,23 @@ export function checks(q) {
 export const table = (rows) =>
   `<table>${rows.map((r, i) => `<tr>${r.map((v) => (i ? `<td>${esc(v)}</td>` : `<th>${esc(v)}</th>`)).join("")}</tr>`).join("")}</table>`;
 export const nums = "①②③④⑤";
-export function question(q, n) {
+export function question(q, n, edit = false) {
+  const mark = (k) => (edit ? ` data-edit="${k}"` : "");
+
   let mat = esc(q.material);
   if (q.media === "표" && mat)
     try {
       mat = table(parse(q.material));
     } catch {}
-  return `<article><strong>${n}. ${esc(q.prompt)
+  return `<article>${edit ? `<b data-edit="title" class="qtitle">${esc(q.title)}</b>` : ""}<strong>${n}. <span${mark("prompt")}>${esc(
+    q.prompt,
+  )
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
-    .replace(/__(.+?)__/g, "<u>$1</u>")}</strong> [${esc(q.points)}점]
+    .replace(
+      /__(.+?)__/g,
+      "<u>$1</u>",
+    )}</span></strong> [<span${mark("points")}>${esc(q.points)}</span>점]
 ${mat || q.image ? `<section>${mat}${q.image ? `<img alt="첨부 자료" src="${esc(q.image)}">` : ""}${q.source ? `<small>${esc(q.source)}</small>` : ""}</section>` : ""}
 ${q.view ? `<section><center>〈 보기 〉</center>${esc(q.view)}</section>` : ""}
-${q.type === "서술형" ? '<div class="lines"></div>' : q.choices.map((c, i) => `<div>${nums[i]} ${esc(c)}</div>`).join("")}</article>`;
+${q.type === "서술형" ? '<div class="lines"></div>' : q.choices.map((c, i) => `<div>${nums[i]} <span${mark("c" + i)}>${esc(c)}</span></div>`).join("")}</article>`;
 }

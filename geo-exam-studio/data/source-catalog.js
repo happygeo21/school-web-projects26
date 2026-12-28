@@ -1,3 +1,4 @@
+import { examples } from "./examples.js";
 import { subjects, standards } from "./standards.js";
 import { population, credit } from "./sample-items.js";
 import { $, opt, esc, parse, table } from "../modules/core.js";
@@ -117,7 +118,7 @@ export const indicators = groups.flatMap(([source, url, license, items]) =>
   })),
 );
 export function catalog(app) {
-  app.work.innerHTML = `<div class="card"><b>통계 표 변환</b>　<small>첫 행은 제목, 첫 열은 구분입니다. 숫자의 천 단위 쉼표는 제거하세요.</small><textarea id="raw" aria-label="통계 표">${population}</textarea><input id="credit" aria-label="출처" value="${credit}"><div class="row"><button id="send">그래프로 보내기</button><button id="attach">표로 문항에 삽입</button><button id="html">표 HTML 복사</button></div><div id="result"></div></div>
+  app.work.innerHTML = `<div class="card"><b>통계 표 변환</b><div class="row" id="examples">${examples.map((x) => `<button>${x.label} 채우기</button>`).join("")}</div><small>시도는 월말 주민등록인구, 세계는 연앙인구입니다. 기준이 서로 다릅니다.</small><p id="sampleSource"></p>　<small>첫 행은 제목, 첫 열은 구분입니다. 숫자의 천 단위 쉼표는 제거하세요.</small><textarea id="raw" aria-label="통계 표">${population}</textarea><input id="credit" aria-label="출처" value="${credit}"><div class="row"><button id="send">그래프로 보내기</button><button id="attach">표로 문항에 삽입</button><button id="html">표 HTML 복사</button></div><div id="result"></div></div>
 <div class="grid"><select id="provider" aria-label="출처 필터"><option value="">모든 출처</option>${opt(groups.map((g) => g[0]))}</select><select id="course" aria-label="과목 필터"><option value="">모든 과목</option>${opt(subjects)}</select><input id="query" placeholder="지표명 · 코드 · 주제 검색"></div>
 <p id="found"></p><div class="catalog"></div>`;
   async function copy(str) {
@@ -176,9 +177,23 @@ export function catalog(app) {
     for (const id of ["send", "attach", "html"]) $("#" + id).disabled = !ok;
   }
   raw.oninput = () => {
-    if (src.value === credit) src.value = "";
+    if (src.value === credit || examples.some((x) => x.source === src.value))
+      src.value = "";
+    $("#sampleSource").textContent = "";
     preview();
   };
+  $("#examples")
+    .querySelectorAll("button")
+    .forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          const ex = examples[i];
+          raw.value = ex.data;
+          src.value = ex.source;
+          $("#sampleSource").textContent = ex.source;
+          preview();
+        }),
+    );
   $("#send").onclick = () => {
     useData(raw.value, src.value);
     app.go(2);

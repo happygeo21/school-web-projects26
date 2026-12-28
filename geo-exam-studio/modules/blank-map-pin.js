@@ -56,12 +56,39 @@ let state = {
   })),
 };
 const history = [];
+const screenPoints = new WeakMap();
 function record() {
   history.push(structuredClone(state));
   if (history.length > 60) history.shift();
 }
 function visible(o, p) {
   return modes.indexOf(o.mode) === 2 || p.kind === modes.indexOf(o.mode);
+}
+// Work in the 800 × 600 viewBox. Never alter the geographic coordinates.
+export function disperse(points, distance = 21) {
+  const placed = [];
+  for (const [x, y] of points) {
+    let result = [x, y];
+    for (let step = 0; step <= 40; step++) {
+      const n = Math.max(1, step * 8);
+      let found = false;
+      for (let j = 0; j < n; j++) {
+        const angle = (j / n) * Math.PI * 2 - Math.PI / 4;
+        const a = clamp(x + step * distance * Math.cos(angle), 9, 791),
+          b = clamp(y + step * distance * Math.sin(angle), 51, 549);
+        if (
+          placed.every(([u, v]) => Math.hypot(a - u, b - v) >= distance - 0.001)
+        ) {
+          result = [a, b];
+          found = true;
+          break;
+        }
+      }
+      if (found) break;
+    }
+    placed.push(result);
+  }
+  return placed;
 }
 function svg(o, print = false) {
   const { project } = projection(o),
@@ -79,11 +106,23 @@ function svg(o, print = false) {
   const pins = active
     .map((p, i) => ({ p, i, xy: project(p.point) }))
     .filter(({ xy: [x, y] }) => x >= 0 && x <= 800 && y > 42 && y < 558);
+  const displaced = disperse(pins.map((r) => r.xy));
+  const stems = pins
+    .map((r, i) => {
+      const [x, y] = r.xy;
+      r.xy = displaced[i];
+      screenPoints.set(r.p, r.xy);
+      const [a, b] = r.xy;
+      return x === a && y === b
+        ? ""
+        : `<path d="M${x} ${y}L${a} ${b}" stroke="#555" stroke-dasharray="2 1"/><circle cx="${x}" cy="${y}" r="1.8"/>`;
+    })
+    .join("");
   pins.forEach(({ xy }) => used.push([...xy, 18, 18]));
   const dots = pins
     .map(
       ({ p, xy: [x, y] }) =>
-        `<g stroke="#111" stroke-width="1.4" fill="url(#pin${p.group})">${p.kind ? `<rect x="${x - 6}" y="${y - 6}" width="12" height="12"/>` : `<circle cx="${x}" cy="${y}" r="7"/>`}</g>`,
+        `<g data-marker="${x},${y}" stroke="#111" stroke-width="1.4" fill="url(#pin${p.group})">${p.kind ? `<rect x="${x - 6}" y="${y - 6}" width="12" height="12"/>` : `<circle cx="${x}" cy="${y}" r="7"/>`}</g>`,
     )
     .join("");
   const labels = pins
@@ -102,6 +141,7 @@ function svg(o, print = false) {
   return frame(
     o,
     base(o, () => (o.color && !print ? "#e4efe9" : "white"), defs) +
+      stems +
       dots +
       labels,
   );
@@ -269,7 +309,9 @@ ${outputs(true)}<small>지도를 누르면 핀이 생깁니다. 라벨을 끌어
       const p = o.pins[+g.dataset.label],
         at = g.transform.baseVal[0].matrix;
       record();
-      drag = { g, p, dx: at.e - xy[0], dy: at.f - xy[1] };
+      const [u, v] = projection(o).project(p.point);
+      const [a, b] = screenPoints.get(p) || [u, v];
+      drag = { g, p, a, b, dx: at.e - xy[0], dy: at.f - xy[1] };
       view.setPointerCapture(e.pointerId);
     } else {
       const point = projection(o).inverse(xy);
@@ -291,7 +333,7 @@ ${outputs(true)}<small>지도를 누르면 핀이 생깁니다. 라벨을 끌어
     if (!drag) return;
     const { p, g, dx, dy } = drag,
       [x, y] = pointer(view.firstChild, e),
-      [u, v] = projection(o).project(p.point);
+      [u, v] = [drag.a, drag.b];
     p.offset = [x + dx - u, y + dy - v];
     g.setAttribute("transform", `translate(${x + dx} ${y + dy})`);
   };

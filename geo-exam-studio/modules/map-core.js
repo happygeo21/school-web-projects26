@@ -7,9 +7,9 @@ export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // Equidistant cylindrical, standard parallel at the center of the view.
 export function projection({ area, center, zoom = 1 }) {
   const [lon, lat, scale] = {
-    한국: [127.65, 36, 84],
-    동아시아: [122, 35, 11],
-    유럽: [15, 52, 12],
+    한국: [127.8, 35.93, 87],
+    동아시아: [121, 36.5, 12.4],
+    유럽: [15, 53, 13.1],
   }[area] || [center === "태평양" ? 180 : 0, 0, 2.16];
   const sy = scale * zoom,
     sx = sy * Math.cos((lat * Math.PI) / 180);
@@ -142,7 +142,16 @@ export function outputs(vector = false) {
 export function bindOutput(app, make) {
   async function output(mode) {
     try {
-      const svg = make(mode === "insert");
+      const scale = +$("#ratio").value;
+      // Rasterize the vector geometry at the target resolution, including regional crops.
+      const source = make(mode === "insert");
+      const svg =
+        mode === "svg"
+          ? source
+          : source.replace(
+              'width="800" height="600"',
+              `width="${800 * scale}" height="${600 * scale}"`,
+            );
       const url = URL.createObjectURL(
         new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
       );
@@ -157,8 +166,7 @@ export function bindOutput(app, make) {
         const img = new Image();
         img.src = url;
         await img.decode();
-        const canvas = document.createElement("canvas"),
-          scale = +$("#ratio").value;
+        const canvas = document.createElement("canvas");
         canvas.width = 800 * scale;
         canvas.height = 600 * scale;
         canvas

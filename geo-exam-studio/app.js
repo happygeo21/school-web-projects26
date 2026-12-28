@@ -1,3 +1,4 @@
+import { edited, defaults } from "./modules/exam.js";
 import { samples } from "./data/sample-items.js";
 import { $, validate, uid, keys } from "./modules/core.js";
 import { bank } from "./modules/bank.js";
@@ -13,7 +14,7 @@ const tabs = [
   "문제 개발",
   "그래프",
   "도식 편집",
-  "통계 자료",
+  "공식 통계",
   "시험지 세트",
   "통계 지도",
   "백지도·지도핀",
@@ -29,10 +30,13 @@ function toast(s) {
 }
 const initial = () => ({
   items: samples,
+  exam: { ...defaults },
+  presets: [],
+  seed: null,
   set: [],
-  name: "지리 형성평가",
+  name: "지리 정기시험",
   subject: "통합사회",
-  purpose: "형성평가",
+  purpose: "내신 참고",
   draft: null,
 });
 let state = initial();
@@ -64,6 +68,8 @@ for (const q of state.items) {
       reference: sample.reference,
     });
 }
+state.exam = { ...defaults, ...state.exam };
+state.presets ??= [];
 let pending;
 function save() {
   clearTimeout(pending);
@@ -83,10 +89,12 @@ const app = {
     pending = setTimeout(save, 400);
   },
   rows: () =>
-    state.set.map((r) => ({
-      ...state.items.find((q) => q.id === r.id),
-      points: r.points,
-    })),
+    state.set.map((r) =>
+      edited(
+        state.items.find((q) => q.id === r.id),
+        r,
+      ),
+    ),
   insert(patch) {
     state.draft = { ...state.draft, ...patch };
     save();
@@ -125,11 +133,38 @@ const app = {
     next.set = data.set.map((r) => {
       if (!ids.has(r.id) || !Number.isFinite(r.points) || r.points <= 0)
         throw Error("세트 확인");
-      return { id: ids.get(r.id), points: r.points };
+      const rec = { id: ids.get(r.id), points: r.points };
+      if (r.edits) {
+        const q = next.items.find((item) => item.id === rec.id);
+        const result = validate(edited(q, r), 1);
+        rec.edits = {
+          prompt: result.prompt,
+          answer: result.answer,
+          choices: result.choices,
+          title: String(r.edits.title || ""),
+        };
+      }
+      return rec;
     });
     for (const k of ["name", "subject", "purpose"])
       next[k] = String(data[k] ?? next[k]);
     next.answerSize = [0, 1, 2].includes(data.answerSize) ? data.answerSize : 1;
+    const safeExam = (v) =>
+      Object.fromEntries(
+        Object.entries(defaults).map(([k, def]) => [
+          k,
+          k === "paper"
+            ? v?.paper === "A4"
+              ? "A4"
+              : "B4"
+            : String(v?.[k] ?? def),
+        ]),
+      );
+    next.exam = safeExam(data.exam);
+    next.presets = Array.isArray(data.presets)
+      ? data.presets.map(safeExam)
+      : [];
+    next.seed = Number.isInteger(data.seed) ? data.seed : null;
     next.dark = !!data.dark;
     if (data.draft) {
       const d = data.draft;

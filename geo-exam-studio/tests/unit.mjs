@@ -111,3 +111,126 @@ test("발문 속 보기 참조와 실제 보기 구분", () => {
   assert.equal(draft.prompt, "<보기>에서 고른 것은?");
   assert.equal(draft.view, "ㄱ. 자료를 검토한다.");
 });
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { hwpx } from "../modules/hwpx-export.js";
+import { variants, edited } from "../modules/exam.js";
+import { disperse } from "../modules/blank-map-pin.js";
+import { projection as projectMap } from "../modules/map-core.js";
+import { examples } from "../data/examples.js";
+import { rtfTables } from "../modules/office.js";
+const inspectZip = String.raw`
+import sys,io,zipfile,xml.etree.ElementTree as E
+z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
+assert not z.testzip()
+assert z.infolist()[0].filename=='mimetype' and z.infolist()[0].compress_type==0
+assert z.read('mimetype')==b'application/hwp+zip'
+for name in z.namelist():
+ if name.endswith(('.xml','.hpf')):E.fromstring(z.read(name))
+s=E.fromstring(z.read('Contents/section0.xml'))
+manifest=E.fromstring(z.read('Contents/content.hpf'))
+ids={n.get('id'):n.get('href') for n in manifest.findall('.//{*}item')}
+assert all(path in z.namelist() for path in ids.values())
+page=s.find('.//{*}pagePr')
+assert (page.get('width'),page.get('height'))==tuple(sys.argv[1:3])
+assert s.find('.//{*}colPr').get('colCount')=='2'
+assert [n.get('numType') for n in s.findall('.//{*}autoNum')]==['PAGE','TOTAL_PAGE']
+assert s.find('.//{*}tbl') is not None
+if sys.argv[3]=='0':
+ assert z.read(ids[s.find('.//{*}img').get('binaryItemIDRef')]).startswith(b'\x89PNG')
+ text=''.join(s.itertext())
+ assert '이미지 삽입 실패' in text and '객관식 1, 서술형 1' in text and '정답비밀' not in text
+ assert '가 & 나 <학교>' in text and '9000' in [n.get('height') for n in s.findall('.//{*}cellSz')]
+`;
+for (const [paper, w, h] of [
+  ["B4", 72852, 103180],
+  ["A4", 59528, 84186],
+])
+  test("HWPX ZIP·XML·쪽·표·PNG " + paper, () => {
+    const image =
+      "data:image/png;base64," +
+      readFileSync(new URL("./screenshots/pins.png", import.meta.url)).toString(
+        "base64",
+      );
+    for (const mode of [0, 1, 2]) {
+      const input = hwpx(
+        [
+          { ...samples[0], image },
+          {
+            ...samples[1],
+            answer: "정답비밀",
+            image: "data:image/png;base64,AA==",
+          },
+        ],
+        {
+          school: "가 & 나 <학교>",
+          subject: "지리",
+          name: "연습",
+          answerSize: 2,
+          paper,
+        },
+        mode,
+      );
+      const r = spawnSync(
+        "python3",
+        ["-c", inspectZip, String(w), String(h), String(mode)],
+        { input },
+      );
+      assert.equal(r.status, 0, String(r.stderr));
+    }
+  });
+test("A/B 100회 선지 정답 매핑 및 세트 수정 분리", () => {
+  const items = samples.map((q, i) =>
+    edited(q, {
+      points: 3,
+      edits:
+        i === 0
+          ? { answer: "4", choices: ["동일", "가", "나", "정답", "동일"] }
+          : undefined,
+    }),
+  );
+  for (let i = 0; i < 100; i++) {
+    const forms = variants(items, i);
+    assert.deepEqual(forms, variants(items, i));
+    assert.notDeepEqual(
+      forms[0].rows.map((x) => x.id),
+      forms[1].rows.map((x) => x.id),
+    );
+    for (const { rows } of forms)
+      for (const q of rows) {
+        const orig = items.find((o) => o.id === q.id);
+        if (q.type === "서술형") assert.equal(q.answer, orig.answer);
+        else
+          assert.equal(
+            q.choices[+q.answer - 1],
+            orig.choices[+orig.answer - 1],
+          );
+      }
+  }
+  assert.equal(samples[0].answer, "1");
+});
+test("대한민국과 서울 마커 분산 및 원래 좌표 보존", () => {
+  const { project } = projectMap({ area: "세계" });
+  const points = [
+    world.find((x) => x.code === "KOR"),
+    cities.find((x) => x.name === "서울특별시"),
+  ].map((x) => project(x.point));
+  const [a, b] = disperse(points);
+  assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) >= 20);
+  assert.deepEqual(a, points[0]);
+  assert.notDeepEqual(b, points[1]);
+});
+test("시도 합계, 주요국 예시, RTF 표", () => {
+  const data = parse(examples[0].data).slice(1);
+  assert.equal(new Set(data.map((r) => r[0])).size, 17);
+  assert.equal(
+    data.reduce((n, r) => n + Number(r[1]), 0),
+    51217221,
+  );
+  assert.ok(data.every((r) => korea.some((k) => k.name === r[0])));
+  assert.equal(parse(examples[1].data).length, 11);
+  assert.match(
+    rtfTables([{ name: "A", data: [["{가}", "나"]] }]),
+    /\\cellx4700.*\\u-?\d+\?.*\\row/,
+  );
+});

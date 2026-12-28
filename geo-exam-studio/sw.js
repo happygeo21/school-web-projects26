@@ -1,15 +1,20 @@
-const cacheName = "geo-exam-studio-v2";
+const cacheName = "geo-exam-studio-v3";
 const files = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
   "data/schema.md",
+  "data/examples.js",
   "data/geography.js",
   "data/standards.js",
   "data/source-catalog.js",
   "data/sample-items.js",
   ...[
+    "archive",
+    "exam",
+    "hwpx-export",
+    "office",
     "map-core",
     "map-studio",
     "blank-map-pin",

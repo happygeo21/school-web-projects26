@@ -167,6 +167,7 @@ async function run() {
       for (let i = 1; i < 14; i++)
         await p.locator("#cards .primary").nth(i).click();
       await tab(5);
+      await p.selectOption("#paper","A4");
       await p.emulateMedia({ media: "print" });
       let prev = 0;
       for (let i = 0; i < 3; i++) {

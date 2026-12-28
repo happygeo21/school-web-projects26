@@ -597,3 +597,91 @@ output {
     widows: 3;
   }
 }
+dialog {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  width: min(540px, 94vw);
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #102e2b88;
+}
+#presets {
+  flex: 1;
+  min-width: 150px;
+}
+#order .grip {
+  touch-action: none;
+  cursor: grab;
+  font-size: 21px;
+}
+#order .moving {
+  opacity: 0.55;
+}
+#order .drop {
+  outline: 2px dashed var(--accent);
+}
+#order .row {
+  padding: 3px;
+  border-bottom: 1px solid var(--line);
+}
+.booklet + .booklet {
+  break-before: page;
+  margin-top: 32px;
+  border-top: 2px solid;
+  padding-top: 22px;
+}
+.paper[data-size="B4"] {
+  aspect-ratio: 257/364;
+}
+.examCover {
+  margin-bottom: 18px;
+}
+.examCover td,
+.examCover th {
+  padding: 2px 8px;
+  text-align: left;
+}
+.examCover tr > *:first-child {
+  width: 25%;
+}
+.qtitle {
+  display: block;
+}
+@media screen {
+  .editable {
+    cursor: text;
+    border-radius: 2px;
+  }
+  .editable:hover,
+  .editable:focus {
+    background: #e0f2eb;
+    outline: 1px dotted #216554;
+  }
+  .qtitle.editable:empty:before {
+    content: "＋ 문항 제목";
+    font: 12px sans-serif;
+    color: #49685f;
+  }
+  .editable textarea {
+    min-height: 52px;
+    color: black;
+    background: white;
+  }
+}
+@media print {
+  .booklet + .booklet {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .paper[data-size] {
+    aspect-ratio: auto;
+  }
+  .examCover {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+}
