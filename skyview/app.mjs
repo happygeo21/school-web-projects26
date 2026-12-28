@@ -23,7 +23,7 @@ const S = { mode: '', q: false, step: 0, base: 'sat', view: '2d', wb: null, ex: 
 const Q = window.__skyview = { ready: false, mode: '', errors: [], stage: {} };
 const loader = createLoader({ onStatus: (k, s) => { Q.stage[k.split('/').pop().split('?')[0]] = s; } });
 const enter = createModeGate();
-let map = null, mapFail = '', lastHref = '', loading = '';
+let map = null, mapFail = '', lastHref = '', loading = '', league = null;
 const BOUNDS_MSG = '행정구역 경계를 받고 있어요. 목록은 먼저 쓸 수 있습니다.', TILE_MSG = '배경지도를 다 받지 못했어요. 인터넷 연결을 확인해 주세요.';
 
 /* 이름 숨기기(퀴즈)는 '숨기기 끝내기' 전까지 진행 중이다. 3/3 이름을 공개해도 목록·검색·지명·배경지도 잠금은 그대로 둔다 */
@@ -297,6 +297,7 @@ function renderCard () {
   } else { g.removeAttribute('href'); g.removeAttribute('aria-label'); }
   renderLegend();
   renderReveal(on);
+  league?.syncAnswer();
 }
 /* 범례는 모듈이 만든 고정 문구와 숫자만 들어간다. 접기 단추를 붙여 작은 화면에서 지도를 가리지 않게 한다 */
 function renderLegend () {
@@ -638,13 +639,25 @@ function stepRandom () {
   if (!S.q) toggleHide();
   select(id);
 }
+/* 2. 문제 → 3. 채점: 도시 이름까지 모두 공개한다(숨기기 자체는 끝내지 않는다) */
+function revealAnswer () {
+  if (!S.q || !M().st.id) return false;
+  S.step = LAST_STEP;
+  renderCard(); fold(false); keepInView();
+  return true;
+}
+/* 3. 채점 단계에 보여 줄 정답 도시 */
+function currentAnswer () {
+  if (!S.mode || !M().st.id) return null;
+  const c = M().card();
+  return { name: c.name, en: c.en || '', country: [c.flag, c.country].filter(Boolean).join(' '), veiled: S.q && S.step < LAST_STEP };
+}
 function setPresent (on) {
   on = !!on;
   league.setPresenting(on);
   if (S.presenting === on) return;
   S.presenting = on;
   document.body.classList.toggle('presenting', on);
-  $('presentExit').hidden = !on;
   if (on) {
     closeDrops(); setSettings(false); closeToolbox(); closeCompareGuide();
     if (!league.isOpen()) league.show();
@@ -918,9 +931,9 @@ const fit = () => {
 };
 
 /* ---- 수업 도구 모듈 ---- */
-const league = createLeague({ bar: $('leagueBar'),
-  onChange: () => { renderPresetBar(); fit(); },
-  onNext: nextQuestion, onRandom: stepRandom,
+league = createLeague({ bar: $('leagueBar'),
+  onChange: () => { document.body.classList.toggle('league-open', league.isOpen()); fit(); renderPresetBar(); },
+  onNext: nextQuestion, onRandom: stepRandom, onReveal: revealAnswer, getAnswer: currentAnswer,
   onPresent: () => setPresent(!S.presenting), toast });
 const measure = createMeasureTool({ bar: $('measureBar'), modeEl: $('measureMode'), valueEl: $('measureValue'),
   undoBtn: $('measureUndo'), clearBtn: $('measureClear'), stopBtn: $('measureStop'), getMap: () => map,
@@ -947,7 +960,6 @@ on('measureClearBtn', () => { measure.clear(); updateMeasureState(); });
 on('captureBtn', openCapture);
 on('shareClose', () => $('shareDialog').close());
 on('shareSelect', () => { const t = $('shareText'); t.focus(); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* 무시 */ } toast(ok ? '링크를 복사했어요.' : '전체 선택했어요. 길게 눌러 복사해 주세요.'); });
-on('presentExit', () => setPresent(false));
 
 let wbRO = null;
 function watchWaybackPanel () { const wb = $('wbPanel'); if (wb && !wbRO) { wbRO = new ResizeObserver(layoutTop); wbRO.observe(wb); } }

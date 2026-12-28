@@ -139,27 +139,81 @@ body.veiled #credit{display:none}
 #presetTip{display:flex;align-items:flex-start;gap:8px;background:rgba(11,20,28,.94);border:1px solid rgba(255,194,71,.45);border-left:4px solid #ffc247;border-radius:12px;padding:6px 10px;font-size:13px;color:#ffe08a;max-width:min(820px,100%);line-height:1.45}
 #presetTip span{flex:1;min-width:0}
 #presetTip button{min-height:32px;padding:0 8px;font-size:12px;flex:none}
-#leagueBar{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:8px 10px;display:grid;gap:7px;max-height:44dvh;overflow:auto}
+/* 교실 리그 3단계 진행 바 — 바 배경은 불투명(#0c1720)이라 뒤 지도 지명이 비치지 않는다 */
+body.league-open #mapBtns,body.league-open happygeo-menu{display:none!important}
+#leagueBar{position:relative;background:#0c1720;border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:7px;max-height:min(46dvh,430px);overflow:hidden;color:var(--txt);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #leagueBar.collapsed{padding:4px 8px}
-#leagueBar.collapsed>.lgHead,#leagueBar.collapsed>.lgTeams{display:none}
+#leagueBar.collapsed>.lgHead,#leagueBar.collapsed>.lgPane,#leagueBar.collapsed>.lgSettings{display:none!important}
 #leagueBar:not(.collapsed)>.lgMini{display:none}
-.lgMini{display:flex;align-items:center;gap:6px;font-size:13px}
+.lgHead{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+.lgTitle{font-size:14px;white-space:nowrap}
+.lgSteps{display:flex;align-items:center;gap:4px;flex:1;min-width:0;justify-content:center}
+.lgArrow{color:var(--muted);font-size:13px;font-weight:700;flex:none}
+.lgStep{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#13212c;font-size:15px;font-weight:800;white-space:nowrap;flex:0 1 auto}
+.lgStep .lgStepNum{color:var(--muted);font-weight:800}
+.lgStep[aria-selected=true]{background:#0f3a2f;border-color:var(--accent);color:#dcfff2;box-shadow:0 0 0 1px var(--accent) inset}
+.lgStep[aria-selected=true] .lgStepNum{color:#8dffd6}
+#leagueBar .lgStep:hover{background:#182b38}
+#leagueBar .lgStep[aria-selected=true]:hover{background:#0f3a2f}
+#leagueBar .lgGear:hover,#leagueBar .lgPresentExit:hover,#leagueBar .lgBtn:hover,#leagueBar .lgSetBtn:hover{background:#1a2c3a}
+#leagueBar .lgSegBtn:hover{background:#1a2c3a}
+#leagueBar .lgSegBtn[aria-pressed=true]:hover{background:#0f3a2f}
+#leagueBar .lgPrimary:hover{background:#1d8f6c}
+#leagueBar .lgAdd:hover{background:#174034}
+#leagueBar .lgSub:hover{background:#3a2227}
+#leagueBar .lgBonus:hover{background:#3a3014}
+#leagueBar .lgResetScores:hover{background:#3a2328}
+#leagueBar .lgTimerBtn:hover{background:#12503f}
+#leagueBar .lgTimerBtn[aria-pressed=true]:hover{background:#4a3c14}
+.lgGear,.lgPresentExit{flex:none;min-height:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;background:#13212c;white-space:nowrap}
+.lgIco{display:block;flex:none}
+.lgSettings{position:absolute;right:10px;top:54px;z-index:20;display:grid;gap:6px;padding:8px;background:#0f1c26;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.55);min-width:190px}
+.lgSetBtn{display:flex;align-items:center;gap:8px;min-height:44px;text-align:left;background:#152633;font-size:14px;white-space:nowrap}
+.lgPane{display:flex;flex-direction:column;gap:6px;min-height:0;flex:1;overflow:hidden}
+.lgPaneScroll{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;flex:0 1 auto;overscroll-behavior:contain;padding-right:1px}
+.lgPaneFoot{flex:none;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding-top:2px}
+.lgGroup{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.lgGroupNames{flex:1 1 100%}
+.lgLab{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.lgSeg{display:flex;gap:4px;flex-wrap:wrap}
+.lgSegBtn{min-height:44px;padding:0 12px;font-size:13.5px;font-weight:700;background:#13212c}
+.lgSegBtn[aria-pressed=true]{background:#0f3a2f;border-color:var(--accent);color:#dcfff2}
+.lgNameGrid{display:grid;grid-template-columns:repeat(var(--lg-n,4),minmax(0,1fr));gap:5px;flex:1 1 220px;min-width:0}
+.lgNameIn{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;background:#13212c;padding:0 10px;font-size:16px;color:var(--txt)}
+.lgNameIn::placeholder{color:var(--muted)}
+.lgHint{margin:0;font-size:12px;color:var(--muted)}
+.lgPrimary{border-color:var(--accent);background:#177a5c;color:#f2fffa;font-weight:800;font-size:15px;min-height:48px;padding:0 18px;white-space:nowrap}
+.lgPrimary:hover{background:#1d8f6c}
+.lgBtn{min-height:44px;padding:0 12px;font-size:13.5px;font-weight:700;background:#13212c;white-space:nowrap}
+.lgResetScores{color:#ffc9c9;border-color:rgba(255,143,143,.45);background:#2a1a1e}
+.lgTimerRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lgTime{font-variant-numeric:tabular-nums;font-weight:800;font-size:30px;line-height:1;min-width:96px;text-align:center;background:#081219;border:1px solid var(--line);border-radius:12px;padding:9px 10px;white-space:nowrap}
+.lgTime.unlimited{font-size:20px;padding:15px 10px}
+.lgTime.low{color:#ff8f8f;border-color:#ff8f8f}
+.lgTimerBtn{min-height:48px;min-width:96px;padding:0 14px;font-size:15px;font-weight:800;background:#0f3a2f;border-color:var(--accent);color:#dcfff2}
+.lgTimerBtn[aria-pressed=true]{background:#3a2f10;border-color:#ffc247;color:#ffe08a}
+.lgQuizRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lgRoundCtl{display:flex;align-items:center;gap:5px}
+.lgRound{font-size:14px;font-weight:800;color:#ffe08a;white-space:nowrap;min-width:62px;text-align:center}
+.lgRoundBtn{font-size:13px;padding:0 10px}
+.lgNextQ{background:#152633}
+.lgAnswer{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);background:#13212c;border:1px solid rgba(255,194,71,.45);border-radius:10px;padding:5px 10px;min-height:34px;flex:none}
+.lgAnswer b{color:#ffe08a;font-size:16px}
+.lgAnsLab{flex:none}
+.lgAnsSub{font-size:12px;color:var(--muted);min-width:0}
+.lgTeams{display:grid;grid-template-columns:repeat(var(--lg-n,4),minmax(0,1fr));gap:6px}
+.lgTeam{display:flex;flex-direction:column;gap:5px;background:#13212c;border:1px solid var(--line);border-radius:12px;padding:6px 7px;min-width:0}
+.lgTeamTop{display:flex;align-items:center;gap:6px;min-width:0}
+.lgTeamName{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.lgScore{font-size:26px;font-weight:800;color:#8dffd6;min-width:30px;text-align:right;line-height:1.1}
+.lgTeamBtns{display:flex;gap:5px}
+.lgAdd,.lgSub{flex:1 1 0;min-height:48px;padding:0 4px;font-weight:800;border-radius:10px;white-space:nowrap}
+.lgAdd{font-size:20px;color:#8dffd6;border-color:rgba(67,214,164,.55);background:#123429}
+.lgSub{font-size:18px;color:#ffb3b3;border-color:rgba(255,143,143,.4);background:#2a1a1e}
+.lgBonus{min-height:38px;padding:0 4px;font-size:12.5px;font-weight:700;color:#ffe08a;border-color:rgba(255,194,71,.5);background:#2b2410;white-space:nowrap}
+.lgMini{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}
 .lgMiniText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lgMini button{min-height:36px;padding:0 9px;font-size:12px;flex:none}
-.lgHead{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.lgHead button,.lgHead select{min-height:38px;font-size:13px;padding:0 9px;background:rgba(255,255,255,.08)}
-.lgTitle{font-size:14px;white-space:nowrap}
-.lgRound{font-weight:800;color:#ffe08a;padding:0 2px;white-space:nowrap}
-.lgTimer{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.lgTime{font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;min-width:56px;text-align:center;background:#0a141c;border:1px solid var(--line);border-radius:8px;padding:5px 6px;white-space:nowrap}
-.lgTime.low{color:#ff8f8f;border-color:#ff8f8f}
-.lgStart[aria-pressed=true],.lgPresent[aria-pressed=true]{background:#123a30;border-color:var(--accent);color:#dcfff2}
-.lgTeams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.lgTeam{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:4px 6px;min-width:0}
-.lgTeam b{font-size:13px;white-space:nowrap}
-.lgScore{font-size:18px;font-weight:800;color:#8dffd6;min-width:24px;text-align:center}
-.lgTeam button{min-height:36px;padding:0 7px;font-size:12px;border-radius:9px;background:rgba(255,255,255,.08);white-space:nowrap}
-.lgAdd{color:#8dffd6}.lgSub{color:#ffb3b3}.lgBonus{color:#ffe08a}
 #measureBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--glass);border:1px solid rgba(255,209,102,.55);border-radius:14px;padding:6px 10px;font-size:13px}
 #measureBar b{color:#ffd166;white-space:nowrap}
 #measureValue{flex:1;min-width:120px;font-weight:700}
@@ -183,7 +237,6 @@ body.veiled #credit{display:none}
 #compareGuide .cgQ{color:#ffe08a}
 #compareGuide .cgVer{font-size:11.5px;color:#ffb38a}
 body.measuring #labels button,body.measuring #markers button,body.measuring .pinMk,body.pin-picking #labels button,body.pin-picking #markers button,body.pin-picking .pinMk{pointer-events:none}
-#presentExit{position:fixed;top:12px;right:12px;z-index:40;min-height:44px;background:var(--glass)}
 dialog#toolbox,dialog#shareDialog,dialog#captureDialog{width:min(540px,calc(100vw - 16px));max-height:86dvh;border:1px solid var(--line);border-radius:18px;background:#0f1c26;color:var(--txt);padding:14px 16px;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .dlgHead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -241,13 +294,38 @@ body.presenting #reveal{padding:8px 10px}
   #presetBar button{min-height:44px}
   body.veiled #presetWrap{display:none}
   #pinCard,#compareGuide{left:max(10px,env(safe-area-inset-left,0px));right:auto;max-width:min(340px,calc(100% - 70px))}
-  .lgTeams{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lgTeam{flex-wrap:wrap}
-  .lgScore{flex:1;text-align:right;padding-right:4px}
-  .lgTeam button{flex:1 1 30%;min-height:40px;padding:0 4px}
-  .lgHead button,.lgHead select{min-height:44px}
+  #leagueBar{max-height:46dvh;padding:6px 8px;gap:5px}
+  .lgTitle{display:none}
+  .lgSteps{justify-content:flex-start;gap:2px}
+  .lgArrow{font-size:11px}
+  .lgStep{flex:1 1 0;min-width:0;padding:0 6px;font-size:13.5px;gap:4px}
+  .lgGear{padding:0 10px}
+  .lgGearTxt{display:none}
+  .lgPresentExit{padding:0 10px}
+  .lgSettings{top:48px;right:8px}
+  .lgPane{gap:5px}
+  .lgPaneFoot{padding-top:0}
+  .lgPaneFoot .lgPrimary{flex:1;min-height:46px}
+  .lgNameGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lgQuizRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+  .lgRoundCtl{grid-column:1/-1;justify-content:space-between}
+  .lgRound{flex:1;min-width:0}
+  .lgNextQ,.lgRandQ{width:100%;min-width:0;padding:0 6px}
+  .lgAnswer{min-height:30px;padding:3px 8px;font-size:12px;gap:5px}
+  .lgAnswer b{font-size:15px}
+  .lgAnsSub{font-size:11.5px}
+  .lgTeams{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .lgTeam{padding:4px 5px;gap:3px}
+  .lgTeamName{font-size:13px}
+  .lgScore{font-size:20px;min-width:26px}
+  .lgAdd,.lgSub{min-height:44px}
+  .lgAdd{font-size:19px}
+  .lgSub{font-size:17px}
+  .lgBonus{min-height:32px;font-size:11.5px;padding:0 2px}
+  .lgTimerRow{gap:6px}
+  .lgTime{font-size:28px;min-width:88px;padding:8px}
+  .lgTimerBtn{min-width:88px;padding:0 12px}
   #measureBar button{min-height:40px}
-  #presentExit{top:calc(env(safe-area-inset-top,0px) + 8px)}
   #cityCard{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px);padding:9px 10px;max-height:min(46dvh,calc(100dvh - var(--top-ui-b,180px) - var(--map-btns-h,197px) - 44px - env(safe-area-inset-bottom,0px)))}
   #mapBtns{right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--card-h) + var(--wb-h,0px) + env(safe-area-inset-bottom,0px) + 44px)}
   .maplibregl-ctrl-bottom-right{bottom:calc(var(--card-h) + var(--wb-h,0px) + env(safe-area-inset-bottom,0px) + 10px)!important}
