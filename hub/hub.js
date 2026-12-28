@@ -262,7 +262,7 @@
     list.replaceChildren(...(text ? search(text) : t.id === "all" ? [overview()] : detail(t)));
   }
 
-  $("site-name").textContent = data.이름;
+  // 제목 글자별 풍경(span)을 유지하기 위해 site-name 텍스트는 index.html의 것을 쓴다.
   $("site-intro").textContent = data.소개;
   $("tabs").append(...TABS.map(t => el("a", { href: "#" + t.id, class: t.css }, t.탭)));
   $("peaks").append(...TABS.slice(1).map(t => el("a", { href: "#" + t.id, class: t.css }, t.탭,

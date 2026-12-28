@@ -97,4 +97,5 @@ node --test scripts/public-boundary.test.mjs
 ## 출처
 
 - 그림: Microsoft Fluent Emoji, MIT (`hub/icons-LICENSE.txt`)
-- 배경 등고선: 이 허브를 위해 만든 가상의 지형 (`hub/map-wide.svg`, `hub/map-tall.svg`)
+- 배경 등고선: 이 허브를 위해 만든 가상의 지형 (`hub/map-wide.svg`, `hub/map-tall.svg`). 자료 카드 배경으로 씁니다.
+- 제목 풍경: 글자마다 다른 장소(남해안·지리산·한강·서울 야경·뉴욕 야경)를 닮게 생성한 이미지 (`hub/letter-images.css`)
