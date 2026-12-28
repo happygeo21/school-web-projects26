@@ -6,7 +6,8 @@
     { 탭: "AI", id: "ai", css: "ai" },
     { 탭: "교과", id: "subject", css: "subject" },
     { 탭: "담임", id: "homeroom", css: "homeroom" },
-    { 탭: "업무", id: "work", css: "work" }
+    { 탭: "업무", id: "work", css: "work" },
+    { 탭: "트렌드", id: "trend", css: "trend" }
   ];
   const TIMELINE = { 탭: "제작 연대기", id: "timeline", css: "made" };
   // 교과 탭 안의 네 가지 세부분류. 이름은 links.js의 교과 카드 묶음(묶음)과 글자까지 같아야 한다.

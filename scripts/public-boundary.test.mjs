@@ -44,7 +44,7 @@ test('hub links are complete and internal ones are published',async()=>{
  };
  for(const x of items){
   for(const key of ['탭','묶음','이름','설명','주소','그림']) assert(x[key],`${x['이름']}: ${key} 없음`);
-  assert(['교과','담임','업무','AI'].includes(x['탭']),`${x['이름']}: 탭 이름 확인`);
+  assert(['교과','담임','업무','AI','트렌드'].includes(x['탭']),`${x['이름']}: 탭 이름 확인`);
   check(x['주소'],x['이름']);
   if(/^https:/.test(x['주소'])&&!ownElsewhere.test(x['주소'])) assert(x['원작자'],`${x['이름']}: 원작자 없음`);
   for(const s of x['더보기']||[]) check(s['주소'],s['이름']);
@@ -76,7 +76,7 @@ test('hub groups keep own pages first and record update or check dates',async()=
  const window={};
  new Function('window',await readFile(new URL('hub/links.js',root),'utf8'))(window);
  const {자료:items,허브소식:news}=window.HAPPYGEO,date=/^\d{4}-\d{2}-\d{2}$/;
- const groups={AI:['AI 바로가기'],교과:['세계시민과 지리','통합사회','한국지리탐구(도시의 미래 탐구)','지리 관련'],담임:['학급경영','입시 관련','참고 도구'],업무:['문서 관련','협업 관련']};
+ const groups={AI:['AI 바로가기'],교과:['세계시민과 지리','통합사회','한국지리탐구(도시의 미래 탐구)','지리 관련'],담임:['학급경영','입시 관련','참고 도구'],업무:['문서 관련','협업 관련'],트렌드:['뉴스 읽기','흐름 살펴보기']};
  for(const [tab,names] of Object.entries(groups)){
   assert.deepEqual([...new Set(items.filter(x=>x['탭']===tab).map(x=>x['묶음']))],names,`${tab}: 묶음 이름과 순서`);
   for(const name of names){
