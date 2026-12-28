@@ -1,0 +1,481 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  --paper: #f5f4ec;
+  --card: #fffefa;
+  --ink: #193d35;
+  --muted: #536861;
+  --line: #d3dcd4;
+  --accent: #116650;
+  --wash: #e3eee5;
+  --rust: #ae4a2b;
+  margin: 0 auto;
+  padding: 0 4vw;
+  max-width: 1640px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.65 "Noto Sans KR",
+    "Noto Sans CJK KR",
+    sans-serif;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+body.dark {
+  --paper: #132420;
+  --card: #1d332d;
+  --ink: #f6f3e9;
+  --muted: #bccbc5;
+  --line: #45635b;
+  --accent: #8fdcc0;
+  --wash: #28473f;
+  --rust: #ffb298;
+  color-scheme: dark;
+}
+header,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header {
+  padding: 20px 0 15px;
+  justify-content: space-between;
+  border-bottom: 2px solid;
+}
+header b {
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+header small,
+h1 small {
+  font: bold 11px/1.6 monospace;
+  letter-spacing: 2px;
+  color: var(--rust);
+}
+.globe {
+  font: 38px serif;
+  color: var(--accent);
+}
+.privacy,
+.meta {
+  font-size: 14px;
+  color: var(--accent);
+}
+nav {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+nav button {
+  background: none;
+  border: none;
+}
+h1,
+h2,
+article {
+  font-family: "HY신명조", "Noto Serif KR", "Noto Serif CJK KR", serif;
+}
+h1 {
+  font-size: clamp(28px, 3.3vw, 52px);
+  letter-spacing: -0.05em;
+  margin: 24px 0;
+}
+h1 small {
+  display: block;
+}
+h3,
+p {
+  margin: 10px 0;
+}
+small,
+footer {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  margin-top: 35px;
+}
+button,
+input,
+select,
+textarea,
+summary {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 7px;
+  min-height: 44px;
+  padding: 8px 12px;
+  max-width: 100%;
+}
+button,
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover,
+summary:hover {
+  background: var(--wash);
+}
+button.primary,
+button[aria-pressed="true"] {
+  color: var(--card);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  color: var(--ink);
+}
+textarea {
+  resize: vertical;
+  min-height: 95px;
+}
+#data {
+  height: 192px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+label > * {
+  margin-top: 4px;
+}
+.row > input,
+.row > span {
+  flex: 1;
+}
+.row > input[type="file"] {
+  flex-basis: 180px;
+}
+#order input {
+  flex: 0 0 80px;
+}
+.row + .row,
+#order .row,
+.card > .row,
+#result {
+  margin-top: 12px;
+}
+#result {
+  max-width: 600px;
+}
+a,
+summary {
+  color: var(--accent);
+}
+details {
+  margin: 12px 0;
+}
+summary {
+  background: none;
+  border: none;
+  padding: 9px 0;
+}
+.card,
+.paper,
+canvas {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(14px, 1.8vw, 28px);
+  margin-bottom: 18px;
+  box-shadow: 0 4px 12px #173c3005;
+}
+details.card {
+  padding-block: 8px;
+}
+.layout,
+.split,
+.grid,
+.catalog {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  grid-template-columns: minmax(230px, 24%) 1fr;
+}
+.split {
+  grid-template-columns: 4fr 6fr;
+}
+.grid {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+}
+.catalog {
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 12px;
+}
+.catalog .card {
+  margin: 0;
+}
+.catalog button {
+  margin-top: 12px;
+}
+aside .row {
+  justify-content: space-between;
+}
+#tools button {
+  font-size: 13px;
+  padding: 6px;
+}
+#preview {
+  position: sticky;
+  top: 8px;
+}
+canvas {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  touch-action: none;
+  background: white;
+}
+article {
+  margin: 18px 0;
+  white-space: pre-line;
+  line-height: 1.8;
+  font-size: 17px;
+}
+article section {
+  border: 1px solid currentColor;
+  padding: 12px;
+  margin: 12px 0;
+  white-space: pre-wrap;
+}
+article small {
+  margin-top: 6px;
+}
+article img {
+  width: 100%;
+  display: block;
+  filter: grayscale(1);
+}
+.lines {
+  height: 5em;
+  border-bottom: 1px dotted;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  white-space: normal;
+  word-break: normal;
+}
+td,
+th {
+  border: 1px solid currentColor;
+  text-align: center;
+  padding: 4px;
+}
+.paper {
+  color: black;
+  background: white;
+  aspect-ratio: 210/297;
+  font:
+    14px/1.6 "HY신명조",
+    "Noto Serif CJK KR",
+    serif;
+  max-width: 1000px;
+  margin: auto;
+  border-radius: 0;
+  filter: grayscale(1);
+}
+.paper small {
+  color: black;
+  font-size: 0.84em;
+}
+.paper h2 {
+  text-align: center;
+  border-block: 3px double;
+  padding: 8px 0;
+  margin: 8px 0 18px;
+}
+.columns {
+  column-count: 2;
+  column-rule: 1px solid;
+  column-gap: 2em;
+}
+.paper article {
+  break-inside: avoid;
+  margin: 0 0 2em;
+  font-size: 1em;
+}
+.paper strong {
+  font-weight: 500;
+}
+.mobile,
+output:empty {
+  display: none;
+}
+output {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 12px;
+  width: max-content;
+  max-width: 90%;
+}
+#error,
+#parsed {
+  color: var(--rust);
+}
+@media (max-width: 850px) {
+  nav {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+  nav button {
+    font-size: 14px;
+    padding: 4px;
+  }
+  .layout,
+  .split {
+    display: block;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+  }
+  .mobile {
+    display: block;
+    margin-bottom: 10px;
+  }
+  .split:not(.show) #preview,
+  .split.show #editor {
+    display: none;
+  }
+  #preview {
+    position: static;
+  }
+  #order span {
+    flex-basis: 100%;
+  }
+  header small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  header b {
+    font-size: 20px;
+  }
+  .privacy {
+    font-size: 12px;
+  }
+  h1 {
+    margin: 14px 0;
+  }
+  .paper {
+    padding: 10px;
+    font-size: 11px;
+    word-break: normal;
+  }
+  .paper section {
+    padding: 4px;
+  }
+  .paper td,
+  .paper th {
+    padding: 2px;
+  }
+  article {
+    font-size: 16px;
+  }
+}
+@page {
+  size: A4 portrait;
+  margin: 14mm 13mm;
+}
+@media print {
+  body,
+  body.dark {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    background: white;
+    color: black;
+    color-scheme: light;
+  }
+  header,
+  nav,
+  footer,
+  output,
+  h1,
+  .noPrint,
+  .mobile,
+  #editor,
+  #check {
+    display: none !important;
+  }
+  .split,
+  .split:not(.show) #preview {
+    display: block;
+    position: static;
+  }
+  .paper {
+    aspect-ratio: auto;
+    border: 0;
+    box-shadow: none;
+    filter: none;
+    padding: 0;
+    margin: 0;
+    font-size: 10pt;
+    max-width: none;
+  }
+  .paper article,
+  tr,
+  section,
+  img {
+    break-inside: avoid;
+  }
+  .columns {
+    column-count: 2;
+    column-fill: auto;
+    column-gap: 8mm;
+  }
+  .paper img {
+    max-height: 160mm;
+    object-fit: contain;
+  }
+  .paper h2 {
+    break-after: avoid;
+  }
+}
+#filterBox {
+  margin: 0;
+}
+#filterBox .row {
+  margin: 0 0 4px;
+}
+#filterBox summary {
+  font-size: 17px;
+}
+#preset {
+  margin-bottom: 10px;
+}
+@media (max-width: 850px) {
+  .layout aside:has(#filterBox) {
+    padding-block: 4px;
+  }
+}
