@@ -86,6 +86,8 @@ body[data-mode=world] .only-korea,body[data-mode=korea] .only-world{display:none
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--card-h) + 20px)!important;right:6px!important}
 .maplibregl-ctrl-scale{background:rgba(255,255,255,.75)!important}
 .maplibregl-popup-content{color:#0c1720;font-weight:600}
+/* 도시 이름 라벨(#labels·#markers)은 z-index auto라 좌표·지명 팝업이 그 위에 그려지도록 한다. 지도 버튼·핀(z-index 4, 뒤 DOM)과 상단 조작부(z-index 5~)는 팝업 위에 남는다 */
+.maplibregl-popup{z-index:4}
 #cityCard{position:absolute;left:12px;right:12px;bottom:12px;z-index:6;max-width:880px;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:11px 13px;display:flex;flex-direction:column;gap:7px;max-height:min(46%,420px)}
 #cityCard>*{flex:none}
 .ct{display:flex;align-items:center;gap:8px;min-width:0}
