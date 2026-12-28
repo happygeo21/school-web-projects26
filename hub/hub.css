@@ -55,21 +55,20 @@ body:not([data-view=all]) .name h1{font-size:28px}
 .rows .pic{width:42px;height:42px;border-radius:10px}.rows .pic .em{width:27px}.rows .pic .ct{stroke-width:5}
 .rows small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
 
-/* 교과 세부분류: 첫 화면 카드와 교과 탭 칩 */
-.subcats{display:grid;gap:8px;margin-top:10px}
-.subcats+.rows{margin-top:14px}
-.subcat{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--c) 42%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--c) 7%,var(--bg));text-decoration:none}
-.subcat:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--bg))}
-.subcat .ic{font-size:20px;line-height:1;text-align:center}
-.subcat b{font-size:15px;font-weight:600;line-height:1.3}
-.subcat .n{font-size:12.5px;font-weight:600;color:var(--c);white-space:nowrap}
+/* 교과 제목과 자료를 한 흐름으로 읽는다. */
+.subjects h3{display:flex;align-items:baseline;gap:8px;margin:20px 0 0;color:var(--c);font-size:17px;line-height:1.45;word-break:keep-all}
+.subjects h3 small{white-space:nowrap;color:var(--sub);font-size:13px;font-weight:500}
+.subjects h3:after{content:"";flex:1;align-self:center;border-top:1px solid var(--line)}
+.subjects .rows{margin-top:4px}
+.rows small.maker,.card .by.maker{display:block;width:fit-content;max-width:100%;margin-top:4px;padding:2px 6px;border-radius:5px;line-height:1.45;background:light-dark(#ffedcd,#533a21);color:light-dark(#763b0a,#ffe1ac);overflow-wrap:anywhere}
+@media(max-width:520px){.subjects .rows{grid-template-columns:1fr}}
 .subnav{display:flex;flex-wrap:wrap;gap:6px;padding-top:16px}
 .subpill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-radius:22px;text-decoration:none;font:600 13.5px/1.25 "IBM Plex Sans KR","Malgun Gothic",sans-serif;color:var(--ink)}
 .subpill span{font-size:12px;font-weight:600;color:var(--sub)}
 .subpill:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
 .subpill[aria-current=page]{background:var(--c);border-color:var(--c);color:var(--bg)}
 .subpill[aria-current=page] span{color:var(--bg);opacity:.8}
-@media (min-width:760px) and (max-width:999px){.subcats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 
 .top-links{grid-column:1/-1;display:grid;gap:10px;justify-items:start}
 .top-links .made-link{justify-self:stretch}

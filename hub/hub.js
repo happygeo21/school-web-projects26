@@ -87,7 +87,7 @@
   };
 
   const row = (item, n) => el("li", {}, link(item, picture(item, n),
-    el("span", {}, el("span", { class: "t" }, item.이름), item.원작자 && el("small", {}, maker(item)))));
+    el("span", {}, el("span", { class: "t" }, item.이름), item.원작자 && el("small", { class: "maker" }, maker(item)))));
 
   const card = (item, n, words) => {
     let subs = item.더보기 || [], open = false;
@@ -103,22 +103,23 @@
       el("div", {},
         el("h3", {}, link(item, item.이름, isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
         el("p", {}, item.설명),
-        el("p", { class: "by" }, item.원작자 ? maker(item) : "직접 만든 자료")),
+        el("p", { class: item.원작자 ? "by maker" : "by" }, item.원작자 ? maker(item) : "직접 만든 자료")),
       more);
   };
 
   const timelineLink = () => dated.length > 0 && el("a", { class: "made-link", href: "#" + TIMELINE.id },
     el("b", {}, "🗓 제작 연대기"), el("span", {}, `${dated.length}개 카드 · 최신순`));
 
-  // 첫 화면 교과 구획 안에서 네 세부분류로 바로 들어가는 카드.
-  const subcats = shown => {
-    const subs = subjectSubs();
-    if (!subs.length) return null;
-    return el("nav", { class: "subcats", "aria-label": "교과 세부분류" },
-      ...subs.map(s => el("a", { class: "subcat", href: "#subject-" + s.id },
-        el("span", { class: "ic", "aria-hidden": "true" }, s.그림),
-        el("b", {}, s.이름),
-        el("span", { class: "n" }, shown.filter(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름).length + "개"))));
+  // 전체 화면에서는 교과별로 제목과 자료를 함께 표시한다. 기존 세부 주소도 유지한다.
+  const subjectRows = items => {
+    const groups = new Map();
+    items.forEach((item, index) => {
+      if (!groups.has(item.묶음)) groups.set(item.묶음, []);
+      groups.get(item.묶음).push(row(item, index));
+    });
+    return el("div", { class: "subjects" }, ...Array.from(groups, ([name, rows]) =>
+      el("section", {}, el("h3", {}, name, el("small", {}, rows.length + "개")),
+        el("ul", { class: "rows" }, ...rows))));
   };
 
   // 교과 탭 안에서 세부분류 사이를 옮겨 다니는 칩.
@@ -142,7 +143,7 @@
         if (!items.length) return null;
         return el("section", { class: "region " + t.css },
           el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
-          t.탭 === SUBJECT_TAB && subcats(shown),
+          t.탭 === SUBJECT_TAB ? subjectRows(items) :
           el("ul", { class: "rows" }, ...items.map(row)));
       }));
   };
