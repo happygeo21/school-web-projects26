@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const ROOT = path.resolve(__dirname, '../..'), PRE = '/school-web-projects26/';
 const allowed = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/public-files.json'), 'utf8')).files);
-const TYPE = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.geojson': 'application/geo+json' };
+const TYPE = { '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.geojson': 'application/geo+json' };
 const server = http.createServer((q, r) => {
   let f = decodeURIComponent(q.url.split('?')[0]);
   if (!f.startsWith(PRE)) { r.writeHead(404).end(); return; }
@@ -51,6 +51,43 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     catch (e) { failed++; console.log('실패', title, '\n   ', String(e.message).slice(0, 900)); }
     for (const p of pages) await p.context().close();
   }
+
+  for (const size of [[390, 844], [820, 1180], [1366, 850]]) await check(size[0] + 'px 허브 검색 → 두 도시 탐구 → 숨김 링크 재열기', async o => {
+    const p = await o('#subject', { size, touch: size[0] <= 900,
+      route: page => page.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: '' })) });
+    const fits = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    await p.fill('#q', '스카이뷰');
+    assert.equal(await p.locator('a[href="skyview/#mode=korea"]').count(), 1);
+    assert(await fits(), '허브 가로 넘침');
+    await p.click('#tabs a[href="#subject"]');
+    assert.equal(await p.inputValue('#q'), '');
+    await p.fill('#q', 'SkyView 두 도시');
+    await p.click('a[href="skyview/compare.html"]');
+    await p.fill('#search', '없는검색어');
+    assert(await p.isDisabled('#mobile'));
+    await p.fill('#search', '로테르담');
+    assert.match(await p.textContent('#mobile'), /로테르담/);
+    if (size[0] <= 900) await p.selectOption('#mobile', { index: 1 });
+    else await p.locator('#list button').first().click();
+    await p.click('#hide');
+    await p.click('#picture');
+    await p.click('#next');
+    await p.click('#share');
+    await p.waitForFunction(() => document.querySelector('#warn').textContent.includes('복사'));
+    const copied = await p.evaluate(() => navigator.clipboard.readText());
+    assert.match(copied, /&blind=1&view=diagram$/);
+    await p.goto('about:blank');
+    await p.goto(copied);
+    assert.deepEqual(await p.locator('#maps h2').allTextContents(), ['A', 'B']);
+    assert.equal(await p.locator('.paper svg').count(), 2);
+    assert(await fits(), '비교 화면 가로 넘침');
+    await p.click('#picture');
+    assert(await p.isDisabled('#topo'));
+    await p.click('#hide');
+    assert.match(await p.locator('#maps h2').first().textContent(), /A · /);
+    await p.click('#hubLink');
+    assert.equal(await hash(p), '#subject');
+  });
 
   await check('세계 첫 화면: 한국 자료 요청 0건', async o => {
     const p = await o(APP); await ready(p, 'world'); await p.waitForTimeout(600);
