@@ -52,7 +52,7 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     for (const p of pages) await p.context().close();
   }
 
-  /* 기준표는 위도, 경도 순서이고 좌표가 빈 줄은 교사 대조 전이라 도시 중심에 머물러야 한다.
+  /* 기준표는 위도, 경도 순서다.
      코드 안의 값이 아니라 실제로 놓인 지도 타일에서 화면 한가운데 좌표를 되짚어 읽는다 */
   const starts = fs.readFileSync(path.join(__dirname, 'compare-starts.csv'), 'utf8').trim().split(/\r?\n/).slice(1).map(l => l.split(','));
   const seen = p => p.evaluate(() => [...document.querySelectorAll('#maps article')].map((card, i) => {
@@ -70,12 +70,13 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
 
   for (const size of [[390, 844], [1440, 900]]) await check(size[0] + 'px 두 도시 탐구: 40개 주제가 위치표의 자리와 축척으로 열린다', async o => {
     assert.equal(starts.length, 80); assert.equal(topics.length, 40);
+    assert(starts.every(r => r[2] && r[3]), '좌표가 빈 줄');
     const p = await o(APP + 'compare.html', { size, touch: size[0] <= 900 }), wrong = [];
     for (const id of topics) {
       await goTopic(p, id);
       const got = await seen(p), want = starts.filter(r => r[0] === id);
       want.forEach(([, city, lat, lng, m], i) => {
-        const v = got[i], at = lat ? [+lat, +lng] : [v.city[1], v.city[0]], d = off(v, ...at, +m);
+        const v = got[i], d = off(v, +lat, +lng, +m);
         if (v.name !== city || v.scale !== bar(+m) || d > 3) wrong.push([id, city, v.name, v.scale, Math.round(d) + 'px'].join(' '));
       });
     }
