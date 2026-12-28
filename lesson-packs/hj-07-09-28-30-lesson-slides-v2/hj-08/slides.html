@@ -299,12 +299,210 @@ td{font-weight:500}
 /* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
 @supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<style id="light">
+/* 웹 글꼴을 못 불러올 때: 기본 글꼴을 폭·높이에 맞게 줄여 칸이 넘치지 않게 한다 */
+@font-face{font-family:"HG Sub";src:local("Malgun Gothic"),local("맑은 고딕"),local("Apple SD Gothic Neo"),local("Noto Sans CJK KR");size-adjust:91%;ascent-override:100%;descent-override:28%;line-gap-override:0%}
+@font-face{font-family:"HG Sub Hd";src:local("Malgun Gothic Bold"),local("맑은 고딕 Bold"),local("Apple SD Gothic Neo Bold"),local("Noto Sans CJK KR Bold"),local("Malgun Gothic");size-adjust:86%;ascent-override:96%;descent-override:26%;line-gap-override:0%}
+/* 큰 그림·짧은 글 화면(2026-12-28): 한 장에 제목 하나, 그림 하나, 핵심 한 줄만 둔다. 덜어 낸 설명([data-more])은 지우지 않고 아래 '설명' 단추에 모은다. */
+@media screen{
+:root{--c:var(--main,var(--denim,#2a4f9e));--hd:"Do Hyeon","HG Sub Hd","BM DoHyeon","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+html,body{background:#fff;font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+[data-more]{display:none!important}
+/* 바탕은 흰색, 표지·빈칸·노래만 색 면 */
+.slide{padding:36px 64px 32px}
+.slide:not(.cover):not(.dark):not(.gold),.slide.gold:not(.cover){background:#fff}
+.slide.dark:not(.cover){background:var(--c)}
+#stage .slide.cover:first-of-type{background:var(--c)}
+html:has(.slide.cover.on),html:has(.slide.cover.on) body,html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--c)}
+/* 제목은 크게, 이름표는 글자만 */
+h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song strong,.sg strong,.nx strong,.flip,.tri h3{font-family:var(--hd);font-weight:400!important;letter-spacing:-.01em!important}
+.slide:not(.quiz)>h2{font-size:58px;line-height:1.18;text-wrap:balance}
+.slide:not(.cover) .top{min-height:34px}
+.slide:not(.cover) .badge,.slide.dark:not(.cover) .badge{background:none;padding:0;font-size:25px;font-weight:600;color:var(--c)}
+.slide.dark:not(.cover) .badge{color:#fff;opacity:.85}
+.slide:not(.cover) .chip{font-size:22px}
+/* 표지 */
+.cover h1{font-size:92px;line-height:1.12;text-shadow:none!important}
+.cover .unit{font-size:26px;opacity:.9}
+#stage .cover .badge{outline:0;background:none;color:#fff;padding:0;font-size:26px;font-weight:600;opacity:.9}
+#stage .slide.cover .ask{background:#fff;color:var(--ink);border-radius:14px;box-shadow:none;outline:0;font-weight:500;font-size:36px;line-height:1.36;letter-spacing:-.02em;padding:18px 28px 20px}
+.cover .ask small{color:var(--c);font-weight:600;font-size:24px}
+/* 목표: 두 줄만 크게 */
+.goals{grid-template-columns:1fr!important}
+.goals ol{gap:44px;padding-bottom:40px}
+.goals li{font-size:44px;line-height:1.36;gap:32px;align-items:center;font-weight:500!important}
+.goals li i{width:88px;height:88px;font-size:48px;font-family:var(--hd);font-weight:400;background:var(--c);color:#fff}
+/* 핵심 한 줄 */
+.key{background:var(--soft);color:var(--ink);border-radius:14px;font-weight:600!important;font-size:34px;letter-spacing:-.025em;padding:16px 26px 18px}
+.dark .key{background:rgba(255,255,255,.16);color:#fff}
+.lead{font-size:32px;line-height:1.42}
+/* 카드 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*{box-shadow:none;background:var(--tint);border-radius:18px}
+.pan h3,.card h3{font-size:42px;line-height:1.2}
+.pan .ico{font-size:104px;line-height:1.15}
+.card>i:first-child{font-size:96px;line-height:1.15}
+.pan p,.card p{font-size:29px;line-height:1.42}
+.tw{background:none!important;color:var(--ink)!important;font-weight:500!important;padding:4px 0!important;font-size:30px!important}
+.dark .tw{color:#fff!important}
+.tag{background:none;color:var(--c);padding:0;font-size:24px!important;font-weight:600!important}
+.bub{border-width:0;background:var(--sky);font-weight:500!important}.bub.me{background:var(--c)}
+.flip{border-radius:18px;font-size:44px;box-shadow:none;background:var(--tint)}
+.flip i{font-size:96px}
+.flip .b{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important}
+.flip[aria-pressed=true]{background:var(--c)}
+.fl>div{background:var(--tint)!important;color:var(--ink)!important;border-radius:18px}
+.fl b{color:var(--c)!important;font-size:42px}
+/* 단추 */
+.btn{border-radius:12px;font-weight:600!important;background:var(--c);color:#fff}
+.btn.sub{background:#fff;color:var(--c)}
+.dark .btn{background:#fff;color:var(--c)}
+.vote button{background:var(--tint);border:0;border-radius:14px;font-weight:600!important}
+.vote button[aria-pressed=true]{background:var(--c);color:#fff}
+.pick button{box-shadow:none;background:var(--tint);border-radius:14px}
+.pick button[aria-pressed=true]{background:var(--c)}
+/* 활동 */
+.mission b{background:none;color:var(--c);padding:0;font-size:26px}
+.mission strong{font-size:46px;line-height:1.2}
+.mission p{font-size:28px}
+.steps>*{border-left:0!important}
+/* 타이머 */
+#clock{font-size:230px}
+.phases .now{background:var(--c)}
+/* 빈칸·세 줄 */
+.memo{font-size:66px}
+.memo .blank{border-width:3px;border-radius:14px;font-weight:400}
+.dark .memo .blank,.dark.slide .blank{background:rgba(255,255,255,.14);border-color:#fff}
+.dark.slide .blank.open{background:#fff;color:var(--c)}
+.board{background:none!important;color:var(--ink)!important;border:0;padding:0!important;font-size:56px}
+.board em{color:var(--c)!important}
+/* 문항 */
+.quiz h2{font-family:inherit;font-weight:600}
+.slide:not(.dark) .opts button{box-shadow:none;background:var(--tint);border-radius:12px;font-weight:500!important}
+.opts b{color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide .opts.open .ok{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
+.opts.open .ok *{color:#fff!important}
+.quiz:not(:has(#opts [aria-pressed=true])) #picked,.slide:has(.vote,.chk,.pick):not(:has([aria-pressed=true])) :is(.react,.hint){visibility:hidden}
+/* 노래 */
+.song strong,.sg strong{font-size:76px}
+/* 흰 장에서 어두운 칸 글자색 되돌리기 */
+.slide:not(.dark) .pan.d,.slide:not(.dark) .tri{color:var(--ink)}
+.slide:not(.dark) .pan.d h3,.slide:not(.dark) .pan.d p b{color:var(--c)}
+.pan .bub:not(.me),.card .bub:not(.me){background:#fff}
+.slide.quiz>h2,.quiz .qx h2{font-family:inherit!important;font-weight:600!important;letter-spacing:-.03em}
+.slide:not(:has(>.grow))>.key:last-child{margin-top:auto!important}
+.fl>div{text-align:center;align-items:center}
+.pan:not(:has(.ico,svg,i))>p{font-size:33px}
+/* 활동: 재료 그림과 단계 이름만, 할 일은 타이머 장에 한 단계씩 크게 나온다 */
+.mission svg{flex:1;height:auto;min-height:0;max-height:250px;margin:16px 0 4px}
+#act .steps b{font-size:34px;color:var(--c)}
+.steps>:has(>[data-more]) b{font-size:38px}
+.pan:has(>.ico),.pan:has(>h3+[data-more]:last-child):has(>svg),.card:has(>h3+[data-more]:last-child):has(>svg,>i){align-items:center;text-align:center;justify-content:center}
+.pan:has(>h3+[data-more]:last-child)>svg,.card:has(>h3+[data-more]:last-child)>svg{flex:1 1 auto;height:auto;min-height:0;max-height:330px}
+.fl b{font-size:52px}.fl:has(>div~div~div~div) b{font-size:42px}
+.pick:has(+.hint) button{padding:18px 12px 20px;font-size:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}.pick:has(+.hint) button i{font-size:88px}
+.slide:not(:has(>.grow,>svg))>.pick:has(+.hint){flex:1 1 auto!important;max-height:330px;grid-auto-rows:1fr}
+/* 앱·노래 */
+.slide#app svg.fig{height:auto}
+#app .lr{grid-template-columns:640px 1fr;align-items:center}
+#app .lr svg{width:100%;height:auto}
+#app .lr h3,#app .lr strong{font-size:48px}
+.dark .sg{background:none;padding-left:0;padding-right:0}
+.sg.one,.song{grid-template-columns:320px 1fr}
+.song svg,.sg.one svg{width:310px;height:310px}
+.nextup{background:#fff;border-radius:14px}
+.nextup small{color:var(--c);font-weight:600;font-size:25px}.nextup b{font-weight:500;font-size:36px;letter-spacing:-.025em}
+/* 작은 글씨는 본문 글꼴로 또렷하게 */
+.flip small,.vote small,.pick small,.pan h3 small,.card h3 small,.fl b small,.mission strong small{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important;letter-spacing:-.02em}
+.flip small{font-size:28px;color:inherit;opacity:.85}
+/* 어두운 칸을 옅은 칸으로 */
+.slide:not(.dark) :is(.cols3>div,.zl p,.wrap li,.bins>div){background:var(--tint);color:var(--ink);border:0;border-radius:18px}
+.slide:not(.dark) :is(.cols3 h3,.zl b,.who b,.bins h3){color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide:not(.dark) .cols3 .ex{border-top-color:#fff}
+.wrap li{font-weight:500;font-size:38px;padding:20px 32px;font-family:inherit}
+.wrap{gap:18px;margin-top:30px}
+/* 그림 없이 고르기만 하는 장은 단추를 크게 */
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{flex:1 1 auto!important;max-height:430px;grid-auto-rows:1fr}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote button{min-height:0;font-size:50px;font-family:var(--hd);font-weight:400!important}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote small{font-size:28px;margin-top:12px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{margin-top:44px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.react{font-size:36px;margin-top:26px}
+/* 표지: 제목이 세 줄이면 조금 줄인다 */
+.cover h1:has(br~br){font-size:76px}
+/* 칸은 화면 높이를 채우고, 글만 있는 칸은 가운데에 크게 */
+.slide>.two,.slide>.grid{flex:1 1 auto!important}
+:is(.two,.grid,.lr)+.key{margin-top:16px!important}
+.slide>:is(.two,.grid,.lr):not(.grow):not(.act):has(~.key:last-child){margin-bottom:16px}
+.slide>.fl:not(.grow){margin-top:auto!important;margin-bottom:auto!important}
+.fl>div{display:flex!important;flex-direction:column;justify-content:center;gap:12px}
+.slide:not(:has(>svg,>.two,>.grid))>.fl:not(.grow)>div{min-height:290px!important}
+.fl>div>span{font-size:32px!important;font-weight:500;line-height:1.4}
+.slide>svg.fig{margin-top:auto!important;margin-bottom:auto!important}
+.slide>.lr:not(.grow):not(.act){flex:1 1 auto!important;align-content:center;align-items:center}
+.lr>.steps{display:flex!important;flex-direction:column;gap:14px!important;align-self:stretch}
+.lr:not(.grow)>.steps>*{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:10px 26px 12px}
+.steps b+span{font-size:28px;font-weight:500;line-height:1.36;margin-top:2px}
+.grow .steps b+span,.grow.steps b+span{font-size:26px;line-height:1.3;margin-top:0}
+.lr.grow>.steps b{font-size:32px!important;font-family:var(--hd);font-weight:400!important;line-height:1.15}
+.lr.grow>.steps:not(:has(b+span:not([data-more]))) b{font-size:40px!important}
+.lr:not(.grow)>.steps b{font-size:36px;font-family:var(--hd);font-weight:400!important;line-height:1.2}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)){justify-content:center}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) h3{font-size:46px!important}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) p{font-size:33px!important;margin-top:8px!important}
+/* 개념 네 칸 */
+.layer{background:var(--tint)!important;border:0!important;border-radius:18px;padding:18px 30px!important;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.layer .lv{background:none!important;color:var(--c)!important;padding:0!important;font-size:24px;font-weight:600;align-self:flex-start}
+.layer h3{font-family:var(--hd);font-weight:400!important;font-size:46px;line-height:1.2}
+.layer p{font-size:28px;font-weight:500;line-height:1.4}
+#app .g .pan{justify-content:center!important;align-items:center;text-align:center;gap:34px!important}
+#app .two .pan{justify-content:center;gap:26px!important}#app .two .pan .btn{margin-top:0!important}
+#app .two .pan svg{border-radius:12px}
+.slide:not(.quiz)>:not(.top,h2,.abs,[data-more],.st.hint):has(+:is(.key,.end,.nextup,.plan,.first,.pairs)),.slide:not(.quiz)>:not(.top,h2,.abs,[data-more]):has(+[data-more]+:is(.key,.end,.nextup,.plan,.first,.pairs)){margin-bottom:14px}
+.pan .vote button{background:#fff}.pan .vote button[aria-pressed=true]{background:var(--c)}
+.vote button{color:var(--ink)!important}.vote button[aria-pressed=true]{color:#fff!important}
+.dark .vote button:not([aria-pressed=true]){color:var(--ink)!important}
+.tl>.ar{align-self:center}
+#app .g .pan h3{font-size:42px!important}#app .g .pan .btn{align-self:center;font-size:32px!important}
+.chk button{background:var(--tint)!important;color:var(--ink)!important;border:0!important;border-radius:14px;box-shadow:none;font-weight:600!important}
+.chk button[aria-pressed=true]{background:var(--c)!important;color:#fff!important}
+:is(.card.m,.card.r,.card.s) .btn{background:#fff;color:var(--c)}
+.lr:not(.grow):has(.vote){grid-template-columns:640px 1fr!important}
+.lr:not(.grow):has(.vote)>svg{width:100%!important;height:auto!important}
+.lr:not(.grow) .vote button{min-height:100px;font-size:34px}
+.mission svg{transform:scale(1.1)}
+#song :is(.song,.sg.one)>svg{width:310px!important;height:310px!important}
+#song>.song{margin-top:auto!important;margin-bottom:auto!important}
+/* 아래 막대 */
+#dock{box-shadow:none;border-top:1px solid var(--tint)}
+#seam em{background:var(--c)}#seam .now b{color:var(--c)}
+#nav button{background:var(--tint);color:var(--c)}
+#hginfo{padding:0 calc(16px*var(--dk));white-space:nowrap}
+#hginfo[aria-expanded=true]{background:var(--c);color:#fff}
+/* 설명 창 */
+#hgnote{position:fixed;z-index:4;right:0;top:0;bottom:calc(64px*var(--dk));width:min(560px,46vw);overflow-y:auto;background:#fff;color:var(--ink);padding:32px 34px 40px;box-shadow:-12px 0 40px rgba(20,30,60,.16)}
+#hgnote h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c);margin-bottom:14px}
+#hgnote p{font-size:21px;line-height:1.6;margin:0 0 14px;overflow-wrap:anywhere}
+#hgnote b{display:block;font-weight:600;color:var(--c)}
+.tall #hgnote{width:auto;left:0;bottom:104px;top:auto;max-height:62vh;padding:22px 20px 26px;border-radius:20px 20px 0 0}
+.tall #hgnote p{font-size:18px}
+#read strong{font-family:var(--hd);font-weight:400;font-size:28px}
+#read p{font-weight:500}
+}
+:is(.card.m,.card.r,.card.s) .pop{color:#fff!important}
+.slide:not(.dark) .react{color:var(--c)!important}
+#hgnote *{max-width:100%;min-width:0}#hgnote a{overflow-wrap:anywhere;white-space:normal}#hgnote table{table-layout:fixed;width:100%;font-size:18px;white-space:normal}#hgnote :is(td,th){white-space:normal!important;font-size:18px!important;padding:8px!important}
+/* 이 차시만 */
+@media screen{
+#iso .gloss{font-size:34px;line-height:1.5}#acc .ico{font-size:56px}#acc .pan h3{font-size:36px}#acc .pan p{font-size:26px}#acc .pan{padding:10px 18px;gap:4px}
+}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
 
 <section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
-<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐02-03]</span></div>
+<div class="top"><span class="badge">오늘의 수업</span><span data-more class="chip" data-r>성취기준 [12한탐02-03]</span></div>
 <p class="unit" data-r>Ⅱ. 생활 속 지리 탐구 · 08차시</p>
 <h1 data-r="h">시간으로 읽는<br>우리 국토</h1>
 <p class="ask" data-r><small>오늘의 질문</small> 교통기술이 발달하면<br>거리는 사라질까?</p>
@@ -340,18 +538,18 @@ td{font-weight:500}
 <li><i>1</i><span data-r>지도 위의 km와 실제 걸리는 분을 나누어 읽어요.</span></li>
 <li><i>2</i><span data-r>시간·환승·비용·보행 환경까지 묶어 접근성을 설명해요.</span></li>
 </ol>
-<div class="can">
+<div data-more class="can">
 <p data-r>오늘 끝나면 할 수 있어요</p>
 <button>시간 거리로 순위 매기기</button>
 <button>5분=1cm 비교도 그리기</button>
 <button>접근성 조건 여러 가지 말하기</button>
 </div>
 </div>
-<p class="gloss" data-r><b>모빌리티</b>(이동 수단과 서비스 전반) · <b>시간 거리</b>(걸리는 시간으로 잰 거리)</p>
+<p data-more class="gloss" data-r><b>모빌리티</b>(이동 수단과 서비스 전반) · <b>시간 거리</b>(걸리는 시간으로 잰 거리)</p>
 <p class="src" data-r hidden>성취기준 [12한탐02-03] 시간 거리와 접근성을 여러 조건으로 설명</p>
 </section>
 
-<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
+<section class="slide" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
 <div class="top"><span class="badge">도입 · 의견 나누기</span><span class="chip" data-r>[가상 자료] 오늘의 호기심</span></div>
 <h2 data-r="h">누가 학교에서 더 가까울까요?</h2>
 <div class="lr grow" style="--l:480px">
@@ -396,15 +594,15 @@ td{font-weight:500}
 <div>
 <p class="tag">선택 도입 앱</p>
 <h3 data-r style="font-size:38px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「지도에는 8분, 실제로는 몇 분일까?」</h3>
-<p data-r style="font-size:27px;font-weight:700;line-height:1.4">나가는 시각과 가는 방법을 바꿔 8시 30분까지 등교해 보고, 휠체어를 탄 친구와 함께 갈 길도 찾으며 시간 거리·접근성을 여는 도입 앱.</p>
-<a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=02-03" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a>
+<p data-more data-r style="font-size:27px;font-weight:700;line-height:1.4">나가는 시각과 가는 방법을 바꿔 8시 30분까지 등교해 보고, 휠체어를 탄 친구와 함께 갈 길도 찾으며 시간 거리·접근성을 여는 도입 앱.</p>
+<a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=02-03" target="_blank" rel="noopener">앱 열기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a>
 </div>
 </div>
 <p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
 </section>
 
-<section class="slide dark" id="meme" data-steps="2" data-act="0" aria-label="도입 · 채팅 상황극">
-<div class="top"><span class="badge">도입 · 채팅 한 컷</span><span class="chip" data-r>일상 속 지리</span></div>
+<section class="slide" id="meme" data-steps="2" data-act="0" aria-label="도입 · 채팅 상황극">
+<div class="top"><span class="badge">도입 · 채팅 한 컷</span><span data-more class="chip" data-r>일상 속 지리</span></div>
 <h2 data-r="h">“거의 다 왔어”의 진짜 뜻은?</h2>
 <div class="pan grow" style="gap:18px;justify-content:center;padding:30px 64px">
 <p class="bub" data-r>“어디쯤이야? 곧 시작해!”</p>
@@ -415,25 +613,25 @@ td{font-weight:500}
 </section>
 
 <section class="slide" id="dist" data-steps="2" data-act="1" aria-label="핵심 1 · 물리적 거리와 시간 거리">
-<div class="top"><span class="badge">핵심 1 · 모빌리티와 거리</span><span class="chip" data-r>교과서에서 모빌리티 열기</span></div>
+<div class="top"><span class="badge">핵심 1 · 모빌리티와 거리</span><span data-more class="chip" data-r>교과서에서 모빌리티 열기</span></div>
 <h2 data-r="h">물리적 거리와 시간 거리는 어떻게 다를까요?</h2>
 <div class="g c2 grow">
 <div class="pan" style="border-top:10px solid var(--main)">
 <h3 data-r>📏 물리적 거리 (km)</h3>
 <p data-r>지도 위 두 지점 사이의 <b>공간 길이</b>예요.</p>
-<p class="st" data-s="1" data-r>교통수단이 바뀌어도 지도 위의 km는 그대로예요.</p>
+<p data-more class="st" data-s="1" data-r>교통수단이 바뀌어도 지도 위의 km는 그대로예요.</p>
 </div>
 <div class="pan st" data-s="1" style="border-top:10px solid var(--stamp)">
 <h3 data-r>⏱️ 시간 거리 (분)</h3>
 <p data-r>실제 이동에 걸리는 <b>시간</b>으로 잰 거리예요.</p>
-<p data-r>교통기술·혼잡·환승에 따라 길어지거나 짧아져요.</p>
+<p data-more data-r>교통기술·혼잡·환승에 따라 길어지거나 짧아져요.</p>
 </div>
 </div>
-<p class="gloss" data-r><b>접근성</b>(목적지에 얼마나 쉽게 닿을 수 있는가) · <b>공간적 상호작용</b>(지역과 지역 사이에 사람·물자·정보가 오가는 일)</p>
+<p data-more class="gloss" data-r><b>접근성</b>(목적지에 얼마나 쉽게 닿을 수 있는가) · <b>공간적 상호작용</b>(지역과 지역 사이에 사람·물자·정보가 오가는 일)</p>
 <p class="key st" data-s="2" data-r>시간 거리 → 접근성 → 공간적 상호작용으로 이어져요</p>
 </section>
 
-<section class="slide dark" id="iso" data-steps="1" data-act="1" aria-label="핵심 2 · 등시선과 참고 보고서">
+<section class="slide" id="iso" data-steps="0" data-act="1" aria-label="핵심 2 · 등시선과 참고 보고서">
 <div class="top"><span class="badge">핵심 2 · 등시선</span><span class="chip" data-r>[가상 도식] 실제 지명·시간이 아니에요</span></div>
 <h2 data-r="h">등시선으로 보면 지도가 달라져요</h2>
 <div class="lr grow" style="--l:480px">
@@ -451,10 +649,10 @@ td{font-weight:500}
 </svg>
 <div style="justify-content:center">
 <p class="gloss" data-r><b>등시선</b>(같은 시간이 걸리는 곳을 이은 선). <b>분</b>을 기준으로 단순하게 그린 도식이에요. 실제 지도(km) 위에 그리면 빠른 길을 따라 길쭉해져요.</p>
-<div class="linkbox st" data-s="1">
+<div data-more class="linkbox">
 <p><b>참고 보고서</b> (선택 · 열지 않아도 수업이 돼요)</p>
-<a class="btn" href="https://www.nkis.re.kr/subject_view1.do?otpId=KRIHS00016842&otpSeq=0" target="_blank" rel="noopener">국토연구원(2003) 접근도 변화 그림 3-5 · 2003년 당시 전망치 (외부 링크 · 새 창에서 열림)</a>
-<a class="btn sub" href="https://www.nkis.re.kr/subject_view1.do?otpId=KRIHS00012723&otpSeq=0" target="_blank" rel="noopener">국토연구원(2006) 고속철도와 접근도 변화 그림 3-2 (외부 링크 · 새 창에서 열림)</a>
+<a class="btn" href="https://www.nkis.re.kr/subject_view1.do?otpId=KRIHS00016842&otpSeq=0" target="_blank" rel="noopener">국토연구원(2003) 접근도 변화 그림 3-5 · 2003년 당시 전망치 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a>
+<a class="btn sub" href="https://www.nkis.re.kr/subject_view1.do?otpId=KRIHS00012723&otpSeq=0" target="_blank" rel="noopener">국토연구원(2006) 고속철도와 접근도 변화 그림 3-2 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a>
 </div>
 </div>
 </div>
@@ -495,16 +693,16 @@ td{font-weight:500}
 <text x="128" y="288" font-size="24" text-anchor="start" class="t">2004년 4월 고속철도(KTX) 첫 운행</text>
 </svg>
 <div class="steps">
-<p data-r><b>연결 축</b> 굵은 선을 따라 도시 점 사이의 이동 시간이 줄었어요</p>
-<p class="st" data-s="1" data-r><b>역에서 먼 곳</b> 역까지 오가는 시간과 환승이 그대로면 체감이 달라요</p>
-<p class="st" data-s="2" data-r><b>살펴볼 점</b> 빨라져도 역에서 먼 곳은 혜택이 작을 수 있어요</p>
+<p data-r><b>연결 축</b><span> 굵은 선을 따라 도시 점 사이의 이동 시간이 줄었어요</span></p>
+<p class="st" data-s="1" data-r><b>역에서 먼 곳</b><span> 역까지 오가는 시간과 환승이 그대로면 체감이 달라요</span></p>
+<p class="st" data-s="2" data-r><b>살펴볼 점</b><span> 빨라져도 역에서 먼 곳은 혜택이 작을 수 있어요</span></p>
 </div>
 </div>
 <p class="key st" data-s="2" data-r>빠름은 모든 지역에 고르게 나누어지지 않을 수 있어요</p>
 </section>
 
-<section class="slide dark" id="acc" data-steps="2" data-act="1" aria-label="핵심 4 · 접근성의 조건">
-<div class="top"><span class="badge">핵심 4 · 접근성의 조건</span><span class="chip" data-r>시간 하나만으로 부족해요</span></div>
+<section class="slide" id="acc" data-steps="2" data-act="1" aria-label="핵심 4 · 접근성의 조건">
+<div class="top"><span class="badge">핵심 4 · 접근성의 조건</span><span data-more class="chip" data-r>시간 하나만으로 부족해요</span></div>
 <h2 data-r="h">접근성에는 무엇이 들어갈까요?</h2>
 <div class="g c3 grow">
 <div class="pan d mid"><span class="ico">⏱️</span><h3 data-r>시간</h3><p data-r>실제로 걸리는 분</p></div>
@@ -518,7 +716,7 @@ td{font-weight:500}
 </section>
 
 <section class="slide" id="navapp" data-steps="1" data-act="1" aria-label="핵심 5 · 길 찾기 앱">
-<div class="top"><span class="badge">핵심 5 · 디지털 이동 정보</span><span class="chip" data-r>빅 데이터·플랫폼의 변화</span></div>
+<div class="top"><span class="badge">핵심 5 · 디지털 이동 정보</span><span data-more class="chip" data-r>빅 데이터·플랫폼의 변화</span></div>
 <h2 data-r="h">길 찾기 앱은 이동을 어떻게 바꿨을까요?</h2>
 <div class="pan grow" style="justify-content:center;gap:20px;padding:30px 44px;border-left:12px solid var(--main)">
 <p class="tag">사례 1가지 (글로 읽기)</p>
@@ -528,7 +726,7 @@ td{font-weight:500}
 <p class="key st" data-s="1" data-r>정보가 이동을 바꾸지만, 정보에 닿는 여건도 함께 살펴요</p>
 </section>
 
-<section class="slide dark" id="act" data-steps="0" data-act="2" aria-label="활동 · 학교까지 시간 비교도">
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 · 학교까지 시간 비교도">
 <div class="top"><span class="badge">활동 · 시간 비교도</span><span class="chip" data-r>2인 1조 · 12분 · 확인 문항의 가·나와 별개의 자료예요</span></div>
 <h2 data-r="h">어느 곳이 가장 가까워 보이나요?</h2>
 <div class="lr grow" style="--l:480px">
@@ -543,9 +741,9 @@ td{font-weight:500}
 <p data-r style="margin-top:auto;font-size:25px">축척: <b>5분 = 1cm</b> · 출발점: 학교</p>
 </div>
 <div class="steps">
-<p data-r><b>STEP 1 (3분)</b> 거리(km) 순위와 시간(분) 순위를 따로 쓰기</p>
-<p data-r><b>STEP 2 (5분)</b> 학교를 출발점으로 척도(5분=1cm)를 표시한 ‘시간 비교도’ 그리기</p>
-<p data-r><b>STEP 3 (4분)</b> 휠체어 이용자에게 필요한 정보와 이 비교도의 한계 1줄씩</p>
+<p data-r><b>STEP 1 · 순위 (3분)</b><span data-more> 거리(km) 순위와 시간(분) 순위를 따로 쓰기</span></p>
+<p data-r><b>STEP 2 · 비교도 (5분)</b><span data-more> 학교를 출발점으로 척도(5분=1cm)를 표시한 ‘시간 비교도’ 그리기</span></p>
+<p data-r><b>STEP 3 · 정보·한계 (4분)</b><span data-more> 휠체어 이용자에게 필요한 정보와 이 비교도의 한계 1줄씩</span></p>
 </div>
 </div>
 <p class="key" data-r>종이에 그린 뒤 다음 장에서 시간을 재고, 함께 확인해요</p>
@@ -560,8 +758,8 @@ td{font-weight:500}
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 
-<section class="slide dark" id="check" data-steps="0" data-act="2" aria-label="활동 · 함께 확인">
-<div class="top"><span class="badge">활동 · 함께 확인</span><span class="chip" data-r>비교도를 마친 뒤에 눌러요</span></div>
+<section class="slide" id="check" data-steps="0" data-act="2" aria-label="활동 · 함께 확인">
+<div class="top"><span class="badge">활동 · 함께 확인</span><span data-more class="chip" data-r>비교도를 마친 뒤에 눌러요</span></div>
 <h2 data-r="h">거리 순위와 시간 순위를 확인해요</h2>
 <div class="lr grow" style="--l:600px">
 <div class="pan" style="justify-content:center;gap:14px">
@@ -591,7 +789,7 @@ td{font-weight:500}
 </div>
 </section>
 
-<section class="slide" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
 <div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r>지도는 km, 생활은 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>분</span></button>.<br>접근성에는 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>환승</span></button>·비용도 들어간다.</p>
@@ -599,7 +797,7 @@ td{font-weight:500}
 </section>
 
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>활동의 A·B·C와는 별개의 자료예요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span><span data-more class="chip" data-r>활동의 A·B·C와는 별개의 자료예요</span></div>
 <h2 data-r="h">[가상 자료] 병원까지 두 마을 다 12km인데 가는 20분, 나는 환승 2회로 55분이다. 옳은 것은?</h2>
 <div class="qx grow">
 <svg class="fig" viewBox="0 0 470 320" width="440" height="300" role="img" aria-label="[가상 자료] 병원까지 두 마을 카드. 가는 12km, 20분. 나는 12km, 환승 2회, 55분" data-r data-rt="그림: [가상 자료] 병원까지 두 마을 카드. 가는 12km, 20분. 나는 12km, 환승 2회, 55분">
@@ -637,24 +835,24 @@ td{font-weight:500}
 </section>
 
 <section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
-<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span data-more class="chip" data-r>공책에 옮겨 적어요</span></div>
 <h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
 <div class="board grow">
 <p data-r>① 거리는 <em>km와 분</em></p>
 <p class="st" data-s="1" data-r>② 접근성=<em>시간+환승+비용+보행+이용 가능성</em></p>
 <p class="st" data-s="2" data-r>③ 빨라짐≠<em>고르게 가까워짐</em></p>
 </div>
-<p data-r style="font-size:28px;font-weight:800">처음에 고른 답을 떠올려 봐요. 지금은 어떻게 설명할 수 있나요?</p>
+<p data-more data-r style="font-size:28px;font-weight:800">처음에 고른 답을 떠올려 봐요. 지금은 어떻게 설명할 수 있나요?</p>
 </section>
 
 <section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
-<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초 감상</span></div>
+<div class="top"><span class="badge">마무리 · 노래</span><span data-more class="chip" data-r>60~90초 감상</span></div>
 <h2 data-r="h">도착 시간을 떠올리며 들어요</h2>
-<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><circle cx="150" cy="150" r="50" fill="#fff" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 120v30l22 14" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="150" r="5" style="fill:var(--stamp)"/></g></svg><div><span data-r>뉴진스 · 2023</span><strong data-r>ETA</strong><p data-r>ETA는 ‘도착 예정 시간’을 뜻해요.<br>거리는 그대로인데 도착 시간은 줄어들었어요.</p><p class="find" data-r>🔎 검색어: 뉴진스 ETA</p><a class="btn" href="https://www.youtube.com/watch?v=jOTfBlKSQYY" target="_blank" rel="noopener">공식 M/V 보기 (외부 링크 · 새 창에서 열림)</a></div></div></div><p class="key" data-r>우리 동네에서 서울까지, 30년 전보다 얼마나 빨라졌을까요?</p>
+<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><circle cx="150" cy="150" r="50" fill="#fff" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 120v30l22 14" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="150" cy="150" r="5" style="fill:var(--stamp)"/></g></svg><div><span data-r>뉴진스 · 2023</span><strong data-r>ETA</strong><p data-more data-r>ETA는 ‘도착 예정 시간’을 뜻해요.<br>거리는 그대로인데 도착 시간은 줄어들었어요.</p><p data-more class="find" data-r>🔎 검색어: 뉴진스 ETA</p><a class="btn" href="https://www.youtube.com/watch?v=jOTfBlKSQYY" target="_blank" rel="noopener">공식 M/V 보기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a></div></div></div><p class="key" data-r>우리 동네에서 서울까지, 30년 전보다 얼마나 빨라졌을까요?</p>
 </section>
 
 <section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
-<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>09차시 예고</span></div>
+<div class="top"><span class="badge">다음 시간</span><span data-more class="chip" data-r>09차시 예고</span></div>
 <h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
 <div class="nx grow">
 <div>
@@ -677,7 +875,8 @@ td{font-weight:500}
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 18</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="nav"><output id="num">1 / 18</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<aside id="hgnote" aria-label="설명" hidden></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
 'use strict';
@@ -803,6 +1002,20 @@ $('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
 $('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
 setInterval(()=>end&&tick(),250);tick();
 hideAnswers();render();fit();addEventListener('resize',fit);
+
+/* 설명 단추: 지금 장에서 화면에 내지 않은 설명([data-more])을 옆에 펼친다. 아직 열리지 않은 단계와 가려 둔 답은 넣지 않는다. */
+(()=>{const btn=$('#hginfo'),box=$('#hgnote'),T=e=>(e.dataset.rt||e.textContent).replace(/\s+/g,' ').trim();
+ const list=()=>[...slides[cur].querySelectorAll('[data-more]')].filter(e=>!e.parentElement.closest('[data-more]')&&!e.closest('[hidden],.st:not(.vis)')&&T(e));
+ const head=e=>{const p=e.localName==='span'?e.parentElement.parentElement:e.parentElement;const h=p.classList.contains('slide')?null:p.querySelector(':scope>h3,:scope>b,:scope>strong');return h&&h!==e&&!h.hasAttribute('data-more')?T(h):''};
+ const show=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ const fill=()=>{const l=list();btn.disabled=!l.length;if(!l.length)return show(false);box.textContent='';const t=document.createElement('h3');t.textContent='설명';box.append(t);
+  l.forEach(e=>{const p=document.createElement('p'),h=head(e);if(h){const b=document.createElement('b');b.textContent=h;p.append(b)}
+   const it=e.matches('.can')?[...e.children].map(T):[T(e)];p.append(it.join(e.matches('.can')?' · ':''));[...(e.matches('a')?[e]:e.querySelectorAll('a'))].forEach(a=>{const c=a.cloneNode(true);c.removeAttribute('data-more');p.append(c)});box.append(p)})};
+ let at=cur;const sync=()=>{if(at!==cur){at=cur;show(false)}fill()};
+ btn.onclick=()=>show(box.hidden);
+ new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
+ new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
+ addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
 </script>
 </body>
 </html>
