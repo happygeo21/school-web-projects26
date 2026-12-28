@@ -277,12 +277,210 @@ td{font-weight:500}
 /* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
 @supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<style id="light">
+/* 웹 글꼴을 못 불러올 때: 기본 글꼴을 폭·높이에 맞게 줄여 칸이 넘치지 않게 한다 */
+@font-face{font-family:"HG Sub";src:local("Malgun Gothic"),local("맑은 고딕"),local("Apple SD Gothic Neo"),local("Noto Sans CJK KR");size-adjust:91%;ascent-override:100%;descent-override:28%;line-gap-override:0%}
+@font-face{font-family:"HG Sub Hd";src:local("Malgun Gothic Bold"),local("맑은 고딕 Bold"),local("Apple SD Gothic Neo Bold"),local("Noto Sans CJK KR Bold"),local("Malgun Gothic");size-adjust:86%;ascent-override:96%;descent-override:26%;line-gap-override:0%}
+/* 큰 그림·짧은 글 화면(2026-12-28): 한 장에 제목 하나, 그림 하나, 핵심 한 줄만 둔다. 덜어 낸 설명([data-more])은 지우지 않고 아래 '설명' 단추에 모은다. */
+@media screen{
+:root{--c:var(--main,var(--denim,#2a4f9e));--hd:"Do Hyeon","HG Sub Hd","BM DoHyeon","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+html,body{background:#fff;font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+[data-more]{display:none!important}
+/* 바탕은 흰색, 표지·빈칸·노래만 색 면 */
+.slide{padding:36px 64px 32px}
+.slide:not(.cover):not(.dark):not(.gold),.slide.gold:not(.cover){background:#fff}
+.slide.dark:not(.cover){background:var(--c)}
+#stage .slide.cover:first-of-type{background:var(--c)}
+html:has(.slide.cover.on),html:has(.slide.cover.on) body,html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--c)}
+/* 제목은 크게, 이름표는 글자만 */
+h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song strong,.sg strong,.nx strong,.flip,.tri h3{font-family:var(--hd);font-weight:400!important;letter-spacing:-.01em!important}
+.slide:not(.quiz)>h2{font-size:58px;line-height:1.18;text-wrap:balance}
+.slide:not(.cover) .top{min-height:34px}
+.slide:not(.cover) .badge,.slide.dark:not(.cover) .badge{background:none;padding:0;font-size:25px;font-weight:600;color:var(--c)}
+.slide.dark:not(.cover) .badge{color:#fff;opacity:.85}
+.slide:not(.cover) .chip{font-size:22px}
+/* 표지 */
+.cover h1{font-size:92px;line-height:1.12;text-shadow:none!important}
+.cover .unit{font-size:26px;opacity:.9}
+#stage .cover .badge{outline:0;background:none;color:#fff;padding:0;font-size:26px;font-weight:600;opacity:.9}
+#stage .slide.cover .ask{background:#fff;color:var(--ink);border-radius:14px;box-shadow:none;outline:0;font-weight:500;font-size:36px;line-height:1.36;letter-spacing:-.02em;padding:18px 28px 20px}
+.cover .ask small{color:var(--c);font-weight:600;font-size:24px}
+/* 목표: 두 줄만 크게 */
+.goals{grid-template-columns:1fr!important}
+.goals ol{gap:44px;padding-bottom:40px}
+.goals li{font-size:44px;line-height:1.36;gap:32px;align-items:center;font-weight:500!important}
+.goals li i{width:88px;height:88px;font-size:48px;font-family:var(--hd);font-weight:400;background:var(--c);color:#fff}
+/* 핵심 한 줄 */
+.key{background:var(--soft);color:var(--ink);border-radius:14px;font-weight:600!important;font-size:34px;letter-spacing:-.025em;padding:16px 26px 18px}
+.dark .key{background:rgba(255,255,255,.16);color:#fff}
+.lead{font-size:32px;line-height:1.42}
+/* 카드 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*{box-shadow:none;background:var(--tint);border-radius:18px}
+.pan h3,.card h3{font-size:42px;line-height:1.2}
+.pan .ico{font-size:104px;line-height:1.15}
+.card>i:first-child{font-size:96px;line-height:1.15}
+.pan p,.card p{font-size:29px;line-height:1.42}
+.tw{background:none!important;color:var(--ink)!important;font-weight:500!important;padding:4px 0!important;font-size:30px!important}
+.dark .tw{color:#fff!important}
+.tag{background:none;color:var(--c);padding:0;font-size:24px!important;font-weight:600!important}
+.bub{border-width:0;background:var(--sky);font-weight:500!important}.bub.me{background:var(--c)}
+.flip{border-radius:18px;font-size:44px;box-shadow:none;background:var(--tint)}
+.flip i{font-size:96px}
+.flip .b{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important}
+.flip[aria-pressed=true]{background:var(--c)}
+.fl>div{background:var(--tint)!important;color:var(--ink)!important;border-radius:18px}
+.fl b{color:var(--c)!important;font-size:42px}
+/* 단추 */
+.btn{border-radius:12px;font-weight:600!important;background:var(--c);color:#fff}
+.btn.sub{background:#fff;color:var(--c)}
+.dark .btn{background:#fff;color:var(--c)}
+.vote button{background:var(--tint);border:0;border-radius:14px;font-weight:600!important}
+.vote button[aria-pressed=true]{background:var(--c);color:#fff}
+.pick button{box-shadow:none;background:var(--tint);border-radius:14px}
+.pick button[aria-pressed=true]{background:var(--c)}
+/* 활동 */
+.mission b{background:none;color:var(--c);padding:0;font-size:26px}
+.mission strong{font-size:46px;line-height:1.2}
+.mission p{font-size:28px}
+.steps>*{border-left:0!important}
+/* 타이머 */
+#clock{font-size:230px}
+.phases .now{background:var(--c)}
+/* 빈칸·세 줄 */
+.memo{font-size:66px}
+.memo .blank{border-width:3px;border-radius:14px;font-weight:400}
+.dark .memo .blank,.dark.slide .blank{background:rgba(255,255,255,.14);border-color:#fff}
+.dark.slide .blank.open{background:#fff;color:var(--c)}
+.board{background:none!important;color:var(--ink)!important;border:0;padding:0!important;font-size:56px}
+.board em{color:var(--c)!important}
+/* 문항 */
+.quiz h2{font-family:inherit;font-weight:600}
+.slide:not(.dark) .opts button{box-shadow:none;background:var(--tint);border-radius:12px;font-weight:500!important}
+.opts b{color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide .opts.open .ok{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
+.opts.open .ok *{color:#fff!important}
+.quiz:not(:has(#opts [aria-pressed=true])) #picked,.slide:has(.vote,.chk,.pick):not(:has([aria-pressed=true])) :is(.react,.hint){visibility:hidden}
+/* 노래 */
+.song strong,.sg strong{font-size:76px}
+/* 흰 장에서 어두운 칸 글자색 되돌리기 */
+.slide:not(.dark) .pan.d,.slide:not(.dark) .tri{color:var(--ink)}
+.slide:not(.dark) .pan.d h3,.slide:not(.dark) .pan.d p b{color:var(--c)}
+.pan .bub:not(.me),.card .bub:not(.me){background:#fff}
+.slide.quiz>h2,.quiz .qx h2{font-family:inherit!important;font-weight:600!important;letter-spacing:-.03em}
+.slide:not(:has(>.grow))>.key:last-child{margin-top:auto!important}
+.fl>div{text-align:center;align-items:center}
+.pan:not(:has(.ico,svg,i))>p{font-size:33px}
+/* 활동: 재료 그림과 단계 이름만, 할 일은 타이머 장에 한 단계씩 크게 나온다 */
+.mission svg{flex:1;height:auto;min-height:0;max-height:250px;margin:16px 0 4px}
+#act .steps b{font-size:34px;color:var(--c)}
+.steps>:has(>[data-more]) b{font-size:38px}
+.pan:has(>.ico),.pan:has(>h3+[data-more]:last-child):has(>svg),.card:has(>h3+[data-more]:last-child):has(>svg,>i){align-items:center;text-align:center;justify-content:center}
+.pan:has(>h3+[data-more]:last-child)>svg,.card:has(>h3+[data-more]:last-child)>svg{flex:1 1 auto;height:auto;min-height:0;max-height:330px}
+.fl b{font-size:52px}.fl:has(>div~div~div~div) b{font-size:42px}
+.pick:has(+.hint) button{padding:18px 12px 20px;font-size:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}.pick:has(+.hint) button i{font-size:88px}
+.slide:not(:has(>.grow,>svg))>.pick:has(+.hint){flex:1 1 auto!important;max-height:330px;grid-auto-rows:1fr}
+/* 앱·노래 */
+.slide#app svg.fig{height:auto}
+#app .lr{grid-template-columns:640px 1fr;align-items:center}
+#app .lr svg{width:100%;height:auto}
+#app .lr h3,#app .lr strong{font-size:48px}
+.dark .sg{background:none;padding-left:0;padding-right:0}
+.sg.one,.song{grid-template-columns:320px 1fr}
+.song svg,.sg.one svg{width:310px;height:310px}
+.nextup{background:#fff;border-radius:14px}
+.nextup small{color:var(--c);font-weight:600;font-size:25px}.nextup b{font-weight:500;font-size:36px;letter-spacing:-.025em}
+/* 작은 글씨는 본문 글꼴로 또렷하게 */
+.flip small,.vote small,.pick small,.pan h3 small,.card h3 small,.fl b small,.mission strong small{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important;letter-spacing:-.02em}
+.flip small{font-size:28px;color:inherit;opacity:.85}
+/* 어두운 칸을 옅은 칸으로 */
+.slide:not(.dark) :is(.cols3>div,.zl p,.wrap li,.bins>div){background:var(--tint);color:var(--ink);border:0;border-radius:18px}
+.slide:not(.dark) :is(.cols3 h3,.zl b,.who b,.bins h3){color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide:not(.dark) .cols3 .ex{border-top-color:#fff}
+.wrap li{font-weight:500;font-size:38px;padding:20px 32px;font-family:inherit}
+.wrap{gap:18px;margin-top:30px}
+/* 그림 없이 고르기만 하는 장은 단추를 크게 */
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{flex:1 1 auto!important;max-height:430px;grid-auto-rows:1fr}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote button{min-height:0;font-size:50px;font-family:var(--hd);font-weight:400!important}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote small{font-size:28px;margin-top:12px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{margin-top:44px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.react{font-size:36px;margin-top:26px}
+/* 표지: 제목이 세 줄이면 조금 줄인다 */
+.cover h1:has(br~br){font-size:76px}
+/* 칸은 화면 높이를 채우고, 글만 있는 칸은 가운데에 크게 */
+.slide>.two,.slide>.grid{flex:1 1 auto!important}
+:is(.two,.grid,.lr)+.key{margin-top:16px!important}
+.slide>:is(.two,.grid,.lr):not(.grow):not(.act):has(~.key:last-child){margin-bottom:16px}
+.slide>.fl:not(.grow){margin-top:auto!important;margin-bottom:auto!important}
+.fl>div{display:flex!important;flex-direction:column;justify-content:center;gap:12px}
+.slide:not(:has(>svg,>.two,>.grid))>.fl:not(.grow)>div{min-height:290px!important}
+.fl>div>span{font-size:32px!important;font-weight:500;line-height:1.4}
+.slide>svg.fig{margin-top:auto!important;margin-bottom:auto!important}
+.slide>.lr:not(.grow):not(.act){flex:1 1 auto!important;align-content:center;align-items:center}
+.lr>.steps{display:flex!important;flex-direction:column;gap:14px!important;align-self:stretch}
+.lr:not(.grow)>.steps>*{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:10px 26px 12px}
+.steps b+span{font-size:28px;font-weight:500;line-height:1.36;margin-top:2px}
+.grow .steps b+span,.grow.steps b+span{font-size:26px;line-height:1.3;margin-top:0}
+.lr.grow>.steps b{font-size:32px!important;font-family:var(--hd);font-weight:400!important;line-height:1.15}
+.lr.grow>.steps:not(:has(b+span:not([data-more]))) b{font-size:40px!important}
+.lr:not(.grow)>.steps b{font-size:36px;font-family:var(--hd);font-weight:400!important;line-height:1.2}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)){justify-content:center}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) h3{font-size:46px!important}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) p{font-size:33px!important;margin-top:8px!important}
+/* 개념 네 칸 */
+.layer{background:var(--tint)!important;border:0!important;border-radius:18px;padding:18px 30px!important;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.layer .lv{background:none!important;color:var(--c)!important;padding:0!important;font-size:24px;font-weight:600;align-self:flex-start}
+.layer h3{font-family:var(--hd);font-weight:400!important;font-size:46px;line-height:1.2}
+.layer p{font-size:28px;font-weight:500;line-height:1.4}
+#app .g .pan{justify-content:center!important;align-items:center;text-align:center;gap:34px!important}
+#app .two .pan{justify-content:center;gap:26px!important}#app .two .pan .btn{margin-top:0!important}
+#app .two .pan svg{border-radius:12px}
+.slide:not(.quiz)>:not(.top,h2,.abs,[data-more],.st.hint):has(+:is(.key,.end,.nextup,.plan,.first,.pairs)),.slide:not(.quiz)>:not(.top,h2,.abs,[data-more]):has(+[data-more]+:is(.key,.end,.nextup,.plan,.first,.pairs)){margin-bottom:14px}
+.pan .vote button{background:#fff}.pan .vote button[aria-pressed=true]{background:var(--c)}
+.vote button{color:var(--ink)!important}.vote button[aria-pressed=true]{color:#fff!important}
+.dark .vote button:not([aria-pressed=true]){color:var(--ink)!important}
+.tl>.ar{align-self:center}
+#app .g .pan h3{font-size:42px!important}#app .g .pan .btn{align-self:center;font-size:32px!important}
+.chk button{background:var(--tint)!important;color:var(--ink)!important;border:0!important;border-radius:14px;box-shadow:none;font-weight:600!important}
+.chk button[aria-pressed=true]{background:var(--c)!important;color:#fff!important}
+:is(.card.m,.card.r,.card.s) .btn{background:#fff;color:var(--c)}
+.lr:not(.grow):has(.vote){grid-template-columns:640px 1fr!important}
+.lr:not(.grow):has(.vote)>svg{width:100%!important;height:auto!important}
+.lr:not(.grow) .vote button{min-height:100px;font-size:34px}
+.mission svg{transform:scale(1.1)}
+#song :is(.song,.sg.one)>svg{width:310px!important;height:310px!important}
+#song>.song{margin-top:auto!important;margin-bottom:auto!important}
+/* 아래 막대 */
+#dock{box-shadow:none;border-top:1px solid var(--tint)}
+#seam em{background:var(--c)}#seam .now b{color:var(--c)}
+#nav button{background:var(--tint);color:var(--c)}
+#hginfo{padding:0 calc(16px*var(--dk));white-space:nowrap}
+#hginfo[aria-expanded=true]{background:var(--c);color:#fff}
+/* 설명 창 */
+#hgnote{position:fixed;z-index:4;right:0;top:0;bottom:calc(64px*var(--dk));width:min(560px,46vw);overflow-y:auto;background:#fff;color:var(--ink);padding:32px 34px 40px;box-shadow:-12px 0 40px rgba(20,30,60,.16)}
+#hgnote h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c);margin-bottom:14px}
+#hgnote p{font-size:21px;line-height:1.6;margin:0 0 14px;overflow-wrap:anywhere}
+#hgnote b{display:block;font-weight:600;color:var(--c)}
+.tall #hgnote{width:auto;left:0;bottom:104px;top:auto;max-height:62vh;padding:22px 20px 26px;border-radius:20px 20px 0 0}
+.tall #hgnote p{font-size:18px}
+#read strong{font-family:var(--hd);font-weight:400;font-size:28px}
+#read p{font-weight:500}
+}
+:is(.card.m,.card.r,.card.s) .pop{color:#fff!important}
+.slide:not(.dark) .react{color:var(--c)!important}
+#hgnote *{max-width:100%;min-width:0}#hgnote a{overflow-wrap:anywhere;white-space:normal}#hgnote table{table-layout:fixed;width:100%;font-size:18px;white-space:normal}#hgnote :is(td,th){white-space:normal!important;font-size:18px!important;padding:8px!important}
+/* 이 차시만 */
+@media screen{
+#act .steps b{font-size:28px!important;white-space:nowrap}
+}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
 
 <section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
-<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐04-01]<br>[12한탐04-02]</span></div>
+<div class="top"><span class="badge">오늘의 수업</span><span data-more class="chip" data-r>성취기준 [12한탐04-01]<br>[12한탐04-02]</span></div>
 <p class="unit" data-r>Ⅳ. 환경과 지속가능성 탐구 · 32차시</p>
 <h1 data-r="h">보전할 국토,<br>개발할 국토</h1>
 <p class="ask" data-r><small>오늘의 질문</small> 갯벌 개발과 보전은<br>함께 갈 수 있을까?</p>
@@ -291,52 +489,52 @@ td{font-weight:500}
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r hidden>세계유산의 탁월한 보편적 가치와 등재 기준으로 경관을 추천하고, 갯벌 개발안의 편익·손실과 복원·이용 조건을 견준다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>등재 기준과 증거를 들어 경관을 추천해요.</span></li><li><i>2</i><span data-r>갯벌 개발안의 편익과 손실, 조건을 견줘요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>세계유산이 된 까닭 말하기</button><button>개발안의 편익·손실 찾기</button><button>조건을 붙여 이용안 쓰기</button></div></div><p class="src" data-r hidden>성취기준 [12한탐04-01] 세계 자연유산의 탁월한 보편적 가치와 등재 기준 파악<br>[12한탐04-02] 지표면 변화 사례를 통해 개발과 보전·복원을 판단</p>
+<p class="gloss" data-r hidden>세계유산의 탁월한 보편적 가치와 등재 기준으로 경관을 추천하고, 갯벌 개발안의 편익·손실과 복원·이용 조건을 견준다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>등재 기준과 증거를 들어 경관을 추천해요.</span></li><li><i>2</i><span data-r>갯벌 개발안의 편익과 손실, 조건을 견줘요.</span></li></ol><div data-more class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>세계유산이 된 까닭 말하기</button><button>개발안의 편익·손실 찾기</button><button>조건을 붙여 이용안 쓰기</button></div></div><p class="src" data-r hidden>성취기준 [12한탐04-01] 세계 자연유산의 탁월한 보편적 가치와 등재 기준 파악<br>[12한탐04-02] 지표면 변화 사례를 통해 개발과 보전·복원을 판단</p>
 </section>
-<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
-<div class="top"><span class="badge">도입 · 의견 나누기</span><span class="chip" data-r>손가락으로 1개씩 꼽아 봐요</span></div>
+<section class="slide" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
+<div class="top"><span class="badge">도입 · 의견 나누기</span><span data-more class="chip" data-r>손가락으로 1개씩 꼽아 봐요</span></div>
 <h2 data-r="h">바다를 메우면 생기는 것, 사라지는 것은?</h2>
 <div class="lr grow v3w" style="--l:430px"><svg class="fig" viewBox="0 0 430 300" width="430" height="300" role="img" aria-label="갯벌 한쪽을 흙으로 메운 땅에 건물이 서 있고, 다른 쪽에는 새와 게가 있다" data-r data-rt="그림: 갯벌 한쪽을 흙으로 메운 땅에 건물이 서 있고, 다른 쪽에는 새와 게가 있다"><rect x="0" y="0" width="430" height="300" rx="0" style="fill:#bfe3e0"/><path d="M0 116q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 150Q108 124 215 146T430 136V300H0z" style="fill:#b08a63"/><path d="M60 300Q129 232 95 195T155 142" fill="none" style="stroke:#8cc9c4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(330 150) scale(0.9)"><rect x="-35.0" y="-120" width="70" height="120" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-23.5" y="-108" width="12" height="14" style="fill:#ffe08a"/><rect x="-23.5" y="-56" width="12" height="14" style="fill:#ffe08a"/><rect x="-23.5" y="-30" width="12" height="14" style="fill:#ffe08a"/><rect x="11.5" y="-108" width="12" height="14" style="fill:#ffe08a"/><rect x="11.5" y="-82" width="12" height="14" style="fill:#ffe08a"/><rect x="11.5" y="-30" width="12" height="14" style="fill:#ffe08a"/></g><path d="M280 142H400V300H280z" class="k" style="fill:#c9b79c"/><g transform="translate(90 250) scale(1)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g><g transform="translate(200 280) scale(0.9)"><path d="M-24 0l-14 10M-26-8l-18 2M24 0l14 10M26-8l18 2" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-8" rx="28" ry="18" class="k" style="fill:#e0673a"/><circle cx="-9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="-9" cy="-30" r="2" style="fill:#222"/><circle cx="9" cy="-30" r="2" style="fill:#222"/><circle cx="-42" cy="-22" r="9" class="k" style="fill:#e0673a"/><circle cx="42" cy="-22" r="9" class="k" style="fill:#e0673a"/><path d="M-8-6q8 7 16 0" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div><div class="g c2" style="flex:1;gap:20px"><div style="display:flex;flex-direction:column;gap:14px;justify-content:center"><p data-r style="font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.03em">＋ 생기는 것</p><div class="vote" data-out="v1" data-def="왼쪽과 오른쪽에서 하나씩 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 땅을 꼽았군요. 사라지는 것도 골라요.">🏭 새 땅</button><button data-t="오! 시설을 꼽았군요. 사라지는 것도 골라요.">🏨 새 시설</button></div></div><div style="display:flex;flex-direction:column;gap:14px;justify-content:center"><p data-r style="font-size:34px;font-weight:800;line-height:1.36;letter-spacing:-.03em">－ 사라지는 것</p><div class="vote" data-out="v1" data-def="왼쪽과 오른쪽에서 하나씩 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 생물을 꼽았군요. 까닭은 몇 장 뒤에!">🦀 생물의 집</button><button data-t="오! 어업을 꼽았군요. 까닭은 몇 장 뒤에!">🧺 어업의 터전</button></div></div></div></div></div><p class="react" id="v1" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><p class="key st" data-s="1" data-r>둘 다 함께 보아야 판단할 수 있어요</p>
 </section>
 <section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
 <div class="top"><span class="badge">도입 앱(선택)</span></div>
 <h2 data-r="h">두 앱 중 어느 쪽이 궁금한가요?</h2>
-<div class="g c2 grow"><div class="pan" style="justify-content:space-between;padding:10px 20px 14px;gap:4px"><h3 data-r style="font-size:31px">🦀 「진흙땅도 세계유산이 될까?」</h3><p data-r style="font-size:25px;line-height:1.28">갯벌을 세계유산으로 추천할 근거 카드 3장을 고르고 갯벌과 제주가 뽑힌 까닭을 견주며 탁월한 보편적 가치와 완전성을 여는 도입 앱.</p><a class="btn" style="font-size:27px" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-01" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div><div class="pan" style="justify-content:space-between;padding:10px 20px 14px;gap:4px"><h3 data-r style="font-size:31px">🐟 「물이 맑아지면 하천도 회복된 걸까?」</h3><p data-r style="font-size:25px;line-height:1.28">공사 세 가지를 골라 10년을 지켜보며, 물이 맑아지는 것과 물고기가 돌아오는 것이 왜 다른지 찾아 수질 개선과 생태 복원을 구분하는 도입 앱.</p><a class="btn" style="font-size:27px" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-02" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="key" data-r style="font-size:31px;padding:7px 24px 9px">두 앱 중 하나만 사용합니다.</p><p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+<div class="g c2 grow"><div class="pan" style="justify-content:space-between;padding:10px 20px 14px;gap:4px"><h3 data-r style="font-size:31px">🦀 「진흙땅도 세계유산이 될까?」</h3><p data-more data-r style="font-size:25px;line-height:1.28">갯벌을 세계유산으로 추천할 근거 카드 3장을 고르고 갯벌과 제주가 뽑힌 까닭을 견주며 탁월한 보편적 가치와 완전성을 여는 도입 앱.</p><a class="btn" style="font-size:27px" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-01" target="_blank" rel="noopener">앱 열기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a></div><div class="pan" style="justify-content:space-between;padding:10px 20px 14px;gap:4px"><h3 data-r style="font-size:31px">🐟 「물이 맑아지면 하천도 회복된 걸까?」</h3><p data-more data-r style="font-size:25px;line-height:1.28">공사 세 가지를 골라 10년을 지켜보며, 물이 맑아지는 것과 물고기가 돌아오는 것이 왜 다른지 찾아 수질 개선과 생태 복원을 구분하는 도입 앱.</p><a class="btn" style="font-size:27px" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-02" target="_blank" rel="noopener">앱 열기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a></div></div><p class="key" data-r style="font-size:31px;padding:7px 24px 9px">두 앱 중 하나만 사용합니다.</p><p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
 </section>
-<section class="slide dark" id="meme" data-steps="3" data-act="0" aria-label="도입 · 갯벌 자기소개">
-<div class="top"><span class="badge">도입 · 갯벌 자기소개</span><span class="chip" data-r>소리 내어 읽어 봐요</span></div>
+<section class="slide" id="meme" data-steps="3" data-act="0" aria-label="도입 · 갯벌 자기소개">
+<div class="top"><span class="badge">도입 · 갯벌 자기소개</span><span data-more class="chip" data-r>소리 내어 읽어 봐요</span></div>
 <h2 data-r="h">갯벌이 자기소개를 한다면?</h2>
 <div class="lr grow" style="--l:430px"><svg class="fig" viewBox="0 0 430 372" width="430" height="372" role="img" aria-label="웃는 얼굴을 한 갯벌 위에 게와 새가 있다" data-r data-rt="그림: 웃는 얼굴을 한 갯벌 위에 게와 새가 있다"><rect x="0" y="0" width="430" height="372" rx="0" style="fill:#bfe3e0"/><path d="M0 96q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0q21.5-10 43.0 0t43.0 0" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 130Q108 104 215 126T430 116V372H0z" style="fill:#b08a63"/><path d="M60 372Q129 263 95 203T155 122" fill="none" style="stroke:#8cc9c4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="150" cy="250" r="8" style="fill:#24150b"/><circle cx="230" cy="250" r="8" style="fill:#24150b"/><path d="M160 284q30 26 60 0" fill="none" style="stroke:#24150b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(340 320) scale(1.1)"><path d="M-24 0l-14 10M-26-8l-18 2M24 0l14 10M26-8l18 2" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-8" rx="28" ry="18" class="k" style="fill:#e0673a"/><circle cx="-9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="-9" cy="-30" r="2" style="fill:#222"/><circle cx="9" cy="-30" r="2" style="fill:#222"/><circle cx="-42" cy="-22" r="9" class="k" style="fill:#e0673a"/><circle cx="42" cy="-22" r="9" class="k" style="fill:#e0673a"/><path d="M-8-6q8 7 16 0" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(330 110) scale(0.9)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g><g transform="translate(70 350) scale(1)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g></svg><div class="pan" style="justify-content:space-evenly;padding:12px 30px"><p class="bub" data-r style="font-size:42px!important">“빈 땅 아님, 영업 중!”</p><p class="st" data-s="1" data-r style="font-size:31px"><b>🦀 생물 서식지</b> 조개·게·새가 살아요</p><p class="st" data-s="2" data-r style="font-size:31px"><b>💧 정화</b> 오염 물질을 걸러 줘요</p><p class="st" data-s="3" data-r style="font-size:31px"><b>🌊 재해 완충</b> 큰 파도의 힘을 줄여 줘요</p></div></div><p class="key st" data-s="3" data-r>갯벌은 비어 있지 않고, 하는 일이 많아요</p>
 </section>
 <section class="slide" id="c1" data-steps="2" data-act="1" aria-label="핵심 1 · 세계유산">
-<div class="top"><span class="badge">핵심 1 · 세계유산</span><span class="chip" data-r>질문을 바꿔 봐요</span></div>
+<div class="top"><span class="badge">핵심 1 · 세계유산</span><span data-more class="chip" data-r>질문을 바꿔 봐요</span></div>
 <h2 data-r="h">세계유산은 무엇을 보고 정할까요?</h2>
-<div class="g c2 grow"><div class="pan mid"><span class="ico">🔍</span><h3 data-r>“세계에 드문가?”</h3><p data-r>이 질문만으로는 모자라요</p></div><div class="pan mid st" data-s="1"><span class="ico">🌏</span><h3 data-r>“인류 전체에 중요한가?”</h3><p data-r>나라를 넘어 지금과 앞으로의 모두에게 중요한지 물어요</p></div></div><p class="gloss" data-r><b>세계유산</b> = 탁월한 보편적 가치를 인정받아 인류가 함께 지키는 유산</p><p class="gloss" data-r><b>탁월한 보편적 가치(OUV, Outstanding Universal Value)</b> = 국경을 넘어 인류 모두에게 중요한 가치</p><p class="key st" data-s="2" data-r style="font-size:34px">한 지역의 자랑을 넘어, 모두에게 중요한 까닭을 찾아요</p>
+<div class="g c2 grow"><div class="pan mid"><span class="ico">🔍</span><h3 data-r>“세계에 드문가?”</h3><p data-r>이 질문만으로는 모자라요</p></div><div class="pan mid st" data-s="1"><span class="ico">🌏</span><h3 data-r>“인류 전체에 중요한가?”</h3><p data-r>나라를 넘어 지금과 앞으로의 모두에게 중요한지 물어요</p></div></div><p data-more class="gloss" data-r><b>세계유산</b> = 탁월한 보편적 가치를 인정받아 인류가 함께 지키는 유산</p><p data-more class="gloss" data-r><b>탁월한 보편적 가치(OUV, Outstanding Universal Value)</b> = 국경을 넘어 인류 모두에게 중요한 가치</p><p class="key st" data-s="2" data-r style="font-size:34px">한 지역의 자랑을 넘어, 모두에게 중요한 까닭을 찾아요</p>
 </section>
-<section class="slide dark" id="c2" data-steps="1" data-act="1" aria-label="핵심 2 · 우리나라의 세계 자연유산">
+<section class="slide" id="c2" data-steps="1" data-act="1" aria-label="핵심 2 · 우리나라의 세계 자연유산">
 <div class="top"><span class="badge">핵심 2 · 우리나라의 세계 자연유산</span><span class="chip" data-r>[개념 도식] 교과서 사진과 함께 봐요</span></div>
 <h2 data-r="h">두 곳은 어떤 점을 인정받았을까요?</h2>
-<div class="g c2 grow"><div class="pan" style="padding:12px 18px;gap:6px"><svg class="fig" viewBox="0 0 529 236" width="529" height="236" role="img" aria-label="[개념 도식] 화산과 땅속 용암 동굴" data-r data-rt="그림: [개념 도식] 화산과 땅속 용암 동굴"><rect x="0" y="0" width="529" height="236" rx="0" style="fill:#bfe3e0"/><path d="M0 166L159 62Q190 78 222 62L413 166z" class="k" style="fill:#4f8a5b"/><rect x="0" y="164" width="529" height="72" rx="0" style="fill:#5a4a42"/><path d="M264 236V212a50 34 0 0 1 100 0V236z" class="k" style="fill:#20140f"/><path d="M278 202v12M304 182v16M330 184v14" fill="none" style="stroke:#b08a63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 data-r style="font-size:32px">제주 화산섬과 용암 동굴</h3><p data-r style="font-size:28px">2007 등재 · <b>자연미(ⅶ) · 지질(ⅷ)</b></p></div><div class="pan st" data-s="1" style="padding:12px 18px;gap:6px"><svg class="fig" viewBox="0 0 529 236" width="529" height="236" role="img" aria-label="[개념 도식] 갯벌 위의 철새와 게" data-r data-rt="그림: [개념 도식] 갯벌 위의 철새와 게"><rect x="0" y="0" width="529" height="236" rx="0" style="fill:#bfe3e0"/><path d="M0 76q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 110Q132 84 264 106T529 96V236H0z" style="fill:#b08a63"/><path d="M74 236Q159 179 116 148T190 102" fill="none" style="stroke:#8cc9c4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(330 206) scale(0.9)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g><g transform="translate(430 212) scale(0.9)"><path d="M-24 0l-14 10M-26-8l-18 2M24 0l14 10M26-8l18 2" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-8" rx="28" ry="18" class="k" style="fill:#e0673a"/><circle cx="-9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="-9" cy="-30" r="2" style="fill:#222"/><circle cx="9" cy="-30" r="2" style="fill:#222"/><circle cx="-42" cy="-22" r="9" class="k" style="fill:#e0673a"/><circle cx="42" cy="-22" r="9" class="k" style="fill:#e0673a"/><path d="M-8-6q8 7 16 0" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(250 56) scale(0.7)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g><g transform="translate(440 50) scale(0.6)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g></svg><h3 data-r style="font-size:32px">한국의 갯벌</h3><p data-r style="font-size:28px">2021 등재·2026 확대<br><b>생물다양성·멸종위기 철새 서식지(ⅹ)</b></p></div></div><p class="gloss" data-r><b>등재 기준</b> = 세계유산 목록에 올릴 때 따지는 기준 · <b>생물다양성</b> = 여러 생물이 어울려 사는 정도</p>
+<div class="g c2 grow"><div class="pan" style="padding:12px 18px;gap:6px"><svg class="fig" viewBox="0 0 529 236" width="529" height="236" role="img" aria-label="[개념 도식] 화산과 땅속 용암 동굴" data-r data-rt="그림: [개념 도식] 화산과 땅속 용암 동굴"><rect x="0" y="0" width="529" height="236" rx="0" style="fill:#bfe3e0"/><path d="M0 166L159 62Q190 78 222 62L413 166z" class="k" style="fill:#4f8a5b"/><rect x="0" y="164" width="529" height="72" rx="0" style="fill:#5a4a42"/><path d="M264 236V212a50 34 0 0 1 100 0V236z" class="k" style="fill:#20140f"/><path d="M278 202v12M304 182v16M330 184v14" fill="none" style="stroke:#b08a63" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 data-r style="font-size:32px">제주 화산섬과 용암 동굴</h3><p data-r style="font-size:28px">2007 등재 · <b>자연미(ⅶ) · 지질(ⅷ)</b></p></div><div class="pan st" data-s="1" style="padding:12px 18px;gap:6px"><svg class="fig" viewBox="0 0 529 236" width="529" height="236" role="img" aria-label="[개념 도식] 갯벌 위의 철새와 게" data-r data-rt="그림: [개념 도식] 갯벌 위의 철새와 게"><rect x="0" y="0" width="529" height="236" rx="0" style="fill:#bfe3e0"/><path d="M0 76q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0q22.0-10 44.1 0t44.1 0" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 110Q132 84 264 106T529 96V236H0z" style="fill:#b08a63"/><path d="M74 236Q159 179 116 148T190 102" fill="none" style="stroke:#8cc9c4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(330 206) scale(0.9)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g><g transform="translate(430 212) scale(0.9)"><path d="M-24 0l-14 10M-26-8l-18 2M24 0l14 10M26-8l18 2" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-8" rx="28" ry="18" class="k" style="fill:#e0673a"/><circle cx="-9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="9" cy="-30" r="6" class="k" style="fill:#fff"/><circle cx="-9" cy="-30" r="2" style="fill:#222"/><circle cx="9" cy="-30" r="2" style="fill:#222"/><circle cx="-42" cy="-22" r="9" class="k" style="fill:#e0673a"/><circle cx="42" cy="-22" r="9" class="k" style="fill:#e0673a"/><path d="M-8-6q8 7 16 0" fill="none" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(250 56) scale(0.7)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g><g transform="translate(440 50) scale(0.6)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g></svg><h3 data-r style="font-size:32px">한국의 갯벌</h3><p data-r style="font-size:28px">2021 등재·2026 확대<br><b>생물다양성·멸종위기 철새 서식지(ⅹ)</b></p></div></div><p data-more class="gloss" data-r><b>등재 기준</b> = 세계유산 목록에 올릴 때 따지는 기준 · <b>생물다양성</b> = 여러 생물이 어울려 사는 정도</p>
 </section>
 <section class="slide" id="c3" data-steps="3" data-act="1" aria-label="핵심 3 · 추천의 근거">
 <div class="top"><span class="badge">핵심 3 · 추천의 근거</span><span class="chip" data-r>[개념 도식] 화살표를 따라가요</span></div>
 <h2 data-r="h">경관을 추천하려면 무엇을 말해야 할까요?</h2>
-<div class="fl grow" style="grid-template-columns:1fr 46px 1fr 46px 1fr 46px 1fr"><div class=""><b data-r>경관</b><p data-r>어떤 곳인가요?</p></div><i>→</i><div class="st" data-s="1"><b data-r>등재 기준·<br>가치 증거</b><p data-r>어느 기준에 맞고 증거는 무엇인가요?</p></div><i>→</i><div class="st" data-s="2"><b data-r>보전 상태</b><p data-r>제 모습이 잘 지켜지고 있나요?</p></div><i>→</i><div class="st" data-s="3"><b data-r>추천</b><p data-r>인류 전체에 중요한 까닭을 써요</p></div></div><p class="gloss" data-r><b>보전</b> = 가치가 사라지지 않게 지키고 돌보는 일</p><p class="key st" data-s="3" data-r>멋지다는 느낌보다 기준과 증거, 보전 상태!</p>
+<div class="fl grow" style="grid-template-columns:1fr 46px 1fr 46px 1fr 46px 1fr"><div class=""><b data-r>경관</b><p data-r>어떤 곳인가요?</p></div><i>→</i><div class="st" data-s="1"><b data-r>등재 기준·<br>가치 증거</b><p data-r>어느 기준에 맞고 증거는 무엇인가요?</p></div><i>→</i><div class="st" data-s="2"><b data-r>보전 상태</b><p data-r>제 모습이 잘 지켜지고 있나요?</p></div><i>→</i><div class="st" data-s="3"><b data-r>추천</b><p data-r>인류 전체에 중요한 까닭을 써요</p></div></div><p data-more class="gloss" data-r><b>보전</b> = 가치가 사라지지 않게 지키고 돌보는 일</p><p class="key st" data-s="3" data-r>멋지다는 느낌보다 기준과 증거, 보전 상태!</p>
 </section>
-<section class="slide dark" id="c4" data-steps="3" data-act="1" aria-label="핵심 4 · 개발 전후와 복원">
+<section class="slide" id="c4" data-steps="3" data-act="1" aria-label="핵심 4 · 개발 전후와 복원">
 <div class="top"><span class="badge">핵심 4 · 개발 전후와 복원</span><span class="chip" data-r>[가상 도식] 교과서의 세종 개발 전후 사진도 견줘 봐요</span></div>
 <h2 data-r="h">개발 뒤에 무엇이 달라졌을까요?</h2>
-<div class="g c3 grow"><div class="" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 산 두 개와 굽이치는 하천" data-r data-rt="그림: [가상 도식] 산 두 개와 굽이치는 하천"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#dff0ee"/><path d="M0 190L90 60 170 190z" class="k" style="fill:#5f9a62"/><path d="M120 190L230 40 364 190z" class="k" style="fill:#4f8a5b"/><rect x="0" y="186" width="364" height="46" rx="0" style="fill:#a9c98a"/><path d="M150 232Q210 214 190 200T240 176" fill="none" style="stroke:#6bb8d6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 206) scale(0.6)"><rect x="-6" y="-24" width="12" height="24" rx="0" class="k" style="fill:#7a4a24"/><path d="M-30-20L0-84 30-20z" class="k" style="fill:#3f8f4e"/></g><g transform="translate(320 210) scale(0.6)"><rect x="-6" y="-24" width="12" height="24" rx="0" class="k" style="fill:#7a4a24"/><path d="M-30-20L0-84 30-20z" class="k" style="fill:#3f8f4e"/></g></svg><p class="tw" data-r style="text-align:center">개발 전</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">이어진 산지, 굽은 하천</p></div><div class="st" data-s="1" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 깎인 산지와 곧게 편 하천, 들어선 건물" data-r data-rt="그림: [가상 도식] 깎인 산지와 곧게 편 하천, 들어선 건물"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#dff0ee"/><path d="M0 190L60 110 120 190z" class="k" style="fill:#5f9a62"/><rect x="0" y="186" width="364" height="46" rx="0" style="fill:#cfc4b2"/><path d="M10 218H354" fill="none" style="stroke:#6bb8d6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(160 190) scale(1)"><rect x="-23.0" y="-90" width="46" height="90" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-17.5" y="-78" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-78" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-52" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(220 190) scale(1)"><rect x="-26.0" y="-124" width="52" height="124" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-19.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="-19.0" y="-60" width="12" height="14" style="fill:#ffe08a"/><rect x="-19.0" y="-34" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-86" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-34" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(282 190) scale(1)"><rect x="-23.0" y="-80" width="46" height="80" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-17.5" y="-68" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-68" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-42" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(334 190) scale(1)"><rect x="-20.0" y="-104" width="40" height="104" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-16.0" y="-92" width="12" height="14" style="fill:#ffe08a"/><rect x="-16.0" y="-40" width="12" height="14" style="fill:#ffe08a"/><rect x="4.0" y="-92" width="12" height="14" style="fill:#ffe08a"/><rect x="4.0" y="-66" width="12" height="14" style="fill:#ffe08a"/></g></svg><p class="tw" data-r style="text-align:center">개발 후</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">깎인 산지, 곧아진 하천</p></div><div class="st" data-s="2" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 둑을 열어 바닷물이 다시 드나드는 해안과 새" data-r data-rt="그림: [가상 도식] 둑을 열어 바닷물이 다시 드나드는 해안과 새"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#bfe3e0"/><path d="M0 150Q120 126 200 150T364 140V232H0z" style="fill:#b08a63"/><path d="M60 232Q110 190 90 170T140 140" fill="none" style="stroke:#8cc9c4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 226V130M230 226V130" fill="none" style="stroke:#8a5a34" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 186L280 186" fill="none" style="stroke:#a03d10" stroke-width="9" stroke-linecap="round"/><path d="M300 186L280 201 280 171z" style="fill:#a03d10"/><g transform="translate(320 150) scale(0.62)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g><g transform="translate(60 120) scale(0.5)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g></svg><p class="tw" data-r style="text-align:center">해안 복원</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">막힌 물길을 다시 열어요</p></div></div><p class="gloss" data-r><b>복원</b> = 망가진 곳을 본래 모습과 기능에 가깝게 되돌리는 일</p><p class="key st" data-s="3" data-r style="font-size:34px">달라진 것과 되돌리는 데 드는 노력까지 함께 봐요</p>
+<div class="g c3 grow"><div class="" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 산 두 개와 굽이치는 하천" data-r data-rt="그림: [가상 도식] 산 두 개와 굽이치는 하천"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#dff0ee"/><path d="M0 190L90 60 170 190z" class="k" style="fill:#5f9a62"/><path d="M120 190L230 40 364 190z" class="k" style="fill:#4f8a5b"/><rect x="0" y="186" width="364" height="46" rx="0" style="fill:#a9c98a"/><path d="M150 232Q210 214 190 200T240 176" fill="none" style="stroke:#6bb8d6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 206) scale(0.6)"><rect x="-6" y="-24" width="12" height="24" rx="0" class="k" style="fill:#7a4a24"/><path d="M-30-20L0-84 30-20z" class="k" style="fill:#3f8f4e"/></g><g transform="translate(320 210) scale(0.6)"><rect x="-6" y="-24" width="12" height="24" rx="0" class="k" style="fill:#7a4a24"/><path d="M-30-20L0-84 30-20z" class="k" style="fill:#3f8f4e"/></g></svg><p data-more class="tw" data-r style="text-align:center">개발 전</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">이어진 산지, 굽은 하천</p></div><div class="st" data-s="1" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 깎인 산지와 곧게 편 하천, 들어선 건물" data-r data-rt="그림: [가상 도식] 깎인 산지와 곧게 편 하천, 들어선 건물"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#dff0ee"/><path d="M0 190L60 110 120 190z" class="k" style="fill:#5f9a62"/><rect x="0" y="186" width="364" height="46" rx="0" style="fill:#cfc4b2"/><path d="M10 218H354" fill="none" style="stroke:#6bb8d6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(160 190) scale(1)"><rect x="-23.0" y="-90" width="46" height="90" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-17.5" y="-78" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-78" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-52" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(220 190) scale(1)"><rect x="-26.0" y="-124" width="52" height="124" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-19.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="-19.0" y="-60" width="12" height="14" style="fill:#ffe08a"/><rect x="-19.0" y="-34" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-86" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-34" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(282 190) scale(1)"><rect x="-23.0" y="-80" width="46" height="80" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-17.5" y="-68" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-68" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-42" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(334 190) scale(1)"><rect x="-20.0" y="-104" width="40" height="104" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-16.0" y="-92" width="12" height="14" style="fill:#ffe08a"/><rect x="-16.0" y="-40" width="12" height="14" style="fill:#ffe08a"/><rect x="4.0" y="-92" width="12" height="14" style="fill:#ffe08a"/><rect x="4.0" y="-66" width="12" height="14" style="fill:#ffe08a"/></g></svg><p data-more class="tw" data-r style="text-align:center">개발 후</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">깎인 산지, 곧아진 하천</p></div><div class="st" data-s="2" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 둑을 열어 바닷물이 다시 드나드는 해안과 새" data-r data-rt="그림: [가상 도식] 둑을 열어 바닷물이 다시 드나드는 해안과 새"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#bfe3e0"/><path d="M0 150Q120 126 200 150T364 140V232H0z" style="fill:#b08a63"/><path d="M60 232Q110 190 90 170T140 140" fill="none" style="stroke:#8cc9c4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 226V130M230 226V130" fill="none" style="stroke:#8a5a34" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 186L280 186" fill="none" style="stroke:#a03d10" stroke-width="9" stroke-linecap="round"/><path d="M300 186L280 201 280 171z" style="fill:#a03d10"/><g transform="translate(320 150) scale(0.62)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g><g transform="translate(60 120) scale(0.5)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g></svg><p data-more class="tw" data-r style="text-align:center">해안 복원</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">막힌 물길을 다시 열어요</p></div></div><p data-more class="gloss" data-r><b>복원</b> = 망가진 곳을 본래 모습과 기능에 가깝게 되돌리는 일</p><p class="key st" data-s="3" data-r style="font-size:34px">달라진 것과 되돌리는 데 드는 노력까지 함께 봐요</p>
 </section>
 <section class="slide" id="c5" data-steps="2" data-act="1" aria-label="핵심 5 · 가치와 허가">
-<div class="top"><span class="badge">핵심 5 · 가치와 허가</span><span class="chip" data-r>먼저 눌러 보고 확인해요</span></div>
+<div class="top"><span class="badge">핵심 5 · 가치와 허가</span><span data-more class="chip" data-r>먼저 눌러 보고 확인해요</span></div>
 <h2 data-r="h" style="font-size:44px">가치를 인정받는 것과 개발 허가, 같은 판단일까요?</h2>
-<div class="vote" data-out="v3" data-def="하나를 눌러 보세요." style="grid-template-columns:repeat(2,1fr)"><button data-t="오! 묻는 내용이 같은지 아래에서 확인해요.">🙆 같은 판단이에요</button><button data-t="오! 무엇이 다른지 아래에서 확인해요.">🙅 다른 판단이에요</button></div><p class="react" id="v3" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><div class="g c2 grow"><div class="pan mid st" data-s="1"><h3 data-r>🏅 등재 신청</h3><p data-r>탁월한 보편적 가치와 보전 상태를 봐요</p></div><div class="pan mid st" data-s="1"><h3 data-r>📋 개발 허가</h3><p data-r>그 땅에서 사업을 해도 되는지 봐요</p></div></div><p class="gloss st" data-s="2" data-r style="text-align:center">수치의 대소만으로 어느 안도 자동으로 옳아지지 않아요. 편익과 손실을 함께 봐요.</p><p class="key st" data-s="2" data-r>등재 신청과 개발 허가는 별개의 절차예요</p>
+<div class="vote" data-out="v3" data-def="하나를 눌러 보세요." style="grid-template-columns:repeat(2,1fr)"><button data-t="오! 묻는 내용이 같은지 아래에서 확인해요.">🙆 같은 판단이에요</button><button data-t="오! 무엇이 다른지 아래에서 확인해요.">🙅 다른 판단이에요</button></div><p class="react" id="v3" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><div class="g c2 grow"><div class="pan mid st" data-s="1"><h3 data-r>🏅 등재 신청</h3><p data-r>탁월한 보편적 가치와 보전 상태를 봐요</p></div><div class="pan mid st" data-s="1"><h3 data-r>📋 개발 허가</h3><p data-r>그 땅에서 사업을 해도 되는지 봐요</p></div></div><p data-more class="gloss st" data-s="2" data-r style="text-align:center">수치의 대소만으로 어느 안도 자동으로 옳아지지 않아요. 편익과 손실을 함께 봐요.</p><p class="key st" data-s="2" data-r>등재 신청과 개발 허가는 별개의 절차예요</p>
 </section>
-<section class="slide dark" id="act" data-steps="0" data-act="2" aria-label="활동 · 청온 갯벌 회의">
+<section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 · 청온 갯벌 회의">
 <div class="top"><span class="badge">활동 · 청온 갯벌 회의</span><span class="chip" data-r>4인 모둠(주민·어민·관광업자·연구자) · 12분</span></div>
 <h2 data-r="h">역할을 맡아 조건을 붙여요</h2>
-<div class="g c3" style="gap:14px"><div class="pan" style="padding:12px 18px;gap:6px"><h3 data-r style="font-size:31px">🏗️ A 대규모 매립</h3><p data-r style="font-size:26px;line-height:1.3">갯벌의 90%를 메워요</p><p data-r class="tw" style="font-size:26px!important">남는 갯벌 10% · 어업 20가구<br>방문객 연 50만 명</p></div><div class="pan" style="padding:12px 18px;gap:6px"><h3 data-r style="font-size:31px">🥾 B 제한 이용</h3><p data-r style="font-size:26px;line-height:1.3">탐방로·생태 체험, 철새 도래지는 출입 제한</p><p data-r class="tw" style="font-size:26px!important">남는 갯벌 80% · 어업 70가구<br>방문객 연 30만 명</p></div><div class="pan" style="padding:12px 18px;gap:6px"><h3 data-r style="font-size:31px">🦆 C 보전 중심</h3><p data-r style="font-size:26px;line-height:1.3">갯벌을 되도록 그대로 둬요</p><p data-r class="tw" style="font-size:26px!important">남는 갯벌 95% · 어업 80가구<br>방문객 연 10만 명</p></div></div><div class="g c3" style="gap:14px"><div class="steps" style="display:flex"><p data-r><b>STEP 1 · 가치 근거 (4분)</b> 같은 경관 사진·자료에서 1개</p></div><div class="steps" style="display:flex"><p data-r><b>STEP 2 · 개발안 비교 (4분)</b> A~C의 편익과 손실</p></div><div class="steps" style="display:flex"><p data-r><b>STEP 3 · 조건·추천 (4분)</b> 이용안 1줄 + 실제 미등재 자연경관 1곳 추천</p></div></div><p class="src" data-r style="margin-top:8px;line-height:1.2">[가상 자료] 청온 갯벌은 [가상 지명]인 미등재 후보지예요. 실제 갯벌·세계유산과 무관해요.</p>
+<div class="g c3" style="gap:14px"><div class="pan" style="padding:12px 18px;gap:6px"><h3 data-r style="font-size:31px">🏗️ A 대규모 매립</h3><p data-r style="font-size:26px;line-height:1.3">갯벌의 90%를 메워요</p><p data-r class="tw" style="font-size:26px!important">남는 갯벌 10% · 어업 20가구<br>방문객 연 50만 명</p></div><div class="pan" style="padding:12px 18px;gap:6px"><h3 data-r style="font-size:31px">🥾 B 제한 이용</h3><p data-r style="font-size:26px;line-height:1.3">탐방로·생태 체험, 철새 도래지는 출입 제한</p><p data-r class="tw" style="font-size:26px!important">남는 갯벌 80% · 어업 70가구<br>방문객 연 30만 명</p></div><div class="pan" style="padding:12px 18px;gap:6px"><h3 data-r style="font-size:31px">🦆 C 보전 중심</h3><p data-r style="font-size:26px;line-height:1.3">갯벌을 되도록 그대로 둬요</p><p data-r class="tw" style="font-size:26px!important">남는 갯벌 95% · 어업 80가구<br>방문객 연 10만 명</p></div></div><div class="g c3" style="gap:14px"><div class="steps" style="display:flex"><p data-r><b>STEP 1 · 가치 근거 (4분)</b><span data-more> 같은 경관 사진·자료에서 1개</span></p></div><div class="steps" style="display:flex"><p data-r><b>STEP 2 · 개발안 비교 (4분)</b><span data-more> A~C의 편익과 손실</span></p></div><div class="steps" style="display:flex"><p data-r><b>STEP 3 · 조건·추천 (4분)</b><span data-more> 이용안 1줄 + 실제 미등재 자연경관 1곳 추천</span></p></div></div><p class="src" data-r style="margin-top:8px;line-height:1.2">[가상 자료] 청온 갯벌은 [가상 지명]인 미등재 후보지예요. 실제 갯벌·세계유산과 무관해요.</p>
 </section>
 <section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
 <div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>가치 근거 4분</span><span>개발안 비교 4분</span><span>조건부 안·추천 4분</span></div></div>
@@ -360,17 +558,17 @@ td{font-weight:500}
 </div></div><div class="ans"><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ③</b> 세계유산은 탁월한 보편적 가치를 인정받은 유산이고, 등재 신청과 개발 허가는 별도 법과 절차의 판단이다. 청온 갯벌은 아직 등재되지 않은 가상 후보지이므로 가치 증거(멸종위기 철새 도래지·생물다양성)를 기준으로 따져야 한다. B안은 갯벌을 80% 남기면서 이용하지만, 철새 서식지 출입 제한과 어업 가구의 생계를 함께 확인해야 한다. 수치의 대소만으로 어느 안도 자동으로 옳아지지 않는다.</p><button class="btn" id="qshow">정답 확인</button></div>
 </section>
 <section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
-<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span data-more class="chip" data-r>공책에 옮겨 적어요</span></div>
 <h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
-<div class="board grow" style="font-size:44px"><p data-r>① <em>세계유산=탁월한 보편적 가치(OUV)</em></p><p class="st" data-s="1" data-r>② <em>등재 기준과 보전 상태로 추천</em></p><p class="st" data-s="2" data-r>③ <em>등재≠개발 허가 · 편익↔손실</em></p></div><p data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">처음에 꼽은 ‘생기는 것, 사라지는 것’을 떠올려 봐요. 이제 어떤 조건을 붙이고 싶나요?</p>
+<div class="board grow" style="font-size:44px"><p data-r>① <em>세계유산=탁월한 보편적 가치(OUV)</em></p><p class="st" data-s="1" data-r>② <em>등재 기준과 보전 상태로 추천</em></p><p class="st" data-s="2" data-r>③ <em>등재≠개발 허가 · 편익↔손실</em></p></div><p data-more data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">처음에 꼽은 ‘생기는 것, 사라지는 것’을 떠올려 봐요. 이제 어떤 조건을 붙이고 싶나요?</p>
 </section>
 <section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
-<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초 감상</span></div>
+<div class="top"><span class="badge">마무리 · 노래</span><span data-more class="chip" data-r>60~90초 감상</span></div>
 <h2 data-r="h">제주의 밤을 떠올리며 들어요</h2>
-<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><path d="M92 186l44-58q14-10 28 0l44 58z" fill="#4f8a5b" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M136 128q14 12 28 0" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="184" cy="112" r="12" fill="#ffd75e" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></svg><div><span data-r>태연 · 2016 (리메이크)</span><strong data-r>제주도의 푸른 밤</strong><p data-r>도시를 떠나 제주로 가자고 권하는 노래예요.<br>화산섬 제주의 가치를 떠올려 봐요</p><p class="find" data-r>🔎 검색어: 태연 제주도의 푸른 밤</p><a class="btn" href="https://www.youtube.com/watch?v=PM4XIv5oyNw" target="_blank" rel="noopener">영상 보기 (외부 링크 · 새 창에서 열림)</a></div></div></div><p class="key" data-r>모두가 제주로 떠나면 푸른 밤은 그대로일까요?</p>
+<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><path d="M92 186l44-58q14-10 28 0l44 58z" fill="#4f8a5b" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M136 128q14 12 28 0" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="184" cy="112" r="12" fill="#ffd75e" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></svg><div><span data-r>태연 · 2016 (리메이크)</span><strong data-r>제주도의 푸른 밤</strong><p data-more data-r>도시를 떠나 제주로 가자고 권하는 노래예요.<br>화산섬 제주의 가치를 떠올려 봐요</p><p data-more class="find" data-r>🔎 검색어: 태연 제주도의 푸른 밤</p><a class="btn" href="https://www.youtube.com/watch?v=PM4XIv5oyNw" target="_blank" rel="noopener">영상 보기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a></div></div></div><p class="key" data-r>모두가 제주로 떠나면 푸른 밤은 그대로일까요?</p>
 </section>
 <section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
-<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>33차시 예고</span></div>
+<div class="top"><span class="badge">다음 시간</span><span data-more class="chip" data-r>33차시 예고</span></div>
 <h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
 <div class="nx grow"><div><span data-r>33차시</span><strong data-r>비가 많이 오면<br>반드시 재해일까?</strong><p class="bub" data-r style="font-size:34px!important">“같은 비에도 피해가 다른 이유는?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:#c6d9e8"/><rect x="0" y="260" width="470" height="60" rx="0" style="fill:#8fae7a"/><g transform="translate(130 110) scale(1.2)"><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(340 110) scale(1.2)"><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(130 120) scale(1.2)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(340 120) scale(1.2)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(340 270) scale(1.3)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g></svg></div><p class="key" data-r>갯벌에서 빗속 마을로, 다음 질문을 만나러 가요</p>
 </section>
@@ -378,7 +576,8 @@ td{font-weight:500}
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<aside id="hgnote" aria-label="설명" hidden></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
 'use strict';
@@ -489,6 +688,20 @@ $('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
 $('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
 setInterval(()=>end&&tick(),250);tick();
 hideAnswers();render();fit();addEventListener('resize',fit);
+
+/* 설명 단추: 지금 장에서 화면에 내지 않은 설명([data-more])을 옆에 펼친다. 아직 열리지 않은 단계와 가려 둔 답은 넣지 않는다. */
+(()=>{const btn=$('#hginfo'),box=$('#hgnote'),T=e=>(e.dataset.rt||e.textContent).replace(/\s+/g,' ').trim();
+ const list=()=>[...slides[cur].querySelectorAll('[data-more]')].filter(e=>!e.parentElement.closest('[data-more]')&&!e.closest('[hidden],.st:not(.vis)')&&T(e));
+ const head=e=>{const p=e.localName==='span'?e.parentElement.parentElement:e.parentElement;const h=p.classList.contains('slide')?null:p.querySelector(':scope>h3,:scope>b,:scope>strong');return h&&h!==e&&!h.hasAttribute('data-more')?T(h):''};
+ const show=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ const fill=()=>{const l=list();btn.disabled=!l.length;if(!l.length)return show(false);box.textContent='';const t=document.createElement('h3');t.textContent='설명';box.append(t);
+  l.forEach(e=>{const p=document.createElement('p'),h=head(e);if(h){const b=document.createElement('b');b.textContent=h;p.append(b)}
+   const it=e.matches('.can')?[...e.children].map(T):[T(e)];p.append(it.join(e.matches('.can')?' · ':''));[...(e.matches('a')?[e]:e.querySelectorAll('a'))].forEach(a=>{const c=a.cloneNode(true);c.removeAttribute('data-more');p.append(c)});box.append(p)})};
+ let at=cur;const sync=()=>{if(at!==cur){at=cur;show(false)}fill()};
+ btn.onclick=()=>show(box.hidden);
+ new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
+ new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
+ addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
 </script>
 </body>
 </html>

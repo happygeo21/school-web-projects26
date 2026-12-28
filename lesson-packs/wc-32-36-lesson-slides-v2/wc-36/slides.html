@@ -346,6 +346,204 @@ td{font-weight:500}
 /* 글자가 잘리거나 겹치던 장의 크기와 간격 */
 #timer .top{margin-bottom:6px}#timer #clock{font-size:148px}#timer .tsum{max-width:none;width:100%;font-size:23px;line-height:1.55;letter-spacing:-.045em}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<style id="light">
+/* 웹 글꼴을 못 불러올 때: 기본 글꼴을 폭·높이에 맞게 줄여 칸이 넘치지 않게 한다 */
+@font-face{font-family:"HG Sub";src:local("Malgun Gothic"),local("맑은 고딕"),local("Apple SD Gothic Neo"),local("Noto Sans CJK KR");size-adjust:91%;ascent-override:100%;descent-override:28%;line-gap-override:0%}
+@font-face{font-family:"HG Sub Hd";src:local("Malgun Gothic Bold"),local("맑은 고딕 Bold"),local("Apple SD Gothic Neo Bold"),local("Noto Sans CJK KR Bold"),local("Malgun Gothic");size-adjust:86%;ascent-override:96%;descent-override:26%;line-gap-override:0%}
+/* 큰 그림·짧은 글 화면(2026-12-28): 한 장에 제목 하나, 그림 하나, 핵심 한 줄만 둔다. 덜어 낸 설명([data-more])은 지우지 않고 아래 '설명' 단추에 모은다. */
+@media screen{
+:root{--c:var(--main,var(--denim,#2a4f9e));--hd:"Do Hyeon","HG Sub Hd","BM DoHyeon","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+html,body{background:#fff;font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+[data-more]{display:none!important}
+/* 바탕은 흰색, 표지·빈칸·노래만 색 면 */
+.slide{padding:36px 64px 32px}
+.slide:not(.cover):not(.dark):not(.gold),.slide.gold:not(.cover){background:#fff}
+.slide.dark:not(.cover){background:var(--c)}
+#stage .slide.cover:first-of-type{background:var(--c)}
+html:has(.slide.cover.on),html:has(.slide.cover.on) body,html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--c)}
+/* 제목은 크게, 이름표는 글자만 */
+h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song strong,.sg strong,.nx strong,.flip,.tri h3{font-family:var(--hd);font-weight:400!important;letter-spacing:-.01em!important}
+.slide:not(.quiz)>h2{font-size:58px;line-height:1.18;text-wrap:balance}
+.slide:not(.cover) .top{min-height:34px}
+.slide:not(.cover) .badge,.slide.dark:not(.cover) .badge{background:none;padding:0;font-size:25px;font-weight:600;color:var(--c)}
+.slide.dark:not(.cover) .badge{color:#fff;opacity:.85}
+.slide:not(.cover) .chip{font-size:22px}
+/* 표지 */
+.cover h1{font-size:92px;line-height:1.12;text-shadow:none!important}
+.cover .unit{font-size:26px;opacity:.9}
+#stage .cover .badge{outline:0;background:none;color:#fff;padding:0;font-size:26px;font-weight:600;opacity:.9}
+#stage .slide.cover .ask{background:#fff;color:var(--ink);border-radius:14px;box-shadow:none;outline:0;font-weight:500;font-size:36px;line-height:1.36;letter-spacing:-.02em;padding:18px 28px 20px}
+.cover .ask small{color:var(--c);font-weight:600;font-size:24px}
+/* 목표: 두 줄만 크게 */
+.goals{grid-template-columns:1fr!important}
+.goals ol{gap:44px;padding-bottom:40px}
+.goals li{font-size:44px;line-height:1.36;gap:32px;align-items:center;font-weight:500!important}
+.goals li i{width:88px;height:88px;font-size:48px;font-family:var(--hd);font-weight:400;background:var(--c);color:#fff}
+/* 핵심 한 줄 */
+.key{background:var(--soft);color:var(--ink);border-radius:14px;font-weight:600!important;font-size:34px;letter-spacing:-.025em;padding:16px 26px 18px}
+.dark .key{background:rgba(255,255,255,.16);color:#fff}
+.lead{font-size:32px;line-height:1.42}
+/* 카드 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*{box-shadow:none;background:var(--tint);border-radius:18px}
+.pan h3,.card h3{font-size:42px;line-height:1.2}
+.pan .ico{font-size:104px;line-height:1.15}
+.card>i:first-child{font-size:96px;line-height:1.15}
+.pan p,.card p{font-size:29px;line-height:1.42}
+.tw{background:none!important;color:var(--ink)!important;font-weight:500!important;padding:4px 0!important;font-size:30px!important}
+.dark .tw{color:#fff!important}
+.tag{background:none;color:var(--c);padding:0;font-size:24px!important;font-weight:600!important}
+.bub{border-width:0;background:var(--sky);font-weight:500!important}.bub.me{background:var(--c)}
+.flip{border-radius:18px;font-size:44px;box-shadow:none;background:var(--tint)}
+.flip i{font-size:96px}
+.flip .b{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important}
+.flip[aria-pressed=true]{background:var(--c)}
+.fl>div{background:var(--tint)!important;color:var(--ink)!important;border-radius:18px}
+.fl b{color:var(--c)!important;font-size:42px}
+/* 단추 */
+.btn{border-radius:12px;font-weight:600!important;background:var(--c);color:#fff}
+.btn.sub{background:#fff;color:var(--c)}
+.dark .btn{background:#fff;color:var(--c)}
+.vote button{background:var(--tint);border:0;border-radius:14px;font-weight:600!important}
+.vote button[aria-pressed=true]{background:var(--c);color:#fff}
+.pick button{box-shadow:none;background:var(--tint);border-radius:14px}
+.pick button[aria-pressed=true]{background:var(--c)}
+/* 활동 */
+.mission b{background:none;color:var(--c);padding:0;font-size:26px}
+.mission strong{font-size:46px;line-height:1.2}
+.mission p{font-size:28px}
+.steps>*{border-left:0!important}
+/* 타이머 */
+#clock{font-size:230px}
+.phases .now{background:var(--c)}
+/* 빈칸·세 줄 */
+.memo{font-size:66px}
+.memo .blank{border-width:3px;border-radius:14px;font-weight:400}
+.dark .memo .blank,.dark.slide .blank{background:rgba(255,255,255,.14);border-color:#fff}
+.dark.slide .blank.open{background:#fff;color:var(--c)}
+.board{background:none!important;color:var(--ink)!important;border:0;padding:0!important;font-size:56px}
+.board em{color:var(--c)!important}
+/* 문항 */
+.quiz h2{font-family:inherit;font-weight:600}
+.slide:not(.dark) .opts button{box-shadow:none;background:var(--tint);border-radius:12px;font-weight:500!important}
+.opts b{color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide .opts.open .ok{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
+.opts.open .ok *{color:#fff!important}
+.quiz:not(:has(#opts [aria-pressed=true])) #picked,.slide:has(.vote,.chk,.pick):not(:has([aria-pressed=true])) :is(.react,.hint){visibility:hidden}
+/* 노래 */
+.song strong,.sg strong{font-size:76px}
+/* 흰 장에서 어두운 칸 글자색 되돌리기 */
+.slide:not(.dark) .pan.d,.slide:not(.dark) .tri{color:var(--ink)}
+.slide:not(.dark) .pan.d h3,.slide:not(.dark) .pan.d p b{color:var(--c)}
+.pan .bub:not(.me),.card .bub:not(.me){background:#fff}
+.slide.quiz>h2,.quiz .qx h2{font-family:inherit!important;font-weight:600!important;letter-spacing:-.03em}
+.slide:not(:has(>.grow))>.key:last-child{margin-top:auto!important}
+.fl>div{text-align:center;align-items:center}
+.pan:not(:has(.ico,svg,i))>p{font-size:33px}
+/* 활동: 재료 그림과 단계 이름만, 할 일은 타이머 장에 한 단계씩 크게 나온다 */
+.mission svg{flex:1;height:auto;min-height:0;max-height:250px;margin:16px 0 4px}
+#act .steps b{font-size:34px;color:var(--c)}
+.steps>:has(>[data-more]) b{font-size:38px}
+.pan:has(>.ico),.pan:has(>h3+[data-more]:last-child):has(>svg),.card:has(>h3+[data-more]:last-child):has(>svg,>i){align-items:center;text-align:center;justify-content:center}
+.pan:has(>h3+[data-more]:last-child)>svg,.card:has(>h3+[data-more]:last-child)>svg{flex:1 1 auto;height:auto;min-height:0;max-height:330px}
+.fl b{font-size:52px}.fl:has(>div~div~div~div) b{font-size:42px}
+.pick:has(+.hint) button{padding:18px 12px 20px;font-size:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}.pick:has(+.hint) button i{font-size:88px}
+.slide:not(:has(>.grow,>svg))>.pick:has(+.hint){flex:1 1 auto!important;max-height:330px;grid-auto-rows:1fr}
+/* 앱·노래 */
+.slide#app svg.fig{height:auto}
+#app .lr{grid-template-columns:640px 1fr;align-items:center}
+#app .lr svg{width:100%;height:auto}
+#app .lr h3,#app .lr strong{font-size:48px}
+.dark .sg{background:none;padding-left:0;padding-right:0}
+.sg.one,.song{grid-template-columns:320px 1fr}
+.song svg,.sg.one svg{width:310px;height:310px}
+.nextup{background:#fff;border-radius:14px}
+.nextup small{color:var(--c);font-weight:600;font-size:25px}.nextup b{font-weight:500;font-size:36px;letter-spacing:-.025em}
+/* 작은 글씨는 본문 글꼴로 또렷하게 */
+.flip small,.vote small,.pick small,.pan h3 small,.card h3 small,.fl b small,.mission strong small{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important;letter-spacing:-.02em}
+.flip small{font-size:28px;color:inherit;opacity:.85}
+/* 어두운 칸을 옅은 칸으로 */
+.slide:not(.dark) :is(.cols3>div,.zl p,.wrap li,.bins>div){background:var(--tint);color:var(--ink);border:0;border-radius:18px}
+.slide:not(.dark) :is(.cols3 h3,.zl b,.who b,.bins h3){color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide:not(.dark) .cols3 .ex{border-top-color:#fff}
+.wrap li{font-weight:500;font-size:38px;padding:20px 32px;font-family:inherit}
+.wrap{gap:18px;margin-top:30px}
+/* 그림 없이 고르기만 하는 장은 단추를 크게 */
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{flex:1 1 auto!important;max-height:430px;grid-auto-rows:1fr}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote button{min-height:0;font-size:50px;font-family:var(--hd);font-weight:400!important}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote small{font-size:28px;margin-top:12px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{margin-top:44px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.react{font-size:36px;margin-top:26px}
+/* 표지: 제목이 세 줄이면 조금 줄인다 */
+.cover h1:has(br~br){font-size:76px}
+/* 칸은 화면 높이를 채우고, 글만 있는 칸은 가운데에 크게 */
+.slide>.two,.slide>.grid{flex:1 1 auto!important}
+:is(.two,.grid,.lr)+.key{margin-top:16px!important}
+.slide>:is(.two,.grid,.lr):not(.grow):not(.act):has(~.key:last-child){margin-bottom:16px}
+.slide>.fl:not(.grow){margin-top:auto!important;margin-bottom:auto!important}
+.fl>div{display:flex!important;flex-direction:column;justify-content:center;gap:12px}
+.slide:not(:has(>svg,>.two,>.grid))>.fl:not(.grow)>div{min-height:290px!important}
+.fl>div>span{font-size:32px!important;font-weight:500;line-height:1.4}
+.slide>svg.fig{margin-top:auto!important;margin-bottom:auto!important}
+.slide>.lr:not(.grow):not(.act){flex:1 1 auto!important;align-content:center;align-items:center}
+.lr>.steps{display:flex!important;flex-direction:column;gap:14px!important;align-self:stretch}
+.lr:not(.grow)>.steps>*{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:10px 26px 12px}
+.steps b+span{font-size:28px;font-weight:500;line-height:1.36;margin-top:2px}
+.grow .steps b+span,.grow.steps b+span{font-size:26px;line-height:1.3;margin-top:0}
+.lr.grow>.steps b{font-size:32px!important;font-family:var(--hd);font-weight:400!important;line-height:1.15}
+.lr.grow>.steps:not(:has(b+span:not([data-more]))) b{font-size:40px!important}
+.lr:not(.grow)>.steps b{font-size:36px;font-family:var(--hd);font-weight:400!important;line-height:1.2}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)){justify-content:center}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) h3{font-size:46px!important}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) p{font-size:33px!important;margin-top:8px!important}
+/* 개념 네 칸 */
+.layer{background:var(--tint)!important;border:0!important;border-radius:18px;padding:18px 30px!important;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.layer .lv{background:none!important;color:var(--c)!important;padding:0!important;font-size:24px;font-weight:600;align-self:flex-start}
+.layer h3{font-family:var(--hd);font-weight:400!important;font-size:46px;line-height:1.2}
+.layer p{font-size:28px;font-weight:500;line-height:1.4}
+#app .g .pan{justify-content:center!important;align-items:center;text-align:center;gap:34px!important}
+#app .two .pan{justify-content:center;gap:26px!important}#app .two .pan .btn{margin-top:0!important}
+#app .two .pan svg{border-radius:12px}
+.slide:not(.quiz)>:not(.top,h2,.abs,[data-more],.st.hint):has(+:is(.key,.end,.nextup,.plan,.first,.pairs)),.slide:not(.quiz)>:not(.top,h2,.abs,[data-more]):has(+[data-more]+:is(.key,.end,.nextup,.plan,.first,.pairs)){margin-bottom:14px}
+.pan .vote button{background:#fff}.pan .vote button[aria-pressed=true]{background:var(--c)}
+.vote button{color:var(--ink)!important}.vote button[aria-pressed=true]{color:#fff!important}
+.dark .vote button:not([aria-pressed=true]){color:var(--ink)!important}
+.tl>.ar{align-self:center}
+#app .g .pan h3{font-size:42px!important}#app .g .pan .btn{align-self:center;font-size:32px!important}
+.chk button{background:var(--tint)!important;color:var(--ink)!important;border:0!important;border-radius:14px;box-shadow:none;font-weight:600!important}
+.chk button[aria-pressed=true]{background:var(--c)!important;color:#fff!important}
+:is(.card.m,.card.r,.card.s) .btn{background:#fff;color:var(--c)}
+.lr:not(.grow):has(.vote){grid-template-columns:640px 1fr!important}
+.lr:not(.grow):has(.vote)>svg{width:100%!important;height:auto!important}
+.lr:not(.grow) .vote button{min-height:100px;font-size:34px}
+.mission svg{transform:scale(1.1)}
+#song :is(.song,.sg.one)>svg{width:310px!important;height:310px!important}
+#song>.song{margin-top:auto!important;margin-bottom:auto!important}
+/* 아래 막대 */
+#dock{box-shadow:none;border-top:1px solid var(--tint)}
+#seam em{background:var(--c)}#seam .now b{color:var(--c)}
+#nav button{background:var(--tint);color:var(--c)}
+#hginfo{padding:0 calc(16px*var(--dk));white-space:nowrap}
+#hginfo[aria-expanded=true]{background:var(--c);color:#fff}
+/* 설명 창 */
+#hgnote{position:fixed;z-index:4;right:0;top:0;bottom:calc(64px*var(--dk));width:min(560px,46vw);overflow-y:auto;background:#fff;color:var(--ink);padding:32px 34px 40px;box-shadow:-12px 0 40px rgba(20,30,60,.16)}
+#hgnote h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c);margin-bottom:14px}
+#hgnote p{font-size:21px;line-height:1.6;margin:0 0 14px;overflow-wrap:anywhere}
+#hgnote b{display:block;font-weight:600;color:var(--c)}
+.tall #hgnote{width:auto;left:0;bottom:104px;top:auto;max-height:62vh;padding:22px 20px 26px;border-radius:20px 20px 0 0}
+.tall #hgnote p{font-size:18px}
+#read strong{font-family:var(--hd);font-weight:400;font-size:28px}
+#read p{font-weight:500}
+}
+:is(.card.m,.card.r,.card.s) .pop{color:#fff!important}
+.slide:not(.dark) .react{color:var(--c)!important}
+#hgnote *{max-width:100%;min-width:0}#hgnote a{overflow-wrap:anywhere;white-space:normal}#hgnote table{table-layout:fixed;width:100%;font-size:18px;white-space:normal}#hgnote :is(td,th){white-space:normal!important;font-size:18px!important;padding:8px!important}
+/* 이 차시만 */
+@media screen{
+#line .steps{display:flex;flex-direction:column;gap:16px;flex:1;max-height:270px}#line .steps>*{flex:1;display:flex;flex-direction:column;justify-content:center}#line .steps b{font-size:28px;color:var(--c)}#line .steps b+span{font-size:34px}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 156)"><g transform="translate(0 -26) scale(1.25)"><path d="M0-40V20M-22 20H22" class="k nf" style="stroke-width:7"/><rect x="-14" y="-88" width="28" height="50" rx="14" class="k" style="fill:var(--stamp)"/></g></g></symbol></defs></svg>
@@ -353,44 +551,44 @@ td{font-weight:500}
 
 <section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
 <svg class="abs" style="left:690px;top:64px" width="526" height="528" viewBox="0 0 526 528" aria-hidden="true"><rect width="526" height="528" rx="24" style="fill:var(--wash)"/><rect x="36" y="40" width="220" height="186" rx="16" class="k" style="fill:#fff"/><text x="66" y="88" font-size="36" text-anchor="middle" class="t" >Ⅰ</text><text x="156" y="176" font-size="76" text-anchor="middle" class="t" >🌍</text><rect x="270" y="40" width="220" height="186" rx="16" class="k" style="fill:var(--sky)"/><text x="300" y="88" font-size="36" text-anchor="middle" class="t" >Ⅱ</text><text x="390" y="176" font-size="76" text-anchor="middle" class="t" >🏔️</text><rect x="36" y="240" width="220" height="186" rx="16" class="k" style="fill:var(--sky)"/><text x="66" y="288" font-size="36" text-anchor="middle" class="t" >Ⅲ</text><text x="156" y="376" font-size="76" text-anchor="middle" class="t" >🚢</text><rect x="270" y="240" width="220" height="186" rx="16" class="k" style="fill:#fff"/><text x="300" y="288" font-size="36" text-anchor="middle" class="t" >Ⅳ</text><text x="390" y="376" font-size="76" text-anchor="middle" class="t" >🕊️</text><g transform="translate(150 516) scale(0.95)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(263 516) scale(0.95)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--stamp)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(376 516) scale(0.95)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--thread)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g></svg>
-<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>수행평가 · 발표 차시</span></div>
+<div class="top"><span class="badge">오늘의 수업</span><span data-more class="chip" data-r>수행평가 · 발표 차시</span></div>
 <p class="unit" data-r>수행평가 · 발표<br>36차시 · 4회차</p>
 <h1 data-r="h" style="font-size:76px">글로벌 지리<br>탐구 발표 4/4</h1><p class="ask" data-r style="font-size:36px"><small>오늘의 질문</small> 한 학기 동안 배운<br>세계시민과 지리를<br>한 줄로 말하면?</p>
 </section>
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
-<h2 data-r="h" style="font-size:52px">오늘 우리가 해낼 목표예요</h2><div class="goals"><div class="gl"><p class="gb" data-r>남은 발표를 마치고, 네 단원(Ⅰ~Ⅳ)을 잇는 한 줄 소감으로 이번 학기 수업을 정리한다.</p><p class="gloss" data-r style="margin:0">Ⅰ부터 Ⅳ까지, 이번 학기에 배운 단원을 다시 이어 볼 거예요.</p></div><div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>남은 발표 끝까지 듣기</button><button>네 단원 이름 떠올리기</button><button>한 줄 소감 쓰기</button></div></div><p class="std" data-r>수행평가 · 발표 차시</p>
+<h2 data-r="h" style="font-size:52px">오늘 우리가 해낼 목표예요</h2><div class="goals"><div class="gl"><p class="gb" data-r>남은 발표를 마치고, 네 단원(Ⅰ~Ⅳ)을 잇는 한 줄 소감으로 이번 학기 수업을 정리한다.</p><p data-more class="gloss" data-r style="margin:0">Ⅰ부터 Ⅳ까지, 이번 학기에 배운 단원을 다시 이어 볼 거예요.</p></div><div data-more class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>남은 발표 끝까지 듣기</button><button>네 단원 이름 떠올리기</button><button>한 줄 소감 쓰기</button></div></div><p data-more class="std" data-r>수행평가 · 발표 차시</p>
 </section>
-<section class="slide dark" id="wonder" data-steps="0" data-act="0" aria-label="오늘의 호기심">
-<div class="top"><span class="badge">오늘의 호기심</span><span class="chip" data-r>손은 들지 않아요. 마음속으로 하나 골라요</span></div>
-<h2 data-r="h" style="font-size:50px">이번 학기에 가장 기억에 남는 단원은 어디인가요?</h2><div class="vote big" id="v1" data-out="v1r" data-def="마음속으로 고르고, 까닭도 하나 떠올려 봐요." style="grid-template-columns:repeat(2,1fr)"><button data-v="세계시민·세계화" data-t="오! ‘세계시민·세계화’. 어떤 연결이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🌍 세계시민·세계화</button><button data-v="자연환경과 문화" data-t="오! ‘자연환경과 문화’. 어느 곳의 풍경이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🏔️ 자연환경과 문화</button><button data-v="인구·경제의 연결" data-t="오! ‘인구·경제의 연결’. 어떤 물건의 여행이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🚢 인구·경제의 연결</button><button data-v="환경 문제와 평화" data-t="오! ‘환경 문제와 평화’. 어떤 약속이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🕊️ 환경 문제와 평화</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw" data-r style="margin-top:auto;font-size:34px">한 학기 동안 배운 세계시민과 지리를 한 줄로 말하면?</p>
+<section class="slide" id="wonder" data-steps="0" data-act="0" aria-label="오늘의 호기심">
+<div class="top"><span class="badge">오늘의 호기심</span><span data-more class="chip" data-r>손은 들지 않아요. 마음속으로 하나 골라요</span></div>
+<h2 data-r="h" style="font-size:50px">이번 학기에 가장 기억에 남는 단원은 어디인가요?</h2><div class="vote big" id="v1" data-out="v1r" data-def="마음속으로 고르고, 까닭도 하나 떠올려 봐요." style="grid-template-columns:repeat(2,1fr)"><button data-v="세계시민·세계화" data-t="오! ‘세계시민·세계화’. 어떤 연결이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🌍 세계시민·세계화</button><button data-v="자연환경과 문화" data-t="오! ‘자연환경과 문화’. 어느 곳의 풍경이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🏔️ 자연환경과 문화</button><button data-v="인구·경제의 연결" data-t="오! ‘인구·경제의 연결’. 어떤 물건의 여행이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🚢 인구·경제의 연결</button><button data-v="환경 문제와 평화" data-t="오! ‘환경 문제와 평화’. 어떤 약속이 떠오르나요? 뒤에서 한 줄로 이어 봐요!">🕊️ 환경 문제와 평화</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p data-more class="tw" data-r style="margin-top:auto;font-size:34px">한 학기 동안 배운 세계시민과 지리를 한 줄로 말하면?</p>
 </section>
 <section class="slide" id="plan" data-steps="0" data-act="0" aria-label="오늘의 45분">
 <div class="top"><span class="badge">오늘의 45분</span><span class="opb" data-r>오늘의 운영안</span></div>
-<h2 data-r="h" style="font-size:48px">마지막 회차는 어떻게 흘러갈까요?</h2><div class="lr" style="grid-template-columns:340px 1fr;margin-top:12px;flex:none"><svg class="fig" viewBox="0 0 340 340" role="img" aria-label="45분을 준비 5분, 발표 36분, 마무리 4분으로 나눈 시계 모양 도식" data-r data-rt="그림: 45분을 준비 5분, 발표 36분, 마무리 4분으로 나눈 시계 모양 도식" style="width:340px;height:340px;flex:none;"><path d="M170 170L170.0 20.0A150 150 0 0 1 266.4 55.1z" class="k" style="fill:var(--thread)"/><path d="M170 170L266.4 55.1A150 150 0 1 1 90.5 42.8z" class="k" style="fill:var(--main)"/><path d="M170 170L90.5 42.8A150 150 0 0 1 170.0 20.0z" class="k" style="fill:var(--stamp)"/><circle cx="170" cy="170" r="66" class="k" style="fill:#fff"/><text x="170" y="182" font-size="36" text-anchor="middle" class="t" >45분</text></svg><div class="steps"><p data-r style="border-left-color:var(--thread)"><b>준비 5분</b>자료 파일과 발표 순서를 확인해요</p><p data-r style="border-left-color:var(--main)"><b>발표 36분</b>남은 발표를 한 사람에 6분씩 (발표 4 + 근거 질문 1 + 교체 1)</p><p data-r style="border-left-color:var(--stamp)"><b>마무리 4분</b>네 단원을 잇는 한 줄 소감을 써요</p></div></div><p class="gloss" data-r><b>운영안</b> = 오늘 시간을 어떻게 쓸지 정한 계획</p><p class="plan" data-r style="margin-top:auto">발표 시간과 방법은 우리 반 운영안이에요. 선생님 안내에 따라 조정될 수 있어요.</p>
+<h2 data-r="h" style="font-size:48px">마지막 회차는 어떻게 흘러갈까요?</h2><div class="lr" style="grid-template-columns:340px 1fr;margin-top:12px;flex:none"><svg class="fig" viewBox="0 0 340 340" role="img" aria-label="45분을 준비 5분, 발표 36분, 마무리 4분으로 나눈 시계 모양 도식" data-r data-rt="그림: 45분을 준비 5분, 발표 36분, 마무리 4분으로 나눈 시계 모양 도식" style="width:340px;height:340px;flex:none;"><path d="M170 170L170.0 20.0A150 150 0 0 1 266.4 55.1z" class="k" style="fill:var(--thread)"/><path d="M170 170L266.4 55.1A150 150 0 1 1 90.5 42.8z" class="k" style="fill:var(--main)"/><path d="M170 170L90.5 42.8A150 150 0 0 1 170.0 20.0z" class="k" style="fill:var(--stamp)"/><circle cx="170" cy="170" r="66" class="k" style="fill:#fff"/><text x="170" y="182" font-size="36" text-anchor="middle" class="t" >45분</text></svg><div class="steps"><p data-r style="border-left-color:var(--thread)"><b>준비 5분</b><span data-more>자료 파일과 발표 순서를 확인해요</span></p><p data-r style="border-left-color:var(--main)"><b>발표 36분</b><span data-more>남은 발표를 한 사람에 6분씩 (발표 4 + 근거 질문 1 + 교체 1)</span></p><p data-r style="border-left-color:var(--stamp)"><b>마무리 4분</b><span data-more>네 단원을 잇는 한 줄 소감을 써요</span></p></div></div><p data-more class="gloss" data-r><b>운영안</b> = 오늘 시간을 어떻게 쓸지 정한 계획</p><p class="plan" data-r style="margin-top:auto">발표 시간과 방법은 우리 반 운영안이에요. 선생님 안내에 따라 조정될 수 있어요.</p>
 </section>
-<section class="slide dark" id="recheck" data-steps="1" data-act="0" aria-label="순서 다시 확인">
-<div class="top"><span class="badge">순서 다시 확인</span><span class="chip" data-r>선생님 안내를 들어요</span></div>
+<section class="slide" id="recheck" data-steps="1" data-act="0" aria-label="순서 다시 확인">
+<div class="top"><span class="badge">순서 다시 확인</span><span data-more class="chip" data-r>선생님 안내를 들어요</span></div>
 <h2 data-r="h" style="font-size:52px">마지막 순서, 함께 확인할까요?</h2><svg class="fig" viewBox="0 0 1152 190" role="img" aria-label="이름을 적지 않은 빈 순서 카드 여섯 장" data-r data-rt="그림: 이름을 적지 않은 빈 순서 카드 여섯 장" style="width:1152px;height:190px;flex:none;margin-top:20px;border-radius:14px"><rect width="1152" height="190" style="fill:#fff"/><rect x="24" y="56" width="164" height="110" rx="12" class="k" style="fill:var(--wash)"/><text x="106" y="40" font-size="28" text-anchor="middle" class="t" >1번째</text><rect x="212" y="56" width="164" height="110" rx="12" class="k" style="fill:var(--wash)"/><text x="294" y="40" font-size="28" text-anchor="middle" class="t" >2번째</text><rect x="400" y="56" width="164" height="110" rx="12" class="k" style="fill:var(--wash)"/><text x="482" y="40" font-size="28" text-anchor="middle" class="t" >3번째</text><rect x="588" y="56" width="164" height="110" rx="12" class="k" style="fill:var(--wash)"/><text x="670" y="40" font-size="28" text-anchor="middle" class="t" >4번째</text><rect x="776" y="56" width="164" height="110" rx="12" class="k" style="fill:var(--wash)"/><text x="858" y="40" font-size="28" text-anchor="middle" class="t" >5번째</text><rect x="964" y="56" width="164" height="110" rx="12" class="k" style="fill:var(--wash)"/><text x="1046" y="40" font-size="28" text-anchor="middle" class="t" >6번째</text></svg><div class="steps" style="margin-top:22px"><p data-r style="font-size:33px;font-weight:800">오늘 발표 순서는 선생님 안내에 따라 다시 확인해요.</p><p class="st" data-s="1" data-r style="font-size:33px;font-weight:800">순서가 바뀐 친구는 그 자리에서 안내해요.</p></div><p class="key" data-r style="font-size:34px;margin-top:auto">마지막 발표까지 끝까지 들어요</p>
 </section>
 <section class="slide" id="order" data-steps="0" data-act="0" aria-label="발표 순서 3단 복습">
-<div class="top"><span class="badge">발표 순서 3단 복습</span><span class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
-<h2 data-r="h" style="font-size:52px">이제 순서를 말할 수 있나요?</h2><div class="grid c3"><button class="flip" style="font-size:42px"><span class="f"><i>🔍</i>STEP 1<small>무엇을 말할 차례일까요?</small></span><span class="b" hidden><b>탐구 질문</b>무엇을 알아보려<br>했나요?</span></button><button class="flip" style="font-size:42px"><span class="f"><i>🗺️</i>STEP 2<small>무엇을 말할 차례일까요?</small></span><span class="b" hidden><b>지도·자료 근거</b>무엇을 보고<br>알았나요?</span></button><button class="flip" style="font-size:42px"><span class="f"><i>💡</i>STEP 3<small>무엇을 말할 차례일까요?</small></span><span class="b" hidden><b>결론과 한계</b>무엇을 알았고, 무엇은<br>아직 모르나요?</span></button></div><p class="gloss" data-r><b>근거</b> = 결론을 뒷받침하는 자료와 이유 · <b>한계</b> = 이 탐구로 아직 알 수 없는 부분</p><p class="key" data-r style="font-size:36px;margin-top:14px">마지막 발표도 질문에서 시작해요</p>
+<div class="top"><span class="badge">발표 순서 3단 복습</span><span data-more class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
+<h2 data-r="h" style="font-size:52px">이제 순서를 말할 수 있나요?</h2><div class="grid c3"><button class="flip" style="font-size:42px"><span class="f"><i>🔍</i>STEP 1<small>무엇을 말할 차례일까요?</small></span><span class="b" hidden><b>탐구 질문</b>무엇을 알아보려<br>했나요?</span></button><button class="flip" style="font-size:42px"><span class="f"><i>🗺️</i>STEP 2<small>무엇을 말할 차례일까요?</small></span><span class="b" hidden><b>지도·자료 근거</b>무엇을 보고<br>알았나요?</span></button><button class="flip" style="font-size:42px"><span class="f"><i>💡</i>STEP 3<small>무엇을 말할 차례일까요?</small></span><span class="b" hidden><b>결론과 한계</b>무엇을 알았고, 무엇은<br>아직 모르나요?</span></button></div><p data-more class="gloss" data-r><b>근거</b> = 결론을 뒷받침하는 자료와 이유 · <b>한계</b> = 이 탐구로 아직 알 수 없는 부분</p><p class="key" data-r style="font-size:36px;margin-top:14px">마지막 발표도 질문에서 시작해요</p>
 </section>
-<section class="slide dark" id="ask" data-steps="2" data-act="0" aria-label="질문 규칙">
-<div class="top"><span class="badge">질문 규칙</span><span class="chip" data-r>한 발표에 근거를 묻는 질문 1개</span></div>
-<h2 data-r="h" style="font-size:52px">마지막 질문, 무엇을 물어볼까요?</h2><div class="lr" style="grid-template-columns:430px 1fr"><svg class="fig" viewBox="0 0 430 310" role="img" aria-label="자료 화면 앞에서 발표하는 사람과 듣는 사람들" data-r data-rt="그림: 자료 화면 앞에서 발표하는 사람과 듣는 사람들" style="width:430px;height:310px;flex:none;"><rect width="430" height="310" style="fill:var(--sky)"/><rect x="26" y="40" width="190" height="130" rx="10" class="k" style="fill:#fff"/><path d="M121.0 170v26M87.0 196h68" class="k nf"/><g transform="translate(121 106) scale(0.92)"><circle r="50" class="k" style="fill:#cfe6f5"/><path d="M-30-34q18-14 34-2 6 14-10 20-22 8-30-2zM4 4q24-10 34 4 0 22-20 30-16-8-14-34zM-40 8q14 0 18 14-2 14-8 16-12-10-10-30z" style="fill:#7fb26a"/><circle r="50" class="k nf"/></g><g transform="translate(300 290) scale(1.3)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(232 290) scale(0.9)"><path d="M0-40V20M-22 20H22" class="k nf" style="stroke-width:7"/><rect x="-14" y="-88" width="28" height="50" rx="14" class="k" style="fill:var(--stamp)"/></g><g transform="translate(70 310) scale(0.8)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--sky)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g><g transform="translate(160 310) scale(0.8)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--thread)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g></svg><div style="gap:16px"><p class="lead" data-r>이렇게 물어봐요</p><p class="bub" data-r style="color:var(--ink);font-size:32px!important">“그 자료는 언제, 어디서 나온 거야?”</p><p class="bub me st" data-s="1" data-r style="font-size:32px!important;line-height:1.35">“다른 지역에서도<br>같은 결론이 나올까?”</p></div></div><p class="gloss" data-r><b>근거</b> = 결론을 뒷받침하는 자료와 이유</p><p class="key st" data-s=2 data-r style="font-size:37px;margin-top:12px">질문은 사람이 아니라 근거에!</p>
+<section class="slide" id="ask" data-steps="2" data-act="0" aria-label="질문 규칙">
+<div class="top"><span class="badge">질문 규칙</span><span data-more class="chip" data-r>한 발표에 근거를 묻는 질문 1개</span></div>
+<h2 data-r="h" style="font-size:52px">마지막 질문, 무엇을 물어볼까요?</h2><div class="lr" style="grid-template-columns:430px 1fr"><svg class="fig" viewBox="0 0 430 310" role="img" aria-label="자료 화면 앞에서 발표하는 사람과 듣는 사람들" data-r data-rt="그림: 자료 화면 앞에서 발표하는 사람과 듣는 사람들" style="width:430px;height:310px;flex:none;"><rect width="430" height="310" style="fill:var(--sky)"/><rect x="26" y="40" width="190" height="130" rx="10" class="k" style="fill:#fff"/><path d="M121.0 170v26M87.0 196h68" class="k nf"/><g transform="translate(121 106) scale(0.92)"><circle r="50" class="k" style="fill:#cfe6f5"/><path d="M-30-34q18-14 34-2 6 14-10 20-22 8-30-2zM4 4q24-10 34 4 0 22-20 30-16-8-14-34zM-40 8q14 0 18 14-2 14-8 16-12-10-10-30z" style="fill:#7fb26a"/><circle r="50" class="k nf"/></g><g transform="translate(300 290) scale(1.3)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(232 290) scale(0.9)"><path d="M0-40V20M-22 20H22" class="k nf" style="stroke-width:7"/><rect x="-14" y="-88" width="28" height="50" rx="14" class="k" style="fill:var(--stamp)"/></g><g transform="translate(70 310) scale(0.8)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--sky)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g><g transform="translate(160 310) scale(0.8)"><path d="M-34 0V-34Q-34-62 0-62T34-34V0z" class="k" style="fill:var(--thread)"/><circle cy="-88" r="24" class="k" style="fill:#5b4636"/></g></svg><div style="gap:16px"><p class="lead" data-r>이렇게 물어봐요</p><p class="bub" data-r style="color:var(--ink);font-size:32px!important">“그 자료는 언제, 어디서 나온 거야?”</p><p class="bub me st" data-s="1" data-r style="font-size:32px!important;line-height:1.35">“다른 지역에서도<br>같은 결론이 나올까?”</p></div></div><p data-more class="gloss" data-r><b>근거</b> = 결론을 뒷받침하는 자료와 이유</p><p class="key st" data-s=2 data-r style="font-size:37px;margin-top:12px">질문은 사람이 아니라 근거에!</p>
 </section>
 <section class="slide" id="listen" data-steps="2" data-act="0" aria-label="듣는 사람">
-<div class="top"><span class="badge">듣는 사람</span><span class="chip" data-r>발표마다 두 줄</span></div>
-<h2 data-r="h" style="font-size:52px">오늘 기록에는 무엇을 남길까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="기록지 두 줄. 첫째 줄은 새로 안 점, 둘째 줄은 더 궁금한 점" data-r data-rt="그림: 기록지 두 줄. 첫째 줄은 새로 안 점, 둘째 줄은 더 궁금한 점" style="width:560px;height:330px;flex:none;"><rect width="560" height="330" style="fill:var(--sky)"/><g transform="translate(280 180) scale(1.05)"><rect x="-170" y="-130" width="340" height="260" rx="14" class="k" style="fill:#fffdf4"/><rect x="-60" y="-146" width="120" height="32" rx="10" class="k" style="fill:var(--thread)"/><path d="M-142-14H142M-142 86H142" class="k nf"/><text x="-140" y="-34" font-size="26" text-anchor="start" class="t" >① 새로 안 점</text><text x="-140" y="66" font-size="26" text-anchor="start" class="t" >② 더 궁금한 점</text></g></svg><div class="steps" style="justify-content:flex-start;gap:16px"><p data-r><b>① 새로 안 점 1줄</b>발표를 듣고 처음 알게 된 것</p><p data-r><b>② 더 궁금한 점 1줄</b>근거를 더 확인하고 싶은 것</p><p class="st" data-s="1" data-r><b>말투·외모는 적지 않아요</b>사람이 아니라 내용과 근거를 적어요</p></div></div><p class="key st" data-s=2 data-r style="font-size:36px;margin-top:18px">오늘 적은 한 줄이 소감의 재료가 돼요</p>
+<div class="top"><span class="badge">듣는 사람</span><span data-more class="chip" data-r>발표마다 두 줄</span></div>
+<h2 data-r="h" style="font-size:52px">오늘 기록에는 무엇을 남길까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="기록지 두 줄. 첫째 줄은 새로 안 점, 둘째 줄은 더 궁금한 점" data-r data-rt="그림: 기록지 두 줄. 첫째 줄은 새로 안 점, 둘째 줄은 더 궁금한 점" style="width:560px;height:330px;flex:none;"><rect width="560" height="330" style="fill:var(--sky)"/><g transform="translate(280 180) scale(1.05)"><rect x="-170" y="-130" width="340" height="260" rx="14" class="k" style="fill:#fffdf4"/><rect x="-60" y="-146" width="120" height="32" rx="10" class="k" style="fill:var(--thread)"/><path d="M-142-14H142M-142 86H142" class="k nf"/><text x="-140" y="-34" font-size="26" text-anchor="start" class="t" >① 새로 안 점</text><text x="-140" y="66" font-size="26" text-anchor="start" class="t" >② 더 궁금한 점</text></g></svg><div class="steps" style="justify-content:flex-start;gap:16px"><p data-r><b>① 새로 안 점 1줄</b><span data-more>발표를 듣고 처음 알게 된 것</span></p><p data-r><b>② 더 궁금한 점 1줄</b><span data-more>근거를 더 확인하고 싶은 것</span></p><p class="st" data-s="1" data-r><b>말투·외모는 적지 않아요</b><span data-more>사람이 아니라 내용과 근거를 적어요</span></p></div></div><p class="key st" data-s=2 data-r style="font-size:36px;margin-top:18px">오늘 적은 한 줄이 소감의 재료가 돼요</p>
 </section>
-<section class="slide dark" id="seat" data-steps="0" data-act="0" aria-label="오늘의 자리">
+<section class="slide" id="seat" data-steps="0" data-act="0" aria-label="오늘의 자리">
 <div class="top"><span class="badge">오늘의 자리</span><span class="opb" data-r>오늘의 운영안</span></div>
-<h2 data-r="h" style="font-size:52px">남은 자리는 몇 칸인가요?</h2><svg class="fig" viewBox="0 0 1152 240" role="img" aria-label="6명의 자리. 한 자리는 발표 4분, 근거 질문 1분, 교체 1분이고 아래 순서 칸은 비어 있다" data-r data-rt="그림: 6명의 자리. 한 자리는 발표 4분, 근거 질문 1분, 교체 1분이고 아래 순서 칸은 비어 있다" style="width:1152px;height:240px;flex:none;margin-top:16px;border-radius:14px"><rect width="1152" height="250" style="fill:#fff"/><text x="108" y="40" font-size="30" text-anchor="middle" class="t" >1번째</text><rect x="18" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="138" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="168" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="78" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="153" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="183" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="18" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="295" y="40" font-size="30" text-anchor="middle" class="t" >2번째</text><rect x="205" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="325" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="355" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="265" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="340" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="370" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="205" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="482" y="40" font-size="30" text-anchor="middle" class="t" >3번째</text><rect x="392" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="512" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="542" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="452" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="527" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="557" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="392" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="669" y="40" font-size="30" text-anchor="middle" class="t" >4번째</text><rect x="579" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="699" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="729" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="639" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="714" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="744" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="579" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="856" y="40" font-size="30" text-anchor="middle" class="t" >5번째</text><rect x="766" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="886" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="916" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="826" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="901" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="931" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="766" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="1043" y="40" font-size="30" text-anchor="middle" class="t" >6번째</text><rect x="953" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="1073" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="1103" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="1013" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="1088" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="1118" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="953" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/></svg><p class="leg note" style="margin-top:12px"><span data-r><i class="sw" style="background:var(--main)"></i> 발표 4분</span><span data-r><i class="sw" style="background:var(--thread)"></i> 근거 질문 1분</span><span data-r><i class="sw" style="background:var(--sky)"></i> 교체 1분</span><span data-r>점선 칸: 오늘의 순서를 적는 곳</span></p><p class="plan" data-r style="margin-top:auto">발표 시간과 방법은 우리 반 운영안이에요. 선생님 안내에 따라 조정될 수 있어요.</p><p class="key" data-r style="font-size:34px;margin-top:14px">남은 인원만큼 칸을 쓰고, 나머지는 비워 둬요</p>
+<h2 data-r="h" style="font-size:52px">남은 자리는 몇 칸인가요?</h2><svg class="fig" viewBox="0 0 1152 240" role="img" aria-label="6명의 자리. 한 자리는 발표 4분, 근거 질문 1분, 교체 1분이고 아래 순서 칸은 비어 있다" data-r data-rt="그림: 6명의 자리. 한 자리는 발표 4분, 근거 질문 1분, 교체 1분이고 아래 순서 칸은 비어 있다" style="width:1152px;height:240px;flex:none;margin-top:16px;border-radius:14px"><rect width="1152" height="250" style="fill:#fff"/><text x="108" y="40" font-size="30" text-anchor="middle" class="t" >1번째</text><rect x="18" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="138" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="168" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="78" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="153" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="183" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="18" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="295" y="40" font-size="30" text-anchor="middle" class="t" >2번째</text><rect x="205" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="325" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="355" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="265" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="340" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="370" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="205" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="482" y="40" font-size="30" text-anchor="middle" class="t" >3번째</text><rect x="392" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="512" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="542" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="452" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="527" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="557" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="392" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="669" y="40" font-size="30" text-anchor="middle" class="t" >4번째</text><rect x="579" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="699" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="729" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="639" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="714" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="744" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="579" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="856" y="40" font-size="30" text-anchor="middle" class="t" >5번째</text><rect x="766" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="886" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="916" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="826" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="901" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="931" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="766" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/><text x="1043" y="40" font-size="30" text-anchor="middle" class="t" >6번째</text><rect x="953" y="58" width="120" height="74" rx="8" class="k" style="fill:var(--main)"/><rect x="1073" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--thread)"/><rect x="1103" y="58" width="30" height="74" rx="4" class="k" style="fill:var(--sky)"/><text x="1013" y="106" font-size="30" text-anchor="middle" class="w" >4분</text><text x="1088" y="106" font-size="24" text-anchor="middle" class="t" >1</text><text x="1118" y="106" font-size="24" text-anchor="middle" class="t" >1</text><rect x="953" y="150" width="180" height="78" rx="10" class="k nf" stroke-dasharray="10 8"/></svg><p class="leg note" style="margin-top:12px"><span data-r><i class="sw" style="background:var(--main)"></i> 발표 4분</span><span data-r><i class="sw" style="background:var(--thread)"></i> 근거 질문 1분</span><span data-r><i class="sw" style="background:var(--sky)"></i> 교체 1분</span><span data-r>점선 칸: 오늘의 순서를 적는 곳</span></p><p data-more class="plan" data-r style="margin-top:auto">발표 시간과 방법은 우리 반 운영안이에요. 선생님 안내에 따라 조정될 수 있어요.</p><p class="key" data-r style="font-size:34px;margin-top:14px">남은 인원만큼 칸을 쓰고, 나머지는 비워 둬요</p>
 </section>
 <section class="slide" id="ready" data-steps="0" data-act="0" aria-label="준비 5분">
-<div class="top"><span class="badge">준비 5분</span><span class="chip" data-r>눌러서 하나씩 표시해요</span></div>
+<div class="top"><span class="badge">준비 5분</span><span data-more class="chip" data-r>눌러서 하나씩 표시해요</span></div>
 <h2 data-r="h" style="font-size:52px">마지막 발표 전, 다 챙겼나요?</h2><div class="chk"><button><span>자료 파일 열어 보기<small>화면과 소리까지 한 번에</small></span></button><button><span>발표 순서 확인하기<small>내 앞사람과 뒷사람도 함께</small></span></button><button><span>예비 파일 챙기기<small>파일이 안 열릴 때 쓸 하나 더</small></span></button><button><span>시간 신호 확인하기<small>남은 시간을 알리는 표시와 소리</small></span></button></div><p class="key" data-r style="font-size:34px;margin-top:auto">준비가 끝나면 듣는 자리도 함께 챙겨요</p>
 </section>
 <section class="slide timer" id="timer" data-steps="0" data-act="1" aria-label="타이머">
@@ -398,16 +596,16 @@ td{font-weight:500}
 <h2 id="phead" data-r="h" aria-live="polite" style="font-size:44px;margin-top:8px"></h2>
 <div id="clock" role="timer">4:00</div>
 <svg id="bar" viewBox="0 0 1152 116" role="progressbar" aria-label="6분 진행" aria-valuemin="0" aria-valuemax="100"><rect x="0" y="34" width="1152" height="56" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="42" width="0" height="40" rx="5" style="fill:var(--thread)"/><path d="M765 34v56M955 34v56" stroke="#fff" stroke-width="6"/><g id="run"><use href="#runner" x="-6" y="14" width="110" height="88"/></g></svg>
-<p class="tsum" data-r>🎤 탐구 질문 → 지도·자료 근거 → 결론과 한계 · 🙋 질문은 근거를 향해 1개 · ✏️ 새로 안 점, 더 궁금한 점<br>이 타이머는 기본안(3분 30초 예고, 4분 종료)이에요. 단축안을 쓰는 반은 이 타이머 대신 선생님 신호를 따라요.</p>
+<p data-more class="tsum" data-r>🎤 탐구 질문 → 지도·자료 근거 → 결론과 한계 · 🙋 질문은 근거를 향해 1개 · ✏️ 새로 안 점, 더 궁금한 점<br>이 타이머는 기본안(3분 30초 예고, 4분 종료)이에요. 단축안을 쓰는 반은 이 타이머 대신 선생님 신호를 따라요.</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="ask">질문 규칙 다시 보기</button></div>
 </section>
-<section class="slide dark" id="units" data-steps="3" data-act="2" aria-label="네 단원 한눈에">
-<div class="top"><span class="badge">네 단원 한눈에</span><span class="chip" data-r>하나씩 이어 봐요</span></div>
+<section class="slide" id="units" data-steps="3" data-act="2" aria-label="네 단원 한눈에">
+<div class="top"><span class="badge">네 단원 한눈에</span><span data-more class="chip" data-r>하나씩 이어 봐요</span></div>
 <h2 data-r="h" style="font-size:52px">네 단원은 어떻게 이어질까요?</h2><svg class="fig" viewBox="0 0 1152 310" role="img" aria-label="네 단원 칸을 한 줄로 이은 도식" data-r data-rt="그림: 네 단원 칸을 한 줄로 이은 도식" style="width:1152px;height:310px;flex:none;margin-top:18px;border-radius:14px"><rect width="1152" height="310" style="fill:#fff"/><path d="M150 262H1002" fill="none" style="stroke:var(--thread)" stroke-width="14"/><g data-r data-rt="Ⅰ 세계시민·세계화"><rect x="18" y="18" width="266" height="214" rx="16" class="k" style="fill:var(--wash)"/><text x="54" y="66" font-size="40" text-anchor="middle" class="t" >Ⅰ</text><text x="151" y="140" font-size="72" text-anchor="middle" class="t" >🌍</text><text x="151" y="206" font-size="30" text-anchor="middle" class="t" >세계시민·세계화</text><circle cx="151" cy="262" r="16" class="k" style="fill:var(--stamp)"/></g><g class="st" data-s="1" data-r data-rt="Ⅱ 자연환경과 문화"><rect x="301" y="18" width="266" height="214" rx="16" class="k" style="fill:var(--wash)"/><text x="337" y="66" font-size="40" text-anchor="middle" class="t" >Ⅱ</text><text x="434" y="140" font-size="72" text-anchor="middle" class="t" >🏔️</text><text x="434" y="206" font-size="30" text-anchor="middle" class="t" >자연환경과 문화</text><circle cx="434" cy="262" r="16" class="k" style="fill:var(--stamp)"/></g><g class="st" data-s="2" data-r data-rt="Ⅲ 인구·경제의 연결"><rect x="584" y="18" width="266" height="214" rx="16" class="k" style="fill:var(--wash)"/><text x="620" y="66" font-size="40" text-anchor="middle" class="t" >Ⅲ</text><text x="717" y="140" font-size="72" text-anchor="middle" class="t" >🚢</text><text x="717" y="206" font-size="30" text-anchor="middle" class="t" >인구·경제의 연결</text><circle cx="717" cy="262" r="16" class="k" style="fill:var(--stamp)"/></g><g class="st" data-s="3" data-r data-rt="Ⅳ 환경 문제와 평화"><rect x="867" y="18" width="266" height="214" rx="16" class="k" style="fill:var(--wash)"/><text x="903" y="66" font-size="40" text-anchor="middle" class="t" >Ⅳ</text><text x="1000" y="140" font-size="72" text-anchor="middle" class="t" >🕊️</text><text x="1000" y="206" font-size="30" text-anchor="middle" class="t" >환경 문제와 평화</text><circle cx="1000" cy="262" r="16" class="k" style="fill:var(--stamp)"/></g></svg><p class="key" data-r style="font-size:34px;margin-top:auto">네 단원 모두, 내가 사는 곳과 세계의 이어짐을 살펴봤어요</p>
 </section>
 <section class="slide" id="line" data-steps="0" data-act="2" aria-label="한 줄 소감 쓰기">
-<div class="top"><span class="badge">한 줄 소감 쓰기</span><span class="chip" data-r>3분 · 마무리 4분 안에서</span></div>
-<h2 data-r="h" style="font-size:46px">한 학기 동안 배운 세계시민과 지리를<br>한 줄로 말하면?</h2><div class="steps" style="margin-top:18px"><p data-r><b>이렇게 이어 봐요</b>두 단원 이상을 골라, 알게 된 것을 한 문장으로 써요</p><p data-r><b>예시 1줄</b>“내가 고른 것 하나가 어디까지 이어지는지 알게 되었다”</p></div><p class="tw" data-r style="margin-top:16px;font-size:30px">나누고 싶은 사람만 읽어요. 공책에만 남겨도 좋아요.</p><div class="mini"><div id="mclock" role="timer">3:00</div><button class="btn" id="mgo">시작</button><button class="btn sub" id="mreset">처음부터</button></div>
+<div class="top"><span class="badge">한 줄 소감 쓰기</span><span data-more class="chip" data-r>3분 · 마무리 4분 안에서</span></div>
+<h2 data-r="h" style="font-size:46px">한 학기 동안 배운 세계시민과 지리를<br>한 줄로 말하면?</h2><div class="steps" style="margin-top:18px"><p data-r><b>이렇게 이어 봐요</b><span>두 단원 이상을 골라, 알게 된 것을 한 문장으로 써요</span></p><p data-r><b>예시 1줄</b><span>“내가 고른 것 하나가 어디까지 이어지는지 알게 되었다”</span></p></div><p data-more class="tw" data-r style="margin-top:16px;font-size:30px">나누고 싶은 사람만 읽어요. 공책에만 남겨도 좋아요.</p><div class="mini"><div id="mclock" role="timer">3:00</div><button class="btn" id="mgo">시작</button><button class="btn sub" id="mreset">처음부터</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="2" aria-label="정리 · 기억 장치">
 <div class="top"><span class="badge">정리 · 기억 장치</span></div>
@@ -422,18 +620,19 @@ td{font-weight:500}
 <div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ②</b> Ⅰ 세계시민과 세계화에서 시작해 Ⅱ 다양한 자연환경과 문화, Ⅲ 인구·경제의 연결, Ⅳ 환경 문제와 평화까지, 네 단원은 <b>내가 사는 곳과 세계가 어떻게 이어지는가</b>를 다른 각도에서 본 것이에요.</p></div>
 </section>
 <section class="slide" id="board" data-steps="2" data-act="2" aria-label="정리 · 세 줄 요약">
-<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
-<h2 data-r="h" style="font-size:52px">오늘 수업, 세 줄이면 끝!</h2><div class="board" style="font-size:42px"><p  data-r>① 질문 → <em>근거</em> → 결론 → <em>한계</em>로 말하기</p><p class=st data-s=1 data-r>② Ⅰ·Ⅱ·Ⅲ·Ⅳ를 잇는 말은 <em>연결</em></p><p class=st data-s=2 data-r>③ 배운 것을 <em>한 줄</em>로 남기기</p></div><p class="lead" data-r data-echo="v1">가장 기억에 남는 단원을 떠올려 봐요. 지금은요?</p>
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span data-more class="chip" data-r>공책에 옮겨 적어요</span></div>
+<h2 data-r="h" style="font-size:52px">오늘 수업, 세 줄이면 끝!</h2><div class="board" style="font-size:42px"><p  data-r>① 질문 → <em>근거</em> → 결론 → <em>한계</em>로 말하기</p><p class=st data-s=1 data-r>② Ⅰ·Ⅱ·Ⅲ·Ⅳ를 잇는 말은 <em>연결</em></p><p class=st data-s=2 data-r>③ 배운 것을 <em>한 줄</em>로 남기기</p></div><p data-more class="lead" data-r data-echo="v1">가장 기억에 남는 단원을 떠올려 봐요. 지금은요?</p>
 </section>
-<section class="slide dark" id="bye" data-steps="0" data-act="2" aria-label="마무리 인사">
-<div class="top"><span class="badge">마무리 인사</span><span class="chip" data-r>36차시 전체 완료</span></div>
+<section class="slide" id="bye" data-steps="0" data-act="2" aria-label="마무리 인사">
+<div class="top"><span class="badge">마무리 인사</span><span data-more class="chip" data-r>36차시 전체 완료</span></div>
 <h2 data-r="h" style="font-size:52px">한 학기 동안 정말 수고했어요!</h2><div class="bye"><svg width="700" height="212" viewBox="0 0 760 230" aria-hidden="true"><g transform="translate(380 112) scale(2.0)"><circle r="50" class="k" style="fill:#cfe6f5"/><path d="M-30-34q18-14 34-2 6 14-10 20-22 8-30-2zM4 4q24-10 34 4 0 22-20 30-16-8-14-34zM-40 8q14 0 18 14-2 14-8 16-12-10-10-30z" style="fill:#7fb26a"/><circle r="50" class="k nf"/></g><g transform="translate(80 216) scale(1.4)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(200 216) scale(1.4)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--stamp)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(560 216) scale(1.4)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--thread)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><g transform="translate(680 216) scale(1.4)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:#fff"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g></svg><p class="lead" data-r style="font-size:38px">마지막 회차, 남는 건 여러분이 쓴 한 줄이에요.<br>질문하고, 확인하고, 이어 보는 눈은 계속 가져가요.</p></div><div class="nextup"><p data-r><small>세계시민과 지리 36차시 전체 완료</small> <b>2027 「세계시민과 지리」 마무리 🎉</b></p></div>
 </section>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<aside id="hgnote" aria-label="설명" hidden></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <script>
@@ -548,6 +747,20 @@ if($('#mclock')){let ml=18e4,me=0;const mt=()=>{if(me){ml=me-Date.now();if(ml<=0
 /* 단추에 따라 그림 장면 바꾸기 */
 $$('[data-sc]').forEach(b=>b.addEventListener('click',()=>b.closest('.slide').querySelectorAll('[data-scene]').forEach(g=>g.toggleAttribute('hidden',g.dataset.scene!==b.dataset.sc))));
 hideAnswers();render();fit();addEventListener('resize',fit);
+
+/* 설명 단추: 지금 장에서 화면에 내지 않은 설명([data-more])을 옆에 펼친다. 아직 열리지 않은 단계와 가려 둔 답은 넣지 않는다. */
+(()=>{const btn=$('#hginfo'),box=$('#hgnote'),T=e=>(e.dataset.rt||e.textContent).replace(/\s+/g,' ').trim();
+ const list=()=>[...slides[cur].querySelectorAll('[data-more]')].filter(e=>!e.parentElement.closest('[data-more]')&&!e.closest('[hidden],.st:not(.vis)')&&T(e));
+ const head=e=>{const p=e.localName==='span'?e.parentElement.parentElement:e.parentElement;const h=p.classList.contains('slide')?null:p.querySelector(':scope>h3,:scope>b,:scope>strong');return h&&h!==e&&!h.hasAttribute('data-more')?T(h):''};
+ const show=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ const fill=()=>{const l=list();btn.disabled=!l.length;if(!l.length)return show(false);box.textContent='';const t=document.createElement('h3');t.textContent='설명';box.append(t);
+  l.forEach(e=>{const p=document.createElement('p'),h=head(e);if(h){const b=document.createElement('b');b.textContent=h;p.append(b)}
+   const it=e.matches('.can')?[...e.children].map(T):[T(e)];p.append(it.join(e.matches('.can')?' · ':''));[...(e.matches('a')?[e]:e.querySelectorAll('a'))].forEach(a=>{const c=a.cloneNode(true);c.removeAttribute('data-more');p.append(c)});box.append(p)})};
+ let at=cur;const sync=()=>{if(at!==cur){at=cur;show(false)}fill()};
+ btn.onclick=()=>show(box.hidden);
+ new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
+ new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
+ addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
 </script>
 </body>
 </html>

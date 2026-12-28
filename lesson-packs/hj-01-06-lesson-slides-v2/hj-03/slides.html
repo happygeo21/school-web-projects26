@@ -263,12 +263,206 @@ td{font-weight:500}
 /* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
 @supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<style id="light">
+/* 웹 글꼴을 못 불러올 때: 기본 글꼴을 폭·높이에 맞게 줄여 칸이 넘치지 않게 한다 */
+@font-face{font-family:"HG Sub";src:local("Malgun Gothic"),local("맑은 고딕"),local("Apple SD Gothic Neo"),local("Noto Sans CJK KR");size-adjust:91%;ascent-override:100%;descent-override:28%;line-gap-override:0%}
+@font-face{font-family:"HG Sub Hd";src:local("Malgun Gothic Bold"),local("맑은 고딕 Bold"),local("Apple SD Gothic Neo Bold"),local("Noto Sans CJK KR Bold"),local("Malgun Gothic");size-adjust:86%;ascent-override:96%;descent-override:26%;line-gap-override:0%}
+/* 큰 그림·짧은 글 화면(2026-12-28): 한 장에 제목 하나, 그림 하나, 핵심 한 줄만 둔다. 덜어 낸 설명([data-more])은 지우지 않고 아래 '설명' 단추에 모은다. */
+@media screen{
+:root{--c:var(--main,var(--denim,#2a4f9e));--hd:"Do Hyeon","HG Sub Hd","BM DoHyeon","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+html,body{background:#fff;font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+[data-more]{display:none!important}
+/* 바탕은 흰색, 표지·빈칸·노래만 색 면 */
+.slide{padding:36px 64px 32px}
+.slide:not(.cover):not(.dark):not(.gold),.slide.gold:not(.cover){background:#fff}
+.slide.dark:not(.cover){background:var(--c)}
+#stage .slide.cover:first-of-type{background:var(--c)}
+html:has(.slide.cover.on),html:has(.slide.cover.on) body,html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--c)}
+/* 제목은 크게, 이름표는 글자만 */
+h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song strong,.sg strong,.nx strong,.flip,.tri h3{font-family:var(--hd);font-weight:400!important;letter-spacing:-.01em!important}
+.slide:not(.quiz)>h2{font-size:58px;line-height:1.18;text-wrap:balance}
+.slide:not(.cover) .top{min-height:34px}
+.slide:not(.cover) .badge,.slide.dark:not(.cover) .badge{background:none;padding:0;font-size:25px;font-weight:600;color:var(--c)}
+.slide.dark:not(.cover) .badge{color:#fff;opacity:.85}
+.slide:not(.cover) .chip{font-size:22px}
+/* 표지 */
+.cover h1{font-size:92px;line-height:1.12;text-shadow:none!important}
+.cover .unit{font-size:26px;opacity:.9}
+#stage .cover .badge{outline:0;background:none;color:#fff;padding:0;font-size:26px;font-weight:600;opacity:.9}
+#stage .slide.cover .ask{background:#fff;color:var(--ink);border-radius:14px;box-shadow:none;outline:0;font-weight:500;font-size:36px;line-height:1.36;letter-spacing:-.02em;padding:18px 28px 20px}
+.cover .ask small{color:var(--c);font-weight:600;font-size:24px}
+/* 목표: 두 줄만 크게 */
+.goals{grid-template-columns:1fr!important}
+.goals ol{gap:44px;padding-bottom:40px}
+.goals li{font-size:44px;line-height:1.36;gap:32px;align-items:center;font-weight:500!important}
+.goals li i{width:88px;height:88px;font-size:48px;font-family:var(--hd);font-weight:400;background:var(--c);color:#fff}
+/* 핵심 한 줄 */
+.key{background:var(--soft);color:var(--ink);border-radius:14px;font-weight:600!important;font-size:34px;letter-spacing:-.025em;padding:16px 26px 18px}
+.dark .key{background:rgba(255,255,255,.16);color:#fff}
+.lead{font-size:32px;line-height:1.42}
+/* 카드 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*{box-shadow:none;background:var(--tint);border-radius:18px}
+.pan h3,.card h3{font-size:42px;line-height:1.2}
+.pan .ico{font-size:104px;line-height:1.15}
+.card>i:first-child{font-size:96px;line-height:1.15}
+.pan p,.card p{font-size:29px;line-height:1.42}
+.tw{background:none!important;color:var(--ink)!important;font-weight:500!important;padding:4px 0!important;font-size:30px!important}
+.dark .tw{color:#fff!important}
+.tag{background:none;color:var(--c);padding:0;font-size:24px!important;font-weight:600!important}
+.bub{border-width:0;background:var(--sky);font-weight:500!important}.bub.me{background:var(--c)}
+.flip{border-radius:18px;font-size:44px;box-shadow:none;background:var(--tint)}
+.flip i{font-size:96px}
+.flip .b{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important}
+.flip[aria-pressed=true]{background:var(--c)}
+.fl>div{background:var(--tint)!important;color:var(--ink)!important;border-radius:18px}
+.fl b{color:var(--c)!important;font-size:42px}
+/* 단추 */
+.btn{border-radius:12px;font-weight:600!important;background:var(--c);color:#fff}
+.btn.sub{background:#fff;color:var(--c)}
+.dark .btn{background:#fff;color:var(--c)}
+.vote button{background:var(--tint);border:0;border-radius:14px;font-weight:600!important}
+.vote button[aria-pressed=true]{background:var(--c);color:#fff}
+.pick button{box-shadow:none;background:var(--tint);border-radius:14px}
+.pick button[aria-pressed=true]{background:var(--c)}
+/* 활동 */
+.mission b{background:none;color:var(--c);padding:0;font-size:26px}
+.mission strong{font-size:46px;line-height:1.2}
+.mission p{font-size:28px}
+.steps>*{border-left:0!important}
+/* 타이머 */
+#clock{font-size:230px}
+.phases .now{background:var(--c)}
+/* 빈칸·세 줄 */
+.memo{font-size:66px}
+.memo .blank{border-width:3px;border-radius:14px;font-weight:400}
+.dark .memo .blank,.dark.slide .blank{background:rgba(255,255,255,.14);border-color:#fff}
+.dark.slide .blank.open{background:#fff;color:var(--c)}
+.board{background:none!important;color:var(--ink)!important;border:0;padding:0!important;font-size:56px}
+.board em{color:var(--c)!important}
+/* 문항 */
+.quiz h2{font-family:inherit;font-weight:600}
+.slide:not(.dark) .opts button{box-shadow:none;background:var(--tint);border-radius:12px;font-weight:500!important}
+.opts b{color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide .opts.open .ok{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
+.opts.open .ok *{color:#fff!important}
+.quiz:not(:has(#opts [aria-pressed=true])) #picked,.slide:has(.vote,.chk,.pick):not(:has([aria-pressed=true])) :is(.react,.hint){visibility:hidden}
+/* 노래 */
+.song strong,.sg strong{font-size:76px}
+/* 흰 장에서 어두운 칸 글자색 되돌리기 */
+.slide:not(.dark) .pan.d,.slide:not(.dark) .tri{color:var(--ink)}
+.slide:not(.dark) .pan.d h3,.slide:not(.dark) .pan.d p b{color:var(--c)}
+.pan .bub:not(.me),.card .bub:not(.me){background:#fff}
+.slide.quiz>h2,.quiz .qx h2{font-family:inherit!important;font-weight:600!important;letter-spacing:-.03em}
+.slide:not(:has(>.grow))>.key:last-child{margin-top:auto!important}
+.fl>div{text-align:center;align-items:center}
+.pan:not(:has(.ico,svg,i))>p{font-size:33px}
+/* 활동: 재료 그림과 단계 이름만, 할 일은 타이머 장에 한 단계씩 크게 나온다 */
+.mission svg{flex:1;height:auto;min-height:0;max-height:250px;margin:16px 0 4px}
+#act .steps b{font-size:34px;color:var(--c)}
+.steps>:has(>[data-more]) b{font-size:38px}
+.pan:has(>.ico),.pan:has(>h3+[data-more]:last-child):has(>svg),.card:has(>h3+[data-more]:last-child):has(>svg,>i){align-items:center;text-align:center;justify-content:center}
+.pan:has(>h3+[data-more]:last-child)>svg,.card:has(>h3+[data-more]:last-child)>svg{flex:1 1 auto;height:auto;min-height:0;max-height:330px}
+.fl b{font-size:52px}.fl:has(>div~div~div~div) b{font-size:42px}
+.pick:has(+.hint) button{padding:18px 12px 20px;font-size:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}.pick:has(+.hint) button i{font-size:88px}
+.slide:not(:has(>.grow,>svg))>.pick:has(+.hint){flex:1 1 auto!important;max-height:330px;grid-auto-rows:1fr}
+/* 앱·노래 */
+.slide#app svg.fig{height:auto}
+#app .lr{grid-template-columns:640px 1fr;align-items:center}
+#app .lr svg{width:100%;height:auto}
+#app .lr h3,#app .lr strong{font-size:48px}
+.dark .sg{background:none;padding-left:0;padding-right:0}
+.sg.one,.song{grid-template-columns:320px 1fr}
+.song svg,.sg.one svg{width:310px;height:310px}
+.nextup{background:#fff;border-radius:14px}
+.nextup small{color:var(--c);font-weight:600;font-size:25px}.nextup b{font-weight:500;font-size:36px;letter-spacing:-.025em}
+/* 작은 글씨는 본문 글꼴로 또렷하게 */
+.flip small,.vote small,.pick small,.pan h3 small,.card h3 small,.fl b small,.mission strong small{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important;letter-spacing:-.02em}
+.flip small{font-size:28px;color:inherit;opacity:.85}
+/* 어두운 칸을 옅은 칸으로 */
+.slide:not(.dark) :is(.cols3>div,.zl p,.wrap li,.bins>div){background:var(--tint);color:var(--ink);border:0;border-radius:18px}
+.slide:not(.dark) :is(.cols3 h3,.zl b,.who b,.bins h3){color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide:not(.dark) .cols3 .ex{border-top-color:#fff}
+.wrap li{font-weight:500;font-size:38px;padding:20px 32px;font-family:inherit}
+.wrap{gap:18px;margin-top:30px}
+/* 그림 없이 고르기만 하는 장은 단추를 크게 */
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{flex:1 1 auto!important;max-height:430px;grid-auto-rows:1fr}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote button{min-height:0;font-size:50px;font-family:var(--hd);font-weight:400!important}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote small{font-size:28px;margin-top:12px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{margin-top:44px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.react{font-size:36px;margin-top:26px}
+/* 표지: 제목이 세 줄이면 조금 줄인다 */
+.cover h1:has(br~br){font-size:76px}
+/* 칸은 화면 높이를 채우고, 글만 있는 칸은 가운데에 크게 */
+.slide>.two,.slide>.grid{flex:1 1 auto!important}
+:is(.two,.grid,.lr)+.key{margin-top:16px!important}
+.slide>:is(.two,.grid,.lr):not(.grow):not(.act):has(~.key:last-child){margin-bottom:16px}
+.slide>.fl:not(.grow){margin-top:auto!important;margin-bottom:auto!important}
+.fl>div{display:flex!important;flex-direction:column;justify-content:center;gap:12px}
+.slide:not(:has(>svg,>.two,>.grid))>.fl:not(.grow)>div{min-height:290px!important}
+.fl>div>span{font-size:32px!important;font-weight:500;line-height:1.4}
+.slide>svg.fig{margin-top:auto!important;margin-bottom:auto!important}
+.slide>.lr:not(.grow):not(.act){flex:1 1 auto!important;align-content:center;align-items:center}
+.lr>.steps{display:flex!important;flex-direction:column;gap:14px!important;align-self:stretch}
+.lr:not(.grow)>.steps>*{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:10px 26px 12px}
+.steps b+span{font-size:28px;font-weight:500;line-height:1.36;margin-top:2px}
+.grow .steps b+span,.grow.steps b+span{font-size:26px;line-height:1.3;margin-top:0}
+.lr.grow>.steps b{font-size:32px!important;font-family:var(--hd);font-weight:400!important;line-height:1.15}
+.lr.grow>.steps:not(:has(b+span:not([data-more]))) b{font-size:40px!important}
+.lr:not(.grow)>.steps b{font-size:36px;font-family:var(--hd);font-weight:400!important;line-height:1.2}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)){justify-content:center}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) h3{font-size:46px!important}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) p{font-size:33px!important;margin-top:8px!important}
+/* 개념 네 칸 */
+.layer{background:var(--tint)!important;border:0!important;border-radius:18px;padding:18px 30px!important;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.layer .lv{background:none!important;color:var(--c)!important;padding:0!important;font-size:24px;font-weight:600;align-self:flex-start}
+.layer h3{font-family:var(--hd);font-weight:400!important;font-size:46px;line-height:1.2}
+.layer p{font-size:28px;font-weight:500;line-height:1.4}
+#app .g .pan{justify-content:center!important;align-items:center;text-align:center;gap:34px!important}
+#app .two .pan{justify-content:center;gap:26px!important}#app .two .pan .btn{margin-top:0!important}
+#app .two .pan svg{border-radius:12px}
+.slide:not(.quiz)>:not(.top,h2,.abs,[data-more],.st.hint):has(+:is(.key,.end,.nextup,.plan,.first,.pairs)),.slide:not(.quiz)>:not(.top,h2,.abs,[data-more]):has(+[data-more]+:is(.key,.end,.nextup,.plan,.first,.pairs)){margin-bottom:14px}
+.pan .vote button{background:#fff}.pan .vote button[aria-pressed=true]{background:var(--c)}
+.vote button{color:var(--ink)!important}.vote button[aria-pressed=true]{color:#fff!important}
+.dark .vote button:not([aria-pressed=true]){color:var(--ink)!important}
+.tl>.ar{align-self:center}
+#app .g .pan h3{font-size:42px!important}#app .g .pan .btn{align-self:center;font-size:32px!important}
+.chk button{background:var(--tint)!important;color:var(--ink)!important;border:0!important;border-radius:14px;box-shadow:none;font-weight:600!important}
+.chk button[aria-pressed=true]{background:var(--c)!important;color:#fff!important}
+:is(.card.m,.card.r,.card.s) .btn{background:#fff;color:var(--c)}
+.lr:not(.grow):has(.vote){grid-template-columns:640px 1fr!important}
+.lr:not(.grow):has(.vote)>svg{width:100%!important;height:auto!important}
+.lr:not(.grow) .vote button{min-height:100px;font-size:34px}
+.mission svg{transform:scale(1.1)}
+#song :is(.song,.sg.one)>svg{width:310px!important;height:310px!important}
+#song>.song{margin-top:auto!important;margin-bottom:auto!important}
+/* 아래 막대 */
+#dock{box-shadow:none;border-top:1px solid var(--tint)}
+#seam em{background:var(--c)}#seam .now b{color:var(--c)}
+#nav button{background:var(--tint);color:var(--c)}
+#hginfo{padding:0 calc(16px*var(--dk));white-space:nowrap}
+#hginfo[aria-expanded=true]{background:var(--c);color:#fff}
+/* 설명 창 */
+#hgnote{position:fixed;z-index:4;right:0;top:0;bottom:calc(64px*var(--dk));width:min(560px,46vw);overflow-y:auto;background:#fff;color:var(--ink);padding:32px 34px 40px;box-shadow:-12px 0 40px rgba(20,30,60,.16)}
+#hgnote h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c);margin-bottom:14px}
+#hgnote p{font-size:21px;line-height:1.6;margin:0 0 14px;overflow-wrap:anywhere}
+#hgnote b{display:block;font-weight:600;color:var(--c)}
+.tall #hgnote{width:auto;left:0;bottom:104px;top:auto;max-height:62vh;padding:22px 20px 26px;border-radius:20px 20px 0 0}
+.tall #hgnote p{font-size:18px}
+#read strong{font-family:var(--hd);font-weight:400;font-size:28px}
+#read p{font-weight:500}
+}
+:is(.card.m,.card.r,.card.s) .pop{color:#fff!important}
+.slide:not(.dark) .react{color:var(--c)!important}
+#hgnote *{max-width:100%;min-width:0}#hgnote a{overflow-wrap:anywhere;white-space:normal}#hgnote table{table-layout:fixed;width:100%;font-size:18px;white-space:normal}#hgnote :is(td,th){white-space:normal!important;font-size:18px!important;padding:8px!important}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
 
 <section class="slide dark cover" id="cover" data-steps="0" data-act="0" aria-label="표지">
-<div class="top"><span class="badge">오늘의 수업</span><span class="chip" data-r>성취기준 [12한탐01-02]</span></div>
+<div class="top"><span class="badge">오늘의 수업</span><span data-more class="chip" data-r>성취기준 [12한탐01-02]</span></div>
 <p class="unit" data-r>Ⅰ. 공간정보와 지리 탐구 · 03차시</p>
 <h1 data-r="h">숫자는<br>어디에서 오는가?</h1>
 <p class="ask" data-r><small>오늘의 질문</small> 인터넷에 나온 숫자는<br>모두 믿을 수 있을까?</p>
@@ -277,47 +471,47 @@ td{font-weight:500}
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r hidden>1차·2차 데이터를 구분하고, 이름표를 점검해 질문에 맞는 자료를 고른다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>직접 모은 자료와 이미 있던 자료를 구분해요.</span></li><li><i>2</i><span data-r>숫자의 이름표를 점검해 질문에 맞는 자료를 골라요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>1차·2차 데이터 구분하기</button><button>숫자의 이름표 점검하기</button><button>질문에 맞는 숫자 고르기</button></div></div><p class="gloss" data-r><b>1차 데이터</b> = 내가 직접 모은 자료 · <b>2차 데이터</b> = 이미 있던 것을 다시 쓰는 자료</p><p class="src" data-r hidden>성취기준 [12한탐01-02] 데이터 수집 방법을 연습하고 질문에 맞게 수집·분석·시각화</p>
+<p class="gloss" data-r hidden>1차·2차 데이터를 구분하고, 이름표를 점검해 질문에 맞는 자료를 고른다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>직접 모은 자료와 이미 있던 자료를 구분해요.</span></li><li><i>2</i><span data-r>숫자의 이름표를 점검해 질문에 맞는 자료를 골라요.</span></li></ol><div data-more class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>1차·2차 데이터 구분하기</button><button>숫자의 이름표 점검하기</button><button>질문에 맞는 숫자 고르기</button></div></div><p data-more class="gloss" data-r><b>1차 데이터</b> = 내가 직접 모은 자료 · <b>2차 데이터</b> = 이미 있던 것을 다시 쓰는 자료</p><p class="src" data-r hidden>성취기준 [12한탐01-02] 데이터 수집 방법을 연습하고 질문에 맞게 수집·분석·시각화</p>
 </section>
-<section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 채팅방">
+<section class="slide" id="ask" data-steps="1" data-act="0" aria-label="도입 · 채팅방">
 <div class="top"><span class="badge">도입 · 채팅방</span></div>
 <h2 data-r="h">뭐라고 되물을까요?</h2>
 <div class="lr grow" style="--l:560px"><div class="pan" style="background:var(--sky);justify-content:center;gap:18px"><p class="tag">우리 반 채팅방</p><p class="bub" data-r style="font-size:36px!important">“우리 지역 인구 확 줄었대”</p><p class="bub" data-r>“헐 😱”</p><p class="bub me" data-r>“……?”</p></div><div><div class="vote" data-out="v1" data-def="하나를 골라 되물어 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 누가 낸 숫자인지 물었네요. 이름표의 첫 칸이에요.">📎 “출처는?”</button><button data-t="오! 옛날 숫자일 수도 있죠. 때를 묻는 좋은 질문이에요.">🕒 “언제 기준?”</button><button data-t="오! 의심은 좋은 출발이에요. 무엇을 확인할지는 몇 장 뒤에!">🤨 “정말?”</button></div><p class="react" id="v1" aria-live="polite" data-r></p></div></div><p class="key st" data-s="1" data-r>믿을까 말까보다, 무엇을 확인할까!</p>
 </section>
 <section class="slide" id="meme" data-steps="3" data-act="0" aria-label="도입 · 출처 상황극">
-<div class="top"><span class="badge">도입 · 출처 상황극</span><span class="chip" data-r>짝과 읽어 봐요</span></div>
+<div class="top"><span class="badge">도입 · 출처 상황극</span><span data-more class="chip" data-r>짝과 읽어 봐요</span></div>
 <h2 data-r="h">이 숫자, 어디서 왔니?</h2>
 <div class="pan grow" style="background:var(--sky);justify-content:space-evenly;padding:14px 60px"><p class="bub me" data-r style="font-size:38px!important">“출처는?”</p><p class="bub st" data-s=1 data-r style="font-size:38px!important">“친구의 친구요”</p><p class="bub me st" data-s=2 data-r style="font-size:38px!important">“그 친구는 어디서 봤는데?”</p><p class="bub st" data-s=2 data-r style="font-size:38px!important">“……”</p></div><p class="key st" data-s="3" data-r>출처 없는 숫자는 약한 근거예요</p>
 </section>
-<section class="slide dark" id="two" data-steps="2" data-act="1" aria-label="핵심 1 · 1차와 2차">
-<div class="top"><span class="badge">핵심 1 · 1차와 2차</span><span class="chip" data-r>누가 모았는지 봐요</span></div>
+<section class="slide" id="two" data-steps="2" data-act="1" aria-label="핵심 1 · 1차와 2차">
+<div class="top"><span class="badge">핵심 1 · 1차와 2차</span><span data-more class="chip" data-r>누가 모았는지 봐요</span></div>
 <h2 data-r="h">이 자료는 누가 모았을까요?</h2>
-<div class="g c2 grow"><div class="pan d"><span class="ico">✍️</span><h3 data-r>1차 데이터</h3><p data-r>해당 탐구를 위해 <b>직접 수집</b>한 자료</p><p class="tw" data-r>예: 우리 모둠이 교문 앞에서 센 사람 수</p></div><div class="pan d st" data-s="1"><span class="ico">🗂️</span><h3 data-r>2차 데이터</h3><p data-r><b>기존 자료를 재사용</b>한 것</p><p class="tw" data-r>예: 기관이 발표한 인구 통계</p></div></div><p class="key st" data-s="2" data-r>둘 다 쓸 수 있어요. 어떻게 모았는지 알고 써요</p>
+<div class="g c2 grow"><div class="pan d"><span class="ico">✍️</span><h3 data-r>1차 데이터</h3><p data-r>해당 탐구를 위해 <b>직접 수집</b>한 자료</p><p data-more class="tw" data-r>예: 우리 모둠이 교문 앞에서 센 사람 수</p></div><div class="pan d st" data-s="1"><span class="ico">🗂️</span><h3 data-r>2차 데이터</h3><p data-r><b>기존 자료를 재사용</b>한 것</p><p class="tw" data-r>예: 기관이 발표한 인구 통계</p></div></div><p class="key st" data-s="2" data-r>둘 다 쓸 수 있어요. 어떻게 모았는지 알고 써요</p>
 </section>
 <section class="slide" id="pop" data-steps="3" data-act="1" aria-label="핵심 2 · 두 가지 인구">
 <div class="top"><span class="badge">핵심 2 · 두 가지 인구</span><span class="chip" data-r>개념 도식</span></div>
 <h2 data-r="h">같은 지역인데 왜 숫자가 다를까요?</h2>
 <div class="g c2 grow"><div class="pan"><h3 data-r>주민등록인구</h3><svg class="fig" viewBox="0 0 516 130" width="516" height="130" role="img" aria-label="지역 테두리 안에 집과 주소를 둔 사람들" data-r data-rt="그림: 지역 테두리 안에 집과 주소를 둔 사람들"><rect x="4" y="6" width="508" height="118" rx="14" class=k style="fill:var(--wash)" /><g transform="translate(60 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(156 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(252 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(348 112) scale(1)" ><path d="M-24 0V-28H24V0zM-32-26L0-56 32-26z" class=k style="fill:#fff" /><g transform="translate(44 0) scale(1.1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g></svg><p data-r>(<b>주소</b>를 그 지역에 둔 사람 수)</p></div><div class="pan st" data-s="1"><h3 data-r>생활인구</h3><svg class="fig" viewBox="0 0 516 130" width="516" height="130" role="img" aria-label="주소를 둔 사람에 일정한 시간 머무는 사람이 더해진 모습" data-r data-rt="그림: 주소를 둔 사람에 일정한 시간 머무는 사람이 더해진 모습"><rect x="4" y="6" width="508" height="118" rx="14" class=k style="fill:var(--wash)" /><g transform="translate(36 112) scale(0.85)" ><path d="M-20 0V-24H20V0zM-27-22L0-48 27-22z" class=k style="fill:#fff" /><g transform="translate(36 0) scale(1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(103 112) scale(0.85)" ><path d="M-20 0V-24H20V0zM-27-22L0-48 27-22z" class=k style="fill:#fff" /><g transform="translate(36 0) scale(1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(170 112) scale(0.85)" ><path d="M-20 0V-24H20V0zM-27-22L0-48 27-22z" class=k style="fill:#fff" /><g transform="translate(36 0) scale(1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><g transform="translate(237 112) scale(0.85)" ><path d="M-20 0V-24H20V0zM-27-22L0-48 27-22z" class=k style="fill:#fff" /><g transform="translate(36 0) scale(1)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g></g><text x="304" y="82" font-size="36" text-anchor="middle" class="t">＋</text><g transform="translate(346 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(388 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(430 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(472 112) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g></svg><p data-r>(등록인구와 <b>일정한 체류 요건</b>을 충족하는 사람을 합해 산정한 인구)</p></div></div><p class="tw st" data-s="2" data-r style="text-align:center">생활인구 = 주민등록인구 + 월 1회·하루 3시간 이상 머문 사람 + 등록외국인 등</p><p class="key st" data-s="3" data-r>누구까지 세느냐에 따라 숫자가 달라져요</p>
 </section>
-<section class="slide dark" id="label" data-steps="4" data-act="1" aria-label="핵심 3 · 숫자의 이름표">
-<div class="top"><span class="badge">핵심 3 · 숫자의 이름표</span><span class="chip" data-r>네 칸을 먼저 읽어요</span></div>
+<section class="slide" id="label" data-steps="4" data-act="1" aria-label="핵심 3 · 숫자의 이름표">
+<div class="top"><span class="badge">핵심 3 · 숫자의 이름표</span><span data-more class="chip" data-r>네 칸을 먼저 읽어요</span></div>
 <h2 data-r="h">숫자에는 어떤 이름표가 붙을까요?</h2>
 <div class="g c4 grow"><div class="pan mid"><span class="ico">📎</span><h3 data-r>출처</h3><p data-r>누가 낸 숫자인가요?</p></div><div class="pan mid st" data-s=1><span class="ico">🕒</span><h3 data-r>시점</h3><p data-r>언제를 기준으로 셌나요?</p></div><div class="pan mid st" data-s=2><span class="ico">📏</span><h3 data-r>단위</h3><p data-r>명인가요, 천 명인가요?</p></div><div class="pan mid st" data-s=3><span class="ico">🔖</span><h3 data-r>정의</h3><p data-r>누구까지, 무엇까지 셌나요?</p></div></div><p class="key st" data-s="4" data-r>이름표가 비어 있으면, 숫자도 반쪽이에요</p>
 </section>
 <section class="slide" id="use" data-steps="2" data-act="1" aria-label="핵심 4 · 통계의 쓰임">
-<div class="top"><span class="badge">핵심 4 · 통계의 쓰임</span><span class="chip" data-r>질문에 맞는 자료를 찾아요</span></div>
+<div class="top"><span class="badge">핵심 4 · 통계의 쓰임</span><span data-more class="chip" data-r>질문에 맞는 자료를 찾아요</span></div>
 <h2 data-r="h">인구만 알면 화장실 칸 수를 정할까요?</h2>
 <div class="g c2 grow"><div class="pan mid"><span class="ico">👥</span><h3 data-r>인구 통계</h3><p data-r>그 지역에 살거나 머무는 사람이 얼마나 되는지 알려 줘요</p></div><div class="pan mid st" data-s="1"><span class="ico">🚻</span><h3 data-r>시설 자료</h3><p data-r>시설이 어디에 있고, 얼마나 쓰이는지 알려 줘요</p></div></div><p class="tw st" data-s="2" data-r style="text-align:center;font-size:31px!important">생활인구 같은 인구 통계만으로 시설 필요량을 바로 정할 수 없어요</p><p class="key st" data-s="2" data-r>인구 통계 ≠ 시설 자료</p>
 </section>
-<section class="slide dark" id="tool" data-steps="2" data-act="1" aria-label="핵심 5 · 자료를 모으고 분석하는 도구">
-<div class="top"><span class="badge">핵심 5 · 자료를 모으고 분석하는 도구</span><span class="chip" data-r>이름만 익혀 둬요</span></div>
+<section class="slide" id="tool" data-steps="2" data-act="1" aria-label="핵심 5 · 자료를 모으고 분석하는 도구">
+<div class="top"><span class="badge">핵심 5 · 자료를 모으고 분석하는 도구</span><span data-more class="chip" data-r>이름만 익혀 둬요</span></div>
 <h2 data-r="h">하늘에서 모으고, 컴퓨터로 분석한다고요?</h2>
 <div class="g c2 grow"><div class="pan d mid"><svg class="fig" viewBox="0 0 480 170" width="480" height="170" role="img" aria-label="인공위성이 멀리서 땅의 영상을 찍는 모습" data-r data-rt="그림: 인공위성이 멀리서 땅의 영상을 찍는 모습"><rect x="0" y="0" width="480" height="170" rx="12" style="fill:#0e1733" /><path d="M210 50L90 160H390L270 50z" style="fill:#86e6c8" opacity=".45"/><rect x="214" y="24" width="52" height="40" rx="6" class=k style="fill:#fff" /><rect x="140" y="32" width="64" height="24" rx="2" class=k style="fill:#7fb4ff" /><rect x="276" y="32" width="64" height="24" rx="2" class=k style="fill:#7fb4ff" /><path d="M20 170Q130 130 240 150T460 170z" class=k style="fill:#7fa588" /></svg><h3 data-r>원격 탐사</h3><p data-r>(멀리서 영상을 수집하는 방법)</p></div><div class="pan d mid st" data-s="1"><svg class="fig" viewBox="0 0 480 170" width="480" height="170" role="img" aria-label="길, 집, 숲 정보를 담은 지도 층이 겹쳐진 모습" data-r data-rt="그림: 길, 집, 숲 정보를 담은 지도 층이 겹쳐진 모습"><rect x="0" y="0" width="480" height="170" rx="12" style="fill:#eefaf6" /><path d="M130 128L240 94L350 128L240 162z" class=k style="fill:#a9d8b5" /><path d="M130 88L240 54L350 88L240 122z" class=k style="fill:#ffe08a" /><path d="M130 48L240 14L350 48L240 82z" class=k style="fill:#9cc4ff" /><text x="372" y="58" font-size="26" text-anchor="start" class="t">길</text><text x="372" y="98" font-size="26" text-anchor="start" class="t">집</text><text x="372" y="138" font-size="26" text-anchor="start" class="t">숲</text></svg><h3 data-r>GIS(지리 정보 시스템)</h3><p data-r>(위치 자료를 겹쳐 분석하는 도구)</p></div></div><p class="key st" data-s="2" data-r>도구가 달라도, 숫자의 이름표부터 확인해요</p>
 </section>
 <section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 · 숫자 이름표">
 <div class="top"><span class="badge">활동 · 숫자 이름표</span><span class="chip" data-r>3인 모둠 · 12분 · [가상 자료]</span></div>
 <h2 data-r="h">질문에 맞는 카드를 골라요</h2>
-<div class="g c3" style="gap:16px"><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="A 카드: 2025년 주민등록인구, 5만 명"><b>A</b> 2025년 주민등록인구</p><p style="font-size:36px;font-weight:900">5만 명</p></div><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="B 카드: 휴일 방문 포함 인구, 8만 명"><b>B</b> 휴일 방문 포함 인구</p><p style="font-size:36px;font-weight:900">8만 명</p></div><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="C 카드: 연도·출처 없는 자료, 6만 명"><b>C</b> 연도·출처 없는 자료</p><p style="font-size:36px;font-weight:900">6만 명</p></div></div><div class="steps wide grow"><p data-r><b>STEP 1 · 이름표 (4분)</b>출처·시점·단위·정의 가운데 카드에 있으면 ○, 없으면 ?로 표시하고, 더 확인할 것을 1줄 기록</p><p data-r><b>STEP 2 · 고르기 (5분)</b>① ‘주민 안내문 — 주민 1명당 1장’에 맞는 카드와 근거 1줄<br>② ‘휴일 화장실은 어떤 자료를 먼저 확인할까?’에 대한 답 쓰기</p><p data-r><b>STEP 3 · 뺀 이유 (3분)</b>뺀 카드의 이유 1줄</p></div>
+<div class="g c3" style="gap:16px"><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="A 카드: 2025년 주민등록인구, 5만 명"><b>A</b> 2025년 주민등록인구</p><p style="font-size:36px;font-weight:900">5만 명</p></div><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="B 카드: 휴일 방문 포함 인구, 8만 명"><b>B</b> 휴일 방문 포함 인구</p><p style="font-size:36px;font-weight:900">8만 명</p></div><div class="pan" style="padding:10px 18px 12px;gap:2px"><p data-r data-rt="C 카드: 연도·출처 없는 자료, 6만 명"><b>C</b> 연도·출처 없는 자료</p><p style="font-size:36px;font-weight:900">6만 명</p></div></div><div class="steps wide grow"><p data-r><b>STEP 1 · 이름표 (4분)</b><span data-more>출처·시점·단위·정의 가운데 카드에 있으면 ○, 없으면 ?로 표시하고, 더 확인할 것을 1줄 기록</span></p><p data-r><b>STEP 2 · 고르기 (5분)</b><span data-more>① ‘주민 안내문 — 주민 1명당 1장’에 맞는 카드와 근거 1줄<br>② ‘휴일 화장실은 어떤 자료를 먼저 확인할까?’에 대한 답 쓰기</span></p><p data-r><b>STEP 3 · 뺀 이유 (3분)</b><span data-more>뺀 카드의 이유 1줄</span></p></div>
 </section>
 <section class="slide timer" id="timer" data-steps="0" data-act="2" aria-label="활동 타이머">
 <div class="top"><span class="badge" id="tbadge"></span><div class="phases" id="phases"><span>이름표 4분</span><span>카드·답 5분</span><span>뺀 이유 3분</span></div></div>
@@ -327,12 +521,12 @@ td{font-weight:500}
 <p class="tsum" data-r hidden>[가상 자료] A 2025년 주민등록인구 5만 명 / B 휴일 방문 포함 인구 8만 명 / C 연도·출처 없는 6만 명<br>① 주민 안내문(주민 1명당 1장)에 맞는 카드 ② 휴일 화장실은 어떤 자료를 먼저 확인할까?</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
-<section class="slide dark" id="check" data-steps="0" data-act="2" aria-label="활동 · 함께 확인">
-<div class="top"><span class="badge">활동 · 함께 확인</span><span class="chip" data-r>다 쓴 뒤에 눌러요</span></div>
+<section class="slide" id="check" data-steps="0" data-act="2" aria-label="활동 · 함께 확인">
+<div class="top"><span class="badge">활동 · 함께 확인</span><span data-more class="chip" data-r>다 쓴 뒤에 눌러요</span></div>
 <h2 data-r="h">어떤 카드를 골랐나요?</h2>
 <div class="g c2 grow"><div class="pan"><h3 data-r>① 주민 안내문</h3><p data-r>주민 1명당 1장, 몇 장을 준비할까요?</p><button class="btn rv" data-show="#r1" style="align-self:flex-start">카드 확인</button><p class="tw pop" id="r1" data-r hidden>A 카드예요. 주민으로 등록된 사람을 센 자료라서 안내문 수와 맞아요. 다만 출처가 비어 있으니 쓰기 전에 확인해요.</p></div><div class="pan"><h3 data-r>② 휴일 화장실</h3><p data-r>답이 하나로 정해지지 않은 질문이에요.</p><button class="btn rv" data-show="#r2" style="align-self:flex-start">생각할 거리 보기</button><p class="tw pop" id="r2" data-r hidden>휴일 방문 포함 인구 8만 명으로 칸 수를 바로 정하지 않아요. 시설 이용 자료처럼 먼저 확인할 자료를 썼는지 살펴봐요.</p></div></div><p class="key" data-r>같은 지역이라도, 질문이 바뀌면 자료도 바뀌어요</p>
 </section>
-<section class="slide" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
+<section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
 <div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r style="font-size:62px">숫자는 출처·<button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>시점</span></button>·단위·<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>정의</span></button>부터 읽는다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
@@ -347,17 +541,17 @@ td{font-weight:500}
 </div></div><div class="ans"><button class="btn" id="qshow">정답 확인</button><p id="picked" aria-live="polite" data-r></p><p id="expl" data-r hidden><b>정답 ④</b> 정의·시점이 다르면 둘 다 맞을 수 있다. 숫자의 이름표(출처·시점·단위·정의)를 먼저 견준다.</p></div>
 </section>
 <section class="slide" id="board" data-steps="2" data-act="3" aria-label="정리 · 세 줄 요약">
-<div class="top"><span class="badge">정리 · 세 줄 요약</span><span class="chip" data-r>공책에 옮겨 적어요</span></div>
+<div class="top"><span class="badge">정리 · 세 줄 요약</span><span data-more class="chip" data-r>공책에 옮겨 적어요</span></div>
 <h2 data-r="h">오늘 수업, 세 줄이면 끝!</h2>
-<div class="board grow" style="font-size:42px"><p data-r>① 1차=<em>직접 수집</em>, 2차=<em>기존 자료 재사용</em></p><p class="st" data-s="1" data-r>② <em>출처·시점·단위·정의</em></p><p class="st" data-s="2" data-r>③ 질문마다 <em>맞는 숫자</em>가 다르다</p></div><p data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">채팅방의 “확 줄었대”에 이제 뭐라고 되물을까요?</p>
+<div class="board grow" style="font-size:42px"><p data-r>① 1차=<em>직접 수집</em>, 2차=<em>기존 자료 재사용</em></p><p class="st" data-s="1" data-r>② <em>출처·시점·단위·정의</em></p><p class="st" data-s="2" data-r>③ 질문마다 <em>맞는 숫자</em>가 다르다</p></div><p data-more data-r style="font-size:30px;font-weight:800;letter-spacing:-.03em">채팅방의 “확 줄었대”에 이제 뭐라고 되물을까요?</p>
 </section>
 <section class="slide dark" id="song" data-steps="0" data-act="3" aria-label="마무리 · 노래">
-<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>60~90초 감상</span></div>
+<div class="top"><span class="badge">마무리 · 노래</span><span data-more class="chip" data-r>60~90초 감상</span></div>
 <h2 data-r="h">숫자에 숨은 뜻을 찾아봐요</h2>
-<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><path d="M124 146v-20a26 26 0 0 1 52 0v20" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="100" y="142" width="100" height="58" rx="12" fill="var(--thread)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="184" font-size="38" font-weight="900" text-anchor="middle" style="fill:var(--ink)">486</text></g></svg><div><span data-r>윤하 · 2007</span><strong data-r>비밀번호 486</strong><p data-r>4, 8, 6이라는 숫자마다 뜻을 정해 준 노래예요.<br>뜻을 모르면 숫자를 읽을 수 없어요</p><a class="btn" href="https://www.youtube.com/watch?v=r5MM2iI8-58" target="_blank" rel="noopener">공식 MV (외부 링크 · 새 창에서 열림)</a></div></div></div><p class="key" data-r>이 숫자는 무엇을, 언제, 어떻게 센 것일까요?</p>
+<div class="songs grow"><div class="sg one"><svg viewBox="0 0 300 300" width="260" height="260" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><path d="M124 146v-20a26 26 0 0 1 52 0v20" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="100" y="142" width="100" height="58" rx="12" fill="var(--thread)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="150" y="184" font-size="38" font-weight="900" text-anchor="middle" style="fill:var(--ink)">486</text></g></svg><div><span data-r>윤하 · 2007</span><strong data-r>비밀번호 486</strong><p data-more data-r>4, 8, 6이라는 숫자마다 뜻을 정해 준 노래예요.<br>뜻을 모르면 숫자를 읽을 수 없어요</p><a class="btn" href="https://www.youtube.com/watch?v=r5MM2iI8-58" target="_blank" rel="noopener">공식 MV <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a></div></div></div><p class="key" data-r>이 숫자는 무엇을, 언제, 어떻게 센 것일까요?</p>
 </section>
 <section class="slide" id="nextup" data-steps="0" data-act="3" aria-label="다음 시간">
-<div class="top"><span class="badge">다음 시간</span><span class="chip" data-r>04차시 예고</span></div>
+<div class="top"><span class="badge">다음 시간</span><span data-more class="chip" data-r>04차시 예고</span></div>
 <h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
 <div class="nx grow"><div><span data-r>04차시</span><strong data-r>같은 숫자, 다른 지도</strong><p class="bub" data-r style="font-size:34px!important">“고령인구가 가장 많은 지역은 고령화율도 가장 높을까?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:var(--sky)" /><path d="M30 60L190 30 230 160 120 290 30 240z" class=k style="fill:#fff" /><path d="M190 30L430 50 440 170 230 160z" class=k style="fill:#fff" /><path d="M230 160L440 170 410 290 120 290z" class=k style="fill:#fff" /><circle cx="120" cy="150" r="46" class=k style="fill:var(--stamp)" /><circle cx="330" cy="104" r="26" class=k style="fill:var(--stamp)" /><circle cx="300" cy="226" r="15" class=k style="fill:var(--stamp)" /></svg></div><p class="key" data-r>숫자를 읽었으니, 이제 지도에 옮겨 볼 차례예요</p>
 </section>
@@ -365,7 +559,8 @@ td{font-weight:500}
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<aside id="hgnote" aria-label="설명" hidden></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
 'use strict';
@@ -476,6 +671,20 @@ $('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
 $('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+left}else{ph=3;left=0;end=0}tick()};
 setInterval(()=>end&&tick(),250);tick();
 hideAnswers();render();fit();addEventListener('resize',fit);
+
+/* 설명 단추: 지금 장에서 화면에 내지 않은 설명([data-more])을 옆에 펼친다. 아직 열리지 않은 단계와 가려 둔 답은 넣지 않는다. */
+(()=>{const btn=$('#hginfo'),box=$('#hgnote'),T=e=>(e.dataset.rt||e.textContent).replace(/\s+/g,' ').trim();
+ const list=()=>[...slides[cur].querySelectorAll('[data-more]')].filter(e=>!e.parentElement.closest('[data-more]')&&!e.closest('[hidden],.st:not(.vis)')&&T(e));
+ const head=e=>{const p=e.localName==='span'?e.parentElement.parentElement:e.parentElement;const h=p.classList.contains('slide')?null:p.querySelector(':scope>h3,:scope>b,:scope>strong');return h&&h!==e&&!h.hasAttribute('data-more')?T(h):''};
+ const show=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ const fill=()=>{const l=list();btn.disabled=!l.length;if(!l.length)return show(false);box.textContent='';const t=document.createElement('h3');t.textContent='설명';box.append(t);
+  l.forEach(e=>{const p=document.createElement('p'),h=head(e);if(h){const b=document.createElement('b');b.textContent=h;p.append(b)}
+   const it=e.matches('.can')?[...e.children].map(T):[T(e)];p.append(it.join(e.matches('.can')?' · ':''));[...(e.matches('a')?[e]:e.querySelectorAll('a'))].forEach(a=>{const c=a.cloneNode(true);c.removeAttribute('data-more');p.append(c)});box.append(p)})};
+ let at=cur;const sync=()=>{if(at!==cur){at=cur;show(false)}fill()};
+ btn.onclick=()=>show(box.hidden);
+ new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
+ new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
+ addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
 </script>
 </body>
 </html>

@@ -282,6 +282,200 @@ td{font-weight:500}
 /* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
 @supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<style id="light">
+/* 웹 글꼴을 못 불러올 때: 기본 글꼴을 폭·높이에 맞게 줄여 칸이 넘치지 않게 한다 */
+@font-face{font-family:"HG Sub";src:local("Malgun Gothic"),local("맑은 고딕"),local("Apple SD Gothic Neo"),local("Noto Sans CJK KR");size-adjust:91%;ascent-override:100%;descent-override:28%;line-gap-override:0%}
+@font-face{font-family:"HG Sub Hd";src:local("Malgun Gothic Bold"),local("맑은 고딕 Bold"),local("Apple SD Gothic Neo Bold"),local("Noto Sans CJK KR Bold"),local("Malgun Gothic");size-adjust:86%;ascent-override:96%;descent-override:26%;line-gap-override:0%}
+/* 큰 그림·짧은 글 화면(2026-12-28): 한 장에 제목 하나, 그림 하나, 핵심 한 줄만 둔다. 덜어 낸 설명([data-more])은 지우지 않고 아래 '설명' 단추에 모은다. */
+@media screen{
+:root{--c:var(--main,var(--denim,#2a4f9e));--hd:"Do Hyeon","HG Sub Hd","BM DoHyeon","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+html,body{background:#fff;font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"}
+[data-more]{display:none!important}
+/* 바탕은 흰색, 표지·빈칸·노래만 색 면 */
+.slide{padding:36px 64px 32px}
+.slide:not(.cover):not(.dark):not(.gold),.slide.gold:not(.cover){background:#fff}
+.slide.dark:not(.cover){background:var(--c)}
+#stage .slide.cover:first-of-type{background:var(--c)}
+html:has(.slide.cover.on),html:has(.slide.cover.on) body,html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--c)}
+/* 제목은 크게, 이름표는 글자만 */
+h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song strong,.sg strong,.nx strong,.flip,.tri h3{font-family:var(--hd);font-weight:400!important;letter-spacing:-.01em!important}
+.slide:not(.quiz)>h2{font-size:58px;line-height:1.18;text-wrap:balance}
+.slide:not(.cover) .top{min-height:34px}
+.slide:not(.cover) .badge,.slide.dark:not(.cover) .badge{background:none;padding:0;font-size:25px;font-weight:600;color:var(--c)}
+.slide.dark:not(.cover) .badge{color:#fff;opacity:.85}
+.slide:not(.cover) .chip{font-size:22px}
+/* 표지 */
+.cover h1{font-size:92px;line-height:1.12;text-shadow:none!important}
+.cover .unit{font-size:26px;opacity:.9}
+#stage .cover .badge{outline:0;background:none;color:#fff;padding:0;font-size:26px;font-weight:600;opacity:.9}
+#stage .slide.cover .ask{background:#fff;color:var(--ink);border-radius:14px;box-shadow:none;outline:0;font-weight:500;font-size:36px;line-height:1.36;letter-spacing:-.02em;padding:18px 28px 20px}
+.cover .ask small{color:var(--c);font-weight:600;font-size:24px}
+/* 목표: 두 줄만 크게 */
+.goals{grid-template-columns:1fr!important}
+.goals ol{gap:44px;padding-bottom:40px}
+.goals li{font-size:44px;line-height:1.36;gap:32px;align-items:center;font-weight:500!important}
+.goals li i{width:88px;height:88px;font-size:48px;font-family:var(--hd);font-weight:400;background:var(--c);color:#fff}
+/* 핵심 한 줄 */
+.key{background:var(--soft);color:var(--ink);border-radius:14px;font-weight:600!important;font-size:34px;letter-spacing:-.025em;padding:16px 26px 18px}
+.dark .key{background:rgba(255,255,255,.16);color:#fff}
+.lead{font-size:32px;line-height:1.42}
+/* 카드 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*{box-shadow:none;background:var(--tint);border-radius:18px}
+.pan h3,.card h3{font-size:42px;line-height:1.2}
+.pan .ico{font-size:104px;line-height:1.15}
+.card>i:first-child{font-size:96px;line-height:1.15}
+.pan p,.card p{font-size:29px;line-height:1.42}
+.tw{background:none!important;color:var(--ink)!important;font-weight:500!important;padding:4px 0!important;font-size:30px!important}
+.dark .tw{color:#fff!important}
+.tag{background:none;color:var(--c);padding:0;font-size:24px!important;font-weight:600!important}
+.bub{border-width:0;background:var(--sky);font-weight:500!important}.bub.me{background:var(--c)}
+.flip{border-radius:18px;font-size:44px;box-shadow:none;background:var(--tint)}
+.flip i{font-size:96px}
+.flip .b{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important}
+.flip[aria-pressed=true]{background:var(--c)}
+.fl>div{background:var(--tint)!important;color:var(--ink)!important;border-radius:18px}
+.fl b{color:var(--c)!important;font-size:42px}
+/* 단추 */
+.btn{border-radius:12px;font-weight:600!important;background:var(--c);color:#fff}
+.btn.sub{background:#fff;color:var(--c)}
+.dark .btn{background:#fff;color:var(--c)}
+.vote button{background:var(--tint);border:0;border-radius:14px;font-weight:600!important}
+.vote button[aria-pressed=true]{background:var(--c);color:#fff}
+.pick button{box-shadow:none;background:var(--tint);border-radius:14px}
+.pick button[aria-pressed=true]{background:var(--c)}
+/* 활동 */
+.mission b{background:none;color:var(--c);padding:0;font-size:26px}
+.mission strong{font-size:46px;line-height:1.2}
+.mission p{font-size:28px}
+.steps>*{border-left:0!important}
+/* 타이머 */
+#clock{font-size:230px}
+.phases .now{background:var(--c)}
+/* 빈칸·세 줄 */
+.memo{font-size:66px}
+.memo .blank{border-width:3px;border-radius:14px;font-weight:400}
+.dark .memo .blank,.dark.slide .blank{background:rgba(255,255,255,.14);border-color:#fff}
+.dark.slide .blank.open{background:#fff;color:var(--c)}
+.board{background:none!important;color:var(--ink)!important;border:0;padding:0!important;font-size:56px}
+.board em{color:var(--c)!important}
+/* 문항 */
+.quiz h2{font-family:inherit;font-weight:600}
+.slide:not(.dark) .opts button{box-shadow:none;background:var(--tint);border-radius:12px;font-weight:500!important}
+.opts b{color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide .opts.open .ok{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}
+.opts.open .ok *{color:#fff!important}
+.quiz:not(:has(#opts [aria-pressed=true])) #picked,.slide:has(.vote,.chk,.pick):not(:has([aria-pressed=true])) :is(.react,.hint){visibility:hidden}
+/* 노래 */
+.song strong,.sg strong{font-size:76px}
+/* 흰 장에서 어두운 칸 글자색 되돌리기 */
+.slide:not(.dark) .pan.d,.slide:not(.dark) .tri{color:var(--ink)}
+.slide:not(.dark) .pan.d h3,.slide:not(.dark) .pan.d p b{color:var(--c)}
+.pan .bub:not(.me),.card .bub:not(.me){background:#fff}
+.slide.quiz>h2,.quiz .qx h2{font-family:inherit!important;font-weight:600!important;letter-spacing:-.03em}
+.slide:not(:has(>.grow))>.key:last-child{margin-top:auto!important}
+.fl>div{text-align:center;align-items:center}
+.pan:not(:has(.ico,svg,i))>p{font-size:33px}
+/* 활동: 재료 그림과 단계 이름만, 할 일은 타이머 장에 한 단계씩 크게 나온다 */
+.mission svg{flex:1;height:auto;min-height:0;max-height:250px;margin:16px 0 4px}
+#act .steps b{font-size:34px;color:var(--c)}
+.steps>:has(>[data-more]) b{font-size:38px}
+.pan:has(>.ico),.pan:has(>h3+[data-more]:last-child):has(>svg),.card:has(>h3+[data-more]:last-child):has(>svg,>i){align-items:center;text-align:center;justify-content:center}
+.pan:has(>h3+[data-more]:last-child)>svg,.card:has(>h3+[data-more]:last-child)>svg{flex:1 1 auto;height:auto;min-height:0;max-height:330px}
+.fl b{font-size:52px}.fl:has(>div~div~div~div) b{font-size:42px}
+.pick:has(+.hint) button{padding:18px 12px 20px;font-size:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}.pick:has(+.hint) button i{font-size:88px}
+.slide:not(:has(>.grow,>svg))>.pick:has(+.hint){flex:1 1 auto!important;max-height:330px;grid-auto-rows:1fr}
+/* 앱·노래 */
+.slide#app svg.fig{height:auto}
+#app .lr{grid-template-columns:640px 1fr;align-items:center}
+#app .lr svg{width:100%;height:auto}
+#app .lr h3,#app .lr strong{font-size:48px}
+.dark .sg{background:none;padding-left:0;padding-right:0}
+.sg.one,.song{grid-template-columns:320px 1fr}
+.song svg,.sg.one svg{width:310px;height:310px}
+.nextup{background:#fff;border-radius:14px}
+.nextup small{color:var(--c);font-weight:600;font-size:25px}.nextup b{font-weight:500;font-size:36px;letter-spacing:-.025em}
+/* 작은 글씨는 본문 글꼴로 또렷하게 */
+.flip small,.vote small,.pick small,.pan h3 small,.card h3 small,.fl b small,.mission strong small{font-family:"IBM Plex Sans KR","HG Sub","Pretendard","Malgun Gothic",sans-serif;font-weight:500!important;letter-spacing:-.02em}
+.flip small{font-size:28px;color:inherit;opacity:.85}
+/* 어두운 칸을 옅은 칸으로 */
+.slide:not(.dark) :is(.cols3>div,.zl p,.wrap li,.bins>div){background:var(--tint);color:var(--ink);border:0;border-radius:18px}
+.slide:not(.dark) :is(.cols3 h3,.zl b,.who b,.bins h3){color:var(--c);font-family:var(--hd);font-weight:400!important}
+.slide:not(.dark) .cols3 .ex{border-top-color:#fff}
+.wrap li{font-weight:500;font-size:38px;padding:20px 32px;font-family:inherit}
+.wrap{gap:18px;margin-top:30px}
+/* 그림 없이 고르기만 하는 장은 단추를 크게 */
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{flex:1 1 auto!important;max-height:430px;grid-auto-rows:1fr}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote button{min-height:0;font-size:50px;font-family:var(--hd);font-weight:400!important}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote small{font-size:28px;margin-top:12px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.vote{margin-top:44px}
+.slide:not(:has(svg,.card,.pan,.grid,.g,table))>.react{font-size:36px;margin-top:26px}
+/* 표지: 제목이 세 줄이면 조금 줄인다 */
+.cover h1:has(br~br){font-size:76px}
+/* 칸은 화면 높이를 채우고, 글만 있는 칸은 가운데에 크게 */
+.slide>.two,.slide>.grid{flex:1 1 auto!important}
+:is(.two,.grid,.lr)+.key{margin-top:16px!important}
+.slide>:is(.two,.grid,.lr):not(.grow):not(.act):has(~.key:last-child){margin-bottom:16px}
+.slide>.fl:not(.grow){margin-top:auto!important;margin-bottom:auto!important}
+.fl>div{display:flex!important;flex-direction:column;justify-content:center;gap:12px}
+.slide:not(:has(>svg,>.two,>.grid))>.fl:not(.grow)>div{min-height:290px!important}
+.fl>div>span{font-size:32px!important;font-weight:500;line-height:1.4}
+.slide>svg.fig{margin-top:auto!important;margin-bottom:auto!important}
+.slide>.lr:not(.grow):not(.act){flex:1 1 auto!important;align-content:center;align-items:center}
+.lr>.steps{display:flex!important;flex-direction:column;gap:14px!important;align-self:stretch}
+.lr:not(.grow)>.steps>*{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;padding:10px 26px 12px}
+.steps b+span{font-size:28px;font-weight:500;line-height:1.36;margin-top:2px}
+.grow .steps b+span,.grow.steps b+span{font-size:26px;line-height:1.3;margin-top:0}
+.lr.grow>.steps b{font-size:32px!important;font-family:var(--hd);font-weight:400!important;line-height:1.15}
+.lr.grow>.steps:not(:has(b+span:not([data-more]))) b{font-size:40px!important}
+.lr:not(.grow)>.steps b{font-size:36px;font-family:var(--hd);font-weight:400!important;line-height:1.2}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)){justify-content:center}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) h3{font-size:46px!important}
+:is(.pan,.card):has(>h3):not(:has(svg,.ico,i,button,.btn,table,ul,ol,.bub,.pop,.vote,.pick,.chk,input,.g,.tag)) p{font-size:33px!important;margin-top:8px!important}
+/* 개념 네 칸 */
+.layer{background:var(--tint)!important;border:0!important;border-radius:18px;padding:18px 30px!important;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.layer .lv{background:none!important;color:var(--c)!important;padding:0!important;font-size:24px;font-weight:600;align-self:flex-start}
+.layer h3{font-family:var(--hd);font-weight:400!important;font-size:46px;line-height:1.2}
+.layer p{font-size:28px;font-weight:500;line-height:1.4}
+#app .g .pan{justify-content:center!important;align-items:center;text-align:center;gap:34px!important}
+#app .two .pan{justify-content:center;gap:26px!important}#app .two .pan .btn{margin-top:0!important}
+#app .two .pan svg{border-radius:12px}
+.slide:not(.quiz)>:not(.top,h2,.abs,[data-more],.st.hint):has(+:is(.key,.end,.nextup,.plan,.first,.pairs)),.slide:not(.quiz)>:not(.top,h2,.abs,[data-more]):has(+[data-more]+:is(.key,.end,.nextup,.plan,.first,.pairs)){margin-bottom:14px}
+.pan .vote button{background:#fff}.pan .vote button[aria-pressed=true]{background:var(--c)}
+.vote button{color:var(--ink)!important}.vote button[aria-pressed=true]{color:#fff!important}
+.dark .vote button:not([aria-pressed=true]){color:var(--ink)!important}
+.tl>.ar{align-self:center}
+#app .g .pan h3{font-size:42px!important}#app .g .pan .btn{align-self:center;font-size:32px!important}
+.chk button{background:var(--tint)!important;color:var(--ink)!important;border:0!important;border-radius:14px;box-shadow:none;font-weight:600!important}
+.chk button[aria-pressed=true]{background:var(--c)!important;color:#fff!important}
+:is(.card.m,.card.r,.card.s) .btn{background:#fff;color:var(--c)}
+.lr:not(.grow):has(.vote){grid-template-columns:640px 1fr!important}
+.lr:not(.grow):has(.vote)>svg{width:100%!important;height:auto!important}
+.lr:not(.grow) .vote button{min-height:100px;font-size:34px}
+.mission svg{transform:scale(1.1)}
+#song :is(.song,.sg.one)>svg{width:310px!important;height:310px!important}
+#song>.song{margin-top:auto!important;margin-bottom:auto!important}
+/* 아래 막대 */
+#dock{box-shadow:none;border-top:1px solid var(--tint)}
+#seam em{background:var(--c)}#seam .now b{color:var(--c)}
+#nav button{background:var(--tint);color:var(--c)}
+#hginfo{padding:0 calc(16px*var(--dk));white-space:nowrap}
+#hginfo[aria-expanded=true]{background:var(--c);color:#fff}
+/* 설명 창 */
+#hgnote{position:fixed;z-index:4;right:0;top:0;bottom:calc(64px*var(--dk));width:min(560px,46vw);overflow-y:auto;background:#fff;color:var(--ink);padding:32px 34px 40px;box-shadow:-12px 0 40px rgba(20,30,60,.16)}
+#hgnote h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c);margin-bottom:14px}
+#hgnote p{font-size:21px;line-height:1.6;margin:0 0 14px;overflow-wrap:anywhere}
+#hgnote b{display:block;font-weight:600;color:var(--c)}
+.tall #hgnote{width:auto;left:0;bottom:104px;top:auto;max-height:62vh;padding:22px 20px 26px;border-radius:20px 20px 0 0}
+.tall #hgnote p{font-size:18px}
+#read strong{font-family:var(--hd);font-weight:400;font-size:28px}
+#read p{font-weight:500}
+}
+:is(.card.m,.card.r,.card.s) .pop{color:#fff!important}
+.slide:not(.dark) .react{color:var(--c)!important}
+#hgnote *{max-width:100%;min-width:0}#hgnote a{overflow-wrap:anywhere;white-space:normal}#hgnote table{table-layout:fixed;width:100%;font-size:18px;white-space:normal}#hgnote :is(td,th){white-space:normal!important;font-size:18px!important;padding:8px!important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -295,7 +489,7 @@ td{font-weight:500}
 
 <div id="view"><main id="stage">
 
-<section class="slide dark" id="s1" data-steps="0" data-act="0" aria-label="표지">
+<section class="slide" id="s1" data-steps="0" data-act="0" aria-label="표지">
 <svg class="abs" style="left:640px;top:0" width="640" height="656" viewBox="0 0 640 656" aria-hidden="true">
  <use href="#globe" x="70" y="330" width="560" height="560"/>
  <path d="M40 480Q50 60 420 74T640 300" fill="none" stroke="#ffc53d" stroke-width="5" stroke-dasharray="16 11"/>
@@ -307,7 +501,7 @@ td{font-weight:500}
  <g><rect x="132" y="284" width="112" height="106" rx="14" fill="#ffc53d" stroke="#111d3d" stroke-width="5"/><path d="M168 284v-18h40v18M156 296v84M220 296v84" fill="none" stroke="#111d3d" stroke-width="5"/></g>
  <use href="#cargo" x="452" y="470" width="150" height="82"/>
 </svg>
-<div class="top"><span class="badge">01 · 표지</span><span class="chip" data-r>성취기준 [12세지01-01]</span></div>
+<div class="top"><span class="badge">01 · 표지</span><span data-more class="chip" data-r>성취기준 [12세지01-01]</span></div>
 <p class="unit" data-r>Ⅰ. 세계시민, 세계화와 지역 이해 · 01차시</p>
 <h1 data-r="h">청바지 하나에<br>담긴 세계 + OT</h1>
 <p class="ask" data-r><small>오늘의 질문</small> 내 청바지는 나보다<br>몇 나라를 더 다녀왔을까?</p>
@@ -319,13 +513,13 @@ td{font-weight:500}
 <div class="goals"><ol>
 <li><i>1</i><span data-r>청바지가 만들어진 길을 지도에서 잇고, 시공간 제약이 어떻게 줄었는지 설명해요.</span></li>
 <li><i>2</i><span data-r>국제 분업을 설명하고, 연결의 이익과 문제를 하나씩 말해요.</span></li></ol>
-<div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p>
+<div data-more class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p>
 <button>생산 단계를 지도에 잇기</button><button>국제 분업을 내 말로 설명하기</button><button>이익과 문제를 하나씩 대기</button></div></div>
-<p class="std" data-r>[12세지01-01] 세계화의 의미를 스케일에 따라 이해해요.</p>
+<p data-more class="std" data-r>[12세지01-01] 세계화의 의미를 스케일에 따라 이해해요.</p>
 </section>
 
-<section class="slide dark" id="s3" data-steps="2" data-act="0" aria-label="2027 첫 수업 OT, 세 가지 힘과 세 가지 질문">
-<div class="top"><span class="badge">03 · OT</span><span class="chip" data-r>2027 첫 수업 OT</span></div>
+<section class="slide" id="s3" data-steps="2" data-act="0" aria-label="2027 첫 수업 OT, 세 가지 힘과 세 가지 질문">
+<div class="top"><span class="badge">03 · OT</span><span data-more class="chip" data-r>2027 첫 수업 OT</span></div>
 <h2 data-r="h">묻고, 깨닫고, 세상과 연결하기</h2>
 <div class="two"><div><h3 data-r>이 수업에서 기를 세 가지 힘</h3>
 <p><i>🎯</i><span data-r>정답을 맞히는 힘</span></p><p><i>🙋</i><span data-r>좋은 질문을 만드는 힘</span></p><p><i>🔍</i><span data-r>근거를 들어 판단하는 힘</span></p></div>
@@ -344,7 +538,7 @@ td{font-weight:500}
 <p class="ai st" data-s="1" data-r>🤖 AI는 생각을 돕는 도구지, 생각을 대신하는 도구가 아니다.</p>
 </section>
 
-<section class="slide dark" id="s5" data-steps="0" data-act="0" aria-label="여권 도장 예상 투표">
+<section class="slide" id="s5" data-steps="0" data-act="0" aria-label="여권 도장 예상 투표">
 <svg class="abs" style="left:716px;top:60px" width="510" height="530" viewBox="0 0 510 530" role="img" aria-label="도장을 찍는 청바지 여권">
  <rect x="8" y="14" width="494" height="508" rx="20" fill="#b8193f"/><rect x="26" y="30" width="458" height="476" rx="10" fill="#fff"/>
  <text x="255" y="84" text-anchor="middle" font-size="38" fill="#111d3d">청바지 여권</text><path d="M52 104h406" stroke="#2c51a0" stroke-width="4" stroke-dasharray="12 8"/>
@@ -380,7 +574,7 @@ td{font-weight:500}
 <p class="twist" id="twist" aria-live="polite" data-r hidden>옷이 되기 전부터 이동 중이었어요!<br>지퍼와 원단이 먼저 여행했거든요.</p></div></div>
 </section>
 
-<section class="slide" id="s7" data-steps="0" data-act="0" aria-label="청바지 라벨 읽기"><div class="top"><span class="badge">07 · 관찰</span><span class="chip" data-r>도입 5분 안에 · 30초</span></div><h2 data-r="h">라벨 하나로 생산 경로를 다 알 수 있을까요?</h2><div style="margin:36px auto;padding:28px 70px;background:#142f56;color:white;border:5px dashed #e8c696;text-align:center;font-size:46px;transform:rotate(-2deg)" data-r>청바지　·　표시 예시<br>면 100%　/　제조국 A</div><p class="lead" data-r>면화를 기른 곳, 원단을 짠 곳, 지퍼를 만든 곳 중 어디까지 알 수 있나요?</p><p class="lead" data-r>확인할 수 없는 곳은 물음표로 남기고, 생산망 지도에서 찾아봅시다.</p></section>
+<section class="slide" id="s7" data-steps="0" data-act="0" aria-label="청바지 라벨 읽기"><div class="top"><span class="badge">07 · 관찰</span><span data-more class="chip" data-r>도입 5분 안에 · 30초</span></div><h2 data-r="h">라벨 하나로 생산 경로를 다 알 수 있을까요?</h2><div style="margin:36px auto;padding:28px 70px;background:#142f56;color:white;border:5px dashed #e8c696;text-align:center;font-size:46px;transform:rotate(-2deg)" data-r>청바지　·　표시 예시<br>면 100%　/　제조국 A</div><p class="lead" data-r>면화를 기른 곳, 원단을 짠 곳, 지퍼를 만든 곳 중 어디까지 알 수 있나요?</p><p class="lead" data-r>확인할 수 없는 곳은 물음표로 남기고, 생산망 지도에서 찾아봅시다.</p></section>
 
 <section class="slide gold" id="s8" data-steps="0" data-act="0" aria-label="내 청바지 라벨 확인 미션">
 <div class="top"><span class="badge">08 · 라벨 미션</span></div>
@@ -398,14 +592,14 @@ td{font-weight:500}
 </section>
 
 <section class="slide" id="s10" data-steps="1" data-act="1" aria-label="왜 하필 거기서 만들까">
-<div class="top"><span class="badge">STEP 2 · 탐구 질문</span><span class="chip" data-r>궁금한 단계를 골라 보세요</span></div>
+<div class="top"><span class="badge">STEP 2 · 탐구 질문</span><span data-more class="chip" data-r>궁금한 단계를 골라 보세요</span></div>
 <h2 data-r="h">왜 하필 거기서 만들까?</h2>
 <div class="why" id="why"><button><i>✏️</i>디자인 <span>미국</span></button><button><i>🧵</i>원단 <span>아프리카</span></button><button><i>🤐</i>지퍼 <span>일본</span></button><button><i>🪡</i>가공 <span>튀니지</span></button><button><i>🛍️</i>판매 <span>영국</span></button></div>
 <p class="hint" id="hint" aria-live="polite" data-r></p>
 <p class="key st" data-s="1" data-r>단계를 여러 나라가 나눠 맡고 잇는 것, 국제 분업</p>
 </section>
 
-<section class="slide dark" id="s11" data-steps="3" data-act="1" aria-label="스케일을 키워 보기">
+<section class="slide" id="s11" data-steps="3" data-act="1" aria-label="스케일을 키워 보기">
 <svg class="abs" style="left:560px;top:0" width="720" height="656" viewBox="560 0 720 656" role="img" aria-label="지역의 일자리, 국가의 무역, 세계의 생산망이 차례로 겹쳐 커지는 그림">
  <g class="st" data-s="3"><circle cx="928" cy="328" r="312" fill="#2c51a0" stroke="#ffc53d" stroke-width="4" stroke-dasharray="14 9"/><use href="#globe" x="1112" y="186" width="92" height="92"/><g fill="#fff" font-size="34" text-anchor="middle"><text x="1154" y="328">세계의</text><text x="1154" y="372">생산망</text></g></g>
  <g class="st" data-s="2"><circle cx="842" cy="328" r="222" fill="#a9c5ee"/><use href="#cargo" x="906" y="210" width="140" height="77"/><g fill="#111d3d" font-size="34" text-anchor="middle"><text x="978" y="336">국가의</text><text x="978" y="380">무역</text></g></g>
@@ -417,7 +611,7 @@ td{font-weight:500}
 </section>
 
 <section class="slide" id="s12" data-steps="3" data-act="1" aria-label="시공간 제약 완화">
-<div class="top"><span class="badge">STEP 4 · 시공간 제약</span><span class="chip" data-r>느껴지는 거리를 나타낸 개념 그림</span></div>
+<div class="top"><span class="badge">STEP 4 · 시공간 제약</span><span data-more class="chip" data-r>느껴지는 거리를 나타낸 개념 그림</span></div>
 <h2 data-r="h">지구가 작아졌다고요?</h2>
 <svg style="width:1152px;height:350px;margin-top:8px" viewBox="0 0 1152 350" role="img" aria-label="돛단배, 증기선, 비행기와 인터넷 시대로 갈수록 작게 느껴지는 지구">
  <use href="#globe" x="60" y="20" width="270" height="270"/><use href="#sail" x="20" y="6" width="120" height="110"/><text x="195" y="336" text-anchor="middle" font-size="36" fill="#111d3d" data-r>돛단배</text>
@@ -428,20 +622,20 @@ td{font-weight:500}
 </section>
 
 <section class="slide" id="s13" data-steps="1" data-act="1" aria-label="연결의 이익과 문제">
-<div class="top"><span class="badge">STEP 5 · 탐구 질문</span><span class="chip" data-r>먼저 생각하고, 힌트는 나중에!</span></div>
+<div class="top"><span class="badge">STEP 5 · 탐구 질문</span><span data-more class="chip" data-r>먼저 생각하고, 힌트는 나중에!</span></div>
 <h2 data-r="h" style="font-size:48px">이 연결은 누구에게 이익이고, 어떤 문제가 생길까?</h2>
 <div class="sides"><div class="side"><h3><span data-r>이익</span><button class="btn sub hintb" data-lbl="이익 힌트">힌트 보기</button></h3><p class="q" data-r>누가 웃게 될까요?</p><ul hidden><li data-r>일자리</li><li data-r>값싼 제품</li><li data-r>기술·문화 교류</li></ul></div>
 <div class="side bad"><h3><span data-r>문제</span><button class="btn sub hintb" data-lbl="문제 힌트">힌트 보기</button></h3><p class="q" data-r>누가 곤란해질까요?</p><ul hidden><li data-r>이익 배분 격차</li><li data-r>환경 부담</li><li data-r>지역 간 불균형</li></ul></div></div>
 <p class="fair st" data-s="1" data-r>⚖️ 이익과 문제는 모두에게 똑같이 돌아갈까요?</p>
 </section>
 
-<section class="slide dark" id="s14" data-steps="0" data-act="2" aria-label="모둠 활동 안내">
+<section class="slide" id="s14" data-steps="0" data-act="2" aria-label="모둠 활동 안내">
 <div class="top"><span class="badge">MISSION · 활동 안내</span><span class="chip" data-r>4인 모둠 · 12분</span></div>
 <h2 data-r="h">모둠마다 ‘청바지 여권’ 1장을 만들어요</h2>
 <ol class="mission">
-<li><b data-r>STEP 1 잇기</b><strong data-r>6분</strong><p data-r>단계별 장소를 여러 갈래 화살표로 이어요.</p><svg viewBox="0 0 360 120" aria-hidden="true"><path d="M30 24Q150 10 236 56M30 96Q150 110 236 66M130 60H232M262 60Q300 60 326 34" fill="none" stroke="#b8193f" stroke-width="6" stroke-dasharray="13 7"/><path d="M224 44l20 16-24 10zM318 26l20-2-8 20z" fill="#b8193f"/><g fill="#2c51a0" stroke="#111d3d" stroke-width="4"><circle cx="26" cy="24" r="13"/><circle cx="26" cy="96" r="13"/><circle cx="118" cy="60" r="13"/><circle cx="256" cy="60" r="13"/></g></svg></li>
-<li><b data-r>STEP 2 적기</b><strong data-r>4분</strong><p data-r>경제·문화의 이익과 문제를 1개씩 적어요.</p><svg viewBox="0 0 300 120" aria-hidden="true"><g stroke="#111d3d" stroke-width="4"><rect x="16" y="14" width="124" height="92" rx="8" fill="#bfe3d5"/><rect x="160" y="14" width="124" height="92" rx="8" fill="#f6c4cf"/></g><path d="M36 42h84M36 62h84M36 82h50M180 42h84M180 62h84M180 82h50" stroke="#111d3d" stroke-width="5" stroke-linecap="round"/></svg></li>
-<li><b data-r>STEP 3 공유</b><strong data-r>2분</strong><p data-r>다른 모둠과 여권을 나눠 봐요.</p><svg viewBox="0 0 280 120" aria-hidden="true"><g stroke="#111d3d" stroke-width="4" fill="#b8193f"><rect x="28" y="16" width="68" height="90" rx="7"/><rect x="184" y="16" width="68" height="90" rx="7"/></g><g fill="none" stroke="#ffc53d" stroke-width="4"><circle cx="62" cy="58" r="17"/><circle cx="218" cy="58" r="17"/></g><path d="M112 46h54m-14-12l14 12-14 12M168 78h-54m14-12l-14 12 14 12" fill="none" stroke="#2c51a0" stroke-width="7"/></svg></li></ol>
+<li><b data-r>STEP 1 잇기</b><strong data-r>6분</strong><p data-more data-r>단계별 장소를 여러 갈래 화살표로 이어요.</p><svg viewBox="0 0 360 120" aria-hidden="true"><path d="M30 24Q150 10 236 56M30 96Q150 110 236 66M130 60H232M262 60Q300 60 326 34" fill="none" stroke="#b8193f" stroke-width="6" stroke-dasharray="13 7"/><path d="M224 44l20 16-24 10zM318 26l20-2-8 20z" fill="#b8193f"/><g fill="#2c51a0" stroke="#111d3d" stroke-width="4"><circle cx="26" cy="24" r="13"/><circle cx="26" cy="96" r="13"/><circle cx="118" cy="60" r="13"/><circle cx="256" cy="60" r="13"/></g></svg></li>
+<li><b data-r>STEP 2 적기</b><strong data-r>4분</strong><p data-more data-r>경제·문화의 이익과 문제를 1개씩 적어요.</p><svg viewBox="0 0 300 120" aria-hidden="true"><g stroke="#111d3d" stroke-width="4"><rect x="16" y="14" width="124" height="92" rx="8" fill="#bfe3d5"/><rect x="160" y="14" width="124" height="92" rx="8" fill="#f6c4cf"/></g><path d="M36 42h84M36 62h84M36 82h50M180 42h84M180 62h84M180 82h50" stroke="#111d3d" stroke-width="5" stroke-linecap="round"/></svg></li>
+<li><b data-r>STEP 3 공유</b><strong data-r>2분</strong><p data-more data-r>다른 모둠과 여권을 나눠 봐요.</p><svg viewBox="0 0 280 120" aria-hidden="true"><g stroke="#111d3d" stroke-width="4" fill="#b8193f"><rect x="28" y="16" width="68" height="90" rx="7"/><rect x="184" y="16" width="68" height="90" rx="7"/></g><g fill="none" stroke="#ffc53d" stroke-width="4"><circle cx="62" cy="58" r="17"/><circle cx="218" cy="58" r="17"/></g><path d="M112 46h54m-14-12l14 12-14 12M168 78h-54m14-12l-14 12 14 12" fill="none" stroke="#2c51a0" stroke-width="7"/></svg></li></ol>
 </section>
 
 <section class="slide" id="s15" data-steps="0" data-act="2" aria-label="활동 타이머">
@@ -453,14 +647,14 @@ td{font-weight:500}
 </section>
 
 <section class="slide dark" id="s16" data-steps="0" data-act="3" aria-label="기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸 채우기 2분</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span><span data-more class="chip" data-r>빈칸 채우기 2분</span></div>
 <h2 data-r="h">오늘 배운 걸 한 문장으로 말해 볼까요?</h2>
 <p class="memo" data-r>교통·통신 발달로 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>시공간</span></button> 제약이<br>줄어 세계가 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>상호 연결</span></button>된다.</p>
 <button class="btn" id="mshow" style="margin-top:auto;align-self:flex-start">빈칸 모두 열기</button>
 </section>
 
 <section class="slide" id="s17" data-steps="0" data-act="3" aria-label="확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>교과서에 제시된 생산망의 예시를 바탕으로 · 3분</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span><span data-more class="chip" data-r>교과서에 제시된 생산망의 예시를 바탕으로 · 3분</span></div>
 <h2 id="qhead" data-r="h">청바지의 국제 분업에 대한 설명으로 옳은 것은?</h2>
 <div class="opts" id="opts">
 <button><b>①</b> <span>청바지의 생산 경로는 달라도 이익은 참여한 지역에 똑같이 나뉜다</span></button>
@@ -473,9 +667,9 @@ td{font-weight:500}
 </section>
 
 <section class="slide dark" id="s18" data-steps="1" data-act="3" aria-label="노래와 다음 차시 예고">
-<div class="top"><span class="badge">마무리 · 노래</span><span class="chip" data-r>90초 감상</span></div>
+<div class="top"><span class="badge">마무리 · 노래</span><span data-more class="chip" data-r>90초 감상</span></div>
 <h2 data-r="h">내 청바지는 몇 나라를 거쳐 왔을까요?</h2>
-<div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><use href="#jean" x="100" y="94" width="100" height="112"/></g></svg><div><span data-r>뉴진스</span><strong data-r>New Jeans</strong><a class="btn" style="margin-top:20px" href="https://www.youtube.com/watch?v=kcelgrGY1h8" target="_blank" rel="noopener noreferrer">유튜브에서 듣기</a><p data-r style="margin-top:14px;font-size:28px;font-weight:700;letter-spacing:-.02em">제목도 팀 이름도 청바지(jeans)에서 따왔어요.</p></div></div>
+<div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><use href="#jean" x="100" y="94" width="100" height="112"/></g></svg><div><span data-r>뉴진스</span><strong data-r>New Jeans</strong><a class="btn" style="margin-top:20px" href="https://www.youtube.com/watch?v=kcelgrGY1h8" target="_blank" rel="noopener noreferrer">유튜브에서 듣기</a><p data-more data-r style="margin-top:14px;font-size:28px;font-weight:700;letter-spacing:-.02em">제목도 팀 이름도 청바지(jeans)에서 따왔어요.</p></div></div>
 <div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 02차시 세계화 속 지역의 생존 전략</small> <b>보성 녹차와 다르질링 차, 지역은 어떻게 살아남을까?</b></p>
 <svg width="130" height="92" viewBox="0 0 130 92" aria-hidden="true"><path d="M14 34h76q0 46-38 46T14 34z" fill="#fff" stroke="#111d3d" stroke-width="5" stroke-linejoin="round"/><path d="M90 42q26-4 22 14-4 14-30 12" fill="none" stroke="#111d3d" stroke-width="6"/><path d="M22 40h60q0 8-4 14H26q-4-6-4-14z" fill="#0c5c45"/><path d="M38 24q-8-8 0-18M62 24q-8-8 0-18" fill="none" stroke="#111d3d" stroke-width="5" stroke-linecap="round"/></svg></div>
 </section>
@@ -483,7 +677,8 @@ td{font-weight:500}
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 18</output><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="nav"><output id="num">1 / 18</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<aside id="hgnote" aria-label="설명" hidden></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <script>
@@ -628,6 +823,20 @@ $('#tnext').onclick=()=>{if(ph<2){ph++;left=MIN[ph]*6e4;if(end)end=Date.now()+le
 $('#treset').onclick=()=>{ph=0;left=MIN[0]*6e4;end=0;tick()};
 setInterval(()=>end&&tick(),250);tick();
 hideAnswers();render(false);fit();addEventListener('resize',fit);
+
+/* 설명 단추: 지금 장에서 화면에 내지 않은 설명([data-more])을 옆에 펼친다. 아직 열리지 않은 단계와 가려 둔 답은 넣지 않는다. */
+(()=>{const btn=$('#hginfo'),box=$('#hgnote'),T=e=>(e.dataset.rt||e.textContent).replace(/\s+/g,' ').trim();
+ const list=()=>[...slides[cur].querySelectorAll('[data-more]')].filter(e=>!e.parentElement.closest('[data-more]')&&!e.closest('[hidden],.st:not(.vis)')&&T(e));
+ const head=e=>{const p=e.localName==='span'?e.parentElement.parentElement:e.parentElement;const h=p.classList.contains('slide')?null:p.querySelector(':scope>h3,:scope>b,:scope>strong');return h&&h!==e&&!h.hasAttribute('data-more')?T(h):''};
+ const show=o=>{box.hidden=!o;btn.setAttribute('aria-expanded',o)};
+ const fill=()=>{const l=list();btn.disabled=!l.length;if(!l.length)return show(false);box.textContent='';const t=document.createElement('h3');t.textContent='설명';box.append(t);
+  l.forEach(e=>{const p=document.createElement('p'),h=head(e);if(h){const b=document.createElement('b');b.textContent=h;p.append(b)}
+   const it=e.matches('.can')?[...e.children].map(T):[T(e)];p.append(it.join(e.matches('.can')?' · ':''));[...(e.matches('a')?[e]:e.querySelectorAll('a'))].forEach(a=>{const c=a.cloneNode(true);c.removeAttribute('data-more');p.append(c)});box.append(p)})};
+ let at=cur;const sync=()=>{if(at!==cur){at=cur;show(false)}fill()};
+ btn.onclick=()=>show(box.hidden);
+ new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
+ new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
+ addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
 </script>
 </body>
 </html>
