@@ -215,6 +215,54 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -229,17 +277,17 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r>총량·비율 순위가 다른 까닭을 설명하고 질문에 맞는 지도를 고른다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>수가 많은 것과 차지하는 몫이 큰 것을 구별해요.</span></li><li><i>2</i><span data-r>질문에 맞는 지도를 골라요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>고령화율 계산하기</button><button>두 순위가 다른 까닭 말하기</button><button>질문에 맞는 지도 고르기</button></div></div><p class="gloss" data-r><b>총량</b> = 모두 합한 양 · <b>비율</b> = 전체에서 차지하는 몫 · <b>고령인구</b> = 65세 이상 인구</p><p class="src" data-r>성취기준 [12한탐01-02] 탐구 질문에 맞게 데이터를 분석·시각화</p>
+<p class="gloss" data-r hidden>총량·비율 순위가 다른 까닭을 설명하고 질문에 맞는 지도를 고른다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>수가 많은 것과 차지하는 몫이 큰 것을 구별해요.</span></li><li><i>2</i><span data-r>질문에 맞는 지도를 골라요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>고령화율 계산하기</button><button>두 순위가 다른 까닭 말하기</button><button>질문에 맞는 지도 고르기</button></div></div><p class="gloss" data-r><b>총량</b> = 모두 합한 양 · <b>비율</b> = 전체에서 차지하는 몫 · <b>고령인구</b> = 65세 이상 인구</p><p class="src" data-r hidden>성취기준 [12한탐01-02] 탐구 질문에 맞게 데이터를 분석·시각화</p>
 </section>
 <section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
-<div class="top"><span class="badge">도입 · 의견 나누기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 의견 나누기</span></div>
 <h2 data-r="h">하늘에서 본 도시를 숫자로 칠하면?</h2>
 <div class="lr grow" style="--l:540px"><svg class="fig" viewBox="0 0 540 310" width="540" height="310" role="img" aria-label="하늘에서 본 세 지역에 물음표가 하나씩 놓여 있다" data-r data-rt="그림: 하늘에서 본 세 지역에 물음표가 하나씩 놓여 있다"><rect x="0" y="0" width="540" height="310" rx="0" style="fill:var(--sky)" /><g transform="translate(36 6) scale(1)" ><path d="M20 50L190 20 230 150 110 280 20 230z" class=k style="fill:#fff" /><path d="M190 20L440 40 450 160 230 150z" class=k style="fill:#fff" /><path d="M230 150L450 160 420 280 110 280z" class=k style="fill:#fff" /></g><text x="148" y="162" font-size="60" text-anchor="middle" class="t">?</text><text x="366" y="122" font-size="60" text-anchor="middle" class="t">?</text><text x="336" y="244" font-size="60" text-anchor="middle" class="t">?</text></svg><div><p data-r style="font-size:32px;font-weight:800;line-height:1.36;letter-spacing:-.03em">노인이 많은 곳이 고령화율도 높을까?</p><div class="vote" data-out="v1" data-def="고령화율은 전체 인구에서 고령인구가 차지하는 몫이에요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 많으면 높을 것 같죠? 반전이 있을지, 몇 장 뒤에 확인해요!">🙆 그럴 것 같아요</button><button data-t="오! 무엇이 다를까요? 까닭은 몇 장 뒤에 확인해요!">🙅 꼭 그렇진 않아요</button></div><p class="react" id="v1" aria-live="polite" data-r></p></div></div><p class="key st" data-s="1" data-r>같은 숫자도 지도에 따라 다르게 보여요</p>
 </section>
 <section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
-<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<div class="top"><span class="badge">도입 앱(선택)</span></div>
 <h2 data-r="h">한 도시를 두 지도로 보면?</h2>
-<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:var(--sky)" /><rect x="24" y="40" width="176" height="220" rx="14" class=k style="fill:#fff" /><circle cx="112" cy="150" r="58" class=k style="fill:var(--stamp)" /><rect x="220" y="40" width="176" height="220" rx="14" class=k style="fill:#852a6c" /><g data-fit><rect x="56" y="20" width="112" height="46" rx="10" class="k" style="fill:var(--thread)"/><text x="112.0" y="53.1" font-size="28" text-anchor="middle" class="t">총량</text></g><g data-fit><rect x="252" y="20" width="112" height="46" rx="10" class="k" style="fill:var(--thread)"/><text x="308.0" y="53.1" font-size="28" text-anchor="middle" class="t">비율</text></g></svg><div><p class="tag">선택 도입 앱</p><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「같은 숫자, 다른 지도」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">한 도시의 65세 이상·미만 인구를 바꾸며, 같은 도시가 총량 지도와 비율 지도에서 다르게 보이는 까닭을 찾는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=01-02" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:var(--sky)" /><rect x="24" y="40" width="176" height="220" rx="14" class=k style="fill:#fff" /><circle cx="112" cy="150" r="58" class=k style="fill:var(--stamp)" /><rect x="220" y="40" width="176" height="220" rx="14" class=k style="fill:#852a6c" /><g data-fit><rect x="56" y="20" width="112" height="46" rx="10" class="k" style="fill:var(--thread)"/><text x="112.0" y="53.1" font-size="28" text-anchor="middle" class="t">총량</text></g><g data-fit><rect x="252" y="20" width="112" height="46" rx="10" class="k" style="fill:var(--thread)"/><text x="308.0" y="53.1" font-size="28" text-anchor="middle" class="t">비율</text></g></svg><div><p class="tag">선택 도입 앱</p><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「같은 숫자, 다른 지도」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">한 도시의 65세 이상·미만 인구를 바꾸며, 같은 도시가 총량 지도와 비율 지도에서 다르게 보이는 까닭을 찾는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=01-02" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
 </section>
 <section class="slide dark" id="meme" data-steps="2" data-act="0" aria-label="도입 · 피자 논쟁">
 <div class="top"><span class="badge">도입 · 피자 논쟁</span><span class="chip" data-r>칠한 조각이 내가 먹은 몫</span></div>
@@ -276,7 +324,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <h2 id="phead" data-r="h" aria-live="polite"></h2>
 <div id="clock" role="timer">3:00</div>
 <svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M292 42v50M765 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 54) scale(1)" ><path d="M0 40Q-34 4-34-14a34 34 0 0 1 68 0Q34 4 0 40z" class=k style="fill:var(--stamp)" /><circle cx="0" cy="-14" r="12" class=k style="fill:#fff" /></g></g></svg>
-<p class="tsum" data-r>[가상 자료] 총인구/고령인구(명) A 10,000/2,000 · B 2,000/800 · C 5,000/1,500<br>총량 약도=원의 크기, 비율 약도=색 단계 → ‘돌봄 시설은 어디부터?’ 근거·한계 1줄씩</p>
+<p class="tsum" data-r hidden>[가상 자료] 총인구/고령인구(명) A 10,000/2,000 · B 2,000/800 · C 5,000/1,500<br>총량 약도=원의 크기, 비율 약도=색 단계 → ‘돌봄 시설은 어디부터?’ 근거·한계 1줄씩</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 <section class="slide dark" id="check" data-steps="0" data-act="2" aria-label="활동 · 함께 확인">
@@ -285,7 +333,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <table class="grow" style="height:0"><tr data-r><th>[가상 자료]</th><th>총인구</th><th>고령인구</th><th>고령화율</th></tr><tr data-r><td style="padding:5px">A</td><td style="padding:5px">10,000명</td><td style="padding:5px">2,000명</td><td style="padding:5px"><span class="q1">?</span><span class="r1" hidden>20%</span></td></tr><tr data-r><td style="padding:5px">B</td><td style="padding:5px">2,000명</td><td style="padding:5px">800명</td><td style="padding:5px"><span class="q1">?</span><span class="r1" hidden>40%</span></td></tr><tr data-r><td style="padding:5px">C</td><td style="padding:5px">5,000명</td><td style="padding:5px">1,500명</td><td style="padding:5px"><span class="q1">?</span><span class="r1" hidden>30%</span></td></tr></table><div class="row"><button class="btn rv" data-show=".r1" data-hide=".q1">고령화율 확인</button><button class="btn sub rv" data-show="#r2">순위 확인</button></div><div style="min-height:110px"><p class="key pop" id="r2" data-r hidden style="font-size:32px">총량 A &gt; C &gt; B · 비율 B &gt; C &gt; A<br>시설은 실제 이용 수요·접근성·예산도 고려해요</p></div>
 </section>
 <section class="slide" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r style="font-size:60px">‘몇 명?’은 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>총량</span></button> 지도,<br>‘얼마나 차지?’는 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>비율</span></button> 지도.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>

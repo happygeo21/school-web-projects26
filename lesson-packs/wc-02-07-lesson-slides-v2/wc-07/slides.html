@@ -198,6 +198,58 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
+<style id="fit">
+/* 글자가 잘리거나 겹치던 장의 크기와 간격 */
+#meme .map{height:176px!important}#memo .memo{font-size:50px!important}#memo .blank{min-width:230px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="base" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f3efe2"/><path d="M0 236Q110 196 200 236T400 212V300H0z" fill="#9fd3e6"/><path d="M286 20h90v74h-90z" fill="#bfe0b0"/><path d="M0 128h400M132 0v216M256 0v222M0 60h132" stroke="#fff" stroke-width="15"/><path d="M0 128h400M132 0v216M256 0v222" stroke="#c8bfa6" stroke-width="2" stroke-dasharray="9 7"/></symbol>
@@ -216,11 +268,11 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
 <div class="goals"><ol><li><i>1</i><span data-r>지리 정보를 공간 정보와 속성 정보로 나누고, 점·선·면으로 표현해요.</span></li><li><i>2</i><span data-r>목적에 맞는 정보를 고르고, 무엇이 빠졌는지 설명해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>공간 정보와 속성 정보 가르기</button><button>점·선·면으로 나타내기</button><button>사용자에게 맞는 지도 설계하기</button></div></div>
-<p class="std" data-r>[12세지01-03] 지리정보기술과 세계시민의 삶을 이어 봐요.</p>
+<p class="std" data-r hidden>[12세지01-03] 지리정보기술과 세계시민의 삶을 이어 봐요.</p>
 </section>
 
 <section class="slide dark" id="vote" data-steps="0" data-act="0" aria-label="도입, 맛집만 뜨는 지도">
-<div class="top"><span class="badge">도입 · 맛집 지도</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 맛집 지도</span></div>
 <svg class="abs" style="right:64px;top:104px" width="560" height="420" viewBox="0 0 400 300" role="img" aria-label="맛집 표시만 가득한 동네 지도"><use href="#food"/><g id="hos" class="pop" hidden><g transform="translate(100 96) scale(1.1)"><circle r="21" fill="#fff" stroke="#b0321f" stroke-width="6"/><path d="M-9 0H9M0-9V9" stroke="#b0321f" stroke-width="7"/></g><g transform="translate(296 190) scale(1.1)"><circle r="21" fill="#fff" stroke="#b0321f" stroke-width="6"/><path d="M-9 0H9M0-9V9" stroke="#b0321f" stroke-width="7"/></g></g></svg><h2 data-r="h" style="width:540px">지금 배탈이 났어요!<br>이 지도로 병원을<br>찾을 수 있을까요?</h2><div style="width:540px"><div class="vote" id="v1" data-out="v1r" data-def="지도를 보고 골라 볼까요?" style=""><button data-v="찾을 수 있다" data-t="오, 자신 있네요! 병원 표시가 어디 있는지 짚어 볼까요?">찾을 수 있다</button><button data-v="없다" data-t="오, 맛집은 이렇게 많은데 병원이 안 보이죠?">없다</button></div><p class="react" style="font-size:30px;min-height:84px;margin-top:12px" id="v1r" aria-live="polite" data-r></p></div>
 <div class="row end"><button class="btn rv" data-show="#hos,#tw0" data-on="다시 숨기기">숨은 병원 찾기</button><p class="tw pop" id="tw0" data-r hidden>병원은 원래 있었어요. 지도가 안 보여 줬을 뿐!</p></div>
 </section>
@@ -286,12 +338,12 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 </section>
 
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:54px">어디에 있나는 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>공간</span></button> 정보,<br>어떤 곳인가는 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>속성</span></button> 정보.<br>둘을 저장·관리·분석·표현하는 기술은 <button class="blank" data-n="셋째 빈칸"><span class="q">?</span><span class="a" hidden>GIS</span></button>.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">지도 앱 화면에 나오는 정보 중 ‘속성 정보’에 해당하는 것은?</h2><div class="opts" id="opts"><button><b>①</b> <span>병원의 좌표</span></button>
 <button><b>②</b> <span>도로의 위치</span></button>
 <button data-ok><b>③</b> <span>병원의 진료 과목</span></button>

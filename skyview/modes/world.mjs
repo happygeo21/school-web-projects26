@@ -168,7 +168,9 @@ export function createWorld (env) {
   function update (map) {
     if (!map.getLayer('city-r1')) return;
     const all = items.length === D.items.length, ids = all ? null : items.map(c => c.id), hide = env.veiled();
-    DOTS.forEach(([id, rank]) => {
+    DOTS.forEach(([id, rank, minzoom]) => {
+      /* 필터·검색으로 후보가 줄면 그 도시들은 지금 줌과 상관없이 지도에 보인다(왼쪽 목록과 지도가 같은 도시를 가리키게) */
+      map.setLayerZoomRange(id, ids ? 0 : minzoom, 24);
       map.setFilter(id, ['all', ['==', ['get', 'rank'], rank], ...(ids ? [['in', ['get', 'id'], ['literal', ids]]] : [])]);
       /* 숨기는 동안에는 색·크기로 등급(수도 등)이 드러나지 않게 한다 */
       map.setPaintProperty(id, 'circle-color', hide ? '#dfe8ee' : TYPE_COLOR);
@@ -184,7 +186,8 @@ export function createWorld (env) {
   }
   function labels (z, mobile) {
     const top = z < 2.6 ? 1 : z < 3.4 ? 2 : z < 4.8 ? 3 : 4, sel = byId.get(st.id);
-    const pool = items.filter(c => RANK[c.type] <= top || c === sel);
+    /* 필터·검색으로 후보가 줄었을 때는 남은 도시 이름을 등급(수도 등)과 상관없이 보여 준다 */
+    const pool = items.length < D.items.length ? items.slice() : items.filter(c => RANK[c.type] <= top || c === sel);
     if (sel && !pool.includes(sel)) pool.push(sel);
     return { max: z < 2.6 ? (mobile ? 13 : 28) : (mobile ? 16 : 34),
       list: pool.sort((a, b) => (b === sel) - (a === sel) || RANK[a.type] - RANK[b.type])

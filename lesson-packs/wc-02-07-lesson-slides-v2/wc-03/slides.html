@@ -193,6 +193,54 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tum" viewBox="0 0 80 140"><path d="M12 34h56l-8 98H20z" fill="#86e0b0" stroke="#0b1f3d" stroke-width="5" stroke-linejoin="round"/><path d="M6 18h68v18H6z" fill="#fff" stroke="#0b1f3d" stroke-width="5" stroke-linejoin="round"/><path d="M16 66h48l-3 34H19z" fill="#fff"/><path d="M50 18V2h14" fill="none" stroke="#0b1f3d" stroke-width="5"/></symbol>
@@ -210,11 +258,11 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
 <div class="goals"><ol><li><i>1</i><span data-r>기후변화 대응을 개인·지역·국가·세계 스케일로 나눠요.</span></li><li><i>2</i><span data-r>누가 무엇을 할 수 있고 어디서 막히는지, 서로 어떻게 이어지는지 설명해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>네 스케일에 주체를 하나씩 놓기</button><button>행동마다 한계도 함께 말하기</button><button>역할 연결도 한 장 완성하기</button></div></div>
-<p class="std" data-r>[12세지01-01] 세계시민의 역할을 탐색해요.</p>
+<p class="std" data-r hidden>[12세지01-01] 세계시민의 역할을 탐색해요.</p>
 </section>
 
 <section class="slide dark" id="vote" data-steps="0" data-act="0" aria-label="도입 찬반, 한 번도 안 쓴 텀블러">
-<div class="top"><span class="badge">도입 · 찬반 한마디</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 찬반 한마디</span></div>
 <svg class="abs" style="right:70px;top:110px" width="330" height="440" viewBox="0 0 330 440" role="img" aria-label="가격표가 그대로 붙어 있는 새 텀블러"><circle cx="165" cy="220" r="160" fill="#1c4680"/><use href="#tum" x="70" y="50" width="190" height="330"/><g transform="rotate(12 252 190)"><path d="M206 176l24-22h96v54h-96z" fill="#fff" stroke="#0b1f3d" stroke-width="4"/><text x="276" y="191" text-anchor="middle" font-size="27" class="t">새것</text></g></svg>
 <h2 data-r="h" style="width:800px">텀블러를 샀는데 한 번도 안 썼어요.<br>환경에 도움이 됐을까요?</h2><div style="width:760px"><div class="vote" id="v1" data-out="v1r" data-def="찬성? 반대? 한마디씩 말해 볼까요?" style=""><button data-v="도움이 됐다" data-t="오! 마음먹은 것부터가 시작이라는 거죠? 그런데 텀블러를 만들 때 쓴 자원은 어디로 갔을까요?">도움이 됐다</button><button data-v="아니다" data-t="오! 사는 것과 쓰는 것은 다르다는 거네요. 그럼 몇 번이나 써야 할까요?">글쎄, 아니다</button></div><p class="react" id="v1r" aria-live="polite" data-r></p></div>
 <div class="row end" style="width:1152px"><button class="btn rv" data-show="#tw0" data-on="접어 두기">그럼 매일 쓰면?</button><p class="tw pop" id="tw0" data-r hidden>매일 쓰면 기후 문제가 끝날까요? 🤔 오늘은 여기서 출발해요!</p></div>
@@ -266,12 +314,12 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 </section>
 
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:58px">개인·지역·국가·세계의 대응은 서로<br><button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>영향</span></button>을 주고, 혼자 해결할 수<br>없으므로 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>협력</span></button>이 필요하다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">탄소 배출에 세금을 매기자 개인의 전기차·대중교통 선택이 늘었다. 다중 스케일 관점에서 바르게 설명한 것은?</h2><div class="opts" id="opts"><button data-ok><b>①</b> <span>국가 정책은 개인의 선택과 국제 협약에 서로 영향을 주고받으며, 개인의 실천은 다른 스케일의 조건을 바꾸는 힘이 된다</span></button>
 <button><b>②</b> <span>개인의 선택은 정책이 바뀌어도 잘 변하지 않으므로 정책의 영향은 작다</span></button>
 <button><b>③</b> <span>국제 협약이 체결되면 그보다 작은 스케일인 개인·지역의 행동은 의미가 줄어든다</span></button>

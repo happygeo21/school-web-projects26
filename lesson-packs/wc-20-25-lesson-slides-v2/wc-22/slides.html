@@ -237,6 +237,54 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 130) scale(1.05)" ><path d="M-80-30H80L60 6H-62z" fill="#3f7030" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M34-30v-40h30v40z" fill="#fff" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-66-30v-26h28v26z" fill="#f7cf52" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-34-30v-26h28v26z" fill="#fff" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-2-30v-26h28v26z" fill="#f7cf52" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-92 14q12-10 24 0t24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#2f7fb8" stroke-width="5"/></g></symbol></defs></svg>
@@ -252,14 +300,14 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>곡물의 생산·소비·수출이 어떻게 다른지 구별해요.</span></li><li><i>2</i><span data-r>기르는 곳과 먹는 곳이 다른 까닭을 설명해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>쌀과 밀의 이동 견주기</button><button>수출 여력 계산하기</button><button>자료의 한계까지 말하기</button></div></div>
-<p class="std" data-r>성취기준 [12세지03-02]</p>
+<p class="std" data-r hidden>성취기준 [12세지03-02]</p>
 </section>
 <section class="slide dark" id="tray" data-steps="0" data-act="0" aria-label="도입 · 급식 식판">
-<div class="top"><span class="badge">도입 · 급식 식판</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 급식 식판</span></div>
 <h2 data-r="h">더 멀리서 왔을 원료는 무엇일까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="급식 식판에 밥과 빵이 놓여 있다" data-r data-rt="그림: 급식 식판에 밥과 빵이 놓여 있다" style="width:560px;height:330px;flex:none;"><rect x="0" y="0" width="560" height="330" rx="0" fill="#f3e3c0" /><rect x="40" y="50" width="480" height="230" rx="30" fill="#cfd6d0" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="64" y="72" width="204" height="186" rx="18" fill="#eef1ec" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="292" y="72" width="204" height="186" rx="18" fill="#eef1ec" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(166 184) scale(1.2)" ><path d="M-54-30q0-40 54-40t54 40z" fill="#fff" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-24-52l6 4M0-58l6 4M20-48l6 4M-8-42l6 4" stroke="#a9a58c" stroke-width="4"/><path d="M-62-30H62Q56 10 24 14h-48Q-56 10-62-30z" fill="#3f7030" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(394 204) scale(1.15)" ><path d="M-52 0v-40q-18-6-14-26 6-22 66-22t66 22q4 20-14 26V0z" fill="#e3a65a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-40-6v-38q-14-4-12-18 6-14 52-14t52 14q2 14-12 18v38z" fill="#fbe6bf"/></g><text x="166" y="246" font-size="30" text-anchor="middle" class="t">밥</text><text x="394" y="246" font-size="30" text-anchor="middle" class="t">빵</text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="하나를 골라 볼까요? 원료가 더 멀리서 왔을 것 같은 쪽은요?" style="grid-template-columns:repeat(2,1fr);margin-top:0;"><button data-v="밥의 쌀" data-t="오! 쌀은 어디에서 왔을까요? 떠오르는 곳을 말해 봐요.">밥의 쌀</button><button data-v="빵의 밀" data-t="오! 밀은 어디에서 왔을까요? 떠오르는 곳을 말해 봐요.">빵의 밀</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>밀은 국제 이동이 활발한 편이에요. 우리 급식은 어떨까요? 원산지 표시를 보면 알 수 있어요.</p><div style="margin-top:16px"><button class="btn rv" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div></div>
 </section>
 <section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 곡물의 속마음">
-<div class="top"><span class="badge">도입 · 곡물의 속마음</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<div class="top"><span class="badge">도입 · 곡물의 속마음</span></div>
 <h2 data-r="h" style="font-size:48px">많이 있으면 많이 나눠 줄까요?</h2><div class="two"><div class="pan" style="gap:10px"><h3 data-r>① 급식 빵의 여권</h3><svg class="fig" viewBox="0 0 500 190" role="img" aria-label="도장이 가득 찍힌 빵의 여권" data-r data-rt="그림: 도장이 가득 찍힌 빵의 여권" style="width:500px;height:190px;flex:none;"><rect x="0" y="0" width="500" height="190" rx="10" fill="#fdf7e3" /><rect x="60" y="14" width="190" height="172" rx="10" fill="#23401a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="155" y="60" font-size="28" text-anchor="middle" class="w">여권</text><g transform="translate(155 156) scale(0.8)" ><path d="M-52 0v-40q-18-6-14-26 6-22 66-22t66 22q4 20-14 26V0z" fill="#e3a65a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-40-6v-38q-14-4-12-18 6-14 52-14t52 14q2 14-12 18v38z" fill="#fbe6bf"/></g><rect x="250" y="14" width="190" height="172" rx="10" fill="#fff" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(300 64)"><circle r="36" fill="none" stroke="#a8321a" stroke-width="5" stroke-dasharray="10 5"/><text x="0" y="9" font-size="26" text-anchor="middle" class="t">출발</text></g><g transform="translate(386 90)"><circle r="36" fill="none" stroke="#1f5f8a" stroke-width="5" stroke-dasharray="10 5"/><text x="0" y="9" font-size="26" text-anchor="middle" class="t">항구</text></g><g transform="translate(304 144)"><circle r="36" fill="none" stroke="#3f7030" stroke-width="5" stroke-dasharray="10 5"/><text x="0" y="9" font-size="26" text-anchor="middle" class="t">도착</text></g></svg><p class="bub" data-r>도장이 벌써 꽉 찼어요. 저, 여행 좀 다녔거든요 🍞</p><p data-r style="margin-top:auto">곡물은 나라와 나라 사이를 오가요.</p></div><div class="pan" style="gap:6px"><h3 data-r>② 과자 부자 친구</h3><svg class="fig" viewBox="0 0 500 130" role="img" aria-label="과자를 잔뜩 쌓아 둔 친구와 빈손인 친구" data-r data-rt="그림: 과자를 잔뜩 쌓아 둔 친구와 빈손인 친구" style="width:500px;height:130px;flex:none;"><rect x="0" y="0" width="500" height="130" rx="10" fill="#fdf7e3" /><g transform="translate(110 124) scale(1.25)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#c9861a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#16260f"/><circle cx="6" cy="-53" r="2.4" fill="#16260f"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#16260f" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(410 124) scale(1.25)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#3f7030" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#16260f"/><circle cx="6" cy="-53" r="2.4" fill="#16260f"/><path d="M-6-44h12" fill="none" stroke="#16260f" stroke-width="2.6" stroke-linecap="round"/></g><rect x="170" y="86" width="40" height="38" rx="6" fill="#e2693a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="216" y="86" width="40" height="38" rx="6" fill="#e2693a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="262" y="86" width="40" height="38" rx="6" fill="#e2693a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="170" y="44" width="40" height="38" rx="6" fill="#e2693a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="216" y="44" width="40" height="38" rx="6" fill="#e2693a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="262" y="44" width="40" height="38" rx="6" fill="#e2693a" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="238" y="32" font-size="25" text-anchor="middle" class="t">과자 부자</text></svg><p class="bub" data-r>그렇게 많은데 하나만!</p><p class="bub me" data-r>다 내 거야. 나눠 줄 건 없어</p><p class="tw pop" id="m1" data-r hidden>많이 가진 것 ≠ 많이 나눠 주는 것</p><div style="margin-top:auto"><button class="btn rv" data-show="#m1" data-on="다시 가리기">곡물로 바꿔 말하면?</button></div></div></div>
 </section>
 <section class="slide" id="map" data-steps="2" data-act="1" aria-label="STEP 1 · 쌀 지도">
@@ -302,11 +350,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.68">수출 여력은 생산량과 국내 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>소비량</span></button>을<br>함께 봐야 하며, 재배지는<br>기후·<button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>기술</span></button>·시장·정책의 영향을 받는다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h" style="font-size:30px;margin-top:6px">[가상 자료] 곡물 X의 생산·국내 소비가 가국 100·95, 나국 60·20이다. (같은 기간·같은 단위의 단순 가상 조건이며 수입과 재고 변동은 없다고 가정) 옳은 해석은?</h2><div class="qx" style="grid-template-columns:460px 1fr"><svg class="fig" viewBox="0 0 460 276" role="img" aria-label="[가상 자료] 곡물 X의 생산과 국내 소비 막대. 가국 생산 100, 국내 소비 95. 나국 생산 60, 국내 소비 20" data-r data-rt="그림: [가상 자료] 곡물 X의 생산과 국내 소비 막대. 가국 생산 100, 국내 소비 95. 나국 생산 60, 국내 소비 20" style="width:460px;height:276px;flex:none;"><rect x="0" y="0" width="460" height="276" rx="12" fill="#fff" /><path d="M50 40v194h396" fill="none" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="24" y="120" font-size="24" text-anchor="middle" class="t">양</text><text x="24" y="152" font-size="24" text-anchor="middle" class="t">↑</text><text x="156" y="34" font-size="28" text-anchor="middle" class="t">가국</text><rect x="72" y="59" width="70" height="175" fill="#f7cf52" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="170" y="68" width="70" height="166" fill="#8fb8d8" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="107" y="226" font-size="26" text-anchor="middle" class="t">100</text><text x="205" y="226" font-size="26" text-anchor="middle" class="t">95</text><text x="107" y="262" font-size="24" text-anchor="middle" class="t">생산</text><text x="205" y="262" font-size="24" text-anchor="middle" class="t">국내 소비</text><text x="352" y="34" font-size="28" text-anchor="middle" class="t">나국</text><rect x="268" y="129" width="70" height="105" fill="#f7cf52" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="366" y="199" width="70" height="35" fill="#8fb8d8" stroke="#16260f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="303" y="226" font-size="26" text-anchor="middle" class="t">60</text><text x="401" y="226" font-size="26" text-anchor="middle" class="t">20</text><text x="303" y="262" font-size="24" text-anchor="middle" class="t">생산</text><text x="401" y="262" font-size="24" text-anchor="middle" class="t">국내 소비</text></svg><div class="opts" id="opts"><button data-ok><b>①</b> <span>나국은 생산이 적지만 수출 여력은 더 크다.</span></button>
 <button><b>②</b> <span>가국은 생산이 많으므로 수출 여력도 더 크다.</span></button>
 <button><b>③</b> <span>가국은 소비가 많으므로 X를 수입해야 한다.</span></button>

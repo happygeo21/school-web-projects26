@@ -249,6 +249,58 @@ table.l td{text-align:left}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
+<style id="fit">
+/* 글자가 잘리거나 겹치던 장의 크기와 간격 */
+#meme .fig{width:426px!important;height:150px!important;align-self:center}#meme .pan .tw{font-size:25px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 130) scale(1.05)"><path d="M-34-104L-70-82-54-54-40-62V0H40V-62L54-54 70-82 34-104Q0-82-34-104z" fill="#7fd8cc" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></symbol></defs></svg>
@@ -264,14 +316,14 @@ table.l td{text-align:left}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h" style="font-size:54px">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>가상 가격표에서 단계마다 몫이 얼마인지 읽어요.</span></li><li><i>2</i><span data-r>단계마다 몫이 달라지는 까닭을 설명해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>가격표의 다섯 몫 읽기</button><button>몫·이윤·임금 구별하기</button><button>몫이 다른 까닭 말하기</button></div></div>
-<p class="std" data-r>성취기준 [12세지03-03]</p>
+<p class="std" data-r hidden>성취기준 [12세지03-03]</p>
 </section>
 <section class="slide dark" id="tag" data-steps="0" data-act="0" aria-label="도입 · 빈 가격표">
 <div class="top"><span class="badge">도입 · 빈 가격표</span><span class="chip" data-r>오늘의 호기심 · [가상 자료]</span></div>
 <h2 data-r="h" style="font-size:54px">100점을 다섯 단계에 나눠 봐요</h2><div class="lr"><svg class="fig" viewBox="0 0 560 400" role="img" aria-label="티셔츠에 달린 가격표. 원료, 가공, 운송, 유통, 브랜드 칸이 비어 있다" data-r data-rt="그림: 티셔츠에 달린 가격표. 원료, 가공, 운송, 유통, 브랜드 칸이 비어 있다" style="width:560px;height:400px;flex:none;border-radius:14px" ><rect width="560" height="400" fill="#e4f5f3"/><g transform="translate(144 330) scale(1.85)"><path d="M-34-104L-70-82-54-54-40-62V0H40V-62L54-54 70-82 34-104Q0-82-34-104z" fill="#5fc9ba" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M226 160Q262 130 284 200" fill="none" stroke="#170d38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M300 40H530V370H300L272 200z" fill="#fff" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="415" y="84" font-size="28" text-anchor="middle" class="t" >티셔츠 100점</text><path d="M312 100H518" fill="none" stroke="#170d38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><text x="322" y="142" font-size="28" text-anchor="start" class="t" >원료</text><rect x="430" y="117" width="84" height="34" rx="6" fill="#f0f8f8" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="322" y="188" font-size="28" text-anchor="start" class="t" >가공</text><rect x="430" y="163" width="84" height="34" rx="6" fill="#f0f8f8" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="322" y="234" font-size="28" text-anchor="start" class="t" >운송</text><rect x="430" y="209" width="84" height="34" rx="6" fill="#f0f8f8" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="322" y="280" font-size="28" text-anchor="start" class="t" >유통</text><rect x="430" y="255" width="84" height="34" rx="6" fill="#f0f8f8" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="322" y="326" font-size="28" text-anchor="start" class="t" >브랜드</text><rect x="430" y="301" width="84" height="34" rx="6" fill="#f0f8f8" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg><div><div class="vote" id="v1" data-out="v1r" data-def="가장 큰 몫을 줄 단계를 골라 봐요. 다섯 칸 예상은 공책에 적어요." style="grid-template-columns:1fr 1fr"><button data-v="원료" data-t="오! 목화에서 시작했군요. 몇 점을 적었나요?">원료</button><button data-v="가공" data-t="오! 옷을 만드는 단계네요. 몇 점을 적었나요?">가공</button><button data-v="운송" data-t="오! 멀리 옮기는 단계네요. 몇 점을 적었나요?">운송</button><button data-v="유통" data-t="오! 매장에 놓고 파는 단계네요. 몇 점을 적었나요?">유통</button><button data-v="브랜드" data-t="오! 이름과 디자인의 단계네요. 몇 점을 적었나요?">브랜드</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>같은 티셔츠인데 만드는 곳과 돈이 많이 남는 곳은 다를 수 있어요!</p><div class="push"><button class="btn rv" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div></div>
 </section>
 <section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 박수는 누구에게">
-<div class="top"><span class="badge">도입 · 박수는 누구에게</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<div class="top"><span class="badge">도입 · 박수는 누구에게</span></div>
 <h2 data-r="h" style="font-size:50px">함께 만들었는데 누가 많이 받을까요?</h2><div class="two"><div class="pan"><h3 data-r>① 과제는 넷이 했는데</h3><svg class="fig" viewBox="0 0 500 176" role="img" aria-label="네 사람이 만든 발표판 앞에서 한 사람만 박수를 받는다" data-r data-rt="그림: 네 사람이 만든 발표판 앞에서 한 사람만 박수를 받는다" style="width:500px;height:176px;flex:none;border-radius:10px" ><rect width="500" height="176" fill="#f0f8f8"/><rect x="20" y="20" width="150" height="96" rx="8" fill="#fff" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 50H150M40 76H120" fill="none" stroke="#7b8696" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><g transform="translate(210 170) scale(0.85)"><path d="M-30 0v-34q0-22 30-22t30 22V0z" fill="#5b3db0" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-82" r="24" fill="#f6d3b0" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="-87" r="3" fill="#170d38"/><circle cx="8" cy="-87" r="3" fill="#170d38"/><path d="M-8-76h16" fill="none" stroke="#170d38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="translate(280 170) scale(0.85)"><path d="M-30 0v-34q0-22 30-22t30 22V0z" fill="#a02c6b" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-82" r="24" fill="#f6d3b0" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="-87" r="3" fill="#170d38"/><circle cx="8" cy="-87" r="3" fill="#170d38"/><path d="M-8-76h16" fill="none" stroke="#170d38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="translate(350 170) scale(0.85)"><path d="M-30 0v-34q0-22 30-22t30 22V0z" fill="#2f8a7c" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-82" r="24" fill="#f6d3b0" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="-87" r="3" fill="#170d38"/><circle cx="8" cy="-87" r="3" fill="#170d38"/><path d="M-8-76h16" fill="none" stroke="#170d38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g><g transform="translate(430 170) scale(0.85)"><path d="M-30 0v-34q0-22 30-22t30 22V0z" fill="#d08a1a" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-82" r="24" fill="#f6d3b0" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="-87" r="3" fill="#170d38"/><circle cx="8" cy="-87" r="3" fill="#170d38"/><path d="M-9-78q9 9 18 0" fill="none" stroke="#170d38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g><text x="464" y="64" font-size="40" text-anchor="middle" class="t" >👏</text></svg><p class="bub" data-r>박수는 발표자에게만…?</p><p class="tw pop" id="m1" data-r hidden>기여한 크기와 받는 몫은 다를 수 있어요.</p></div><div class="pan"><h3 data-r>② 티셔츠가 읽어 주는 영수증</h3><svg class="fig" viewBox="0 0 500 176" role="img" aria-label="티셔츠가 긴 영수증을 들고 읽는다" data-r data-rt="그림: 티셔츠가 긴 영수증을 들고 읽는다" style="width:500px;height:176px;flex:none;border-radius:10px" ><rect width="500" height="176" fill="#f0f8f8"/><g transform="translate(130 164) scale(1.35)"><path d="M-34-104L-70-82-54-54-40-62V0H40V-62L54-54 70-82 34-104Q0-82-34-104z" fill="#5fc9ba" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="118" cy="98" r="5" fill="#170d38"/><circle cx="142" cy="98" r="5" fill="#170d38"/><path d="M120 118q10 10 20 0" fill="none" stroke="#170d38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M240 14H470V162L450 150 430 162 410 150 390 162 370 150 350 162 330 150 310 162 290 150 270 162 240 150z" fill="#fff" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="355" y="52" font-size="26" text-anchor="middle" class="t" >영수증 뒷면</text><path d="M264 74H446M264 98H420M264 122H440" fill="none" stroke="#7b8696" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg><p class="bub" data-r>제 뒷면에 단계가 더 있어요</p><p class="tw pop" id="m2" data-r hidden>가격 속에는 안 보이는 단계가 숨어 있어요.</p></div></div><div class="row" style="margin-top:14px"><button class="btn rv" data-show="#m1,#m2" data-on="다시 가리기">티셔츠 이야기로 바꾸면?</button></div>
 </section>
 <section class="slide dark" id="app" data-steps="0" data-act="0" aria-label="선택 자료 · 도입 앱">
@@ -314,11 +366,11 @@ table.l td{text-align:left}
 <h2 data-r="h" style="font-size:54px">합의했나요? 못 했다면 왜일까요?</h2><div class="fl" style="grid-template-columns:1fr 56px 1fr 56px 1fr"><div><b data-r>합의안</b><span data-r>어디서 5점을<br>가져왔나요?</span></div><i>→</i><div><b data-r>근거</b><span data-r>그 단계가 줄여도<br>괜찮은 까닭은요?</span></div><i>→</i><div><b data-r>부작용</b><span data-r>누가 새로<br>힘들어질까요?</span></div></div><p class="lead" data-r style="margin-top:30px;text-align:center">합의하지 못한 모둠은 막힌 까닭을 들려주세요.</p><p class="key"  data-r style="font-size:36px;margin-top:18px">조건을 유리하게 정하는 힘, 협상력이 몫을 바꿔요</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h" style="font-size:54px">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.72">가치 사슬의 몫은 기술·상표·<br><button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>협상력</span></button>에 따라 달라지며,<br>몫이 곧 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>임금</span></button>이나 이윤은 아니다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">[가상 자료] 티셔츠 가격 100점은 원료 10, 가공 20, 운송 10, 유통 30, 브랜드 30으로 나뉜다. 옳은 해석은?</h2><div class="qx"><svg class="fig" viewBox="0 0 440 330" role="img" aria-label="[가상 자료] 티셔츠 가격표. 원료 10, 가공 20, 운송 10, 유통 30, 브랜드 30, 합계 100점" data-r data-rt="그림: [가상 자료] 티셔츠 가격표. 원료 10, 가공 20, 운송 10, 유통 30, 브랜드 30, 합계 100점" style="width:440px;height:330px;flex:none;" ><rect width="440" height="330" fill="#fff"/><text x="220" y="38" font-size="26" text-anchor="middle" class="t" >[가상 자료] 티셔츠 가격표</text><text x="20" y="84" font-size="26" text-anchor="start" class="t" >원료</text><rect x="112" y="56" width="80" height="36" fill="#c9e7a8" stroke="#170d38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="204" y="84" font-size="28" text-anchor="start" class="t" >10</text><text x="20" y="128" font-size="26" text-anchor="start" class="t" >가공</text><rect x="112" y="100" width="160" height="36" fill="#9fdcf0" stroke="#170d38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="284" y="128" font-size="28" text-anchor="start" class="t" >20</text><text x="20" y="172" font-size="26" text-anchor="start" class="t" >운송</text><rect x="112" y="144" width="80" height="36" fill="#ffe08a" stroke="#170d38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="204" y="172" font-size="28" text-anchor="start" class="t" >10</text><text x="20" y="216" font-size="26" text-anchor="start" class="t" >유통</text><rect x="112" y="188" width="240" height="36" fill="#ffc3a0" stroke="#170d38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="364" y="216" font-size="28" text-anchor="start" class="t" >30</text><text x="20" y="260" font-size="26" text-anchor="start" class="t" >브랜드</text><rect x="112" y="232" width="240" height="36" fill="#e3c4f5" stroke="#170d38" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="364" y="260" font-size="28" text-anchor="start" class="t" >30</text><path d="M16 282H424" fill="none" stroke="#170d38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><text x="20" y="316" font-size="27" text-anchor="start" class="t" >합계</text><text x="112" y="316" font-size="30" text-anchor="start" class="t" >100점</text><g data-ans hidden><rect x="320" y="96" width="112" height="44" rx="10" fill="#14603f"/><text x="376.0" y="126.64" font-size="24" text-anchor="middle" class="w" >설비비 등</text></g></svg><div class="opts" id="opts"><button data-ok><b>①</b> <span>가공 몫에는 여러 비용이 섞여 있어 임금 수준을 바로 알 수 없다.</span></button>
 <button><b>②</b> <span>브랜드 몫 30점은 브랜드 기업이 남긴 이윤과 같다.</span></button>
 <button><b>③</b> <span>티셔츠 가격이 오르면 가공 노동자의 임금도 같은 비율로 오른다.</span></button>

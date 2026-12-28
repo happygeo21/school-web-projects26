@@ -229,6 +229,54 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -243,17 +291,17 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r>북한의 산림·수해·교통 자료를 읽어 협력 사업과 필요한 전제 조건을 말한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>산림·수해·교통 자료에서 과제를 찾아요.</span></li><li><i>2</i><span data-r>협력 사업과 먼저 갖출 조건을 말해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>산지와 평야의 특징 말하기</button><button>자연·생활·제도로 나눠 적기</button><button>첫 단계 협력과 조건 쓰기</button></div></div><p class="src" data-r>성취기준 [12한탐05-01] 북한의 자연환경·지역 특성과 당면 과제를 살펴 협력 조건을 판단</p>
+<p class="gloss" data-r hidden>북한의 산림·수해·교통 자료를 읽어 협력 사업과 필요한 전제 조건을 말한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>산림·수해·교통 자료에서 과제를 찾아요.</span></li><li><i>2</i><span data-r>협력 사업과 먼저 갖출 조건을 말해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>산지와 평야의 특징 말하기</button><button>자연·생활·제도로 나눠 적기</button><button>첫 단계 협력과 조건 쓰기</button></div></div><p class="src" data-r hidden>성취기준 [12한탐05-01] 북한의 자연환경·지역 특성과 당면 과제를 살펴 협력 조건을 판단</p>
 </section>
 <section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 멈춘 철길">
-<div class="top"><span class="badge">도입 · 멈춘 철길</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 멈춘 철길</span></div>
 <h2 data-r="h">옛 지도의 선은 이어졌는데 왜 못 갈까요?</h2>
 <div class="lr grow" style="--l:560px"><svg class="fig" viewBox="0 0 560 306" width="560" height="306" role="img" aria-label="[개념 도식] 철길은 이어져 있지만 기차가 멈춤 표지 앞에 서 있다" data-r data-rt="그림: [개념 도식] 철길은 이어져 있지만 기차가 멈춤 표지 앞에 서 있다"><rect x="0" y="0" width="560" height="306" rx="0" style="fill:#dfeadf"/><path d="M-10 150L90 54 179 135 280 36 392 135 482 63 570 150z" class="k" style="fill:#6b9a70"/><rect x="-5" y="150" width="570" height="161" rx="0" class="k" style="fill:#dbe3ae"/><path d="M0 240H560" fill="none" style="stroke:var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 229v22M44 229v22M76 229v22M108 229v22M140 229v22M172 229v22M204 229v22M236 229v22M268 229v22M300 229v22M332 229v22M364 229v22M396 229v22M428 229v22M460 229v22M492 229v22M524 229v22M556 229v22" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(110 230) scale(1.2)"><rect x="-56" y="-50" width="112" height="44" rx="12" class="k" style="fill:var(--main)"/><rect x="-42" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="-10" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="22" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><circle cx="-32" cy="-4" r="8" class="k" style="fill:#222"/><circle cx="32" cy="-4" r="8" class="k" style="fill:#222"/></g><rect x="290" y="160" width="10" height="120" rx="0" class="k" style="fill:#7a4a10"/><rect x="250" y="150" width="90" height="44" rx="8" class="k" style="fill:#fff"/><text x="295" y="182" font-size="28" text-anchor="middle" class="t">멈춤</text><text x="14" y="34" font-size="26" text-anchor="start" class="t">[개념 도식]</text><g transform="translate(480 222) scale(0.9)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g></svg><div style="justify-content:center"><p data-r style="font-size:31px;font-weight:800;line-height:1.36;letter-spacing:-.03em">옛 지도에는 철길이 이어져 있는데, 지금은 왜 못 갈까요?</p><div class="vote v3" data-out="v1" data-def="무엇 때문일지 하나 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 자연을 떠올렸군요. 다른 까닭도 몇 장 뒤에!">🌧️ 자연환경</button><button data-t="오! 시설과 생활을 떠올렸군요. 다른 까닭도 몇 장 뒤에!">🔌 생활 조건</button><button data-t="오! 약속과 규칙을 떠올렸군요. 다른 까닭도 몇 장 뒤에!">📜 정치·제도</button></div></div></div><p class="react" id="v1" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><p class="key st" data-s="1" data-r>선이 있다고 바로 갈 수 있는 것은 아니에요</p>
 </section>
 <section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
-<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<div class="top"><span class="badge">도입 앱(선택)</span></div>
 <h2 data-r="h">구호 열차가 멈춘 까닭은?</h2>
-<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#dfeadf"/><path d="M-10 150L67 54 134 135 210 36 294 135 361 63 430 150z" class="k" style="fill:#6b9a70"/><rect x="-5" y="150" width="430" height="155" rx="0" class="k" style="fill:#dbe3ae"/><path d="M0 250H420" fill="none" style="stroke:var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 239v22M44 239v22M76 239v22M108 239v22M140 239v22M172 239v22M204 239v22M236 239v22M268 239v22M300 239v22M332 239v22M364 239v22M396 239v22" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(120 240) scale(1.5)"><rect x="-56" y="-50" width="112" height="44" rx="12" class="k" style="fill:#7a4a10"/><rect x="-42" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="-10" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="22" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><circle cx="-32" cy="-4" r="8" class="k" style="fill:#222"/><circle cx="32" cy="-4" r="8" class="k" style="fill:#222"/></g><text x="120" y="150" font-size="44" text-anchor="middle" class="t">🎁</text><text x="300" y="226" font-size="56" text-anchor="middle" class="t">⛔</text></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「선은 이어졌는데 왜 못 갈까?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">구호 열차가 멈춘 까닭을 하나씩 풀어 장마철에도 도착하게 해 보며, 협력에 필요한 기반 시설·제도와 약속·자연환경 조건을 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=05-01" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#dfeadf"/><path d="M-10 150L67 54 134 135 210 36 294 135 361 63 430 150z" class="k" style="fill:#6b9a70"/><rect x="-5" y="150" width="430" height="155" rx="0" class="k" style="fill:#dbe3ae"/><path d="M0 250H420" fill="none" style="stroke:var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 239v22M44 239v22M76 239v22M108 239v22M140 239v22M172 239v22M204 239v22M236 239v22M268 239v22M300 239v22M332 239v22M364 239v22M396 239v22" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(120 240) scale(1.5)"><rect x="-56" y="-50" width="112" height="44" rx="12" class="k" style="fill:#7a4a10"/><rect x="-42" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="-10" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="22" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><circle cx="-32" cy="-4" r="8" class="k" style="fill:#222"/><circle cx="32" cy="-4" r="8" class="k" style="fill:#222"/></g><text x="120" y="150" font-size="44" text-anchor="middle" class="t">🎁</text><text x="300" y="226" font-size="56" text-anchor="middle" class="t">⛔</text></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「선은 이어졌는데 왜 못 갈까?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">구호 열차가 멈춘 까닭을 하나씩 풀어 장마철에도 도착하게 해 보며, 협력에 필요한 기반 시설·제도와 약속·자연환경 조건을 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=05-01" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
 </section>
 <section class="slide dark" id="meme" data-steps="2" data-act="0" aria-label="도입 · 못 잇는 선">
 <div class="top"><span class="badge">도입 · 못 잇는 선</span><span class="chip" data-r>짝과 읽어 봐요</span></div>
@@ -290,16 +338,16 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <h2 id="phead" data-r="h" aria-live="polite"></h2>
 <div id="clock" role="timer" style="--ck:150px">4:00</div>
 <svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M387 42v50M860 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 86) scale(0.7)"><rect x="-56" y="-50" width="112" height="44" rx="12" class="k" style="fill:#b9e08a"/><rect x="-42" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="-10" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><rect x="22" y="-42" width="24" height="18" rx="3" class="k" style="fill:#fff"/><circle cx="-32" cy="-4" r="8" class="k" style="fill:#222"/><circle cx="32" cy="-4" r="8" class="k" style="fill:#222"/></g></g></svg>
-<p class="tsum" data-r>카드 1장: 산림 / 수해 예보 / 보건 / 교통 · 후보 카드: 필요한 자료, 찾을 공공·국제기구<br>자료와 기관 고르기 → 첫 단계 협력과 조건 → 장애 요인을 자연환경 / 생활 조건 / 정치·제도 중 한 칸에</p>
+<p class="tsum" data-r hidden>카드 1장: 산림 / 수해 예보 / 보건 / 교통 · 후보 카드: 필요한 자료, 찾을 공공·국제기구<br>자료와 기관 고르기 → 첫 단계 협력과 조건 → 장애 요인을 자연환경 / 생활 조건 / 정치·제도 중 한 칸에</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r style="font-size:56px"><button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>물리적 거리</span></button>가 짧아도<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>이동 조건</span></button>이 막히면<br>접근성이 낮다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" style="--ql:590px;--qs:26px;--qo:26px" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <div class="qx grow"><div><h2 data-r="h">[가상 자료] 같은 강의 위쪽 산지와 아래쪽 마을에 대한 조사 자료다. 남북 협력의 첫 단계로 가장 알맞은 것은?</h2><p class="tag">[가상 자료]</p><p class="dc" data-r><b>①</b> 위쪽 산지에서 벌목과 산지 경작으로 숲이 줄어, 여름 집중호우 때 토사가 흘러내렸다.</p><p class="dc" data-r><b>②</b> 아래쪽 마을에서는 같은 해 침수 피해가 늘었다.</p><p class="dc" data-r><b>③</b> 지금은 위쪽과 아래쪽이 서로 다른 기관의 자료만 보고 있어 피해 원인을 함께 확인하지 못하고 있다.</p></div><div class="opts" id="opts"><button><b>①</b> <span>아래쪽 마을에만 제방을 더 높이고 위쪽 산지는 지금처럼 그대로 둔다.</span></button>
 <button data-ok><b>②</b> <span>위쪽 산림과 아래쪽 수해 기록을 두 지역이 같은 기준으로 함께 조사한다.</span></button>
 <button><b>③</b> <span>국제기구가 대신 결정하도록 두고 두 지역은 아예 자료를 내지 않는다.</span></button>

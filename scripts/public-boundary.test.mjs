@@ -71,3 +71,23 @@ test('every hub card has a production badge or an original author',async()=>{
   if(!x['원작자']) assert(hasOrigin,`${x['이름']}: 직접 만든 카드에는 제작일·제작도구가 있어야 함`);
  }
 });
+
+test('hub groups keep own pages first and record update or check dates',async()=>{
+ const window={};
+ new Function('window',await readFile(new URL('hub/links.js',root),'utf8'))(window);
+ const {자료:items,허브소식:news}=window.HAPPYGEO,date=/^\d{4}-\d{2}-\d{2}$/;
+ const groups={AI:['AI 바로가기'],교과:['세계시민과 지리','통합사회','한국지리탐구(도시의 미래 탐구)','지리 관련'],담임:['학급경영','입시 관련','참고 도구'],업무:['문서 관련','협업 관련']};
+ for(const [tab,names] of Object.entries(groups)){
+  assert.deepEqual([...new Set(items.filter(x=>x['탭']===tab).map(x=>x['묶음']))],names,`${tab}: 묶음 이름과 순서`);
+  for(const name of names){
+   const outside=items.filter(x=>x['탭']===tab&&x['묶음']===name).map(x=>Boolean(x['원작자']));
+   assert.deepEqual(outside,[...outside].sort((a,b)=>a-b),`${name}: 직접 만든 자료를 위에 둘 것`);
+  }
+ }
+ for(const x of items){
+  if(!x['원작자']) assert.match(x['업데이트']||'',date,`${x['이름']}: 업데이트 날짜 없음`);
+  else if(/^https:/.test(x['주소'])) assert.match(x['확인일']||'',date,`${x['이름']}: 주소 확인일 없음`);
+ }
+ assert(news.length>0&&news.every(x=>date.test(x['날짜'])&&x['내용']),'허브소식 형식');
+ assert.deepEqual(news.map(x=>x['날짜']),news.map(x=>x['날짜']).sort().reverse(),'허브소식은 최신순');
+});

@@ -15,8 +15,8 @@
 | 수업 | [하늘에서 읽는 세계](https://happygeo21.github.io/school-web-projects26/world-city-skyview/) | 하늘에서 읽는 지리 · Happy GEO · SkyView. 세계 도시와 지형 비교. 지도가 안 열리는 기기에서도 목록·검색 사용, 도시 바로가기 링크 공유. 버전과 주요 업데이트 기록은 ? 사용법 창에서 확인 |
 | 수업 | [하늘에서 읽는 한국](https://happygeo21.github.io/school-web-projects26/korea-city-skyview/) | 하늘에서 읽는 지리 · Happy GEO · SkyView. 한국지리 탐구용 시·군·구 지도. 지명 검색(예: 불국사·서울역), 지역 링크 공유, 지도 없이 목록·설명 사용. 버전과 주요 업데이트 기록은 ? 사용법 창에서 확인 |
 | 수업 | [아프리카 7개국 25일 일정 지도](https://happygeo21.github.io/school-web-projects26/africa-3d-map/) | 날짜별 이동 경로와 명소. 2D 위성 지도 고정, ? 사용법 안내, 25일 일정표, 누르면 바로 가는 나라별 일정, 명소 사진(출처 표시)·구글 지도 링크, 지도 없이 목록·상세 사용 |
-| 학교 안내 | [화순고 3D 안내도](https://happygeo21.github.io/school-web-projects26/hwasun-school-3d/) | 교내 시설 안내 |
-| 수업 나눔 | [지리쌤테이블 발표](https://happygeo21.github.io/school-web-projects26/jirissam-20261219/) | AI를 활용한 수업 그리고 성찰 |
+| 학교 안내 | [화순고 교내 지도](https://happygeo21.github.io/school-web-projects26/hwasun-school-3d/) | 교내 시설 안내 |
+| 수업 나눔 | [화순고 안내도](https://happygeo21.github.io/school-web-projects26/jirissam-20261219/) | 2026 지리쌤테이블 방문 안내 |
 
 ## 담임용 생일 책갈피
 

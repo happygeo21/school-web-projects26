@@ -227,6 +227,58 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
+<style id="fit">
+/* 글자가 잘리거나 겹치던 장의 크기와 간격 */
+#meme .pan{padding:14px 24px;gap:8px!important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>
@@ -242,10 +294,10 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
 <div class="goals"><ol><li><i>1</i><span data-r>총량 지도와 비율 지도를 비교해서 문제에 맞는 자료를 골라요.</span></li><li><i>2</i><span data-r>출처·시점·단위·분모를 확인하고, 의사 결정의 근거를 말해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>총량과 비율 구분하기</button><button>색을 믿기 전에 다섯 가지 보기</button><button>지도로 결정하고 근거 대기</button></div></div>
-<p class="std" data-r>[12세지01-03] 지리적 문제 해결과 의사 결정에 활용한 사례를 조사해요.</p>
+<p class="std" data-r hidden>[12세지01-03] 지리적 문제 해결과 의사 결정에 활용한 사례를 조사해요.</p>
 </section>
 <section class="slide " id="vote" data-steps="0" data-act="0" aria-label="도입 · 예산 심의">
-<div class="top"><span class="badge">도입 · 예산 심의</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 예산 심의</span></div>
 <h2 data-r="h">예산을 한 곳에만 준다면, 어디에 줄까요?</h2><div class="lr"><div class="mapbox"><p class="ttl" id="q1" data-r>제목: ████████</p><p class="ttl pop" id="q2" data-r hidden>제목: 지역별 도서관 수 (가상 지역)</p><svg viewBox="0 0 710 360" role="img" aria-label="여섯 지역을 네 단계 색으로 칠한 가상 지역 지도. 가운데 아래 지역이 가장 진하다" style="width:600px;height:304px"><path d="M10 40L130 10 210 60 190 150 60 160z" fill="#ffe3c4" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M210 60L340 20 430 70 400 160 290 190 190 150z" fill="#e9792f" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M430 70L560 30 620 120 540 210 400 160z" fill="#fdb878" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M60 160L190 150 290 190 260 300 120 330 30 250z" fill="#fdb878" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M290 190L400 160 540 210 500 320 380 350 260 300z" fill="#8f3208" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M620 120L700 200 650 320 500 320 540 210z" fill="#ffe3c4" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg><div class="lgr"><span data-r>적음</span><div class="leg"><i style="background:#ffe3c4"></i><i style="background:#fdb878"></i><i style="background:#e9792f"></i><i style="background:#8f3208"></i></div><span data-r>많음</span></div></div>
 <div><div class="vote" id="v1" data-out="v1r" data-def="제목이 가려져 있어요. 그래도 골라 볼까요?" style="grid-template-columns:repeat(1,1fr);margin-top:0;gap:12px"><button data-v="가장 진한 곳" data-t="오! 눈에 확 띄죠. 그런데 이 지도, 무엇을 칠한 걸까요?">가장 진한 곳</button><button data-v="가장 연한 곳" data-t="오! 반대로 가 봤네요. 연한 색은 무엇이 적다는 뜻일까요?">가장 연한 곳</button><button data-v="제목부터 볼래요" data-t="오! 아직 아무 데도 주지 않았네요. 그럼 제목을 열어 볼까요?">제목부터 볼래요</button></div><p class="react" id="v1r" aria-live="polite" data-r></p>
 <p class="tw pop" id="q3" data-r hidden>도서관이 이미 가장 많은 곳이었어요!<br>그래도 거기에 줄까요?</p><button class="btn rv " style="margin-top:14px" data-show="#q2,#q3" data-hide="#q1,#v1r" data-on="제목 다시 가리기">제목 공개!</button></div></div>
@@ -298,11 +350,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h">우리 모둠은 어디를 먼저 돕기로 했나요?</h2><p class="lead" data-r style="margin-top:10px">모둠별로 손을 들어 견줘 봐요. 하나로 정해진 답은 없어요.</p><div class="vote" id="v2" data-out="v2r" data-def="모둠의 결정을 눌러 볼까요?" style="grid-template-columns:repeat(3,1fr);"><button data-v="A" data-t="A! 어떤 지도를 보고 정했나요? 근거를 한 문장으로 말해 볼까요?">A<small>먼저 도울래요</small></button><button data-v="B" data-t="B! 어떤 지도를 보고 정했나요? 근거를 한 문장으로 말해 볼까요?">B<small>먼저 도울래요</small></button><button data-v="C" data-t="C! 어떤 지도를 보고 정했나요? 근거를 한 문장으로 말해 볼까요?">C<small>먼저 도울래요</small></button></div><p class="react" id="v2r" aria-live="polite" data-r></p><p class="key" data-r style="font-size:34px;">같은 숫자를 보고도, 문제를 어떻게 보느냐에 따라 결정이 달라져요</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:62px">색을 믿기 전에<br><button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>제목</span></button>, <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>범례</span></button>, <button class="blank" data-n="셋째 빈칸"><span class="q">?</span><span class="a" hidden>단위</span></button>,<br><button class="blank" data-n="넷째 빈칸"><span class="q">?</span><span class="a" hidden>시점</span></button>, <button class="blank" data-n="다섯째 빈칸"><span class="q">?</span><span class="a" hidden>분모</span></button>부터 확인한다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">가상 지역의 '해당 인구/전체 인구'가 A 200/1000, B 100/200, C 150/500명이다. 해당 인구가 가장 많은 곳과 비율이 가장 높은 곳을 차례로 고르면?</h2><div class="qx"><div><svg viewBox="0 0 480 372" role="img" aria-label="가상 지역 A, B, C 지도" style="width:374px;height:290px"><path d="M20 60L150 20 260 60 250 170 160 250 40 210z" fill="#fff0e2" stroke="#2b1307" stroke-width="5" stroke-linejoin="round"/><text x="145" y="140" font-size="44" text-anchor="middle" class="t" >A</text><text x="145" y="174" font-size="27" text-anchor="middle" class="t" >200/1000</text><path d="M260 60L390 30 440 130 370 200 250 170z" fill="#fff0e2" stroke="#2b1307" stroke-width="5" stroke-linejoin="round"/><text x="345" y="122" font-size="44" text-anchor="middle" class="t" >B</text><text x="345" y="156" font-size="27" text-anchor="middle" class="t" >100/200</text><path d="M160 250L250 170 370 200 440 130 460 260 360 330 210 320z" fill="#fff0e2" stroke="#2b1307" stroke-width="5" stroke-linejoin="round"/><text x="320" y="262" font-size="44" text-anchor="middle" class="t" >C</text><text x="320" y="296" font-size="27" text-anchor="middle" class="t" >150/500</text><text x="6" y="362" font-size="26" text-anchor="start" class="t" >가상 지역</text></svg></div><table class="qt"><tr><th data-r>지역</th><th data-r>해당/전체(명)</th></tr><tr><td data-r>A</td><td data-r>200/1000</td></tr><tr><td data-r>B</td><td data-r>100/200</td></tr><tr><td data-r>C</td><td data-r>150/500</td></tr></table><div class="opts" id="opts"><button><b>①</b> <span>A · A</span></button>
 <button data-ok><b>②</b> <span>A · B</span></button>
 <button><b>③</b> <span>B · A</span></button>

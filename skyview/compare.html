@@ -67,9 +67,68 @@ article p{font-size:15px;padding:12px 14px}
 }
 @media print{.brief{display:none}}
 </style>
+<style id="earth-css">
+@media screen{
+[hidden]{display:none!important}
+#earth{min-width:0}
+.eintro{margin:14px 0 4px;display:flex;flex-direction:column;gap:8px}
+.ebadge{display:inline-block;align-self:flex-start;color:var(--mint);font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:#163436}
+#eTitle{font:700 clamp(21px,2.3vw,32px)/1.38 "Gowun Batang",serif;letter-spacing:-.035em;margin:0}
+#eGuide{margin:0;color:#c1d6dd;font-size:14px}
+.eswitch{display:inline-flex;gap:4px;background:#07131c;padding:4px;border-radius:16px;width:fit-content;margin-top:2px}
+.eswitch button{border-color:transparent;font-weight:700}
+.eswitch button[aria-pressed=true]{border-color:var(--mint)}
+.ecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.ecard{background:var(--surface);border:1px solid var(--edge);border-radius:16px;overflow:hidden;min-width:0}
+.shot{aspect-ratio:16/10;position:relative;overflow:hidden;background:#0d232e}
+.mosaic{position:absolute;width:768px;height:768px;left:50%;top:50%;pointer-events:none}
+.mosaic img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
+.etext{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.ewhere{font-size:12.5px;color:#9fb8c2;font-weight:600}
+.etext h2{font-size:19px;line-height:1.3;margin:0}
+.eq{font:700 17px/1.45 "Gowun Batang",serif;color:#eaf6f3;margin:0}
+.ep{font-size:14.5px;line-height:1.55;color:#c9d8de;margin:0}
+.ecard .etext .eq,.ecard .etext .ep{padding:0}
+.ekey{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.ekey span{font-size:12.5px;font-weight:650;color:#ccfaee;background:#163436;border:1px solid #2b4c51;border-radius:8px;padding:2px 8px;word-break:keep-all}
+.ekey span.sub{color:#ffe1ad;background:#3a2c17;border-color:#5b4520}
+.echips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.echips button{font-size:14px;padding:6px 12px;min-height:44px;font-weight:650}
+.etime{display:grid;grid-template-columns:minmax(0,760px) minmax(250px,1fr);gap:18px;align-items:start;margin-top:12px}
+.eslider{min-width:0}
+.cmp{position:relative;width:100%;max-width:760px;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#0d232e;border:1px solid var(--edge);cursor:ew-resize;user-select:none;touch-action:pan-y}
+.cmp .layer{position:absolute;inset:0;overflow:hidden}
+.cmp .layer.past{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0)}
+.cmp .elabel{position:absolute;top:10px;z-index:3;font-size:15px;font-weight:800;letter-spacing:.02em;padding:3px 10px;border-radius:999px;background:#000a;color:#fff;border:1px solid #ffffff55;pointer-events:none;font-variant-numeric:tabular-nums}
+.cmp .elabel.left{left:10px;color:#ffdc9f;border-color:#ffcd8088}
+.cmp .elabel.right{right:10px;color:#a5f0db;border-color:#a5f0db88}
+.cmp .curtain{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px #0008;z-index:4;pointer-events:none}
+.cmp .ehandle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:var(--mint);color:#08262a;display:grid;place-items:center;font-size:20px;font-weight:800;border:2px solid #fff;box-shadow:0 2px 10px #000a;pointer-events:auto;cursor:ew-resize;touch-action:none}
+.cmp .ehandle:focus-visible{outline:3px solid #ffcd80;outline-offset:2px}
+.cmp .eguide{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:3;font-size:12px;color:#fff;background:#000a;padding:2px 9px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.etinfo{background:var(--surface);border:1px solid var(--edge);border-radius:16px;padding:14px 16px;min-width:0}
+.etinfo h2{font-size:19px;line-height:1.3;margin:0 0 2px}
+.etinfo .eq{font-size:18px;margin:9px 0 8px}
+.etinfo .ep{margin:0 0 10px}
+#eTDates{display:block;margin-top:8px;font-size:12px;line-height:1.5;color:#9fb8c2}
+#eCredit{display:block;margin-top:14px;font-size:12px;color:#8fa8b3;line-height:1.5}
+@media(max-width:900px){
+ .etime{grid-template-columns:1fr}
+ .cmp{max-width:760px}
+}
+@media(max-width:620px){
+ .ecards{grid-template-columns:1fr}
+ .etext{padding:10px 12px 12px}
+ .etext h2{font-size:18px}
+ .ecard .shot{aspect-ratio:4/3}
+ .cmp{max-width:none;aspect-ratio:4/3}
+ .etinfo{padding:12px 14px}
+}
+}
+</style>
 </head><body><main><header><a id="back" href="./">← SkyView 전체 지도</a><b>두 도시 탐구</b><a id="hubLink" href="../#subject">행복해지리 교과 자료</a><button id="share">수업 링크 복사</button></header>
 <nav class="tabs" aria-label="과목" id="tabs"></nav>
-<div class="wrap"><aside><input type="search" placeholder="도시 또는 주제 찾기" id="search" aria-label="현재 과목 검색"><small id="result" role="status"></small><div id="list"></div><select id="mobile" aria-label="탐구 주제"></select></aside>
+<div class="wrap" id="wrap"><aside><input type="search" placeholder="도시 또는 주제 찾기" id="search" aria-label="현재 과목 검색"><small id="result" role="status"></small><div id="list"></div><select id="mobile" aria-label="탐구 주제"></select></aside>
 <section><small id="code"></small><h1 id="question" aria-live="polite"></h1>
 <div class="tools"><button id="picture" aria-pressed="false">그림으로 보기</button><button id="sat">위성</button><button id="topo">지형도</button><button id="minus" aria-label="두 지도 축소">−</button><button id="plus" aria-label="두 지도 확대">＋</button><span id="level"></span><button id="reset">중심 복귀</button><button id="hide" aria-pressed="false">이름 숨기기</button></div>
 <small id="guide"></small><button type="button" class="brief" aria-controls="assignment" onclick="document.getElementById('assignment').focus()">둘이서 7분 · 오늘의 과제 보기 <span aria-hidden="true">↓</span></button><div class="maps" id="maps"></div><p class="warn" id="warn" role="status"></p>
@@ -78,7 +137,32 @@ article p{font-size:15px;padding:12px 14px}
 <details><summary>사진만으로 결론 내리기 전에</summary><p id="proof"></p>촬영 시기와 해상도가 다를 수 있어요. 짐작한 내용과 직접 확인한 사실을 나눠 말하세요.</details></div>
 <div class="bar"><button id="prev">← 이전 주제</button><button id="next">다음 주제 →</button></div><p id="credit"></p>
 <small>2022 개정 성취기준별 수업용 주제 요약 · 지역 위치는 Happy GEO SkyView 수록 데이터 기준</small>
-</section></div></main>
+</section></div>
+<div id="earth" hidden>
+<div class="eintro"><span class="ebadge">신기한 지구</span><h1 id="eTitle"></h1><p id="eGuide"></p>
+<div class="eswitch" role="group" aria-label="신기한 지구 보기"><button type="button" id="eSpotsBtn" aria-pressed="true">위성 명소</button><button type="button" id="eTimeBtn" aria-pressed="false">과거 ↔ 현재</button></div></div>
+<div id="eSpotsView"><div class="ecards" id="eCards"></div></div>
+<div id="eTimeView" hidden>
+<div class="echips" id="eChips" role="group" aria-label="과거와 현재를 비교할 장소"></div>
+<div class="etime">
+<div class="eslider">
+<div class="cmp" id="eCmp">
+<div class="layer now" id="eNow"></div>
+<div class="layer past" id="ePast"></div>
+<span class="elabel left" id="eLabelPast"></span>
+<span class="elabel right" id="eLabelNow"></span>
+<span class="eguide" aria-hidden="true">← 끌어서 비교 →</span>
+<div class="curtain" id="eCurtain"><div class="ehandle" id="eHandle" role="slider" tabindex="0" aria-label="과거와 현재의 경계" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">↔</div></div>
+</div>
+<small id="eTDates"></small>
+</div>
+<aside class="etinfo"><small class="ewhere" id="eTWhere"></small><h2 id="eTTitle"></h2><p class="eq" id="eTQ"></p><p class="ep" id="eTPoint"></p><div class="ekey" id="eTKeys"></div></aside>
+</div>
+</div>
+<p class="warn" id="eWarn" role="status"></p>
+<small id="eCredit">위성 사진: Powered by Esri · World Imagery (위성 명소) · World Imagery Wayback (과거 ↔ 현재). 판 날짜는 공개일이며 실제 촬영일은 더 이를 수 있습니다.</small>
+</div>
+</main>
 <script>
 const lessons=[["세지01-01", "세계화와 지역화", "싱가포르", "로테르담", "같은 세계 무역항인데 왜 도시의 모양은 다를까?", "섬 남쪽의 부두와 시가지 사이", "강 하구를 따라 이어진 긴 부두", "항만과 주거지를 두 색으로 그린 뒤 두 항구의 토지 이용 규칙 하나씩을 제안하자.", "항만별 물동량과 지역 주민의 의견"], ["세지01-02", "국경과 경제 통합", "베를린", "서울", "도시를 갈랐던 경계가 사라지면 길도 바로 이어질까?", "도심의 철도와 넓은 녹지 사이 연결", "북쪽으로 이어지는 간선도로와 한강 교량", "옛 장벽 지도와 한반도 경계 지도를 겹쳐 통합의 조건을 토론하자. 한강은 국경이 아니다.", "옛 장벽 경로와 분단 전후 교통망"], ["세지01-03", "공간정보로 입지 찾기", "방콕", "서울", "강변에 쉼터를 한 곳만 짓는다면 어디가 좋을까?", "굽이치는 강과 다리 사이의 주거지", "한강 양쪽 공원과 진입로", "후보지 둘을 고르고 침수 위험과 도보 접근성 중 어떤 기준으로 탈락시킬지 정하자.", "침수 이력과 보행 도로망"], ["세지02-01", "기후와 생활", "라파스", "카이로", "같은 햇빛 가리개를 두 도시에 설치해도 될까?", "계곡 바닥과 산지로 번진 건물", "강변의 녹지와 바깥쪽 건조한 땅", "고도와 물 공급 조건을 나누어 학교 운동장 설계를 제안하자.", "월별 기온·강수량과 고도"], ["세지02-02", "지형의 이용과 보전", "강릉시", "두바이", "관광객을 늘리려면 해변을 어디까지 바꿔도 될까?", "해변 뒤 호수와 도로", "직선 호안과 바다로 뻗은 인공 구조물", "보전 구간 한 곳과 이용 구간 한 곳을 나누고 근거를 그려 보자.", "같은 계절의 과거 해안선과 모래 이동"], ["세지02-03", "종교 경관과 공존", "이스탄불", "예루살렘", "건물 한 채만 보고 도시의 신앙을 알 수 있을까?", "해협 주변 구시가지와 큰 종교 건축물", "성벽 안팎의 길과 종교 공간", "지도에서 관찰한 것과 전파 경로에 대한 추론을 구분하고 공존을 위한 동선을 제안하자.", "시기별 건물 용도와 교역·이주 기록"], ["세지02-04", "음식과 축제", "전주시", "리우데자네이루", "지역의 축제가 세계에 알려지면 누구의 공간이 달라질까?", "한옥마을 골목과 큰길의 접점", "삼보드로무 주변의 길과 주거지", "지역 음식 판매와 공연 동선을 그린 뒤 주민 통행을 지킬 규칙을 만들자.", "축제 기간별 교통 통제와 상인 인터뷰"], ["세지03-01", "인구 이동과 도시 성장", "다카", "도쿄", "비슷하게 빽빽한 건물은 같은 인구 변화를 뜻할까?", "하천 사이의 연속된 시가지", "철도를 따라 이어지는 외곽 주거지", "인구가 늘었다는 설명과 가구가 작아졌다는 설명에 각각 필요한 증거를 고르자.", "연령 구조와 순이동·가구 수 시계열"], ["세지03-02", "식량의 생산과 이동", "김제시", "군산시", "쌀을 많이 기르는 지역이 수출도 많이 할까?", "논과 물길이 이루는 격자", "하구의 부두와 배후 도로", "농지에서 항구로 가는 가상 경로를 그린 뒤 국내 소비가 늘 때 예상이 바뀌는지 따져 보자.", "품목별 생산·소비·수출량"], ["세지03-03", "국제 분업", "상하이", "싱가포르", "항구가 크면 상품 가격에서 가져가는 몫도 클까?", "강 하구의 부두와 배후 단지", "부두와 업무 중심지의 거리", "한 기업의 조립·운송·기획 기능을 배치하고 임금과 부가 가치가 달라질 이유를 찾자.", "기업의 실제 사업장과 단계별 비용"], ["세지04-01", "에너지 공급망", "울산광역시", "당진시", "연료가 들어오는 곳과 전기를 쓰는 곳이 멀면 누가 부담할까?", "항만 옆 원형 저장 시설 후보", "해안의 대형 시설과 내륙으로 이어진 길", "공급 중단에 대비할 전략을 고르고 생산지 주민의 반론을 쓰자.", "시설별 연료 종류와 전력 수급 자료"], ["세지04-02", "환경 문제의 이동", "자카르타", "로테르담", "바다로 흘러가는 쓰레기를 어느 지점에서 줄일까?", "도심 물길이 바다에 닿는 곳", "하구에서 물길이 갈라지는 곳", "상류·항만·소비자가 맡을 일을 하나씩 정하고 공동 책임을 제안하자.", "유역별 폐기물 발생량과 수질 조사"], ["세지04-03", "갈등과 평화", "카이로", "바히르다르", "강 상류의 물 관리가 하류의 생활을 어떻게 바꿀까?", "강 주변 농지와 도시의 물 수요", "타나호와 청나일강이 만나는 곳", "가뭄 때 두 지역이 공유할 자료와 물 사용 합의 조건을 쓰자.", "계절별 유량·방류량과 유역 국가 협약"], ["도탐01-01", "도시의 의미와 생활양식", "화순군", "서울", "행정구역이 같으면 생활권도 하나일까?", "읍내 중심과 주변 취락 사이 공백", "한강을 넘어가는 도로와 철도", "통학·장보기·진료 중 하나를 골라 도시적 생활권의 범위를 정하자.", "목적별 통행 자료"], ["도탐01-02", "도시의 발달과 유형", "리버풀", "두바이", "항구에서 자란 도시는 시간이 지나며 어디로 확장할까?", "강변의 오래된 도크와 도심", "해안과 내륙으로 이어진 새 도로망", "성장 방향을 화살표로 표시하고 항만 기능 변화 가설을 세우자.", "시기별 지도와 산업 구성"], ["도탐01-03", "살기 좋은 도시", "코펜하겐", "서울", "같은 거리라도 유모차로 이동하기 쉬운 곳은 어디일까?", "수로 옆 보행 연결과 다리", "간선도로와 하천을 건너는 길", "공원까지의 경로를 정하고 편의성 지표 두 가지에 가중치를 주자.", "횡단 대기·경사·보도 폭"], ["도탐02-01", "도시 체계와 내부 구조", "파리", "서울", "중심이 하나인 도시와 여럿인 도시를 어떻게 가릴까?", "방사형 도로가 모이는 곳과 외곽 업무지", "도심·여의도·강남 사이의 연결", "중심지 후보를 표시하고 통근 유입 자료가 예상과 다르면 경계를 다시 그리자.", "사업체 밀도와 통근 흐름"], ["도탐02-02", "건축과 도시 브랜드", "빌바오", "시드니", "대표 건축물은 누구에게 열린 도시를 만들까?", "강변 미술관과 맞은편 시가지", "항구 공연장과 보행 접근로", "관광객 동선과 주민의 일상 동선이 만나는 공간을 설계하자.", "문화시설 이용자 구성과 재생 전 사진"], ["도탐02-03", "서비스업과 소비 공간", "홍콩", "전주시", "큰 상점과 골목 상점은 같은 입지를 원할까?", "항구와 역 주변의 대형 건물", "한옥마을 골목과 주변 시장", "배달 거점과 소매점 후보를 따로 고르고 소비 방식 변화에 따라 옮겨 보자.", "업종별 매출과 시간대별 유동 인구"], ["도탐02-04", "첨단 산업과 이동", "성남시", "싱가포르", "새 산업 단지에 도로를 더 놓으면 통근 문제가 풀릴까?", "판교 업무지와 고속도로가 가르는 구간", "업무 지구와 대중교통 결절점", "환승 거점과 자율주행 셔틀의 첫 노선을 정하고 소외되는 경로를 찾자.", "근로자 통행량과 실제 배차"], ["도탐03-01", "도시 환경과 재난", "방콕", "로테르담", "물이 넘칠 때 먼저 지킬 곳은 어디일까?", "저지대의 굽이치는 강과 운하", "항만과 주거지 사이의 수로", "물길 하나가 막혔다고 가정해 대피 경로와 저류지 후보를 정하자.", "표고·침수 이력·배수 용량"], ["도탐03-02", "주거비와 주거 문제", "홍콩", "서울", "집을 많이 지으면 누구나 직장 가까이 살 수 있을까?", "경사지와 바다 사이의 주거 공간", "외곽 주거지와 업무 중심지의 거리", "같은 예산으로 임대료와 교통비를 합쳐 비교할 기준을 정하자.", "소득 대비 임대료와 실제 통근비"], ["도탐03-03", "이주와 도시 다양성", "런던", "토론토", "이주민이 처음 찾아갈 공공서비스는 어디에 두면 좋을까?", "역 주변 공공시설과 상업 가로", "격자 도로와 대중교통이 만나는 곳", "다국어 안내소 두 후보를 비교하자. 외관으로 주민의 출신이나 소득을 추정하지 않는다.", "익명 집계된 언어 수요와 이용자 의견"], ["도탐04-01", "지속가능성과 회복력", "암스테르담", "부산광역시", "집중호우 뒤에도 이동을 유지하려면 무엇을 남겨야 할까?", "운하를 잇는 여러 다리", "산지와 해안 사이 도로의 좁은 구간", "한 경로를 지웠을 때 우회 거리와 녹지 손실을 함께 줄일 대안을 제안하자.", "재난 시 도로 통제와 교통량"], ["도탐04-02", "공공성과 도시 정치", "뉴욕", "서울", "철도와 도로가 공원이 되면 혜택은 누구에게 돌아갈까?", "맨해튼 서쪽 하이라인 주변의 접근 지점", "서울역 주변 보행 연결과 단절", "주민·상인·이동 약자의 입장에서 공공 공간 운영안을 표결하고 소수 의견을 반영하자.", "공원 출입구·임대료 변화와 공청회 기록"], ["한탐01-01", "지리적 질문과 조사", "화순군", "순천시", "버스 정류장의 그늘은 가장 필요한 곳에 있을까?", "읍내 큰길과 시장 주변", "역 앞 광장과 보행로", "두 조사 지점의 관찰 시간과 그늘 측정 방법을 같게 설계하자.", "같은 시각 현장 기록과 대기 시간"], ["한탐01-02", "공간 자료와 지도 표현", "고흥군", "성남시", "고령인구가 많은 곳과 고령화율이 높은 곳은 같을까?", "흩어진 취락과 읍 중심지", "연속된 아파트 단지", "인원은 원 크기로, 비율은 색으로 표현해 돌봄 인력 배치 기준을 정하자.", "같은 기준일의 총인구와 65세 이상 인구"], ["한탐02-01", "식생활과 상품사슬", "고창군", "전주시", "가까운 농산물이 언제나 더 친환경적일까?", "밭과 집하장 후보를 잇는 길", "도시 시장과 외곽의 연결", "급식 식재료 하나를 정해 가상 유통 경로와 실제로 확인한 단계를 구별하자.", "제철 여부·재배 에너지·냉장 운송"], ["한탐02-02", "관광과 장소 변화", "강릉시", "전주시", "사진 명소가 된 골목은 주민에게도 좋은 곳일까?", "해변 진입로와 주거지", "한옥마을과 바깥 골목의 경계", "관광객을 분산할 동선과 주민 생활을 보호할 구간을 함께 정하자.", "시간대별 방문객과 주민 만족도"], ["한탐02-03", "교통과 이동 불평등", "인천광역시", "화순군", "같은 10㎞를 가는 데 왜 다른 시간이 걸릴까?", "섬과 육지를 잇는 다리", "산지를 돌아가는 마을길", "가상의 공공시설 두 곳을 잇고 대기·환승을 포함한 시간으로 비교하자.", "버스 시간표와 보행 구간"], ["한탐03-01", "인구와 가구의 변화", "고흥군", "세종특별자치시", "주택이 늘어도 인구가 줄 수 있을까?", "기존 취락 사이 빈 공간", "새 주거 단지와 공공시설", "인구와 가구 수가 반대로 변하는 사례를 만들고 필요한 서비스를 정하자.", "인구 증감·가구원 수와 빈집 통계"], ["한탐03-02", "농업과 농촌 변화", "김제시", "화순군", "쌀 소비가 줄 때 두 지역 농가의 선택은 같을까?", "평야의 넓고 반듯한 논", "계곡을 따라 나뉜 농지", "기계화와 작물 전환 중 하나를 고르고 농가가 감당할 비용을 쓰자.", "필지별 작물·판로와 농업 소득"], ["한탐03-03", "산업 구조의 변화", "포항시", "울산광역시", "큰 공장 한 곳이 바뀌면 어디까지 영향이 갈까?", "항만과 대형 산업 시설의 연결", "공단에서 주거지로 이어지는 길", "공장과 협력업체·식당을 연결하고 자동화 전후 고용 수와 비중을 구별하자.", "산업별 종사자 수와 생산액 변화"], ["한탐03-04", "수도권 집중과 균형 발전", "나주시", "세종특별자치시", "공공기관 이전이 곧 정착으로 이어질까?", "혁신도시와 원도심 사이 공간", "업무 시설과 주거지 배치", "직원 통근과 가족 정착을 구별할 지표를 정하고 필요한 생활 시설을 제안하자.", "전입·통근·학교 이용 변화"], ["한탐04-01", "자연유산과 보전", "순천시", "제주시", "세계유산의 가치를 지키며 어디까지 공개할까?", "만의 물길과 갯벌 가장자리", "화산지형 주변의 도로와 탐방로", "출입 제한과 해설 동선을 제안하자. 지도 중심이 등재 구역임을 뜻하지 않는다.", "공식 유산 경계와 보전 기준"], ["한탐04-02", "환경 변화와 복원", "군산시", "순천시", "물길을 다시 열면 생태계도 회복될까?", "하구를 가로지르는 시설", "만 안쪽의 구불구불한 수로", "복원 전후에 측정할 생물 지표와 수질 지표를 따로 정하자.", "조석 주기와 장기 생태 조사"], ["한탐04-03", "재해와 취약성", "부산광역시", "강릉시", "같은 폭우에도 대피 계획이 달라지는 이유는?", "산비탈과 좁은 하천 주변 주택", "하천 하구의 낮은 시가지 후보", "위해요인·노출·취약성을 구분해 가상의 대피 지점을 제안하자.", "공식 재해지도와 지정 대피소"], ["한탐04-04", "에너지 전환", "당진시", "서울특별시", "전기를 쓰는 지역은 생산지의 부담을 어떻게 나눌까?", "해안의 발전 시설 주변 토지", "밀집 건물의 지붕과 전력 수요 후보", "수요 절감과 분산 발전을 조합하고 입지 갈등을 줄일 기준을 쓰자.", "지역별 발전량·소비량과 계통 자료"], ["한탐05-01", "북한의 지역과 남북 협력", "평양", "파주시", "남북을 잇는 교통로를 계획할 때 거리 외에 무엇이 필요할까?", "대동강 주변 시가지와 평야", "임진강 주변의 교통축", "자연 조건과 제도 조건을 나누고 교통 재개 전에 필요한 공동 조사 하나를 제안하자.", "같은 시점의 지형·토지 이용 자료와 협력 합의"], ["한탐05-02", "접경과 동아시아 공존", "철원군", "파주시", "철새의 길과 사람의 경계는 어떻게 공존할까?", "평야의 농경지와 물길", "강변 습지와 취락의 간격", "철새 이동 시기에 필요한 공동 관찰과 보전 원칙을 담아 이웃 지역에 엽서를 쓰자.", "공개된 철새 이동 자료와 보호 구역"]], cities={"싱가포르": [103.819836, 1.352083, "city=singapore"], "로테르담": [4.477733, 51.92442, "city=rotterdam"], "베를린": [13.404954, 52.520007, "city=berlin"], "서울": [126.997083, 37.550263, "city=seoul"], "방콕": [100.501765, 13.756331, "city=bangkok"], "라파스": [-68.15, -16.5, "city=lapaz"], "카이로": [31.235712, 30.04442, "city=cairo"], "강릉시": [128.883313, 37.709376, "r=51150"], "두바이": [55.270783, 25.204849, "city=dubai"], "이스탄불": [28.978359, 41.008238, "city=istanbul"], "예루살렘": [35.222435, 31.776883, "city=jerusalem"], "전주시": [127.148382, 35.816375, "r=52110"], "리우데자네이루": [-43.172897, -22.906847, "city=rio"], "다카": [90.40744, 23.7104, "city=dhaka"], "도쿄": [139.650027, 35.676423, "city=tokyo"], "김제시": [126.911422, 35.793672, "r=52210"], "군산시": [126.713223, 35.971535, "r=52130"], "상하이": [121.473701, 31.230416, "city=shanghai"], "울산광역시": [129.327627, 35.544931, "r=31"], "당진시": [126.646699, 36.909857, "r=44270"], "자카르타": [106.82292, -6.194449, "city=jakarta"], "바히르다르": [37.39077, 11.59364, "city=bahirdar"], "화순군": [127.030301, 35.019258, "r=12760"], "리버풀": [-2.97794, 53.41058, "city=liverpool"], "코펜하겐": [12.568337, 55.676097, "city=copenhagen"], "파리": [2.351377, 48.857548, "city=paris"], "빌바오": [-2.92528, 43.26271, "city=bilbao"], "시드니": [151.207684, -33.86225, "city=sydney"], "홍콩": [114.169361, 22.319304, "city=hongkong"], "성남시": [127.106641, 37.402608, "r=41130"], "런던": [-0.127586, 51.507218, "city=london"], "토론토": [-79.388447, 43.654825, "city=toronto"], "암스테르담": [4.904139, 52.367573, "city=amsterdam"], "부산광역시": [129.053854, 35.160982, "r=26"], "뉴욕": [-74.005973, 40.712775, "city=newyork"], "순천시": [127.371245, 35.010335, "r=12150"], "고흥군": [127.355098, 34.634774, "r=12740"], "고창군": [126.589805, 35.437567, "r=52790"], "인천광역시": [126.455161, 37.549625, "r=28"], "세종특별자치시": [127.269184, 36.571422, "r=36"], "포항시": [129.261124, 36.08731, "r=47110"], "나주시": [126.741053, 34.988892, "r=12170"], "제주시": [126.481921, 33.419582, "r=50110"], "서울특별시": [126.987381, 37.554353, "r=11"], "평양": [125.75262, 39.01966, "city=pyongyang"], "파주시": [126.807382, 37.847816, "r=41480"], "철원군": [127.353731, 38.214581, "r=51780"]};
 const $=id=>document.getElementById(id),subjects={'세지':'세계시민과 지리','도탐':'도시의 미래 탐구','한탐':'한국지리 탐구'};
@@ -86,7 +170,7 @@ const base=location.protocol==='file:'?'https://happygeo21.github.io/school-web-
 $('back').href=base;
 if(location.protocol==='file:')$('hubLink').href=base+'../#subject';
 const route=r=>Object.keys(subjects).indexOf(r[0].slice(0,2))+1+'-'+r[0].slice(2);
-let current,group,views=[],mpp=40,topo=false,blind=false;
+let current,group,views=[],mpp=40,topo=false,blind=false,amazing=false,eMode='spots',eSpot=0,eBuilt=false,eShown=-1;
 function node(t,s,c){let a=document.createElement(t);a.textContent=s||'';if(c)a.className=c;return a}
 function lessonHash(r){
  return route(r)+(blind?'&blind=1':'')+(diagram?'&view=diagram':topo?'&view=topo':'')
@@ -94,7 +178,7 @@ function lessonHash(r){
 function syncView(){
  if(location.protocol!=='file:')history.replaceState(null,'','#'+lessonHash(current))
 }
-function choose(r){if(!r)return;location.hash=lessonHash(r);if(current===r){$('search').value='';menu();return}render(r);if(innerWidth<=900)window.scrollTo(0,0)}
+function choose(r){if(!r)return;const h=lessonHash(r);if(location.hash.slice(1)!==h)location.hash=h;if(amazing)showEarth(false);if(current===r){$('search').value='';menu();syncTabs();return}render(r);if(innerWidth<=900)window.scrollTo(0,0)}
 // Teaching sketches only. Each pair uses two numbered observation points.
 const sketches=[
 ['island port town|남쪽 부두|섬 안쪽 시가지','delta docks town|하구 부두|강을 낀 시가지'],
@@ -361,11 +445,12 @@ function menu(){
 function draw(){ $('maps').replaceChildren();views=[];current.slice(2,4).forEach(panel);refresh() }
 function render(r){
  current=r;let sub=r[0].slice(0,2);group=lessons.filter(x=>x[0].startsWith(sub));$('search').value='';
- for(let b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.sub===sub);
+ syncTabs();
  $('code').textContent='[12'+r[0]+']  '+r[1];$('question').textContent=r[4];$('task').textContent=r[7];$('proof').textContent='더 필요한 자료 · '+r[8];document.querySelector('details').open=false;
  current.mapOffsets=null;factor=1;mpp=40;menu();draw();$('list').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});$('prev').disabled=r===group[0];$('next').disabled=r===group.at(-1)
 }
 for(let [k,s] of Object.entries(subjects)){const b=node('button',s);b.dataset.sub=k;b.onclick=()=>choose(lessons.find(x=>x[0].startsWith(k)));$('tabs').append(b)}
+{const b=node('button','신기한 지구');b.dataset.sub='earth';b.onclick=()=>{if(!amazing){goAmazing(eMode,eSpot);if(innerWidth<=900)window.scrollTo(0,0)}};$('tabs').append(b)}
 $('mobile').onchange=e=>choose(lessons.find(r=>route(r)===e.target.value));$('search').oninput=menu;
 $('prev').onclick=()=>choose(group[group.indexOf(current)-1]);$('next').onclick=()=>choose(group[group.indexOf(current)+1]);
 function hideControls(){
@@ -381,16 +466,183 @@ function zoom(f){
  if(diagram){let old=factor;factor=Math.min(4,Math.max(1,old/f));for(let v of views){v.x*=factor/old;v.y*=factor/old}refresh();return}
  if((f<1&&mpp<=5)||(f>1&&mpp>=320))return;mpp*=f;views.forEach(v=>{v.dx/=f;v.dy/=f});refresh()}
 $('plus').onclick=()=>zoom(.5);$('minus').onclick=()=>zoom(2);
-$('share').hidden=location.protocol==='file:';$('share').onclick=async()=>{const u=location.href.split('#')[0]+'#'+lessonHash(current);try{await navigator.clipboard.writeText(u);$('warn').textContent=blind?'이름을 숨긴 수업 링크를 복사했습니다.':'수업 링크를 복사했습니다.'}catch{prompt('복사할 주소',u)}};
+$('share').hidden=location.protocol==='file:';$('share').onclick=async()=>{const u=location.href.split('#')[0]+'#'+(amazing?amazingHash():lessonHash(current));try{await navigator.clipboard.writeText(u);$('warn').textContent=amazing?'신기한 지구 링크를 복사했습니다.':blind?'이름을 숨긴 수업 링크를 복사했습니다.':'수업 링크를 복사했습니다.'}catch{prompt('복사할 주소',u)}};
+
+/* ===== 신기한 지구: ① 위성 명소 ② 과거 ↔ 현재 (Esri World Imagery · Wayback) =====
+   - 명소·비교 좌표는 모두 타일을 직접 내려받아 눈으로 확인한 위치입니다(2026-12-28 확인).
+   - Wayback 판(릴리스) 번호와 날짜는 공식 waybackconfig.json(https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json)에서 읽었습니다.
+     과거 10 = 2014-02-20, 현재 10842 = 2026-05-28 (이 화면의 18개 타일 모두 HTTP 200 직접 응답 확인).
+     세종만 과거 판을 30195 = 2014-11-12 로 씁니다(2014-02-20 판은 흑백·구름 타일이 섞여 있어 더 깨끗한 2014년 판).
+   - 현재 판 10842(2026-05-28)는 2026년 공개 판 중 여섯 곳의 타일을 모두 직접(리디렉션 없이) 제공하는 가장 최근 판입니다. */
+const AMAZING=[
+ {name:'팜 주메이라',where:'아랍에미리트 두바이',lat:25.1145,lng:55.1390,z:13,
+  q:'바다와 육지의 경계가 왜 이렇게 인공적일까?',
+  point:'바다 밑 모래를 퍼올려 야자나무 모양으로 메워 만든 인공섬. 바깥의 초승달 방파제가 파도를 막아 줍니다.',
+  keys:['인공 해안','매립','관광 개발'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'사하라의 눈',where:'모리타니 아드라르 고원',lat:21.124,lng:-11.402,z:12,
+  q:'동심원 무늬는 어떤 힘이 만든 것일까?',
+  point:'지름 약 40km. 솟아오른 지층 돔이 바람과 물에 깎여, 단단한 암석층만 원형 능선으로 남았어요.',
+  keys:['돔 구조','차별 침식','지층'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'와디 아시르한 원형 농장',where:'사우디아라비아 북서부',lat:30.2,lng:38.2,z:11,
+  q:'사막 한가운데서 농사에 쓰는 물은 어디서 왔을까?',
+  point:'지하 깊은 대수층의 물을 뽑아 중심축으로 돌려 뿌리는 원형 농지. 원 하나의 지름이 약 1km예요.',
+  keys:['관개 농업','지하수','사막'],subj:'세지03-02 식량의 생산과 이동'},
+ {name:'노르트오스트폴더',where:'네덜란드 플레볼란트주',lat:52.72,lng:5.72,z:13,
+  q:'바다였던 땅은 원래 어떤 모습이었을까?',
+  point:'제방으로 바다를 막고 물을 빼내 만든 간척지(폴더). 반듯한 격자 모양 농지와 마을이 규칙적으로 들어섰어요.',
+  keys:['간척','폴더','해수면 상승'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'그랜드캐니언',where:'미국 애리조나주',lat:36.10,lng:-112.11,z:11,
+  q:'협곡 벽의 줄무늬는 무엇을 기록하고 있을까?',
+  point:'콜로라도강이 오랜 시간 지층을 깎아 만든 거대한 협곡. 위에서 보면 퇴적암 지층이 층층이 드러나요.',
+  keys:['하천 침식','퇴적암','세계유산'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'바아 환초',where:'몰디브',lat:5.18,lng:73.00,z:11,
+  q:'고리 안쪽 바다와 바깥 바다의 깊이는 어떻게 다를까?',
+  point:'산호초가 고리 모양으로 자라 만든 환초. 바다 위에 낮게 놓여 있어 해수면이 오르면 가장 먼저 영향받아요.',
+  keys:['환초','산호초','해수면 상승'],subj:'세지04-02 환경 문제의 이동'},
+ {name:'이구아수 폭포',where:'브라질·아르헨티나 국경',lat:-25.6885,lng:-54.4385,z:14,
+  q:'폭포를 사이에 두고 두 나라는 무엇을 공유할까?',
+  point:'이과수강이 절벽으로 쏟아지는 대형 폭포. 강을 경계로 브라질과 아르헨티나가 마주 보고 있어요.',
+  keys:['폭포','하천 침식','국경'],subj:'세지04-03 갈등과 평화'},
+ {name:'베네치아',where:'이탈리아',lat:45.434,lng:12.338,z:13,
+  q:'물길 위의 도시는 물이 오르면 어떻게 될까?',
+  point:'석호 위 100여 개의 작은 섬이 다리로 이어진 도시. 운하가 골목 역할을 하고 배가 주요 교통수단이에요.',
+  keys:['석호 도시','운하','해수면 상승'],subj:'도탐03-01 도시 환경과 재난'}
+];
+const CHANGES=[
+ {name:'세종 행정중심복합도시',chip:'세종',where:'대한민국 세종특별자치시',lat:36.5039,lng:127.2645,z:14,
+  past:{rel:30195,date:'2014-11-12'},now:{rel:10842,date:'2026-05-28'},
+  q:'새 행정도시는 10여 년 동안 무엇이 바뀌었을까?',
+  point:'2014년엔 공사 중인 땅과 논밭이 많았는데, 2026년엔 정부청사 주변으로 아파트 단지와 도로망이 꽉 들어찼어요.',
+  keys:['신도시','수도권 집중','균형 발전'],subj:'한탐03-04 수도권 집중과 균형 발전'},
+ {name:'인천 송도국제도시',chip:'송도',where:'대한민국 인천광역시',lat:37.3933,lng:126.6396,z:14,
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'바다를 메워 만든 도시는 무엇을 얻고 무엇을 잃었을까?',
+  point:'2014년엔 갯벌을 막아 만든 매립지에 공터가 많았는데, 2026년엔 고층 건물과 공원, 도로가 들어찼어요.',
+  keys:['매립','신도시','갯벌'],subj:'도탐01-02 도시의 발달과 유형'},
+ {name:'새만금 간척지',chip:'새만금',where:'대한민국 전북특별자치도',lat:35.78,lng:126.60,z:12,
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'바다를 막아 땅을 얻으면 무엇을 잃을까?',
+  point:'약 33km 방조제로 바다를 막아 갯벌을 육지로 바꾸는 곳. 2014년엔 갯벌과 바다였는데 2026년엔 반듯한 농지와 도로가 보여요.',
+  keys:['간척','갯벌','환경 갈등'],subj:'한탐04-02 환경 변화와 복원'},
+ {name:'라스베이거스 외곽',chip:'라스베이거스',where:'미국 네바다주',lat:36.02,lng:-115.25,z:13,
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'사막 도시는 왜 계속 바깥으로 커질까?',
+  point:'사막이던 곳에 2014년 이후 주택 단지와 도로가 바둑판처럼 퍼졌어요. 물을 어디서 끌어올지가 큰 숙제예요.',
+  keys:['도시 확장','주거지','물 부족'],subj:'도탐01-02 도시의 발달과 유형'},
+ {name:'베이징 다싱 국제공항',chip:'다싱 공항',where:'중국 베이징',lat:39.51,lng:116.42,z:13,
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'새 공항이 세워지면 주변 지역은 어떻게 달라질까?',
+  point:'2014년엔 끝없이 펼쳐진 농지였는데, 2026년엔 별 모양 여객터미널과 활주로가 자리 잡았어요. 2019년 문을 열었어요.',
+  keys:['교통 결절','공항','지역 개발'],subj:'도탐02-04 첨단 산업과 이동'},
+ {name:'우르미아호',chip:'우르미아호',where:'이란 북서부',lat:37.70,lng:45.25,z:12,
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'호수가 줄어드는 까닭은 가뭄만일까?',
+  point:'2014년엔 파란 물이 넓게 덮였는데, 2026년엔 물이 크게 빠지고 흰 소금과 진흙 바닥이 드러났어요.',
+  keys:['호수 축소','물 사용','기후 변화'],subj:'세지04-02 환경 문제의 이동'}
+];
+const WB_BASE='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/';
+const IMG_BASE='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+const wbTile=rel=>(z,x,y)=>WB_BASE+rel+'/'+z+'/'+y+'/'+x;
+const imgTile=(z,x,y)=>IMG_BASE+z+'/'+y+'/'+x;
+function tilePx(lat,lng,z){
+ const n=256*2**z;
+ return [(lng+180)/360*n,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n]
+}
+function makeMosaic(s,urlFor){
+ const [px,py]=tilePx(s.lat,s.lng,s.z),tx=Math.floor(px/256),ty=Math.floor(py/256),x0=tx-1,y0=ty-1;
+ const ox=px-x0*256,oy=py-y0*256,m=node('div','','mosaic');
+ m.style.transform='translate('+(-ox).toFixed(1)+'px,'+(-oy).toFixed(1)+'px)';
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++){
+  const im=new Image();im.alt='';im.draggable=false;im.decoding='async';
+  im.style.left=(i*256)+'px';im.style.top=(j*256)+'px';
+  im.onerror=()=>{if($('earth')&&!$('earth').hidden)$('eWarn').textContent='일부 위성 사진을 불러오지 못했어요. 연결을 확인한 뒤 다시 열어 주세요.'};
+  im.src=urlFor(s.z,x0+i,y0+j);m.append(im)
+ }
+ return m
+}
+function amazingHash(mode,spot){return (mode||eMode)==='time'?'amazing&view=time&spot='+((spot==null?eSpot:spot)+1):'amazing'}
+function syncTabs(){
+ for(const b of $('tabs').children){
+  const on=b.dataset.sub==='earth'?amazing:(!amazing&&!!current&&b.dataset.sub===current[0].slice(0,2));
+  b.setAttribute('aria-pressed',on)
+ }
+}
+function showEarth(on){amazing=on;$('wrap').hidden=on;$('earth').hidden=!on;syncTabs()}
+function goAmazing(mode,spot){
+ const m=mode==='time'?'time':'spots',s=spot==null?eSpot:Math.max(0,Math.min(CHANGES.length-1,spot)),h=amazingHash(m,s);
+ if(location.hash.slice(1)!==h)location.hash=h;
+ else{eMode=m;eSpot=s;openAmazing()}
+}
+function openAmazing(){
+ const was=amazing;showEarth(true);renderEarth();
+ if(!was&&innerWidth<=900)window.scrollTo(0,0)
+}
+function keyRow(keys,subj){
+ const k=node('div','','ekey');
+ for(const x of keys)k.append(node('span','#'+x));
+ k.append(node('span',subj,'sub'));return k
+}
+function buildEarth(){
+ if(eBuilt)return;eBuilt=true;
+ for(const s of AMAZING){
+  const card=node('article','','ecard'),shot=node('div','','shot');
+  shot.append(makeMosaic(s,imgTile));
+  const tx=node('div','','etext');
+  tx.append(node('small',s.where,'ewhere'),node('h2',s.name),node('p',s.q,'eq'),node('p',s.point,'ep'),keyRow(s.keys,s.subj));
+  card.append(shot,tx);$('eCards').append(card)
+ }
+ CHANGES.forEach((s,i)=>{const b=node('button',s.chip);b.type='button';b.setAttribute('aria-label',s.name);b.onclick=()=>goAmazing('time',i);$('eChips').append(b)})
+}
+function setCut(p){
+ p=Math.max(0,Math.min(100,p));$('eCmp').style.setProperty('--cut',p+'%');$('eHandle').setAttribute('aria-valuenow',Math.round(p))
+}
+function renderEarth(){
+ buildEarth();$('eWarn').textContent='';
+ const t=eMode==='time';
+ $('eSpotsBtn').setAttribute('aria-pressed',!t);$('eTimeBtn').setAttribute('aria-pressed',t);
+ $('eTitle').textContent=t?'같은 곳, 달라진 지구':'위성 사진으로 본 신기한 지구';
+ $('eGuide').textContent=t?'장소를 고르고, 가운데 손잡이를 좌우로 끌어 과거와 현재를 번갈아 보세요. 무엇이 새로 생기고 무엇이 사라졌나요?':'위성 사진에서 눈에 띄는 모양을 찾고, 한 줄 질문에 답해 보세요. 지리 포인트에서 까닭을 확인할 수 있어요.';
+ $('eSpotsView').hidden=t;$('eTimeView').hidden=!t;
+ if(t)renderChange()
+}
+function renderChange(){
+ const s=CHANGES[eSpot];
+ [...$('eChips').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===eSpot));
+ $('eLabelPast').textContent=s.past.date.slice(0,4);$('eLabelNow').textContent=s.now.date.slice(0,4);
+ $('eLabelPast').title=s.past.date+' 판';$('eLabelNow').title=s.now.date+' 판';
+ $('eTWhere').textContent=s.where;$('eTTitle').textContent=s.name;$('eTQ').textContent=s.q;$('eTPoint').textContent=s.point;
+ $('eTKeys').replaceChildren();const keys=keyRow(s.keys,s.subj);while(keys.firstChild)$('eTKeys').append(keys.firstChild);
+ $('eTDates').textContent='과거 '+s.past.date+' 판 ↔ 현재 '+s.now.date+' 판 · 판 날짜는 공개일이며 실제 촬영일은 더 이를 수 있어요.';
+ if(eShown===eSpot)return;eShown=eSpot;
+ $('ePast').replaceChildren(makeMosaic(s,wbTile(s.past.rel)));
+ $('eNow').replaceChildren(makeMosaic(s,wbTile(s.now.rel)));
+ setCut(50)
+}
+(function(){
+ const cmp=$('eCmp'),h=$('eHandle');let drag=false;
+ const at=e=>{const r=cmp.getBoundingClientRect();return Math.round((e.clientX-r.left)/r.width*100)};
+ cmp.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;drag=true;try{cmp.setPointerCapture(e.pointerId)}catch(_){}setCut(at(e));e.preventDefault()});
+ cmp.addEventListener('pointermove',e=>{if(drag)setCut(at(e))});
+ const stop=()=>{drag=false};cmp.addEventListener('pointerup',stop);cmp.addEventListener('pointercancel',stop);
+ h.addEventListener('keydown',e=>{const v=Number(h.getAttribute('aria-valuenow'))||50,d={ArrowLeft:-5,ArrowRight:5,ArrowDown:-5,ArrowUp:5,PageDown:-20,PageUp:20}[e.key];
+  if(d){e.preventDefault();setCut(v+d)}else if(e.key==='Home'){e.preventDefault();setCut(0)}else if(e.key==='End'){e.preventDefault();setCut(100)}});
+ $('eSpotsBtn').onclick=()=>goAmazing('spots');$('eTimeBtn').onclick=()=>goAmazing('time',eSpot)
+})();
 function openTheme(){
  const [id,...options]=location.hash.slice(1).split('&');
  const params=new URLSearchParams(options.join('&'));
+ if(id==='amazing'){
+  const view=params.get('view')==='time'?'time':'spots';
+  const spot=Math.max(0,Math.min(CHANGES.length-1,(parseInt(params.get('spot'),10)||1)-1));
+  if(amazing&&eMode===view&&eSpot===spot)return;
+  eMode=view;eSpot=spot;openAmazing();return
+ }
  const lesson=lessons.find(x=>route(x)===id)||lessons[0];
  const hidden=params.has('blind'), picture=params.get('view')==='diagram';
  const terrain=!hidden&&params.get('view')==='topo';
- if(current===lesson&&hidden===blind&&picture===diagram&&(picture||terrain===topo))return;
- blind=hidden;diagram=picture;topo=terrain;hideControls();
+ if(!amazing&&current===lesson&&hidden===blind&&picture===diagram&&(picture||terrain===topo))return;
+ showEarth(false);blind=hidden;diagram=picture;topo=terrain;hideControls();
  render(lesson)
 }
-window.onhashchange=openTheme;openTheme();let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(refresh,180)}
+window.onhashchange=openTheme;openTheme();let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!amazing)refresh()},180)}
 </script></body></html>

@@ -125,18 +125,73 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 </style>
 <style>
 @media screen {
-.home .home-top{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20270%20185%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b0edff%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%235489ef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233150aa%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffc9aa%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ff796d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c73e52%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff6c1%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffd16c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ed8d39%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22135%22%20cy%3D%22169%22%20rx%3D%2291%22%20ry%3D%228%22%20fill%3D%22%23102a5c%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M33%2012q0%2020%2018%2020-18%200-18%2020%200-20-18-20%2018%200%2018-20M241%2053q0%2015%2014%2015-14%200-14%2015%200-15-14-15%2014%200%2014-15%22%20fill%3D%22%23ffca48%22%2F%3E%3Cg%20transform%3D%22rotate(12%20134%2094)%22%3E%3Crect%20x%3D%22113%22%20y%3D%229%22%20width%3D%2242%22%20height%3D%2227%22%20rx%3D%2210%22%20fill%3D%22url(%23y)%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2297%22%20r%3D%2273%22%20fill%3D%22url(%23b)%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2295%22%20r%3D%2257%22%20fill%3D%22%23fff8de%22%2F%3E%3Cpath%20d%3D%22M134%2048v47l29%2015%22%20fill%3D%22none%22%20stroke%3D%22%23233457%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2296%22%20r%3D%2210%22%20fill%3D%22url(%23p)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") right 4% center / auto 85% no-repeat,linear-gradient(150deg,#b9e1fc,#e1f3ff 58%,#fff0cf);padding:clamp(22px,3vw,42px) 30% clamp(22px,3vw,42px) clamp(20px,3vw,40px);border-radius:26px;color:#172a50;margin-bottom:22px;box-shadow:0 8px 24px -12px #192d5740;box-sizing:border-box}
-.home .home-top h1{font-size:clamp(26px,3.3vw,46px);font-weight:850;letter-spacing:-.045em;word-break:keep-all;line-height:1.24;color:inherit;text-wrap:balance;margin:0 0 10px}
-.home .home-top p{line-height:1.65;color:inherit;word-break:keep-all}
-@media(max-width:660px){.home .home-top{background-size:90px auto,cover;background-position:right 12px top 10px,center;padding:22px 18px;border-radius:19px}.home .home-top h1{padding-right:78px;min-height:52px;font-size:25px;display:block}}
-.home .home-top h1{margin-right:auto}
-.home .unit{padding-block:22px}
-.home .cell{border-radius:16px;box-shadow:0 5px 14px #172a500d;padding:13px}
-.home .cell:hover{box-shadow:inset 0 0 0 2px currentColor}
-.home .tabs .tab{border-radius:14px 14px 0 0}
-@media(max-width:660px){.home .home-top{gap:3px}}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1763cf;outline-offset:3px;box-shadow:0 0 0 3px white}
-@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .16s ease,box-shadow .16s ease}}
+/* 목록은 제목을 크게, 문제 화면은 문제 하나에만 눈이 가게 한다. */
+:root:not([data-theme=dark]){--sea:#fff;--ink:#1d2747;--soft:#56627f;--line:#cfd8e6;--ghost:#c9d5e4}
+.btn{border-width:1px;border-radius:14px;font-weight:600}
+.home{max-width:1180px;padding:28px 24px 96px}
+.home .home-top{gap:20px 14px;padding:40px 30% 40px 36px;border-radius:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20270%20185%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b0edff%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%235489ef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233150aa%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffc9aa%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ff796d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c73e52%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff6c1%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffd16c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ed8d39%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22135%22%20cy%3D%22169%22%20rx%3D%2291%22%20ry%3D%228%22%20fill%3D%22%23102a5c%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M33%2012q0%2020%2018%2020-18%200-18%2020%200-20-18-20%2018%200%2018-20M241%2053q0%2015%2014%2015-14%200-14%2015%200-15-14-15%2014%200%2014-15%22%20fill%3D%22%23ffca48%22%2F%3E%3Cg%20transform%3D%22rotate(12%20134%2094)%22%3E%3Crect%20x%3D%22113%22%20y%3D%229%22%20width%3D%2242%22%20height%3D%2227%22%20rx%3D%2210%22%20fill%3D%22url(%23y)%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2297%22%20r%3D%2273%22%20fill%3D%22url(%23b)%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2295%22%20r%3D%2257%22%20fill%3D%22%23fff8de%22%2F%3E%3Cpath%20d%3D%22M134%2048v47l29%2015%22%20fill%3D%22none%22%20stroke%3D%22%23233457%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22134%22%20cy%3D%2296%22%20r%3D%2210%22%20fill%3D%22url(%23p)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") right 5% center/auto 80% no-repeat,#eaf3fb;color:#1d2747}
+.home .home-top h1{flex-basis:100%;margin:0;color:inherit;font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.3;word-break:keep-all;text-wrap:balance}
+.home .home-top .btn{border-color:#cfd8e6;background:#fff;color:#1d2747}
+.home .tabs{gap:4px;margin-top:24px;border:0;border-radius:16px;background:#eff3f8;padding:5px}
+[data-theme=dark] .home .tabs{background:#0c1a2b}
+.home .tabs .tab{flex:1;min-height:50px;border-radius:12px;font-size:18px;font-weight:600}
+.legend{padding:22px 4px 0;font-size:16px}
+.home .unit{display:block;padding:44px 0 0;border:0}
+.unit h2{margin:0 4px 16px;padding:0;font-size:21px;font-weight:700}
+.cells{grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:14px}
+.home .cell{min-height:124px;padding:20px 22px;border:1px solid var(--line);border-radius:18px}
+.home .cell:hover,.home .cell.last{border-color:var(--subj);box-shadow:inset 0 0 0 1px var(--subj)}
+.cell b{color:var(--subj);font-size:16px;font-weight:700}
+.cell .t{margin-top:8px;color:var(--ink);font-size:18px;font-weight:600;line-height:1.45;letter-spacing:-.025em}
+.cell .dot{right:20px;top:22px}
+.card-top,[data-theme=dark] .card-top{background:none;border:0;color:var(--ink);max-width:1240px;width:100%;margin:0 auto;padding:26px 40px 0;gap:10px 24px}
+.where{font-size:20px;font-weight:700;color:var(--subj)}
+.where span{color:var(--soft)}
+.goal{color:var(--soft);font-size:16.5px;line-height:1.6}
+.goal b{font-weight:600}
+.top-btns button{border:1px solid var(--line);border-radius:12px;font-weight:500}
+.flag{align-self:center;width:calc(100% - 80px);max-width:1160px;margin-top:18px;border-radius:14px;background:#fff3d6;padding:12px 20px;font-size:16.5px}
+.flag b{font-size:17px;font-weight:700}
+.stage{max-width:1240px;padding:clamp(18px,4vh,48px) 40px 20px}
+.step{font-size:20px;font-weight:700}
+.q{margin:14px 0 28px;font-size:clamp(30px,min(4.2vw,6.8vh),84px);font-weight:800;line-height:1.38;letter-spacing:-.035em}
+.judge{min-height:clamp(140px,25vh,270px);gap:32px;border-top:1px solid var(--line);padding-top:20px}
+.mark{width:clamp(84px,17vh,170px)}
+.mark *{stroke-width:13}
+.ask-hand{font-size:23px;font-weight:500}
+.verdict{font-size:clamp(26px,2.5vw,40px);font-weight:800}
+.why{margin-top:10px;font-size:clamp(19px,1.9vw,31px);font-weight:500;line-height:1.6;letter-spacing:-.02em}
+.nav{border-top:1px solid var(--line);padding:16px max(40px,(100% - 1160px)/2)}
+.nav .btn{min-height:60px;font-size:20px;font-weight:600}
+@media(max-width:660px){
+ .home{padding:14px 16px 64px}
+ .home .home-top{gap:16px;padding:28px 20px;border-radius:20px;background-size:92px auto,auto;background-position:right 14px top 18px,0 0}
+ .home .home-top h1{padding-right:96px;font-size:23px}
+ .home .home-top .btn{flex:none;padding:8px 18px}
+ .home .tabs .tab{font-size:16.5px}
+ .home .unit{padding-top:36px}
+ .unit h2{font-size:19px}
+ .cells{grid-template-columns:1fr;gap:10px}
+ .home .cell{min-height:64px;flex-direction:row;align-items:baseline;gap:14px;padding:17px 44px 17px 18px}
+ .cell b{flex:none}
+ .cell .t{margin:0;font-size:17px}
+ .cell .dot{right:18px;top:24px}
+ .card-top,[data-theme=dark] .card-top{padding:14px 18px 0}
+ .where{font-size:17px}.where span{margin-top:2px}
+ .goal{font-size:15px}
+ .flag{width:calc(100% - 36px);font-size:15px;padding:10px 16px}
+ .stage{padding:26px 18px 16px}
+ .step{font-size:17px}
+ .q{margin:10px 0 24px;font-size:28px;line-height:1.45}
+ .judge{gap:18px;min-height:124px}
+ .mark{width:76px}.judge.open .mark{width:60px}
+ .ask-hand{font-size:17px}
+ .verdict{font-size:24px}.why{font-size:18px}
+ .nav{padding:12px 18px}
+ .nav .btn{min-height:52px;font-size:17px}
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #1763cf;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .16s ease,border-color .16s ease}}
 }
 </style>
 </head>
@@ -187,20 +242,19 @@ function home(){
       return '<button class="tab" role="tab" id="tab-'+k+'" data-tab="'+k+'" aria-controls="panel" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'">'+SUBJECTS[k]+'</button>';
     }).join('')+'</div>'+
     '<div role="tabpanel" id="panel" aria-labelledby="tab-'+state.tab+'">'+
-    '<p class="legend"><span><i class="dot"></i>완료 '+(list.length-checks)+'</span><span><i class="dot check"></i>교사 확인 필요 '+checks+'</span>'+
-    '<span>완료는 문항 근거를 연결했다는 뜻이에요. 모든 문항은 교사 검토 전 초안이에요.</span></p>'+
+    '<p class="legend">'+(checks?'<span><i class="dot check"></i>교사 확인 필요 '+checks+'</span>':'')+'<span>모든 문항은 교사 검토 전이에요.</span></p>'+
     units.map(function(u){
       return '<section class="unit"><h2>'+esc(u.name)+'</h2><div class="cells">'+u.items.map(function(l){
-        return '<button class="cell'+(last===l?' last':'')+'" data-open="'+l.id+'"><b>'+l.lesson+'<span class="sr">차시</span></b>'+
-          '<span class="t">'+esc(l.title)+'</span><i class="dot'+(needsCheck(l)?' check':'')+'"></i><span class="sr">'+l.status+'</span></button>';
+        return '<button class="cell'+(last===l?' last':'')+'" data-open="'+l.id+'"><b>'+l.lesson+'차시</b>'+
+          '<span class="t">'+esc(l.title)+'</span>'+(needsCheck(l)?'<i class="dot check"></i>':'')+'<span class="sr">'+l.status+'</span></button>';
       }).join('')+'</div></section>';
     }).join('')+'</div></main>';
 }
 
 function sourceLabel(l,item){
   return item.source.type==='speed-ox'
-    ?'출처: 스피드 O/X 100문항 '+item.source.id+' [교사 대조 필요] 초안'
-    :'출처: '+l.lesson+'차시 수업 슬라이드를 근거로 새로 쓴 문항 (교사 검토 전 초안)';
+    ?'출처: 스피드 O/X 100문항 '+item.source.id+' [교사 대조 필요]'
+    :'출처: '+l.lesson+'차시 수업 슬라이드';
 }
 
 /* 정답을 열기 전에는 정답과 해설을 화면 어디에도 쓰지 않는다 */

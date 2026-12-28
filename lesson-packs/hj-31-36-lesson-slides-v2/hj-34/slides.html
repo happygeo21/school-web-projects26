@@ -230,6 +230,54 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -244,17 +292,17 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r>발전원의 장점·부담을 비교해 정책 조합을 제안하고, 생산지와 소비지가 나누는 부담을 말한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>발전원의 장점과 부담을 같은 기준으로 견줘요.</span></li><li><i>2</i><span data-r>두 발전원을 골라 조합하고 근거를 말해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>전기가 오는 흐름 말하기</button><button>발전원의 장점·부담 견주기</button><button>조합의 근거와 한계 말하기</button></div></div><p class="src" data-r>성취기준 [12한탐04-04] 에너지 자원의 특성과 발전원의 장점·부담을 비교해 정책 조합 제안</p>
+<p class="gloss" data-r hidden>발전원의 장점·부담을 비교해 정책 조합을 제안하고, 생산지와 소비지가 나누는 부담을 말한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>발전원의 장점과 부담을 같은 기준으로 견줘요.</span></li><li><i>2</i><span data-r>두 발전원을 골라 조합하고 근거를 말해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>전기가 오는 흐름 말하기</button><button>발전원의 장점·부담 견주기</button><button>조합의 근거와 한계 말하기</button></div></div><p class="src" data-r hidden>성취기준 [12한탐04-04] 에너지 자원의 특성과 발전원의 장점·부담을 비교해 정책 조합 제안</p>
 </section>
 <section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 스위치 켜기">
-<div class="top"><span class="badge">도입 · 스위치 켜기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 스위치 켜기</span></div>
 <h2 data-r="h">스위치를 켜면 무슨 일이 생길까요?</h2>
 <div class="lr grow" style="--l:500px"><svg class="fig" viewBox="0 0 500 306" width="500" height="306" role="img" aria-label="스위치를 켜자 전구에 불이 들어온다" data-r data-rt="그림: 스위치를 켜자 전구에 불이 들어온다"><rect x="0" y="0" width="500" height="306" rx="0" style="fill:#0f4164"/><circle cx="180" cy="130" r="104" style="fill:#1766a0"/><g transform="translate(180 220) scale(1.9)"><path d="M-18-20Q-40-44-26-70a36 36 0 0 1 52 0Q40-44 18-20z" class="k" style="fill:#ffd84a"/><rect x="-14" y="-20" width="28" height="18" rx="4" class="k" style="fill:#b9c0c6"/><path d="M-10-46l10 10 10-10M0-36V-20" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="340" y="90" width="96" height="130" rx="12" class="k" style="fill:#fff"/><rect x="364" y="116" width="48" height="78" rx="8" class="k" style="fill:var(--sky)"/><rect x="364" y="116" width="48" height="40" rx="8" class="k" style="fill:var(--thread)"/><path d="M218 214Q280 260 340 180" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="388" y="262" font-size="34" text-anchor="middle" class="w">딸깍!</text></svg><div style="justify-content:center"><p data-r style="font-size:31px;font-weight:800;line-height:1.36;letter-spacing:-.03em">스위치를 켠다. “이 전기, 어디서 왔을까?”</p><div class="vote" data-out="v1" data-def="떠오르는 곳을 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 콘센트 너머에는 무엇이 있을까요? 몇 장 뒤에!">🔌 벽 속 콘센트</button><button data-t="오! 그곳에는 무엇이 필요할까요? 몇 장 뒤에!">🏭 멀리 있는 발전소</button></div></div></div><p class="react" id="v1" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><p class="key st" data-s="1" data-r>전기는 내가 쓰지만, 부담은 다른 곳에 있을 수 있어요</p>
 </section>
 <section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
-<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<div class="top"><span class="badge">도입 앱(선택)</span></div>
 <h2 data-r="h">공연 무대에 전기가 모자라면?</h2>
-<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#0f4164"/><rect x="40" y="210" width="340" height="60" rx="8" class="k" style="fill:#a8400a"/><path d="M100 40L40 210H180z" style="fill:#ffd84a"/><path d="M320 40L240 210H380z" style="fill:#ffd84a"/><g transform="translate(210 214) scale(1.3)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:#1766a0"/><circle cx="0" cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><text x="330" y="150" font-size="60" text-anchor="middle" class="t">⚡</text><text x="90" y="150" font-size="50" text-anchor="middle" class="t">🎸</text></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「전기는 어디에서 오는가?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">공연 무대에 모자란 전기를 새 송전선, 도시 지붕 태양광, 아껴 쓰기로 채워 보며 발전지·소비지 불일치와 송전·분산형 전원을 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-04" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#0f4164"/><rect x="40" y="210" width="340" height="60" rx="8" class="k" style="fill:#a8400a"/><path d="M100 40L40 210H180z" style="fill:#ffd84a"/><path d="M320 40L240 210H380z" style="fill:#ffd84a"/><g transform="translate(210 214) scale(1.3)"><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:#1766a0"/><circle cx="0" cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><text x="330" y="150" font-size="60" text-anchor="middle" class="t">⚡</text><text x="90" y="150" font-size="50" text-anchor="middle" class="t">🎸</text></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「전기는 어디에서 오는가?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">공연 무대에 모자란 전기를 새 송전선, 도시 지붕 태양광, 아껴 쓰기로 채워 보며 발전지·소비지 불일치와 송전·분산형 전원을 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=04-04" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
 </section>
 <section class="slide dark" id="meme" data-steps="3" data-act="0" aria-label="도입 · 발전원 조별 과제">
 <div class="top"><span class="badge">도입 · 발전원 조별 과제</span><span class="chip" data-r>짝과 읽어 봐요</span></div>
@@ -291,16 +339,16 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <h2 id="phead" data-r="h" aria-live="polite"></h2>
 <div id="clock" role="timer">4:00</div>
 <svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M387 42v50M860 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 86) scale(0.8)"><path d="M-18-20Q-40-44-26-70a36 36 0 0 1 52 0Q40-44 18-20z" class="k" style="fill:#ffd84a"/><rect x="-14" y="-20" width="28" height="18" rx="4" class="k" style="fill:#b9c0c6"/><path d="M-10-46l10 10 10-10M0-36V-20" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>
-<p class="tsum" data-r>A 태양광(일사·부지·연료비 없음) / B 풍력(바람·경관·연료비 없음)<br>C 원자력(안전·폐기물·발전 때 탄소 없음) / D 화력(배출·연료·날씨 영향 적음)<br>장점·부담 → 2장 조합과 근거 → 생산지 지원의 주체·재원·한계</p>
+<p class="tsum" data-r hidden>A 태양광(일사·부지·연료비 없음) / B 풍력(바람·경관·연료비 없음)<br>C 원자력(안전·폐기물·발전 때 탄소 없음) / D 화력(배출·연료·날씨 영향 적음)<br>장점·부담 → 2장 조합과 근거 → 생산지 지원의 주체·재원·한계</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r style="font-size:56px">전력의 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>생산지</span></button>와 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>소비지</span></button>가<br>다르면 송전과 지역별 부담을<br>고려한다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" style="--qs:27px;--qo:28px;--qe:25px;--qa:102px" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <div class="qx grow"><div><h2 data-r="h">[가상 자료, 연간 GWh — 다른 지역에서 들여오거나 저장하는 전력은 없다고 가정] 발전량/예상 전력 수요량: 솔빛시 80/20, 한들시 10/70. 옳은 것은?</h2><svg class="fig" viewBox="0 0 510 236" width="510" height="236" role="img" aria-label="[가상 자료] 도시 카드 두 장. 솔빛시: 발전량 80GWh, 예상 전력 수요량 20GWh. 한들시: 발전량 10GWh, 예상 전력 수요량 70GWh" data-r data-rt="그림: [가상 자료] 도시 카드 두 장. 솔빛시: 발전량 80GWh, 예상 전력 수요량 20GWh. 한들시: 발전량 10GWh, 예상 전력 수요량 70GWh"><rect x="0" y="0" width="510" height="236" rx="10" style="fill:#fff"/><text x="10" y="26" font-size="25" text-anchor="start" class="t">[가상 자료] 연간</text><rect x="4" y="36" width="248" height="144" rx="10" class="k" style="fill:var(--wash)"/><path d="M4 76V46Q4 36 14 36H242Q252 36 252 46V76z" class="k" style="fill:var(--main)"/><text x="128" y="66" font-size="27" text-anchor="middle" class="w">솔빛시</text><text x="14" y="106" font-size="24" text-anchor="start" class="t">발전량</text><text x="242" y="106" font-size="25" text-anchor="end" class="t">80GWh</text><text x="14" y="138" font-size="24" text-anchor="start" class="t">예상 전력 수요량</text><text x="242" y="170" font-size="25" text-anchor="end" class="t">20GWh</text><rect x="258" y="36" width="248" height="144" rx="10" class="k" style="fill:var(--wash)"/><path d="M258 76V46Q258 36 268 36H496Q506 36 506 46V76z" class="k" style="fill:var(--main)"/><text x="382" y="66" font-size="27" text-anchor="middle" class="w">한들시</text><text x="268" y="106" font-size="24" text-anchor="start" class="t">발전량</text><text x="496" y="106" font-size="25" text-anchor="end" class="t">10GWh</text><text x="268" y="138" font-size="24" text-anchor="start" class="t">예상 전력 수요량</text><text x="496" y="170" font-size="25" text-anchor="end" class="t">70GWh</text><g data-ans hidden><rect x="4" y="184" width="502" height="48" rx="10" class="k" style="fill:#14603f"/><text x="255" y="217" font-size="26" text-anchor="middle" class="w">솔빛시 60GWh 남음 · 한들시 60GWh 부족</text></g></svg></div><div class="opts" id="opts"><button><b>①</b> <span>솔빛시는 발전량도 예상 전력 수요량도 한들시보다 많다.</span></button>
 <button><b>②</b> <span>한들시는 발전량이 예상 전력 수요량보다 더 많다고 본다.</span></button>
 <button><b>③</b> <span>두 도시 모두 예상 전력 수요량만큼 전력을 발전한다.</span></button>

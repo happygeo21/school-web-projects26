@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
 <title>45분 수업 노래·영상 검색판 (2027) v2</title>
 <style>
 :root{
@@ -66,11 +67,7 @@ header.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;justify
 .brand{flex:1 1 auto;min-width:0}
 .brand h1{margin:0;font-size:1.5rem;line-height:1.25;letter-spacing:-.01em;font-weight:800}
 .brand h1 .yr{display:inline-block;vertical-align:middle;margin-right:6px;padding:2px 8px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-size:.62em;letter-spacing:.02em}
-.brand h1 .ver{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 8px;border-radius:8px;background:var(--care-bg);color:var(--care-ink);border:1px solid var(--care-line);font-size:.55em;letter-spacing:.02em}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:.86rem;line-height:1.4}
-.stats{display:flex;flex-wrap:wrap;gap:5px;font-size:.8rem;min-width:0;max-width:100%}
-.stat{padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
-.stat b{font-weight:800}
 /* controls */
 .controls{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:10px}
 .searchrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
@@ -167,7 +164,6 @@ header.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;justify
 .card.is-teacher{border-left-color:var(--teacher-line);border-color:var(--teacher-line)}
 .card.is-care{background:linear-gradient(0deg,var(--care-bg),var(--care-bg)) no-repeat 0 0 / 100% 4px,var(--panel)}
 .card.is-caution{background:linear-gradient(0deg,var(--caution-bg),var(--caution-bg)) no-repeat 0 0 / 100% 4px,var(--panel)}
-.prevnote{font-size:.8rem;color:var(--muted);background:var(--panel-2);border:1px dashed var(--line);border-radius:8px;padding:4px 8px;line-height:1.45}
 .chip.teacherchip[aria-pressed="true"]{background:#8a1c1c;color:#fff}
 :root[data-theme="dark"] .chip.teacherchip[aria-pressed="true"]{background:#ffb0b0;color:#3a0c0c}
 .metas{display:flex;flex-wrap:wrap;gap:5px;margin-top:1px}
@@ -185,7 +181,6 @@ header.top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;justify
 :root[data-theme="dark"] .card.t-film .btn.primary{background:#9fb0ff;border-color:#9fb0ff;color:#0d1440}
 :root[data-theme="dark"] .card.t-doc .btn.primary{background:#6fd4df;border-color:#6fd4df;color:#062a2f}
 .btn.missing{background:var(--miss-bg);color:var(--miss-ink);border-style:dashed;cursor:default}
-.missnote{font-size:.78rem;color:var(--flag-ink);font-weight:700}
 .empty{padding:40px 16px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius)}
 .empty strong{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px}
 footer{margin-top:22px;padding:14px 4px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;line-height:1.6}
@@ -229,20 +224,53 @@ footer a{color:var(--ink2)}
 </style>
 <style>
 @media screen {
-header.top{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20270%20185%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b0edff%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%235489ef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233150aa%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffc9aa%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ff796d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c73e52%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff6c1%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffd16c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ed8d39%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22135%22%20cy%3D%22169%22%20rx%3D%2291%22%20ry%3D%228%22%20fill%3D%22%23102a5c%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M33%2012q0%2020%2018%2020-18%200-18%2020%200-20-18-20%2018%200%2018-20M241%2053q0%2015%2014%2015-14%200-14%2015%200-15-14-15%2014%200%2014-15%22%20fill%3D%22%23ffca48%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%2273%22%20fill%3D%22url(%23b)%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%2255%22%20fill%3D%22none%22%20stroke%3D%22%23bee4ff%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%2229%22%20fill%3D%22url(%23y)%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%228%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M216%2081v-32l-42%2010v67a22%2017%200%201%201-13-15V39l68-15v75a22%2017%200%201%201-13-18%22%20fill%3D%22url(%23p)%22%2F%3E%3C%2Fsvg%3E") right 4% center / auto 85% no-repeat,linear-gradient(150deg,#b9e1fc,#e1f3ff 58%,#fff0cf);padding:clamp(22px,3vw,42px) 30% clamp(22px,3vw,42px) clamp(20px,3vw,40px);border-radius:26px;color:#172a50;margin-bottom:22px;box-shadow:0 8px 24px -12px #192d5740;box-sizing:border-box}
-header.top h1{font-size:clamp(26px,3.3vw,46px);font-weight:850;letter-spacing:-.045em;word-break:keep-all;line-height:1.24;color:inherit;text-wrap:balance;margin:0 0 10px}
-header.top p{line-height:1.65;color:inherit;word-break:keep-all}
-@media(max-width:660px){header.top{background-size:90px auto,cover;background-position:right 12px top 10px,center;padding:22px 18px;border-radius:19px}header.top h1{padding-right:78px;min-height:52px;font-size:25px;display:block}}
-header.top .brand h1{display:block;text-wrap:balance;word-break:keep-all}header.top .brand h1 .yr,header.top .brand h1 .ver{display:inline-block;width:fit-content;color:#244665;background:white}@media(max-width:660px){header.top .brand h1{font-size:22px;line-break:strict}header.top .brand h1 .yr{display:block;margin:0 0 6px}header.top .brand h1 .ver{margin:3px 0 0 6px}}
-header.top .ver,header.top .brand p{color:#344562}header.top .brand p b{color:#19345a}
-header.top .stat{background:#fff;color:#172a50;border-radius:99px}
-header.top h1 .yr{color:#1a5256;background:#fff;border-radius:8px}
-.controls{border-radius:20px;box-shadow:0 8px 24px -12px #192d5740}
-.grid .card{box-shadow:0 8px 24px -12px #192d5740;border-radius:19px}
-.grid .card:focus-within{outline:2px solid var(--ink)}
-@media(pointer:coarse){.chips .chip,.seg button{min-height:44px}}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1763cf;outline-offset:3px;box-shadow:0 0 0 3px white}
-@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .16s ease,box-shadow .16s ease}}
+/* 카드에는 곡·영상 제목, 수업 질문, 바로 보기 단추가 먼저 보이게 한다. */
+:root:not([data-theme=dark]){--bg:#fff;--ink:#1d2747;--ink2:#3c4869;--muted:#56627f;--line:#d6deea;--line-2:#e6ebf3;--panel-2:#f3f6fa;--chipink:#1d2747}
+:root{--shadow:none;--radius:20px;--maxw:1320px}
+body{line-height:1.65}
+header.top{align-items:center;margin:14px 0 24px;border-radius:24px;padding:40px 30% 40px 36px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20270%20185%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b0edff%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%235489ef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233150aa%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffc9aa%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ff796d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c73e52%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff6c1%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffd16c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ed8d39%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22135%22%20cy%3D%22169%22%20rx%3D%2291%22%20ry%3D%228%22%20fill%3D%22%23102a5c%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M33%2012q0%2020%2018%2020-18%200-18%2020%200-20-18-20%2018%200%2018-20M241%2053q0%2015%2014%2015-14%200-14%2015%200-15-14-15%2014%200%2014-15%22%20fill%3D%22%23ffca48%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%2273%22%20fill%3D%22url(%23b)%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%2255%22%20fill%3D%22none%22%20stroke%3D%22%23bee4ff%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%2229%22%20fill%3D%22url(%23y)%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%2297%22%20r%3D%228%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M216%2081v-32l-42%2010v67a22%2017%200%201%201-13-15V39l68-15v75a22%2017%200%201%201-13-18%22%20fill%3D%22url(%23p)%22%2F%3E%3C%2Fsvg%3E") right 5% center/auto 80% no-repeat,#eaf3fb;color:#1d2747}
+header.top .brand h1{margin:0;color:inherit;font-size:clamp(26px,3.4vw,42px);font-weight:800;line-height:1.3;letter-spacing:-.035em;word-break:keep-all;text-wrap:balance}
+header.top .brand p{margin:12px 0 0;color:#4b5877;font-size:1rem;word-break:keep-all}
+.controls{gap:16px;border-color:var(--line);padding:22px}
+.searchbox input{border-width:1px;border-color:#8490a8;font-weight:500}
+.chip,.seg,.btn,.btn-reset,.selects select{border-width:1px}
+.chip,.seg button,.btn-reset{font-weight:500}
+.btn-rnd{font-weight:700}
+.selects{gap:12px}
+.selects label{gap:6px;font-size:.88rem;font-weight:500}
+.selects select{border-color:#8490a8;font-weight:500}
+.resultbar{margin:34px 4px 14px}
+.resultbar .note{font-size:.95rem}
+.grid{gap:18px}
+.card,.grid .card{gap:9px;border:1px solid var(--line);padding:20px 22px}
+.card.is-flag,.card.is-care,.card.is-caution{background:var(--panel)}
+.card.is-teacher{border-color:var(--teacher-line)}
+.grid .card:focus-within{outline:2px solid var(--accent)}
+.badge{border-radius:999px;padding:3px 11px;font-size:.82rem;font-weight:600}
+.card h3{margin:4px 0 0;font-size:1.34rem;font-weight:700;letter-spacing:-.025em}
+.card .by{font-size:.92rem;font-weight:500}
+.card .kv{display:block;font-size:.96rem;line-height:1.6}
+.card .kv .k{display:inline;margin:0 8px 0 0;border:0;background:none;padding:0;font-size:.84rem;font-weight:500}
+.card .kv.q .val{font-weight:600}
+.flagbox{border:0;border-radius:14px;padding:10px 14px;font-size:.93rem;font-weight:500;line-height:1.6}
+.flagbox b{font-weight:700}
+.tag{border:0;font-size:.84rem;font-weight:500}
+.actions{gap:8px;padding-top:10px}
+.btn{border-radius:12px;padding:8px 16px;font-weight:600}
+.fav{right:16px;top:16px;width:44px;height:44px;border-width:1px}
+footer{margin-top:56px;padding:22px 4px 0;font-size:1rem}
+.chip,.seg button,.selects select{min-height:44px}
+.chip .cnt{font-size:.84rem}
+@media(max-width:660px){
+ .wrap{padding:0 16px 56px}
+ header.top{border-radius:20px;padding:28px 20px;background-size:88px auto,auto;background-position:right 14px top 18px,0 0}
+ header.top .brand h1{padding-right:92px;font-size:23px}
+ header.top .brand p{font-size:15.5px}
+ .controls{padding:18px 16px}
+ .card,.grid .card{padding:18px 18px 16px}
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #1763cf;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .16s ease,border-color .16s ease}}
 }
 </style>
 </head>
@@ -250,10 +278,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><span class="yr">2027</span>45분 수업 <span style="display:inline-block">노래·영상 검색판</span> <span class="ver">v2</span></h1>
-      <p>세계시민과 지리 · 한국지리 탐구 · 통합사회 · 도시의 미래탐구 — 시트 2종(2026-12-24 기준)을 한 장에 모았습니다 · <b>v2 보완 2026-12-26</b>: 노래 6차시 교체·4곡 교사 주의 메모 완화 / 영화·다큐 유의점 정리 / 빅쇼트 교사 참고 전용 분리</p>
+      <h1>45분 수업 <span style="display:inline-block">노래·영상 검색판</span></h1>
+      <p>세계시민과 지리 · 한국지리 탐구 · 통합사회 · 도시의 미래탐구</p>
     </div>
-    <div class="stats" id="stats" aria-label="전체 현황"></div>
   </header>
 
   <section class="controls" aria-label="검색과 필터">
@@ -313,11 +340,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   <main class="grid" id="grid" aria-label="검색 결과"></main>
 
   <footer>
-    <p><b>원본</b> — Google Sheets 「2027_수업_플레이리스트_전후비교」(탭: 세계시민과 지리·한국지리 탐구)와 「261224_수업_통합사회지리과목연계영화다큐목록_최종」(탭: 한눈에 보기·통합사회·세계시민과 지리·한국지리탐구·도시의 미래탐구)을 2026-12-26 읽기 전용으로 읽어 만든 로컬 검색판입니다. 원본 시트는 수정하지 않았습니다.
-    <a href="https://docs.google.com/spreadsheets/d/1ithw2-XgO9WIeI2hiVP14QKX9jz_E3n8RMpW8q7uJr4" target="_blank" rel="noopener noreferrer">플레이리스트 시트 열기 ↗</a> ·
-    <a href="https://docs.google.com/spreadsheets/d/1LBsnGoPe8I0MWMIwY3PoZWt1KEJOJe2KiNSWSuwC8-I" target="_blank" rel="noopener noreferrer">영화·다큐 시트 열기 ↗</a></p>
-    <p><b>표시 안내</b> — <b>v2(2026-12-26)</b>: 📌 <b>발췌 상영 권장</b>·<b>사전 안내 권장</b>·<b>교사 판단 필요</b>는 영화·다큐의 관람등급과 수업 상영 유의점을 구분해 표시한 것입니다. ⚠️ <b>교사 주의 메모</b>는 가벼운 영어 구절·표현 수준이라 수업 사용에 문제없다고 확인한 노래(완화 표시)입니다. 🔒 <b>교사 참고 전용</b>은 청소년 관람불가(<b>빅쇼트</b>)로, 학생 기본 목록에서는 빠지고 <b>‘교사 참고 전용 보기’</b> 버튼을 눌렀을 때만 보입니다. 교체한 노래는 카드 아래 <b>‘교체 전 참고’</b>로 원곡을 짧게 남겼습니다. ‘링크 확인 필요’는 확인된 링크가 없는 버튼입니다(가짜 링크를 넣지 않았습니다). 영상 링크 확인일 2026-12-26.</p>
-    <p>즐겨찾기 ★·테마 설정은 이 브라우저에만 저장됩니다(localStorage). 외부 연결 없이 오프라인에서도 검색·필터가 동작합니다.</p>
+    <p>원본 시트: <a href="https://docs.google.com/spreadsheets/d/1ithw2-XgO9WIeI2hiVP14QKX9jz_E3n8RMpW8q7uJr4" target="_blank" rel="noopener noreferrer">플레이리스트</a>, <a href="https://docs.google.com/spreadsheets/d/1LBsnGoPe8I0MWMIwY3PoZWt1KEJOJe2KiNSWSuwC8-I" target="_blank" rel="noopener noreferrer">영화·다큐</a></p>
   </footer>
 </div>
 
@@ -429,17 +452,6 @@ function buildSelects(){
   $('runSel').innerHTML = rh;
 }
 
-function buildStats(){
-  $('stats').innerHTML =
-    '<span class="stat">전체 <b>'+STUDENT_ITEMS.length+'</b></span>' +
-    '<span class="stat">🎵 노래 <b>'+counts.type.song+'</b></span>' +
-    '<span class="stat">🎬 영화·드라마 <b>'+counts.type.film+'</b></span>' +
-    '<span class="stat">🎥 다큐 <b>'+counts.type.doc+'</b></span>' +
-    '<span class="stat">📌 유의 항목 <b>'+STUDENT_ITEMS.filter(function(i){return !!i.f;}).length+'</b></span>' +
-    '<span class="stat">🔒 교사 참고 전용 <b>'+TEACHER_ITEMS.length+'</b></span>';
-    '<span class="stat">🚩 확인 필요 <b>'+ITEMS.filter(function(i){return !!i.f;}).length+'</b></span>';
-}
-
 /* ---------- 필터 ---------- */
 function matches(it){
   if(it.to && !state.showTeacher) return false;
@@ -508,11 +520,9 @@ function cardHTML(it){
   }else if(it.f){
     h += '<div class="flagbox"><b>🚩 확인 필요</b> — '+esc(it.f)+'</div>';
   }
-  if(it.pn) h += '<div class="prevnote">'+esc(it.pn)+'</div>';
 
   var metas = '';
   if(it.rt && !it.ns) metas += '<span class="tag run">⏱ '+esc(it.rt)+'</span>';
-  if(it.v) metas += '<span class="tag">판정 '+esc(it.v)+'</span>';
   it.m.forEach(function(m){ metas += '<span class="tag mood">#'+esc(m)+'</span>'; });
   if(metas) h += '<div class="metas">'+metas+'</div>';
 
@@ -544,9 +554,6 @@ function cardHTML(it){
     }
   }
   h += '<div class="actions">'+acts+'</div>';
-  if(it.lm && it.lm.length){
-    h += '<div class="missnote">링크 확인 필요: '+it.lm.map(function(x){ return esc(x.label+' — '+x.reason); }).join(' / ')+'</div>';
-  }
   h += '</article>';
   return h;
 }
@@ -681,7 +688,6 @@ $('themeBtn').addEventListener('click', function(){
 buildTypeChips();
 buildSubjectChips();
 buildSelects();
-buildStats();
 initTheme();
 syncControls();
 render();

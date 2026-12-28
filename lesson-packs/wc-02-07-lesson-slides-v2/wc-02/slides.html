@@ -197,6 +197,54 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="leaf" viewBox="0 0 100 100"><path d="M50 96C50 70 50 60 50 40" stroke="#10271c" stroke-width="5" fill="none"/><path d="M50 58C20 60 8 40 8 22 34 20 50 34 50 58z" fill="#5fae5a" stroke="#10271c" stroke-width="4" stroke-linejoin="round"/><path d="M50 58c30 2 42-18 42-36C66 20 50 34 50 58z" fill="#8fcf6c" stroke="#10271c" stroke-width="4" stroke-linejoin="round"/><path d="M50 42C38 30 40 12 50 3c10 9 12 27 0 39z" fill="#b9e37f" stroke="#10271c" stroke-width="4" stroke-linejoin="round"/></symbol>
@@ -216,11 +264,11 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
 <div class="goals"><ol><li><i>1</i><span data-r>보성 녹차와 다르질링 차를 견주며, 지리적 표시제와 지역 브랜드가 하는 일을 설명해요.</span></li><li><i>2</i><span data-r>표준화와 지역화 전략의 장점과 단점을 비교해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>자연환경 → 상품 → 이름값 잇기</button><button>네 가지 말 구분해서 설명하기</button><button>지역 자원으로 한 줄 제안서 쓰기</button></div></div>
-<p class="std" data-r>[12세지01-01] 세계화와 지역화의 관계를 탐색해요.</p>
+<p class="std" data-r hidden>[12세지01-01] 세계화와 지역화의 관계를 탐색해요.</p>
 </section>
 
 <section class="slide dark" id="vote" data-steps="0" data-act="0" aria-label="도입 투표, 어느 팀에 투자할까">
-<div class="top"><span class="badge">도입 · 기획회의</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 기획회의</span></div>
 <h2 data-r="h">두 팀이 투자를 부탁해요. 어느 팀에 걸까요?</h2>
 <div class="vote" id="v1" data-out="v1r" data-def="손을 들고 나서 눌러 볼까요?" style="order:2"><button data-v="A팀" data-t="오! 어디서 사도 똑같으니 만들기 편하겠어요. 그런데 누가 더 싸게 따라 하면 어쩌죠? 🤔">A팀<small>전 세계에 똑같은 상품</small></button><button data-v="B팀" data-t="오! 거기서만 만날 수 있는 상품이네요. 그런데 지역마다 따로 만들면 돈은 얼마나 들까요? 💸">B팀<small>지역마다 다른 상품</small></button></div><p class="react" id="v1r" aria-live="polite" data-r></p>
 <svg style="width:1152px;height:236px;margin-top:14px;order:1" viewBox="0 0 1152 236" role="img" aria-label="똑같은 상자 네 개를 든 A팀과 모양이 모두 다른 상품 네 개를 든 B팀"><g stroke="#f3d64e" stroke-width="5"><path d="M20 210h500M632 210h500"/></g><g stroke="#10271c" stroke-width="5"><rect x="60" y="110" width="84" height="98" rx="8" fill="#b4d6a4"/><circle cx="102" cy="160" r="20" fill="#fff"/><rect x="180" y="110" width="84" height="98" rx="8" fill="#b4d6a4"/><circle cx="222" cy="160" r="20" fill="#fff"/><rect x="300" y="110" width="84" height="98" rx="8" fill="#b4d6a4"/><circle cx="342" cy="160" r="20" fill="#fff"/><rect x="420" y="110" width="84" height="98" rx="8" fill="#b4d6a4"/><circle cx="462" cy="160" r="20" fill="#fff"/></g><use href="#cup" x="650" y="106" width="120" height="104"/><use href="#tin" x="796" y="80" width="98" height="130"/><g stroke="#10271c" stroke-width="5"><path d="M930 208q-22-58 40-76 62 18 40 76z" fill="#f08a4b"/><path d="M970 132v-18" fill="none"/><path d="M1050 208v-60l34-34 34 34v60z" fill="#fff"/><path d="M1050 164h68" /></g><g fill="#fff" font-size="40" text-anchor="middle"><text x="270" y="70">A팀 “어디서나 똑같이!”</text><text x="882" y="54">B팀 “여기에만 있게!”</text></g></svg>
@@ -288,12 +336,12 @@ svg .t{fill:var(--ink)}svg .w{fill:#fff}
 </section>
 
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r>세계화가 진행될수록 지역의 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>고유성</span></button>이<br>경쟁력이 되기도 한다.<br>이것이 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>지역화</span></button> 전략이다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">보성 녹차와 다르질링 차처럼 상품의 품질·명성이 생산지의 지리적 특성에서 비롯될 때, 그 지역 이름을 상품에 표시하도록 국가가 인정하는 제도는?</h2><div class="opts" id="opts"><button><b>①</b> <span>어디서나 통하는 같은 이름과 기준을 쓰는 표준화 전략</span></button>
 <button><b>②</b> <span>원료가 어디서 왔는지만 밝히는 원산지 표시</span></button>
 <button><b>③</b> <span>수입국 시장의 수요에 맞게 상품을 바꾸는 현지화 전략</span></button>
