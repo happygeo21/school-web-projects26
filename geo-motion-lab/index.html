@@ -20,12 +20,34 @@ h2 { font-size:21px; margin:20px 0 8px; }
 .card .note { font-size:15px; font-weight:700; color:var(--old); }
 @media (min-width:900px) { .top { grid-template-columns:1fr auto; align-items:end; } .card.game { max-width:none; } }
 </style>
+<link rel="stylesheet" media="screen" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" media="screen" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+@media screen {
+.top{padding:22px 0 20px;border-bottom:1px solid var(--line);align-items:center}
+.top>div+div{display:flex;flex-wrap:wrap;gap:6px}
+.top button,.top a{font-size:14px;padding-inline:12px}
+.top h1{font:700 clamp(32px,4vw,36px)/1.4 "Gowun Batang",serif;margin-bottom:6px}
+.top p{color:#50605d;font-size:16px}
+#cards h2{display:flex;gap:10px;align-items:center;font-size:21px;margin:24px 0 12px}
+#cards h2:before{content:"";width:10px;height:10px;border-radius:50%;background:#bd7019}
+.grid{gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 4px #15211609;gap:10px}
+.card:nth-child(2) .code{background:#ffebc6;color:#77470d}
+.card:nth-child(3) .code{background:#e5eafa;color:#314777}
+.card h3{font-size:20px}.card .btn{align-self:flex-end;border-radius:24px;font-size:16px}
+.card:not(.game) .btn:before{content:"▶";margin-right:8px;font-size:12px}
+.card.game{grid-column:1/-1;background:#e6efea;border-color:#c5dcd7}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.card{transition:transform .18s}.card:hover{transform:translateY(-3px)}}
+@media(max-width:580px){.card{padding:15px;gap:7px}.facts{display:grid;grid-template-columns:78px 1fr;gap:6px}.facts dd+dt{margin:0}.facts dt{line-height:1.45;padding-top:3px}.top a,.top button{padding-inline:9px}}
+}
+</style>
 </head>
 <body>
 <main class="screen safe">
   <div class="top">
     <div><h1>지리 모션 랩</h1><p>40초 안팎의 무음 영상으로 개념 하나, 용어 하나, 시험 단골 선지 하나를 잡는다.</p></div>
-    <div><button type="button" class="primary" data-print>인쇄용 A4 1쪽 요약 시트</button> <a class="home" href="print-sheet.html">시트 미리보기</a></div>
+    <div><button type="button" class="primary" data-print>인쇄용 A4 1쪽 요약 시트</button> <a class="home" href="print-sheet.html">시트 미리보기</a> <a class="home" href="game-legend-detective.html">지도 범례 탐정</a></div>
   </div>
   <div id="cards"></div>
   <noscript>자바스크립트를 켜야 목록이 보입니다.</noscript>
