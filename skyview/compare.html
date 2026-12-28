@@ -1,23 +1,80 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>두 도시 탐구 | SkyView</title>
+<title>두 도시 탐구 | 하늘에서 읽는 지리 · SkyView</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1922;color:#f4faf9;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:1340px;margin:auto;padding:20px}header,.tools,.tabs,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.bar{justify-content:space-between}a{color:#9ce5da;text-underline-offset:4px}button,select,input{font:inherit;border:1px solid #47616c;border-radius:10px;background:#132934;color:inherit;padding:9px 13px;min-height:44px;max-width:100%;cursor:pointer}button:hover,button[aria-pressed=true]{background:#a5f0db;color:#08262a}button:disabled{opacity:.42;cursor:default}input{cursor:text}select{width:100%;margin:10px 0}.tabs{margin:20px 0 5px}.wrap{display:grid;grid-template-columns:264px 1fr;gap:24px;margin-top:14px}aside{min-width:0}aside input{width:100%}#list{max-height:69vh;overflow:auto;padding-right:5px}#list button{width:100%;text-align:left;margin:3px 0}small{font-size:14px;color:#b0c6d0}h1{font-size:clamp(21px,2.3vw,32px);line-height:1.34;margin:4px 0 14px}h2{font-size:18px;margin:0}section{min-width:0}.maps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}article{border:1px solid #39535d;border-radius:16px;overflow:hidden;background:#122834;min-width:0}article .bar,article p{padding:11px 14px;margin:0}.map{height:clamp(245px,38vh,460px);position:relative;overflow:hidden;background:#233d49;cursor:grab;touch-action:none}.map img{position:absolute;pointer-events:none;user-select:none}.map:active{cursor:grabbing}.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#a5f0db;color:#102c33;padding:2px 9px;border:2px solid white;box-shadow:0 1px 6px #0009;border-radius:24px;font-weight:bold;pointer-events:none}article+article .pin{background:#ffcb88}.scale{position:absolute;bottom:10px;left:10px;background:#000b;border-bottom:3px solid white;text-align:center;font-size:13px;pointer-events:none}.ask{border-left:4px solid #a5f0db;background:#162f3b;padding:15px;border-radius:0 12px 12px 0;margin:14px 0}.ask strong{color:#a5f0db}details{margin-top:10px;color:#c4d8df}summary{cursor:pointer}#mobile{display:none}.warn{color:#ffd898;font-size:14px;margin:0}#credit{font-size:12px;overflow-wrap:anywhere}.tools{gap:6px}.tools button{padding:6px 11px}
-@media(max-width:900px){.wrap{display:block}#list,#search{display:none}#mobile{display:block}.tabs button{font-size:14px;flex:auto;padding:7px}.tabs{gap:5px}main{padding:12px}.wrap{margin-top:0}}
+@media(max-width:900px){.wrap{display:block}#list{display:none}#mobile{display:block}.tabs button{font-size:14px;flex:auto;padding:7px}.tabs{gap:5px}main{padding:12px}.wrap{margin-top:0}}
 @media(max-width:620px){.maps{grid-template-columns:1fr;gap:8px}.map{height:205px}article .bar,article p{padding:7px 12px}.tools button{font-size:14px}article p{font-size:15px}.tabs{margin-top:12px}}
 @media print{body{background:white;color:black}aside,header,.tools,.tabs,article a{display:none}.wrap{display:block}.map{height:260px}.maps{grid-template-columns:1fr 1fr}article,.ask{background:white}small,.ask strong,details{color:black}.scale{color:white}*{print-color-adjust:exact}}
 #picture{border-color:#ffcc83;color:#ffdc9f;font-weight:700}#picture:is(:hover,[aria-pressed=true]){background:#ffcd80;color:#132934}
 .tools button{min-width:44px}.tools{margin-bottom:9px}
 .map.art{aspect-ratio:5/3;height:auto;width:100%;background:#e9edda;isolation:isolate}.paper,.paper svg{display:block;width:100%;height:100%;pointer-events:none}.keys{display:flex;gap:6px;flex-wrap:wrap;padding:9px 10px 0}.keys button{font-size:15px;font-weight:650;padding:5px 10px;border:0;color:white;background:#9c361a}.keys button+button{background:#483485}.keys button:hover{outline:2px solid white}
 #level{font-size:14px;font-variant-numeric:tabular-nums}#guide{display:block}#guide.art{color:#ffdc9f}
-</style></head><body><main><header><a id="back" href="./">← SkyView 전체 지도</a><b>두 도시 탐구</b><button id="share">수업 링크 복사</button></header>
+</style><link rel="stylesheet" media="screen" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" media="screen" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+@media screen {
+body{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}button,input,select,textarea{font-family:inherit}button,select,input:not([type=checkbox],[type=radio]),summary{min-height:44px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ring,#195b69);outline-offset:2px}
+:root{--mint:#a5f0db;--edge:#ffffff26;--ring:var(--mint);--surface:#122834}
+header{justify-content:flex-start;gap:8px 20px;border-bottom:1px solid var(--edge);padding-bottom:10px}
+header b{order:-1;font-size:22px;letter-spacing:-.03em;margin-right:auto}
+header b:before{content:"Happy GEO · SkyView";display:block;font-size:13px;color:var(--mint);letter-spacing:.04em}
+header a,.bar a:not([hidden]),summary,.brief{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-size:15px;font-weight:600}
+header a:hover,summary:hover{text-decoration:underline}
+button,input,select,.bar a{background:var(--surface);border:1px solid #41606e;border-radius:12px;font-size:15px}
+#picture{border-color:#41606e;color:inherit;background:var(--surface)}
+button[aria-pressed=true],button:hover,#list button[aria-pressed=true]{background:#1c403f;color:var(--mint);border-color:var(--mint)}
+#picture[aria-pressed=true]{background:#ffdaa1;color:#29211a;border-color:#ffdaa1}
+#picture:hover{border-color:var(--mint)}
+.tabs{gap:4px;background:#07131c;padding:4px;width:fit-content;border-radius:16px}
+.tabs button{border-color:transparent;font-weight:700}
+.tabs button[aria-pressed=true]{border-color:var(--mint)}
+#list{scroll-padding:8px;max-height:calc(100dvh - 272px);padding-right:6px}
+#code{display:inline-block;color:var(--mint);font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:#163436}
+#question{font:700 clamp(21px,2.3vw,32px)/1.38 "Gowun Batang",serif;letter-spacing:-.035em;margin:7px 0 14px}
+.tools{gap:6px}.tools button{padding:6px 14px;font-weight:650}
+#hide{order:1;margin-left:auto}#reset{order:2}#minus,#plus,#level{order:3}
+#minus{border-radius:24px 0 0 24px}#plus{border-radius:0 24px 24px 0;margin-left:-7px}
+#guide{font-size:14px;color:#c1d6dd}
+article,.ask{background:var(--surface);border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+article .bar{padding:8px 14px}article h2{display:flex;align-items:center;gap:7px;font-size:18px}
+article h2 span{display:grid;place-items:center;border-radius:50%;background:var(--mint);color:#07252a;font-size:15px;width:30px;height:30px}
+article+article h2 span{background:#ffcb88}
+.bar a{padding:0 12px;color:var(--mint)}
+article p{font-size:15px;padding:12px 14px}
+.map.art{background:#eef0de}.keys button{font-size:16px;border-radius:12px}
+.ask:focus-visible{outline:2px solid var(--mint);outline-offset:3px}.ask{padding:16px 20px}.ask strong,summary{color:var(--mint)}summary{display:list-item;line-height:44px;cursor:pointer}
+.brief{width:100%;display:none}
+@media(max-width:900px){
+ header{display:grid;grid-template-columns:1fr auto;gap:0 6px;padding:0}
+ header b{font-size:19px}header a{font-size:14px}#share{grid-column:2;grid-row:1}
+ .tabs{width:100%;margin-block:8px}.tabs button{padding-inline:5px}
+ #mobile{width:100%}#code{margin-top:9px}
+ #list{max-height:unset}
+ .brief{display:flex;justify-content:space-between;padding:0 13px;background:#1e383d;border-radius:12px;margin:8px 0;color:#ccfaee}
+ .tools button{padding:5px 10px}
+}
+@media(max-width:620px){
+ .tools{display:grid;grid-template-columns:1fr 1fr 44px 44px auto}
+ #picture{grid-column:1/3}#topo{grid-column:4/6}#hide{margin:0}
+ .tools button{padding-inline:4px;font-size:14px}#level{font-size:13px}
+ .tools:has(#sat[hidden]){grid-template-columns:1fr 1fr 44px 44px auto}
+ .tools:has(#sat[hidden]) #picture{grid-column:1/-1}
+ .tools:not(:has(#sat[hidden])){grid-template-columns:minmax(82px,1fr) minmax(62px,1fr) 54px 44px 10px}
+ #topo{grid-column:4/-1}.tools:not(:has(#sat[hidden])) #plus{grid-column:4/-1}
+ #level:empty{display:none}
+}
+}
+@media print{.brief{display:none}}
+</style>
+</head><body><main><header><a id="back" href="./">← SkyView 전체 지도</a><b>두 도시 탐구</b><a id="hubLink" href="../#subject">행복해지리 교과 자료</a><button id="share">수업 링크 복사</button></header>
 <nav class="tabs" aria-label="과목" id="tabs"></nav>
-<div class="wrap"><aside><input type="search" placeholder="도시 또는 주제 찾기" id="search" aria-label="현재 과목 검색"><div id="list"></div><select id="mobile" aria-label="탐구 주제"></select></aside>
+<div class="wrap"><aside><input type="search" placeholder="도시 또는 주제 찾기" id="search" aria-label="현재 과목 검색"><small id="result" role="status"></small><div id="list"></div><select id="mobile" aria-label="탐구 주제"></select></aside>
 <section><small id="code"></small><h1 id="question" aria-live="polite"></h1>
-<div class="tools"><button id="picture" aria-pressed="false">그림으로 보기</button><button id="sat">위성</button><button id="topo">지형</button><button id="minus" aria-label="두 지도 축소">−</button><button id="plus" aria-label="두 지도 확대">＋</button><span id="level"></span><button id="reset">중심 복귀</button><button id="hide">이름 가리기</button></div>
-<small id="guide"></small><div class="maps" id="maps"></div><p class="warn" id="warn" role="status"></p>
+<div class="tools"><button id="picture" aria-pressed="false">그림으로 보기</button><button id="sat">위성</button><button id="topo">지형도</button><button id="minus" aria-label="두 지도 축소">−</button><button id="plus" aria-label="두 지도 확대">＋</button><span id="level"></span><button id="reset">중심 복귀</button><button id="hide" aria-pressed="false">이름 숨기기</button></div>
+<small id="guide"></small><button type="button" class="brief" aria-controls="assignment" onclick="document.getElementById('assignment').focus()">둘이서 7분 · 오늘의 과제 보기 <span aria-hidden="true">↓</span></button><div class="maps" id="maps"></div><p class="warn" id="warn" role="status"></p>
 
-<div class="ask"><strong>둘이서 7분</strong><p id="task"></p>관찰 2분 · 공통점과 차이 2분 · 근거를 들어 제안 3분
+<div class="ask" id="assignment" tabindex="-1"><strong>둘이서 7분</strong><p id="task"></p>관찰 2분 · 공통점과 차이 2분 · 근거를 들어 제안 3분
 <details><summary>사진만으로 결론 내리기 전에</summary><p id="proof"></p>촬영 시기와 해상도가 다를 수 있어요. 짐작한 내용과 직접 확인한 사실을 나눠 말하세요.</details></div>
 <div class="bar"><button id="prev">← 이전 주제</button><button id="next">다음 주제 →</button></div><p id="credit"></p>
 <small>2022 개정 성취기준별 수업용 주제 요약 · 지역 위치는 Happy GEO SkyView 수록 데이터 기준</small>
@@ -27,10 +84,17 @@ const lessons=[["세지01-01", "세계화와 지역화", "싱가포르", "로테
 const $=id=>document.getElementById(id),subjects={'세지':'세계시민과 지리','도탐':'도시의 미래 탐구','한탐':'한국지리 탐구'};
 const base=location.protocol==='file:'?'https://happygeo21.github.io/school-web-projects26/skyview/':'./';
 $('back').href=base;
+if(location.protocol==='file:')$('hubLink').href=base+'../#subject';
 const route=r=>Object.keys(subjects).indexOf(r[0].slice(0,2))+1+'-'+r[0].slice(2);
 let current,group,views=[],mpp=40,topo=false,blind=false;
 function node(t,s,c){let a=document.createElement(t);a.textContent=s||'';if(c)a.className=c;return a}
-function choose(r){if(!r)return;location.hash=route(r);if(current!==r){render(r);if(innerWidth<=900)window.scrollTo(0,0)}}
+function lessonHash(r){
+ return route(r)+(blind?'&blind=1':'')+(diagram?'&view=diagram':topo?'&view=topo':'')
+}
+function syncView(){
+ if(location.protocol!=='file:')history.replaceState(null,'','#'+lessonHash(current))
+}
+function choose(r){if(!r)return;location.hash=lessonHash(r);if(current===r){$('search').value='';menu();return}render(r);if(innerWidth<=900)window.scrollTo(0,0)}
 // Teaching sketches only. Each pair uses two numbered observation points.
 const sketches=[
 ['island port town|남쪽 부두|섬 안쪽 시가지','delta docks town|하구 부두|강을 낀 시가지'],
@@ -239,7 +303,7 @@ function gestures(v){
 function mode(flag){
  if(diagram===flag)return;
  if(flag)current.mapOffsets=views.map(v=>[v.dx,v.dy]);
- diagram=flag;factor=1;draw()
+ diagram=flag;factor=1;syncView();draw()
 }
 $('picture').onclick=()=>mode(!diagram);
 
@@ -273,7 +337,7 @@ function refresh(){
 function panel(name,i){
  let tag=i?'B':'A',card=node('article'),bar=node('div','','bar'),el=node('div','','map'),link=node('a','크게 보기 ↗');
  link.href=base+'#'+cities[name][2]+'&base='+(topo?'topo':'sat');link.target='_blank';link.rel='noopener';link.hidden=blind||diagram;
- bar.append(node('h2',tag+(blind?'':' · '+name)),link);el.tabIndex=0;el.setAttribute('aria-label',tag+(diagram?' 개념도':' 지도'));card.append(bar,el,node('p',blind?'이름을 열기 전에 지형과 건물 모양을 설명하세요.':current[5+i]));$('maps').append(card);
+ let heading=node('h2');heading.append(node('span',tag),blind?'':' · '+name);bar.append(heading,link);el.tabIndex=0;el.setAttribute('aria-label',tag+(diagram?' 개념도':' 지도'));card.append(bar,el,node('p',blind?'이름을 보기 전에 지형과 건물 모양을 설명하세요.':current[5+i]));$('maps').append(card);
  const v={el,name,tag,dx:0,dy:0,x:0,y:0};views.push(v);
  if(diagram){el.classList.add('art');showPicture(v)}else if(current.mapOffsets)[v.dx,v.dy]=current.mapOffsets[i];
  gestures(v)
@@ -281,13 +345,22 @@ function panel(name,i){
 function menu(){
  $('list').replaceChildren();$('mobile').replaceChildren();let f=$('search').value.trim().toLowerCase();
  for(let r of group){let s=r[0].slice(2)+'　'+r[1],b=node('button',s);b.onclick=()=>choose(r);b.setAttribute('aria-pressed',r===current);
- if(!blind)b.append(node('div',r[2]+' · '+r[3]));if((blind?s:r.join(' ')).toLowerCase().includes(f))$('list').append(b);
- let o=node('option',s);o.selected=r===current;o.value=route(r);$('mobile').append(o)}
- if(!$('list').children.length)$('list').textContent='이 과목에서 찾지 못했습니다.'
+ if(!(blind?s:r.join(' ')).toLowerCase().includes(f))continue;
+ const pair=r[2]+' · '+r[3];
+ if(!blind)b.append(node('div',pair));
+ $('list').append(b);
+ let o=node('option',blind?s:s+' · '+pair);o.selected=r===current;o.value=route(r);$('mobile').append(o)}
+ const count=$('mobile').length;
+ $('result').textContent=f?(count?'검색 결과 '+count+'개':'이 과목에서 찾지 못했습니다.'):'';
+ $('mobile').disabled=!count;
+ if(!$('list').querySelector('[aria-pressed=true]')){
+   const hint=node('option',count?'검색한 주제를 선택하세요':'검색 결과 없음');
+   hint.disabled=true;hint.value='';$('mobile').prepend(hint);hint.selected=true
+ }
 }
 function draw(){ $('maps').replaceChildren();views=[];current.slice(2,4).forEach(panel);refresh() }
 function render(r){
- if(current===r)return;current=r;let sub=r[0].slice(0,2);group=lessons.filter(x=>x[0].startsWith(sub));$('search').value='';
+ current=r;let sub=r[0].slice(0,2);group=lessons.filter(x=>x[0].startsWith(sub));$('search').value='';
  for(let b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.sub===sub);
  $('code').textContent='[12'+r[0]+']  '+r[1];$('question').textContent=r[4];$('task').textContent=r[7];$('proof').textContent='더 필요한 자료 · '+r[8];document.querySelector('details').open=false;
  current.mapOffsets=null;factor=1;mpp=40;menu();draw();$('list').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});$('prev').disabled=r===group[0];$('next').disabled=r===group.at(-1)
@@ -295,15 +368,29 @@ function render(r){
 for(let [k,s] of Object.entries(subjects)){const b=node('button',s);b.dataset.sub=k;b.onclick=()=>choose(lessons.find(x=>x[0].startsWith(k)));$('tabs').append(b)}
 $('mobile').onchange=e=>choose(lessons.find(r=>route(r)===e.target.value));$('search').oninput=menu;
 $('prev').onclick=()=>choose(group[group.indexOf(current)-1]);$('next').onclick=()=>choose(group[group.indexOf(current)+1]);
-$('hide').onclick=()=>{blind=!blind;topo=false;$('hide').textContent=blind?'이름 보이기':'이름 가리기';$('search').value='';menu();draw()};
+function hideControls(){
+ $('hide').textContent=blind?'숨기기 끝내기':'이름 숨기기';
+ $('hide').setAttribute('aria-pressed',blind);
+ $('search').placeholder=blind?'주제 찾기':'도시 또는 주제 찾기';
+ $('search').value=''
+}
+$('hide').onclick=()=>{blind=!blind;topo=false;hideControls();syncView();menu();draw()};
 $('reset').onclick=()=>{factor=1;current.mapOffsets=null;mpp=40;draw()};
-$('sat').onclick=()=>{topo=false;refresh()};$('topo').onclick=()=>{topo=true;refresh()};
+$('sat').onclick=()=>{topo=false;syncView();refresh()};$('topo').onclick=()=>{topo=true;syncView();refresh()};
 function zoom(f){
  if(diagram){let old=factor;factor=Math.min(4,Math.max(1,old/f));for(let v of views){v.x*=factor/old;v.y*=factor/old}refresh();return}
  if((f<1&&mpp<=5)||(f>1&&mpp>=320))return;mpp*=f;views.forEach(v=>{v.dx/=f;v.dy/=f});refresh()}
 $('plus').onclick=()=>zoom(.5);$('minus').onclick=()=>zoom(2);
-$('share').hidden=location.protocol==='file:';$('share').onclick=async()=>{const u=location.href.split('#')[0]+'#'+route(current);try{await navigator.clipboard.writeText(u);$('warn').textContent='수업 링크를 복사했습니다.'}catch{prompt('복사할 주소',u)}};
-function openTheme(){render(lessons.find(x=>route(x)===location.hash.slice(1))||lessons[0])}
+$('share').hidden=location.protocol==='file:';$('share').onclick=async()=>{const u=location.href.split('#')[0]+'#'+lessonHash(current);try{await navigator.clipboard.writeText(u);$('warn').textContent=blind?'이름을 숨긴 수업 링크를 복사했습니다.':'수업 링크를 복사했습니다.'}catch{prompt('복사할 주소',u)}};
+function openTheme(){
+ const [id,...options]=location.hash.slice(1).split('&');
+ const params=new URLSearchParams(options.join('&'));
+ const lesson=lessons.find(x=>route(x)===id)||lessons[0];
+ const hidden=params.has('blind'), picture=params.get('view')==='diagram';
+ const terrain=!hidden&&params.get('view')==='topo';
+ if(current===lesson&&hidden===blind&&picture===diagram&&(picture||terrain===topo))return;
+ blind=hidden;diagram=picture;topo=terrain;hideControls();
+ render(lesson)
+}
 window.onhashchange=openTheme;openTheme();let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(refresh,180)}
 </script></body></html>
-
