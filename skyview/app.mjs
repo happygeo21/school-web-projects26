@@ -585,7 +585,7 @@ function applyPreset (id) {
   if (spec.view) setView(spec.view);
   if (spec.base) setBase(spec.base, { byUser: false });
   refresh(); koreaSettings(); renderPresetBar();
-  if (m.st.id && !m.order().includes(m.st.id)) select(''); else { drawMarkers(); renderCard(); writeUrl(); }
+  if (m.st.id && !m.order().includes(m.st.id)) select(''); else { drawMarkers(); renderCard(); writeUrl(); if (S.mode === 'world') fly(false); }   /* 세계는 남은 도시 전체가 화면에 들어오게 다시 맞춘다 */
   toast(`${p.icon} ${p.label} 프리셋을 켰어요.`);
 }
 
