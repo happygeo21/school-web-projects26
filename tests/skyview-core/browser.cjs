@@ -52,6 +52,58 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     for (const p of pages) await p.context().close();
   }
 
+  /* 기준표는 위도, 경도 순서이고 좌표가 빈 줄은 교사 대조 전이라 도시 중심에 머물러야 한다.
+     코드 안의 값이 아니라 실제로 놓인 지도 타일에서 화면 한가운데 좌표를 되짚어 읽는다 */
+  const starts = fs.readFileSync(path.join(__dirname, 'compare-starts.csv'), 'utf8').trim().split(/\r?\n/).slice(1).map(l => l.split(','));
+  const seen = p => p.evaluate(() => [...document.querySelectorAll('#maps article')].map((card, i) => {
+    const el = card.querySelector('.map'), im = el.querySelector('img'), [z, y, x] = im.src.match(/tile\/(\d+)\/(\d+)\/(\d+)/).slice(1).map(Number);
+    const name = card.querySelector('h2').textContent.split(' · ')[1], n = 2 ** z, lat0 = views[i].at?.[1] ?? cities[name][1];
+    const size = 40075016.7 * Math.cos(lat0 * Math.PI / 180) / n / mpp;
+    const X = x + (el.clientWidth / 2 - parseFloat(im.style.left)) / size, Y = y + (el.clientHeight / 2 - parseFloat(im.style.top)) / size;
+    return { name, z, lng: X / n * 360 - 180, lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * Y / n))) * 180 / Math.PI,
+      scale: el.querySelector('.scale').textContent, city: cities[name].slice(0, 2), link: card.querySelector('a').getAttribute('href') };
+  }));
+  const off = (v, lat, lng, m) => Math.hypot((v.lat - lat) * 110950, (v.lng - lng) * 111320 * Math.cos(lat * Math.PI / 180)) / m;
+  const bar = m => m >= 20 ? m / 20 + ' km' : m * 50 + ' m';
+  const topics = [...new Set(starts.map(r => r[0]))];
+  const goTopic = (p, id) => p.evaluate(id => { location.hash = id; return new Promise(ok => setTimeout(ok, 30)); }, id);
+
+  for (const size of [[390, 844], [1440, 900]]) await check(size[0] + 'px 두 도시 탐구: 40개 주제가 위치표의 자리와 축척으로 열린다', async o => {
+    assert.equal(starts.length, 80); assert.equal(topics.length, 40);
+    const p = await o(APP + 'compare.html', { size, touch: size[0] <= 900 }), wrong = [];
+    for (const id of topics) {
+      await goTopic(p, id);
+      const got = await seen(p), want = starts.filter(r => r[0] === id);
+      want.forEach(([, city, lat, lng, m], i) => {
+        const v = got[i], at = lat ? [+lat, +lng] : [v.city[1], v.city[0]], d = off(v, ...at, +m);
+        if (v.name !== city || v.scale !== bar(+m) || d > 3) wrong.push([id, city, v.name, v.scale, Math.round(d) + 'px'].join(' '));
+      });
+    }
+    assert.deepEqual(wrong, [], '위치표와 다른 곳');
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '가로 넘침');
+  });
+  await check('두 도시 탐구: 옮기고 확대한 뒤 [중심 복귀]를 누르면 그 주제의 첫 화면으로 돌아온다', async o => {
+    const p = await o(APP + 'compare.html#1-02-04', { size: [1440, 900] }), want = starts.filter(r => r[0] === '1-02-04');
+    await p.focus('#maps .map'); await p.keyboard.press('ArrowRight'); await p.click('#minus');
+    assert.equal((await seen(p))[0].scale, bar(10));
+    await p.click('#reset');
+    (await seen(p)).forEach((v, i) => { assert.equal(v.scale, bar(5)); assert(off(v, +want[i][2], +want[i][3], 5) <= 3, v.name); });
+  });
+  await check('두 도시 탐구: 같은 도시도 주제마다 자리가 다르고, [크게 보기]와 도시 좌표는 그대로다', async o => {
+    const p = await o(APP + 'compare.html#1-02-04', { size: [1440, 900] }), a = (await seen(p))[0];
+    await goTopic(p, '3-02-01'); const b = (await seen(p))[1];
+    assert.equal(a.name, '전주시'); assert.equal(b.name, '전주시');
+    assert(off(a, b.lat, b.lng, 5) > 50, '두 주제가 같은 자리로 열림');
+    assert.deepEqual(a.city, b.city); assert.equal(a.link, b.link);
+  });
+  await check('두 도시 탐구: 국내 지형도는 가까이 열려도 빈 타일을 부르지 않는다', async o => {
+    const p = await o(APP + 'compare.html#1-02-04', { size: [1440, 900] });
+    await p.click('#topo'); const [jeonju, rio] = await seen(p);
+    assert(jeonju.z <= 13, '전주 지형도 z' + jeonju.z); assert(rio.z > 13, '리우 지형도 z' + rio.z);
+    assert(off(jeonju, 35.815657, 127.149796, 5) <= 3);
+    await p.click('#sat'); assert((await seen(p))[0].z > 13, '위성은 원래 해상도');
+  });
+
   for (const size of [[390, 844], [820, 1180], [1366, 850]]) await check(size[0] + 'px 허브 검색 → 두 도시 탐구 → 숨김 링크 재열기', async o => {
     const p = await o('#subject', { size, touch: size[0] <= 900,
       route: page => page.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: '' })) });
