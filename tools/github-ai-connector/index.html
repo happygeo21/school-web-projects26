@@ -16,29 +16,56 @@ button.secondary{background:#eaf0f5;color:#223e5b;margin-top:8px}
 .muted{font-size:13px;color:#697989}.warn{border-left:3px solid #b78235;padding:8px 13px;background:#fff9ec}
 #results{display:none}#fallback{display:none}
 @media(max-width:720px){.row{flex-direction:column}.grid{grid-template-columns:1fr}.wrap{padding:18px 12px}.box{padding:18px}}
-</style></head><body><main class="wrap">
+</style><link rel="stylesheet" media="screen" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" media="screen" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+@media screen {
+body{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}button,input,select,textarea{font-family:inherit}button,select,input:not([type=checkbox],[type=radio]),summary{min-height:44px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ring,#195b69);outline-offset:2px}
+:root{background:#f4f6f8;--ring:#1f4e79}
+.wrap{padding-bottom:94px;word-break:keep-all;overflow-wrap:anywhere}
+header{border-color:#1f4e79}header small{letter-spacing:.08em;font-size:12px;color:#46647c}
+h1{font:700 clamp(32px,4vw,40px)/1.27 "Gowun Batang",serif;letter-spacing:-.045em}
+.box{border-radius:14px;box-shadow:0 3px 12px #182e4007}
+h2{display:flex;align-items:center;gap:10px;letter-spacing:-.03em}
+h2 span{display:grid;place-items:center;background:#dff1ef;color:#185758;border-radius:10px;width:36px;height:36px;font-size:16px}
+input,button,.code,.warn{border-radius:12px}
+button{background:#1f4e79;font-weight:650}button:hover{filter:brightness(.92)}
+.code{font-size:14px;line-height:1.65}
+.links a,.examples a{min-height:44px;min-width:44px;display:inline-flex;align-items:center}
+a{color:#18557d;text-underline-offset:3px}a:hover{color:#126157}
+.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px}
+.examples>div{min-width:0;padding:16px;border:1px solid #dce3ea;border-radius:12px;background:#f8fafb}
+.examples h3{margin:0}.muted{color:#546778}
+.placeholder{padding:14px 24px;background:transparent;border-style:dashed;box-shadow:none}
+.placeholder h2{font-size:17px;margin:0;color:#486175}
+#results[style*="block"]+.placeholder{display:none}
+@media(max-width:720px){.examples{grid-template-columns:1fr}.box{padding:16px}.examples>div{padding:13px}}
+}
+</style>
+</head><body><main class="wrap">
 <header><small>TEACHER'S AI TOOL HUB · GITHUB / CODEX / CHATGPT</small><h1>GitHub → AI 도구 연결 도우미</h1>
 <p>공개 GitHub 저장소의 파일 구조를 분석하고 환경별 설치 방법을 안내합니다. 분석과 설치는 별개의 단계입니다.</p></header>
-<section class="box"><h2>01. 저장소 주소 입력</h2><div class="row">
+<section class="box"><h2><span>1</span>저장소 주소 입력</h2><div class="row">
 <input id="url" aria-label="GitHub 저장소 URL" value="https://github.com/Canine89/hwpxskill">
 <button id="analyze">저장소 분석</button></div><p id="status" role="status">공개 저장소만 조회합니다. 토큰·비밀번호를 입력하지 마세요.</p>
 <div id="fallback" class="warn"><strong>API 연결 실패</strong><p>네트워크, CORS, 확장 프로그램, GitHub API 호출 제한을 확인하세요. 저장소 자체가 고장 났다는 뜻은 아닙니다.</p>
 <div class="links"><a id="repoLink" target="_blank" rel="noopener">GitHub 저장소 열기</a><a id="apiLink" target="_blank" rel="noopener">API 응답 확인</a></div></div></section>
-<section class="box" id="results"><h2>02. 분석 결과</h2><h3 id="name"></h3><p id="kind"></p><p id="files"></p><div id="more" class="links"></div>
+<section class="box" id="results"><h2><span>2</span>분석 결과</h2><h3 id="name"></h3><p id="kind"></p><p id="files"></p><div id="more" class="links"></div>
 <div class="grid"><section><h3>Codex 프로젝트 스킬 설치 명령</h3><div id="project" class="code"></div><button class="secondary" data-copy="project">복사</button></section>
 <section><h3>Codex 전역 스킬 설치 명령</h3><div id="global" class="code"></div><button class="secondary" data-copy="global">복사</button></section></div>
 <h3>ChatGPT에 요청할 문장</h3><div id="prompt" class="code"></div><button class="secondary" data-copy="prompt">복사</button>
 <p class="warn">이 페이지는 읽기 전용이며, 사용자의 PC나 ChatGPT 계정에 설치하지 않습니다. 실행 전에 README·스크립트·의존성을 검토하세요.</p></section>
-<section class="box"><h2>03. 오늘 확인한 도구</h2><h3>HWPX Skill</h3>
+<div class="box placeholder"><h2><span>2</span>분석 결과</h2></div>
+<section class="box"><h2><span>3</span>오늘 확인한 도구</h2><div class="examples"><div><h3>HWPX Skill</h3>
 <p><a href="https://github.com/Canine89/hwpxskill" target="_blank" rel="noopener">Canine89/hwpxskill</a> · 문서 양식 보존 편집, 내용 추출, 검증용 Python 기반 Agent Skill</p>
-<h3>OpenSlide</h3><p><a href="https://open-slide.dev/docs" target="_blank" rel="noopener">공식 문서</a> · <a href="https://aimatters.co.kr/ai-tool/54001/" target="_blank" rel="noopener">참고 기사</a></p>
+</div><div><h3>OpenSlide</h3><p><a href="https://open-slide.dev/docs" target="_blank" rel="noopener">공식 문서</a> · <a href="https://aimatters.co.kr/ai-tool/54001/" target="_blank" rel="noopener">참고 기사</a></p>
 <div id="openSlideCmd" class="code">node --version
 npm --version
 npx @open-slide/cli init my-deck
 cd my-deck
 npm run dev</div><button class="secondary" data-copy="openSlideCmd">명령어 복사</button>
-<p class="muted">OpenSlide는 SKILL.md 복사형이 아닌 Node.js 프로젝트 초기화 방식입니다. 생성 전 작업 폴더와 라이선스를 확인하세요.</p></section>
-<section class="box"><h2>04. 운영 원칙</h2>
+<p class="muted">OpenSlide는 SKILL.md 복사형이 아닌 Node.js 프로젝트 초기화 방식입니다. 생성 전 작업 폴더와 라이선스를 확인하세요.</p></div></div></section>
+<section class="box"><h2><span>4</span>운영 원칙</h2>
 <p><b>ChatGPT</b> — 저장소 분석과 작업 지침 활용 · <b>Codex</b> — 로컬 Agent Skill 설치 및 실행 · <b>GitHub Pages</b> — 공개 웹앱 배포. GitHub Fork는 실제 설치와 다릅니다.</p></section>
 <p class="muted">관리 기준일: 2026-10-19 (Asia/Seoul). 정확한 변경 시각은 GitHub 파일 커밋 기록을 기준으로 확인하세요.</p>
 </main><script>
