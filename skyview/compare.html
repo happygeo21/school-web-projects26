@@ -70,6 +70,7 @@ article p{font-size:15px;padding:12px 14px}
 <style id="earth-css">
 @media screen{
 [hidden]{display:none!important}
+body.emopen{overflow:hidden}
 #earth{min-width:0}
 .eintro{margin:14px 0 4px;display:flex;flex-direction:column;gap:8px}
 .ebadge{display:inline-block;align-self:flex-start;color:var(--mint);font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:#163436}
@@ -78,21 +79,35 @@ article p{font-size:15px;padding:12px 14px}
 .eswitch{display:inline-flex;gap:4px;background:#07131c;padding:4px;border-radius:16px;width:fit-content;margin-top:2px}
 .eswitch button{border-color:transparent;font-weight:700}
 .eswitch button[aria-pressed=true]{border-color:var(--mint)}
-.ecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
-.ecard{background:var(--surface);border:1px solid var(--edge);border-radius:16px;overflow:hidden;min-width:0}
+.ecats{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 2px}
+.ecats button{font-size:13px;padding:5px 10px;min-height:40px;font-weight:650;border-radius:999px}
+.ecats button .ecnt{display:inline-block;margin-left:3px;font-size:11.5px;font-weight:800;color:var(--mint);background:#0a2a2c;border-radius:999px;padding:0 6px;min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+.ecats button[aria-pressed=true] .ecnt{background:#08262a;color:#eafff9}
+.enote{margin:2px 0 6px;color:#9fc0c8;font-size:12.5px}
+.ecards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.ecard{background:var(--surface);border:1px solid var(--edge);border-radius:14px;overflow:hidden;min-width:0;cursor:pointer}
+.ecard:hover{border-color:#5b8c95}
 .shot{aspect-ratio:16/10;position:relative;overflow:hidden;background:#0d232e}
 .mosaic{position:absolute;width:768px;height:768px;left:50%;top:50%;pointer-events:none}
 .mosaic img{position:absolute;width:256px;height:256px;max-width:none;user-select:none}
-.etext{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
-.ewhere{font-size:12.5px;color:#9fb8c2;font-weight:600}
-.etext h2{font-size:19px;line-height:1.3;margin:0}
+.ecat{position:absolute;left:5px;top:5px;z-index:2;font-size:11px;font-weight:700;line-height:1.3;color:#eafff9;background:#03141cd9;border:1px solid #ffffff38;border-radius:7px;padding:2px 6px;pointer-events:none}
+.ethumbs{position:absolute;right:4px;bottom:4px;z-index:3;display:flex;gap:3px}
+.ethumbs button{min-height:0;min-width:0;width:30px;height:30px;padding:0;border-radius:9px;border:1px solid #ffffff66;background:#03141ce0;color:#f2fffb;font-size:16px;font-weight:800;line-height:1;cursor:pointer}
+.ethumbs button:hover:not(:disabled){background:#1c403f;border-color:var(--mint)}
+.ethumbs button:disabled{opacity:.32;cursor:default}
+.etext{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px}
+.ewhere{font-size:11.5px;color:#9fb8c2;font-weight:600;line-height:1.3}
+.etext h2{font-size:15px;line-height:1.3;margin:0}
+.etitle{display:block;width:100%;text-align:left;min-height:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.etitle:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:4px}
 .eq{font:700 17px/1.45 "Gowun Batang",serif;color:#eaf6f3;margin:0}
 .ep{font-size:14.5px;line-height:1.55;color:#c9d8de;margin:0}
-.ecard .etext .eq,.ecard .etext .ep{padding:0}
+.ecard .etext .eq{font:650 13px/1.42 "Gowun Batang",serif;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ekey{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
 .ekey span{font-size:12.5px;font-weight:650;color:#ccfaee;background:#163436;border:1px solid #2b4c51;border-radius:8px;padding:2px 8px;word-break:keep-all}
 .ekey span.sub{color:#ffe1ad;background:#3a2c17;border-color:#5b4520}
-.echips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.ekey .ecat2{color:#eafff9;background:#1a3040;border-color:#4b6b7a}
+.echips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
 .echips button{font-size:14px;padding:6px 12px;min-height:44px;font-weight:650}
 .etime{display:grid;grid-template-columns:minmax(0,760px) minmax(250px,1fr);gap:18px;align-items:start;margin-top:12px}
 .eslider{min-width:0}
@@ -112,18 +127,51 @@ article p{font-size:15px;padding:12px 14px}
 .etinfo .ep{margin:0 0 10px}
 #eTDates{display:block;margin-top:8px;font-size:12px;line-height:1.5;color:#9fb8c2}
 #eCredit{display:block;margin-top:14px;font-size:12px;color:#8fa8b3;line-height:1.5}
+.emodal{position:fixed;inset:0;z-index:90;background:#02090fe8;display:grid;place-items:center;padding:12px}
+.empanel{position:relative;width:min(1060px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#0c1f28;border:1px solid #47616c;border-radius:18px;padding:12px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);grid-template-areas:"view text" "bar text";gap:8px 14px;box-shadow:0 18px 50px #000b}
+.emclose{position:absolute;top:10px;right:10px;z-index:5;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:26px;line-height:1;font-weight:700;background:#0a232d;border:1px solid #5d808c;color:#eafff9}
+.emview{grid-area:view;position:relative;height:min(62vh,560px);border-radius:14px;overflow:hidden;background:#081820;border:1px solid var(--edge);touch-action:none;cursor:grab;user-select:none}
+.emview.grabbing{cursor:grabbing}
+.emview:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.emtiles{position:absolute;inset:0;pointer-events:none}
+.emtiles img{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.emzoom{position:absolute;left:10px;top:10px;z-index:2;font-size:12.5px;font-weight:800;background:#000b;border:1px solid #ffffff44;border-radius:999px;padding:3px 9px;color:#eafff9;pointer-events:none;font-variant-numeric:tabular-nums}
+.emhint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:2;font-size:11.5px;color:#e8f7f4;background:#000a;padding:2px 9px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.emwarn{display:block;margin-top:4px;color:#ffd898;font-size:12.5px;min-height:1em}
+.embar{grid-area:bar;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.embar button{min-height:40px;padding:6px 12px;font-weight:700;font-size:14px}
+.emcount{margin-left:auto;font-size:12.5px;color:#9fc0c8;font-variant-numeric:tabular-nums}
+.emtext{grid-area:text;min-width:0;padding-right:44px}
+.emtext h2{font-size:21px;line-height:1.3;margin:2px 0 6px}
+.emtext .eq{font-size:16px;margin:8px 0}
+.emtext .ep{font-size:14px;line-height:1.6;margin:0 0 6px}
+@media(max-width:1100px){.ecards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){
  .etime{grid-template-columns:1fr}
  .cmp{max-width:760px}
 }
+@media(max-width:760px){
+ .emodal{padding:8px}
+ .empanel{grid-template-columns:1fr;grid-template-areas:"view" "bar" "text";max-height:calc(100dvh - 16px);padding:10px;gap:7px}
+ .emview{height:min(46vh,360px)}
+ .emtext{padding-right:0}
+ .emclose{top:6px;right:6px;background:#03141ce6}
+ .embar button{min-height:44px;font-size:13px;padding:4px 8px}
+ .emhint{font-size:10.5px}
+}
+@media(max-width:700px){
+ .ecards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ecats button{min-height:44px}
+ .etext{padding:7px 9px 9px}
+ .etext h2{font-size:14px}
+ .ecard .etext .eq{font-size:12.5px}
+ .ethumbs button{width:32px;height:32px;font-size:17px}
+}
 @media(max-width:620px){
- .ecards{grid-template-columns:1fr}
- .etext{padding:10px 12px 12px}
- .etext h2{font-size:18px}
- .ecard .shot{aspect-ratio:4/3}
  .cmp{max-width:none;aspect-ratio:4/3}
  .etinfo{padding:12px 14px}
 }
+@media(max-width:340px){.ecards{grid-template-columns:1fr}}
 }
 </style>
 </head><body><main><header><a id="back" href="./">← SkyView 전체 지도</a><b>두 도시 탐구</b><a id="hubLink" href="../#subject">행복해지리 교과 자료</a><button id="share">수업 링크 복사</button></header>
@@ -141,8 +189,13 @@ article p{font-size:15px;padding:12px 14px}
 <div id="earth" hidden>
 <div class="eintro"><span class="ebadge">신기한 지구</span><h1 id="eTitle"></h1><p id="eGuide"></p>
 <div class="eswitch" role="group" aria-label="신기한 지구 보기"><button type="button" id="eSpotsBtn" aria-pressed="true">위성 명소</button><button type="button" id="eTimeBtn" aria-pressed="false">과거 ↔ 현재</button></div></div>
-<div id="eSpotsView"><div class="ecards" id="eCards"></div></div>
+<div id="eSpotsView">
+<div class="ecats" id="eCats" role="group" aria-label="위성 명소 주제 분류"></div>
+<small class="enote" id="eCatsNote" role="status"></small>
+<div class="ecards" id="eCards"></div>
+</div>
 <div id="eTimeView" hidden>
+<div class="ecats" id="eTCats" role="group" aria-label="과거와 현재 주제 분류"></div>
 <div class="echips" id="eChips" role="group" aria-label="과거와 현재를 비교할 장소"></div>
 <div class="etime">
 <div class="eslider">
@@ -160,7 +213,33 @@ article p{font-size:15px;padding:12px 14px}
 </div>
 </div>
 <p class="warn" id="eWarn" role="status"></p>
-<small id="eCredit">위성 사진: Powered by Esri · World Imagery (위성 명소) · World Imagery Wayback (과거 ↔ 현재). 판 날짜는 공개일이며 실제 촬영일은 더 이를 수 있습니다.</small>
+<small id="eCredit">위성 사진: Powered by Esri · World Imagery (위성 명소) · World Imagery Wayback (과거 ↔ 현재). 확대 보기는 World Imagery 타일을 한 단계씩 더 불러옵니다. 판 날짜는 공개일이며 실제 촬영일은 더 이를 수 있습니다.</small>
+<div class="emodal" id="eModal" hidden role="dialog" aria-modal="true" aria-labelledby="eMName">
+ <div class="empanel" id="eMPanel">
+  <button type="button" class="emclose" id="eMClose" aria-label="확대 보기 닫기">×</button>
+  <div class="emview" id="eMView" tabindex="0" aria-label="위성 사진 확대 보기 · 휠이나 두 손가락으로 확대하고 끌어서 이동">
+   <div class="emtiles" id="eMTiles"></div>
+   <span class="emzoom" id="eMZoom"></span>
+   <span class="emhint" aria-hidden="true">휠·핀치로 확대 · 끌어서 이동 · 두 번 탭하면 확대</span>
+  </div>
+  <div class="embar">
+   <button type="button" id="eMOut" aria-label="사진 축소">−</button>
+   <button type="button" id="eMIn" aria-label="사진 확대">＋</button>
+   <button type="button" id="eMReset">원래 크기</button>
+   <span class="emcount" id="eMCount" aria-live="polite"></span>
+   <button type="button" id="eMPrev" aria-label="이전 명소">← 이전</button>
+   <button type="button" id="eMNext" aria-label="다음 명소">다음 →</button>
+  </div>
+  <div class="emtext">
+   <small class="ewhere" id="eMWhere"></small>
+   <h2 id="eMName"></h2>
+   <p class="eq" id="eMQ"></p>
+   <p class="ep" id="eMPoint"></p>
+   <div class="ekey" id="eMKeys"></div>
+   <small class="emwarn" id="eMWarn" role="status"></small>
+  </div>
+ </div>
+</div>
 </div>
 </main>
 <script>
@@ -476,150 +555,235 @@ $('share').hidden=location.protocol==='file:';$('share').onclick=async()=>{const
    - 현재 판 10842(2026-05-28)는 2026년 공개 판 중 기존·신규 모든 곳의 타일을 직접(리디렉션 없이) 제공하는 가장 최근 판입니다.
      신규 6곳(동탄2신도시·에코델타시티·영종국제도시·빛가람 혁신도시·루사일·팜 제벨알리)도 판 10842에서 301 리디렉션 없이 200 응답하는 곳만 골랐습니다. */
 const AMAZING=[
- {name:'팜 주메이라',where:'아랍에미리트 두바이',lat:25.1145,lng:55.1390,z:13,
+ {name:'팜 주메이라',where:'아랍에미리트 두바이',lat:25.1145,lng:55.1390,z:13,cat:'해안·인공섬',
   q:'바다와 육지의 경계가 왜 이렇게 인공적일까?',
   point:'바다 밑 모래를 퍼올려 야자나무 모양으로 메워 만든 인공섬. 바깥의 초승달 방파제가 파도를 막아 줍니다.',
   keys:['인공 해안','매립','관광 개발'],subj:'세지02-02 지형의 이용과 보전'},
- {name:'사하라의 눈',where:'모리타니 아드라르 고원',lat:21.124,lng:-11.402,z:12,
+ {name:'사하라의 눈',where:'모리타니 아드라르 고원',lat:21.124,lng:-11.402,z:12,cat:'지형·하천',
   q:'동심원 무늬는 어떤 힘이 만든 것일까?',
   point:'지름 약 40km. 솟아오른 지층 돔이 바람과 물에 깎여, 단단한 암석층만 원형 능선으로 남았어요.',
   keys:['돔 구조','차별 침식','지층'],subj:'세지02-02 지형의 이용과 보전'},
- {name:'와디 아시르한 원형 농장',where:'사우디아라비아 북서부',lat:30.2,lng:38.2,z:11,
+ {name:'와디 아시르한 원형 농장',where:'사우디아라비아 북서부',lat:30.2,lng:38.2,z:11,cat:'사막·농업',
   q:'사막 한가운데서 농사에 쓰는 물은 어디서 왔을까?',
   point:'지하 깊은 대수층의 물을 뽑아 중심축으로 돌려 뿌리는 원형 농지. 원 하나의 지름이 약 1km예요.',
   keys:['관개 농업','지하수','사막'],subj:'세지03-02 식량의 생산과 이동'},
- {name:'노르트오스트폴더',where:'네덜란드 플레볼란트주',lat:52.72,lng:5.72,z:13,
+ {name:'노르트오스트폴더',where:'네덜란드 플레볼란트주',lat:52.72,lng:5.72,z:13,cat:'해안·인공섬',
   q:'바다였던 땅은 원래 어떤 모습이었을까?',
   point:'제방으로 바다를 막고 물을 빼내 만든 간척지(폴더). 반듯한 격자 모양 농지와 마을이 규칙적으로 들어섰어요.',
   keys:['간척','폴더','해수면 상승'],subj:'세지02-02 지형의 이용과 보전'},
- {name:'그랜드캐니언',where:'미국 애리조나주',lat:36.10,lng:-112.11,z:11,
+ {name:'그랜드캐니언',where:'미국 애리조나주',lat:36.10,lng:-112.11,z:11,cat:'지형·하천',
   q:'협곡 벽의 줄무늬는 무엇을 기록하고 있을까?',
   point:'콜로라도강이 오랜 시간 지층을 깎아 만든 거대한 협곡. 위에서 보면 퇴적암 지층이 층층이 드러나요.',
   keys:['하천 침식','퇴적암','세계유산'],subj:'세지02-02 지형의 이용과 보전'},
- {name:'바아 환초',where:'몰디브',lat:5.18,lng:73.00,z:11,
+ {name:'바아 환초',where:'몰디브',lat:5.18,lng:73.00,z:11,cat:'바다·산호',
   q:'고리 안쪽 바다와 바깥 바다의 깊이는 어떻게 다를까?',
   point:'산호초가 고리 모양으로 자라 만든 환초. 바다 위에 낮게 놓여 있어 해수면이 오르면 가장 먼저 영향받아요.',
   keys:['환초','산호초','해수면 상승'],subj:'세지04-02 환경 문제의 이동'},
- {name:'이구아수 폭포',where:'브라질·아르헨티나 국경',lat:-25.6885,lng:-54.4385,z:14,
+ {name:'이구아수 폭포',where:'브라질·아르헨티나 국경',lat:-25.6885,lng:-54.4385,z:14,cat:'지형·하천',
   q:'폭포를 사이에 두고 두 나라는 무엇을 공유할까?',
   point:'이과수강이 절벽으로 쏟아지는 대형 폭포. 강을 경계로 브라질과 아르헨티나가 마주 보고 있어요.',
   keys:['폭포','하천 침식','국경'],subj:'세지04-03 갈등과 평화'},
- {name:'베네치아',where:'이탈리아',lat:45.434,lng:12.338,z:13,
+ {name:'베네치아',where:'이탈리아',lat:45.434,lng:12.338,z:13,cat:'도시·공항',
   q:'물길 위의 도시는 물이 오르면 어떻게 될까?',
   point:'석호 위 100여 개의 작은 섬이 다리로 이어진 도시. 운하가 골목 역할을 하고 배가 주요 교통수단이에요.',
   keys:['석호 도시','운하','해수면 상승'],subj:'도탐03-01 도시 환경과 재난'},
- {name:'나일 삼각주',where:'이집트 나일강 하구',lat:30.95,lng:31.10,z:8,
+ {name:'나일 삼각주',where:'이집트 나일강 하구',lat:30.95,lng:31.10,z:8,cat:'사막·농업',
   q:'사막과 바다 사이에 왜 초록색 부채꼴이 펼쳐져 있을까?',
   point:'나일강이 상류의 흙을 실어 와 쌓은 삼각주. 강물이 여러 갈래로 갈라지며 비옥한 농지가 부채꼴로 퍼졌고, 이집트 인구의 대부분이 이 초록 띠와 강둑에 모여 살아요.',
   keys:['삼각주','농업','인구 집중'],subj:'세지02-01 기후와 생활'},
- {name:'아타카마 리튬 염전',where:'칠레 아타카마 사막',lat:-23.470,lng:-68.325,z:14,
+ {name:'아타카마 리튬 염전',where:'칠레 아타카마 사막',lat:-23.470,lng:-68.325,z:14,cat:'사막·농업',
   q:'사막 한가운데 청록색 네모들은 무엇을 만들려고 만든 걸까?',
   point:'전기차 배터리 원료인 리튬을 얻으려고 염호의 소금물을 얕은 연못에 옮겨 말리는 곳. 증발이 진행되며 흰색, 청록색, 연두색으로 색이 달라지고, 물과 염호 생태계가 줄어드는 문제도 함께 생겨요.',
   keys:['리튬','증발지','배터리 광물'],subj:'세지04-01 에너지 공급망'},
- {name:'그레이트 배리어 리프',where:'호주 퀸즐랜드주 앞바다',lat:-19.78,lng:149.22,z:13,
+ {name:'그레이트 배리어 리프',where:'호주 퀸즐랜드주 앞바다',lat:-19.78,lng:149.22,z:13,cat:'바다·산호',
   q:'바다 위에 떠 있는 청록색 무늬는 무엇이 만든 걸까?',
   point:'산호가 수천 년 동안 쌓여 만든 세계에서 가장 큰 산호초 군락. 산호와 공생하는 작은 조류 덕분에 초록빛이 돌고, 바다가 뜨거워지면 하얗게 죽는 백화 현상이 생겨요.',
   keys:['산호초','백화 현상','세계유산'],subj:'세지04-02 환경 문제의 이동'},
- {name:'순다르반스 맹그로브',where:'방글라데시 남부 해안',lat:22.0,lng:89.4,z:11,
+ {name:'순다르반스 맹그로브',where:'방글라데시 남부 해안',lat:22.0,lng:89.4,z:11,cat:'바다·산호',
   q:'바다와 맞닿은 초록 숲은 왜 물길이 수없이 갈라져 있을까?',
   point:'갠지스강과 브라마푸트라강이 바다로 들어가며 쌓은 거대한 삼각주에 핀 세계 최대 맹그로브 숲. 조수가 드나드는 뿌리 숲이 파도와 사이클론을 막아 주지만, 양식장과 벌목으로 날로 줄고 있어요.',
   keys:['맹그로브','삼각주','갯벌 보전'],subj:'세지02-02 지형의 이용과 보전'},
- {name:'간사이 국제공항',where:'일본 오사카만',lat:34.432,lng:135.24,z:14,
+ {name:'간사이 국제공항',where:'일본 오사카만',lat:34.432,lng:135.24,z:14,cat:'도시·공항',
   q:'바다 한가운데 공항을 만든 까닭은 무엇일까?',
   point:'24시간 비행기 소음으로 주민 피해를 줄이려고 바다를 메워 인공섬에 세운 공항. 모래와 흙이 가라앉아 섬 전체를 여러 차례 들어 올리는 보강 공사도 이어지고 있어요.',
   keys:['인공섬','공항','소음'],subj:'세지02-02 지형의 이용과 보전'},
- {name:'배링거 운석 구덩이',where:'미국 애리조나주',lat:35.022,lng:-111.020,z:14,
+ {name:'배링거 운석 구덩이',where:'미국 애리조나주',lat:35.022,lng:-111.020,z:14,cat:'지형·하천',
   q:'사막에 뚫린 거대한 동그란 구멍은 어떻게 생겼을까?',
   point:'약 5만 년 전 지름 50m 안팎의 운석이 부딪쳐 파인 충돌 구덩이. 지름 약 1.2km, 깊이 약 170m의 원형 움푹함이 오랜 세월이 지나도 그대로 남아 있어요.',
   keys:['운석 충돌','분화구','지형'],subj:'세지02-02 지형의 이용과 보전'},
- {name:'모압 칼륨 염전',where:'미국 유타주 콜로라도강변',lat:38.4845,lng:-109.6835,z:14,
+ {name:'모압 칼륨 염전',where:'미국 유타주 콜로라도강변',lat:38.4845,lng:-109.6835,z:14,cat:'사막·농업',
   q:'붉은 사막과 강 사이에 그려진 무지갯빛 연못은 무엇일까?',
   point:'비료 원료인 칼륨을 얻으려고 콜로라도강 물로 소금기를 뽑아 만든 증발 연못. 물빛이 잘 흡수되도록 파란 염료를 넣고, 증발 단계에 따라 파랑·분홍·흰색으로 색이 바뀌어요.',
   keys:['증발 연못','칼륨 비료','광물'],subj:'세지03-02 식량의 생산과 이동'},
- {name:'아이슬란드 망상 하천',where:'아이슬란드 남부',lat:63.96,lng:-16.91,z:13,
+ {name:'아이슬란드 망상 하천',where:'아이슬란드 남부',lat:63.96,lng:-16.91,z:13,cat:'지형·하천',
   q:'검은 모래 위에서 강이 머리카락처럼 갈라지는 까닭은?',
   point:'빙하가 녹고 흘러내리며 깎아 낸 모래가 너무 많아, 강물이 한 줄기가 아니라 수십 갈래로 갈라졌다 합쳐지며 흘러요. 이런 물길을 망상 하천이라고 합니다.',
   keys:['빙하','망상 하천','모래'],subj:'세지02-02 지형의 이용과 보전'}
+,
+ {name:'몽생미셸',where:'프랑스 노르망디',lat:48.636,lng:-1.511,z:14,cat:'해안·인공섬',
+  q:'성채가 섬 전체를 덮은 이곳은 왜 밀물 때면 물에 둘러싸일까?',
+  point:'바다가 드나드는 갯벌 위 바위섬에 쌓은 수도원 성채. 유럽에서 손꼽히게 큰 조수 간만(최대 약 15m) 때문에 밀물이면 섬이 되고 썰물이면 갯벌이 드러나요. 2014년 다리를 새로 놓아 밀물이 다시 성채를 감싸게 했어요.',
+  keys:['조수 간만','바위섬','세계유산'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'알레치 빙하',where:'스위스 발레주 알프스',lat:46.47,lng:8.02,z:12,cat:'지형·하천',
+  q:'골짜기를 따라 흐르는 회색 얼음 강은 어디서 시작해 어디로 갈까?',
+  point:'알프스에서 가장 긴 빙하(약 20km). 세 줄기 빙하가 만나는 지점에서 시작해 골짜기를 따라 흘러가며, 회색 빙퇴석 줄무늬가 얼음 위에 길게 이어져요. 지구 온난화로 점점 짧아지고 있어요.',
+  keys:['빙하','알프스','기후 변화'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'울루루',where:'호주 노던준주 내륙',lat:-25.344,lng:131.036,z:13,cat:'지형·하천',
+  q:'붉은 사막 한가운데 혼자 솟은 거대한 바위는 어떻게 남았을까?',
+  point:'오랜 세월 바람과 물에 깎여 드러난 사암 바위(에어스 록). 높이 약 348m, 둘레 약 9km로 거대하지만 바위 대부분은 땅 밑에 이어져 있어요. 원주민 아낭구에게 성스러운 장소예요.',
+  keys:['사암','차별 침식','세계유산'],subj:'한탐04-01 자연유산과 보전'},
+ {name:'더 펄 인공섬',where:'카타르 도하',lat:25.368,lng:51.552,z:14,cat:'해안·인공섬',
+  q:'진주 조개를 닮은 이 섬은 왜 바다를 여러 겹 둥글게 메웠을까?',
+  point:'바다를 메워 만든 둥근 인공섬 단지. 예전 진주 조개잡이로 유명하던 해역에 진주를 닮은 모양으로 항구와 주거지, 인공 해변을 만들었어요.',
+  keys:['인공섬','매립','주거 개발'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'알메리아 비닐하우스 바다',where:'스페인 안달루시아 지방',lat:36.76,lng:-2.80,z:12,cat:'사막·농업',
+  q:'바다 옆 건조한 언덕이 하얀 비닐로 덮인 까닭은 무엇일까?',
+  point:'연간 강수량이 200mm 안팎인 건조한 해안에서 비닐하우스를 촘촘히 이어 유럽의 채소와 과일을 길러 내는 곳. 하얀 비닐이 햇빛을 반사해 위성 사진에서도 하얗게 빛나요.',
+  keys:['온실 농업','관개','식량 공급'],subj:'세지03-02 식량의 생산과 이동'},
+ {name:'에트나 화산',where:'이탈리아 시칠리아섬',lat:37.751,lng:14.993,z:12,cat:'지형·하천',
+  q:'검은 용암이 흘러내린 자국은 어느 쪽으로 번져 있을까?',
+  point:'유럽에서 가장 높고 활동이 많은 활화산(높이 약 3,350m). 꼭대기 화구에서 검은 용암이 흘러내린 자국과 주변의 초록 숲, 해안 도시가 한눈에 보여요.',
+  keys:['활화산','용암','화산 지형'],subj:'세지02-02 지형의 이용과 보전'},
+ {name:'템스강 사행',where:'영국 런던 템스강',lat:51.495,lng:-0.005,z:13,cat:'지형·하천',
+  q:'강이 런던 도심에서 크게 휘감아 도는 까닭은 무엇일까?',
+  point:'평평한 평야를 흐르는 템스강이 큰 S자 모양으로 휘감아 도는 유로(사행). 강에 둘러싸인 반도에는 카나리 워프 업무 지구와 O2 공연장이 들어서 있어요.',
+  keys:['사행','하천 침식','재개발'],subj:'도탐01-02 도시의 발달과 유형'},
+ {name:'맨해튼 격자와 센트럴파크',where:'미국 뉴욕',lat:40.775,lng:-73.966,z:15,cat:'도시·공항',
+  q:'바둑판처럼 반듯한 거리 한가운데 왜 커다란 직사각형 공원이 있을까?',
+  point:'19세기 초부터 계획한 직사각형 격자 도로 위에, 1850년대에 일부러 큰 공원(센트럴파크)을 넣었어요. 하늘에서 보면 빽빽한 빌딩 숲과 길쭉한 초록 공원, 저수지가 뚜렷하게 대비돼요.',
+  keys:['격자 도로','도시 계획','공원'],subj:'도탐02-01 도시 체계와 내부 구조'},
+ {name:'멕시코시티',where:'멕시코 멕시코시티',lat:19.432,lng:-99.133,z:12,cat:'도시·공항',
+  q:'분지 바닥을 끝없이 채운 도시는 왜 산으로 둘러싸여 있을까?',
+  point:'해발 약 2,240m의 분지(옛 호수 바닥)에 들어선 거대한 도시. 사방의 산으로 둘러싸여 도시가 밖으로 쉽게 퍼지지 못하고, 바둑판 거리와 큰 공원이 끝없이 이어져요.',
+  keys:['분지 도시','도시화','인구 집중'],subj:'세지03-01 인구 이동과 도시 성장'},
+ {name:'알울라 오아시스',where:'사우디아라비아 북서부',lat:26.62,lng:37.92,z:13,cat:'사막·농업',
+  q:'모래와 바위 산 사이에 초록 점들이 모여 있는 까닭은 무엇일까?',
+  point:'사막 한가운데 오아시스의 샘물로 대추야자 농지를 이룬 곳. 오래된 흙빛 마을 옆으로 반듯한 새 도로와 건물, 관광 시설이 함께 자라났어요.',
+  keys:['오아시스','대추야자','사막 개발'],subj:'세지02-01 기후와 생활'}
 ];
 const CHANGES=[
- {name:'세종 행정중심복합도시',chip:'세종',where:'대한민국 세종특별자치시',lat:36.5039,lng:127.2645,z:14,
+ {name:'세종 행정중심복합도시',chip:'세종',where:'대한민국 세종특별자치시',lat:36.5039,lng:127.2645,z:14,cat:'한국 신도시',
   past:{rel:30195,date:'2014-11-12'},now:{rel:10842,date:'2026-05-28'},
   q:'새 행정도시는 10여 년 동안 무엇이 바뀌었을까?',
   point:'2014년엔 공사 중인 땅과 논밭이 많았는데, 2026년엔 정부청사 주변으로 아파트 단지와 도로망이 꽉 들어찼어요.',
   keys:['신도시','수도권 집중','균형 발전'],subj:'한탐03-04 수도권 집중과 균형 발전'},
- {name:'인천 송도국제도시',chip:'송도',where:'대한민국 인천광역시',lat:37.3933,lng:126.6396,z:14,
+ {name:'인천 송도국제도시',chip:'송도',where:'대한민국 인천광역시',lat:37.3933,lng:126.6396,z:14,cat:'한국 신도시',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'바다를 메워 만든 도시는 무엇을 얻고 무엇을 잃었을까?',
   point:'2014년엔 갯벌을 막아 만든 매립지에 공터가 많았는데, 2026년엔 고층 건물과 공원, 도로가 들어찼어요.',
   keys:['매립','신도시','갯벌'],subj:'도탐01-02 도시의 발달과 유형'},
- {name:'새만금 간척지',chip:'새만금',where:'대한민국 전북특별자치도',lat:35.78,lng:126.60,z:12,
+ {name:'새만금 간척지',chip:'새만금',where:'대한민국 전북특별자치도',lat:35.78,lng:126.60,z:12,cat:'자연·환경 변화',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'바다를 막아 땅을 얻으면 무엇을 잃을까?',
   point:'약 33km 방조제로 바다를 막아 갯벌을 육지로 바꾸는 곳. 2014년엔 갯벌과 바다였는데 2026년엔 반듯한 농지와 도로가 보여요.',
   keys:['간척','갯벌','환경 갈등'],subj:'한탐04-02 환경 변화와 복원'},
- {name:'라스베이거스 외곽',chip:'라스베이거스',where:'미국 네바다주',lat:36.02,lng:-115.25,z:13,
+ {name:'라스베이거스 외곽',chip:'라스베이거스',where:'미국 네바다주',lat:36.02,lng:-115.25,z:13,cat:'세계 신도시',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'사막 도시는 왜 계속 바깥으로 커질까?',
   point:'사막이던 곳에 2014년 이후 주택 단지와 도로가 바둑판처럼 퍼졌어요. 물을 어디서 끌어올지가 큰 숙제예요.',
   keys:['도시 확장','주거지','물 부족'],subj:'도탐01-02 도시의 발달과 유형'},
- {name:'베이징 다싱 국제공항',chip:'다싱 공항',where:'중국 베이징',lat:39.51,lng:116.42,z:13,
+ {name:'베이징 다싱 국제공항',chip:'다싱 공항',where:'중국 베이징',lat:39.51,lng:116.42,z:13,cat:'공항·항만',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'새 공항이 세워지면 주변 지역은 어떻게 달라질까?',
   point:'2014년엔 끝없이 펼쳐진 농지였는데, 2026년엔 별 모양 여객터미널과 활주로가 자리 잡았어요. 2019년 문을 열었어요.',
   keys:['교통 결절','공항','지역 개발'],subj:'도탐02-04 첨단 산업과 이동'},
- {name:'우르미아호',chip:'우르미아호',where:'이란 북서부',lat:37.70,lng:45.25,z:12,
+ {name:'우르미아호',chip:'우르미아호',where:'이란 북서부',lat:37.70,lng:45.25,z:12,cat:'자연·환경 변화',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'호수가 줄어드는 까닭은 가뭄만일까?',
   point:'2014년엔 파란 물이 넓게 덮였는데, 2026년엔 물이 크게 빠지고 흰 소금과 진흙 바닥이 드러났어요.',
   keys:['호수 축소','물 사용','기후 변화'],subj:'세지04-02 환경 문제의 이동'},
- {name:'동탄2신도시',chip:'동탄',where:'대한민국 경기도 화성시',lat:37.19,lng:127.10,z:13,
+ {name:'동탄2신도시',chip:'동탄',where:'대한민국 경기도 화성시',lat:37.19,lng:127.10,z:13,cat:'한국 신도시',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'초록 들판과 산 사이는 10여 년 만에 어떻게 바뀌었을까?',
   point:'2014년엔 계곡을 따라 논밭과 작은 마을이 이어졌는데, 2026년엔 산자락까지 아파트 단지와 도로, 학교가 빽빽하게 들어찼어요.',
   keys:['신도시','주택 단지','수도권'],subj:'한탐03-04 수도권 집중과 균형 발전'},
- {name:'부산 에코델타시티',chip:'에코델타',where:'대한민국 부산광역시 강서구',lat:35.15,lng:128.945,z:13,
+ {name:'부산 에코델타시티',chip:'에코델타',where:'대한민국 부산광역시 강서구',lat:35.15,lng:128.945,z:13,cat:'한국 신도시',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'낙동강 삼각주의 농지와 못은 어떤 모습으로 바뀌었을까?',
   point:'2014년엔 강이 갈라진 삼각주의 논과 양식장이 넓었는데, 2026년엔 인공 수로와 주거·업무 단지가 들어선 신도시로 바뀌고 있어요.',
   keys:['삼각주','신도시','홍수 대비'],subj:'도탐03-01 도시 환경과 재난'},
- {name:'인천 영종국제도시',chip:'영종도',where:'대한민국 인천광역시',lat:37.47,lng:126.44,z:13,
+ {name:'인천 영종국제도시',chip:'영종도',where:'대한민국 인천광역시',lat:37.47,lng:126.44,z:13,cat:'공항·항만',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'공항 옆 바다는 10여 년 만에 어떻게 바뀌었을까?',
   point:'2014년엔 제2여객터미널과 활주로를 짓느라 흙이 드러난 매립지가 많았는데, 2026년엔 거대한 터미널과 탑승동, 지원 시설이 빽빽하게 들어찼어요.',
   keys:['공항','매립','교통 결절'],subj:'도탐02-04 첨단 산업과 이동'},
- {name:'나주 빛가람 혁신도시',chip:'빛가람',where:'대한민국 전라남도 나주시',lat:35.0208,lng:126.7933,z:13,
+ {name:'나주 빛가람 혁신도시',chip:'빛가람',where:'대한민국 전라남도 나주시',lat:35.0208,lng:126.7933,z:13,cat:'한국 신도시',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'공공기관이 옮겨 오면 논밭은 어떻게 달라질까?',
   point:'2014년엔 논밭과 작은 마을이 넓게 퍼져 있었는데, 2026년엔 공공기관과 아파트, 학교, 공원이 모인 계획도시가 자리 잡았어요.',
   keys:['혁신도시','균형 발전','계획도시'],subj:'한탐03-04 수도권 집중과 균형 발전'},
- {name:'루사일',chip:'루사일',where:'카타르',lat:25.415,lng:51.505,z:13,
+ {name:'루사일',chip:'루사일',where:'카타르',lat:25.415,lng:51.505,z:13,cat:'세계 신도시',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'석유 부국은 사막과 바닷가에 무엇을 새로 만들었을까?',
   point:'2014년엔 모래언덕과 바닷가뿐이었는데, 2026년엔 2022 월드컵 결승전이 열린 경기장과 인공 석호, 고층 빌딩이 들어선 계획도시가 되었어요.',
   keys:['계획도시','월드컵','인공 해안'],subj:'도탐02-02 건축과 도시 브랜드'},
- {name:'팜 제벨알리',chip:'팜 제벨알리',where:'아랍에미리트 두바이',lat:25.006,lng:54.988,z:13,
+ {name:'팜 제벨알리',chip:'팜 제벨알리',where:'아랍에미리트 두바이',lat:25.006,lng:54.988,z:13,cat:'세계 신도시',
   past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
   q:'2014년엔 바다였던 곳에 지금은 무엇이 생겼을까?',
   point:'잠시 멈췄던 인공섬 공사가 다시 시작되어, 2026년엔 야자나무 모양 섬과 초승달 방파제가 모습을 드러냈어요.',
   keys:['인공섬','매립','관광 개발'],subj:'세지02-02 지형의 이용과 보전'}
+,
+ {name:'위례신도시',chip:'위례',where:'대한민국 서울·경기 남부',lat:37.470,lng:127.145,z:14,cat:'한국 신도시',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'골프장과 산자락이던 땅은 10여 년 만에 어떻게 바뀌었을까?',
+  point:'2014년엔 골프장과 나무가 많은 구릉지였는데, 2026년엔 바둑판 모양 아파트 단지와 학교, 공원이 산자락까지 들어찼어요. 서울 송파와 경기 하남·성남에 걸친 대규모 신도시예요.',
+  keys:['신도시','수도권','주택 단지'],subj:'한탐03-04 수도권 집중과 균형 발전'},
+ {name:'하남 미사강변도시',chip:'미사',where:'대한민국 경기도 하남시',lat:37.560,lng:127.190,z:14,cat:'한국 신도시',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'한강 변 들판과 공사 현장은 10여 년 만에 어떻게 바뀌었을까?',
+  point:'2014년엔 한강 둔치와 논밭, 공사 중인 택지가 섞여 있었는데, 2026년엔 한강을 따라 고층 아파트 단지와 도로, 학교가 촘촘히 들어섰어요.',
+  keys:['신도시','한강','택지 개발'],subj:'한탐03-04 수도권 집중과 균형 발전'},
+ {name:'판교 제2테크노밸리',chip:'판교2',where:'대한민국 경기도 성남시',lat:37.394,lng:127.096,z:14,cat:'한국 신도시',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'흙이 드러난 공사 현장은 10여 년 만에 어떤 일터로 변했을까?',
+  point:'2014년엔 대부분 흙과 풀밭인 공사 부지였는데, 2026년엔 기업 사옥과 연구 단지를 줄지어 세운 첨단 산업 단지가 완성됐어요.',
+  keys:['첨단 산업','테크노밸리','도시 개발'],subj:'도탐02-04 첨단 산업과 이동'},
+ {name:'평택 고덕신도시',chip:'고덕',where:'대한민국 경기도 평택시',lat:36.995,lng:127.045,z:13,cat:'한국 신도시',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'강이 굽이치는 초록 논밭은 10여 년 만에 무엇으로 변했을까?',
+  point:'2014년엔 강을 따라 논과 작은 마을이 펼쳐졌는데, 2026년엔 아파트 단지와 도로, 학교, 공원이 반듯하게 들어선 대규모 신도시가 되었어요.',
+  keys:['신도시','평야 지대','수도권'],subj:'한탐03-04 수도권 집중과 균형 발전'},
+ {name:'인천 청라국제도시',chip:'청라',where:'대한민국 인천광역시',lat:37.535,lng:126.630,z:13,cat:'한국 신도시',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'바다와 맞닿은 간척지의 들판은 어떤 도시로 변했을까?',
+  point:'2014년엔 넓은 논밭과 갯벌, 공사 중인 도로가 보였는데, 2026년엔 호수공원과 업무·주거 단지, 도로망이 가지런히 놓인 국제도시가 됐어요.',
+  keys:['간척','계획도시','국제 업무'],subj:'도탐01-02 도시의 발달과 유형'},
+ {name:'청주 오송 바이오폴리스',chip:'오송',where:'대한민국 충청북도 청주시',lat:36.620,lng:127.330,z:13,cat:'한국 신도시',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'초록 들판 가운데 작은 마을은 10여 년 만에 어떻게 커졌을까?',
+  point:'2014년엔 논밭과 작은 마을, 비어 있는 산업 단지 부지가 넓었는데, 2026년엔 연구 기관과 기업, 주거 단지가 모인 바이오 산업 도시로 자랐어요.',
+  keys:['바이오 산업','산업 도시','혁신 클러스터'],subj:'도탐02-04 첨단 산업과 이동'},
+ {name:'두바이 크리크 하버',chip:'크리크',where:'아랍에미리트 두바이',lat:25.200,lng:55.345,z:13,cat:'세계 신도시',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'모래벌판과 습지 주변에는 무엇이 새로 들어섰을까?',
+  point:'2014년엔 크리크(바닷물이 드나드는 물길) 주변 모래벌판과 습지뿐이었는데, 2026년엔 고층 빌딩과 인공 수변, 도로망이 들어선 대형 새 도시가 자리 잡았어요.',
+  keys:['계획도시','인공 해안','도시 브랜드'],subj:'도탐02-02 건축과 도시 브랜드'},
+ {name:'홍콩 국제공항 제3활주로',chip:'홍콩공항',where:'중국 홍콩',lat:22.315,lng:113.905,z:13,cat:'공항·항만',
+  past:{rel:10,date:'2014-02-20'},now:{rel:10842,date:'2026-05-28'},
+  q:'바다 위 공항의 절반은 10여 년 만에 어떻게 넓어졌을까?',
+  point:'2014년엔 활주로 두 개가 있는 섬이었는데, 2026년엔 바다를 메워 새 활주로와 여객터미널, 연결 교량을 더한 3활주로 공항으로 커졌어요.',
+  keys:['공항','매립','교통 결절'],subj:'도탐02-04 첨단 산업과 이동'}
 ];
 const WB_BASE='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/';
 const IMG_BASE='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
 const wbTile=rel=>(z,x,y)=>WB_BASE+rel+'/'+z+'/'+y+'/'+x;
 const imgTile=(z,x,y)=>IMG_BASE+z+'/'+y+'/'+x;
+const SPOT_CATS=['해안·인공섬','사막·농업','지형·하천','바다·산호','도시·공항'];
+const CHANGE_CATS=['한국 신도시','세계 신도시','공항·항만','자연·환경 변화'];
+let eCat='전체',eTCat='전체';
 function tilePx(lat,lng,z){
  const n=256*2**z;
  return [(lng+180)/360*n,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n]
 }
-function makeMosaic(s,urlFor){
- const [px,py]=tilePx(s.lat,s.lng,s.z),tx=Math.floor(px/256),ty=Math.floor(py/256),x0=tx-1,y0=ty-1;
+function makeMosaic(s,urlFor,z=s.z){
+ const [px,py]=tilePx(s.lat,s.lng,z),tx=Math.floor(px/256),ty=Math.floor(py/256),x0=tx-1,y0=ty-1;
  const ox=px-x0*256,oy=py-y0*256,m=node('div','','mosaic');
  m.style.transform='translate('+(-ox).toFixed(1)+'px,'+(-oy).toFixed(1)+'px)';
  for(let j=0;j<3;j++)for(let i=0;i<3;i++){
   const im=new Image();im.alt='';im.draggable=false;im.decoding='async';
   im.style.left=(i*256)+'px';im.style.top=(j*256)+'px';
   im.onerror=()=>{if($('earth')&&!$('earth').hidden)$('eWarn').textContent='일부 위성 사진을 불러오지 못했어요. 연결을 확인한 뒤 다시 열어 주세요.'};
-  im.src=urlFor(s.z,x0+i,y0+j);m.append(im)
+  im.src=urlFor(z,x0+i,y0+j);m.append(im)
  }
  return m
 }
@@ -630,9 +794,10 @@ function syncTabs(){
   b.setAttribute('aria-pressed',on)
  }
 }
-function showEarth(on){amazing=on;$('wrap').hidden=on;$('earth').hidden=!on;syncTabs()}
+function showEarth(on){if(!on)closeSpotModal();amazing=on;$('wrap').hidden=on;$('earth').hidden=!on;syncTabs()}
 function goAmazing(mode,spot){
  const m=mode==='time'?'time':'spots',s=spot==null?eSpot:Math.max(0,Math.min(CHANGES.length-1,spot)),h=amazingHash(m,s);
+ if(m==='time'&&m!==eMode)closeSpotModal();
  if(location.hash.slice(1)!==h)location.hash=h;
  else{eMode=m;eSpot=s;openAmazing()}
 }
@@ -645,16 +810,159 @@ function keyRow(keys,subj){
  for(const x of keys)k.append(node('span','#'+x));
  k.append(node('span',subj,'sub'));return k
 }
+function catChips(el,label,total,cats,countFn,pick){
+ el.replaceChildren();
+ const mk=(name,n,val)=>{
+  const b=node('button');b.type='button';b.dataset.cat=val;
+  b.append(node('span',name+' '),node('span',String(n),'ecnt'));
+  b.setAttribute('aria-pressed',val==='전체');
+  b.setAttribute('aria-label',name+' '+n+'곳');
+  b.onclick=()=>pick(val);el.append(b)
+ };
+ mk(label,total,'전체');for(const c of cats)mk(c,countFn(c),c)
+}
 function buildEarth(){
  if(eBuilt)return;eBuilt=true;
- for(const s of AMAZING){
-  const card=node('article','','ecard'),shot=node('div','','shot');
-  shot.append(makeMosaic(s,imgTile));
-  const tx=node('div','','etext');
-  tx.append(node('small',s.where,'ewhere'),node('h2',s.name),node('p',s.q,'eq'),node('p',s.point,'ep'),keyRow(s.keys,s.subj));
-  card.append(shot,tx);$('eCards').append(card)
+ catChips($('eCats'),'전체',AMAZING.length,SPOT_CATS,c=>AMAZING.filter(s=>s.cat===c).length,c=>{eCat=c;applySpotFilter()});
+ AMAZING.forEach((s,i)=>{
+  const card=node('article','','ecard'),shot=node('div','','shot');card.dataset.i=i;card.dataset.cat=s.cat;
+  let mos=makeMosaic(s,imgTile);shot.append(mos);
+  shot.append(node('span',s.cat,'ecat'));
+  const zb=node('div','','ethumbs');
+  const out=node('button','−'),inn=node('button','＋'),opn=node('button','⤢');
+  out.type=inn.type=opn.type='button';
+  out.dataset.act='out';inn.dataset.act='in';opn.dataset.act='open';
+  out.setAttribute('aria-label',s.name+' 썸네일 축소');inn.setAttribute('aria-label',s.name+' 썸네일 확대');opn.setAttribute('aria-label',s.name+' 크게 보기');
+  zb.append(out,inn,opn);shot.append(zb);
+  const tx=node('div','','etext'),h=node('h2'),tb=node('button',s.name,'etitle');
+  tb.type='button';tb.setAttribute('aria-label',s.name+' 크게 보기');
+  h.append(tb);tx.append(node('small',s.where,'ewhere'),h,node('p',s.q,'eq'));
+  card.append(shot,tx);
+  let tz=s.z;
+  const syncThumb=()=>{out.disabled=tz<=s.z-1;inn.disabled=tz>=s.z+1};
+  out.onclick=e=>{e.stopPropagation();if(tz>s.z-1){tz--;const nm=makeMosaic(s,imgTile,tz);mos.replaceWith(nm);mos=nm;syncThumb()}};
+  inn.onclick=e=>{e.stopPropagation();if(tz<s.z+1){tz++;const nm=makeMosaic(s,imgTile,tz);mos.replaceWith(nm);mos=nm;syncThumb()}};
+  opn.onclick=e=>{e.stopPropagation();openSpotModal(i,tb)};
+  tb.onclick=e=>{e.stopPropagation();openSpotModal(i,tb)};
+  shot.onclick=e=>{if(!e.target.closest('button'))openSpotModal(i,tb)};
+  syncThumb();$('eCards').append(card)
+ });
+ catChips($('eTCats'),'전체',CHANGES.length,CHANGE_CATS,c=>CHANGES.filter(s=>s.cat===c).length,c=>{eTCat=c;applyTimeCat()});
+ CHANGES.forEach((s,i)=>{const b=node('button',s.chip);b.type='button';b.dataset.i=i;b.dataset.cat=s.cat;b.setAttribute('aria-label',s.name);b.onclick=()=>goAmazing('time',i);$('eChips').append(b)});
+ applySpotFilter();applyTimeCat(false);
+ $('eMClose').onclick=closeSpotModal;
+ $('eModal').addEventListener('click',e=>{if(e.target===$('eModal'))closeSpotModal()});
+ $('eMIn').onclick=()=>modalZoom(1);$('eMOut').onclick=()=>modalZoom(-1);$('eMReset').onclick=resetModalZoom;
+ $('eMPrev').onclick=()=>stepModalSpot(-1);$('eMNext').onclick=()=>stepModalSpot(1);
+ modalGestures()
+}
+function applySpotFilter(){
+ let shown=0;
+ for(const b of $('eCats').children)b.setAttribute('aria-pressed',b.dataset.cat===eCat);
+ for(const card of $('eCards').children){const on=eCat==='전체'||card.dataset.cat===eCat;card.hidden=!on;if(on)shown++}
+ $('eCatsNote').textContent=(eCat==='전체'?'전체 ':eCat+' ')+shown+'곳을 보여 주는 중이에요.'
+}
+function applyTimeCat(refresh=true){
+ let first=-1;
+ for(const b of $('eTCats').children)b.setAttribute('aria-pressed',b.dataset.cat===eTCat);
+ for(const b of $('eChips').children){
+  const on=eTCat==='전체'||b.dataset.cat===eTCat;b.hidden=!on;
+  if(on){if(first<0)first=+b.dataset.i;b.setAttribute('aria-pressed',+b.dataset.i===eSpot)}
  }
- CHANGES.forEach((s,i)=>{const b=node('button',s.chip);b.type='button';b.setAttribute('aria-label',s.name);b.onclick=()=>goAmazing('time',i);$('eChips').append(b)})
+ if(!refresh||!eBuilt)return;
+ if(eMode!=='time'){renderChange();return}
+ const cur=CHANGES[eSpot];
+ if(!(eTCat==='전체'||cur.cat===eTCat)&&first>=0)goAmazing('time',first);
+ else renderChange()
+}
+let mIdx=-1,mZ=0,mX=0,mY=0,mLastFocus=null,mRaf=0;
+const mPts=new Map();let mPinch=0;
+function modalSpot(){return AMAZING[mIdx]}
+function spotOrder(){const out=[];for(const card of $('eCards').children)if(!card.hidden)out.push(+card.dataset.i);return out}
+function clampPan(){const v=$('eMView');const mx=v.clientWidth*1.6,my=v.clientHeight*1.6;mX=Math.max(-mx,Math.min(mx,mX));mY=Math.max(-my,Math.min(my,mY))}
+function renderMView(){
+ const s=modalSpot();if(!s)return;const v=$('eMView'),W=v.clientWidth,H=v.clientHeight;if(!W||!H)return;
+ const z=mZ,n=256*2**z;
+ const px=(s.lng+180)/360*n,py=(1-Math.asinh(Math.tan(s.lat*Math.PI/180))/Math.PI)/2*n;
+ const x0=Math.floor((px-mX-W/2)/256),x1=Math.floor((px-mX+W/2)/256);
+ const y0=Math.floor((py-mY-H/2)/256),y1=Math.floor((py-mY+H/2)/256);
+ const frag=document.createDocumentFragment();
+ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+  const im=new Image();im.alt='';im.draggable=false;im.decoding='async';
+  im.style.left=Math.round(W/2+mX+(x*256-px))+'px';im.style.top=Math.round(H/2+mY+(y*256-py))+'px';im.style.width='257px';im.style.height='257px';
+  im.onerror=()=>{$('eMWarn').textContent='일부 위성 사진을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'};
+  im.src=imgTile(z,x,y);frag.append(im)
+ }
+ $('eMTiles').replaceChildren(frag);
+ $('eMWarn').textContent=''
+}
+function updateModalZoom(){
+ const s=modalSpot();if(!s)return;const step=mZ-s.z;
+ $('eMIn').disabled=mZ>=s.z+2;$('eMOut').disabled=mZ<=s.z-1;
+ $('eMReset').disabled=step===0&&mX===0&&mY===0;
+ $('eMZoom').textContent='z'+mZ+(step===0?' · 기준':step>0?' · 확대 '+step+'단계':' · 축소 '+(-step)+'단계')
+}
+function scheduleMView(){if(mRaf)return;mRaf=requestAnimationFrame(()=>{mRaf=0;renderMView();updateModalZoom()})}
+function modalZoom(dir){
+ const s=modalSpot();if(!s)return;const nz=Math.max(s.z-1,Math.min(s.z+2,mZ+dir));if(nz===mZ)return;
+ const k=2**(nz-mZ);mX*=k;mY*=k;mZ=nz;clampPan();renderMView();updateModalZoom()
+}
+function resetModalZoom(){const s=modalSpot();if(!s)return;mZ=s.z;mX=0;mY=0;renderMView();updateModalZoom()}
+function loadModalSpot(i){
+ mIdx=i;const s=AMAZING[i];
+ $('eMName').textContent=s.name;$('eMWhere').textContent=s.where;$('eMQ').textContent=s.q;$('eMPoint').textContent=s.point;
+ $('eMKeys').replaceChildren(node('span',s.cat,'ecat2'));
+ const keys=keyRow(s.keys,s.subj);while(keys.firstChild)$('eMKeys').append(keys.firstChild);
+ mZ=s.z;mX=0;mY=0;
+ const ord=spotOrder(),p=ord.indexOf(i);
+ $('eMCount').textContent=(p>=0?p+1:1)+' / '+(ord.length||1);
+ renderMView();updateModalZoom()
+}
+function openSpotModal(i,focusEl){
+ mLastFocus=focusEl||document.activeElement;mIdx=i;
+ $('eModal').hidden=false;document.body.classList.add('emopen');
+ loadModalSpot(i);$('eMClose').focus()
+}
+function closeSpotModal(){
+ if($('eModal').hidden)return;
+ $('eModal').hidden=true;document.body.classList.remove('emopen');
+ if(mLastFocus&&document.contains(mLastFocus))mLastFocus.focus();
+ mLastFocus=null
+}
+function stepModalSpot(d){const ord=spotOrder();if(!ord.length)return;let p=ord.indexOf(mIdx);if(p<0)p=0;p=(p+d+ord.length)%ord.length;loadModalSpot(ord[p])}
+function modalGestures(){
+ const v=$('eMView');
+ v.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  try{v.setPointerCapture(e.pointerId)}catch(_){}
+  mPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(mPts.size===2){const [a,b]=mPts.values();mPinch=Math.hypot(a.x-b.x,a.y-b.y)}
+  v.classList.add('grabbing');e.preventDefault()
+ });
+ v.addEventListener('pointermove',e=>{
+  const p=mPts.get(e.pointerId);if(!p)return;
+  if(mPts.size>=2){
+   mPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   const [a,b]=mPts.values(),d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(mPinch>0&&d>0){if(d>mPinch*1.35){modalZoom(1);mPinch=d}else if(d<mPinch*0.74){modalZoom(-1);mPinch=d}}
+   return
+  }
+  mX+=e.clientX-p.x;mY+=e.clientY-p.y;
+  mPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  clampPan();scheduleMView()
+ });
+ const end=e=>{mPts.delete(e.pointerId);if(mPts.size<2)mPinch=0;if(!mPts.size)v.classList.remove('grabbing')};
+ v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);v.addEventListener('lostpointercapture',end);
+ v.addEventListener('wheel',e=>{if(!e.deltaY)return;e.preventDefault();modalZoom(e.deltaY<0?1:-1)},{passive:false});
+ v.addEventListener('dblclick',()=>{const s=modalSpot();if(!s)return;if(mZ<s.z+2)modalZoom(1);else resetModalZoom()});
+ v.addEventListener('keydown',e=>{
+  const pan={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];
+  if(pan){e.preventDefault();mX+=pan[0];mY+=pan[1];clampPan();scheduleMView()}
+  else if(e.key==='+'||e.key==='='){e.preventDefault();modalZoom(1)}
+  else if(e.key==='-'||e.key==='_'){e.preventDefault();modalZoom(-1)}
+  else if(e.key==='0'){e.preventDefault();resetModalZoom()}
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('eModal').hidden)closeSpotModal()})
 }
 function setCut(p){
  p=Math.max(0,Math.min(100,p));$('eCmp').style.setProperty('--cut',p+'%');$('eHandle').setAttribute('aria-valuenow',Math.round(p))
@@ -664,13 +972,13 @@ function renderEarth(){
  const t=eMode==='time';
  $('eSpotsBtn').setAttribute('aria-pressed',!t);$('eTimeBtn').setAttribute('aria-pressed',t);
  $('eTitle').textContent=t?'같은 곳, 달라진 지구':'위성 사진으로 본 신기한 지구';
- $('eGuide').textContent=t?'장소를 고르고, 가운데 손잡이를 좌우로 끌어 과거와 현재를 번갈아 보세요. 무엇이 새로 생기고 무엇이 사라졌나요?':'위성 사진에서 눈에 띄는 모양을 찾고, 한 줄 질문에 답해 보세요. 지리 포인트에서 까닭을 확인할 수 있어요.';
+ $('eGuide').textContent=t?'주제와 장소를 고르고, 가운데 손잡이를 좌우로 끌어 과거와 현재를 번갈아 보세요. 무엇이 새로 생기고 무엇이 사라졌나요?':'카드를 누르면 크게 열려요. 사진 위 ＋/−로 확대·축소하고, 크게 연 화면에서는 휠·두 손가락으로 더 확대하거나 끌어서 이동할 수 있어요.';
  $('eSpotsView').hidden=t;$('eTimeView').hidden=!t;
  if(t)renderChange()
 }
 function renderChange(){
  const s=CHANGES[eSpot];
- [...$('eChips').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===eSpot));
+ [...$('eChips').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===eSpot));
  $('eLabelPast').textContent=s.past.date.slice(0,4);$('eLabelNow').textContent=s.now.date.slice(0,4);
  $('eLabelPast').title=s.past.date+' 판';$('eLabelNow').title=s.now.date+' 판';
  $('eTWhere').textContent=s.where;$('eTTitle').textContent=s.name;$('eTQ').textContent=s.q;$('eTPoint').textContent=s.point;
@@ -691,6 +999,7 @@ function renderChange(){
   if(d){e.preventDefault();setCut(v+d)}else if(e.key==='Home'){e.preventDefault();setCut(0)}else if(e.key==='End'){e.preventDefault();setCut(100)}});
  $('eSpotsBtn').onclick=()=>goAmazing('spots');$('eTimeBtn').onclick=()=>goAmazing('time',eSpot)
 })();
+
 function openTheme(){
  const [id,...options]=location.hash.slice(1).split('&');
  const params=new URLSearchParams(options.join('&'));
@@ -698,7 +1007,7 @@ function openTheme(){
   const view=params.get('view')==='time'?'time':'spots';
   const spot=Math.max(0,Math.min(CHANGES.length-1,(parseInt(params.get('spot'),10)||1)-1));
   if(amazing&&eMode===view&&eSpot===spot)return;
-  eMode=view;eSpot=spot;openAmazing();return
+  closeSpotModal();eMode=view;eSpot=spot;openAmazing();return
  }
  const lesson=lessons.find(x=>route(x)===id)||lessons[0];
  const hidden=params.has('blind'), picture=params.get('view')==='diagram';
@@ -707,5 +1016,5 @@ function openTheme(){
  showEarth(false);blind=hidden;diagram=picture;topo=terrain;hideControls();
  render(lesson)
 }
-window.onhashchange=openTheme;openTheme();let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!amazing)refresh()},180)}
+window.onhashchange=openTheme;openTheme();let timer;window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!amazing)refresh();else if(!$('eModal').hidden){clampPan();renderMView();updateModalZoom()}},180)}
 </script></body></html>
