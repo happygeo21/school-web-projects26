@@ -251,6 +251,54 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -286,7 +334,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r>물리적 거리와 시간 거리를 구분하고 접근성을 여러 조건으로 설명한다.</p>
+<p class="gloss" data-r hidden>물리적 거리와 시간 거리를 구분하고 접근성을 여러 조건으로 설명한다.</p>
 <div class="goals grow">
 <ol>
 <li><i>1</i><span data-r>지도 위의 km와 실제 걸리는 분을 나누어 읽어요.</span></li>
@@ -300,7 +348,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 </div>
 </div>
 <p class="gloss" data-r><b>모빌리티</b>(이동 수단과 서비스 전반) · <b>시간 거리</b>(걸리는 시간으로 잰 거리)</p>
-<p class="src" data-r>성취기준 [12한탐02-03] 시간 거리와 접근성을 여러 조건으로 설명</p>
+<p class="src" data-r hidden>성취기준 [12한탐02-03] 시간 거리와 접근성을 여러 조건으로 설명</p>
 </section>
 
 <section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
@@ -331,7 +379,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 </section>
 
 <section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
-<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<div class="top"><span class="badge">도입 앱(선택)</span></div>
 <h2 data-r="h">지도에는 8분, 실제로는 몇 분일까?</h2>
 <div class="lr grow" style="--l:420px">
 <svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true">
@@ -352,7 +400,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=02-03" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a>
 </div>
 </div>
-<p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+<p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
 </section>
 
 <section class="slide dark" id="meme" data-steps="2" data-act="0" aria-label="도입 · 채팅 상황극">
@@ -508,7 +556,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <h2 id="phead" data-r="h" aria-live="polite"></h2>
 <div id="clock" role="timer">3:00</div>
 <svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M292 42v50M765 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 54)"><rect x="-32" y="-20" width="64" height="32" rx="8" class="k" style="fill:#fff"/><rect x="-32" y="-12" width="64" height="10" style="fill:var(--main)"/></g></g></svg>
-<p class="tsum" data-r>[가상 자료] A 10km/40분/환승 1 · B 25km/25분/환승 0 · C 8km/50분/환승 2<br>순위(3분) → 5분=1cm ‘학교까지 걸리는 시간 비교도’(5분) → 휠체어 이용자 필요 정보·한계 1줄씩(4분)</p>
+<p class="tsum" data-r hidden>[가상 자료] A 10km/40분/환승 1 · B 25km/25분/환승 0 · C 8km/50분/환승 2<br>순위(3분) → 5분=1cm ‘학교까지 걸리는 시간 비교도’(5분) → 휠체어 이용자 필요 정보·한계 1줄씩(4분)</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 
@@ -544,7 +592,7 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 </section>
 
 <section class="slide" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r>지도는 km, 생활은 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>분</span></button>.<br>접근성에는 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>환승</span></button>·비용도 들어간다.</p>
 <div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>

@@ -223,6 +223,58 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
+<style id="fit">
+/* 글자가 잘리거나 겹치던 장의 크기와 간격 */
+#but .lr{grid-template-columns:450px 1fr!important;margin-top:14px}#but .lr svg{width:450px!important;height:300px!important}#but .lead{font-size:32px!important}#but .rv,#but .pop{margin-top:14px!important}#but .list p{font-size:28px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="um" viewBox="0 0 160 170"><path d="M8 84a72 72 0 0 1 144 0q-18-16-36 0-18-16-36 0-18-16-36 0-18-16-36 0z" fill="#ff8f6b" stroke="#04281e" stroke-width="6" stroke-linejoin="round"/><path d="M80 12v-8M80 80v64q0 18 18 18t18-16" fill="none" stroke="#04281e" stroke-width="8" stroke-linecap="round"/></symbol><symbol id="palm" viewBox="0 0 160 240"><path d="M74 240q10-90 2-160" fill="none" stroke="#8a5a2c" stroke-width="16"/><g fill="#2f9b63" stroke="#04281e" stroke-width="4" stroke-linejoin="round"><path d="M76 80Q30 40 4 86q34-14 72-6zM76 80Q120 36 156 80q-40-10-80 0zM76 80Q50 20 14 26q30 14 62 54zM76 80Q104 18 142 24q-36 18-66 56zM76 80Q40 90 30 134q18-30 46-54zM76 80Q116 90 128 132q-20-28-52-52z"/></g></symbol><symbol id="stilt" viewBox="0 0 300 200"><path d="M0 176q75-12 150 0t150 0v24H0z" fill="#6fae6a"/><path d="M80 116v66M130 116v66M180 116v66M226 116v66" stroke="#8a5a2c" stroke-width="10"/><path d="M66 84h174v38H66z" fill="#e9c98f" stroke="#04281e" stroke-width="5"/><path d="M36 90L153 6l117 84z" fill="#a8702f" stroke="#04281e" stroke-width="5" stroke-linejoin="round"/><path d="M84 72l69-50 69 50" fill="none" stroke="#7b4d1c" stroke-width="5"/><path d="M134 122V96h38v26" fill="#04281e"/><path d="M240 122l30 60M228 142h26M238 160h26" stroke="#8a5a2c" stroke-width="6"/></symbol><symbol id="rice" viewBox="0 0 300 200"><rect width="300" height="200" fill="#bfe3f3"/><path d="M0 70q80-40 150-10t150-14v154H0z" fill="#4f9b63"/><path d="M0 100h300v100H0z" fill="#8fc7dc"/><path d="M0 130h300M0 164h300" stroke="#7b5a2c" stroke-width="7"/><path d="M20 126v-20M20 126l-9-15M20 126l9-15M52 126v-20M52 126l-9-15M52 126l9-15M84 126v-20M84 126l-9-15M84 126l9-15M116 126v-20M116 126l-9-15M116 126l9-15M148 126v-20M148 126l-9-15M148 126l9-15M180 126v-20M180 126l-9-15M180 126l9-15M212 126v-20M212 126l-9-15M212 126l9-15M244 126v-20M244 126l-9-15M244 126l9-15M276 126v-20M276 126l-9-15M276 126l9-15M20 160v-20M20 160l-9-15M20 160l9-15M52 160v-20M52 160l-9-15M52 160l9-15M84 160v-20M84 160l-9-15M84 160l9-15M116 160v-20M116 160l-9-15M116 160l9-15M148 160v-20M148 160l-9-15M148 160l9-15M180 160v-20M180 160l-9-15M180 160l9-15M212 160v-20M212 160l-9-15M212 160l9-15M244 160v-20M244 160l-9-15M244 160l9-15M276 160v-20M276 160l-9-15M276 160l9-15M20 196v-20M20 196l-9-15M20 196l9-15M52 196v-20M52 196l-9-15M52 196l9-15M84 196v-20M84 196l-9-15M84 196l9-15M116 196v-20M116 196l-9-15M116 196l9-15M148 196v-20M148 196l-9-15M148 196l9-15M180 196v-20M180 196l-9-15M180 196l9-15M212 196v-20M212 196l-9-15M212 196l9-15M244 196v-20M244 196l-9-15M244 196l9-15M276 196v-20M276 196l-9-15M276 196l9-15" stroke="#1f7a3d" stroke-width="5" stroke-linecap="round"/></symbol><symbol id="sav" viewBox="0 0 300 200"><rect width="300" height="200" fill="#ffe1a3"/><circle cx="226" cy="58" r="30" fill="#ff8f6b"/><path d="M0 140h300v60H0z" fill="#d9a441"/><path d="M76 142V84" stroke="#7b4d1c" stroke-width="10"/><path d="M14 84q20-36 62-32t64 32z" fill="#5f8f3c" stroke="#04281e" stroke-width="4"/><g stroke="#04281e" stroke-width="5" stroke-linejoin="round"><path d="M150 164v-34h96l26 20v14z" fill="#0b7350"/><path d="M160 130v-20h70v20" fill="none"/><circle cx="176" cy="168" r="14" fill="#fff"/><circle cx="246" cy="168" r="14" fill="#fff"/></g></symbol></defs></svg>
@@ -238,10 +290,10 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
 <div class="goals"><ol><li><i>1</i><span data-r>강수 그래프에서 비가 많은 달과 적은 달을 찾고, 집·농사·이동 방식과 연결해요.</span></li><li><i>2</i><span data-r>열대를 ‘매일 비 오는 정글’ 하나로 보는 생각을 고쳐요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>우기와 건기 찾아 짚기</button><button>비의 때를 생활로 잇기</button><button>열대가 여러 모습임을 설명하기</button></div></div>
-<p class="std" data-r>[12세지02-01] 열대 기후를 활용하거나 극복한 사례를 탐색해요.</p>
+<p class="std" data-r hidden>[12세지02-01] 열대 기후를 활용하거나 극복한 사례를 탐색해요.</p>
 </section>
 <section class="slide dark" id="vote" data-steps="0" data-act="0" aria-label="도입 · 여행 가방">
-<div class="top"><span class="badge">도입 · 여행 가방</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 여행 가방</span></div>
 <h2 data-r="h">열대 여행 가방에 우산, 필수일까요?</h2><div class="lr"><svg viewBox="0 0 440 360" role="img" aria-label="여행 가방 옆에 우산과 선글라스가 놓인 그림" style="width:440px;height:360px"><path d="M10 330h420" stroke="#9fe0bd" stroke-width="8"/><rect x="60" y="130" width="220" height="196" rx="20" fill="#0b7350" stroke="#fff" stroke-width="7"/><path d="M130 130V94h80v36M112 130v196M228 130v196" fill="none" stroke="#fff" stroke-width="7"/><use href="#um" x="270" y="120" width="160" height="200"/><g fill="#04281e" stroke="#fff" stroke-width="5"><rect x="50" y="22" width="80" height="46" rx="20"/><rect x="156" y="22" width="80" height="46" rx="20"/><path d="M130 44h26"/></g><text x="330" y="98" font-size="76" fill="#ffc04a" text-anchor="middle">?</text></svg>
 <div><div class="vote" id="v1" data-out="v1r" data-def="손을 들고 나서 눌러 볼까요?" style="grid-template-columns:repeat(2,1fr);margin-top:0"><button data-v="필수!" data-t="오! 언제 가든 비가 온다고 생각했군요. 정말 그럴까요?">필수!<small>열대니까 꼭 챙겨요</small></button><button data-v="아니야!" data-t="오! 비가 안 오는 때도 있다고 본 거네요. 그게 언제일까요?">아니야!<small>없어도 될 때가 있어요</small></button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>“열대는 매일 비가 온다던데… 한 번도 안 펼쳤어요.” 여행자는 비가 거의 없는 때에 갔던 거예요!</p><button class="btn rv " style="margin-top:16px" data-show="#t1" data-on="다시 가리기">어느 여행자의 착각</button></div></div>
 </section>
@@ -291,11 +343,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h">지금도 같은 답일까요?</h2><p class="lead" style="margin-top:8px" data-echo="v1" data-r>처음에 고른 답을 떠올려 볼까요?</p><div class="vote" id="v2" data-out="v2r" data-def="한 번 더 손을 들어 봐요" style="grid-template-columns:repeat(3,1fr);"><button data-v="필수!" data-t="필수! 그럼 몇 월에 가나요? 우기라면 고개가 끄덕여져요.">필수!<small>여전히 챙길래요</small></button><button data-v="아니야!" data-t="아니야! 그럼 언제 가면 될까요? 그래프에서 근거를 찾아 볼까요?">아니야!<small>없어도 될 때가 있어요</small></button><button data-v="그때그때 달라!" data-t="그때그때 달라! 가방을 싸기 전에 무엇부터 볼 건가요?">그때그때 달라!<small>먼저 볼 게 있어요</small></button></div><p class="react" id="v2r" aria-live="polite" data-r></p><p class="key" data-r style="font-size:36px;">🙋 답이 바뀐 이유, 한 명만 들어 볼까요?</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:62px">열대의 여러 지역에서는<br>기온보다 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>강수 시기</span></button>와 강수량이<br>생활 달력에 큰 영향을 준다.</p><div class="row end"><button class="btn" id="mshow">빈칸 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">다음 월별 강수 그래프(우기와 건기가 뚜렷한 열대 지역)를 보고, 그 지역의 생활로 가장 알맞은 것을 고르면?</h2><div class="qx"><div class="pan" style="padding:12px"><svg viewBox="0 0 460 290" role="img" aria-label="월별 강수 개념 도식" style=""><rect x="74" y="20" width="372" height="204" fill="#f4f7f9"/><path d="M79 224v-180h21v180zM110 224v-163h21v163zM141 224v-126h21v126zM172 224v-49h21v49zM203 224v-10h21v10zM234 224v-4h21v4zM265 224v-4h21v4zM296 224v-6h21v6zM327 224v-14h21v14zM358 224v-53h21v53zM389 224v-122h21v122zM420 224v-171h21v171z" fill="#2f7fb8"/><path d="M74 12V224H446" fill="none" stroke="#26313c" stroke-width="4"/><text x="66" y="36" font-size="21" text-anchor="end" class="t" >많음</text><text x="66" y="222" font-size="21" text-anchor="end" class="t" >적음</text><text x="89.5" y="248" font-size="21" text-anchor="middle" class="t" >1</text><text x="120.5" y="248" font-size="21" text-anchor="middle" class="t" >2</text><text x="151.5" y="248" font-size="21" text-anchor="middle" class="t" >3</text><text x="182.5" y="248" font-size="21" text-anchor="middle" class="t" >4</text><text x="213.5" y="248" font-size="21" text-anchor="middle" class="t" >5</text><text x="244.5" y="248" font-size="21" text-anchor="middle" class="t" >6</text><text x="275.5" y="248" font-size="21" text-anchor="middle" class="t" >7</text><text x="306.5" y="248" font-size="21" text-anchor="middle" class="t" >8</text><text x="337.5" y="248" font-size="21" text-anchor="middle" class="t" >9</text><text x="368.5" y="248" font-size="21" text-anchor="middle" class="t" >10</text><text x="399.5" y="248" font-size="21" text-anchor="middle" class="t" >11</text><text x="430.5" y="248" font-size="21" text-anchor="middle" class="t" >12</text><text x="446" y="282" font-size="21" text-anchor="end" class="t" >개념 도식 (실제 관측값 아님)</text><text x="74" y="282" font-size="21" text-anchor="start" class="t" >(월)</text></svg></div><div class="opts" id="opts"><button><b>①</b> <span>건기에는 비가 거의 오지 않으므로 물 저장이나 관개는 우기와 무관하다</span></button>
 <button><b>②</b> <span>강수량이 연중 고르므로 계절에 따른 생활 변화가 거의 없다</span></button>
 <button data-ok><b>③</b> <span>비가 몰리는 우기에 맞춰 농사 달력과 이동 계획을 세우는 경우가 많다</span></button>

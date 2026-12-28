@@ -101,22 +101,75 @@ a{color:var(--accent)}
 </style>
 <style>
 @media screen {
-.banner{background:#502c18}
-main.wrap>h1 span{display:inline-block}main.wrap>h1{font-size:clamp(26px,3.4vw,44px);color:#172a50;letter-spacing:-.04em;word-break:keep-all;line-height:1.3;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20270%20185%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b0edff%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%235489ef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233150aa%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffc9aa%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ff796d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c73e52%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff6c1%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffd16c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ed8d39%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22135%22%20cy%3D%22169%22%20rx%3D%2291%22%20ry%3D%228%22%20fill%3D%22%23102a5c%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M33%2012q0%2020%2018%2020-18%200-18%2020%200-20-18-20%2018%200%2018-20M241%2053q0%2015%2014%2015-14%200-14%2015%200-15-14-15%2014%200%2014-15%22%20fill%3D%22%23ffca48%22%2F%3E%3Cg%20transform%3D%22rotate(-7%20132%20100)%22%3E%3Crect%20x%3D%2239%22%20y%3D%22100%22%20width%3D%22187%22%20height%3D%2250%22%20rx%3D%2218%22%20fill%3D%22url(%23b)%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%22110%22%20width%3D%22171%22%20height%3D%2227%22%20rx%3D%2210%22%20fill%3D%22%23fff4da%22%2F%3E%3Crect%20x%3D%2261%22%20y%3D%2252%22%20width%3D%22172%22%20height%3D%2250%22%20rx%3D%2217%22%20fill%3D%22url(%23y)%22%2F%3E%3Crect%20x%3D%2261%22%20y%3D%2264%22%20width%3D%22154%22%20height%3D%2225%22%20rx%3D%229%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M164%2076h24v48l-12-10-12%2010%22%20fill%3D%22url(%23p)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") right 4% center/auto 88% no-repeat,linear-gradient(150deg,#b9e1fc,#e1f3ff 58%,#fff0cf);padding:42px 29% 42px 28px;border-radius:24px;text-wrap:balance}
-.wrap .filters,.wrap .card{box-shadow:0 8px 24px -12px #192d5740;border-radius:18px}
-.wrap .item{line-height:1.75}
-.wrap .q{color:#173b59}
-@media(max-width:600px){main.wrap>h1{font-size:21px;padding:24px 28% 24px 16px;background-size:25% auto,cover;overflow-wrap:anywhere}}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1763cf;outline-offset:3px;box-shadow:0 0 0 3px white}
-@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .16s ease,box-shadow .16s ease}}
+/* 밝은 여백, 얇은 선, 큰 문항 글씨. 문항·루브릭 내용은 data.js 그대로다. */
+:root{--ink:#1d2747;--sub:#56627f;--line:#dfe5ef;--bg:#fff;--accent:#0b6156;--soft:#e8f4f1}
+body{font-size:17px;line-height:1.75}
+.banner{position:static;background:#fff6e4;color:#6b3a00;font-weight:500;padding:9px 16px}
+.wrap{max-width:940px;padding:28px 24px 96px}
+main.wrap>h1 span{display:inline-block}
+main.wrap>h1{margin:0;padding:44px 32% 44px 36px;border-radius:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20270%20185%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22b%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b0edff%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%235489ef%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233150aa%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22p%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffc9aa%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ff796d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c73e52%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff6c1%22%2F%3E%3Cstop%20offset%3D%22.62%22%20stop-color%3D%22%23ffd16c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ed8d39%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D%22135%22%20cy%3D%22169%22%20rx%3D%2291%22%20ry%3D%228%22%20fill%3D%22%23102a5c%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M33%2012q0%2020%2018%2020-18%200-18%2020%200-20-18-20%2018%200%2018-20M241%2053q0%2015%2014%2015-14%200-14%2015%200-15-14-15%2014%200%2014-15%22%20fill%3D%22%23ffca48%22%2F%3E%3Cg%20transform%3D%22rotate(-7%20132%20100)%22%3E%3Crect%20x%3D%2239%22%20y%3D%22100%22%20width%3D%22187%22%20height%3D%2250%22%20rx%3D%2218%22%20fill%3D%22url(%23b)%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%22110%22%20width%3D%22171%22%20height%3D%2227%22%20rx%3D%2210%22%20fill%3D%22%23fff4da%22%2F%3E%3Crect%20x%3D%2261%22%20y%3D%2252%22%20width%3D%22172%22%20height%3D%2250%22%20rx%3D%2217%22%20fill%3D%22url(%23y)%22%2F%3E%3Crect%20x%3D%2261%22%20y%3D%2264%22%20width%3D%22154%22%20height%3D%2225%22%20rx%3D%229%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M164%2076h24v48l-12-10-12%2010%22%20fill%3D%22url(%23p)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") right 5% center/auto 78% no-repeat,#eaf3fb;font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.35;letter-spacing:-.035em;text-wrap:balance}
+.lead{margin:22px 4px 30px}
+.tabs{gap:4px;border:0;border-radius:16px;background:#f0f4f9;padding:5px}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--sub);font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;color:var(--accent);box-shadow:0 0 0 1px var(--line)}
+.filters{margin-top:14px;border:1px solid var(--line);border-radius:20px;padding:22px 24px;gap:18px 16px}
+.filters label{font-weight:500;color:var(--sub)}
+.filters select,.filters input[type=search]{border-color:#8490a8;border-radius:12px;color:var(--ink)}
+.acts button{border-color:var(--line);border-radius:12px;color:var(--ink);font-weight:500}
+.acts button:hover{border-color:var(--accent);color:var(--accent)}
+.count{margin:44px 4px 14px;color:var(--sub);font-weight:500}
+.badge{border:0;border-radius:999px;background:#f0f4f9;color:var(--sub);padding:3px 12px;font-weight:500}
+.badge.std{background:var(--soft);color:#084a42}
+.badge.warn{background:#fff0dc;color:#8a3b00}
+.card{margin:0 0 28px;border-radius:22px;padding:36px 40px 40px}
+.card h2{margin:14px 0 2px;font-size:26px;font-weight:700;letter-spacing:-.03em}
+.unit{font-size:15.5px}
+.note{border:0;border-radius:14px;padding:12px 18px}
+.items,.items.one{grid-template-columns:minmax(0,1fr);gap:0;margin:26px 0 0;padding:0;border:0}
+.item{padding:30px 0;border-top:1px solid var(--line)}
+.item:last-child{padding-bottom:0}
+.item h3{margin:0 0 12px;font-size:16px}
+.q{margin:0 0 18px;font-size:20px;line-height:1.7;letter-spacing:-.015em}
+ol.ch{margin:0 0 22px}
+ol.ch li{padding:7px 0 7px 1.9em;text-indent:-1.9em}
+.no{width:1.9em;color:var(--accent)}
+details{border:0;border-radius:14px;background:#f5f8fc}
+summary{padding:10px 20px;font-weight:600}
+.in{padding:6px 20px 22px;font-size:16.5px}
+.in h4{margin:22px 0 4px;font-size:15.5px}
+.rub{font-size:16px}
+.rub th,.rub td{border:0;border-bottom:1px solid var(--line);padding:11px 10px 11px 0;background:none}
+.st{font-size:16.5px}
+.st thead th{background:#f0f4f9;color:var(--sub);font-weight:600}
+.st th,.st td{border:0;border-bottom:1px solid var(--line);padding:26px 16px}
+.st thead th{padding:12px 16px}
+.st tbody th b{margin:6px 0 10px;font-size:18px}
+.st li{margin-bottom:8px}
+.empty{border-color:var(--line);border-radius:20px;padding:56px 20px}
+@media(max-width:760px){
+ .wrap{padding:14px 16px 64px}
+ main.wrap>h1{padding:30px 30% 30px 20px;font-size:23px;border-radius:20px;background-size:25% auto,auto;overflow-wrap:anywhere}
+ .lead{margin:18px 2px 24px;font-size:16px}
+ .filters{padding:18px;gap:16px 12px}
+ .card{padding:24px 20px 26px;margin-bottom:20px}
+ .card h2{font-size:22px}
+ .q{font-size:18px;margin-bottom:14px}
+ .item{padding:24px 0}
+ ol.ch li{padding-top:5px;padding-bottom:5px}
+ .st tr{border-radius:20px;padding:22px 20px;margin-bottom:20px}
+ .st td,.st tbody th{border:0;padding:8px 0}
+ .st td::before{margin-bottom:4px}
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #1763cf;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .16s ease,border-color .16s ease}}
 }
 </style>
 </head>
 <body>
 <div class="banner">연습·참고용 초안 · 정답 포함 · 교사 검토 전 · 실제 평가에 쓰지 않음</div>
 <main class="wrap">
-<h1><span>54차시 평가 문항 은행</span> <span>· 세특 관찰 키워드</span></h1>
-<p class="lead">세계시민과 지리 36차시, 한국지리 탐구 18차시. 정답과 루브릭은 접혀 있습니다. 인쇄하면 접힌 부분은 빠지고, 펼친 부분만 함께 나옵니다.</p>
+<h1><span>54차시 평가 문항 은행과</span> <span>세특 관찰 키워드</span></h1>
+<p class="lead">정답과 루브릭은 눌러서 펼칩니다. 인쇄할 때는 펼친 부분만 함께 나옵니다.</p>
 <div class="tabs" role="tablist" aria-label="보기">
 <button type="button" role="tab" id="t-exam" aria-controls="out" aria-selected="true">평가 문항</button>
 <button type="button" role="tab" id="t-setek" aria-controls="out" aria-selected="false" tabindex="-1">세특 관찰 키워드</button>

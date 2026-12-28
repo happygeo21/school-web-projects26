@@ -223,6 +223,54 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="olive" viewBox="0 0 160 160"><path d="M20 140Q70 110 140 24" fill="none" stroke="#5a4320" stroke-width="7"/><g fill="#7f9440" stroke="#1f240b" stroke-width="4"><path d="M50 118q-34-6-40-36 34 2 46 30zM80 92q-32-16-30-48 30 10 38 40zM110 60q-24-22-12-52 24 18 20 46zM66 112q22 22 52 12-14-28-44-24zM98 78q30 10 50-12-26-20-46-4z"/></g><g fill="#394b1a" stroke="#1f240b" stroke-width="4"><ellipse cx="62" cy="138" rx="13" ry="18"/><ellipse cx="104" cy="116" rx="13" ry="18"/></g></symbol><symbol id="grape" viewBox="0 0 160 160"><path d="M80 40V12" stroke="#5a4320" stroke-width="8"/><path d="M82 34q34-30 62 0-14 32-62 14z" fill="#7f9440" stroke="#1f240b" stroke-width="4"/><g fill="#7a3d6e" stroke="#1f240b" stroke-width="4"><circle cx="48" cy="56" r="16"/><circle cx="78" cy="58" r="16"/><circle cx="108" cy="60" r="16"/><circle cx="62" cy="82" r="16"/><circle cx="94" cy="84" r="16"/><circle cx="78" cy="108" r="16"/><circle cx="56" cy="106" r="16"/><circle cx="100" cy="108" r="16"/><circle cx="78" cy="134" r="16"/></g></symbol><symbol id="white" viewBox="0 0 160 160"><path d="M0 130h160v30H0z" fill="#d9c08a"/><g fill="#fff" stroke="#1f240b" stroke-width="5" stroke-linejoin="round"><path d="M14 66h72v78H14zM86 40h60v104H86z"/><path d="M86 40a30 26 0 0 1 60 0z" fill="#3f78a8"/></g><path d="M38 144v-34h24v34z" fill="#3f78a8"/><path d="M28 80h16v14H28zM58 80h16v14H58zM102 60h12v18h-12zM122 60h12v18h-12z" fill="#3b4316"/></symbol><symbol id="ricep" viewBox="0 0 160 160"><path d="M10 116h140v32H10z" fill="#8fc7dc" stroke="#1f240b" stroke-width="4"/><g fill="none" stroke="#4d8a3a" stroke-width="7" stroke-linecap="round"><path d="M40 120V40M80 120V26M120 120V40M40 112Q30 80 12 70M44 112Q58 84 62 66M80 108Q66 76 52 56M82 108Q100 80 104 60M118 112Q104 92 98 80M122 112Q136 86 150 78"/></g><g fill="#e0a82e" stroke="#7a5510" stroke-width="1.5"><ellipse cx="40" cy="36" rx="5" ry="8" transform="rotate(20 40 36)"/><ellipse cx="33" cy="38" rx="5" ry="8" transform="rotate(32 33 38)"/><ellipse cx="26" cy="43" rx="5" ry="8" transform="rotate(44 26 43)"/><ellipse cx="19" cy="51" rx="5" ry="8" transform="rotate(56 19 51)"/><ellipse cx="12" cy="63" rx="5" ry="8" transform="rotate(68 12 63)"/><ellipse cx="5" cy="78" rx="5" ry="8" transform="rotate(80 5 78)"/><ellipse cx="80" cy="22" rx="5" ry="8" transform="rotate(-20 80 22)"/><ellipse cx="87" cy="24" rx="5" ry="8" transform="rotate(-32 87 24)"/><ellipse cx="94" cy="29" rx="5" ry="8" transform="rotate(-44 94 29)"/><ellipse cx="101" cy="37" rx="5" ry="8" transform="rotate(-56 101 37)"/><ellipse cx="108" cy="49" rx="5" ry="8" transform="rotate(-68 108 49)"/><ellipse cx="115" cy="64" rx="5" ry="8" transform="rotate(-80 115 64)"/><ellipse cx="120" cy="36" rx="5" ry="8" transform="rotate(-20 120 36)"/><ellipse cx="127" cy="38" rx="5" ry="8" transform="rotate(-32 127 38)"/><ellipse cx="134" cy="43" rx="5" ry="8" transform="rotate(-44 134 43)"/><ellipse cx="141" cy="51" rx="5" ry="8" transform="rotate(-56 141 51)"/><ellipse cx="148" cy="63" rx="5" ry="8" transform="rotate(-68 148 63)"/><ellipse cx="155" cy="78" rx="5" ry="8" transform="rotate(-80 155 78)"/></g></symbol><symbol id="farm" viewBox="0 0 160 200"><path d="M22 200q0-84 58-84t58 84z" fill="var(--fc,#5f6b1d)" stroke="#1f240b" stroke-width="5"/><circle cx="80" cy="82" r="38" fill="#f0c49a" stroke="#1f240b" stroke-width="5"/><ellipse cx="80" cy="54" rx="70" ry="15" fill="#e0b04a" stroke="#1f240b" stroke-width="5"/><path d="M48 50q4-40 32-40t32 40z" fill="#e0b04a" stroke="#1f240b" stroke-width="5"/><circle cx="66" cy="84" r="4.5"/><circle cx="94" cy="84" r="4.5"/><path d="M68 100q12 9 24 0" fill="none" stroke="#1f240b" stroke-width="4"/></symbol></defs></svg>
@@ -238,10 +286,10 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
 <div class="goals"><ol><li><i>1</i><span data-r>여름이 건조한 온대와 여름에 비가 많은 온대를 그래프로 구별해요.</span></li><li><i>2</i><span data-r>두 지역의 농작물과 집이 달라진 까닭을 기후와 시장·기술 측면에서 설명해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>그래프에서 여름 칸 견주기</button><button>작물과 집을 기후와 잇기</button><button>기후 말고 다른 조건도 찾기</button></div></div>
-<p class="std" data-r>[12세지02-01] 계절 강수와 농업·주거의 관계를 탐색해요.</p>
+<p class="std" data-r hidden>[12세지02-01] 계절 강수와 농업·주거의 관계를 탐색해요.</p>
 </section>
 <section class="slide " id="diary" data-steps="0" data-act="0" aria-label="도입 · 두 농부의 7월 일기">
-<div class="top"><span class="badge">도입 · 두 농부의 7월 일기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 두 농부의 7월 일기</span></div>
 <h2 data-r="h">두 농부는 어디에 살까요?</h2><div class="two" style="flex:none"><div class="pan diary"><svg viewBox="0 0 640 230" aria-hidden="true"><use href="#farm" x="0" y="30" width="170" height="200" style="--fc:#c26a2a"/><path d="M190 26h330v130H262l-46 36 8-36h-34z" fill="#f3f4df" stroke="#1f240b" stroke-width="5" stroke-linejoin="round"/><text x="355" y="108" font-size="50" text-anchor="middle" class="t">“물 아껴라!”</text></svg><p class="dy" data-r>7월, 오늘도 하늘이 쨍쨍하다. 땅이 바짝 말랐다. 물 아껴라, 물 아껴라.</p></div><div class="pan diary"><svg viewBox="0 0 640 230" aria-hidden="true"><use href="#farm" x="0" y="30" width="170" height="200" style="--fc:#3f6f8a"/><path d="M190 26h330v130H262l-46 36 8-36h-34z" fill="#f3f4df" stroke="#1f240b" stroke-width="5" stroke-linejoin="round"/><text x="355" y="108" font-size="50" text-anchor="middle" class="t">“물길 터라!”</text></svg><p class="dy" data-r>7월, 오늘도 비가 쏟아진다. 논에 물이 넘친다. 물길 터라, 물길 터라!</p></div></div><div class="two" style="flex:none;margin-top:12px"><p class="tw pop" id="d1" data-r hidden>덥고 건조한 여름, 지중해 연안!</p><p class="tw pop" id="d2" data-r hidden>덥고 비 많은 여름, 계절풍 지역!</p></div><div class="row end"><button class="btn rv " style="" data-show="#d1,#d2" data-on="다시 가리기">어디 사는지 보기</button><p class="lead" style="font-size:30px" data-r>같은 7월, 같은 온대예요. 먼저 짝과 추측해 봐요.</p></div>
 </section>
 <section class="slide " id="meme" data-steps="0" data-act="0" aria-label="도입 · 여름 단톡방">
@@ -255,7 +303,7 @@ th{background:var(--main);color:#fff;font-weight:900}
 </section>
 <section class="slide dark" id="why" data-steps="2" data-act="1" aria-label="STEP 2 · 까닭 찾기">
 <div class="top"><span class="badge">STEP 2 · 까닭 찾기</span><span class="chip" data-r>두 여름의 비밀</span></div>
-<h2 data-r="h">왜 여름이 마르고, 왜 여름에 쏟아질까요?</h2><div class="two"><div class="pan"><svg viewBox="0 6 520 196" role="img" aria-label="위에서 공기가 내려와 맑고 건조해지는 모습의 도식"><rect width="520" height="230" rx="10" fill="#cfe6f2"/><circle cx="450" cy="50" r="30" fill="#e2672c"/><path d="M0 186h260v44H0z" fill="#c9a765"/><path d="M260 186h260v44H260z" fill="#3f8fc0"/><rect x="150" y="10" width="220" height="50" rx="25" fill="#fff" stroke="#1f240b" stroke-width="4"/><text x="260" y="45" font-size="29" text-anchor="middle" class="t">아열대 고압대</text><path d="M190 74v84m-20-22l20 22 20-22M260 74v84m-20-22l20 22 20-22M330 74v84m-20-22l20 22 20-22" fill="none" stroke="#a23c1c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="120" font-size="26" text-anchor="middle" class="t">구름이</text><text x="60" y="152" font-size="26" text-anchor="middle" class="t">적어요</text></svg><h3 data-r style="margin-top:8px;font-size:36px">지중해의 마른 여름</h3><p data-r>여름에 <b>아열대 고압대</b>의 영향을 받아요.</p><p class="st " data-s="1" data-r >공기가 내려와 구름이 잘 생기지 않아요.</p></div><div class="pan"><svg viewBox="0 6 520 196" role="img" aria-label="바다에서 육지로 습한 바람이 불어와 비가 내리는 모습의 도식"><rect width="520" height="230" rx="10" fill="#b9cad3"/><path d="M0 170q130-60 280 16v44H0z" fill="#5d8f45"/><path d="M270 172h250v58H270z" fill="#2a6a96"/><path d="M70 92a30 30 0 0 1 0-60 44 44 0 0 1 82-10 36 36 0 0 1 28 70z" fill="#fff"/><path d="M80 106l-10 30M116 106l-10 30M152 106l-10 30" stroke="#2f6f9c" stroke-width="8" stroke-linecap="round"/><path d="M490 142H250m26-18l-26 18 26 18" fill="none" stroke="#a23c1c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><text x="374" y="112" font-size="28" text-anchor="middle" class="t">바다에서 오는 습한 바람</text><text x="396" y="196" font-size="26" text-anchor="middle" class="w">바다</text></svg><h3 data-r style="margin-top:8px;font-size:36px">우리의 비 많은 여름</h3><p data-r>여름 <b>계절풍</b>과 <b>장마</b>의 영향을 받아요.</p><p class="st " data-s="1" data-r >바다에서 육지로 습한 바람이 불어와요.</p></div></div><p class="key st" data-s="2" data-r style="font-size:36px;margin-top:16px">지중해는 덥고 건조한 여름, 우리는 덥고 습한 여름</p>
+<h2 data-r="h">왜 여름이 마르고, 왜 여름에 쏟아질까요?</h2><div class="two"><div class="pan"><svg viewBox="0 6 520 196" role="img" aria-label="위에서 공기가 내려와 맑고 건조해지는 모습의 도식"><rect width="520" height="230" rx="10" fill="#cfe6f2"/><circle cx="450" cy="50" r="30" fill="#e2672c"/><path d="M0 186h260v44H0z" fill="#c9a765"/><path d="M260 186h260v44H260z" fill="#3f8fc0"/><rect x="150" y="10" width="220" height="50" rx="25" fill="#fff" stroke="#1f240b" stroke-width="4"/><text x="260" y="45" font-size="29" text-anchor="middle" class="t">아열대 고압대</text><path d="M190 74v84m-20-22l20 22 20-22M260 74v84m-20-22l20 22 20-22M330 74v84m-20-22l20 22 20-22" fill="none" stroke="#a23c1c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><text x="60" y="120" font-size="26" text-anchor="middle" class="t">구름이</text><text x="60" y="152" font-size="26" text-anchor="middle" class="t">적어요</text></svg><h3 data-r style="margin-top:8px;font-size:36px">지중해의 마른 여름</h3><p data-r>여름에 <b>아열대 고압대</b>의 영향을 받아요.</p><p class="st " data-s="1" data-r >공기가 내려와 구름이 잘 생기지 않아요.</p></div><div class="pan"><svg viewBox="0 6 520 196" role="img" aria-label="바다에서 육지로 습한 바람이 불어와 비가 내리는 모습의 도식"><rect width="520" height="230" rx="10" fill="#b9cad3"/><path d="M0 170q130-60 280 16v44H0z" fill="#5d8f45"/><path d="M270 172h250v58H270z" fill="#2a6a96"/><path d="M70 92a30 30 0 0 1 0-60 44 44 0 0 1 82-10 36 36 0 0 1 28 70z" fill="#fff"/><path d="M80 106l-10 30M116 106l-10 30M152 106l-10 30" stroke="#2f6f9c" stroke-width="8" stroke-linecap="round"/><path d="M490 142H250m26-18l-26 18 26 18" fill="none" stroke="#a23c1c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><text x="344" y="112" font-size="27" text-anchor="middle" class="t">바다에서 오는 습한 바람</text><text x="396" y="196" font-size="26" text-anchor="middle" class="w">바다</text></svg><h3 data-r style="margin-top:8px;font-size:36px">우리의 비 많은 여름</h3><p data-r>여름 <b>계절풍</b>과 <b>장마</b>의 영향을 받아요.</p><p class="st " data-s="1" data-r >바다에서 육지로 습한 바람이 불어와요.</p></div></div><p class="key st" data-s="2" data-r style="font-size:36px;margin-top:16px">지중해는 덥고 건조한 여름, 우리는 덥고 습한 여름</p>
 </section>
 <section class="slide " id="pair" data-steps="0" data-act="1" aria-label="STEP 3 · 짝짓기">
 <div class="top"><span class="badge">STEP 3 · 짝짓기</span><span class="chip" data-r>짝과 먼저 골라 봐요</span></div>
@@ -290,11 +338,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h">오늘의 상담, 한 팀만 들어 볼까요?</h2><div class="grid c3" style="flex:none;height:280px"><div class="card m"><h3 data-r>① 고객의 여름</h3><p class="big" data-r style="margin-top:14px">“여름이 덥고<br>○○한 곳이에요”</p></div><div class="card m"><h3 data-r>② 우리의 조언</h3><p class="big" data-r style="margin-top:14px">“작물은 ○○,<br>물과 집은 ○○!”</p></div><div class="card m"><h3 data-r>③ 하나 더</h3><p class="big" data-r style="margin-top:14px">“기후 말고<br>○○도 보세요”</p></div></div><p class="lead" data-r style="margin-top:26px;text-align:center">듣는 모둠은 우리 조언과 다른 점을 하나 찾아요.</p><p class="key" data-r style="font-size:36px;">🎤 상담 결과는 1팀만 발표해요</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:46px">지중해 연안처럼 여름이 덥고 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>건조</span></button>한 지역에서는<br>올리브·포도 재배가 유리하고,<br>계절풍 지역처럼 여름에 덥고 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>습</span></button>한 곳에서는<br>벼농사가 잘 어울리는 경우가 많다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">여름에 덥고 건조한 온대 지역에서 볼 수 있는 모습으로 가장 적절한 것은?</h2><div class="opts" id="opts"><button data-ok><b>①</b> <span>가뭄에 비교적 강한 올리브·포도 재배와 햇빛을 막는 흰 벽 집이 흔하다</span></button>
 <button><b>②</b> <span>여름 장마에 맞춰 벼를 기르는 계단식 논이 많다</span></button>
 <button><b>③</b> <span>여름에도 비가 잦아 목초지에서 낙농이 발달한다</span></button>

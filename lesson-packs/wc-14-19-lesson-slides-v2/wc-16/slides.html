@@ -227,6 +227,58 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
+<style id="fit">
+/* 글자가 잘리거나 겹치던 장의 크기와 간격 */
+#idea .pan{padding:12px 24px 14px;gap:7px!important}#idea .bub{padding:6px 20px 7px}#idea .pan .tw{font-size:27px;padding:8px 16px 10px}#idea .pan>svg{height:228px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="church" viewBox="0 0 200 160"><path d="M20 148V92l42-34 42 34v56z" fill="#efe6d2" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><path d="M104 148V66l30-34 30 34v82z" fill="#fff" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><path d="M134 32V6M124 15h20" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><path d="M124 148v-32q10-14 20 0v32zM52 148v-30h20v30z" fill="#17102f"/><circle cx="134" cy="84" r="9" fill="#7f9fd6" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/></symbol>
@@ -251,16 +303,16 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>주요 종교의 기원지와 오늘날 분포를 견주어 전파 경로를 추론해요.</span></li><li><i>2</i><span data-r>종교 건축의 모습에 담긴 의미를 우열 없이 설명해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>기원지와 분포 구별하기</button><button>자료를 근거로 경로 말하기</button><button>관찰과 의미 나눠 적기</button></div></div>
-<p class="std" data-r>[12세지02-03] 종교의 특징과 종교 경관의 의미를 이해해요.</p>
+<p class="std" data-r hidden>[12세지02-03] 종교의 특징과 종교 경관의 의미를 이해해요.</p>
 </section>
 <section class="slide dark" id="roof" data-steps="0" data-act="0" aria-label="도입 · 지붕 탐정">
-<div class="top"><span class="badge">도입 · 지붕 탐정</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 지붕 탐정</span></div>
 <h2 data-r="h">같은 도시예요. 누가 살았고, 누가 왔을까요?</h2><svg class="fig" viewBox="0 2 1152 200" preserveAspectRatio="none" role="img" aria-label="한 도시의 하늘에 보이는 서로 다른 지붕 윤곽 세 개" style="width:1152px;height:158px;margin-top:10px;flex:none"><rect width="1152" height="230" fill="#f3cf6b"/><circle cx="940" cy="56" r="30" fill="#fff3cd"/><path d="M0 230v-50h1152v50z" fill="#17102f"/><g fill="#17102f"><path d="M150 190v-60l60-46 60 46v60zM186 190V70l24-28 24 28zM205 44V10h10v34zM194 18h32v9h-32z"/><path d="M500 190v-50h152v50zM506 142q-10-66 70-96 80 30 70 96zM571 50V26h10v24zM454 190V62l12-24 12 24v128zM674 190V62l12-24 12 24v128z"/><path d="M880 190v-20h100v20zM850 172q80-18 160 0l-30-36H880zM868 138q62-16 124 0l-24-32h-76zM884 106q46-12 92 0L948 72h-36zM925 74V40h10v34z"/><path d="M20 190v-30h70v30zM330 190v-40h80v40zM740 190v-36h70v36zM1040 190v-44h80v44z"/></g></svg><div style="margin-top:12px"><div class="vote" id="v1" data-out="v1r" data-def="지붕 윤곽만 보고 짐작해 봐요. 이 지붕들은 어떻게 한 도시에 모였을까요?" style="grid-template-columns:repeat(3,1fr);margin-top:0"><button data-v="원래부터 있었다" data-t="오! 그럼 세 지붕이 모두 이곳에서 시작했을까요?">원래부터 있었다</button><button data-v="사람들이 가져왔다" data-t="오! 그럼 언제, 어떤 길로 왔을까요?">사람들이 가져왔다</button><button data-v="알 수 없다" data-t="오! 조심스럽네요. 무엇을 더 보면 알 수 있을까요?">알 수 없다</button></div><p class="react" style="min-height:44px;margin-top:12px" id="v1r" aria-live="polite" data-r></p></div><p class="tw pop" id="t1" data-r hidden>지붕만으로는 몰라요! 어떤 길로 왔는지 말하려면 자료가 필요해요.</p><button class="btn rv" style="margin-top:12px;align-self:flex-start" data-show="#t1" data-on="다시 가리기">반전 보기</button>
 </section>
 <section class="slide" id="idea" data-steps="0" data-act="0" aria-label="도입 · 비슷한 예">
 <div class="top"><span class="badge">도입 · 비슷한 예</span><span class="chip" data-r>종교 대신 놀이로 먼저 생각해요</span></div>
 <h2 data-r="h">놀이가 전학을 간다면 어떻게 될까요?</h2><div class="two"><div class="pan" style="gap:12px"><h3 data-r>① 전학생이 가져온 놀이</h3><p class="bub" data-r>🏫 예전 학교: 공으로 하는 놀이</p><p class="bub me" data-r>🏫 새 학교: 공이 없네? 신발주머니로!</p><p class="bub" data-r>🙌 규칙은 그대로, 도구는 새롭게</p><p class="tw pop" id="m1" data-r hidden>놀이가 옮겨 온 것은 전파, 새 학교에 맞게 바뀐 것은 현지화예요.</p><button class="btn rv end" data-show="#m1" data-on="다시 가리기">무엇이 옮겨 왔나요?</button></div>
-<div class="pan" style="gap:12px"><h3 data-r>② 문화가 이동한 길 찾기 앱</h3><svg viewBox="0 0 500 250" role="img" aria-label="출발지에서 도착지까지 문화가 이동한 길을 보여 주는 길 찾기 앱 화면"><rect width="500" height="250" rx="14" fill="#e4edf5"/><path d="M70 180q90-140 180-60t180-60" fill="none" stroke="#54409c" stroke-width="12" stroke-dasharray="2 22" stroke-linecap="round"/><circle cx="70" cy="180" r="18" fill="#2f8a5c" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><path d="M430 66q-34-40 0-52 34 12 0 52z" fill="#9c2f5e" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><rect x="186" y="140" width="150" height="50" rx="10" fill="#fff" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><text x="261" y="174" font-size="27" text-anchor="middle" class="t">경유지</text><text x="74" y="230" font-size="27" text-anchor="middle" class="t">출발: 기원지</text><text x="420" y="106" font-size="27" text-anchor="middle" class="t">도착지</text></svg><p data-r>어디서 떠나, 무엇을 계기로, 어디에 닿았을까요? 오늘 우리가 찾을 세 가지예요.</p></div></div>
+<div class="pan" style="gap:12px"><h3 data-r>② 문화가 이동한 길 찾기 앱</h3><svg viewBox="0 0 500 250" role="img" aria-label="출발지에서 도착지까지 문화가 이동한 길을 보여 주는 길 찾기 앱 화면"><rect width="500" height="250" rx="14" fill="#e4edf5"/><path d="M70 180q90-140 180-60t180-60" fill="none" stroke="#54409c" stroke-width="12" stroke-dasharray="2 22" stroke-linecap="round"/><circle cx="70" cy="180" r="18" fill="#2f8a5c" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><path d="M430 66q-34-40 0-52 34 12 0 52z" fill="#9c2f5e" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><rect x="186" y="140" width="150" height="50" rx="10" fill="#fff" stroke="#17102f" stroke-width="5" stroke-linejoin="round"/><text x="261" y="174" font-size="27" text-anchor="middle" class="t">경유지</text><text x="86" y="230" font-size="27" text-anchor="middle" class="t">출발: 기원지</text><text x="356" y="58" font-size="27" text-anchor="middle" class="t">도착지</text></svg><p data-r>어디서 떠나, 무엇을 계기로, 어디에 닿았을까요? 오늘 우리가 찾을 세 가지예요.</p></div></div>
 </section>
 <section class="slide" id="map" data-steps="1" data-act="1" aria-label="STEP 1 · 분포 지도">
 <div class="top"><span class="badge">STEP 1 · 분포 지도</span><span class="chip" data-r="h">오늘날 네 종교는 어디에 퍼져 있을까요?</span></div>
@@ -306,11 +358,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:58px;line-height:1.68">종교는 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>이동·교류</span></button>를 통해 전파되고,<br>지역에 따라 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>경관</span></button>이<br>다르게 나타난다.</p><p class="note" data-r style="color:var(--thread);font-size:28px;margin-top:10px">채우기 전에! 적은 글에서 ‘더 훌륭하다’처럼 평가하는 말을 찾아 고쳐 봐요.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h" style="font-size:29px;line-height:1.2;margin-top:2px">다음 종교 분포 지도·경관 사진과 기원지 지도·역사적 이동·교역 기록(사료)을 함께 보고 가능한 설명으로 가장 적절한 것은?</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px"><svg viewBox="0 0 280 112" class="fig" role="img" aria-label="자료 1 종교 분포 지도"><use href="#dist" x="-10" width="300" height="112"/></svg><svg viewBox="0 0 280 112" class="fig" role="img" aria-label="자료 2 서로 다른 지역의 모스크 세 곳 그림"><rect width="280" height="112" fill="#fff"/><use href="#mosque" x="2" y="8" width="92" height="96"/><use href="#mud" x="94" y="8" width="92" height="96"/><use href="#wood" x="186" y="8" width="92" height="96"/></svg><svg viewBox="0 0 280 112" class="fig" role="img" aria-label="자료 3 기원지 지도"><svg width="280" height="112" viewBox="120 0 330 132" preserveAspectRatio="xMidYMid slice"><use href="#origin" width="540" height="330"/></svg><text x="140" y="104" font-size="22" text-anchor="middle" class="t" stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">● 기원지</text></svg><svg viewBox="0 0 280 112" class="fig" role="img" aria-label="자료 4 이동과 교역 기록 카드"><rect width="280" height="112" fill="#fbf0cf"/><text x="140" y="34" font-size="24" text-anchor="middle" class="t">이동·교역·정복 기록</text><text x="140" y="68" font-size="24" text-anchor="middle" class="t">길: 비단길·바닷길</text><text x="140" y="100" font-size="24" text-anchor="middle" class="t">사람: 상인·승려·이주민</text></svg></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font-size:22px;font-weight:800;line-height:1.35"><span>자료 1 분포 지도 · 개념 도식 (대략적 분포)</span><span>자료 2 경관 그림 (모두 모스크)</span><span>자료 3 기원지 지도</span><span>자료 4 역사 기록 카드</span></div><p class="note leg" data-r style="font-size:18px;margin-top:2px"><span><i style="color:#4a6fb5">■</i> 기독교</span><span><i style="color:#2f8a5c">■</i> 이슬람교</span><span><i style="color:#c9701f">■</i> 불교</span><span><i style="color:#9a4fa8">■</i> 힌두교</span></p><div class="opts" id="opts"><button style="font-size:25px"><b>①</b> <span>종교가 넓게 퍼진 것은 한 지역의 건축 양식이 우수했기 때문이다</span></button>
 <button data-ok style="font-size:25px"><b>②</b> <span>사람의 이동·교역·정복을 통해 기원지에서 다른 지역으로 전파되었고, 지역의 재료·전통에 따라 경관이 달라졌다</span></button>
 <button style="font-size:25px"><b>③</b> <span>경관이 다르면 서로 다른 종교라는 뜻이므로 같은 종교의 건물은 모습이 같아야 한다</span></button>
