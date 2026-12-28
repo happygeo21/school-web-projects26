@@ -131,18 +131,31 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     await p.click('#presetLeagueBtn'); await p.click('.lgStep[data-step="2"]'); await p.click('.lgNextQ');
     assert.match(await hash(p), /^#q=w\w{7}/); assert.notEqual(await hash(p), paris);
   });
-  await check('교실 리그: 문제 지점이 리그 바나 카드에 가려지지 않는다', async o => {
-    const p = await o(APP + '#city=paris'); await p.emulateMedia({ reducedMotion: 'reduce' }); await ready(p, 'world');
-    await p.click('#presetLeagueBtn'); await p.click('.lgStep[data-step="2"]');
-    for (let i = 0; i < 4; i++) {
-      await p.click('.lgNextQ'); await p.waitForFunction(() => !__skyview.map.isMoving()); await p.waitForTimeout(150);
-      const v = await p.evaluate(async () => {
-        const { idFromCode } = await import(location.pathname + 'core/question.mjs'), items = (0, eval)('DATA').items;
-        const id = idFromCode(new URLSearchParams(location.hash.slice(1)).get('q'), 'world', items.map(c => c.id)), c = items.find(x => x.id === id);
-        return { id, y: __skyview.map.project([c.lng, c.lat]).y + document.getElementById('map').getBoundingClientRect().top,
-          top: document.getElementById('leagueBar').getBoundingClientRect().bottom, bottom: document.getElementById('cityCard').getBoundingClientRect().top };
-      });
-      assert(v.y > v.top && v.y < v.bottom, '가려진 지점 ' + JSON.stringify(v));
+  /* 수에즈·바이칼은 현장 지점이 멀리 흩어져 축척 하한(9)에 걸리고, 싱가포르는 카드에 2014년 비교 단추가 더 있다. 도시 표시의 반지름이 15px쯤이라 24px 넘게 떨어져야 다 보인다 */
+  for (const size of [[1280, 800], [390, 844]]) await check(size.join('×') + ' 교실 리그: 문제와 채점에서 문제 지점이 리그 바나 카드에 가려지지 않는다', async o => {
+    const src = fs.readFileSync(path.join(ROOT, 'world-city-skyview/world-data.js'), 'utf8'), ids = new Function(src.slice(src.indexOf('const DATA')) + ';return DATA')().items.map(c => c.id);
+    const opened = id => o(APP + '#city=' + ids[ids.indexOf(id) - 1], { size, touch: size[0] <= 900 });
+    for (const target of ['marseille', 'suez', 'baikal', 'singapore']) {
+      const p = await opened(target); await p.emulateMedia({ reducedMotion: 'reduce' }); await ready(p, 'world');
+      const look = async step => {
+        await p.waitForFunction(() => !__skyview.map.isMoving()); await p.waitForTimeout(150);
+        const v = await p.evaluate(async () => {
+          const { idFromCode } = await import(location.pathname + 'core/question.mjs'), items = (0, eval)('DATA').items;
+          const id = idFromCode(new URLSearchParams(location.hash.slice(1)).get('q'), 'world', items.map(c => c.id)), c = items.find(x => x.id === id);
+          return { id, y: Math.round(__skyview.map.project([c.lng, c.lat]).y + document.getElementById('map').getBoundingClientRect().top), folded: document.body.classList.contains('folded'),
+            top: Math.round(document.getElementById('leagueBar').getBoundingClientRect().bottom), bottom: Math.round(document.getElementById('cityCard').getBoundingClientRect().top) };
+        });
+        assert(v.y - v.top >= 24 && v.bottom - v.y >= 24, step + ' 가려진 지점 ' + JSON.stringify(v));
+        return v;
+      };
+      await p.click('#presetLeagueBtn'); await p.click('.lgStep[data-step="2"]'); await p.click('.lgNextQ');
+      assert.equal((await look('문제')).id, target);
+      await p.click('.lgReveal');
+      assert((await look('채점')).folded, '채점에서는 카드를 접는다');
+      assert.equal(await p.textContent('.lgAnsName'), await name(p));
+      /* 넓은 화면에서도 접힌 카드를 다시 펼 수 있어야 한다 */
+      await p.click('#fold'); assert.equal(await p.evaluate(() => document.body.classList.contains('folded')), false, '자세히');
+      await p.click('.lgNextRound'); assert.equal((await look('다음 문제')).folded, false, '다음 문제는 펼친 카드로');
     }
   });
   await check('지도를 누르는 도구는 한 번에 하나만 켜진다', async o => {

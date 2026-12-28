@@ -342,12 +342,13 @@ export function createLeague ({ bar, onChange = () => {}, onNext = () => {}, onR
   }
   function goStep (n) {
     n = Math.max(1, Math.min(3, Number(n) || 1));
-    if (n === 3) { pauseTimer(); onReveal(); }
+    if (n === 3) pauseTimer();
     const changed = st.step !== n;
     st.step = n;
     setSettingsOpen(false);
     render();
     if (changed) onChange();
+    if (n === 3) onReveal();   /* 채점 창이 다 커진 뒤에 지도를 맞춰야 문제 지점이 창에 가리지 않는다 */
   }
   function startQuizFlow () {
     resetTimerFn();
