@@ -95,7 +95,7 @@
       if (hit.length) { subs = hit; open = true; }
     }
     const more = !subs.length ? null : item.펼침제목
-      ? el("details", { class: "more", open }, el("summary", {}, open ? `찾은 차시 ${subs.length}개` : item.펼침제목),
+      ? el("details", { class: "more", open }, el("summary", {}, open ? `찾은 자료 ${subs.length}개` : item.펼침제목),
           el("ol", {}, ...subs.map(s => el("li", {}, link(s, s.이름)))))
       : el("div", { class: "more" }, ...subs.map(s => link(s, s.이름)));
     return el("article", { class: "card " + cssOf(item.탭) }, picture(item, n, true),
@@ -230,12 +230,17 @@
 
   const search = text => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = data.자료.filter(x => {
-      const own = [x.탭, x.묶음, x.이름, x.설명, x.원작자 || "직접 만든 자료"].join(" ").toLowerCase();
-      return words.every(w => own.includes(w)) || (x.더보기 || []).some(s => words.every(w => s.이름.toLowerCase().includes(w)));
+    const hits = data.자료.flatMap((x, i) => {
+      const own = [x.탭, x.묶음, x.이름, x.설명, x.검색어 || "", x.원작자 || "직접 만든 자료"].join(" ").toLowerCase();
+      // 제목과 하위 링크를 함께 검색하되 서로 다른 하위 링크의 단어는 섞지 않는다.
+      const rest = words.filter(w => !own.includes(w));
+      if (!rest.length) return [card(x, i, words)];
+      if ((x.더보기 || []).some(s => rest.every(w => s.이름.toLowerCase().includes(w))))
+        return [card(x, i, rest)];
+      return [];
     });
     if (hits.length) return [el("section", { class: "found" }, el("h2", { role: "status" }, `‘${text}’ 자료 ${hits.length}개`),
-      el("div", { class: "cards", style: "margin-top:16px" }, ...hits.map((x, i) => card(x, i, words))))];
+      el("div", { class: "cards", style: "margin-top:16px" }, ...hits))];
     const clear = el("button", { type: "button" }, "검색어 지우기");
     clear.addEventListener("click", () => { q.value = ""; render(); q.focus(); });
     return [el("div", { class: "none" }, el("p", { role: "status" }, `‘${text}’에 맞는 자료가 없습니다. 낱말을 줄여서 찾아보세요.`), clear)];
@@ -266,6 +271,14 @@
   const checks = data.자료.filter(x => isOut(x.주소) && x.원작자).map(x => x.확인일);
   if (checks.length && checks.every(isDate)) $("checked").textContent = `바깥 사이트 주소는 ${checks.sort()[0]}에 확인했습니다.`;
 
+  // 같은 탭을 다시 눌러도 검색을 해제한다.
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a");
+    if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ||
+        !a.matches("#tabs a, #peaks a, #site-name") || a.hash !== location.hash) return;
+    e.preventDefault();
+    q.value = ""; render(); scrollTo(0, 0);
+  });
   addEventListener("hashchange", () => {
     if (location.hash === "#list") return;
     q.value = ""; render(); scrollTo(0, 0);
