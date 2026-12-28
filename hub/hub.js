@@ -9,10 +9,23 @@
     { 탭: "AI", id: "ai", css: "ai" }
   ];
   const TIMELINE = { 탭: "제작 연대기", id: "timeline", css: "made" };
+  // 교과 탭 안의 네 가지 세부분류. 이름은 links.js의 교과 카드 묶음(묶음)과 글자까지 같아야 한다.
+  const SUBJECT_TAB = "교과";
+  const SUBJECT_SUBS = [
+    { id: "wcgeo", 이름: "세계시민과 지리", 그림: "🌏" },
+    { id: "hjgeo", 이름: "한국지리탐구(도시의 미래 탐구)", 그림: "🏙️" },
+    { id: "isoc", 이름: "통합사회", 그림: "⚖️" },
+    { id: "geo", 이름: "지리 관련", 그림: "🧭" }
+  ];
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
   const $ = id => document.getElementById(id);
   const list = $("list"), q = $("q");
   const cssOf = tab => TABS.find(t => t.탭 === tab).css;
+  const subjectSubs = () => SUBJECT_SUBS.filter(s => data.자료.some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
+  const subFromHash = () => {
+    const m = /^#subject-([a-z]+)$/.exec(location.hash);
+    return m ? SUBJECT_SUBS.find(s => s.id === m[1]) : null;
+  };
 
   // 화면 조각은 모두 textContent로 넣어 목록의 글자가 코드로 실행되지 않게 한다.
   const el = (tag, props = {}, ...kids) => {
@@ -141,6 +154,29 @@
   const timelineLink = () => dated.length > 0 && el("a", { class: "made-link", href: "#" + TIMELINE.id },
     el("b", {}, "🗓 제작 연대기"), el("span", {}, `${dated.length}개 카드 · 최신순`));
 
+  // 첫 화면 교과 구획 안에서 네 세부분류로 바로 들어가는 카드.
+  const subcats = shown => {
+    const subs = subjectSubs();
+    if (!subs.length) return null;
+    return el("nav", { class: "subcats", "aria-label": "교과 세부분류" },
+      ...subs.map(s => el("a", { class: "subcat", href: "#subject-" + s.id },
+        el("span", { class: "ic", "aria-hidden": "true" }, s.그림),
+        el("b", {}, s.이름),
+        el("span", { class: "n" }, shown.filter(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름).length + "개"))));
+  };
+
+  // 교과 탭 안에서 세부분류 사이를 옮겨 다니는 칩.
+  const subnav = (all, activeId) => {
+    const subs = subjectSubs();
+    if (!subs.length) return null;
+    const pill = (href, label, n, current) => el("a", { class: "subpill", href, "aria-current": current ? "page" : null },
+      label, n != null && el("span", {}, String(n)));
+    return el("nav", { class: "subnav", "aria-label": "교과 세부분류" },
+      pill("#subject", "전체", null, !activeId),
+      ...subs.map(s => pill("#subject-" + s.id, s.그림 + " " + s.이름,
+        all.filter(x => x.묶음 === s.이름).length, activeId === s.id)));
+  };
+
   const overview = () => {
     const shown = data.자료.filter(matchesTool);
     return el("div", { class: "map-key" },
@@ -151,6 +187,7 @@
         if (!items.length) return null;
         return el("section", { class: "region " + t.css },
           el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
+          t.탭 === SUBJECT_TAB && subcats(shown),
           el("ul", { class: "rows" }, ...items.map(row)));
       }));
   };
@@ -185,12 +222,22 @@
     const all = data.자료.filter(x => x.탭 === t.탭);
     const bar = t.id === "ai" ? null : toolBar(all);
     const items = all.filter(matchesTool);
-    const groups = [...new Set(items.map(x => x.묶음))];
+    const isSubject = t.탭 === SUBJECT_TAB, sub = t.sub;
+    // 교과는 세부분류와 그 아래 '다른 분이 만든 자료 / 외부 참고' 순서를 그대로 보여 준다.
+    const groups = isSubject
+      ? (sub ? [sub.이름] : [...new Set(all.map(x => x.묶음))])
+      : [...new Set(items.map(x => x.묶음))];
+    const pool = isSubject ? all : items;
     return [
+      isSubject && subnav(all, sub ? sub.id : ""),
       bar && el("div", {}, bar),
       toolFilter && el("p", { class: "filter-note", role: "status" }, `‘${toolFilter}’ 제작 자료 ${items.length}개`),
-      ...groups.map(g => el("section", { class: "group" }, el("h2", {}, g),
-        el("div", { class: "cards" }, ...items.filter(x => x.묶음 === g).map(x => card(x, items.indexOf(x))))))
+      ...groups.map(g => {
+        const gItems = pool.filter(x => x.묶음 === g && matchesTool(x));
+        if (!gItems.length) return null;
+        return el("section", { class: "group" }, el("h2", {}, g),
+          el("div", { class: "cards" }, ...gItems.map(x => card(x, pool.indexOf(x)))));
+      })
     ].filter(Boolean);
   };
 
@@ -208,12 +255,17 @@
     return [el("div", { class: "none" }, el("p", { role: "status" }, `‘${text}’에 맞는 자료가 없습니다. 낱말을 줄여서 찾아보세요.`), clear)];
   };
 
-  const current = () => [...TABS, TIMELINE].find(t => "#" + t.id === location.hash) || TABS[0];
+  const current = () => {
+    const s = subFromHash();
+    if (s) return { 탭: SUBJECT_TAB, id: "subject-" + s.id, css: "subject", sub: s };
+    return [...TABS, TIMELINE].find(t => "#" + t.id === location.hash) || TABS[0];
+  };
   function render() {
     const text = q.value.trim(), t = current();
-    document.body.dataset.view = text ? "search" : t.id;
-    document.title = t.id === "all" ? data.이름 : `${t.탭} · ${data.이름}`;
-    for (const a of $("tabs").children) a.toggleAttribute("aria-current", !text && a.hash === "#" + t.id);
+    const tabId = t.sub ? "subject" : t.id;
+    document.body.dataset.view = text ? "search" : tabId;
+    document.title = text ? `${t.탭} · ${data.이름}` : t.sub ? `${t.sub.이름} · ${data.이름}` : t.id === "all" ? data.이름 : `${t.탭} · ${data.이름}`;
+    for (const a of $("tabs").children) a.toggleAttribute("aria-current", !text && a.hash === "#" + tabId);
     for (const a of $("tabs").children) if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "page");
     list.replaceChildren(...(text ? search(text) : t.id === "all" ? [overview()] : detail(t)));
   }
