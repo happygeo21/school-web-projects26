@@ -227,6 +227,54 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="olive" viewBox="0 0 200 160"><path d="M20 30Q100 40 180 130" fill="none" stroke="#6b7a2e" stroke-width="8"/><path d="M50 36q10-28 40-26-6 28-40 26zM90 54q26-24 54-8-20 26-54 8zM128 84q32-10 50 14-30 12-50-14zM60 42q-24 18-14 44 26-12 14-44z" fill="#8fa04a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><ellipse cx="88" cy="98" rx="20" ry="26" fill="#4c5a22" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><ellipse cx="134" cy="126" rx="18" ry="24" fill="#6b7a2e" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/></symbol>
@@ -245,14 +293,14 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>음식과 축제를 자연환경과 인문환경으로 설명해요.</span></li><li><i>2</i><span data-r>지킬 것과 바꿀 것을 정해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>같은 재료, 다른 식탁 설명하기</button><button>축제에 섞인 문화 찾기</button><button>근거를 들어 지킬 것 정하기</button></div></div>
-<p class="std" data-r>[12세지02-04] 음식과 축제에 담긴 자연환경과 인문환경을 살펴봐요.</p>
+<p class="std" data-r hidden>[12세지02-04] 음식과 축제에 담긴 자연환경과 인문환경을 살펴봐요.</p>
 </section>
 <section class="slide dark" id="vote" data-steps="0" data-act="0" aria-label="도입 · 식탁 예측">
-<div class="top"><span class="badge">도입 · 식탁 예측</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 식탁 예측</span></div>
 <h2 data-r="h">기후가 비슷하면 식탁도 같을까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="같은 햇볕 아래 놓인 두 식탁. 요리는 물음표로 가려져 있다" style="width:560px;height:330px"><rect width="560" height="330" fill="#fff6de"/><circle cx="280" cy="60" r="38" fill="#ffd23f" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><use href="#olive" x="180" y="96" width="90" height="72"/><use href="#wheat" x="294" y="96" width="90" height="72"/><path d="M30 230h220v18H30zM50 248h14v60h-14zM216 248h14v60h-14z" fill="#b98a5a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M70 224q70-90 140 0z" fill="#cdd6d6" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="140" y="214" font-size="48" text-anchor="middle" class="t">?</text><path d="M310 230h220v18H310zM330 248h14v60h-14zM496 248h14v60h-14z" fill="#b98a5a" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><path d="M350 224q70-90 140 0z" fill="#cdd6d6" stroke="#2b0a10" stroke-width="5" stroke-linejoin="round"/><text x="420" y="214" font-size="48" text-anchor="middle" class="t">?</text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="햇볕도 비슷, 올리브와 밀도 비슷한 두 나라! 식탁은 어떨까요?" style="grid-template-columns:repeat(2,1fr);margin-top:0"><button data-v="같다" data-t="오! 재료가 같으니 그럴듯해요. 요리법까지 같을까요?">같다</button><button data-v="다르다" data-t="오! 재료가 같은데 무엇이 다르게 만들까요?">다르다</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>비슷한 재료, 다른 식탁! 역사와 교류, 종교가 함께 요리하거든요.</p><button class="btn rv" style="margin-top:16px" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div>
 </section>
 <section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 밸런스 게임">
-<div class="top"><span class="badge">도입 · 밸런스 게임</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<div class="top"><span class="badge">도입 · 밸런스 게임</span></div>
 <h2 data-r="h">지킬 것 vs 바꿀 것, 골라 볼까요?</h2><div class="two"><div class="pan" style="gap:12px"><h3 data-r>① 같은 재료, 다른 식탁</h3><p class="bub" data-r>🫒🌾 올리브랑 밀 있어요!</p><p class="bub me" data-r>좋아, 빵에 올리브유 콕 🥖</p><p class="bub me" data-r>난 고운 밀 알갱이를 쪄 볼게 🍲</p><p class="tw pop" id="m1" data-r hidden>역사와 교류가 달랐기 때문이에요. 재료는 출발점일 뿐!</p><button class="btn rv end" data-show="#m1" data-on="다시 가리기">왜 달라졌을까요?</button></div>
 <div class="pan" style="gap:12px"><h3 data-r>② 축제 밸런스 게임</h3><p data-r>축제가 유명해졌어요. ‘좁은 골목 행렬’은 어느 쪽?</p><div class="vote" id="v2" data-out="v2r" data-def="정답은 없어요. 고른 이유가 중요해요! 누가 정하면 좋을지도 생각해 봐요." style="grid-template-columns:repeat(2,1fr);margin-top:0"><button data-v="지킬 것" data-t="오! 그 장소에 담긴 느낌과 기억이 중요하다고 보는군요.">지킬 것</button><button data-v="바꿀 것" data-t="오! 더 많은 사람이 안전하게 보면 좋겠다고 생각했군요.">바꿀 것</button></div><p class="react" id="v2r" aria-live="polite" data-r></p></div></div>
 </section>
@@ -300,11 +348,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.68">음식·축제는 자연환경과<br><button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>인문환경</span></button>의 상호 작용이며,<br>문화 보존에는 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>주민 참여</span></button>가 중요하다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">[가상 자료] 종교 절기와 이주민 음악으로 생긴 축제에 관광객이 늘었다. 주민 회의는 공동 연습은 지키고 관람 안내는 바꾸기로 했다. 옳은 해석은?</h2><div class="opts" id="opts"><button style="font-size:32px"><b>①</b> <span>축제 내용은 계절과 기온에 따라 정해졌다.</span></button>
 <button style="font-size:32px"><b>②</b> <span>운영 방식을 바꿨으므로 보존으로 보기 어렵다.</span></button>
 <button style="font-size:32px"><b>③</b> <span>관광객이 늘어 방문객이 방향을 정한다.</span></button>

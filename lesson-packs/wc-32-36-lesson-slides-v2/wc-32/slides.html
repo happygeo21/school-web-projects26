@@ -294,6 +294,54 @@ table.l td{text-align:left}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 156)"><g transform="translate(0 0) scale(1.25)"><rect x="-46" y="-60" width="26" height="42" rx="9" class="k" style="fill:var(--thread)"/><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g></g></symbol></defs></svg>
@@ -307,10 +355,10 @@ table.l td{text-align:left}
 </section>
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
-<h2 data-r="h" style="font-size:52px">오늘 우리가 해낼 두 가지예요</h2><p class="gloss" data-r>난민과 다른 이주를 구별하고, 권리를 기준으로 지원 순서와 실행 주체를 정한다.</p><div class="goals tight" style="margin-top:12px"><ol><li><i>1</i><span data-r>난민과 다른 이주가 어떻게 다른지 구별해요.</span></li><li><i>2</i><span data-r>권리를 기준으로 무엇을 먼저, 누가 할지 정해요.</span></li></ol><div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>난민의 뜻 말하기</button><button>신청과 인정 구별하기</button><button>1순위와 실행 주체 정하기</button></div></div><p class="gloss" data-r><b>난민</b> = 박해(심한 괴롭힘과 위협)를 피해 자기 나라 밖으로 나온 사람 · <b>실행 주체</b> = 맡아서 움직이는 곳</p><p class="std" data-r style="margin-top:8px">성취기준 [12세지04-03] 평화와 정의에 기여할 방안 실천</p>
+<h2 data-r="h" style="font-size:52px">오늘 우리가 해낼 두 가지예요</h2><p class="gloss" data-r hidden>난민과 다른 이주를 구별하고, 권리를 기준으로 지원 순서와 실행 주체를 정한다.</p><div class="goals tight" style="margin-top:12px"><ol><li><i>1</i><span data-r>난민과 다른 이주가 어떻게 다른지 구별해요.</span></li><li><i>2</i><span data-r>권리를 기준으로 무엇을 먼저, 누가 할지 정해요.</span></li></ol><div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>난민의 뜻 말하기</button><button>신청과 인정 구별하기</button><button>1순위와 실행 주체 정하기</button></div></div><p class="gloss" data-r><b>난민</b> = 박해(심한 괴롭힘과 위협)를 피해 자기 나라 밖으로 나온 사람 · <b>실행 주체</b> = 맡아서 움직이는 곳</p><p class="std" data-r style="margin-top:8px" hidden>성취기준 [12세지04-03] 평화와 정의에 기여할 방안 실천</p>
 </section>
 <section class="slide dark" id="note" data-steps="0" data-act="0" aria-label="도입 · 빈 수첩">
-<div class="top"><span class="badge">도입 · 빈 수첩</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 빈 수첩</span></div>
 <h2 data-r="h" style="font-size:52px">첫 줄에 적을 것은 무엇일까요?</h2><div class="lr" style="grid-template-columns:520px 1fr"><svg class="fig" viewBox="0 0 520 400" role="img" aria-label="도착한 가족의 수첩. 줄 번호만 있고 비어 있다" data-r data-rt="그림: 도착한 가족의 수첩. 줄 번호만 있고 비어 있다" style="width:520px;height:400px;flex:none;"><rect width="520" height="400" style="fill:var(--sky)"/><rect x="50" y="24" width="420" height="352" rx="16" class="k" style="fill:#fffdf4"/><path d="M50 92V40q0-16 16-16h388q16 0 16 16v52z" class="k" style="fill:var(--thread)"/><text x="260" y="70" font-size="32" text-anchor="middle" class="t" >도착한 가족의 수첩</text><path d="M76 176H444M76 240H444M76 304H444" stroke="#cfc5b4" stroke-width="4"/><text x="80" y="162" font-size="34" text-anchor="start" class="t" >1.</text><text x="80" y="226" font-size="34" text-anchor="start" class="t" >2.</text><text x="80" y="290" font-size="34" text-anchor="start" class="t" >3.</text><text x="124" y="162" font-size="34" class="t" data-fill="v1"></text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="하나를 골라 보세요. 수첩 첫 줄에 적어 드릴게요." style="grid-template-columns:repeat(1,1fr)"><button data-v="따뜻한 잠자리" data-t="‘따뜻한 잠자리’, 첫 줄에 적었어요! 이 답은 수업 끝에 다시 봐요.">🛏️ 따뜻한 잠자리</button><button data-v="먹을거리" data-t="‘먹을거리’, 첫 줄에 적었어요! 이 답은 수업 끝에 다시 봐요.">🍚 먹을거리</button><button data-v="약과 진료" data-t="‘약과 진료’, 첫 줄에 적었어요! 이 답은 수업 끝에 다시 봐요.">💊 약과 진료</button><button data-v="아이의 학교" data-t="‘아이의 학교’, 첫 줄에 적었어요! 이 답은 수업 끝에 다시 봐요.">🎒 아이의 학교</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw" data-r style="margin-top:auto">다른 생각이 있으면 공책에 직접 적어도 좋아요</p></div></div>
 </section>
 <section class="slide" id="meme" data-steps="1" data-act="0" aria-label="도입 · 교실 대피 안내도">
@@ -350,15 +398,15 @@ table.l td{text-align:left}
 <h2 id="phead" data-r="h" aria-live="polite" style="font-size:44px;margin-top:8px"></h2>
 <div id="clock" role="timer">4:00</div>
 <svg id="bar" viewBox="0 0 1152 116" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect x="0" y="34" width="1152" height="56" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="42" width="0" height="40" rx="5" style="fill:var(--thread)"/><path d="M387 34v56M860 34v56" stroke="#fff" stroke-width="6"/><g id="run"><use href="#runner" x="-6" y="14" width="110" height="88"/></g></svg>
-<p class="tsum" data-r>가족 카드: 어른 2·어린이 2 · 사흘 전 도착, 임시 숙소 · 겨울 시작 · 학교 못 감 · 약 떨어짐<br>남길 것: 1순위와 근거 1줄 → 실행 주체 1곳과 한계 1줄 → 개인 행동 카드 1장</p>
+<p class="tsum" data-r hidden>가족 카드: 어른 2·어린이 2 · 사흘 전 도착, 임시 숙소 · 겨울 시작 · 학교 못 감 · 약 떨어짐<br>남길 것: 1순위와 근거 1줄 → 실행 주체 1곳과 한계 1줄 → 개인 행동 카드 1장</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h" style="font-size:52px">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.75">보호는 동정이 아니라 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>권리</span></button>를<br>지키는 일이며, 누가·무엇을·<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>어떻게</span></button>까지 정해야 움직인다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz long" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">[가상 자료] A는 정치적 박해를 피해, B는 일자리를 찾아, C는 가뭄으로 농사를 잃고 국경을 넘었다. 옳은 해석은?</h2><div class="qx"><svg class="fig" viewBox="0 0 440 290" role="img" aria-label="[가상 자료] 세 사람이 국경선 밖에서 안으로 이동한다. A는 정치적 박해를 피해, B는 일자리를 찾아, C는 가뭄으로 농사를 잃고" data-r data-rt="그림: [가상 자료] 세 사람이 국경선 밖에서 안으로 이동한다. A는 정치적 박해를 피해, B는 일자리를 찾아, C는 가뭄으로 농사를 잃고" style="width:440px;height:290px;flex:none;"><rect width="440" height="290" fill="#efe9de"/><rect x="352" width="88" height="290" style="fill:var(--sky)"/><path d="M352 38V290" stroke-dasharray="12 9" stroke-width="5" style="stroke:var(--ink)"/><text x="12" y="28" font-size="24" text-anchor="start" class="t" >[가상 자료]</text><text x="352" y="28" font-size="24" text-anchor="middle" class="t" >국경선</text><g transform="translate(34 120) scale(0.5)"><rect x="-46" y="-60" width="26" height="42" rx="9" class="k" style="fill:var(--thread)"/><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><rect x="62" y="54" width="36" height="36" rx="8" class="k" style="fill:var(--raw)"/><text x="80" y="81" font-size="26" text-anchor="middle" class="w" >A</text><text x="106" y="81" font-size="24" text-anchor="start" class="t" >정치적 박해를 피해</text><path d="M66 106H390" fill="none" style="stroke:var(--stamp)" stroke-width="6"/><path d="M408 106l-24-14v28z" style="fill:var(--stamp)"/><g transform="translate(34 204) scale(0.5)"><rect x="-46" y="-60" width="26" height="42" rx="9" class="k" style="fill:var(--thread)"/><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--stamp)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><rect x="62" y="138" width="36" height="36" rx="8" class="k" style="fill:var(--raw)"/><text x="80" y="165" font-size="26" text-anchor="middle" class="w" >B</text><text x="106" y="165" font-size="24" text-anchor="start" class="t" >일자리를 찾아</text><path d="M66 190H390" fill="none" style="stroke:var(--stamp)" stroke-width="6"/><path d="M408 190l-24-14v28z" style="fill:var(--stamp)"/><g transform="translate(34 288) scale(0.5)"><rect x="-46" y="-60" width="26" height="42" rx="9" class="k" style="fill:var(--thread)"/><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:#2f6f74"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g><rect x="62" y="222" width="36" height="36" rx="8" class="k" style="fill:var(--raw)"/><text x="80" y="249" font-size="26" text-anchor="middle" class="w" >C</text><text x="106" y="249" font-size="24" text-anchor="start" class="t" >가뭄으로 농사를 잃고</text><path d="M66 274H390" fill="none" style="stroke:var(--stamp)" stroke-width="6"/><path d="M408 274l-24-14v28z" style="fill:var(--stamp)"/></svg><div class="opts" id="opts"><button><b>①</b> <span>셋 다 어려운 처지이므로 법적 지위도 같다.</span></button>
 <button><b>②</b> <span>C는 살 곳을 잃었으므로 난민 협약의 박해에 해당한다.</span></button>
 <button><b>③</b> <span>A는 난민 보호를 신청하면 별도 확인 절차 없이 난민 지위를 바로 인정받는다.</span></button>

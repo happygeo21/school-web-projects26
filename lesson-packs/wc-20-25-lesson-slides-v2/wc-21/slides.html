@@ -237,6 +237,54 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 150) scale(0.62)" ><path d="M-46-150v-34h92v34" fill="none" stroke="#0a1838" stroke-width="12" stroke-linejoin="round"/><path d="M-130-150h260q14 0 14 14V-14q0 14-14 14h-260q-14 0-14-14v-122q0-14 14-14z" fill="#d98b3a" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-96-150V0M96-150V0" stroke="#0a1838" stroke-width="4"/></g></symbol></defs></svg>
@@ -252,14 +300,14 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>배출 요인과 흡인 요인으로 이주를 설명해요.</span></li><li><i>2</i><span data-r>떠난 지역과 도착한 지역의 이익과 과제를 당사자별로 견줘요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>배출·흡인 요인 구별하기</button><button>두 지역의 변화 짝짓기</button><button>누구의 이익인지 따져 보기</button></div></div>
-<p class="std" data-r>성취기준 [12세지03-01]</p>
+<p class="std" data-r hidden>성취기준 [12세지03-01]</p>
 </section>
 <section class="slide dark" id="bag" data-steps="0" data-act="0" aria-label="도입 · 떠나는 청년의 가방">
-<div class="top"><span class="badge">도입 · 떠나는 청년의 가방</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 떠나는 청년의 가방</span></div>
 <h2 data-r="h">가족은 웃을까요, 울까요?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="취업하러 떠나는 청년의 큰 가방 옆에 가족 두 명이 서 있다. 한 명은 웃고 한 명은 서운한 표정이다" data-r data-rt="그림: 취업하러 떠나는 청년의 큰 가방 옆에 가족 두 명이 서 있다. 한 명은 웃고 한 명은 서운한 표정이다" style="width:560px;height:330px;flex:none;"><rect x="0" y="0" width="560" height="330" rx="0" fill="#e8f0ff" /><rect x="0" y="262" width="560" height="68" rx="0" fill="#c9b38c" /><g transform="translate(66 280) scale(1.6)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#d9643a" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#0a1838"/><circle cx="6" cy="-53" r="2.4" fill="#0a1838"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#0a1838" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(236 286) scale(0.8)" ><path d="M-46-150v-34h92v34" fill="none" stroke="#0a1838" stroke-width="12" stroke-linejoin="round"/><path d="M-130-150h260q14 0 14 14V-14q0 14-14 14h-260q-14 0-14-14v-122q0-14 14-14z" fill="#d98b3a" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-96-150V0M96-150V0" stroke="#0a1838" stroke-width="4"/><text x="0" y="-58" font-size="36" text-anchor="middle" class="t">취업 서류</text></g><g transform="translate(420 280) scale(1.4)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#2f8a5c" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#0a1838"/><circle cx="6" cy="-53" r="2.4" fill="#0a1838"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#0a1838" stroke-width="2.6" stroke-linecap="round"/></g><g transform="translate(500 280) scale(1.4)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#2a5bc4" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#0a1838"/><circle cx="6" cy="-53" r="2.4" fill="#0a1838"/><path d="M-6-42q6-7 12 0" fill="none" stroke="#0a1838" stroke-width="2.6" stroke-linecap="round"/></g><text x="460" y="166" font-size="28" text-anchor="middle" class="t">가족</text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="다른 나라로 취업하러 떠나는 청년이 있어요. 배웅하는 가족의 마음은요?" style="grid-template-columns:repeat(2,1fr);margin-top:0;"><button data-v="웃을까?" data-t="오! 어떤 점이 기뻤을까요? 하나만 말해 봐요.">웃을까?</button><button data-v="울까?" data-t="오! 어떤 점이 서운하거나 걱정될까요? 하나만 말해 봐요.">울까?</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>둘 다일 수 있어요. 한 번의 이동에 얻는 것과 잃는 것이 함께 있거든요.</p><div style="margin-top:16px"><button class="btn rv" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div></div>
 </section>
 <section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 우리 집 단톡방">
-<div class="top"><span class="badge">도입 · 우리 집 단톡방</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<div class="top"><span class="badge">도입 · 우리 집 단톡방</span></div>
 <h2 data-r="h">떠난 뒤에도 알림은 계속 울려요</h2><div class="two"><div class="pan" style="gap:14px"><h3 data-r>① 가족 단톡방 알림</h3><p class="bub me" data-r>💸 송금 완료!</p><p class="bub" data-r>📦 반찬 발송했다</p><p class="bub me" data-r>엄마 김치 최고 👍</p><p class="bub" data-r>밥은 먹고 다니니?</p><p data-r style="margin-top:auto">몸은 멀어져도 돈, 물건, 소식이 두 지역을 계속 이어요.</p></div><div class="pan" style="gap:14px"><h3 data-r>② 이 가방의 무게는?</h3><svg class="fig" viewBox="0 0 500 172" role="img" aria-label="가방 속에 기대 20kg과 고향 걱정 20kg이 나란히 들어 있다" data-r data-rt="그림: 가방 속에 기대 20kg과 고향 걱정 20kg이 나란히 들어 있다" style="width:500px;height:172px;flex:none;"><rect x="0" y="0" width="500" height="172" rx="10" fill="#eef4ff" /><g transform="translate(250 168) scale(0.85)" ><path d="M-46-150v-34h92v34" fill="none" stroke="#0a1838" stroke-width="12" stroke-linejoin="round"/><path d="M-130-150h260q14 0 14 14V-14q0 14-14 14h-260q-14 0-14-14v-122q0-14 14-14z" fill="#d98b3a" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-96-150V0M96-150V0" stroke="#0a1838" stroke-width="4"/></g><rect x="140" y="58" width="104" height="88" rx="10" fill="#b6ef9c" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="256" y="58" width="104" height="88" rx="10" fill="#ffd2bd" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="192" y="96" font-size="28" text-anchor="middle" class="t">기대</text><text x="192" y="130" font-size="28" text-anchor="middle" class="t">20kg</text><text x="308" y="96" font-size="22" text-anchor="middle" class="t">고향 걱정</text><text x="308" y="130" font-size="28" text-anchor="middle" class="t">20kg</text></svg><p class="tw pop" id="m1" data-r hidden>고향 걱정(일자리, 임금)은 밀어내는 힘, 그곳의 기대는 끌어당기는 힘!</p><div style="margin-top:auto"><button class="btn rv" data-show="#m1" data-on="다시 가리기">가방 속 비밀</button></div></div></div>
 </section>
 <section class="slide" id="push" data-steps="4" data-act="1" aria-label="STEP 1 · 떠나게 하는 두 힘">
@@ -306,11 +354,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h" style="font-size:48px">이 조치, 두 지역 모두에 도움이 될까요?</h2><div class="fl" style="grid-template-columns:1fr 56px 1fr 56px 1fr;"><div style=""><b data-r>조치</b><span data-r>한 모둠이 정한<br>조치 1개를 들어요</span></div><i>→</i><div style=""><b data-r>떠난 곳</b><span data-r>고향에는 어떤<br>도움이 될까요?</span></div><i>→</i><div style=""><b data-r>도착한 곳</b><span data-r>도착지에는 어떤<br>도움이 될까요?</span></div></div><p class="lead" data-r style="text-align:center;margin-top:30px">한쪽에만 좋은 조치라면, 무엇을 더하면 좋을까요?</p><p class="key" data-r style="font-size:36px;margin-top:18px">두 지역을 함께 봐야 이주가 보여요</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.68">국제 이주는 유출 지역에 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>송금</span></button>과<br>인력 감소를, 유입 지역에 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>노동력</span></button>과<br>정착 지원 과제를 함께 가져올 수 있다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h" style="font-size:30px;margin-top:6px">[가상 자료] 간호사 A는 임금이 더 높은 나라의 병원에 취업해 고향에 송금한다. 고향 병원은 간호 인력을 구하기 어려워졌다. 옳은 해석은?</h2><svg class="qf" viewBox="0 0 1152 206" role="img" aria-label="[가상 자료] 간호사 A가 고향에서 임금이 더 높은 나라의 병원으로 이동하고, 도착지에서 고향으로 송금이 간다. 고향 병원은 간호 인력을 구하기 어렵다" data-r data-rt="그림: [가상 자료] 간호사 A가 고향에서 임금이 더 높은 나라의 병원으로 이동하고, 도착지에서 고향으로 송금이 간다. 고향 병원은 간호 인력을 구하기 어렵다" style="width:1152px;height:206px;flex:none;"><rect x="0" y="0" width="1152" height="206" rx="0" fill="#cfe3f5" /><path d="M384 103C385 132 379 158 342 177C305 197 255 201 198 201C141 201 94 195 57 176C20 156 14 132 14 103C13 74 19 49 56 30C92 10 142 4 198 4C254 4 300 11 338 31C375 51 383 74 384 103z" fill="#bfe0a8" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><path d="M1140 103C1141 132 1135 158 1098 177C1061 197 1011 201 954 201C897 201 850 195 813 176C776 156 770 132 770 103C769 74 775 49 812 30C848 10 898 4 954 4C1010 4 1056 11 1094 31C1131 51 1139 74 1140 103z" fill="#f4d79a" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" /><text x="198" y="40" font-size="26" text-anchor="middle" class="t">고향</text><g transform="translate(96 146) scale(0.9)" ><path d="M-52 0v-92h104V0z" fill="#fff" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6-82h12v10h10v12H6v10H-6v-10h-10v-12h10z" fill="#c43c3c"/><path d="M-40-40h20v16h-20zM20-40h20v16H20zM-11 0v-28h22V0z" fill="#c5d8f7" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><text x="262" y="78" font-size="25" text-anchor="middle" class="t">고향 병원</text><text x="262" y="110" font-size="25" text-anchor="middle" class="t">인력 부족 😟</text><text x="262" y="140" font-size="24" text-anchor="middle" class="t">간호 인력을</text><text x="262" y="168" font-size="24" text-anchor="middle" class="t">구하기 어려움</text><text x="954" y="42" font-size="26" text-anchor="middle" class="t">임금이 더 높은 나라</text><g transform="translate(842 150) scale(0.9)" ><path d="M-52 0v-92h104V0z" fill="#fff" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-6-82h12v10h10v12H6v10H-6v-10h-10v-12h10z" fill="#c43c3c"/><path d="M-40-40h20v16h-20zM20-40h20v16H20zM-11 0v-28h22V0z" fill="#c5d8f7" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="translate(930 152) scale(0.95)" ><path d="M-20 0v-14q0-20 20-20t20 20V0z" fill="#d9643a" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-50" r="18" fill="#f0c9a0" stroke="#0a1838" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-6" cy="-53" r="2.4" fill="#0a1838"/><circle cx="6" cy="-53" r="2.4" fill="#0a1838"/><path d="M-6-46q6 7 12 0" fill="none" stroke="#0a1838" stroke-width="2.6" stroke-linecap="round"/></g><text x="1036" y="102" font-size="25" text-anchor="middle" class="t">간호사 A</text><text x="1036" y="136" font-size="25" text-anchor="middle" class="t">병원에 취업</text><path d="M404 62L723 62" stroke="#d9643a" stroke-width="13" fill="none"/><path d="M752 62L710 80L710 44z" fill="#d9643a"/><text x="578" y="40" font-size="26" text-anchor="middle" class="t">간호사 A 이동</text><path d="M748 136L433 136" stroke="#2f8a5c" stroke-width="13" fill="none"/><path d="M404 136L446 118L446 154z" fill="#2f8a5c"/><text x="578" y="176" font-size="26" text-anchor="middle" class="t">송금 💸</text></svg><div class="opts o2" id="opts"><button><b>①</b> <span>A는 고향을 떠났으므로 난민으로 분류된다.</span></button>
 <button><b>②</b> <span>송금이 들어오므로 고향의 인력 손실은 메워졌다.</span></button>
 <button><b>③</b> <span>유입 지역은 인력을 얻었으니 정착 지원 부담이 줄었다.</span></button>

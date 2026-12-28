@@ -229,6 +229,54 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -243,17 +291,17 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r>경계의 기능 변화를 알고, 갈등 당사자의 이해관계와 공존 조건을 토론한다. <b>접경지역</b> = 경계와 맞닿은 지역</p><div class="goals grow"><ol><li><i>1</i><span data-r>경계가 하는 일이 어떻게 달라지는지 말해요.</span></li><li><i>2</i><span data-r>서로 다른 처지를 듣고 공존 조건을 토론해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>DMZ와 군사분계선 구분하기</button><button>영해와 EEZ 구분하기</button><button>공존의 조건과 한계 말하기</button></div></div><p class="src" data-r>성취기준 [12한탐05-02] 경계의 기능 변화를 이해하고 접경지역·동아시아의 공존 전략 토론</p>
+<p class="gloss" data-r>경계의 기능 변화를 알고, 갈등 당사자의 이해관계와 공존 조건을 토론한다. <b>접경지역</b> = 경계와 맞닿은 지역</p><div class="goals grow"><ol><li><i>1</i><span data-r>경계가 하는 일이 어떻게 달라지는지 말해요.</span></li><li><i>2</i><span data-r>서로 다른 처지를 듣고 공존 조건을 토론해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>DMZ와 군사분계선 구분하기</button><button>영해와 EEZ 구분하기</button><button>공존의 조건과 한계 말하기</button></div></div><p class="src" data-r hidden>성취기준 [12한탐05-02] 경계의 기능 변화를 이해하고 접경지역·동아시아의 공존 전략 토론</p>
 </section>
 <section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 2047년의 엽서">
-<div class="top"><span class="badge">도입 · 2047년의 엽서</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 2047년의 엽서</span></div>
 <h2 data-r="h">접경지역에서 엽서가 왔어요</h2>
 <div class="lr grow" style="--l:560px"><svg class="fig" viewBox="0 0 560 306" width="560" height="306" role="img" aria-label="2047년 접경지역에서 온 엽서에 두루미와 날아가는 새가 그려져 있다" data-r data-rt="그림: 2047년 접경지역에서 온 엽서에 두루미와 날아가는 새가 그려져 있다"><rect x="0" y="0" width="560" height="306" rx="0" style="fill:#0a484b"/><rect x="30" y="24" width="500" height="258" rx="10" class="k" style="fill:#fff8ec"/><path d="M330 50V256" fill="none" style="stroke:#a9400e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="444" y="44" width="66" height="76" rx="4" class="k" style="fill:#bfe8e4"/><g transform="translate(478 86) scale(0.36)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g><text x="52" y="72" font-size="32" text-anchor="start" class="t">2047년</text><g transform="translate(120 256) scale(1.3)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g><g transform="translate(230 190) scale(1)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#bfe8e4"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g><path d="M350 160H510M350 200H510M350 240H470" fill="none" style="stroke:#0d6e70" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div style="justify-content:center"><p data-r style="font-size:31px;font-weight:800;line-height:1.36;letter-spacing:-.03em">“철새를 함께 지켜요. 안전 문제는 남았어요.” 뭐가 바뀌었나?</p><div class="vote" data-out="v1" data-def="엽서에서 바뀐 것을 눌러 보세요." style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 함께 하는 일을 찾았군요. 그대로인 것도 있을까요?">🐦 함께 하는 일</button><button data-t="오! 엽서에는 “남았어요”라고 쓰여 있네요. 다시 볼까요?">🛡️ 안전 문제</button></div></div></div><p class="react" id="v1" aria-live="polite" data-r style="text-align:center;min-height:42px"></p><p class="key st" data-s="1" data-r>바뀐 것도, 그대로인 것도 있어요</p>
 </section>
 <section class="slide" id="app" data-steps="0" data-act="0" aria-label="도입 앱(선택)">
-<div class="top"><span class="badge">도입 앱(선택)</span><span class="chip" data-r>링크를 열지 않아도 수업이 돼요</span></div>
+<div class="top"><span class="badge">도입 앱(선택)</span></div>
 <h2 data-r="h">바다에도 다른 나라와의 경계가 있을까요?</h2>
-<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#8fd0ce"/><path d="M0 0H90Q130 80 100 160T120 300H0z" class="k" style="fill:#cfe6c4"/><path d="M190 0Q230 90 200 170T216 300" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 10"/><g transform="translate(310 190) scale(1.4)"><path d="M-46-16H46L32 6H-32z" class="k" style="fill:#a9400e"/><rect x="-14" y="-40" width="30" height="24" rx="0" class="k" style="fill:#fff"/><path d="M0-40V-60" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M170 250q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(70 170) scale(1)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「두루미는 왜 여권이 없을까?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">다른 나라 고깃배를 옮겨 보며 해안에서의 거리에 따라 할 수 있는 일이 어떻게 달라지는지 찾고, 영해·배타적 경제수역(EEZ)과 두 수역이 겹치는 바다를 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=05-02" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
+<div class="lr grow" style="--l:420px"><svg class="fig" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true"><rect x="0" y="0" width="420" height="300" rx="0" style="fill:#8fd0ce"/><path d="M0 0H90Q130 80 100 160T120 300H0z" class="k" style="fill:#cfe6c4"/><path d="M190 0Q230 90 200 170T216 300" fill="none" style="stroke:var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="12 10"/><g transform="translate(310 190) scale(1.4)"><path d="M-46-16H46L32 6H-32z" class="k" style="fill:#a9400e"/><rect x="-14" y="-40" width="30" height="24" rx="0" class="k" style="fill:#fff"/><path d="M0-40V-60" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M170 250q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0q9.6-10 19.2 0t19.2 0" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(70 170) scale(1)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g></svg><div style="justify-content:center"><h3 data-r style="font-size:42px;font-weight:900;letter-spacing:-.04em;line-height:1.2">「두루미는 왜 여권이 없을까?」</h3><p data-r style="font-size:29px;font-weight:700;line-height:1.42;letter-spacing:-.03em">다른 나라 고깃배를 옮겨 보며 해안에서의 거리에 따라 할 수 있는 일이 어떻게 달라지는지 찾고, 영해·배타적 경제수역(EEZ)과 두 수역이 겹치는 바다를 여는 도입 앱.</p><a class="btn" href="https://happygeo21.github.io/school-web-projects26/hjgeo-intro/app.html?id=05-02" target="_blank" rel="noopener">앱 열기 (외부 링크 · 새 창에서 열림)</a></div></div><p class="tw" data-r hidden>도입 앱은 기존 도입 5분을 대신합니다. 8분까지 연장할 때는 핵심 설명을 20분에서 17분으로 줄여 45분을 지킵니다.</p>
 </section>
 <section class="slide dark" id="meme" data-steps="2" data-act="0" aria-label="도입 · 철새 입국 심사">
 <div class="top"><span class="badge">도입 · 철새 입국 심사</span><span class="chip" data-r>짝과 읽어 봐요</span></div>
@@ -295,16 +343,16 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <h2 id="phead" data-r="h" aria-live="polite"></h2>
 <div id="clock" role="timer">3:00</div>
 <svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M292 42v50M860 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(44 86) scale(0.72)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g></g></svg>
-<p class="tsum" data-r>의제 카드 1장: 철새 / 해양 쓰레기 / 재난 정보 / 교류<br>갈등·협력 요인 → 엽서 3줄(문제·공간 근거 / 주체·조건 / 한계) → 조건을 묻는 질문 1개와 수정 1가지</p>
+<p class="tsum" data-r hidden>의제 카드 1장: 철새 / 해양 쓰레기 / 재난 정보 / 교류<br>갈등·협력 요인 → 엽서 3줄(문제·공간 근거 / 주체·조건 / 한계) → 조건을 묻는 질문 1개와 수정 1가지</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r style="font-size:64px">경계는 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>관계</span></button>에 따라<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>만남의 장소</span></button>도 된다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" style="--qs:30px;--qo:30px" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <div class="qx grow"><div><h2 data-r="h">[가상 자료] 두 나라 경계, 10년 전→지금: 경계선 위치·통행 허가제 같음, 철새 공동 조사 연 0→4회. 옳은 것은?</h2><svg class="fig" viewBox="0 0 510 270" width="510" height="270" role="img" aria-label="[가상 자료] 두 나라 경계, 10년 전에서 지금. 경계선 위치: 같음. 통행 허가제: 같음. 철새 공동 조사: 연 0회에서 연 4회" data-r data-rt="그림: [가상 자료] 두 나라 경계, 10년 전에서 지금. 경계선 위치: 같음. 통행 허가제: 같음. 철새 공동 조사: 연 0회에서 연 4회"><rect x="0" y="0" width="510" height="270" rx="10" style="fill:#fff"/><text x="12" y="34" font-size="26" text-anchor="start" class="t">[가상 자료]</text><g data-fit><rect x="197.0" y="8" width="130" height="42" rx="8" class="k" style="fill:var(--main)"/><text x="262" y="38.1" font-size="26" text-anchor="middle" class="w">10년 전</text></g><text x="350" y="37" font-size="34" text-anchor="middle" class="t">→</text><g data-fit><rect x="380.0" y="8" width="120" height="42" rx="8" class="k" style="fill:var(--main)"/><text x="440" y="38.1" font-size="26" text-anchor="middle" class="w">지금</text></g><rect x="6" y="62" width="498" height="62" rx="10" class="k" style="fill:var(--wash)"/><text x="18" y="102" font-size="25" text-anchor="start" class="t">경계선 위치</text><text x="350" y="103" font-size="28" text-anchor="middle" class="t">같음</text><rect x="6" y="130" width="498" height="62" rx="10" class="k" style="fill:var(--wash)"/><text x="18" y="170" font-size="25" text-anchor="start" class="t">통행 허가제</text><text x="350" y="171" font-size="28" text-anchor="middle" class="t">같음</text><rect x="6" y="198" width="498" height="62" rx="10" class="k" style="fill:var(--wash)"/><text x="18" y="238" font-size="25" text-anchor="start" class="t">철새 공동 조사</text><text x="270" y="239" font-size="28" text-anchor="middle" class="t">연 0회</text><text x="350" y="240" font-size="32" text-anchor="middle" class="t">→</text><text x="440" y="239" font-size="28" text-anchor="middle" class="t">연 4회</text></svg></div><div class="opts" id="opts"><button><b>①</b> <span>협력하면서 경계선이 사라졌다.</span></button>
 <button><b>②</b> <span>허가제가 남아 공동 조사를 못 했다.</span></button>
 <button data-ok><b>③</b> <span>허가제는 그대로인데 협력 기능이 더해졌다.</span></button>

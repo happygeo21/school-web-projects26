@@ -215,6 +215,54 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -229,10 +277,10 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <section class="slide" id="goal" data-steps="0" data-act="0" aria-label="학습목표">
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2>
-<p class="gloss" data-r>생활 속 불편을 연구 질문으로 바꾸고, 조사 장소·시간·방법과 지킬 윤리를 정한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>생활 속 불편을 연구 질문으로 바꿔요.</span></li><li><i>2</i><span data-r>어디서·언제·어떻게 조사할지, 무엇을 지킬지 정해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>불편을 질문으로 바꾸기</button><button>조사 장소·시간·방법 정하기</button><button>조사할 때 지킬 약속 말하기</button></div></div><p class="src" data-r>성취기준 [12한탐01-01] 탐구 질문에 맞는 조사 계획과 연구 윤리 세우기</p>
+<p class="gloss" data-r hidden>생활 속 불편을 연구 질문으로 바꾸고, 조사 장소·시간·방법과 지킬 윤리를 정한다.</p><div class="goals grow"><ol><li><i>1</i><span data-r>생활 속 불편을 연구 질문으로 바꿔요.</span></li><li><i>2</i><span data-r>어디서·언제·어떻게 조사할지, 무엇을 지킬지 정해요.</span></li></ol><div class="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>불편을 질문으로 바꾸기</button><button>조사 장소·시간·방법 정하기</button><button>조사할 때 지킬 약속 말하기</button></div></div><p class="src" data-r hidden>성취기준 [12한탐01-01] 탐구 질문에 맞는 조사 계획과 연구 윤리 세우기</p>
 </section>
 <section class="slide dark" id="ask" data-steps="1" data-act="0" aria-label="도입 · 의견 나누기">
-<div class="top"><span class="badge">도입 · 의견 나누기</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 의견 나누기</span></div>
 <h2 data-r="h">“덥다”는 말로 설득이 될까요?</h2>
 <div class="lr grow" style="--l:560px"><svg class="fig" viewBox="0 0 560 320" width="560" height="320" role="img" aria-label="횡단보도 한쪽에는 그늘막이 있고 건너편에는 없다" data-r data-rt="그림: 횡단보도 한쪽에는 그늘막이 있고 건너편에는 없다"><rect x="0" y="0" width="560" height="320" rx="0" style="fill:#dcefe6" /><rect x="0" y="220" width="560" height="100" rx="0" style="fill:#8d97a5" /><circle cx="500" cy="54" r="30" class=k style="fill:#ffb52e" /><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(0 500 54)"/><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(45 500 54)"/><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(90 500 54)"/><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(135 500 54)"/><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(180 500 54)"/><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(225 500 54)"/><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(270 500 54)"/><path d="M500 16v-14" class="k" style="stroke:#c97a00" transform="rotate(315 500 54)"/><rect x="170" y="232" width="24" height="76" rx="0" style="fill:#fff" /><rect x="208" y="232" width="24" height="76" rx="0" style="fill:#fff" /><rect x="246" y="232" width="24" height="76" rx="0" style="fill:#fff" /><rect x="284" y="232" width="24" height="76" rx="0" style="fill:#fff" /><rect x="322" y="232" width="24" height="76" rx="0" style="fill:#fff" /><rect x="360" y="232" width="24" height="76" rx="0" style="fill:#fff" /><g transform="translate(84 222) scale(1.05)" ><rect x="-4" y="-120" width="8" height="120" rx="0" class=k style="fill:#33404f" /><path d="M-78-108Q0-186 78-108z" class=k style="fill:var(--thread)" /></g><g transform="translate(64 220) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g><g transform="translate(108 220) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g transform="translate(470 220) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--main)"/><circle cy="-40" r="11" style="fill:var(--main)"/></g><g transform="translate(512 220) scale(1.4)" ><path d="M-15 0v-14q0-16 15-16t15 16V0z" style="fill:var(--stamp)"/><circle cy="-40" r="11" style="fill:var(--stamp)"/></g><g data-fit><rect x="400" y="112" width="150" height="52" rx="10" class="k" style="fill:#fff"/><text x="475.0" y="148.8" font-size="30" text-anchor="middle" class="t">덥다…</text></g></svg><div><p data-r style="font-size:31px;font-weight:800;line-height:1.36;letter-spacing:-.03em">횡단보도 한쪽에 그늘막이 있고 건너편엔 없다.</p><div class="vote" data-out="v1" data-def="건너편에도 놓아 달라고 말해 본다면?" style="grid-template-columns:repeat(1,1fr)"><button data-t="오! 마음은 통했어요. 그런데 건너편 사람도 덥다고 하면요?">🥵 “덥다”면 충분해요</button><button data-t="오! 무엇을 보여 주면 좋을까요? 답은 몇 장 뒤에!">🔎 근거가 더 필요해요</button></div><p class="react" id="v1" aria-live="polite" data-r></p></div></div><p class="key st" data-s="1" data-r>느낌은 출발점, 설득은 근거로!</p>
 </section>
@@ -276,11 +324,11 @@ u{text-decoration-thickness:5px;text-underline-offset:9px;text-decoration-color:
 <h2 id="phead" data-r="h" aria-live="polite"></h2>
 <div id="clock" role="timer">4:00</div>
 <svg id="bar" viewBox="0 0 1152 96" role="progressbar" aria-label="12분 진행" aria-valuemin="0" aria-valuemax="100"><rect y="42" width="1152" height="50" rx="10" style="fill:var(--raw)"/><rect id="fill" x="8" y="50" width="0" height="34" rx="5" style="fill:var(--thread)"/><path d="M387 42v50M860 42v50" stroke="#fff" stroke-width="6"/><g id="run"><g transform="translate(48 60) scale(1)" ><g transform="translate(0 0) scale(0.36)" ><rect x="-90" y="-110" width="180" height="230" rx="12" class=k style="fill:#fffdf4" /><rect x="-36" y="-126" width="72" height="30" rx="8" class=k style="fill:var(--thread)" /><path d="M-34 -60H68" fill="none" style="stroke:#8fa89b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><rect x="-70" y="-72" width="24" height="24" rx="4" class=k style="fill:#fff" /><path d="M-34 -10H68" fill="none" style="stroke:#8fa89b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><rect x="-70" y="-22" width="24" height="24" rx="4" class=k style="fill:#fff" /><path d="M-34 40H68" fill="none" style="stroke:#8fa89b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><rect x="-70" y="28" width="24" height="24" rx="4" class=k style="fill:#fff" /><path d="M-34 90H68" fill="none" style="stroke:#8fa89b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><rect x="-70" y="78" width="24" height="24" rx="4" class=k style="fill:#fff" /></g></g></g></svg>
-<p class="tsum" data-r>[가상 자료] A 그늘 있음·15명 / B 그늘 없음·25명 / C 그늘 없음·5명<br>남길 것: 조사할 곳과 근거 1줄 → 장소·시간·방법 계획 1개 → 옆 조 계획의 한계 1줄</p>
+<p class="tsum" data-r hidden>[가상 자료] A 그늘 있음·15명 / B 그늘 없음·25명 / C 그늘 없음·5명<br>남길 것: 조사할 곳과 근거 1줄 → 장소·시간·방법 계획 1개 → 옆 조 계획의 한계 1줄</p>
 <div class="ctl"><button class="btn" id="tgo">시작</button><button class="btn sub" id="tnext">다음 단계</button><button class="btn sub" id="treset">처음부터</button><button class="btn sub" data-go="act">활동 카드 다시 보기</button></div>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2>
 <p class="memo grow" data-r style="font-size:58px">좋은 계획에는<br>어디서·언제·무엇을·어떻게와<br><button class="blank" data-n="빈칸"><span class="q">?</span><span class="a" hidden>연구 윤리</span></button>가 들어간다.</p><div class="row"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>

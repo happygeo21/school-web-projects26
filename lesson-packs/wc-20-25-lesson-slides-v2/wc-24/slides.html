@@ -237,6 +237,54 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 130) scale(1.05)" ><path d="M-80-30H80L60 6H-62z" fill="#0f7083" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M34-30v-40h30v40z" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-66-30v-26h28v26z" fill="#f5d061" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-34-30v-26h28v26z" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-2-30v-26h28v26z" fill="#f5d061" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-92 14q12-10 24 0t24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#2f7fb8" stroke-width="5"/></g></symbol></defs></svg>
@@ -252,14 +300,14 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>식량 정책의 장점과 단점을 견줘요.</span></li><li><i>2</i><span data-r>두 정책을 묶어 위기 대응안을 만들어요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>수입 흐름의 약한 고리 찾기</button><button>정책 네 가지 견주기</button><button>두 정책으로 위기 버티기</button></div></div>
-<p class="std" data-r>성취기준 [12세지03-02]</p>
+<p class="std" data-r hidden>성취기준 [12세지03-02]</p>
 </section>
 <section class="slide dark" id="stop" data-steps="0" data-act="0" aria-label="도입 · 갑자기 온 알림">
 <div class="top"><span class="badge">도입 · 갑자기 온 알림</span><span class="chip" data-r>오늘의 호기심 · [가상 상황]</span></div>
 <h2 data-r="h" style="font-size:50px">오늘부터 밀을 안 판대요. 어떡하죠?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 330" role="img" aria-label="한 나라에만 주문한 밀이 오늘부터 판매 중단되었다는 주문 화면" data-r data-rt="그림: 한 나라에만 주문한 밀이 오늘부터 판매 중단되었다는 주문 화면" style="width:560px;height:330px;flex:none;"><rect x="0" y="0" width="560" height="330" rx="0" fill="#d9f0f2" /><rect x="120" y="16" width="320" height="298" rx="26" fill="#05424f" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="136" y="40" width="288" height="250" rx="10" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="280" y="84" font-size="30" text-anchor="middle" class="t">🌾 밀 주문</text><rect x="152" y="104" width="256" height="54" rx="8" fill="#eefaf8" /><text x="280" y="140" font-size="28" text-anchor="middle" class="t">주문한 나라: 1곳</text><rect x="152" y="172" width="256" height="62" rx="8" fill="#ffd9c7" /><text x="280" y="212" font-size="30" text-anchor="middle" class="t">오늘부터 판매 중단</text><text x="280" y="274" font-size="28" text-anchor="middle" class="t">배송 예정: 없음</text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="여러분이 가국의 담당자라면? 대책을 한마디로 골라요." style="grid-template-columns:repeat(2,1fr);margin-top:0;gap:12px"><button data-v="다른 나라 찾기" data-t="오! 새 나라와 약속하는 데 시간은 얼마나 걸릴까요?">다른 나라 찾기</button><button data-v="창고 열기" data-t="오! 미리 쌓아 둔 밀이 있어야겠네요.">창고 열기</button><button data-v="직접 기르기" data-t="오! 심고 거두기까지 기다릴 수 있을까요?">직접 기르기</button><button data-v="아껴 먹기" data-t="오! 먼저 힘들어지는 사람은 누구일까요?">아껴 먹기</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>모두 쓸모 있지만 비용과 한계가 있어요. 위기 전에 미리 준비해야 해요.</p><div style="margin-top:12px"><button class="btn rv" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div></div>
 </section>
 <section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 하나만 믿었다가">
-<div class="top"><span class="badge">도입 · 하나만 믿었다가</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<div class="top"><span class="badge">도입 · 하나만 믿었다가</span></div>
 <h2 data-r="h" style="font-size:48px">딱 하나만 믿으면 무슨 일이 생길까요?</h2><div class="two"><div class="pan" style="gap:12px"><h3 data-r>① 저장해 둔 맛집은 딱 한 곳</h3><svg class="fig" viewBox="0 0 500 176" role="img" aria-label="저장해 둔 맛집 문에 오늘 휴무라고 적혀 있다" data-r data-rt="그림: 저장해 둔 맛집 문에 오늘 휴무라고 적혀 있다" style="width:500px;height:176px;flex:none;"><rect x="0" y="0" width="500" height="176" rx="10" fill="#eefaf8" /><g transform="translate(180 160) scale(1.5)" ><path d="M-54 0v-66h108V0z" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-62-88H62l6 26H-68z" fill="#f5d061" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-34-88l-4 26M0-88v26M34-88l4 26" stroke="#062a33" stroke-width="4"/><path d="M-42-48h44v30h-44z" fill="#b4e1e6" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 0v-46h26V0z" fill="#0f7083" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><rect x="290" y="56" width="150" height="64" rx="8" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="365" y="98" font-size="30" text-anchor="middle" class="t">오늘 휴무</text></svg><p class="bub me" data-r>여기 말고는 아는 데가 없는데…</p><p class="tw pop" id="m1" data-r hidden>한 곳만 알면, 그곳이 쉴 때 굶어요.</p></div><div class="pan" style="gap:12px"><h3 data-r>② 하나뿐인 볼펜</h3><svg class="fig" viewBox="0 0 500 176" role="img" aria-label="시험지 위에서 하나뿐인 볼펜이 안 나온다" data-r data-rt="그림: 시험지 위에서 하나뿐인 볼펜이 안 나온다" style="width:500px;height:176px;flex:none;"><rect x="0" y="0" width="500" height="176" rx="10" fill="#eefaf8" /><rect x="70" y="24" width="240" height="138" rx="6" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M94 58h150M94 88h110" stroke="#9db4b9" stroke-width="5"/><path d="M94 122q14-14 26 0" stroke="#0f7083" stroke-width="5" fill="none"/><g transform="translate(300 70) scale(1)" ><path d="M-90 40l10-22L40-60l16 22L-64 40z" fill="#0f7083" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-90 40l10-22 16 22z" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><text x="420" y="120" font-size="44" text-anchor="middle" class="t">😱</text></svg><p class="bub me" data-r>왜 하필 시험 시간에!</p><p class="tw pop" id="m2" data-r hidden>여러 개면 하나가 멈춰도 버텨요.</p></div></div><div class="row" style="margin-top:14px"><button class="btn rv" data-show="#m1,#m2" data-on="다시 가리기">밀 이야기로 바꾸면?</button></div>
 </section>
 <section class="slide dark" id="app" data-steps="0" data-act="0" aria-label="선택 자료 · 도입 앱">
@@ -306,11 +354,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h" style="font-size:48px">같은 충격, 다른 조합. 누가 더 버텼나요?</h2><div class="fl" style="grid-template-columns:1fr 56px 1fr 56px 1fr;"><div style=""><b data-r>조합</b><span data-r>어떤 정책 두 개를<br>묶었나요?</span></div><i>→</i><div style=""><b data-r>충격</b><span data-r>어떤 점은 버티고<br>어디가 약했나요?</span></div><i>→</i><div style=""><b data-r>사람</b><span data-r>값이 오르면 더 힘든<br>사람을 챙겼나요?</span></div></div><p class="lead" data-r style="text-align:center;margin-top:30px">한 가지를 바꿀 수 있다면 무엇을 바꾸고 싶나요?</p><p class="key" data-r style="font-size:36px;margin-top:18px">조합 + 취약계층 고려 = 더 든든한 식량 안보</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:56px;line-height:1.68">식량 안보는 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>자급률</span></button> 하나로<br>판단하기 어려우며, 비축·생산·<br>수입 <button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>다변화</span></button>를 상황에 맞게 조합한다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h" style="font-size:30px;margin-top:6px">[가상 자료] 밀 대부분을 한 나라에서 수입하던 가국이 그 나라의 수출 제한을 겪었다. 옳은 평가는?</h2><svg class="qf" id="qfig" viewBox="0 0 1152 210" role="img" aria-label="[가상 자료] 밀 대부분을 한 나라에서 수입하던 가국이 수출 제한을 겪어 창고가 비고 밀값이 오른 모습" data-r data-rt="그림: [가상 자료] 밀 대부분을 한 나라에서 수입하던 가국이 수출 제한을 겪어 창고가 비고 밀값이 오른 모습" data-lbl="[가상 자료] 밀 대부분을 한 나라에서 수입하던 가국이 수출 제한을 겪어 창고가 비고 밀값이 오른 모습" data-lbl-full="[가상 자료] 왼쪽은 밀 대부분을 한 나라에서 수입하던 가국이 수출 제한을 겪어 창고가 비고 밀값이 오른 모습. 오른쪽은 공급국이 여러 곳일 때 한 곳이 막혀도 다른 길이 이어진 모습" style="width:1152px;height:210px;flex:none;"><rect x="0" y="0" width="1152" height="210" rx="12" fill="#fff" /><text x="100" y="32" font-size="26" text-anchor="middle" class="t">공급국 1곳</text><g transform="translate(100 160) scale(0.95)" ><path d="M-70 0v-92h140V0z" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-70-92h140v22H-70z" fill="#c2471f" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-50-70V0M-26-70V0M-2-70V0M22-70V0M46-70V0" stroke="#062a33" stroke-width="5"/></g><text x="100" y="196" font-size="25" text-anchor="middle" class="t">수출 제한</text><path d="M190 110L276 110" stroke="#8a9aa0" stroke-width="11" fill="none" stroke-dasharray="14 12"/><path d="M300 110L265 125L265 95z" fill="#8a9aa0"/><g transform="translate(244 72) scale(0.8)" ><circle r="26" fill="#b3261e" stroke="#fff" stroke-width="5"/><path d="M-10-10l20 20M10-10l-20 20" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><text x="420" y="32" font-size="26" text-anchor="middle" class="t">가국</text><g transform="translate(376 166) scale(0.88)" ><path d="M-40 0v-100q0-34 40-34t40 34V0z" fill="#dfe9ec" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32-92h64v88h-64z" fill="#fff" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><text x="376" y="196" font-size="24" text-anchor="middle" class="t">빈 밀 창고</text><rect x="446" y="84" width="130" height="54" rx="8" fill="#ffd9c7" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="511" y="120" font-size="26" text-anchor="middle" class="t">밀값 ↑</text><g id="qalt" hidden><path d="M620 14v182" stroke="#062a33" stroke-width="4" stroke-dasharray="10 8"/><text x="790" y="32" font-size="26" text-anchor="middle" class="t">수입국이 여럿이라면?</text><circle cx="690" cy="66" r="22" fill="#ffd9c7" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M724 66L876 96" stroke="#8a9aa0" stroke-width="9" fill="none" stroke-dasharray="12 10"/><path d="M896 100L865 107L870 82z" fill="#8a9aa0"/><g transform="translate(800 83.0) scale(0.55)" ><circle r="26" fill="#b3261e" stroke="#fff" stroke-width="5"/><path d="M-10-10l20 20M10-10l-20 20" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><circle cx="690" cy="118" r="22" fill="#cfe8b8" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M724 118L876 120" stroke="#2f8a5c" stroke-width="9" fill="none"/><path d="M896 120L867 132L867 107z" fill="#2f8a5c"/><circle cx="690" cy="170" r="22" fill="#cfe8b8" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M724 170L876 143" stroke="#2f8a5c" stroke-width="9" fill="none"/><path d="M896 140L870 157L865 133z" fill="#2f8a5c"/><g transform="translate(960 166) scale(0.88)" ><path d="M-40 0v-100q0-34 40-34t40 34V0z" fill="#dfe9ec" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-32-4v-55h64v55z" fill="#e0a92e" stroke="#062a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><text x="960" y="196" font-size="24" text-anchor="middle" class="t">가국 창고</text><text x="1082" y="112" font-size="25" text-anchor="middle" class="t">공급국</text><text x="1082" y="144" font-size="25" text-anchor="middle" class="t">여러 곳</text></g></svg><div class="opts o2" id="opts"><button><b>①</b> <span>자급률을 높이면 국내에 가뭄이 들어도 공급이 안정된다.</span></button>
 <button data-ok><b>②</b> <span>수입국을 늘리면 한 공급국의 차질에 덜 흔들릴 수 있다.</span></button>
 <button><b>③</b> <span>비축량을 늘리면 긴 공급 차질도 비용 없이 견딘다.</span></button>

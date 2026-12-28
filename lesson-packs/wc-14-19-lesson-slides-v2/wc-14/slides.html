@@ -227,6 +227,54 @@ th{background:var(--main);color:#fff;font-weight:900}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="volcano" viewBox="0 0 200 160"><path d="M0 134h200v26H0z" fill="#7a8f4a"/><path d="M20 138L76 44h48l56 94z" fill="#7b4a31" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M76 44h48l10 18-14 22-12-14-12 30-14-32-12 10z" fill="#e4572e"/><path d="M100 40q-24-10-10-24t30-6 20 18-24 14z" fill="#d6cfc8" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/></symbol>
@@ -250,14 +298,14 @@ th{background:var(--main);color:#fff;font-weight:900}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>큰 산맥과 화산이 판 경계 부근에 많다는 점을 지도에서 확인해요.</span></li><li><i>2</i><span data-r>화산 지대의 위험과 이익을 견주어, 개발 찬반을 근거로 말해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>판이 움직이는 세 모습 말하기</button><button>위험과 이익 나란히 놓기</button><button>근거를 들어 찬반 말하기</button></div></div>
-<p class="std" data-r>[12세지02-02] 지형과 생활의 관계를 파악하고 이용 방안을 토론해요.</p>
+<p class="std" data-r hidden>[12세지02-02] 지형과 생활의 관계를 파악하고 이용 방안을 토론해요.</p>
 </section>
 <section class="slide dark" id="paper" data-steps="0" data-act="0" aria-label="도입 · 종이 실험">
-<div class="top"><span class="badge">도입 · 종이 실험</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 종이 실험</span></div>
 <h2 data-r="h">이 종이가 땅이라면 무슨 일이 생길까요?</h2><div class="lr" style="grid-template-columns:520px 1fr"><svg class="fig" viewBox="0 0 520 330" role="img" aria-label="찢은 종이 두 장을 책상 위에서 움직이는 그림" style="width:520px;height:330px"><rect width="520" height="330" fill="#8a5a34"/><g data-scene="0"><g transform="translate(62 76) "><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><g transform="translate(458 76) scale(-1 1)"><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><text x="260" y="300" font-size="28" text-anchor="middle" class="w">찢은 종이 두 장</text></g><g data-scene="1" hidden><path d="M196 60h128v200H196z" fill="#ffb454"/><g transform="translate(14 76) "><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><g transform="translate(506 76) scale(-1 1)"><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><path d="M120 44h-60m20 -16l-20 16l20 16" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M400 44h60m-20 -16l20 16l-20 16" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><text x="260" y="300" font-size="28" text-anchor="middle" class="w">벌리기: 틈이 생겨요</text></g><g data-scene="2" hidden><g transform="translate(40 86) "><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><path d="M200 88q50-86 60-50 10-36 62 50v160H200z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M232 70v176M260 44v202M290 70v176" stroke="#e0b98f" stroke-width="5"/><g transform="translate(480 86) scale(-1 1)"><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><path d="M60 46h60m-20 -16l20 16l-20 16" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M460 46h-60m20 -16l-20 16l20 16" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><text x="260" y="300" font-size="28" text-anchor="middle" class="w">밀기: 가운데가 솟아요</text></g><g data-scene="3" hidden><g transform="translate(76 34) "><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><g transform="translate(444 96) scale(-1 1)"><path d="M0 0h170l14 26-16 28 18 30-14 32 12 30-14 24H0z" fill="#fff" stroke="#21130b" stroke-width="5" stroke-linejoin="round"/><path d="M24 34h100M24 66h110M24 98h96M24 130h106" stroke="#e0b98f" stroke-width="5"/></g><path d="M40 190V80m-15 18l15-18 15 18M480 100v110m-15-18l15 18 15-18" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><text x="260" y="312" font-size="28" text-anchor="middle" class="w">비비기: 걸렸다가 미끄러져요</text></g></svg><div><div class="vote" id="v1" data-out="v1r" data-def="단추를 누르면 종이가 움직여요. 무엇부터 해 볼까요?" style="grid-template-columns:repeat(3,1fr);margin-top:0"><button data-v="벌리기" data-t="오! 틈이 생겼어요. 땅이라면 그 틈으로 무엇이 올라올까요?" data-sc="1">벌리기</button><button data-v="밀기" data-t="오! 가운데가 솟았어요. 땅이라면 무엇이 만들어질까요?" data-sc="2">밀기</button><button data-v="비비기" data-t="오! 걸렸다가 확 미끄러져요. 땅이라면 어떤 느낌일까요?" data-sc="3">비비기</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>땅도 벌어지고, 부딪치고, 어긋나요! 평소에는 아주 천천히, 가끔은 갑자기 흔들리면서요.</p><button class="btn rv" style="margin-top:16px" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div>
 </section>
 <section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 판들의 하루">
-<div class="top"><span class="badge">도입 · 판들의 하루</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<div class="top"><span class="badge">도입 · 판들의 하루</span></div>
 <h2 data-r="h">판들이 단톡방을 만든다면?</h2><div class="two"><div class="pan" style="gap:10px"><h3 data-r>① 판들의 단톡방</h3><p class="bub" data-r>나 좀 밀지 마 😤</p><p class="bub me" data-r>네가 왔잖아 🙄</p><p class="bub" data-r>우리 사이에 산 생겼어 ⛰️</p><p class="tw pop" id="m1" data-r hidden>부딪치는 경계예요! 두 판이 서로 가까워지며 만나요.</p><button class="btn rv end" data-show="#m1" data-on="다시 가리기">어떤 경계일까요?</button></div>
 <div class="pan" style="gap:14px"><h3 data-r>② 느린 출근 브이로그</h3><svg viewBox="0 0 500 190" role="img" aria-label="얼굴이 그려진 판이 가방을 들고 천천히 출근하는 그림"><rect width="500" height="190" rx="10" fill="#fbe2c4"/><path d="M0 150h500v40H0z" fill="#b98a4e"/><g transform="translate(120 20) scale(.9)"><use href="#runner" width="200" height="160"/></g><path d="M320 108h54v36h-54zM336 108V96h22v12" fill="#21130b" stroke="#21130b" stroke-width="4"/><path d="M400 80h60m-18-15l18 15-18 15" fill="none" stroke="#b3261e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="28" r="10" fill="#b3261e"/><text x="52" y="38" font-size="26" text-anchor="start" class="t">REC</text></svg><p class="bub" data-r>“1년에 몇 cm 이동, 오늘도 열일 중”</p><p data-r>느려 보여도 아주 오랫동안 쌓이면 산맥도, 새 바다도 만들어요.</p></div></div>
 </section>
@@ -308,11 +356,11 @@ th{background:var(--main);color:#fff;font-weight:900}
 <h2 data-r="h">다른 모둠은 어떤 조건을 달았을까요?</h2><div class="fl" style="grid-template-columns:1fr 56px 1fr 56px 1fr"><div><b data-r>찬성 근거</b><span data-r>어떤 이익을<br>말했나요?</span></div><i>＋</i><div><b data-r>반대 근거</b><span data-r>어떤 위험을<br>말했나요?</span></div><i>→</i><div><b data-r>합의 조건</b><span data-r>누구의 걱정을<br>줄였나요?</span></div></div><p class="lead" data-r style="text-align:center;margin-top:30px">우리 모둠과 같은 조건 1개, 다른 조건 1개를 찾아봐요.</p><p class="key" data-r style="font-size:34px">합의하지 못한 쟁점도 좋은 결과예요. 무엇이 어려웠는지 말해 봐요</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:50px;line-height:1.68">판 경계에서는 지진이 많이 발생하며,<br>일부 지역에서는 화산 활동과 지열 활용이<br><button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>이익</span></button>을 주는 한편<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>위험</span></button>도 함께 가져온다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">판 경계와 인간생활에 대한 설명으로 옳은 것은?</h2><div class="opts" id="opts"><button style="font-size:29px"><b>①</b> <span>판 경계에서는 지진이 자주 발생하지만 화산 활동은 판이 부딪치는 곳에서만 나타난다</span></button>
 <button data-ok style="font-size:29px"><b>②</b> <span>판 경계 부근에는 큰 산맥과 화산이 많은 편이며, 일부 지역에서는 지열·온천이 관광 자원이 되기도 한다</span></button>
 <button style="font-size:29px"><b>③</b> <span>아이슬란드는 판이 부딪치는 경계에 있어 화산 활동이 거의 없다</span></button>

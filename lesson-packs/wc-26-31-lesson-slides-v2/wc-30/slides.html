@@ -249,6 +249,54 @@ table.l td{text-align:left}
 #dock [role=progressbar]{border-radius:0 6px 6px 0}
 }
 </style>
+<style id="calm">
+/* 읽기 편한 화면(2026-12-28): 굵기·테두리·색 면을 덜어 제목과 핵심 한 줄이 먼저 보이게 한다. 글과 동작은 그대로다. */
+@media screen{
+:root{--line:#d5dce6;--soft:#fff;--tint:#eef2f7}
+@supports (color:color-mix(in srgb,red,blue)){:root{--line:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 24%,#fff);--tint:color-mix(in srgb,var(--main,var(--denim,#2a4f9e)) 9%,#fff);--soft:color-mix(in srgb,var(--thread) 34%,#fff)}}
+.slide:not(.cover):not(.dark):not(.gold){background:#fbfcfd}
+@supports (color:color-mix(in srgb,red,blue)){.slide:not(.cover):not(.dark):not(.gold){background:color-mix(in srgb,var(--wash) 42%,#fff)}}
+.slide.dark:not(.cover){background:var(--raw)}
+h1,h2{font-weight:800}
+.slide:not(.quiz)>h2{letter-spacing:-.03em}
+/* 위쪽 이름표와 곁말은 조용하게 */
+.slide:not(.cover) .badge{outline:0;border-radius:999px;padding:9px 20px 10px;font-size:24px;font-weight:700;background:var(--tint);color:var(--raw)}
+.slide.dark:not(.cover) .badge{background:rgba(255,255,255,.14);color:#fff}
+.slide:not(.cover) .chip{font-size:24px;font-weight:500;opacity:.76}
+.cover .unit,.cover .chip{font-weight:500}
+/* 본문은 보통 굵기, 낱말 강조만 굵게 */
+.lead,.gloss,.src,.std,.react,.hint,.pan p,.pan li,.card p,.mission p,.steps>*,.fl p,.sg p,.sg span,.ans p,.goals li,.can button,.opts button,.flip small,.vote small,.board,.tsum,.memo,.slide p[style*="font-weight:7"],.slide p[style*="font-weight:8"]{font-weight:500!important}
+.lead,.gloss,.react,.hint,.goals li,.can button,.board{letter-spacing:-.022em}
+.memo b,.memo .blank{font-weight:700}
+.lead b,.gloss b,.pan p b,.card p b,.steps b,.ans b,.board em,.react b,.hint b{font-weight:700}
+.pan h3,.card h3,.card .big,.key,.tw,.tag,.bub,.fl b,.flip,.flip .b,.flip .b b,.pick button,.vote button,.chk button,.btn,.mission b,.mission strong,.sg strong,.nx strong,.opts b,.can p,th,.phases span{font-weight:700!important}
+td{font-weight:500}
+/* 카드는 얇은 선 하나로 */
+.slide:not(.dark) .pan,.slide:not(.dark) .card:not(.m):not(.r):not(.s),.slide:not(.dark) .mission li,.slide:not(.dark) .steps>*,.slide:not(.dark) .opts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+.slide:not(.dark) .steps>*{border-left-width:6px}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--main,var(--denim,#2a4f9e))!important}
+.key{background:var(--soft);border-radius:16px}
+.slide:not(.dark) .tw{background:var(--tint);color:var(--ink)}
+.can{background:#fff;color:var(--ink);outline:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.can p{color:var(--main,var(--denim,#2a4f9e))}
+.can button::before{border-width:3px;border-color:var(--main,var(--denim,#2a4f9e))}
+.can button[aria-pressed=true]::before{background:var(--main,var(--denim,#2a4f9e));color:#fff}
+.goals li i{background:var(--tint);color:var(--main,var(--denim,#2a4f9e));font-weight:700}
+.vote button{border-width:2px;border-style:solid}
+.pick button{box-shadow:inset 0 0 0 2px var(--line)}
+.flip{border-bottom-width:0;box-shadow:inset 0 0 0 2px var(--line)}
+.board{border:0;border-radius:22px}
+.tsum{border:0;background:none}
+.btn,.btn.sub{box-shadow:none}
+.btn.sub{box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active,.btn.sub:active{transform:none;filter:brightness(.94)}
+#clock{font-weight:700}
+.phases span{border-radius:999px}
+.ask small{font-weight:500}
+}
+/* 무대 둘레도 지금 보는 장의 색으로 맞춘다 */
+@supports selector(:has(a)){@media screen{html,body{background:#fbfcfd}html:has(.slide.dark.on),html:has(.slide.dark.on) body{background:var(--raw)}html:has(.slide.cover.on),html:has(.slide.cover.on) body{background:#101d39}}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 140) scale(1.1)"><path d="M-24 0L-32-70H32L24 0z" fill="#ff9a62" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-37-82H37v13H-37z" fill="#fff" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8-82L20-112H34" fill="none" stroke="#052b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><circle cx="-9" cy="-42" r="3.5" fill="#052b28"/><circle cx="9" cy="-42" r="3.5" fill="#052b28"/><path d="M-8-28q8 8 16 0" fill="none" stroke="#052b28" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" /></g></symbol></defs></svg>
@@ -264,14 +312,14 @@ table.l td{text-align:left}
 <div class="top"><span class="badge">학습목표</span></div>
 <h2 data-r="h" style="font-size:54px">오늘 우리가 해낼 두 가지예요</h2><div class="goals"><ol><li><i>1</i><span data-r>환경 문제가 생긴 곳과 피해를 보는 곳을 구별해요.</span></li><li><i>2</i><span data-r>책임과 역량을 고려한 합의안을 만들고 내 생활방식을 점검해요.</span></li></ol>
 <div class="can" id="can"><p data-r>오늘 끝나면 할 수 있어요</p><button>발생지와 피해지 찾기</button><button>책임과 역량 함께 따지기</button><button>할 수 있는 선택 1개 찾기</button></div></div>
-<p class="std" data-r>성취기준 [12세지04-02] 환경 문제의 실태 설명, 생활방식 점검</p>
+<p class="std" data-r hidden>성취기준 [12세지04-02] 환경 문제의 실태 설명, 생활방식 점검</p>
 </section>
 <section class="slide dark" id="trip" data-steps="0" data-act="0" aria-label="도입 · 컵의 여행">
-<div class="top"><span class="badge">도입 · 컵의 여행</span><span class="chip" data-r>오늘의 호기심</span></div>
+<div class="top"><span class="badge">도입 · 컵의 여행</span></div>
 <h2 data-r="h" style="font-size:54px">강에 떠내려간 컵, 다음 여행지는?</h2><div class="lr"><svg class="fig" viewBox="0 0 560 400" role="img" aria-label="플라스틱 컵이 강물에 떠내려간다. 두 번째 여행지는 물음표" data-r data-rt="그림: 플라스틱 컵이 강물에 떠내려간다. 두 번째 여행지는 물음표" style="width:560px;height:400px;flex:none;border-radius:14px" ><rect width="560" height="400" fill="#dcf3f0"/><path d="M-10 60Q160 60 200 170T570 300V410H-10z" fill="#8accdf" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-10-10H570V250Q400 220 330 170T200 50-10 40z" fill="#cfe3b0" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(250 330) scale(1.5)"><path d="M-24 0L-32-70H32L24 0z" fill="#ff9a62" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-37-82H37v13H-37z" fill="#fff" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8-82L20-112H34" fill="none" stroke="#052b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><circle cx="-9" cy="-42" r="3.5" fill="#052b28"/><circle cx="9" cy="-42" r="3.5" fill="#052b28"/><path d="M-8-28q8 8 16 0" fill="none" stroke="#052b28" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" /></g><path d="M0 350q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0" fill="none" stroke="#2f8fb5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><path d="M0 385q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0q25-14 50 0t50 0" fill="none" stroke="#2f8fb5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><text x="430" y="90" font-size="30" text-anchor="middle" class="t" >첫 번째: 강</text><text x="440" y="350" font-size="32" text-anchor="middle" class="lb" >두 번째: ?</text></svg><div><div class="vote" id="v1" data-out="v1r" data-def="컵이 강에 빠졌어요. 두 번째 여행지는 어디일까요?" style="grid-template-columns:1fr 1fr"><button data-v="강바닥" data-t="오! 가라앉아 남을 수도 있겠네요.">강바닥</button><button data-v="바다" data-t="오! 강은 바다로 이어지지요. 그다음은 어디일까요?">바다</button><button data-v="다른 나라 해변" data-t="오! 멀리 봤네요. 누가 치우게 될까요?">다른 나라 해변</button><button data-v="누군가 주워요" data-t="오! 그러면 좋겠어요. 못 주운 컵은요?">누군가 주워요</button></div><p class="react" id="v1r" aria-live="polite" data-r></p><p class="tw pop" id="t1" data-r hidden>컵을 버린 곳과 피해를 본 곳은 다를 수 있어요. 그럼 누가 치워야 할까요?</p><div class="push"><button class="btn rv" data-show="#t1" data-on="다시 가리기">반전 보기</button></div></div></div>
 </section>
 <section class="slide" id="meme" data-steps="0" data-act="0" aria-label="도입 · 정산 요청">
-<div class="top"><span class="badge">도입 · 정산 요청</span><span class="chip" data-r>웃다 보면 개념이 보여요</span></div>
+<div class="top"><span class="badge">도입 · 정산 요청</span></div>
 <h2 data-r="h" style="font-size:54px">똑같이 나누면 언제나 공평할까요?</h2><div class="two"><div class="pan"><h3 data-r>① 물만 마신 친구에게도</h3><svg class="fig" viewBox="0 0 500 176" role="img" aria-label="음료를 많이 마신 친구와 물만 마신 친구에게 같은 정산 요청이 왔다" data-r data-rt="그림: 음료를 많이 마신 친구와 물만 마신 친구에게 같은 정산 요청이 왔다" style="width:500px;height:176px;flex:none;border-radius:10px" ><rect width="500" height="176" fill="#effaf6"/><g transform="translate(70 170) scale(1.1)"><path d="M-30 0v-34q0-22 30-22t30 22V0z" fill="#117268" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-82" r="24" fill="#f6d3b0" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="-87" r="3" fill="#052b28"/><circle cx="8" cy="-87" r="3" fill="#052b28"/><path d="M-9-78q9 9 18 0" fill="none" stroke="#052b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g><text x="170" y="140" font-size="32" text-anchor="middle" class="t" >🥤🍰🍕</text><g transform="translate(340 170) scale(1.1)"><path d="M-30 0v-34q0-22 30-22t30 22V0z" fill="#d08a1a" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="0" cy="-82" r="24" fill="#f6d3b0" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-8" cy="-87" r="3" fill="#052b28"/><circle cx="8" cy="-87" r="3" fill="#052b28"/><path d="M-9-73q9-9 18 0" fill="none" stroke="#052b28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g><text x="410" y="140" font-size="34" text-anchor="middle" class="t" >💧</text><text x="170" y="46" font-size="26" text-anchor="middle" class="t" >똑같이 내요</text><text x="410" y="46" font-size="26" text-anchor="middle" class="t" >똑같이 내요</text></svg><p class="bub me" data-r>저는… 물만 마셨는데요?</p><p class="tw pop" id="m1" data-r hidden>같은 부담과 공정한 부담은 다를 수 있어요.</p></div><div class="pan"><h3 data-r>② 플라스틱 컵의 여행 브이로그</h3><svg class="fig" viewBox="0 0 500 176" role="img" aria-label="바다 위에서 셀카 영상을 찍는 플라스틱 컵" data-r data-rt="그림: 바다 위에서 셀카 영상을 찍는 플라스틱 컵" style="width:500px;height:176px;flex:none;border-radius:10px" ><rect width="500" height="176" fill="#cdeaf2"/><rect x="120" y="14" width="260" height="150" rx="14" fill="#fff" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="132" y="26" width="236" height="126" rx="8" fill="#8accdf" /><g transform="translate(230 140) scale(0.95)"><path d="M-24 0L-32-70H32L24 0z" fill="#ff9a62" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M-37-82H37v13H-37z" fill="#fff" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M8-82L20-112H34" fill="none" stroke="#052b28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><circle cx="-9" cy="-42" r="3.5" fill="#052b28"/><circle cx="9" cy="-42" r="3.5" fill="#052b28"/><path d="M-8-28q8 8 16 0" fill="none" stroke="#052b28" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" /></g><path d="M134 138q12-9 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0" fill="none" stroke="#2f8fb5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><circle cx="340" cy="46" r="8" fill="#c1121f"/><text x="300" y="55" font-size="24" text-anchor="middle" class="t" >REC</text></svg><p class="bub" data-r>저 아직 안 사라졌어요~</p><p class="tw pop" id="m2" data-r hidden>생긴 곳과 피해 보는 곳이 다를 수 있어요.</p></div></div><div class="row" style="margin-top:14px"><button class="btn rv" data-show="#m1,#m2" data-on="다시 가리기">환경 이야기로 바꾸면?</button></div>
 </section>
 <section class="slide dark" id="app" data-steps="0" data-act="0" aria-label="선택 자료 · 도입 앱">
@@ -318,11 +366,11 @@ table.l td{text-align:left}
 <h2 data-r="h" style="font-size:54px">합의했나요? 못 했다면 왜일까요?</h2><div class="fl" style="grid-template-columns:1fr 56px 1fr 56px 1fr"><div><b data-r>합의</b><span data-r>무엇을 함께<br>하기로 했나요?</span></div><i>→</i><div><b data-r>근거</b><span data-r>책임인가요?<br>역량인가요?</span></div><i>→</i><div><b data-r>양보</b><span data-r>누가 무엇을<br>내려놓았나요?</span></div></div><p class="lead" data-r style="margin-top:30px;text-align:center">합의하지 못한 모둠은 막힌 까닭을 들려주세요.</p><p class="key"  data-r style="font-size:36px;margin-top:18px">어떤 공정 원칙을 골랐는지에 따라 답이 달라져요</p>
 </section>
 <section class="slide dark" id="memo" data-steps="0" data-act="3" aria-label="정리 · 기억 장치">
-<div class="top"><span class="badge">정리 · 기억 장치</span><span class="chip" data-r>빈칸을 채워 볼까요?</span></div>
+<div class="top"><span class="badge">정리 · 기억 장치</span></div>
 <h2 data-r="h" style="font-size:54px">오늘 배운 걸 말로 채워 봐요</h2><p class="memo" data-r style="font-size:52px;line-height:1.72">환경 문제는 <button class="blank" data-n="첫째 빈칸"><span class="q">?</span><span class="a" hidden>발생지</span></button>와<br><button class="blank" data-n="둘째 빈칸"><span class="q">?</span><span class="a" hidden>피해지</span></button>가 다를 수 있어,<br>책임과 <button class="blank" data-n="셋째 빈칸"><span class="q">?</span><span class="a" hidden>대응 역량</span></button>을 함께 따져<br>부담을 나눈다.</p><div class="row end"><button class="btn" id="mshow">빈칸 모두 열기</button></div>
 </section>
 <section class="slide quiz" id="quiz" data-steps="0" data-act="3" aria-label="정리 · 확인 문항">
-<div class="top"><span class="badge">정리 · 확인 문항</span><span class="chip" data-r>하나를 고르고 근거를 말해 봐요</span></div>
+<div class="top"><span class="badge">정리 · 확인 문항</span></div>
 <h2 data-r="h">[가상 자료] 가국은 오래 온실가스를 많이 배출했고 재정이 넉넉하다. 나국은 배출이 적지만 땅이 낮아 침수가 잦고 재정이 부족하다. <u>과거 배출 책임·재정 역량·피해 취약성을 함께 고려한다면</u>, 기후 정의에 가장 가까운 합의는?</h2><div class="qx"><svg class="fig" viewBox="0 0 440 330" role="img" aria-label="[가상 자료] 조건 카드. 가국은 오래 온실가스를 많이 배출했고 재정이 넉넉하다. 나국은 배출이 적고 땅이 낮아 침수가 잦으며 재정이 부족하다" data-r data-rt="그림: [가상 자료] 조건 카드. 가국은 오래 온실가스를 많이 배출했고 재정이 넉넉하다. 나국은 배출이 적고 땅이 낮아 침수가 잦으며 재정이 부족하다" style="width:440px;height:330px;flex:none;" ><rect width="440" height="330" fill="#fff"/><text x="220" y="34" font-size="26" text-anchor="middle" class="t" >[가상 자료] 조건 카드</text><rect x="10" y="48" width="204" height="226" rx="14" fill="#ffe3cf" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="112" y="88" font-size="30" text-anchor="middle" class="t" >가국 🏭</text><text x="26" y="138" font-size="25" text-anchor="start" class="t" >오래 많이 배출</text><text x="26" y="188" font-size="25" text-anchor="start" class="t" >재정이 넉넉함</text><rect x="226" y="48" width="204" height="226" rx="14" fill="#d5f0e8" stroke="#052b28" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="328" y="88" font-size="30" text-anchor="middle" class="t" >나국 🌊</text><text x="242" y="138" font-size="25" text-anchor="start" class="t" >배출은 적음</text><text x="242" y="188" font-size="25" text-anchor="start" class="t" >재정이 부족함</text><text x="242" y="238" font-size="25" text-anchor="start" class="t" >땅 낮아 침수</text><g data-ans hidden><rect x="10" y="282" width="420" height="42" rx="10" fill="#14603f"/><text x="220.0" y="312.0" font-size="25" text-anchor="middle" class="w" >가국 감축 ↑ + 나국 침수 대비 돕기</text></g></svg><div class="opts" id="opts"><button data-ok><b>①</b> <span>가국이 감축을 늘리고 나국의 침수 대비를 돕는다.</span></button>
 <button><b>②</b> <span>공평하도록 두 나라가 같은 금액을 낸다.</span></button>
 <button><b>③</b> <span>피해가 큰 나국이 대책 비용을 더 낸다.</span></button>
