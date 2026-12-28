@@ -238,7 +238,8 @@ function renderCard () {
   $('cardName').textContent = c.name;
   $('cardEn').textContent = c.en || '';
   $('cardBadge').textContent = c.badge || ''; $('cardBadge').hidden = !c.badge; $('cardBadge').className = 'badge ' + (c.veiled ? '' : c.badgeKind || '');
-  $('cardCountry').textContent = [c.flag, c.country].filter(Boolean).join(' ');
+  $('cardCountry').textContent = c.country || '';
+  $('cardCountry').dataset.region = regionLabel(c.flag || '');
   $('cardNote').textContent = c.veiled ? c.note : [c.short, c.note].filter(Boolean).join(' — ');
   $('cardFacts').replaceChildren(...c.facts.map(f => { const s = el('span', '', f.label + ' '); s.append(el('b', '', f.value)); return s; }));
   $('cardExtra').textContent = c.extra || '';
@@ -301,7 +302,7 @@ function clearWayback () {
 function renderReveal (on) {
   document.body.classList.toggle('veiled', locked());
   $('hideBtn').setAttribute('aria-pressed', String(S.q));
-  $('hideBtn').textContent = S.q ? '👁 숨기기 끝내기' : '🙈 이름 숨기기';
+  $('hideBtn').textContent = S.q ? '숨기기 끝내기' : '이름 숨기기';
   $('reveal').hidden = !S.q; $('revealReset').hidden = !on || !S.step; $('revealRandom').hidden = !S.q;
   if (!S.q) return;
   const filt = M().filterCount(), fs = filt ? ` · 필터 ${filt} 적용 중` : '';
@@ -360,8 +361,18 @@ function renderFilters () {
     });
     return row;
   }));
+  const active = Array.from($('filters').querySelectorAll('select'), s => s.selectedOptions[0]?.textContent).filter(Boolean);
+  if (active.length) {
+    const summary = el('div', 'filterSummary', active.join(' · '));
+    $('filters').prepend(summary);
+  }
   const n = M().filterCount();
-  $('filterBtn').textContent = n ? `필터 ${n}` : '필터';
+  $('filterBtn').lastChild.textContent = n ? `필터 ${n}` : '필터';
+}
+// 국기 글꼴이 없는 환경에서도 동일하게 보이는 두 글자 국가 코드
+function regionLabel (text) {
+  return text.replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu, pair =>
+    Array.from(pair, c => String.fromCharCode(c.codePointAt(0) - 0x1F1E6 + 65)).join(''));
 }
 function renderList () {
   const box = $('list'); box.replaceChildren(); kbd = -1;
@@ -372,7 +383,7 @@ function renderList () {
   for (const g of M().groups()) {
     total += g.rows.length;
     if (left <= 0) continue;
-    const h = el('h3', '', g.title + ' '); h.append(el('small', '', g.sub), el('span', '', String(g.rows.length))); box.append(h);
+    const h = el('h3', '', regionLabel(g.title) + ' '); h.append(el('small', '', g.sub), el('span', '', String(g.rows.length))); box.append(h);
     g.rows.slice(0, left).forEach(r => {
       const b = el('button', 'row'), i = el('i'), t = el('span', 'rt'), n = el('b', '', r.name); b.type = 'button';
       i.style.background = r.color; if (r.en) n.append(el('em', '', r.en));
@@ -512,12 +523,12 @@ function copyPinLink () {
 function renderPresetBar () {
   const bar = $('presetBar'); if (!bar) return;
   bar.replaceChildren();
-  const lg = el('button', '', '🎮 교실 리그'); lg.type = 'button'; lg.id = 'presetLeagueBtn'; lg.title = '교실 리그 점수판·타이머 열기/닫기';
+  const lg = el('button', '', '교실 리그'); lg.type = 'button'; lg.id = 'presetLeagueBtn'; lg.title = '교실 리그 점수판·타이머 열기/닫기';
   lg.setAttribute('aria-pressed', String(league.isOpen()));
   lg.addEventListener('click', () => league.toggle());
   bar.append(lg, el('span', 'pSep'));
   for (const p of PRESETS) {
-    const b = el('button', '', p.icon + ' ' + p.label); b.type = 'button'; b.dataset.preset = p.id;
+    const b = el('button', '', p.label); b.type = 'button'; b.dataset.preset = p.id;
     b.setAttribute('aria-pressed', String(S.preset === p.id)); b.title = p.subject + ' · ' + p.effect;
     b.addEventListener('click', () => applyPreset(p.id));
     bar.append(b);
@@ -694,7 +705,7 @@ function closeToolbox () { if ($('toolbox').open) $('toolbox').close(); }
 function renderAll () {
   document.body.dataset.mode = S.mode;
   $('tabWorld').setAttribute('aria-pressed', String(S.mode === 'world')); $('tabKorea').setAttribute('aria-pressed', String(S.mode === 'korea'));
-  $('homeBtn').textContent = M().homeLabel; $('search').placeholder = M().searchHint; if (!locked()) $('search').value = M().st.query;
+  $('homeBtn').lastChild.textContent = M().homeLabel.split(' ').pop(); $('search').placeholder = M().searchHint; if (!locked()) $('search').value = M().st.query;
   document.querySelectorAll('#baseGrid button, #baseSelect option').forEach(b => { b.disabled = locked() && !SAFE_BASEMAPS.includes(b.dataset.base || b.value); });
   setView(S.view); applyBase(); koreaSettings(); renderFilters(); renderList(); renderCard(); drawMarkers();
   if (map) M().update(map);
@@ -795,7 +806,7 @@ function koreaChange (key, value) { mods.korea.st[key] = value; koreaSettings();
 const on = (id, f, type = 'click') => $(id).addEventListener(type, f);
 const seg = (id, f) => on(id, e => { const b = e.target.closest('button'); if (b && !b.disabled) f(b.dataset); });
 
-BASEMAPS.forEach(b => { const x = el('button', '', b.icon + ' ' + b.label); x.type = 'button'; x.dataset.base = b.id; $('baseGrid').append(x); $('baseSelect').append(new Option(b.icon + ' ' + b.label, b.id)); });
+BASEMAPS.forEach(b => { const x = el('button', '', b.icon + ' ' + b.label); x.type = 'button'; x.dataset.base = b.id; $('baseGrid').append(x); $('baseSelect').append(new Option(b.label, b.id)); });
 seg('baseGrid', d => { if (S.preset) endPreset(true); setBase(d.base); }); on('baseSelect', e => { if (S.preset) endPreset(true); setBase(e.target.value); }, 'change');
 seg('viewSeg', d => { if (S.preset) endPreset(true); setView(d.view); fly(false); writeUrl(); });
 seg('exSeg', d => { S.ex = Number(d.ex); document.querySelectorAll('#exSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ex === d.ex))); setTerrain(); });
