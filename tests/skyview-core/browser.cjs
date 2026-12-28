@@ -89,6 +89,25 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     assert.equal(await hash(p), '#subject');
   });
 
+  for (const [mode, width] of [['world', 390], ['korea', 1280]]) await check(mode + ' 위도·경도 확인 및 격자', async o => {
+    const p = await o(APP + '#mode=' + mode, { size: [width, 844], touch: width === 390 });
+    await ready(p, mode);
+    await p.click('#toolsBtn'); await p.click('#tab-measure');
+    await p.check('#latGrid'); await p.check('#lngGrid');
+    assert(await p.evaluate(() => !!__skyview.map.getLayer('coordinate-grid')));
+    await p.click('#coordPick');
+    const box = await p.locator('#map').boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    if (width === 390) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y);
+    const popup = p.locator('.maplibregl-popup-content');
+    await popup.waitFor({ timeout: 5000 });
+    assert.match(await popup.textContent(), /위도 .*° · 경도 .*°/);
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.evaluate(() => document.getElementById('hideBtn').click());
+    assert.equal(await popup.count(), 0);
+    assert(await p.isDisabled('#coordPick'));
+    assert(await p.evaluate(() => !__skyview.map.getLayer('coordinate-grid')));
+  });
   await check('세계 첫 화면: 한국 자료 요청 0건', async o => {
     const p = await o(APP); await ready(p, 'world'); await p.waitForTimeout(600);
     assert.deepEqual(korea(p), []); assert.equal(await hash(p), '');

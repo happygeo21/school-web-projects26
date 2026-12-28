@@ -53,7 +53,16 @@ const mapReady = (async () => {
   map.on('resize', scheduleLabels);
   map.on('rotate', compass);
   map.on('dragstart', () => setRotate(false));
+  map.on('moveend', drawGrid);
   map.on('click', e => {
+    if (pickingCoords && !locked()) {
+      clearCoords();
+      const { lat, lng } = e.lngLat.wrap();
+      const label = (n, pos, neg) => (Math.abs(n) < 0.00005 ? '' : n > 0 ? pos : neg) + Math.abs(n).toFixed(4) + '°';
+      coordPopup = new window.maplibregl.Popup({ offset: 8 }).setLngLat(e.lngLat)
+        .setText('위도 ' + label(lat, '북위 ', '남위 ') + ' · 경도 ' + label(lng, '동경 ', '서경 ')).addTo(map);
+      return;
+    }
     if (measure.isActive()) { measure.click(e.lngLat); return; }
     if (S.pinMode) { placePinAt(e.lngLat); return; }
     closeCompareGuide(); closeDrops();
@@ -64,10 +73,38 @@ const mapReady = (async () => {
   });
   map.on('mousemove', e => {
     if (map.isMoving()) return;
-    map.getCanvas().style.cursor = measure.isActive() || S.pinMode ? 'crosshair' : M()?.hit(map, e.point) ? 'pointer' : '';
+    map.getCanvas().style.cursor = pickingCoords || measure.isActive() || S.pinMode ? 'crosshair' : M()?.hit(map, e.point) ? 'pointer' : '';
   });
   measure.ensureLayers();
 })();
+
+let pickingCoords = false, coordPopup;
+function clearCoords () {
+  pickingCoords = false;
+  coordPopup?.remove();
+  coordPopup = null;
+}
+function drawGrid () {
+  if (!map) return;
+  const lat = $('latGrid').checked, lng = $('lngGrid').checked;
+  const id = 'coordinate-grid';
+  if (!lat && !lng) {
+    if (map.getLayer(id)) map.removeLayer(id);
+    if (map.getSource(id)) map.removeSource(id);
+    return;
+  }
+  const b = map.getBounds(), lines = [];
+  const step = Math.min(30, Math.max(0.0001, 10 ** Math.floor(Math.log10(180 / 2 ** map.getZoom()))));
+  function add (lo, hi, segment) {
+    for (let i = Math.ceil(lo / step); i <= Math.floor(hi / step) && lines.length < 300; i++) lines.push(segment(i * step));
+  }
+  if (lat) add(Math.max(-85, b.getSouth()), Math.min(85, b.getNorth()), y => [[-180, y], [180, y]]);
+  if (lng) add(Math.max(-180, b.getWest()), Math.min(180, b.getEast()), x => [[x, -85], [x, 85]]);
+  const data = { type: 'MultiLineString', coordinates: lines };
+  if (map.getSource(id)) return map.getSource(id).setData(data);
+  map.addSource(id, { type: 'geojson', data });
+  map.addLayer({ id, type: 'line', source: id, paint: { 'line-color': '#ffcf4a', 'line-width': 1.5, 'line-dasharray': [4, 3] } });
+}
 
 function padding () {
   const box = $('map').getBoundingClientRect(), card = $('cityCard').getBoundingClientRect(), bar = $('topbar').getBoundingClientRect();
@@ -694,6 +731,7 @@ function showToolTab (tab) {
   }
 }
 function openToolbox (tab = 'league') {
+  clearCoords();
   closeDrops(); setSettings(false); closeCompareGuide();
   if (!$('toolbox').open) $('toolbox').showModal();
   showToolTab(tab);
@@ -703,6 +741,9 @@ function closeToolbox () { if ($('toolbox').open) $('toolbox').close(); }
 
 /* ---------------- 모드 전환 ---------------- */
 function renderAll () {
+  clearCoords();
+  for (const id of ['coordPick', 'latGrid', 'lngGrid']) $(id).disabled = locked() || !map;
+  if (locked()) { $('latGrid').checked = $('lngGrid').checked = false; drawGrid(); }
   document.body.dataset.mode = S.mode;
   $('tabWorld').setAttribute('aria-pressed', String(S.mode === 'world')); $('tabKorea').setAttribute('aria-pressed', String(S.mode === 'korea'));
   $('homeBtn').lastChild.textContent = M().homeLabel.split(' ').pop(); $('search').placeholder = M().searchHint; if (!locked()) $('search').value = M().st.query;
@@ -849,6 +890,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   if (e.key === 'Escape') {
     if (S.presenting) { setPresent(false); return; }
+    if (pickingCoords) { clearCoords(); return; }
     if (S.pinMode) { cancelPinPick(); return; }
     if (measure.isActive()) { measure.stop(); return; }
     if (window.SkyviewWayback?.isOpen()) { window.SkyviewWayback.close(); return; }
@@ -891,6 +933,14 @@ $('toolbox').addEventListener('click', e => { if (e.target === $('toolbox')) clo
 document.querySelectorAll('#toolbox [data-tooltab]').forEach(b => b.addEventListener('click', () => showToolTab(b.dataset.tooltab)));
 on('toolboxLeagueToggle', () => { league.toggle(); closeToolbox(); });
 on('pinAtPick', startPinPick); on('pinAtSpot', placePinAtSpot); on('pinUpdateMemo', updatePinMemo); on('pinMarker', editPin);
+on('coordPick', () => {
+  if (!map || locked()) return;
+  if (measure.isActive()) measure.stop();
+  if (S.pinMode) cancelPinPick();
+  closeToolbox(); pickingCoords = true; toast('위도와 경도를 확인할 곳을 누르세요.');
+});
+on('latGrid', drawGrid, 'change');
+on('lngGrid', drawGrid, 'change');
 on('measureLineBtn', () => { closeToolbox(); measure.start('line'); });
 on('measurePolyBtn', () => { closeToolbox(); measure.start('polygon'); });
 on('measureClearBtn', () => { measure.clear(); updateMeasureState(); });
