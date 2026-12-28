@@ -97,4 +97,6 @@ node --test scripts/public-boundary.test.mjs
 ## 출처
 
 - 그림: Microsoft Fluent Emoji, MIT (`hub/icons-LICENSE.txt`)
-- 배경 등고선: 이 허브를 위해 만든 가상의 지형 (`hub/map-wide.svg`, `hub/map-tall.svg`)
+- 첫 화면 표지: 이 허브를 위해 만든 가상의 지형. 너비 760px부터는 등고선 모형(`hub/model-wide.svg`, 어두운 화면은 `hub/model-wide-dark.svg`), 그보다 좁으면 지형도(`hub/map-tall.svg`)
+- 표지의 산 높이는 고정된 그림이라 자료 수가 바뀌어도 저절로 바뀌지 않습니다. 이름과 개수는 `hub/hub.js`가 씁니다.
+- 자료 카드의 배경 등고선: `hub/map-wide.svg`

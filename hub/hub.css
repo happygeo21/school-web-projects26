@@ -11,19 +11,20 @@ a{color:inherit}
 .skip{position:absolute;left:12px;top:-60px;z-index:9;background:var(--bg);padding:10px 14px}.skip:focus{top:12px}
 [hidden]{display:none!important}
 
-/* 등고선 지형: 첫 화면에서만 크게. 가는 선은 주곡선, 굵은 선은 계곡선, 꼭대기 표시는 삼각점 */
+/* 첫 화면 표지. 좁은 화면은 지형도(가는 선은 주곡선, 굵은 선은 계곡선, 꼭대기 표시는 삼각점),
+   넓은 화면은 판을 쌓은 등고선 모형이고 이름은 깃대 위에 놓는다 */
 .sea{position:relative;background:var(--paper);overflow:hidden}
 .terrain{display:block;line-height:0}
 .terrain img{display:block;width:100%;height:auto}
 .name{position:absolute;left:max(16px,3vw);top:18px;right:16px}
 .name h1{font-size:44px;color:var(--red);letter-spacing:-.01em}
 .name h1 a{text-decoration:none}
-.name p{margin:6px 0 0;font-size:15px;max-width:24em;color:var(--sub)}
-.peaks a{--halo:light-dark(#fff,#171c1e);position:absolute;white-space:nowrap;left:var(--x);top:var(--y);transform:translate(-50%,-14px);display:grid;justify-items:center;text-decoration:none;color:var(--c);min-width:64px;padding:4px 8px;font:400 24px/1.1 "Do Hyeon","Malgun Gothic",sans-serif;text-shadow:0 0 4px var(--halo),0 0 8px var(--halo)}
-.peaks a::before{content:"";width:16px;height:14px;margin-bottom:4px;background:var(--c);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M8 1.6 14.6 13H1.4z' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='9.2' r='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.name p{margin:6px 0 0;font-size:15px;max-width:24em;color:var(--sub);text-wrap:balance}
+.peaks a{position:absolute;white-space:nowrap;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;justify-items:center;text-decoration:none;color:var(--c);min-width:64px;padding:4px 8px;font:400 24px/1.1 "Do Hyeon","Malgun Gothic",sans-serif}
+.peaks a::before{content:"";width:14px;height:12px;margin-bottom:3px;background:var(--c);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M8 1.6 14.6 13H1.4z' fill='none' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='9.2' r='1.5'/%3E%3C/svg%3E") center/contain no-repeat}
 .peaks small{font:500 13px/1.4 var(--text);color:var(--sub)}
 .peaks a:hover small{text-decoration:underline;text-underline-offset:3px}
-.peaks .ai{--x:17.31%;--y:48.3%}.peaks .subject{--x:49.36%;--y:46.9%}.peaks .homeroom{--x:82.05%;--y:48.8%}.peaks .work{--x:33.97%;--y:76.4%}.peaks .trend{--x:66.54%;--y:77.5%}
+.peaks .ai{--x:17.68%;--y:57.2%}.peaks .subject{--x:49.48%;--y:55.8%}.peaks .homeroom{--x:82.86%;--y:58.4%}.peaks .work{--x:33.61%;--y:84.5%}.peaks .trend{--x:66.91%;--y:84.1%}
 body:not([data-view=all]) .terrain,body:not([data-view=all]) .peaks,body:not([data-view=all]) .name p{display:none}
 body:not([data-view=all]) .name{position:static;padding:14px max(16px,3vw);max-width:1240px;margin:auto}
 body:not([data-view=all]) .name h1{font-size:28px}
@@ -138,12 +139,15 @@ details.more{display:block}
 .none{padding:36px 0 60px}.none button{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--c);background:none;color:var(--c);cursor:pointer}
 .foot{margin-top:48px;padding-block:20px 44px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}.foot p{margin:0 0 6px;max-width:46em}
 
+@media (max-width:340px){.name{top:10px}}
+@media (min-width:760px) and (max-width:1000px){.peaks a{grid-auto-flow:column;align-items:baseline;gap:4px;min-width:44px;padding-inline:2px}}
 @media (min-width:760px){
-  .name{top:clamp(20px,5vw,60px);left:max(24px,calc((100vw - 1240px)/2 + 37px));right:auto}
+  .name{top:clamp(20px,5vw,60px);left:calc(max(0px,(100% - 1240px)/2) + max(16px,3vw));right:auto}
   .name h1{font-size:clamp(46px,5.4vw,76px)}
   .name p{font-size:clamp(14px,1.3vw,17px);width:15em}
-  .peaks a{font-size:clamp(22px,2.2vw,30px)}.peaks small{font-size:14px}
-  .peaks .ai{--x:37.69%;--y:61.6%}.peaks .subject{--x:52.56%;--y:44.7%}.peaks .homeroom{--x:66.19%;--y:61.6%}.peaks .work{--x:79.38%;--y:40.9%}.peaks .trend{--x:91.81%;--y:59.5%}
+  .peaks a{--halo:light-dark(#fff,#171c1e);transform:translate(-50%,-100%);padding-bottom:22px;font-size:clamp(22px,2.2vw,30px);text-shadow:0 0 5px var(--halo),0 0 9px var(--halo)}.peaks small{font-size:14px}
+  .peaks a::before{display:none}.peaks a::after{content:"";position:absolute;left:50%;bottom:0;height:20px;border-left:1.5px solid var(--c)}
+  .peaks .ai{--x:35.85%;--y:61.4%}.peaks .subject{--x:48.84%;--y:28.8%}.peaks .homeroom{--x:64.28%;--y:53.5%}.peaks .work{--x:75.24%;--y:40.4%}.peaks .trend{--x:88.51%;--y:64.3%}
   .bar{top:0}.find{order:0}
   .bar .w{grid-template-columns:auto minmax(220px,340px);justify-content:space-between}
   .tabs{justify-content:start}.tabs a{padding:0 clamp(10px,1.6vw,20px);font-size:22px}
