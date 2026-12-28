@@ -8,7 +8,7 @@
     { 탭: "업무", id: "work", css: "work" },
     { 탭: "AI", id: "ai", css: "ai" }
   ];
-  const TIMELINE = { 탭: "제작 연대기", id: "timeline", css: "made" };
+  const TIMELINE = { 탭: "자료 연대기", id: "timeline", css: "made" };
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
   const $ = id => document.getElementById(id);
   const list = $("list"), q = $("q");
@@ -49,22 +49,8 @@
     ...kids, isOut(item.주소) && el("span", { class: "sr" }, " (새 창)"));
   const maker = item => item.탭 === "AI" ? item.원작자 : "원작자 " + item.원작자;
 
-  // 제작일·제작 도구 배지: "날짜 · 도구" 한 줄. 제작 정보가 있는 카드에만 붙인다.
-  const hasOrigin = item => Boolean(item.제작일 || item.제작도구);
-  const originText = item => {
-    const d = item.제작일 || "미확인", t = item.제작도구 || "미확인";
-    if (d === "미확인" && t === "미확인") return "제작 정보 미확인";
-    return (d === "미확인" ? "날짜 미확인" : d) + " · " + (t === "미확인" ? "도구 미확인" : t);
-  };
-  const toolOf = item => item.제작도구 || "미확인";
-  // 한눈에 보기 목록에서는 좁은 칸에 맞게 날짜를 "12.26"처럼 줄이고 아티팩트를 줄여 쓴다.
-  const originShort = item => {
-    const d = item.제작일 || "미확인", raw = toolOf(item);
-    const t = raw === "claude.ai 아티팩트" ? "claude.ai" : raw;
-    if (d === "미확인" && t === "미확인") return "제작 정보 미확인";
-    const dd = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(5).replace("-", ".") : "날짜 미확인";
-    return dd + " · " + (t === "미확인" ? "도구 미확인" : t);
-  };
+  const hasOrigin = item => Boolean(item.제작일);
+  const originText = item => isDate(item.제작일) ? item.제작일 : "";
 
   // 제작 연대기: 카드에 기록된 제작일(처음 만든 날)과 업데이트 날만 쓴다. 시각은 기록이 없어 지어내지 않는다.
   const isDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -83,41 +69,37 @@
   const byDay = list => {
     const m = new Map();
     for (const e of list) { if (!m.has(e.date)) m.set(e.date, []); m.get(e.date).push(e); }
-    return [...m].sort((a, b) => (a[0] === "미확인") - (b[0] === "미확인") || b[0].localeCompare(a[0]));
+    return [...m].sort((a,b) => (a[0] === "미확인") - (b[0] === "미확인") || b[0].localeCompare(a[0]));
   };
 
-  // 제작 도구 칩: 한 탭(또는 전체) 안의 자료를 도구별로 골라 본다. 누르면 다시 전체로 돌아온다.
-  let toolFilter = "";
-  const toolsIn = items => {
+  let activity = "";
+  const activitiesIn = items => {
     const m = new Map();
-    for (const x of items) if (hasOrigin(x)) m.set(toolOf(x), (m.get(toolOf(x)) || 0) + 1);
-    return [...m].sort((a, b) => (a[0] === "미확인") - (b[0] === "미확인") || b[1] - a[1] || a[0].localeCompare(b[0], "ko"));
+    for (const x of items) if (x.활동) m.set(x.활동, (m.get(x.활동) || 0) + 1);
+    return [...m];
   };
-  const matchesTool = item => !toolFilter || (hasOrigin(item) && toolOf(item) === toolFilter);
-  const toolBar = items => {
-    const tools = toolsIn(items);
-    if (tools.length < 2) return null;
+  const matchesActivity = item => !activity || (hasOrigin(item) && item.활동 === activity);
+  const activityBar = items => {
+    const choices = activitiesIn(items);
+    if (!choices.length) return null;
     const chip = (label, value, n) => {
-      const b = el("button", { type: "button", class: "chip", "data-tool": value, "aria-pressed": toolFilter === value ? "true" : "false" },
+      const b = el("button", { type: "button", class: "chip", "data-activity": value, "aria-pressed": activity === value ? "true" : "false" },
         label, n != null && el("span", {}, String(n)));
       b.addEventListener("click", () => {
-        toolFilter = toolFilter === value ? "" : value;
+        activity = activity === value ? "" : value;
         render();
-        const again = [...list.querySelectorAll(".chip")].find(c => c.dataset.tool === (toolFilter || value));
+        const again = [...list.querySelectorAll(".chip")].find(c => c.dataset.activity === (activity || value));
         if (again) again.focus();
       });
       return b;
     };
-    const box = el("details", { class: "toolbar" },
-      el("summary", {}, "제작 도구별 보기", el("span", {}, `${tools.length}가지`)),
-      el("div", { class: "chips" }, chip("전체", "", items.filter(hasOrigin).length), ...tools.map(([t, n]) => chip(t, t, n))));
-    if (toolFilter) box.setAttribute("open", "");
-    return box;
+    return el("div", { class: "toolbar", role: "group", "aria-label": "활동별 자료 찾기" },
+      el("div", { class: "chips" }, chip("모두 보기", "", items.length), ...choices.map(([t, n]) => chip(t, t, n))));
   };
 
   const row = (item, n) => el("li", {}, link(item, picture(item, n),
     el("span", {}, el("span", { class: "t" }, item.이름), item.원작자 && el("small", {}, maker(item)),
-      hasOrigin(item) && el("small", { class: "origin", title: originText(item) }, originShort(item)))));
+      item.한줄 && el("small", { class: "origin" }, item.한줄))));
 
   const card = (item, n, words) => {
     let subs = item.더보기 || [], open = false;
@@ -132,21 +114,22 @@
     return el("article", { class: "card " + cssOf(item.탭) }, picture(item, n, true),
       el("div", {},
         el("h3", {}, link(item, item.이름, isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
-        hasOrigin(item) && el("p", { class: "origin" }, originText(item)),
+        item.활동 && el("p", { class: "origin" }, item.활동),
         el("p", {}, item.설명),
-        el("p", { class: "by" }, item.원작자 ? maker(item) : "직접 만든 자료")),
+        item.원작자 && el("p", { class: "by" }, maker(item))),
       more);
   };
 
   const timelineLink = () => dated.length > 0 && el("a", { class: "made-link", href: "#" + TIMELINE.id },
-    el("b", {}, "🗓 제작 연대기"), el("span", {}, `${dated.length}개 카드 · 최신순`));
+    el("b", {}, "자료 연대기"), el("span", {}, `${dated.length}개 카드 · 최신순`));
 
   const overview = () => {
-    const shown = data.자료.filter(matchesTool);
+    const shown = data.자료.filter(matchesActivity);
     return el("div", { class: "map-key" },
-      el("div", { class: "top-links" }, timelineLink(), toolBar(data.자료),
-        toolFilter && el("p", { class: "filter-note", role: "status" }, `‘${toolFilter}’ 제작 자료 ${shown.length}개`)),
-      ...TABS.slice(1).map(t => {
+      el("div", { class: "top-links" }, el("h2", {}, "어떤 활동을 준비하세요?"), activityBar(data.자료),
+        activity && el("p", { class: "filter-note", role: "status" }, `‘${activity}’ 자료 ${shown.length}개`)),
+      activity ? el("div", { class: "cards selection" }, ...shown.map((item, i) => card(item, i))) : timelineLink(),
+      ...(activity ? [] : TABS.slice(1)).map(t => {
         const items = shown.filter(x => x.탭 === t.탭);
         if (!items.length) return null;
         return el("section", { class: "region " + t.css },
@@ -156,13 +139,13 @@
   };
 
   const timelineView = () => {
-    const items = dated.filter(matchesTool);
-    const days = byDay(events().filter(e => matchesTool(e.item)));
+    const items = dated.filter(matchesActivity);
+    const days = byDay(events().filter(e => matchesActivity(e.item)));
     return el("div", { class: "tl" },
-      el("h2", { class: "tl-title" }, "🗓 제작 연대기"),
-      el("p", { class: "tl-note" }, "카드에 적힌 제작일(처음 만든 날)과 업데이트 기록을 최신순으로 모았습니다. 시각이 기록되지 않은 자료는 날짜 단위로만 적었고, 날짜를 확인할 수 없는 자료는 맨 아래에 두었습니다."),
-      toolBar(dated),
-      toolFilter && el("p", { class: "filter-note", role: "status" }, `‘${toolFilter}’ 제작 자료 ${items.length}개`),
+      el("h2", { class: "tl-title" }, "자료 연대기"),
+      el("p", { class: "tl-note" }, "새로 만든 자료와 고친 자료를 최신순으로 모았습니다."),
+      activityBar(dated),
+      activity && el("p", { class: "filter-note", role: "status" }, `‘${activity}’ 자료 ${items.length}개`),
       ...days.map(([date, evs]) => {
         const cards = evs.filter(e => e.kind === "제작").map(e => e.item);
         const updates = evs.filter(e => e.kind === "업데이트");
@@ -183,12 +166,12 @@
   const detail = t => {
     if (t === TIMELINE) return [timelineView()];
     const all = data.자료.filter(x => x.탭 === t.탭);
-    const bar = t.id === "ai" ? null : toolBar(all);
-    const items = all.filter(matchesTool);
+    const bar = activityBar(all);
+    const items = all.filter(matchesActivity);
     const groups = [...new Set(items.map(x => x.묶음))];
     return [
       bar && el("div", {}, bar),
-      toolFilter && el("p", { class: "filter-note", role: "status" }, `‘${toolFilter}’ 제작 자료 ${items.length}개`),
+      activity && el("p", { class: "filter-note", role: "status" }, `‘${activity}’ 자료 ${items.length}개`),
       ...groups.map(g => el("section", { class: "group" }, el("h2", {}, g),
         el("div", { class: "cards" }, ...items.filter(x => x.묶음 === g).map(x => card(x, items.indexOf(x))))))
     ].filter(Boolean);
@@ -197,7 +180,7 @@
   const search = text => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     const hits = data.자료.filter(x => {
-      const own = [x.탭, x.묶음, x.이름, x.설명, x.원작자 || "직접 만든 자료", x.제작 || "",
+      const own = [x.탭, x.묶음, x.이름, x.설명, x.원작자 || "직접 만든 자료", x.활동, x.한줄,
         hasOrigin(x) ? originText(x) : ""].join(" ").toLowerCase();
       return words.every(w => own.includes(w)) || (x.더보기 || []).some(s => words.every(w => s.이름.toLowerCase().includes(w)));
     });
@@ -226,8 +209,11 @@
 
   addEventListener("hashchange", () => {
     if (location.hash === "#list") return;
-    q.value = ""; toolFilter = ""; render(); scrollTo(0, 0);
+    q.value = ""; activity = ""; render(); scrollTo(0, 0);
   });
+  document.querySelectorAll("#tabs a, #site-name, #peaks a").forEach(a => a.addEventListener("click", () => {
+    if (a.hash === "#" + current().id) { q.value = ""; activity = ""; render(); }
+  }));
   q.addEventListener("input", render);
   render();
 

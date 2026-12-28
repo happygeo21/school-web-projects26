@@ -622,4 +622,6 @@ function roleCheckView(){let rows=Object.entries(E().checks).sort();return head(
 function reflectionView(){let y=String(state.year),r=E().reflections[y]||{};return head('연간 회고 (보관)','')+archNote+'<div class="card">'+[['community','학급 공동체'],['learning','학습 환경'],['roles','역할·청소 운영'],['next','다음 해에 바꿀 점']].map(([k,t])=>'<div class="field" style="margin-top:10px"><label>'+t+'</label><textarea rows="3" onchange="E().reflections[\''+y+'\']??={};E().reflections[\''+y+'\'][\''+k+'\']=this.value;persist()">'+esc(r[k]||'')+'</textarea></div>').join('')+'</div>'}
 
 ensureTimeState();render();
-</script></body></html>
+</script><script src="../hub/menu.js" data-place="edge" defer></script>
+</body>
+</html>

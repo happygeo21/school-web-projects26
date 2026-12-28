@@ -2,20 +2,21 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>🤖 ChatGPT 초안 (2026-12-26) | 2027학년도 1학년 1반 학부모 소통 템플릿 18종</title>
+<title>2027학년도 1학년 1반 학부모 소통 템플릿 18종</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#223046;font:16px/1.6 system-ui,-apple-system,"Malgun Gothic",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:9px 14px;background:#e8edf2;color:#24394b;font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4ca6d5;outline-offset:2px}header{background:#173b4a;color:#fff;padding:30px 20px}header>div,main{max-width:1220px;margin:auto}h1{font-size:clamp(24px,4vw,36px);margin:8px 0 0;line-height:1.3}header p{margin:8px 0 0;color:#c9dce2}.badge{display:inline-block;background:#fce2a0;color:#553b00;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:750}main{padding:20px 16px 50px}.panel,article{background:white;border:1px solid #dce4e8;border-radius:14px;padding:18px;box-shadow:0 2px 6px #18334408}.panel{margin-bottom:18px}h2{font-size:19px;margin:0 0 10px}h3{font-size:18px;line-height:1.4;margin:6px 0 12px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}label{display:block;font-size:13px;font-weight:650;color:#415361}input,select{display:block;width:100%;min-width:0;border:1px solid #bac8ce;background:#fff;color:#223046;border-radius:8px;padding:10px;margin-top:4px}.hint{color:#5c6e77;font-size:13px;margin:7px 0 12px}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar>*{min-width:0}.bar input{flex:2 1 240px;margin:0}.bar select{flex:1 1 170px;margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.tag{font-size:12px;color:#22586a;background:#e6f2f5;border-radius:20px;padding:3px 9px;display:inline-block}.tabs{display:flex;gap:6px;margin:0 0 13px}.tabs button{flex:1;font-size:14px;padding:9px 5px}.tabs button[aria-pressed=true],.copy{background:#17677a;color:white}.body{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fa;border:1px solid #e4e9ed;padding:14px;border-radius:10px;font-size:15px;min-height:100px}.copy{width:100%;margin-top:12px}details{margin-top:12px}summary{cursor:pointer;font-size:14px;color:#17677a;font-weight:650;margin-bottom:8px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);background:#173b4a;color:white;border-radius:12px;padding:12px 20px;z-index:10;box-shadow:0 4px 15px #0003;text-align:center}.empty{text-align:center;padding:35px;color:#657780}.warn{font-size:12px;color:#8c4b18;margin-top:8px}footer{text-align:center;color:#667781;font-size:13px;margin-top:24px}[hidden]{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr}header{padding:22px 16px}.panel,article{padding:14px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.bar input,.bar select{flex:1 1 100%}}
+@media screen{body{background:#f6f3ec;color:#30251f;word-break:keep-all}header{background:#60212c;border-bottom:4px solid #ccab76}h1{font-family:Batang,serif}button,select,input{min-height:44px}.badge{background:#f5e9d6;color:#60212c;border-radius:5px}}
 </style>
-<header><div><span class="badge">🤖 ChatGPT 초안 (2026-12-26)</span><h1>1학년 1반 학부모 소통 템플릿</h1><p>2027학년도 · 18가지 상황별 문안</p></div></header>
+<header><div><span class="badge">우리 반  /  학부모</span><h1>1학년 1반 학부모 안내문</h1><p>2027학년도 · 18가지 상황별 문안</p></div></header>
 <main>
 <section class="panel">
-<div class="bar" style="justify-content:space-between"><h2>공통 치환 입력</h2><button id="reset" type="button">입력값 모두 지우기</button></div>
+<div class="bar" style="justify-content:space-between"><h2>안내문에 넣을 정보</h2><button id="reset" type="button">입력값 모두 지우기</button></div>
 <p class="hint">입력하면 모든 문안에 바로 반영됩니다. 빈 입력값은 [빈칸]으로 남습니다. 입력값은 저장·전송하지 않으며 새로고침하면 초기화됩니다.</p>
 <div id="common" class="fields"></div>
 </section>
 <section class="panel"><div class="bar"><input id="search" type="search" placeholder="제목·내용 검색" aria-label="문안 검색" autocomplete="off"><select id="filter" aria-label="카테고리 선택"></select><span id="count" aria-live="polite"></span></div></section>
 <div id="cards" class="grid"></div><p id="empty" class="empty" hidden>검색 조건과 일치하는 문안이 없습니다.</p>
-<footer>발송 전 치환값·일정·수신 대상을 확인해 주세요.</footer>
+<footer>보내기 전에 이름과 일정, 받는 분을 확인하세요.</footer>
 </main>
 <div id="toast" class="toast" role="status" hidden></div>
 <script>
@@ -218,4 +219,5 @@ $("search").addEventListener("input",refresh);$("filter").addEventListener("chan
 $("reset").addEventListener("click",()=>{Object.keys(values).forEach(k=>delete values[k]);inputs.forEach(x=>x.inp.value="");refresh();toast("입력값을 모두 지웠습니다.")});
 refresh();
 </script>
+<script src="../hub/menu.js" data-place="inline" defer></script>
 </html>

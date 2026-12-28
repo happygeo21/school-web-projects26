@@ -8,6 +8,7 @@
   const me = document.currentScript;
   if (!me || window.top !== window) return;
   const root = new URL("../", me.src);
+  const slides = me.dataset.place === "slides";
   const edge = me.dataset.place === "edge";
 
   const start = () => {
@@ -18,7 +19,7 @@
     const style = el("style", `
       :host{all:initial;color-scheme:light}
       *{box-sizing:border-box}
-      .open{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;min-height:44px;padding:0 14px;border:1px solid #fff;border-radius:22px;background:#8d1730;color:#fff;font:600 14px/1 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;cursor:pointer}
+      .open{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;min-height:44px;padding:0 14px;border:1px solid #fff;border-radius:22px;background:#6d222a;color:#fff;font:600 14px/1 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;cursor:pointer}
       dialog{width:min(420px,calc(100vw - 20px));max-height:min(620px,calc(100dvh - 20px));margin:auto auto 10px 10px;padding:0;border:0;border-radius:14px;background:#fff;color:#22191c;font:16px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:auto;overscroll-behavior:contain;word-break:keep-all}
       .edge.open{left:0;bottom:auto;top:46%;min-height:96px;width:28px;padding:0;border-left:0;border-radius:0 10px 10px 0;writing-mode:vertical-rl;letter-spacing:.06em}
       .edge.open::after{content:"";position:absolute;inset:-4px -16px -4px 0}
@@ -33,6 +34,9 @@
       li a{display:block;padding:9px 0;border-bottom:1px solid #eee7e9;color:inherit;text-decoration:none}
       li a:hover{text-decoration:underline;text-underline-offset:3px}
       li a[aria-current]{font-weight:700;color:#8d1730}
+      dialog{background:#fcfbf8;color:#30251f}
+      .intro{padding:16px 0;border-bottom:1px solid #d8cabb;font:700 20px/1.5 Batang,serif;color:#6d222a}
+      li a{min-height:44px}
       .all{display:block;margin-top:16px;padding:11px;border-radius:10px;background:#8d1730;color:#fff;text-align:center;text-decoration:none;font-weight:600}
       :focus-visible{outline:3px solid #1769c2;outline-offset:2px}
       @media print{:host,.open,dialog{display:none!important}}`);
@@ -42,8 +46,18 @@
     const close = el("button", "닫기", { type: "button", class: "close" });
     head.append(el("a", data.이름, { href: root.href }), close);
     const here = location.pathname.replace(/index\.html$/, "");
-    for (const tab of [...new Set(data.자료.map(x => x.탭))]) {
-      const items = data.자료.filter(x => x.탭 === tab && x.메뉴);
+    const isHere = x => new URL(x.주소, root).pathname.replace(/index\.html$/, "") === here;
+    const current = data.자료.find(x => isHere(x) || x.더보기?.some(isHere));
+    const sections = [];
+    if (current?.활동) {
+      body.append(el("div", current.한줄, {class:"intro"}));
+      if (slides) sections.push([current.묶음 + " · 차시 이동", current.더보기]);
+      sections.push([current.활동 + " · 함께 볼 자료", data.자료.filter(x => x !== current && x.활동 === current.활동)]);
+    }
+    for (const tab of new Set(data.자료.map(x => x.탭))) {
+      sections.push([tab, data.자료.filter(x => x.탭 === tab && x.메뉴 && (!current?.활동 || x.활동 !== current.활동))]);
+    }
+    for (const [tab, items] of sections) {
       if (!items.length) continue;
       const ul = el("ul");
       for (const x of items) {
@@ -56,13 +70,35 @@
     }
     body.append(el("a", "전체 보기", { class: "all", href: root.href }));
     dialog.append(head, body);
-    open.addEventListener("click", () => dialog.showModal());
+    const trigger = slides ? document.querySelector("#num") : open;
+    if (!trigger) return;
+    if (slides) {
+      trigger.setAttribute("role", "button");
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-label", "차시 목록 열기");
+      trigger.title = "차시 목록 열기";
+      trigger.tabIndex = 0;
+      trigger.style.cursor = "pointer";
+      trigger.style.textDecoration = "underline dotted";
+      trigger.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); trigger.click(); }
+      });
+    }
+    trigger.addEventListener("click", e => {
+      e.stopPropagation();
+      dialog.showModal();
+      if (slides) body.querySelector("[aria-current]")?.scrollIntoView({block:"center"});
+    });
     close.addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
     // 앱의 단축키가 메뉴 안의 키 입력에 반응하지 않게 한다.
     for (const type of ["keydown", "keyup", "keypress"]) host.addEventListener(type, e => e.stopPropagation());
-    box.append(style, open, dialog);
-    document.body.append(host);
+    box.append(style, ...(slides ? [] : [open]), dialog);
+    const badge = me.dataset.place === "inline" && document.querySelector(".badge");
+    if (badge) {
+      open.style.cssText = "position:static;margin-inline-start:8px;min-height:44px";
+      badge.after(host);
+    } else document.body.append(host);
   };
 
   if (window.HAPPYGEO) return start();
