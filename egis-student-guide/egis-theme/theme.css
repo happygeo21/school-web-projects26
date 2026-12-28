@@ -17,7 +17,7 @@ h1,.section h2,main h2,section h2,.lesson h3,.eg-bar b,.big-steps b{font-family:
 .eg-bar__links a:hover{background:var(--eg-soft)}
 .eg-bar__links a[aria-current=page]{background:var(--eg-lemon);color:var(--eg-ink)}
 /* 머리글: 같은 파란 바탕에 지오와 통통이 */
-.eg-hero,.eg-hero.hero{background-color:var(--eg-blue)!important;color:#fff;background-image:%SCENE%!important;background-repeat:no-repeat!important;background-position:right max(20px,calc((100% - 1120px)/2)) bottom 14px!important;background-size:auto min(230px,78%)!important}
+.eg-hero,.eg-hero.hero{background-color:var(--eg-blue)!important;color:#fff;background-image:%SCENE%,radial-gradient(ellipse at 87% 27%,#84b3ca55,transparent 45%),linear-gradient(118deg,#132649,var(--eg-horizon,#285790))!important;background-repeat:no-repeat!important;background-position:right max(20px,calc((100% - 1120px)/2)) bottom 14px!important;background-size:auto min(230px,78%),cover,cover!important}
 .eg-hero h1{color:#fff!important;font-family:var(--eg-head)!important}.eg-hero h1 em,.eg-hero h1 span em{color:var(--eg-lemon)!important;font-style:normal}
 .eg-hero p,.eg-hero .eyebrow,.eg-hero .tiny,.eg-hero .path-label,.eg-hero .pathlabel,.eg-hero .hero-foot,.eg-hero .stats,.eg-hero .stats b{color:#eaf5fc!important}
 .eg-hero .hero-foot span{border-left-color:var(--eg-lemon)!important}
@@ -64,3 +64,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 .eg-hero.eg-photo .hero-photo::before{content:"";position:absolute;left:0;right:0;bottom:26px;height:min(330px,62%);background:%SCENE% center bottom/contain no-repeat;z-index:1}
 @media(max-width:899px){.eg-hero.eg-photo{padding-bottom:0!important}.eg-hero.eg-photo .hero-photo{display:block!important;height:190px!important}.eg-hero.eg-photo .hero-photo::before{height:70%;bottom:34px}}
 @media print{.eg-hero.eg-photo .hero-photo::before{display:none}.eg-hero.eg-photo .hero-copy{color:#111!important}}
+
+@media screen {
+/* 기존 지도 그림과 사진을 살리고, 탐구 단계에 따라 하늘 색을 구분한다. */
+body header.eg-hero:has(.rule,.mode-controls,.path-warning),body header.eg-hero:has(.quick-card){--eg-horizon:#175465}
+body .eg-hero,body .eg-hero.hero{background-color:#163359!important;box-shadow:inset 0 -4px #75ccdc55,0 8px 26px #08234914}
+@media(max-width:899px){body .eg-hero:not(.eg-photo){background-size:auto 104px,cover,cover!important;background-position:right 14px bottom 10px,center,center!important}}
+body .eg-hero h1{letter-spacing:-.035em!important;text-wrap:balance;text-shadow:0 3px 12px #0b213b33}
+body .eg-hero .btn{border-radius:28px!important}
+body .eg-bar{box-shadow:0 3px 15px #192d5712}
+body .eg-bar a{border-radius:12px}
+body:has(.eg-hero) :is(.quick-card,.metric,.card,.quick-grid>.box,.step){border-radius:20px;box-shadow:0 8px 24px -12px #192d5740}
+body:has(.eg-hero) :is(.section h2,main h2){letter-spacing:-.03em;word-break:keep-all}
+body .eg-hero.eg-photo{background-image:linear-gradient(120deg,#13274a,#286580)!important}body .hero-photo img{border-radius:22px}.hero-copy .two-line-title span:first-child{letter-spacing:-.04em}
+.eg-bar{box-shadow:0 3px 14px #172a501a}.exbar,.pr-top{background:linear-gradient(118deg,#142145,#1b3965 56%,#296073)}.pr-main,.sheet,.pr-map{box-shadow:0 8px 24px -12px #192d5740}.pr-stack h1,.sheethead h1{letter-spacing:-.038em;color:#172a50}.pr-foot button,.exbar a{border-radius:14px}body:not(:has(.eg-hero)){background-color:#edf5fa}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1763cf;outline-offset:3px;box-shadow:0 0 0 3px white}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .16s ease,box-shadow .16s ease}}
+}
