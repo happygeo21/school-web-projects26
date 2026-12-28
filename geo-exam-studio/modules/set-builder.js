@@ -15,7 +15,18 @@ let mode = 0;
 export function builder(app) {
   const { work, state: s, save, rows } = app;
   work.innerHTML = `<div class="card noPrint"><div class="grid">${field("세트 이름", "name", s.name)}${field("과목", "subject", s.subject, subjects)}${field("목적", "purpose", s.purpose, ["방과후", "형성평가", "내신 참고", "수행 연계"])}</div>
-<div id="order"></div><div id="stats"></div><div class="row" id="modes">${["학생용 문제지", "정답 및 해설지", "문항정보표"].map((t, i) => `<button aria-pressed="${mode === i}">${t}</button>`).join("")}<button id="print">인쇄 / PDF</button><button id="csv">정보표 CSV</button><button id="json">세트 JSON</button></div></div><div class="paper"></div>`;
+<label>서술형 답안 칸 · <b id="sizeName"></b><input type="range" min="0" max="2" step="1" value="${s.answerSize ?? 1}" id="answerSize"></label><div id="order"></div><div id="stats"></div><div class="row" id="modes">${["학생용 문제지", "정답 및 해설지", "문항정보표"].map((t, i) => `<button aria-pressed="${mode === i}">${t}</button>`).join("")}<button id="print">인쇄 / PDF</button><button id="csv">정보표 CSV</button><button id="json">세트 JSON</button></div></div><div class="paper"></div>`;
+  function resize() {
+    const i = +$("#answerSize").value;
+    $("#sizeName").textContent = ["작게", "보통", "크게"][i];
+    $(".paper").style.setProperty("--response", [3, 5, 9][i] + "em");
+  }
+  $("#answerSize").oninput = () => {
+    s.answerSize = +$("#answerSize").value;
+    resize();
+    app.later();
+  };
+  resize();
   const info = () => [
     ["번호", "성취기준", "주제", "난이도", "유형", "배점", "정답"],
     ...rows().map((q, i) => [

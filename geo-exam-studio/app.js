@@ -6,6 +6,8 @@ import { grapher } from "./modules/grapher.js";
 import { annotator } from "./modules/annotator.js";
 import { catalog } from "./data/source-catalog.js";
 import { builder } from "./modules/set-builder.js";
+import { mapStudio } from "./modules/map-studio.js";
+import { blankMap } from "./modules/blank-map-pin.js";
 const tabs = [
   "문항은행",
   "문제 개발",
@@ -13,6 +15,8 @@ const tabs = [
   "도식 편집",
   "통계 자료",
   "시험지 세트",
+  "통계 지도",
+  "백지도·지도핀",
 ];
 const work = $("#work");
 let db,
@@ -46,6 +50,19 @@ try {
   });
 } catch {
   alert("기기 저장소 접근 실패 · 새로고침 전 백업하세요.");
+}
+// Refresh only unchanged built-in records. Never rewrite imported or authored items.
+for (const q of state.items) {
+  const sample = samples.find((x) => x.id === q.id);
+  if (
+    sample &&
+    q.origin === "창작 샘플" &&
+    q.standard.startsWith("[확인 필요]")
+  )
+    Object.assign(q, {
+      standard: sample.standard,
+      reference: sample.reference,
+    });
 }
 let pending;
 function save() {
@@ -112,6 +129,7 @@ const app = {
     });
     for (const k of ["name", "subject", "purpose"])
       next[k] = String(data[k] ?? next[k]);
+    next.answerSize = [0, 1, 2].includes(data.answerSize) ? data.answerSize : 1;
     next.dark = !!data.dark;
     if (data.draft) {
       const d = data.draft;
@@ -154,9 +172,11 @@ function go(i) {
   $("output").textContent = "";
   nav();
   window.onkeydown = null;
-  $("h1").innerHTML = `<small>0${i + 1} / 06</small> ${tabs[i]}`;
+  $("h1").innerHTML = `<small>0${i + 1} / 08</small> ${tabs[i]}`;
   work.replaceChildren();
-  [bank, author, grapher, annotator, catalog, builder][i](app);
+  [bank, author, grapher, annotator, catalog, builder, mapStudio, blankMap][i](
+    app,
+  );
   window.scrollTo(0, 0);
 }
 document.body.classList.toggle("dark", !!state.dark);

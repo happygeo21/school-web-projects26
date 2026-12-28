@@ -1,16 +1,27 @@
-const cacheName = "geo-exam-studio-v1";
+const cacheName = "geo-exam-studio-v2";
 const files = [
   "./",
   "index.html",
   "styles.css",
   "app.js",
   "data/schema.md",
+  "data/geography.js",
   "data/standards.js",
   "data/source-catalog.js",
   "data/sample-items.js",
-  ...["core", "bank", "author", "set-builder", "annotator", "grapher"].map(
-    (n) => "modules/" + n + ".js",
-  ),
+  ...[
+    "map-core",
+    "map-studio",
+    "blank-map-pin",
+    "graph-grid",
+    "quick",
+    "core",
+    "bank",
+    "author",
+    "set-builder",
+    "annotator",
+    "grapher",
+  ].map((n) => "modules/" + n + ".js"),
 ];
 self.oninstall = (e) =>
   e.waitUntil(caches.open(cacheName).then((c) => c.addAll(files)));

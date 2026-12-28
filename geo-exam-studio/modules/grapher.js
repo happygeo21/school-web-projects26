@@ -1,4 +1,5 @@
 import { $, field, values, parse, savePNG } from "./core.js";
+import { gridEditor } from "./graph-grid.js";
 export const kinds = [
   "기후 그래프",
   "인구 피라미드",
@@ -465,6 +466,7 @@ export function grapher(app) {
     k = kinds.indexOf(o.kind),
     f = (t, key, type) => field(t, key, o[key], type);
   app.work.innerHTML = `<div class="split"><form class="card">${f("그래프 유형", "kind", kinds)}
+<div class="row"><button id="csvTab" type="button" aria-pressed="true">CSV 텍스트</button><button id="gridTab" type="button">표 직접 편집</button></div><div id="gridEdit" hidden></div>
 ${f("데이터 · CSV / TSV (첫 행은 제목)", "data", "area")}
 <small>${["월, 기온, 강수량 · 편차는 기온의 입력 평균 대비 차", "연령대(5세 단위), 남, 여", "지역, 위, 왼쪽, 오른쪽 · 합계 100%로 환산", "지역, 항목 1~8", "단일 수치 열 또는 첫 자료 행의 구성비", "지역, 계열 1~8", "시점, 계열 1~8", "지역, X, Y", "지역, X, Y, 크기"][k]}</small>
 <div class="grid">${k === 0 ? f("월 눈금 수", "months", ["12", "4", "2"]) + f("기온", "deviation", ["원자료", "편차"]) : k === 1 ? f("단위", "unit", ["인구수", "비율"]) : k === 2 ? f("격자 %", "grid", ["10", "20", "25"]) : k === 5 ? f("막대", "mode", ["묶음", "누적"]) + f("최댓값 (자동)", "max", "number") : k >= 7 ? f("평균 십자선", "cross", ["끄기", "켜기"]) : ""}
@@ -504,6 +506,7 @@ ${f("제목", "title")}${f("출처", "source")}${f("각주", "note")}${f("범례
     }
   };
   render();
+  gridEditor();
   $("#preset").onclick = () => {
     custom = false;
     settings = defaults(k);

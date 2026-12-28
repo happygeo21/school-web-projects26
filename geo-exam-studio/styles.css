@@ -70,7 +70,7 @@ nav {
   border-bottom: 1px solid var(--line);
   padding: 8px 0;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(8, 1fr);
 }
 nav button {
   background: none;
@@ -270,7 +270,7 @@ article img {
   filter: grayscale(1);
 }
 .lines {
-  height: 5em;
+  height: var(--response, 5em);
   border-bottom: 1px dotted;
 }
 table {
@@ -477,5 +477,123 @@ output {
 @media (max-width: 850px) {
   .layout aside:has(#filterBox) {
     padding-block: 4px;
+  }
+}
+.cartography {
+  display: grid;
+  grid-template-columns: minmax(310px, 31%) 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.cartography > div:last-child {
+  position: sticky;
+  top: 12px;
+}
+#mapView {
+  margin: 12px 0;
+  background: white;
+  color: black;
+  touch-action: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#mapView svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#mapView [data-code] {
+  cursor: crosshair;
+}
+#mapView [data-label],
+#legend {
+  cursor: grab;
+}
+#pins,
+.names {
+  max-height: 340px;
+  overflow: auto;
+}
+#pins .row {
+  font-size: 14px;
+  gap: 4px;
+  margin-top: 6px;
+}
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+}
+.options input {
+  width: 21px;
+  min-height: 21px;
+  margin: 0;
+}
+#mapError,
+#issues {
+  color: var(--rust);
+}
+#color {
+  padding: 4px;
+}
+.cells {
+  overflow: auto;
+  max-height: 430px;
+  margin: 12px 0;
+}
+.cells .row {
+  flex-wrap: nowrap;
+  gap: 3px;
+  margin: 3px 0;
+}
+.cells input {
+  min-width: 66px;
+  padding: 6px;
+}
+.cells .row:first-child {
+  position: sticky;
+  top: 0;
+}
+.cells .row:first-child input {
+  background: var(--wash);
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1120px) {
+  nav {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 850px) {
+  .cartography {
+    display: flex;
+    flex-direction: column;
+  }
+  .cartography > div {
+    width: 100%;
+  }
+  .cartography > div:last-child {
+    position: static;
+  }
+  nav button {
+    font-size: 13px;
+    letter-spacing: -0.6px;
+  }
+}
+@media print {
+  .paper h2,
+  .paper article strong,
+  .paper center {
+    break-after: avoid;
+  }
+  .lines,
+  article section {
+    break-inside: avoid;
+  }
+  .paper article {
+    orphans: 3;
+    widows: 3;
   }
 }

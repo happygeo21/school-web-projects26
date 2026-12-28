@@ -21,7 +21,7 @@ subject,topic,type,prompt,choices,answer
 | subject | 필수. 통합사회 / 한국지리탐구 / 세계시민과 지리 / 도시의 미래탐구 |
 | prompt, answer | 필수. 발문은 __밑줄__ 및 **강조** 지원. 정답은 1~5 또는 서술형 모범 답안 |
 | type, choices | 5지선다(기본) / 합답형 / 서술형. 객관식은 공백 없는 문자열 선지 5개의 배열. CSV 셀에서는 JSON 문자열로 직렬화 |
-| topic, standard | 주제 및 성취기준 문자열. 내장 기준은 수업용 요약이며 전부 [확인 필요]. 공식 코드가 확인되면 원문과 함께 입력 |
+| topic, standard | 주제 및 성취기준 문자열. 교육부 고시 제2022-33호 [별책 7] 사회과 교육과정의 원문 11개를 주제별로 연결했습니다. 나머지 5개는 [확인 필요]인 수업용 요약입니다. |
 | level, points | 하 / 중(기본) / 상, 양수 배점(기본 2) |
 | media, material, image | 텍스트(기본) / 그래프 / 지도 / 표 / 사료 / 대화. 자료 문자열, 표는 헤더를 포함한 CSV/TSV. 이미지는 data:image/png;base64, 형식 한 장 |
 | view, intent, rubric, trap, explanation | 보기(ㄱ~ㄹ 줄바꿈), 출제 의도, 상·중·하 기준, 오답 포인트, 해설 문자열 |
@@ -38,3 +38,20 @@ subject,topic,type,prompt,choices,answer
 한국 총인구 예시는 [World Bank WDI SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL?locations=KR) 한국 2019~2021년, 명, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [재배포 CSV](https://github.com/datasets/population/blob/main/data/population.csv) KOR 행에서 발췌했습니다. 나머지 내장 그래프와 수업용 상황은 가상입니다.
 
 이 폴더에서 Node 24로 `node --test tests/unit.mjs`를 실행합니다. 브라우저 검증은 `python -m http.server 8080 --bind 127.0.0.1` 실행 후 별도 터미널에서 Playwright와 Chromium을 준비하고 `CHROME=/usr/bin/chromium node tests/browser.cjs`를 실행합니다. Playwright 기본 브라우저를 쓰면 CHROME은 생략합니다.
+
+## 성취기준과 간편 변환
+
+교육부 고시 제2022-33호 [별책 7] 「사회과 교육과정」에서 고시 코드, 문장, 인쇄 쪽수를 대조했습니다. `data/standards.js`의 code, original, reference에 각각 기록했습니다. 통합사회1·2는 앱의 통합사회에 묶었습니다. 주제와 기준의 연결은 출제 참고용입니다. 각 문항이 해당 기준 전체를 평가하는지는 교사가 검토해야 합니다. 하천 지형, 지역 조사, 산업 입지, 도시 교통, 공간 정보는 기존 목표와 직접 대응하는 코드를 확정하지 않았습니다.
+
+문항은행의 1분 간편 변환기에 한 문항씩 붙여넣으세요. 번호, 발문, <자료>, <보기>, ①~⑤, 정답, 해설을 구분합니다. 번호는 tags에 기록합니다. 열 순서가 섞인 PDF, OCR 오류, 수식과 이미지는 직접 확인하세요. 칸을 검토하고 저장 버튼을 누를 때만 문항은행에 추가됩니다.
+
+## 지도 데이터와 표현
+
+[Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)는 퍼블릭 도메인입니다. [원본 GeoJSON](https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19/geojson)에서 아래 데이터를 가공해 `data/geography.js`에 담았습니다. 실행 중 다운로드는 없습니다.
+
+- ne_50m_admin_0_countries의 경계 242개와 라벨 좌표, ne_10m_admin_1_states_provinces의 대한민국 17개 시도 경계를 사용했습니다. Mapshaper의 keep-shapes로 각각 18%, 60% 단순화 후 경위도를 소수 2자리와 3자리로 반올림하고 SVG 경로로 저장했습니다. 강원·전북은 특별자치도 명칭을 사용합니다.
+- ne_50m_populated_places의 도시 1,251개 지점은 이름과 국가 코드, 좌표만 사용합니다. 국가 및 시도 대표점은 원자료의 라벨 위치 또는 대표 좌표입니다. 법적 경계와 최신 행정구역을 보증하지 않습니다. 일반화 과정에서 작은 섬, 분쟁 지역, 해안선과 경계가 실제와 다를 수 있습니다.
+- 등거리 원통 도법을 사용합니다. 세계 중심 경선은 0° 또는 180°입니다. 단계구분도의 자동 경계는 최솟값과 최댓값 사이 등간격이며 경계값은 상위 등급에 속합니다. 수동 칠하기는 표시만 바꾸며 원자료를 수정하지 않습니다.
+- 첫 행에 헤더를 넣습니다. 단계구분도와 도형표현도는 지역, 값 두 열입니다. 유선도는 출발, 도착, 값 세 열입니다. 등치선은 첫 행 두 번째 칸부터 경도, 첫 열 두 번째 칸부터 위도이며 각 축은 단조 증가 또는 감소해야 합니다. 격자 사각형을 삼각형으로 나누어 선형 보간합니다. 바다 포함 입력 격자 영역에만 표시합니다.
+- 예시는 가상 자료입니다. 지도 편집 상태는 새로고침 전까지만 유지되므로 PNG나 SVG로 저장하세요. 컬러 미리보기에서도 문항 삽입 시 흑백으로 변환합니다. 라벨을 밀집시킨 경우 출력 전 위치를 확인하세요.
+- 추가 검증은 앞의 로컬 서버에서 `CHROME=/usr/bin/chromium node tests/maps.cjs`로 실행합니다.

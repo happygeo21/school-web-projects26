@@ -30,3 +30,84 @@ test("삼각 좌표", () => {
   assert.throws(() => normalize([0, 0, 0]));
   assert.throws(() => normalize([-1, 0, 3]));
 });
+import { splitQuestion } from "../modules/quick.js";
+import { projection, leader, place, wrap } from "../modules/map-core.js";
+import { breaks, grade, intersect } from "../modules/map-studio.js";
+import { symbol } from "../modules/blank-map-pin.js";
+import { serialize } from "../modules/graph-grid.js";
+import { standards } from "../data/standards.js";
+import { world, korea, cities } from "../data/geography.js";
+test("원문 분리, 정답과 해설의 원문자, 오류 행", () => {
+  const result = splitQuestion(
+    "12. 발문?\r\n<보기> ㄱ. 예시\n① a ② b ③ c ④ d ⑤ e\n[정답] ②\n해설: ① 오답",
+  );
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.draft.answer, "2");
+  assert.equal(result.draft.c4, "e");
+  assert.equal(result.draft.view, "ㄱ. 예시");
+  assert.equal(result.draft.explanation, "① 오답");
+  assert.match(splitQuestion("1. 발문\n② 누락").errors[0], /2행/);
+});
+test("자동 및 수동 등급과 임계값, 동일 값", () => {
+  assert.deepEqual(breaks([0, 90], 3), [30, 60]);
+  assert.equal(grade(30, [30, 60]), 1);
+  assert.deepEqual(breaks([0, 1], 3, "-2,5"), [-2, 5]);
+  assert.deepEqual(breaks([5, 5], 5), []);
+  assert.throws(() => breaks([1, 2], 3, "3,3"));
+  assert.deepEqual(
+    intersect(
+      [
+        [0, 0, 0],
+        [2, 0, 2],
+        [0, 2, 2],
+      ],
+      1,
+    ).cross,
+    [
+      [1, 0],
+      [0, 1],
+    ],
+  );
+});
+test("날짜 변경선 및 좌표 왕복, 지시선과 겹침 방지", () => {
+  for (const area of ["세계", "한국", "유럽", "동아시아"])
+    for (const center of ["대서양", "태평양"]) {
+      const { project, inverse } = projection({ area, center, zoom: 2 });
+      for (const pt of [
+        [-179, 23],
+        [179, -25],
+        [127, 37],
+      ])
+        assert.ok(
+          inverse(project(pt)).every((v, i) => Math.abs(pt[i] - v) < 1e-7),
+        );
+    }
+  assert.equal(wrap(181), -179);
+  assert.equal(leader([0, 0], [40, 40], 20, true), "M0,0 H30 L30,29");
+  const used = [];
+  assert.notDeepEqual(place([200, 200], 40, used), place([200, 200], 40, used));
+  assert.equal(symbol(26, "A, B, C"), "AA");
+});
+test("표 음수 보존, 기준 원문 및 지도 자료", () => {
+  assert.equal(parse(serialize([["A, B", "-5"]]))[0][1], "-5");
+  assert.equal(
+    standards.filter((s) => s.code && s.reference && s.original).length,
+    11,
+  );
+  assert.equal(korea.length, 17);
+  assert.equal(world.length, 242);
+  assert.equal(cities.length, 1251);
+  assert.ok(
+    [...world, ...korea].every(
+      (r) => r.path.startsWith("M") && r.path.endsWith("Z"),
+    ),
+  );
+});
+
+test("발문 속 보기 참조와 실제 보기 구분", () => {
+  const { draft } = splitQuestion(
+    "4. <보기>에서 고른 것은?\n<보기>\nㄱ. 자료를 검토한다.\n정답: 예시",
+  );
+  assert.equal(draft.prompt, "<보기>에서 고른 것은?");
+  assert.equal(draft.view, "ㄱ. 자료를 검토한다.");
+});
