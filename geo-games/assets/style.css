@@ -147,3 +147,37 @@ summary { min-height: 48px; display: flex; align-items: center; font-weight: 700
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 }
 @media (forced-colors: active) { .main, .bar, .band { border: 1px solid; } }
+
+@media screen {
+body{font-family:Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}button,input,select,textarea{font-family:inherit}button,select,input:not([type=checkbox],[type=radio]),summary{min-height:44px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ring,#195b69);outline-offset:2px}
+:root{--hill:#7c4a2c;--field:#2f6a44;--sea:#1d5b86;--ink:#192932;--line:#c5cbc6;--ring:#145681}
+body{background:#f7f3e8;color:var(--ink)}
+.hub{display:block;padding:0 max(16px,calc((100% - 1160px)/2)) 40px}
+.hub header{padding:clamp(24px,5vw,70px) 0 22px;gap:6px}
+.hub h1{font-size:clamp(32px,4vw,46px);font-weight:800;letter-spacing:-.05em}
+.hub header p,.hub footer p{font-size:16px;color:#4e605f}
+.hub .land{display:grid;grid-template:repeat(3,auto)/1fr;gap:16px;padding:0;min-height:0;align-items:stretch}
+.hub .land .band{background:white;min-height:0;height:auto;padding:86px 20px 18px;overflow:hidden;color:var(--ink);border:1px solid #dfdbcf;border-radius:18px;gap:5px;box-shadow:0 3px 7px #4d412509}
+.hub .band svg{top:0;bottom:auto;height:68px;background:color-mix(in srgb,var(--tone) 10%,white)}
+.hub .band:before{content:"";position:absolute;top:12px;right:17%;background:#edae46;width:19px;height:19px;border-radius:50%}.hub .band h2{text-decoration:none;letter-spacing:-.035em;font-size:25px;color:var(--tone);margin:0}
+.hub .band p{font-size:16px}
+.hub .band .score{background:color-mix(in srgb,var(--tone) 8%,white);padding:5px 11px;border-radius:18px;color:var(--tone);width:fit-content;margin-top:10px}
+.hub .band:after{content:"→";color:var(--tone);font-size:30px;position:absolute;right:18px;top:83px}
+.hub .band:is(:focus-visible,:hover){outline:2px solid var(--tone);outline-offset:3px}
+.hub footer{padding:24px 0;margin-top:26px;background:none;border-top:1px solid #cdc9bf}
+.hub footer button:not([data-armed]){border:1px solid #b8bcb8}
+.bar{background:linear-gradient(115deg,var(--tone),color-mix(in srgb,var(--tone) 82%,#111))}
+.bar a{text-decoration:none;font-size:16px}.bar a:before{content:"←";margin-right:8px}
+.stage{padding:22px 16px 40px}
+.stage:has(.setup),.stage:has(.boards){max-width:720px;width:calc(100% - 28px);margin:24px auto;padding:clamp(16px,3vw,32px);background:white;border:1px solid #dfdbcf;border-radius:16px;box-shadow:0 2px 9px #38280808}
+.stage h1{font-weight:800;letter-spacing:-.04em}
+.setup{max-width:none}
+button,.button,select,.setup select{border-width:1px;border-radius:12px;font-size:16px}
+.setup select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23213643' stroke-width='2' d='M4 7l6 6 6-6'/%3E%3C/svg%3E") right 12px center/20px no-repeat;padding:10px 38px 10px 12px}
+.pick{gap:4px;padding:4px;background:#eff0eb;border-radius:30px}
+.pick label span,.pick label+label span{border:0;border-radius:24px;font-size:16px}
+.pick input:checked+span{background:var(--ink);color:#fff}
+.scale{border:1px solid #667571;border-radius:7px;overflow:hidden}
+.boards button,.match button,.spots button{font-size:16px;border-width:1px;border-radius:12px}
+@media(min-width:860px){.hub .land{grid-template:1fr/repeat(3,minmax(0,1fr));gap:22px}.hub .land .band{padding:112px 24px 26px;gap:10px}.hub .band svg{height:88px}.hub .band:after{top:109px}.hub footer{display:flex;align-items:center;gap:20px}}
+}
