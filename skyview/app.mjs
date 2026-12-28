@@ -106,26 +106,48 @@ function drawGrid () {
   map.addLayer({ id, type: 'line', source: id, paint: { 'line-color': '#ffcf4a', 'line-width': 1.5, 'line-dasharray': [4, 3] } });
 }
 
-function padding () {
-  const box = $('map').getBoundingClientRect(), card = $('cityCard').getBoundingClientRect(), bar = $('topbar').getBoundingClientRect();
+/* 조작부와 카드 사이에서 지도가 실제로 보이는 자리(지도 가장자리에서 잰 여백) */
+function clearArea () {
+  const box = $('map').getBoundingClientRect(), card = $('cityCard').getBoundingClientRect();
+  /* 위쪽을 덮는 것은 단추 줄만이 아니다. 단원 단추·리그 바까지 든 topDock 아래를 기준으로 맞춘다 */
+  const topUi = Math.max($('topDock').getBoundingClientRect().bottom, $('topbar').getBoundingClientRect().bottom);
   const side = innerHeight <= 520 && compact();
-  let top = side ? 20 : bar.bottom - box.top + 14, bottom = side || document.body.classList.contains('wb-on') ? 20 : box.bottom - card.top + 30;
+  return { top: side ? 20 : topUi - box.top + 24, bottom: side || document.body.classList.contains('wb-on') ? 20 : box.bottom - card.top + 30,
+    left: side ? card.right + 14 : 24, right: 78 };
+}
+function padding () {
+  const box = $('map').getBoundingClientRect(), area = clearArea();
+  let { top, bottom } = area;
   const spare = box.height - top - bottom;
   if (spare < 90) { const k = Math.max(0, (box.height - 90) / (top + bottom)); top *= k; bottom *= k; }
-  return { top, bottom, left: side ? card.right + 14 : 24, right: 78 };
+  return { ...area, top, bottom };
+}
+/* at이 보이는 자리의 한가운데에 오는 지도 중심. 여백은 화면 길이라서 실제로 쓸 축척·방향·기울기로 땅의 거리로 바꿔야 한다 */
+function centerFor (at, { zoom, bearing, pitch }) {
+  const { MercatorCoordinate } = window.maplibregl, area = clearArea(), eye = $('map').clientHeight * 1.5;   /* 눈높이: 기본 시야각 36.87°에서 화면 높이의 1.5배 */
+  const tilt = (pitch || 0) * Math.PI / 180, turn = (bearing || 0) * Math.PI / 180, sy = (area.top - area.bottom) / 2;
+  const y = sy * eye / (eye * Math.cos(tilt) + sy * Math.sin(tilt)), x = (area.left - area.right) / 2 * (eye - y * Math.sin(tilt)) / eye;
+  const m = MercatorCoordinate.fromLngLat(at), world = 512 * 2 ** zoom;
+  return new MercatorCoordinate(m.x - (x * Math.cos(turn) - y * Math.sin(turn)) / world, m.y - (x * Math.sin(turn) + y * Math.cos(turn)) / world).toLngLat();
 }
 function target () {
   const c = M().camera(S.view);
   const out = { center: c.center, zoom: c.zoom, pitch: c.pitch, bearing: c.bearing };
   if (c.keepZoomAbove && map.getZoom() > c.keepZoomAbove) out.zoom = map.getZoom();
   if (!c.center) {
-    let cam = null;
+    let cam = null, b;
     if (c.points) {
-      const b = new window.maplibregl.LngLatBounds();
+      b = new window.maplibregl.LngLatBounds();
       c.points.forEach(p => b.extend(p));
       try { cam = map.cameraForBounds(b, { padding: padding(), maxZoom: c.maxZoom }); } catch { /* 아래 기본값 */ }
     }
-    if (cam && Number.isFinite(cam.zoom)) { out.center = cam.center; out.zoom = Math.max(c.minZoom ?? 0, cam.zoom - (c.ease || 0)); }
+    if (cam && Number.isFinite(cam.zoom)) {
+      out.zoom = Math.max(c.minZoom ?? 0, cam.zoom - (c.ease || 0));
+      /* 세계 도시를 문제로 낼 때는 흩어진 현장 지점이 아니라 도시를 가운데에 둔다 */
+      const quiz = S.q && S.mode === 'world' && M().st.id, { MercatorCoordinate } = window.maplibregl;
+      const sw = MercatorCoordinate.fromLngLat(b.getSouthWest()), ne = MercatorCoordinate.fromLngLat(b.getNorthEast());
+      out.center = centerFor(quiz ? M().spot() : new MercatorCoordinate((sw.x + ne.x) / 2, (sw.y + ne.y) / 2).toLngLat(), out);
+    }
     else Object.assign(out, c.fallback || M().home);
   }
   return out;
@@ -341,6 +363,7 @@ function renderReveal (on) {
   document.body.classList.toggle('veiled', locked());
   $('hideBtn').setAttribute('aria-pressed', String(S.q));
   $('hideBtn').textContent = S.q ? '숨기기 끝내기' : '이름 숨기기';
+  $('reveal').classList.toggle('done', !!on && S.step >= LAST_STEP);
   $('reveal').hidden = !S.q; $('revealReset').hidden = !on || !S.step; $('revealRandom').hidden = !S.q;
   if (!S.q) return;
   const filt = M().filterCount(), fs = filt ? ` · 필터 ${filt} 적용 중` : '';
@@ -368,11 +391,12 @@ function toggleHide () {
   applyVeil(); writeUrl(); renderPin();
   if (S.q) fold(false); if (M().st.id) fly(false);
 }
-/* 카드가 커져 고른 지점을 덮으면 지도를 다시 맞춘다 */
+/* 카드나 위쪽 조작부가 커져 고른 지점을 덮으면 지도를 다시 맞춘다. 도시 표시의 반지름(15px쯤)까지 셈한다 */
 function keepInView () {
   const m = M(); if (!map || !m.st.id) return;
-  const p = map.project(m.spot()), box = $('map').getBoundingClientRect(), card = $('cityCard').getBoundingClientRect();
-  if (p.y + box.top > card.top - 8 && p.x + box.left < card.right) fly(false);
+  const p = map.project(m.spot()), box = $('map').getBoundingClientRect(), x = p.x + box.left, y = p.y + box.top;
+  const under = r => x > r.left - 24 && x < r.right + 24 && y > r.top - 24 && y < r.bottom + 24;
+  if (['cityCard', 'topDock'].some(id => under($(id).getBoundingClientRect()))) fly(false);
 }
 function reveal () { if (S.step < LAST_STEP) S.step++; if (S.step >= LAST_STEP) renderAll(); else renderCard(); fold(false); keepInView(); ($('revealNext').hidden ? $('revealReset') : $('revealNext')).focus({ preventScroll: true }); }
 
@@ -454,7 +478,7 @@ function select (id, { poi = '', instant = false, push = true, fromFilter = fals
   setList(false);
   if (document.activeElement === $('search')) $('search').blur();
   if (changed && S.q) renderAll(); else { renderCard(); renderList(); drawMarkers(); if (map) M().update(map); }
-  if (changed && !fromFilter && compact()) fold(!S.q);
+  if (changed && !fromFilter && (S.q || compact())) fold(!S.q);   /* 채점에서 접은 카드는 넓은 화면에서도 다음 문제 때 펼친다 */
   fly(instant);
   writeUrl(push);
 }
@@ -512,11 +536,17 @@ function pinTexts () {
   const tag = $('pinTag').value.replace(/\s+/g, ' ').trim().slice(0, 16);
   return { memo, tag };
 }
+/* 좌표 확인·핀 찍기·측정은 같은 '지도 누르기'를 쓴다. 하나를 켜면 나머지를 끈다 */
+function endMapTools ({ keepMeasure = false } = {}) {
+  if (!keepMeasure && measure.isActive()) measure.stop();
+  if (S.pinMode) cancelPinPick();
+  clearCoords();
+}
 function startPinPick () {
   if (locked()) { toast('이름을 숨기는 동안에는 핀을 찍을 수 없어요.'); return; }
   const { memo } = pinTexts();
   if (!memo) { toast('1줄 메모를 먼저 적어 주세요.'); $('pinMemo').focus(); return; }
-  closeToolbox(); S.pinMode = true; renderPin(); toast('📌 지도를 눌러 핀을 찍으세요.');
+  closeToolbox(); endMapTools(); S.pinMode = true; renderPin(); toast('📌 지도를 눌러 핀을 찍으세요.');
 }
 function cancelPinPick () { S.pinMode = false; renderPin(); }
 function placePinAt (lngLat) {
@@ -629,8 +659,8 @@ function applyPreset (id) {
 
 /* ---------------- 교실 리그·발표 모드 ---------------- */
 function nextQuestion () {
-  if (!S.q) { toggleHide(); if (!M().st.id) step(1); return; }
-  step(1);
+  if (!S.q) toggleHide();
+  step(1);   /* 이름을 보던 도시는 문제로 내지 않고 다음 곳으로 넘어간다 */
 }
 function stepRandom () {
   const ids = M().order(); if (!ids.length) { toast('지금 조건에 맞는 곳이 없어요.'); return; }
@@ -639,11 +669,11 @@ function stepRandom () {
   if (!S.q) toggleHide();
   select(id);
 }
-/* 2. 문제 → 3. 채점: 도시 이름까지 모두 공개한다(숨기기 자체는 끝내지 않는다) */
+/* 2. 문제 → 3. 채점: 도시 이름까지 모두 공개한다(숨기기 자체는 끝내지 않는다). 정답은 리그 창에 나오므로 카드는 접어 지도를 남긴다 */
 function revealAnswer () {
   if (!S.q || !M().st.id) return false;
   S.step = LAST_STEP;
-  renderCard(); fold(false); keepInView();
+  renderCard(); fold(true); keepInView();
   return true;
 }
 /* 3. 채점 단계에 보여 줄 정답 도시 */
@@ -932,7 +962,7 @@ const fit = () => {
 
 /* ---- 수업 도구 모듈 ---- */
 league = createLeague({ bar: $('leagueBar'),
-  onChange: () => { document.body.classList.toggle('league-open', league.isOpen()); fit(); renderPresetBar(); },
+  onChange: () => { document.body.classList.toggle('league-open', league.isOpen()); document.body.classList.toggle('league-score', league.isOpen() && league.state().step === 3); fit(); renderPresetBar(); },
   onNext: nextQuestion, onRandom: stepRandom, onReveal: revealAnswer, getAnswer: currentAnswer,
   onPresent: () => setPresent(!S.presenting), toast });
 const measure = createMeasureTool({ bar: $('measureBar'), modeEl: $('measureMode'), valueEl: $('measureValue'),
@@ -948,14 +978,12 @@ on('toolboxLeagueToggle', () => { league.toggle(); closeToolbox(); });
 on('pinAtPick', startPinPick); on('pinAtSpot', placePinAtSpot); on('pinUpdateMemo', updatePinMemo); on('pinMarker', editPin);
 on('coordPick', () => {
   if (!map || locked()) return;
-  if (measure.isActive()) measure.stop();
-  if (S.pinMode) cancelPinPick();
-  closeToolbox(); pickingCoords = true; toast('위도와 경도를 확인할 곳을 누르세요.');
+  closeToolbox(); endMapTools(); pickingCoords = true; toast('위도와 경도를 확인할 곳을 누르세요.');
 });
 on('latGrid', drawGrid, 'change');
 on('lngGrid', drawGrid, 'change');
-on('measureLineBtn', () => { closeToolbox(); measure.start('line'); });
-on('measurePolyBtn', () => { closeToolbox(); measure.start('polygon'); });
+on('measureLineBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); measure.start('line'); });
+on('measurePolyBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); measure.start('polygon'); });
 on('measureClearBtn', () => { measure.clear(); updateMeasureState(); });
 on('captureBtn', openCapture);
 on('shareClose', () => $('shareDialog').close());
