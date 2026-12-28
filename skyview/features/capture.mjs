@@ -49,7 +49,7 @@ export function drawCaptureCard (info, canvas) {
     ctx.fillStyle = '#a3b5c3'; ctx.font = `500 21px ${FONT}`;
     const sub = wrapLines(ctx, info.subtitle, 660)[0]; ctx.fillText(sub, 52, 172);
   }
-  if (info.hidden) { ctx.fillStyle = '#ffc247'; ctx.font = `700 18px ${FONT}`; ctx.fillText('이름 숨기기 진행 중 · 공개 단계 ' + (info.step ?? 0) + '/3', 52, 172); }
+  if (info.hidden) { ctx.fillStyle = '#ffc247'; ctx.font = `700 18px ${FONT}`; ctx.fillText('이름 숨기기 진행 중 · 공개 단계 ' + (info.step ?? 0) + '/3', 52, info.subtitle ? 198 : 172); }
 
   /* 왼쪽 정보 줄 */
   let y = 232;
@@ -60,7 +60,8 @@ export function drawCaptureCard (info, canvas) {
     ctx.fillText(lines[0], 138, y);
     y += 36;
   };
-  row('좌표', `${info.coords.lat.toFixed(4)}°, ${info.coords.lng.toFixed(4)}° · 확대 ${Number(info.zoom).toFixed(1)}`);
+  /* 숨기기 중 좌표는 정답과 같다. [위도·경도 확인]도 이때는 잠긴다 */
+  if (!info.hidden) row('좌표', `${info.coords.lat.toFixed(4)}°, ${info.coords.lng.toFixed(4)}° · 확대 ${Number(info.zoom).toFixed(1)}`);
   row('모드', `${info.modeLabel} · ${info.baseLabel} · ${info.viewLabel}`);
   if (info.measure && info.measure.count >= 2) {
     const m = info.measure, hasArea = m.mode === 'polygon' && m.count >= 3;

@@ -12,6 +12,8 @@ import { worldCard } from '../../skyview/modes/world.mjs';
 import { koreaCard } from '../../skyview/modes/korea.mjs';
 import { PRESETS, presetById } from '../../skyview/features/presets.mjs';
 import { listChangeSpots, PRESET_SPOTS } from '../../skyview/features/compare-spots.mjs';
+import { drawCaptureCard } from '../../skyview/features/capture.mjs';
+import { createMeasureTool } from '../../skyview/features/measure-tool.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -134,4 +136,38 @@ test('P1 이름 누출 수정: 옛 이름·이형태·유일 배지·단일 국�
   // 3단계에는 실제 배지가 그대로 보인다
   assert.equal(veil(kcard('11'), 3).badge, '특별시');
   assert.equal(veil(byName('누산타라'), 3).badge, '신수도 건설지');
+});
+
+/* 글자와 위치만 받아 적는 가짜 그림판 */
+function cardTexts (info) {
+  const out = [];
+  const ctx = new Proxy({ fillText: (t, x, y) => out.push({ t: String(t), x, y }), measureText: t => ({ width: String(t).length * 10 }), createLinearGradient: () => ({ addColorStop () {} }) },
+    { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
+  drawCaptureCard({ title: '이름을 숨긴 곳', subtitle: '수도 · 유럽', hidden: false, step: 0, coords: { lat: 48.8566, lng: 2.3522 }, zoom: 11,
+    modeLabel: '세계 도시', baseLabel: '위성', viewLabel: '수직뷰(2D)', measure: null, measurePoints: [], pin: null, spot: [2.3522, 48.8566], credit: 'Esri', ...info }, { getContext: () => ctx });
+  return out;
+}
+test('캡처 카드: 이름 숨기기 중에는 좌표를 적지 않고 글자가 겹치지 않는다', () => {
+  const open = cardTexts({}), hidden = cardTexts({ hidden: true, step: 1 });
+  assert(open.some(o => o.t.includes('48.8566') && o.t.includes('2.3522')), '평소에는 좌표가 있다');
+  assert(!hidden.some(o => /48\.85|2\.35/.test(o.t)), '숨기기 중 좌표 노출');
+  assert(hidden.some(o => o.t.includes('이름 숨기기 진행 중')));
+  for (const list of [open, hidden]) {
+    const left = list.filter(o => o.x === 52), seen = new Set(left.map(o => o.y));
+    assert.equal(seen.size, left.length, '같은 자리에 겹친 글자: ' + JSON.stringify(left));
+  }
+});
+
+test('측정: 거리에서 면적으로 바꾸면 다음 점을 찍지 않아도 면적이 바로 그려진다', () => {
+  const src = {}, node = () => ({ hidden: false, textContent: '', disabled: false, addEventListener () {} });
+  const map = { style: {}, isStyleLoaded: () => true, getSource: id => src[id], addSource: id => { src[id] = { data: null, setData (d) { this.data = d; } }; }, getLayer: () => true, addLayer () {}, moveLayer () {} };
+  const tool = createMeasureTool({ bar: node(), modeEl: node(), valueEl: node(), undoBtn: node(), clearBtn: node(), stopBtn: node(), getMap: () => map });
+  tool.start('line');
+  for (const [lng, lat] of [[127, 37], [127.1, 37], [127.1, 37.1]]) tool.click({ lng, lat });
+  assert.equal(src['measure-area'].data.features.length, 0);
+  tool.start('polygon');
+  assert.equal(src['measure-area'].data.features.length, 1, '면적');
+  assert.equal(src['measure-line'].data.features[0].geometry.coordinates.length, 4, '닫힌 테두리');
+  tool.start('line');
+  assert.equal(src['measure-area'].data.features.length, 0, '거리로 돌아오면 면적이 사라진다');
 });

@@ -294,10 +294,10 @@ export function createLeague ({ bar, onChange = () => {}, onNext = () => {}, onR
     if (rem <= 0) finishRound();
   }
   function finishRound () {
+    /* 라운드는 [다음 라운드]에서만 올린다. 여기서도 올리면 한 문제에 두 번 오른다 */
     stopTimer();
-    st.round += 1;
-    st.remaining = st.limit;
-    toast(`⏰ 시간 종료! 라운드 ${st.round}로 넘어갔어요.`);
+    st.remaining = 0;
+    toast('⏰ 시간 종료! [정답 공개 & 채점]을 눌러 주세요.');
     render();
   }
   function startTimer () {
@@ -352,7 +352,7 @@ export function createLeague ({ bar, onChange = () => {}, onNext = () => {}, onR
   function startQuizFlow () {
     resetTimerFn();
     goStep(2);
-    onNext();
+    onRandom();   /* 보던 도시나 목록 첫 도시가 늘 첫 문제가 되지 않게 한다 */
     render();
   }
   function nextRoundFlow () {

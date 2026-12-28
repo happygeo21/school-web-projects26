@@ -108,6 +108,57 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     assert(await p.isDisabled('#coordPick'));
     assert(await p.evaluate(() => !__skyview.map.getLayer('coordinate-grid')));
   });
+  await check('교실 리그: 시간이 끝나도 라운드는 한 번만 오르고, 보던 도시는 첫 문제로 나오지 않는다', async o => {
+    const p = await o(APP + '#city=paris'); await ready(p, 'world');
+    const seen = await hash(p), league = () => p.evaluate(() => __skyview.get().league);
+    await p.evaluate(() => document.getElementById('hideBtn').click()); const paris = await hash(p);
+    await p.evaluate(() => document.getElementById('hideBtn').click()); assert.equal(await hash(p), seen);
+    await p.click('#presetLeagueBtn'); await p.click('.lgSegBtn[data-limit="30"]'); await p.click('.lgStartQuiz');
+    const first = await hash(p); assert.match(first, /^#q=w\w{7}/); assert.notEqual(first, paris, '보던 도시가 첫 문제');
+    /* 30초를 기다리지 않고 시계만 앞으로 돌린다 */
+    await p.click('.lgTimerBtn'); await p.evaluate(() => { const now = Date.now; Date.now = () => now() + 31000; });
+    await p.waitForFunction(() => !__skyview.get().league.running);
+    assert.equal(await p.textContent('.lgRound'), '라운드 1', '시간 종료'); assert.equal(await p.textContent('.lgTime'), '00:00');
+    await p.click('.lgReveal'); assert.equal(await p.textContent('.lgRound'), '라운드 1', '채점');
+    await p.click('.lgNextRound'); assert.equal(await p.textContent('.lgRound'), '라운드 2', '다음 라운드');
+    assert.notEqual(await hash(p), first); assert.equal(await p.textContent('.lgTime'), '00:30');
+    assert((await league()).open);
+  });
+  await check('교실 리그: 숨기기 전 [다음 도시 문제]도 보던 도시를 건너뛴다', async o => {
+    const p = await o(APP + '#city=paris'); await ready(p, 'world');
+    await p.evaluate(() => document.getElementById('hideBtn').click()); const paris = await hash(p);
+    await p.evaluate(() => document.getElementById('hideBtn').click());
+    await p.click('#presetLeagueBtn'); await p.click('.lgStep[data-step="2"]'); await p.click('.lgNextQ');
+    assert.match(await hash(p), /^#q=w\w{7}/); assert.notEqual(await hash(p), paris);
+  });
+  await check('교실 리그: 문제 지점이 리그 바나 카드에 가려지지 않는다', async o => {
+    const p = await o(APP + '#city=paris'); await p.emulateMedia({ reducedMotion: 'reduce' }); await ready(p, 'world');
+    await p.click('#presetLeagueBtn'); await p.click('.lgStep[data-step="2"]');
+    for (let i = 0; i < 4; i++) {
+      await p.click('.lgNextQ'); await p.waitForFunction(() => !__skyview.map.isMoving()); await p.waitForTimeout(150);
+      const v = await p.evaluate(async () => {
+        const { idFromCode } = await import(location.pathname + 'core/question.mjs'), items = (0, eval)('DATA').items;
+        const id = idFromCode(new URLSearchParams(location.hash.slice(1)).get('q'), 'world', items.map(c => c.id)), c = items.find(x => x.id === id);
+        return { id, y: __skyview.map.project([c.lng, c.lat]).y + document.getElementById('map').getBoundingClientRect().top,
+          top: document.getElementById('leagueBar').getBoundingClientRect().bottom, bottom: document.getElementById('cityCard').getBoundingClientRect().top };
+      });
+      assert(v.y > v.top && v.y < v.bottom, '가려진 지점 ' + JSON.stringify(v));
+    }
+  });
+  await check('지도를 누르는 도구는 한 번에 하나만 켜진다', async o => {
+    const p = await o(APP + '#city=paris'); await ready(p, 'world');
+    const tool = async (tab, id) => { await p.click('#toolsBtn'); await p.click('#tab-' + tab); if (tab === 'pin') await p.fill('#pinMemo', '강가의 시가지'); await p.click(id); };
+    const box = await p.locator('#map').boundingBox(), tap = () => p.mouse.click(box.x + box.width / 2 + 60, box.y + box.height / 2);
+    const on = () => p.evaluate(() => ({ measure: document.body.classList.contains('measuring'), pin: __skyview.get().pinMode }));
+    await tool('measure', '#measureLineBtn'); await tool('pin', '#pinAtPick');
+    assert.deepEqual(await on(), { measure: false, pin: true }, '측정 → 핀');
+    await tap(); assert(await p.evaluate(() => __skyview.get().pin), '핀이 찍힌다');
+    await tool('pin', '#pinAtPick'); await tool('measure', '#measurePolyBtn');
+    assert.deepEqual(await on(), { measure: true, pin: false }, '핀 → 측정');
+    await tool('measure', '#coordPick'); await tool('measure', '#measureLineBtn'); await tap();
+    assert.equal(await p.locator('.maplibregl-popup-content').count(), 0, '좌표 → 측정');
+    assert.equal(await p.evaluate(() => __skyview.get().measure?.count), 1);
+  });
   await check('세계 첫 화면: 한국 자료 요청 0건', async o => {
     const p = await o(APP); await ready(p, 'world'); await p.waitForTimeout(600);
     assert.deepEqual(korea(p), []); assert.equal(await hash(p), '');

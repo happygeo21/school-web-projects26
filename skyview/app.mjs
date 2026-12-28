@@ -107,9 +107,11 @@ function drawGrid () {
 }
 
 function padding () {
-  const box = $('map').getBoundingClientRect(), card = $('cityCard').getBoundingClientRect(), bar = $('topbar').getBoundingClientRect();
+  const box = $('map').getBoundingClientRect(), card = $('cityCard').getBoundingClientRect();
+  /* 위쪽을 덮는 것은 단추 줄만이 아니다. 단원 단추·리그 바까지 든 topDock 아래를 기준으로 맞춘다 */
+  const topUi = Math.max($('topDock').getBoundingClientRect().bottom, $('topbar').getBoundingClientRect().bottom);
   const side = innerHeight <= 520 && compact();
-  let top = side ? 20 : bar.bottom - box.top + 14, bottom = side || document.body.classList.contains('wb-on') ? 20 : box.bottom - card.top + 30;
+  let top = side ? 20 : topUi - box.top + 14, bottom = side || document.body.classList.contains('wb-on') ? 20 : box.bottom - card.top + 30;
   const spare = box.height - top - bottom;
   if (spare < 90) { const k = Math.max(0, (box.height - 90) / (top + bottom)); top *= k; bottom *= k; }
   return { top, bottom, left: side ? card.right + 14 : 24, right: 78 };
@@ -512,11 +514,17 @@ function pinTexts () {
   const tag = $('pinTag').value.replace(/\s+/g, ' ').trim().slice(0, 16);
   return { memo, tag };
 }
+/* 좌표 확인·핀 찍기·측정은 같은 '지도 누르기'를 쓴다. 하나를 켜면 나머지를 끈다 */
+function endMapTools ({ keepMeasure = false } = {}) {
+  if (!keepMeasure && measure.isActive()) measure.stop();
+  if (S.pinMode) cancelPinPick();
+  clearCoords();
+}
 function startPinPick () {
   if (locked()) { toast('이름을 숨기는 동안에는 핀을 찍을 수 없어요.'); return; }
   const { memo } = pinTexts();
   if (!memo) { toast('1줄 메모를 먼저 적어 주세요.'); $('pinMemo').focus(); return; }
-  closeToolbox(); S.pinMode = true; renderPin(); toast('📌 지도를 눌러 핀을 찍으세요.');
+  closeToolbox(); endMapTools(); S.pinMode = true; renderPin(); toast('📌 지도를 눌러 핀을 찍으세요.');
 }
 function cancelPinPick () { S.pinMode = false; renderPin(); }
 function placePinAt (lngLat) {
@@ -629,8 +637,8 @@ function applyPreset (id) {
 
 /* ---------------- 교실 리그·발표 모드 ---------------- */
 function nextQuestion () {
-  if (!S.q) { toggleHide(); if (!M().st.id) step(1); return; }
-  step(1);
+  if (!S.q) toggleHide();
+  step(1);   /* 이름을 보던 도시는 문제로 내지 않고 다음 곳으로 넘어간다 */
 }
 function stepRandom () {
   const ids = M().order(); if (!ids.length) { toast('지금 조건에 맞는 곳이 없어요.'); return; }
@@ -948,14 +956,12 @@ on('toolboxLeagueToggle', () => { league.toggle(); closeToolbox(); });
 on('pinAtPick', startPinPick); on('pinAtSpot', placePinAtSpot); on('pinUpdateMemo', updatePinMemo); on('pinMarker', editPin);
 on('coordPick', () => {
   if (!map || locked()) return;
-  if (measure.isActive()) measure.stop();
-  if (S.pinMode) cancelPinPick();
-  closeToolbox(); pickingCoords = true; toast('위도와 경도를 확인할 곳을 누르세요.');
+  closeToolbox(); endMapTools(); pickingCoords = true; toast('위도와 경도를 확인할 곳을 누르세요.');
 });
 on('latGrid', drawGrid, 'change');
 on('lngGrid', drawGrid, 'change');
-on('measureLineBtn', () => { closeToolbox(); measure.start('line'); });
-on('measurePolyBtn', () => { closeToolbox(); measure.start('polygon'); });
+on('measureLineBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); measure.start('line'); });
+on('measurePolyBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); measure.start('polygon'); });
 on('measureClearBtn', () => { measure.clear(); updateMeasureState(); });
 on('captureBtn', openCapture);
 on('shareClose', () => $('shareDialog').close());

@@ -55,7 +55,7 @@ export function createMeasureTool ({ bar, modeEl, valueEl, undoBtn, clearBtn, st
   function start (kind) {
     shape = kind === 'polygon' ? 'polygon' : 'line';
     active = true;
-    render(); onChange();
+    draw(); render(); onChange();   /* 거리 ↔ 면적을 바꾸면 찍어 둔 점을 새 모양으로 바로 다시 그린다 */
     raise();
   }
   function stop () {
