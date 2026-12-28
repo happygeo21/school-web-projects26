@@ -238,7 +238,8 @@ function renderCard () {
   $('cardName').textContent = c.name;
   $('cardEn').textContent = c.en || '';
   $('cardBadge').textContent = c.badge || ''; $('cardBadge').hidden = !c.badge; $('cardBadge').className = 'badge ' + (c.veiled ? '' : c.badgeKind || '');
-  $('cardCountry').textContent = [regionLabel(c.flag || ''), c.country].filter(Boolean).join(' ');
+  $('cardCountry').textContent = c.country || '';
+  $('cardCountry').dataset.region = regionLabel(c.flag || '');
   $('cardNote').textContent = c.veiled ? c.note : [c.short, c.note].filter(Boolean).join(' — ');
   $('cardFacts').replaceChildren(...c.facts.map(f => { const s = el('span', '', f.label + ' '); s.append(el('b', '', f.value)); return s; }));
   $('cardExtra').textContent = c.extra || '';
