@@ -86,7 +86,6 @@ function render(){
   $('#filters').hidden = subject==='tools'
   if(subject==='tools'){
     board(add(list,'div','','grid tools'),tools)
-    add(list,'p','지리 출제실 · 미배포')
     return
   }
   const q = $('#search').value.trim().toLowerCase()
@@ -97,8 +96,9 @@ function render(){
     if($('#slides').checked && !l.slides || $('#linked').checked && !note.url) return
     const keywords = [l.id,l.title,l.unit,l.ask,l.song,l.story,...l.standards,
       ...l.standards.map(c=>standards[c]),note.title,note.ask,note.song,note.story]
-    if(num ? +num[1]!==i+1 && !(l.slides && +num[1]===+l.id.slice(3)) :
-      !keywords.join(' ').toLowerCase().includes(q)) return
+    const text = keywords.join(' ').toLowerCase().includes(q)
+    const byNumber = !!num && (+num[1]===i+1 || !!(l.slides && +num[1]===+l.id.slice(3)))
+    if(num ? !(byNumber || (!num[2] && text)) : !text) return
     if(unit!==l.unit){
       unit = l.unit
       add(list,'h2',unit)

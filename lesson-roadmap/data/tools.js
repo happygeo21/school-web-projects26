@@ -8,6 +8,7 @@ export const tools = {
   '한국지리 탐구 도입 앱':'hjgeo-intro/',
   '마무리 퀴즈':'exit-quiz/',
   '평가·세특 자료실':'exam-setek-bank/',
+  '지리 출제실':'geo-exam-studio/',
   'SkyView':'skyview/',
   'SkyView 지구 탐험':'skyview/compare.html#amazing',
   '기후 감각 여행':'climate-sound-trip/',
@@ -25,7 +26,7 @@ export function quickLinks(lesson){
     ...(lesson.slides && {'수업 슬라이드':lesson.slides}),
     [intro]:tools[intro],
     '마무리 퀴즈':tools['마무리 퀴즈']+(lesson.slides ? '#'+lesson.id : ''),
-    ...Object.fromEntries(['SkyView','기후 감각 여행','오늘의 한 장면 토론',
+    ...Object.fromEntries(['지리 출제실','SkyView','기후 감각 여행','오늘의 한 장면 토론',
       '지리 데이터 랩','수업 미디어 보드','평가·세특 자료실'].map(name=>[name,tools[name]]))
   }
 }

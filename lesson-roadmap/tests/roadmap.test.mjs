@@ -9,7 +9,7 @@ const root = new URL('../../',import.meta.url)
 const paths = [...Object.values(tools),...lessons.map(x=>x.slides).filter(Boolean)]
 test(paths.length+' internal destinations exist and match hub',()=>{
   const hub = readFileSync(new URL('hub/links.js',root),'utf8')
-  assert.equal(new Set(paths).size,67)
+  assert.equal(new Set(paths).size,68)
   for(const path of paths){
     const [base,hash] = path.split('#')
     assert.ok(hub.includes('주소: "'+base+'"'),path)
