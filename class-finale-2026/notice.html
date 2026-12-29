@@ -376,7 +376,7 @@
   .foot-from { margin-left: auto; font-family: var(--display); font-weight: 700; color: var(--navy); }
   .foot-from .k { font-family: var(--sans); }
 
-  /* ---------- 배경음악(BGM): 공식 YouTube IFrame 재생 토글 ---------- */
+  /* ---------- 배경음악(BGM): 외부 파일·광고 없는 내장 Web Audio 잔잔한 연주 토글 ---------- */
   .bgm-dock {
     position: relative;
     z-index: 5;
@@ -420,70 +420,9 @@
   }
   .bgm-toggle .bgm-ico { font-size: 1rem; line-height: 1; }
 
-  .bgm-player {
-    width: 248px;
-    max-width: 100%;
-    padding: .4rem;
-    border-radius: 16px;
-    border: 1.5px solid rgba(211, 164, 65, .65);
-    background: linear-gradient(180deg, #1b2849 0%, var(--navy-deep) 100%);
-    box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .08);
-  }
-  .bgm-frame {
-    width: 100%;
-    height: 132px;
-    border-radius: 11px;
-    overflow: hidden;
-    background: #000;
-  }
-  .bgm-frame iframe { display: block; width: 100% !important; height: 100% !important; border: 0; pointer-events: none; }
-  .bgm-player-bar {
-    display: flex;
-    align-items: center;
-    gap: .4rem;
-    margin-top: .42rem;
-    padding: 0 .15rem;
-    font-size: .68rem;
-    line-height: 1.35;
-  }
-  .bgm-now { color: var(--gold); }
-  .bgm-now-text { flex: 1 1 auto; min-width: 0; color: #fff9ea; font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bgm-direct { flex: 0 0 auto; color: #ffe9a8; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
-  .bgm-direct:hover { color: #fff; }
-
-  .bgm-error {
-    margin: 0;
-    max-width: 21rem;
-    padding: .5rem .75rem;
-    border-radius: 12px;
-    border: 1px solid rgba(211, 164, 65, .5);
-    background: rgba(21, 32, 56, .92);
-    color: #d6c08d;
-    font-size: .72rem;
-    line-height: 1.5;
-  }
-  .bgm-error a { color: #ffe9a8; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
-
-  .bgm-credit {
-    margin: 0;
-    max-width: 23rem;
-    font-size: .64rem;
-    line-height: 1.55;
-    letter-spacing: -.01em;
-    color: #aab4cf;
-    text-align: center;
-    word-break: keep-all;
-  }
-  .bgm-credit a { color: #d6c08d; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(211, 164, 65, .55); }
-  .bgm-credit a:hover { color: #ffe9a8; }
-  .bgm-credit .bgm-cc { display: block; color: #8f9bbb; }
-
-  /* 넓은 화면: 토글·캡션은 우하단, 미니 플레이어는 카드 왼쪽 아래에 고정(카드와 겹치지 않는 여백) */
+  /* 넓은 화면: 토글은 우하단에 고정 */
   @media (min-width: 1024px) {
     .bgm-toggle { position: fixed; right: 20px; bottom: 44px; z-index: 1200; }
-    .bgm-credit { position: fixed; right: 20px; bottom: 4px; z-index: 1200; margin: 0; max-width: 360px; text-align: right; }
-    .bgm-player { position: fixed; left: 18px; bottom: 18px; z-index: 1200; }
-    .bgm-error { position: fixed; right: 20px; bottom: 96px; z-index: 1200; margin: 0; }
   }
 
   @media (max-width: 360px) {
@@ -549,22 +488,9 @@
     </footer>
   </article>
   <section class="bgm-dock" id="bgmDock" aria-label="배경음악">
-    <div class="bgm-player" id="bgmPlayer" hidden>
-      <div class="bgm-frame" id="bgmFrame"></div>
-      <div class="bgm-player-bar">
-        <span class="bgm-now" aria-hidden="true">♪</span>
-        <span class="bgm-now-text">The Black Waltz</span>
-        <a class="bgm-direct" href="https://www.youtube.com/watch?v=cqvG7qY78gM&amp;t=16s" target="_blank" rel="noopener">유튜브에서 직접 듣기 ↗</a>
-      </div>
-    </div>
-    <p class="bgm-error" id="bgmError" role="status" hidden>지금 환경에서는 유튜브 재생이 막혀 있어요. <a href="https://www.youtube.com/watch?v=cqvG7qY78gM&amp;t=16s" target="_blank" rel="noopener">유튜브에서 직접 듣기 ↗</a></p>
     <button id="bgmToggle" class="bgm-toggle" type="button" aria-pressed="false" aria-label="배경음악 켜기">
       <span class="bgm-ico" id="bgmIco" aria-hidden="true">♪</span> <span id="bgmLabel">음악 켜기</span>
     </button>
-    <p class="bgm-credit">
-      <a href="https://www.youtube.com/watch?v=cqvG7qY78gM" target="_blank" rel="noopener">BGM: Scott Buckley - The Black Waltz (via 데이비 Davey)</a>
-      <span class="bgm-cc">'The Black Waltz' by Scott Buckley · CC-BY 4.0 · www.scottbuckley.com.au</span>
-    </p>
   </section>
 </main>
 <script>
@@ -597,30 +523,27 @@
 })();
 </script>
 <script>
-/* 예고장 배경음악 — 공식 YouTube IFrame Player API
-   · 영상 cqvG7qY78gM (데이비 Davey), 본곡 Scott Buckley - The Black Waltz
-   · 0~15.0초 채널 인트로(Machinimasound - Battle Of Kings) → 건너뛴다
-   · 15.0~16.0초 무음(검은 화면)
-   · 16.05초~ 본곡 시작 (공식 음원 176.52초 + 16.05초 ≈ 영상 길이 192.6초)
-   · 끝나면 0초(인트로)가 아니라 START_SEC부터 다시 재생한다. */
+/* 예고장 배경음악 — 외부 파일·광고 없는 내장 Web Audio 앰비언트 오르골/피아노
+   · 추억 도감 본편과 같은 따뜻한 코드 진행(Fmaj7 → Am7 → B♭maj7 → Cadd9), 0.92초/박
+   · 광고·외부 요청 없음. 누르면 부드럽게 올라오고, 탭을 벗어나면 잠시 멈췄다 돌아오면 이어 흐른다. */
 (function () {
-  var VIDEO_ID = 'cqvG7qY78gM';
-  var START_SEC = 16.05;
-  var VOLUME = 70;
-
   var toggle = document.getElementById('bgmToggle');
   var ico = document.getElementById('bgmIco');
   var label = document.getElementById('bgmLabel');
-  var playerBox = document.getElementById('bgmPlayer');
-  var frame = document.getElementById('bgmFrame');
-  var errBox = document.getElementById('bgmError');
-  if (!toggle || !ico || !label || !playerBox || !frame || !errBox) return;
+  if (!toggle || !ico || !label) return;
 
-  var player = null;
-  var apiLoading = false;
-  var wantPlay = false;
-  var failTimer = null;
-  var apiTimer = null;
+  var BGM_VOLUME = 0.18, BGM_BEAT = 0.92, BGM_BAR = BGM_BEAT * 4;
+  var CHORDS = [
+    { bass: 41, pad: [53, 57, 60, 64], top: [72, 76, 72, 69] },   // Fmaj7
+    { bass: 45, pad: [52, 57, 60, 64], top: [69, 72, 76, 72] },   // Am7
+    { bass: 46, pad: [53, 58, 62, 65], top: [74, 77, 74, 70] },   // B♭maj7
+    { bass: 48, pad: [55, 60, 62, 64], top: [72, 76, 79, 76] }    // Cadd9
+  ];
+  var PATTERNS = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, -1, 2], [0, 2, 3, 1]];
+  var ctx = null, master = null, bus = null, timer = null, hideTimer = null;
+  var playing = false, nextTime = 0, bar = 0;
+
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
   function setUI(on) {
     toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -629,145 +552,164 @@
     label.textContent = on ? '음악 끄기' : '음악 켜기';
   }
 
-  function clearTimers() {
-    if (failTimer) { clearTimeout(failTimer); failTimer = null; }
-    if (apiTimer) { clearTimeout(apiTimer); apiTimer = null; }
-  }
-
-  function showError() {
-    clearTimers();
-    wantPlay = false;
-    try { if (player && typeof player.destroy === 'function') player.destroy(); } catch (e) {}
-    player = null;
-    apiLoading = false;
-    try { frame.innerHTML = ''; } catch (e) {}
-    playerBox.hidden = true;
-    errBox.hidden = false;
-    setUI(false);
-  }
-
-  function playbackStuck() {
-    if (!wantPlay) return;
-    try {
-      if (!player || typeof player.getPlayerState !== 'function') { showError(); return; }
-      var st = player.getPlayerState();
-      var t = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
-      if (st === 3) {                       // 버퍼링: 본곡 위치(START_SEC)까지 넘어왔을 때만 정상
-        if (t >= START_SEC - 0.75) return;
-        showError();
-        return;
+  function impulse(ac) {
+    var len = Math.floor(ac.sampleRate * 2.6), buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch), last = 0;
+      for (var i = 0; i < len; i++) {
+        var x = i / len, env = Math.pow(1 - x, 2.4) * Math.exp(-x * 2.6), w = Math.random() * 2 - 1;
+        last = last * 0.74 + w * 0.26;
+        d[i] = last * env;
       }
-      if (st === 1 || st === -1) {          // 재생 중(1) 또는 광고 재생 중(-1로 보고됨)
-        if (t >= START_SEC - 0.75) return;  // 본곡 재생 확인 → 정상
-        if (t > 0.2) {                      // 광고 등이 흐르는 중 → 끝날 때까지 다시 확인
-          failTimer = setTimeout(playbackStuck, 15000);
-          return;
-        }
-      }
-      showError();
-    } catch (e) { showError(); }
+    }
+    return buf;
   }
-
-  function startPlayback() {
-    if (!player) return;
+  function pad(freq, t, dur) {
+    if (!ctx || !bus) return;
     try {
-      player.setVolume(VOLUME);
-      player.loadVideoById({ videoId: VIDEO_ID, startSeconds: START_SEC });
-      player.playVideo();
-    } catch (e) { showError(); return; }
-    clearTimers();
-    failTimer = setTimeout(playbackStuck, 10000);
-  }
-
-  function onReady(ev) {
-    player = ev.target;
-    try { player.setVolume(VOLUME); } catch (e) {}
-    if (wantPlay) startPlayback();
-  }
-
-  function onStateChange(ev) {
-    var S = (window.YT && window.YT.PlayerState) || { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
-    try {
-      if (ev.data === S.ENDED) {
-        if (wantPlay && player) { player.seekTo(START_SEC, true); player.playVideo(); }
-      } else if (ev.data === S.PLAYING) {
-        clearTimers();
-        var t = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : START_SEC;
-        if (wantPlay && t < START_SEC - 1.2) player.seekTo(START_SEC, true);
-      }
+      var g = ctx.createGain(); g.connect(bus);
+      var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o1.type = 'triangle'; o1.frequency.value = freq;
+      o2.type = 'sine'; o2.frequency.value = freq * 2.002; g2.gain.value = 0.18;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      var hold = t + Math.max(1.4, dur - 0.4), end = t + dur + 1.5;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.072, t + 1.3);
+      g.gain.setValueAtTime(0.072, hold);
+      g.gain.linearRampToValueAtTime(0.0001, end);
+      o1.start(t); o2.start(t); o1.stop(end + 0.08); o2.stop(end + 0.08);
     } catch (e) {}
   }
-
-  function onError() { showError(); }
-
-  function createPlayer() {
-    if (!(window.YT && window.YT.Player)) { showError(); return; }
+  function bassNote(freq, t) {
+    if (!ctx || !bus) return;
     try {
-      playerBox.hidden = !wantPlay;
-      frame.innerHTML = '<div id="ytPlayer"></div>';
-      player = new window.YT.Player(document.getElementById('ytPlayer'), {
-        width: 235,
-        height: 132,
-        videoId: VIDEO_ID,
-        playerVars: {
-          autoplay: 1,
-          controls: 0,
-          disablekb: 1,
-          fs: 0,
-          playsinline: 1,
-          loop: 1,
-          playlist: VIDEO_ID,
-          start: Math.floor(START_SEC),
-          rel: 0,
-          iv_load_policy: 3
-        },
-        events: { onReady: onReady, onStateChange: onStateChange, onError: onError }
-      });
-    } catch (e) { showError(); }
+      var g = ctx.createGain(); g.connect(bus);
+      var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o1.type = 'sine'; o1.frequency.value = freq;
+      o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.16;
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      var stopAt = t + BGM_BAR + 1.0;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.15, t + 0.5);
+      g.gain.setValueAtTime(0.15, t + BGM_BAR - 0.7);
+      g.gain.linearRampToValueAtTime(0.0001, t + BGM_BAR + 0.9);
+      o1.start(t); o2.start(t); o1.stop(stopAt); o2.stop(stopAt);
+    } catch (e) {}
   }
-
-  function ensureApi() {
-    if (window.YT && window.YT.Player) { createPlayer(); return; }
-    if (apiLoading) return;
-    apiLoading = true;
-    window.onYouTubeIframeAPIReady = function () {
-      apiLoading = false;
-      createPlayer();
-      if (wantPlay) apiTimer = setTimeout(playbackStuck, 12000);  // onReady가 끝내 오지 않아도 안내 링크로 전환
-    };
-    apiTimer = setTimeout(function () { if (apiLoading) showError(); }, 9000);
-    var s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
-    s.async = true;
-    s.onerror = function () { showError(); };
-    document.head.appendChild(s);
+  function pluck(freq, t, gain) {
+    if (!ctx || !bus) return;
+    try {
+      var g = ctx.createGain(); g.connect(bus);
+      var o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), o3 = ctx.createOscillator();
+      var g2 = ctx.createGain(), g3 = ctx.createGain();
+      o1.type = 'sine'; o1.frequency.value = freq;
+      o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.16;
+      o3.type = 'sine'; o3.frequency.value = freq * 3.01; g3.gain.value = 0.05;
+      o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+      var stopAt = t + 2.7;
+      o1.start(t); o2.start(t); o3.start(t); o1.stop(stopAt); o2.stop(stopAt); o3.stop(stopAt);
+    } catch (e) {}
   }
-
-  // 상태 확인용 핸들(읽기 전용 용도, UI·동작에는 영향 없음)
-  window.__noticeBgm = {
-    get player() { return player; },
-    get wantPlay() { return wantPlay; },
-    START_SEC: START_SEC,
-    VIDEO_ID: VIDEO_ID
-  };
-  toggle.addEventListener('click', function () {
-    if (wantPlay) {
-      wantPlay = false;
-      clearTimers();
-      setUI(false);
-      try { if (player && typeof player.pauseVideo === 'function') player.pauseVideo(); } catch (e) {}
-      playerBox.hidden = true;
-      return;
+  function scheduleBar(t) {
+    if (!ctx || !bus) return;
+    var chord = CHORDS[bar % CHORDS.length];
+    var pattern = PATTERNS[bar % PATTERNS.length];
+    chord.pad.forEach(function (m, i) { pad(hz(m), t + i * 0.035, BGM_BAR); });
+    bassNote(hz(chord.bass), t);
+    for (var b = 0; b < 4; b++) {
+      var idx = pattern[b];
+      if (idx < 0) continue;
+      pluck(hz(chord.top[idx]), t + b * BGM_BEAT + (b % 2 ? 0.018 : 0), b === 0 ? 0.105 : 0.085);
     }
-    errBox.hidden = true;
-    wantPlay = true;
-    setUI(true);
-    playerBox.hidden = false;
-    clearTimers();
-    apiTimer = setTimeout(playbackStuck, 12000);   // API·임베드가 응답하지 않아도 12초 뒤 안내 링크로 전환
-    if (player) startPlayback();
-    else ensureApi();
+    bar++;
+  }
+  function tick() {
+    if (!ctx || ctx.state !== 'running') return;
+    var now = ctx.currentTime;
+    if (nextTime < now - 0.05) nextTime = now + 0.16;
+    var guard = 0;
+    while (nextTime < now + 0.95 && guard++ < 4) { scheduleBar(nextTime); nextTime += BGM_BAR; }
+  }
+  function setVol(target, sec) {
+    if (!ctx || !master) return;
+    try {
+      var now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+      master.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + Math.max(0.02, sec));
+    } catch (e) {}
+  }
+  function cleanup() {
+    clearInterval(timer); timer = null;
+    clearTimeout(hideTimer); hideTimer = null;
+    var ac = ctx; ctx = null; master = null; bus = null; playing = false;
+    if (ac) { try { ac.close().catch(function () {}); } catch (e) {} }
+  }
+  function start() {
+    if (playing) return true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      var ac = new AC();
+      var m = ac.createGain(); m.gain.value = 0.0001; m.connect(ac.destination);
+      var b = ac.createGain();
+      var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000; lp.Q.value = 0.4;
+      var dry = ac.createGain(); dry.gain.value = 0.82;
+      var wet = ac.createGain(); wet.gain.value = 0.36;
+      var conv = ac.createConvolver(); conv.buffer = impulse(ac);
+      b.connect(lp); lp.connect(dry); dry.connect(m); lp.connect(conv); conv.connect(wet); wet.connect(m);
+      ctx = ac; master = m; bus = b;
+      nextTime = ac.currentTime + 0.16; bar = 0;
+      playing = true;
+      clearInterval(timer); timer = setInterval(tick, 200);
+      var begin = function () { if (ctx !== ac) return; setVol(BGM_VOLUME, 2.2); tick(); };
+      if (ac.state === 'suspended') {
+        ac.resume().then(begin).catch(function () { if (ctx === ac) { cleanup(); setUI(false); } });
+      } else begin();
+      return true;
+    } catch (e) { try { cleanup(); } catch (e2) {} return false; }
+  }
+  function stop() {
+    clearInterval(timer); timer = null;
+    clearTimeout(hideTimer); hideTimer = null;
+    var ac = ctx, m = master;
+    playing = false; ctx = null; master = null; bus = null;
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      if (m) {
+        m.gain.cancelScheduledValues(now);
+        m.gain.setValueAtTime(Math.max(0.0001, m.gain.value), now);
+        m.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+      }
+      setTimeout(function () { try { ac.close(); } catch (e) {} }, 620);
+    } catch (e) { try { ac.close(); } catch (e2) {} }
+  }
+
+  toggle.addEventListener('click', function () {
+    if (playing) { stop(); setUI(false); return; }
+    if (start()) setUI(true);
   });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!ctx || !playing) return;
+    try {
+      if (document.hidden) {
+        setVol(0.0001, 0.25);
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () { try { if (ctx && document.hidden) { var p = ctx.suspend(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} }, 330);
+      } else {
+        clearTimeout(hideTimer);
+        var r = ctx.resume();
+        if (r && r.then) r.then(function () { if (playing) setVol(BGM_VOLUME, 1.2); tick(); }).catch(function () {});
+      }
+    } catch (e) {}
+  });
+  window.addEventListener('pagehide', function () { if (ctx && playing) { setVol(0.0001, 0.2); try { var p = ctx.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } });
+  window.addEventListener('pageshow', function () { if (ctx && playing && !document.hidden) { try { var r = ctx.resume(); if (r && r.then) r.then(function () { setVol(BGM_VOLUME, 1.0); tick(); }).catch(function () {}); } catch (e) {} } });
 })();
 </script>
 </body>
