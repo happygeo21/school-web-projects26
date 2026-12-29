@@ -50,7 +50,10 @@ h1{font-size:18px;margin:0;line-height:1.3}
 /* 멀리서 볼 때 도시를 지역·나라별 개수 배지로 묶는 층 — 라벨·점 위, 조작부·카드 아래 */
 #clusters{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 #clusters:empty{display:none}
-#clusters .cl{position:absolute;left:0;top:0;min-height:38px;padding:0 11px;display:inline-flex;align-items:center;gap:6px;border-radius:19px;border:1px solid rgba(255,255,255,.55);background:rgba(8,18,28,.86);color:#fff;font-size:12.5px;font-weight:800;line-height:1;white-space:nowrap;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%)}
+#clusters .cl{position:absolute;left:0;top:0;min-height:38px;padding:0 11px;display:inline-flex;align-items:center;gap:6px;border-radius:19px;border:1px solid rgba(255,255,255,.55);background:rgba(8,18,28,.86);color:#fff;font-size:12.5px;font-weight:800;line-height:1;white-space:nowrap;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%);touch-action:none}
+/* 지구본이 아주 작을 때: '유럽 121'처럼 짧게 적어 덜 가린다(읽어 주는 이름에는 '곳'이 그대로 남는다) */
+#clusters.mini .cl{min-height:32px;padding:0 9px;gap:5px;font-size:12px}
+#clusters.mini .clU{display:none}
 #clusters .cl:hover{background:rgba(24,54,72,.95)}
 #clusters .cl .clDot{width:8px;height:8px;border-radius:50%;background:#43d6a4;box-shadow:0 0 0 2px rgba(8,18,28,.85);flex:none}
 #clusters .cl.cl-country .clDot{background:#ffc247}

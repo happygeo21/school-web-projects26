@@ -4,7 +4,7 @@ import { createLoader, createModeGate } from './core/loader.mjs';
 import { BASEMAPS, BASEMAP_LAYERS, CREDIT_TEXT, DEM_CREDIT, MAP_STYLE, TOPO_FALLBACK, maxZoomFor } from './core/basemap.mjs';
 import { veil, placeCode, idFromCode, SAFE_BASEMAPS, LAST_STEP, STEP_LABEL } from './core/question.mjs';
 import { assetUrl } from './core/assets.mjs';
-import { createWorld } from './modes/world.mjs';
+import { createWorld, globeZoom, limbGap, spreadBadges } from './modes/world.mjs';
 import { createKorea } from './modes/korea.mjs';
 import { PRESETS, presetById } from './features/presets.mjs';
 import { createLeague } from './features/league.mjs';
@@ -56,11 +56,13 @@ const mapReady = (async () => {
   try { map.setSky(SKY_FLAT); } catch { /* 하늘 표현은 없어도 된다 */ }
   skyMode = 'flat';
   ensureGraticule();
-  map.on('move', () => { placeMarkers(); scheduleLabels(); placePinMarker(); placeClusters(); });
+  map.on('move', () => { placeMarkers(); scheduleLabels(); placePinMarker(); placeClusters(); hideEdgeDots(); syncTerrain(false); });
   map.on('resize', () => { scheduleLabels(); syncClusters(); });
+  /* 배지를 지도 조작 층 안에 두어, 배지 위에서 시작한 끌기·두 손가락 확대·휠도 지도가 그대로 받게 한다 */
+  map.getCanvasContainer().append(clusterBox);
   map.on('rotate', compass);
   map.on('dragstart', () => setRotate(false));
-  map.on('moveend', () => { drawGrid(); drawLabels(); syncClusters(); });
+  map.on('moveend', () => { drawGrid(); drawLabels(); syncClusters(); syncTerrain(true); });
   map.on('click', e => {
     if (pickingCoords && !locked()) {
       clearCoords();
@@ -135,7 +137,7 @@ function ensureGraticule () {
 }
 function syncGraticule () {
   if (!map || !map.getLayer('graticule')) return;
-  const bm = BASEMAPS.find(b => b.id === S.base) || BASEMAPS[0], light = bm.id === 'osm' || bm.id === 'topo';
+  const bm = BASEMAPS.find(b => b.id === S.base) || BASEMAPS[0], light = bm.id === 'osm' || bm.id === 'topo' || bm.id === 'terrain';
   try {
     map.setLayoutProperty('graticule', 'visibility', S.globe && S.graticule ? 'visible' : 'none');
     map.setPaintProperty('graticule', 'line-color', light ? '#1d4d63' : '#eaf6ff');
@@ -161,16 +163,46 @@ function applyGlobe () {
     skyMode = on ? 'globe' : 'flat';
   }
   applyBase();
-  drawLabels(); placeMarkers();
+  drawLabels(); placeMarkers(); placePinMarker(); hideEdgeDots();
+}
+/* 들어갈 때 지구본 지름은 지도 짧은 변의 64~72%. 위쪽 조작부와 아래 카드 사이가 넉넉하면 크게, 좁으면 작게 잡는다 */
+function globeFit (lat) {
+  const { clientWidth: w, clientHeight: h } = $('map'), a = clearArea(), side = Math.min(w, h);
+  const room = 2 * Math.min(h / 2 - a.top, h / 2 - a.bottom);
+  return globeZoom({ diameter: Math.max(side * 0.64, Math.min(side * 0.72, room)), height: h, lat });
+}
+/* 지구본에 들어가기 전 평면 화면(중심·축척·기울기·방향)과 그때 고른 곳 */
+let flatView = null;
+const picked = () => [S.mode, M().st.id, M().st.poi].join('|');
+function enterGlobe () {
+  if (!map || !S.mode) return;
+  let c = map.getCenter(), z = map.getZoom(), pitch = map.getPitch(), bearing = map.getBearing();
+  if (flying) ({ center: c, zoom: z, pitch, bearing } = target());   /* 날아가는 중이면 도착할 화면을 기억한다 */
+  /* 지도 한가운데가 아니라 조작부와 카드 사이에서 실제로 보던 곳을 지구본 가운데로 삼는다 */
+  const a = clearArea(), at = flying ? c : map.unproject([(a.left + $('map').clientWidth - a.right) / 2, (a.top + $('map').clientHeight - a.bottom) / 2]);
+  flatView = { of: picked(), cam: { center: c, zoom: z, pitch, bearing } };
+  /* 처음 화면(세계 전체)을 옮기지 않고 들어가면 주소·'전체' 단추로 열 때와 같은 지구본을 보여 준다 */
+  if (S.mode === 'world' && !M().st.id && wholeAt === seenAt()) return 'all';
+  return window.maplibregl.LngLat.convert(at);
+}
+/* 평면으로 돌아올 때: 지구본에서 돌려 보기만 했으면 보던 중심·축척을 되살리고,
+   배지·확대로 어느 곳에 들어가 있었으면 그 화면에 그대로 머문다 */
+function leaveGlobe (z) {
+  const saved = flatView; flatView = null;
+  if (!map || !S.mode) return;
+  if (z < CLUSTER_MAX_ZOOM) { stopRotate(); map.jumpTo(saved && saved.of === picked() ? saved.cam : target()); afterMove(); }
+  map.setMinZoom(M().minZoom); syncTerrain(true);
 }
 /* 지구본으로 바꾸고 끄는 단추. 측정·위성 비교 중에는 평면만 허용한다 */
 function setGlobe (on, { msg = '', quiet = false } = {}) {
   on = !!on;
   if (on && measure.isActive()) { on = false; if (!quiet) toast('📏 측정 중에는 평면 지도만 쓸 수 있어요.'); }
   if (on && window.SkyviewWayback?.isOpen()) { on = false; if (!quiet) toast('🛰️ 2014년 위성 비교 중에는 평면 지도만 쓸 수 있어요.'); }
-  const changed = S.globe !== on;
+  const changed = S.globe !== on, at = changed && on ? enterGlobe() : null, z = map ? map.getZoom() : 0;
   S.globe = on;
   applyGlobe();
+  if (at) { stopRotate(); map.setMinZoom(0); map.jumpTo(at === 'all' ? target() : { center: at, zoom: globeFit(at.lat), pitch: 0, bearing: 0 }); afterMove(); }
+  else if (changed) leaveGlobe(z);
   syncClusters();
   if (changed) { writeUrl(); if (msg) toast(msg); }
   return changed;
@@ -178,8 +210,10 @@ function setGlobe (on, { msg = '', quiet = false } = {}) {
 /* 평면이 필요한 도구(측정·2014년 위성 비교·두 도시 탐구)로 갈 때 지구본이면 자동으로 되돌린다 */
 function revertFlat (reason) {
   if (!S.globe) return false;
+  const z = map ? map.getZoom() : 0;
   S.globe = false;
   applyGlobe();
+  leaveGlobe(z);
   syncClusters();
   writeUrl();
   toast(reason === 'measure' ? '📏 측정할 때는 좌표 오차를 막기 위해 평면 지도로 바꿨어요.'
@@ -187,12 +221,14 @@ function revertFlat (reason) {
   return true;
 }
 
+/* 휴대폰 가로 화면: 조작부와 카드가 모두 왼쪽에 붙는다 */
+const sideCard = () => innerHeight <= 520 && compact();
 /* 조작부와 카드 사이에서 지도가 실제로 보이는 자리(지도 가장자리에서 잰 여백) */
 function clearArea () {
   const box = $('map').getBoundingClientRect(), card = $('cityCard').getBoundingClientRect();
   /* 위쪽을 덮는 것은 단추 줄만이 아니다. 단원 단추·리그 바까지 든 topDock 아래를 기준으로 맞춘다 */
   const topUi = Math.max($('topDock').getBoundingClientRect().bottom, $('topbar').getBoundingClientRect().bottom);
-  const side = innerHeight <= 520 && compact();
+  const side = sideCard();
   return { top: side ? 20 : topUi - box.top + 24, bottom: side || document.body.classList.contains('wb-on') ? 20 : box.bottom - card.top + 30,
     left: side ? card.right + 14 : 24, right: 78 };
 }
@@ -230,25 +266,42 @@ function target () {
       out.center = centerFor(quiz ? M().spot() : new MercatorCoordinate((sw.x + ne.x) / 2, (sw.y + ne.y) / 2).toLngLat(), out);
     }
     else Object.assign(out, c.fallback || M().home);
+    /* 지구본에서 고른 곳 없이 전체를 볼 때는 화면 크기에 맞는 지구본으로. 필터로 좁혔으면 그 도시들 쪽을 가운데에 둔다 */
+    if (S.globe && S.mode === 'world' && !M().st.id) {
+      const all = M().order().length === M().ids().length, at = all || !b ? M().home.center : b.getCenter();
+      out.center = window.maplibregl.LngLat.convert(at);
+      out.zoom = Math.max(all ? 0 : out.zoom, globeFit(out.center.lat));
+    }
   }
   return out;
 }
-let flying = false;
+let flying = false, wholeAt = '';   /* wholeAt: 전체 보기로 맞춘 직후의 화면. 그 뒤 옮겼는지 견주는 데 쓴다 */
+const seenAt = () => { const c = map.getCenter(); return [c.lng, c.lat, map.getZoom()].map(v => v.toFixed(2)).join(); };
 function fly (instant) {
   if (!map) return;
   const t = target();
   stopRotate();
-  if (instant || reduced()) { map.jumpTo(t); afterMove(); return; }
+  if (instant || reduced()) { map.jumpTo(t); landed(); return; }
   flying = true;
   map.flyTo({ ...t, duration: 900, curve: 1.32 });
-  map.once('moveend', () => { flying = false; afterMove(); });
+  map.once('moveend', () => { flying = false; landed(); });
 }
+function landed () { wholeAt = M().st.id ? '' : seenAt(); afterMove(); }
 function afterMove () { drawLabels(); placeMarkers(); terrainCheck(); syncClusters(); if (S.rotate) startRotate(); }
 
 /* 고도 자료가 깨진 곳에서는 입체 지형을 끈다(기존 세계 지도와 같음) */
 function setTerrain () {
   if (!map) return;
-  map.setTerrain(S.view === '3d' && M().terrain ? { source: 'terrainSource', exaggeration: S.ex } : null);
+  const want = S.view === '3d' && M().terrain;
+  terrainOff = want && globeFar();
+  map.setTerrain(want && !terrainOff ? { source: 'terrainSource', exaggeration: S.ex } : null);
+}
+/* 지구본을 멀리서 볼 때는 입체 지형이 보이지 않으므로 끄고, 가까이 가거나 평면으로 오면 다시 켠다 */
+let terrainOff = false;
+const globeFar = () => S.globe && map.getZoom() < 6;
+function syncTerrain (ended) {
+  if (!map || !S.mode || S.view !== '3d' || !M().terrain) return;
+  if (globeFar() ? !terrainOff : terrainOff && ended) setTerrain();
 }
 function terrainCheck () {
   if (S.view !== '3d' || !M().terrain) return;
@@ -344,10 +397,10 @@ function drawLabels () {
   if (locked()) { $('labels').replaceChildren(); pool.length = 0; Q.labels = 0; return; }
   /* 지구본에서 멀리 볼 때는 개수 배지가 도시 이름을 대신한다 */
   if (S.globe && S.mode === 'world' && map.getZoom() < CLUSTER_MAX_ZOOM) { $('labels').replaceChildren(); pool.length = 0; Q.labels = 0; return; }
-  const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight, { max, list } = M().labels(map.getZoom(), w < 700), placed = [];
+  const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight, { max, list } = M().labels(map.getZoom(), w < 700), placed = [], limb = globeLimb();
   for (const c of list) {
     if (placed.length >= max) break;
-    if (S.globe && globeOccluded(c.lng, c.lat)) continue;   /* 지구본 뒤편 지명은 띄우지 않는다 */
+    if (!inGlobe(limb, c.lng, c.lat, 16)) continue;   /* 지구본 뒤편과 테두리에 걸치는 지명은 띄우지 않는다 */
     const p = map.project([c.lng, c.lat]), wide = c.text.length * 11.4 + 12;
     if (p.x < 0 || p.y < 0 || p.x > w || p.y > h) continue;
     const flip = !c.mid && !c.up && p.x > w - wide - 14, x = c.mid || c.up ? p.x : flip ? p.x - wide / 2 : p.x + wide / 2, y = c.up ? p.y - 14 : p.y;
@@ -374,34 +427,39 @@ function drawMarkers () {
   });
   placeMarkers();
 }
-function placeMarkers () { marks.forEach(([b, at]) => { if (S.globe && globeOccluded(at[0], at[1])) { b.style.display = 'none'; return; } b.style.display = ''; const p = map.project(at); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
-/* 지구본에서 뒤편(가려진 면)인지 확인한다. 평면 지도에서는 항상 false */
-function globeOccluded (lng, lat) {
-  if (!map || !S.globe) return false;
+function placeMarkers () { const limb = globeLimb(); marks.forEach(([b, at]) => { if (!inGlobe(limb, at[0], at[1], 16)) { b.style.display = 'none'; return; } b.style.display = ''; const p = map.project(at); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
+/* 지금 보이는 지구본의 지평선. 화면마다 한 번만 구해 여러 점에 쓴다. 평면 지도에서는 null */
+function globeLimb () {
+  if (!map || !S.globe) return null;
   try {
-    if (map.transform && typeof map.transform.isLocationOccluded === 'function') {
-      return map.transform.isLocationOccluded(new window.maplibregl.LngLat(lng, lat));
-    }
-  } catch { /* 무시 */ }
-  return false;
+    /* 지도 엔진이 뒤편을 잘라 내는 평면: 앞 세 값은 눈이 있는 방향, 넷째 값은 지평선까지 각의 코사인(음수) */
+    const [x, y, z, w] = map.transform.getProjectionDataForCustomLayer(true).clippingPlane, eye = map.transform.cameraToCenterDistance;
+    if (!(-w > 0 && -w < 1)) return null;   /* 아주 가까이 확대하면 엔진이 평면으로 바꿔 그린다 */
+    return { x, y, z, cosH: -w, eye, r: limbGap(1, -w, eye) };
+  } catch { return null; }
+}
+/* 지구본 앞면에 있고 테두리에서 margin(px) 이상 안쪽인지. 평면 지도에서는 항상 true */
+function inGlobe (limb, lng, lat, margin) {
+  if (!limb) return true;
+  const a = lng * Math.PI / 180, b = lat * Math.PI / 180;
+  return limbGap(limb.x * Math.sin(a) * Math.cos(b) + limb.y * Math.sin(b) + limb.z * Math.cos(a) * Math.cos(b), limb.cosH, limb.eye) >= margin;
+}
+const DOT_MARGIN = 8;   /* 도시 점의 반지름과 테두리 선을 합친 크기 */
+function hideEdgeDots () {
+  if (!map || !S.mode || !M().horizon) return;
+  const limb = globeLimb();
+  M().horizon(map, limb && ((lng, lat) => inGlobe(limb, lng, lat, DOT_MARGIN)));
 }
 
 /* ---------------- 세계 지도: 멀리서 보이는 지역·나라 개수 배지 ---------------- */
 const clusterBox = $('clusters');
 let clusterList = [], clusterBtns = [], clusterSig = '';
 function clearClusters () { if (clusterBox.firstChild || clusterList.length) { clusterBox.replaceChildren(); clusterList = []; clusterBtns = []; clusterSig = ''; clusterBox.style.visibility = ''; } }
-/* 지구본 뒤편(가려진 면)과 화면 밖 점은 빼고 화면 좌표를 돌려준다 */
-function clusterPoint (lng, lat, pad = 70) {
-  if (!map) return null;
-  try {
-    if (map.transform && typeof map.transform.isLocationOccluded === 'function') {
-      const ll = new window.maplibregl.LngLat(lng, lat);
-      if (map.transform.isLocationOccluded(ll)) return null;
-    }
-    const p = map.project([lng, lat]), cv = map.getCanvas();
-    if (p.x < -pad || p.y < -pad || p.x > cv.clientWidth + pad || p.y > cv.clientHeight + pad) return null;
-    return p;
-  } catch { return null; }
+/* 지구본 뒤편·테두리와 화면 밖 점은 빼고 화면 좌표를 돌려준다 */
+function clusterPoint (lng, lat, pad = 70, limb = globeLimb()) {
+  if (!map || !inGlobe(limb, lng, lat, 2)) return null;   /* 배지는 묶음의 대표 자리라 작은 지구본에서도 남도록 여백을 적게 둔다 */
+  const p = map.project([lng, lat]), cv = map.getCanvas();
+  return p.x < -pad || p.y < -pad || p.x > cv.clientWidth + pad || p.y > cv.clientHeight + pad ? null : p;
 }
 function clusterSignature (list) {
   return (locked() ? 'v|' : 'n|') + S.base + '|' + list.map(c => c.count + ':' + c.label + ':' + c.kind).join(',');
@@ -413,30 +471,56 @@ function renderClusters (list) {
     b.type = 'button';
     b.append(el('span', 'clDot', ''));
     if (!hide && c.label) b.append(el('span', 'clL', c.label));
-    b.append(el('span', 'clN', c.count + '곳'));
+    const n = el('span', 'clN', String(c.count)); n.append(el('span', 'clU', '곳')); b.append(n);
     b.setAttribute('aria-label', hide ? `도시 ${c.count}곳 묶음 — 눌러서 확대` : `${c.label ? c.label + ' ' : ''}도시 ${c.count}곳 — 눌러서 이 지역 확대`);
-    b.addEventListener('click', () => zoomCluster(c));
+    /* 배지가 지도 층 안에 있으므로 누름이 아래 도시 고르기·두 번 눌러 확대로 이어지지 않게 막는다 */
+    b.addEventListener('click', e => { e.stopPropagation(); zoomCluster(c); });
+    b.addEventListener('dblclick', e => e.stopPropagation());
     clusterBox.append(b);
     return b;
   });
-  clusterList = list;
+  clusterList = list; clusterSize = null;
   placeClusters();
+}
+/* 배지가 놓일 수 있는 자리(지도 왼쪽 위에서 잰 px): 위 조작부와 아래 카드 사이, '다른 자료' 탭 안쪽. 지도 단추 줄은 따로 피한다 */
+let badgeArea = null, clusterSize = null;
+function badgeSafe () {
+  const box = $('map').getBoundingClientRect(), pad = 6, area = { left: pad, top: pad, right: box.width - pad, bottom: box.height - pad, blocks: [] };
+  const rect = e => { const r = e?.getBoundingClientRect(); return r && r.width && r.height ? { left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top } : null; };
+  const dock = rect($('topDock')), card = rect($('cityCard')), btns = rect($('mapBtns')), tab = rect(document.querySelector('happygeo-menu')?.shadowRoot?.querySelector('.open'));
+  if (card && sideCard()) area.left = card.right + pad;
+  else {
+    if (dock) area.top = dock.bottom + pad;
+    if (card && card.top - area.top > 60) area.bottom = card.top - pad;
+  }
+  /* 휴대폰의 왼쪽 탭은 보이는 폭보다 16px 넓게 눌린다(hub/menu.js) */
+  if (tab) { if (tab.left < box.width / 2) area.left = Math.max(area.left, tab.right + 16 + 2); else area.right = Math.min(area.right, tab.left - pad); }
+  if (btns) area.blocks.push({ left: btns.left - pad, top: btns.top - pad, right: box.width, bottom: btns.bottom + pad });
+  return area;
 }
 function placeClusters () {
   if (!clusterList.length || !map) return;
   if (map.getZoom() >= CLUSTER_MAX_ZOOM) { clusterBox.style.visibility = 'hidden'; return; }
   clusterBox.style.visibility = '';
+  const limb = globeLimb(), mini = !!limb && limb.r < 120, area = badgeArea ||= badgeSafe(), show = [];
+  if (clusterBox.classList.contains('mini') !== mini) { clusterBox.classList.toggle('mini', mini); clusterSize = null; }
+  if (!clusterSize) { clusterBtns.forEach(b => { b.hidden = false; }); clusterSize = clusterBtns.map(b => ({ w: b.offsetWidth, h: b.offsetHeight })); }
   clusterList.forEach((c, i) => {
-    const b = clusterBtns[i]; if (!b) return;
-    const p = clusterPoint(c.lng, c.lat, 0);
-    if (!p) { b.hidden = true; return; }
-    b.hidden = false;
-    b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`;
+    /* 묶음의 가운데가 조작부·카드 뒤로 깊이 들어가면 배지를 억지로 끌어오지 않는다 */
+    const p = clusterPoint(c.lng, c.lat, 0, limb), far = 24;
+    const on = p && p.x > area.left - far && p.x < area.right + far && p.y > area.top - far && p.y < area.bottom + far;
+    clusterBtns[i].hidden = !on;
+    if (on) show.push({ b: clusterBtns[i], x: p.x, y: p.y, ...clusterSize[i] });
   });
-}function syncClusters () {
+  spreadBadges(show, area).forEach((p, i) => { show[i].b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; });
+}
+function syncClusters () {
   if (!map || !S.globe || S.mode !== 'world' || !M().clusters) { clearClusters(); return; }
-  const z = map.getZoom();
-  const list = z >= CLUSTER_MAX_ZOOM ? [] : M().clusters(([lng, lat]) => clusterPoint(lng, lat), { zoom: z, threshold: (compact() ? 56 : 66) + Math.max(0, 3.8 - z) * 70 });
+  const z = map.getZoom(), limb = globeLimb();
+  /* 지구본이 통째로 보이는 동안에는 큰 화면에서도 대륙 배지로 둔다 */
+  const whole = limb && limb.r * 2 < Math.min($('map').clientWidth, $('map').clientHeight) * 0.8;
+  badgeArea = null;
+  const list = z >= CLUSTER_MAX_ZOOM ? [] : M().clusters(([lng, lat]) => clusterPoint(lng, lat, 70, limb), { zoom: whole ? Math.min(z, 2) : z, threshold: (compact() ? 56 : 66) + Math.max(0, 3.8 - z) * 70 });
   const sig = clusterSignature(list);
   if (sig !== clusterSig) { clusterSig = sig; renderClusters(list); }
   else { clusterList = list; placeClusters(); }
@@ -691,6 +775,7 @@ function renderPin () {
 }
 function placePinMarker () {
   const mk = $('pinMarker'); if (!mk || mk.hidden || !map || !S.pin) return;
+  mk.style.visibility = inGlobe(globeLimb(), S.pin.lng, S.pin.lat, DOT_MARGIN) ? '' : 'hidden';   /* 지구본 뒤편 핀은 비치지 않게 */
   const p = map.project([S.pin.lng, S.pin.lat]);
   mk.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-90%)`;
 }
@@ -968,7 +1053,7 @@ function renderAll () {
 function leave () {
   if (!S.mode) return;
   clearWayback(); clearClusters();
-  if (map) { const c = map.getCenter(); M().st.cam = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }; M().unmount(map); document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove()); }
+  if (map) { const c = map.getCenter(); M().st.cam = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }; M().st.camGlobe = S.globe; M().unmount(map); document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove()); }
 }
 function open (mode, { req = null, push = false } = {}) {
   const m = mods[mode], kind = mode === 'world' ? '세계' : '한국';
@@ -988,9 +1073,9 @@ function open (mode, { req = null, push = false } = {}) {
     renderAll();
     if (map) {
       if (req && req.pin) { map.jumpTo({ center: [req.pin.lng, req.pin.lat], zoom: req.pin.zoom }); drawLabels(); placeMarkers(); syncClusters(); }
-      else if (!req && m.st.cam) { map.jumpTo(m.st.cam); drawLabels(); syncClusters(); }
+      else if (!req && m.st.cam && m.st.camGlobe === S.globe) { map.jumpTo(m.st.cam); drawLabels(); syncClusters(); }
       else fly(true);
-      if (moved) map.setMinZoom(m.minZoom);
+      if (moved || req) map.setMinZoom(S.globe ? 0 : m.minZoom);
       measure.raise();
     } else document.body.classList.add('no-map');
     renderPin(); placePinMarker();
@@ -1006,7 +1091,7 @@ function open (mode, { req = null, push = false } = {}) {
 function applyRequest (m, req) {
   S.q = !!req.q; S.step = 0; S.prevBase = ''; S.base = req.base || 'sat'; S.view = req.view || '2d';
   /* 2014년 위성 비교(wb)가 있으면 평면 지도만 쓴다. 지구본 주소와 섞여 와도 평면으로 연다 */
-  S.globe = !!req.globe && req.wb === null;
+  S.globe = !!req.globe && req.wb === null; flatView = null;
   if (S.preset) { S.preset = null; S.presetPrev = null; renderPresetBar(); }
   S.pin = req.pin ? { ...req.pin, memo: req.memo || '', tag: req.tag || '' } : null;
   S.pinMode = false;
@@ -1125,6 +1210,7 @@ function layoutTop () {
   const wb = $('wbPanel');
   r.setProperty('--wb-h', (wb && !wb.hidden && compact() ? Math.round(wb.getBoundingClientRect().height + 8) : 0) + 'px');
   r.setProperty('--map-btns-h', Math.round($('mapBtns').getBoundingClientRect().height) + 'px');
+  badgeArea = null; placeClusters();
 }
 const fit = () => {
   const r = document.documentElement.style;
@@ -1156,7 +1242,7 @@ on('coordPick', () => {
 });
 on('latGrid', drawGrid, 'change');
 on('lngGrid', drawGrid, 'change');
-on('globeBtn', () => setGlobe(!S.globe, { msg: S.globe ? '🌐 지구본으로 바꿨어요.' : '🗺️ 평면 지도로 돌아왔어요.' }));
+on('globeBtn', () => setGlobe(!S.globe, { msg: S.globe ? '🗺️ 평면 지도로 돌아왔어요.' : '🌐 지구본으로 바꿨어요.' }));
 on('graticuleBtn', () => { S.graticule = !S.graticule; $('graticuleBtn').setAttribute('aria-pressed', String(S.graticule)); syncGraticule(); toast(S.graticule ? '🧭 위선·경선 격자를 켰어요.' : '🧭 위선·경선 격자를 껐어요.'); });
 on('measureLineBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); revertFlat('measure'); measure.start('line'); });
 on('measurePolyBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); revertFlat('measure'); measure.start('polygon'); });

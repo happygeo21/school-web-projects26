@@ -455,6 +455,8 @@ const ONLY = process.env.SKYVIEW_ONLY ? new RegExp(process.env.SKYVIEW_ONLY) : n
     await p.selectOption('#baseSelect', 'osm'); await p.waitForTimeout(250);
     g = await gr(); assert.equal(g.vis, 'visible', '배경지도 전환에도 격자 유지'); assert.equal(g.color, '#1d4d63', '밝은 지도에서는 어두운 격자');
     assert.equal(await p.evaluate(() => __skyview.map.getProjection().type), 'globe');
+    await p.selectOption('#baseSelect', 'terrain'); await p.waitForTimeout(250);
+    g = await gr(); assert.equal(g.vis, 'visible'); assert.equal(g.color, '#1d4d63', '라벨 없는 지형도도 밝은 지도');
     await p.selectOption('#baseSelect', 'sat'); await p.waitForTimeout(250);
     g = await gr(); assert.equal(g.color, '#eaf6ff');
   });
@@ -526,6 +528,124 @@ const ONLY = process.env.SKYVIEW_ONLY ? new RegExp(process.env.SKYVIEW_ONLY) : n
     assert.match(c.url(), /compare\.html/);
     await c.goBack(); await ready(c, 'world'); await globeOff(c);
     assert.equal(await c.evaluate(() => __skyview.get().globe), false); assert.doesNotMatch(await hash(c), /globe=1/);
+  });
+
+  /* 화면에 그려진 지구본을 앱의 계산과 따로 잰다: 가운데 경선을 따라 보이는 점이 위아래로 어디까지 가는지 */
+  const disc = p => p.evaluate(() => {
+    const m = __skyview.map, cv = m.getCanvas(), c = m.getCenter(), o = m.project(c); let r = 0;
+    for (let a = 0; a < 90; a += 0.1) { let lat = c.lat - Math.sign(c.lat || 1) * a; const at = new maplibregl.LngLat(c.lng, lat); if (m.transform.isLocationOccluded(at)) break; r = Math.abs(m.project(at).y - o.y); }
+    return { r, x: o.x, y: o.y, share: 2 * r / Math.min(cv.clientWidth, cv.clientHeight) };
+  });
+  const cam = p => p.evaluate(() => { const m = __skyview.map, c = m.getCenter(); return [c.lng, c.lat, m.getZoom(), m.getPitch(), m.getBearing()]; });
+  const near = (a, b, msg) => a.forEach((v, i) => assert(Math.abs(v - b[i]) < 0.001, `${msg}: ${a} ≠ ${b}`));
+  const settle = async p => { await p.waitForFunction(() => !__skyview.map.isMoving(), null, { timeout: 12000 }); await p.waitForTimeout(200); };
+
+  for (const [w, h] of [[1280, 720], [1920, 1080], [390, 844]]) await check(`지구본 ${w}×${h}: 들어가면 화면의 60~75%를 채우고, 평면으로 돌아오면 보던 중심·축척 그대로`, async o => {
+    const p = await o(APP, { size: [w, h], touch: w <= 900 });
+    for (const u of w === 1280 ? ['mode=world', 'city=paris&view=3d', 'r=12760'] : ['mode=world']) {
+      await p.evaluate(u => { location.hash = u; }, u); await ready(p, u[0] === 'r' ? 'korea' : 'world'); if (u[0] === 'r') await bounds(p); await p.waitForTimeout(300); await settle(p);
+      const flat = await cam(p);
+      await p.click('#globeBtn'); await globeOn(p); await settle(p);
+      const d = await disc(p); assert(d.share >= 0.6 && d.share <= 0.75, `${u} 화면 비중 ${d.share.toFixed(2)}`);
+      assert.match(await p.textContent('#toast'), /지구본으로 바꿨어요/); await shot(p, `globe-${w}-${u.replace(/\W/g, '')}`);
+      await p.evaluate(() => __skyview.map.jumpTo({ center: [-60, -10] })); await settle(p);   /* 돌려 보다가 */
+      await p.click('#globeBtn'); await globeOff(p); await settle(p);
+      near(await cam(p), flat, u + ' 평면 복귀');
+      if (u.includes('3d')) assert(await p.evaluate(() => !!__skyview.map.getTerrain()), '입체 지형도 되살아난다');
+      assert.match(await p.textContent('#toast'), /평면 지도로 돌아왔어요/);
+    }
+    if (w !== 1280) return;
+    /* 주소로 바로 열거나 '전체'를 눌러도 같은 크기 */
+    await p.evaluate(() => { location.hash = 'mode=world&globe=1'; }); await ready(p, 'world'); await globeOn(p); await p.waitForTimeout(300); await settle(p);
+    let s = (await disc(p)).share; assert(s >= 0.6 && s <= 0.75, '주소로 열기 ' + s);
+    await p.evaluate(() => __skyview.map.jumpTo({ zoom: 0 })); await p.click('#homeBtn'); await settle(p);
+    s = (await disc(p)).share; assert(s >= 0.6 && s <= 0.75, '전체 ' + s);
+  });
+
+  await check('지구본: 다른 곳으로 들어간 뒤 평면으로 바꾸면 그곳에 머문다(측정 시작 포함)', async o => {
+    const p = await o(APP); await ready(p, 'world'); await p.click('#homeBtn'); await settle(p); const home = await cam(p);
+    await p.click('#globeBtn'); await globeOn(p); await settle(p);
+    await p.locator('#clusters .cl:not([hidden])').first().click(); await p.waitForFunction(() => __skyview.map.getZoom() > 3.4, null, { timeout: 12000 }); await settle(p);
+    const there = await cam(p); await p.click('#globeBtn'); await globeOff(p); await settle(p);
+    near(await cam(p), there, '확대한 곳 유지');
+    await p.click('#homeBtn'); await settle(p); near(await cam(p), home, '전체');
+    await p.click('#globeBtn'); await globeOn(p); await settle(p);
+    await p.click('#toolsBtn'); await p.click('#tab-measure'); await p.click('#measureLineBtn'); await globeOff(p); await settle(p);
+    near(await cam(p), home, '측정 시작 뒤에도 보던 중심·축척');
+  });
+
+  for (const [w, h] of [[390, 844], [844, 390], [1280, 720], [1920, 1080]]) await check(`지구본 ${w}×${h}: 배지끼리·조작부와 겹치지 않고 멀리서는 짧게 적는다`, async o => {
+    const p = await o(APP, { size: [w, h], touch: w <= 900 }); await ready(p, 'world'); await p.click('#globeBtn'); await globeOn(p); await settle(p);
+    const sweep = views => p.evaluate(views => {
+      const rect = e => { const r = e && e.getBoundingClientRect(); return r && r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
+      const hit = (a, b) => a.l < b.r - 0.5 && a.r > b.l + 0.5 && a.t < b.b - 0.5 && a.b > b.t + 0.5, bad = [], far = []; let seen = 0;
+      for (const v of views) {
+        __skyview.map.jumpTo(v); const at = JSON.stringify(v) + ' ';
+        const list = [...document.querySelectorAll('#clusters .cl:not([hidden])')].map(b => ({ s: b.innerText.replace(/\s+/g, ' ').trim(), aria: b.getAttribute('aria-label'), ...rect(b) })); seen += list.length;
+        const tab = rect(document.querySelector('happygeo-menu').shadowRoot.querySelector('.open')); if (tab && innerWidth < 760) tab.r += 16;   /* 탭의 보이지 않는 터치 여백 */
+        const ui = { tab, card: rect(document.getElementById('cityCard')), btns: rect(document.getElementById('mapBtns')), dock: rect(document.getElementById('topDock')), head: rect(document.getElementById('head')) }, stage = rect(document.getElementById('stage'));
+        list.forEach((a, i) => { list.slice(i + 1).forEach(b => { if (hit(a, b)) bad.push(at + a.s + '×' + b.s); });
+          for (const k in ui) if (ui[k] && hit(a, ui[k])) bad.push(at + a.s + '×' + k);
+          if (a.l < stage.l || a.r > stage.r) bad.push(at + a.s + ' 화면 밖'); });
+        if (v.zoom === 0) far.push(...list.map(b => [b.s, b.aria]));
+      }
+      return { seen, bad: bad.slice(0, 6), n: bad.length, far };
+    }, views);
+    const first = await p.evaluate(() => [...document.querySelectorAll('#clusters .cl:not([hidden])')].map(b => b.textContent).join()); for (const n of ['유럽', '아프리카', '아시아']) assert(first.includes(n), `처음 지구본에 ${n} / ${first}`);
+    const views = [{}]; for (const zoom of [0, 0.6, 1.2, 1.9, 2.6]) for (let lng = -180; lng < 180; lng += 30) for (const lat of [18, -20]) views.push({ center: [lng, lat], zoom });
+    const r = await sweep(views); assert(r.seen > 100, '배지 ' + r.seen); assert.deepEqual(r.bad, [], '겹침 ' + r.n + '건');
+    for (const [t, aria] of r.far) { assert.match(t, /^\S+ ?\d+$/, '멀리서는 짧은 표시: ' + t); assert.match(aria, /\d+곳/); }
+    await p.evaluate(() => __skyview.map.jumpTo({ center: [22, 18], zoom: 0 })); await p.waitForTimeout(300);
+    const far = (await sweep([{ center: [22, 18], zoom: 0 }])).far.map(b => b[0]); for (const n of ['유럽', '아프리카', '아시아']) assert(far.some(t => t.startsWith(n)), n + ' / ' + far); await shot(p, `globe-far-${w}`);
+  });
+
+  await check('지구본: 배지 위에서 끌어도 돌아가고, 끈 뒤에 확대되지 않는다(마우스·터치)', async o => {
+    for (const touch of [false, true]) {
+      const p = await o(APP, { size: touch ? [390, 844] : [1280, 800], touch }); await ready(p, 'world'); await p.click('#globeBtn'); await globeOn(p); await settle(p);
+      const b = await p.locator('#clusters .cl:not([hidden])').first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, before = await cam(p);
+      assert(await p.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#clusters .cl'), [x, y]), '배지 위에서 시작');
+      if (touch) {
+        const c = await p.context().newCDPSession(p), send = (type, dx) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y }] });
+        await send('touchStart', 0); for (let i = 1; i <= 8; i++) { await send('touchMove', -10 * i); await p.waitForTimeout(30); } await p.waitForTimeout(150); await send('touchEnd');
+      } else { await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(x - 10 * i, y); await p.waitForTimeout(30); } await p.waitForTimeout(150); await p.mouse.up(); }
+      await p.waitForTimeout(500); await settle(p); const after = await cam(p);
+      assert(Math.abs(after[0] - before[0]) > 8, `${touch ? '터치' : '마우스'} 끌기로 회전 ${before[0]} → ${after[0]}`);
+      assert((await disc(p)).share < 0.8, '끌기가 배지 확대로 이어지지 않음');
+      const tap = p.locator('#clusters .cl:not([hidden])').first(); if (touch) await tap.tap(); else await tap.click();
+      await p.waitForFunction(() => __skyview.map.getZoom() > 3.4, null, { timeout: 12000 });
+      assert.equal(await name(p), '🌍 세계 지도', '배지를 눌러도 아래 도시가 골라지지 않는다');
+    }
+  });
+
+  await check('지구본: 테두리에 걸친 점·이름·핀은 숨기고 평면에서는 모두 되살린다', async o => {
+    const p = await o(APP + '#pin=37.5665,126.978,4&memo=' + encodeURIComponent('서울'), { size: [1920, 1080] }); await ready(p, 'world'); await p.click('#globeBtn'); await globeOn(p); await settle(p);
+    const dots = () => p.evaluate(() => { const m = __skyview.map; return DATA.items.map(c => { const q = m.project([c.lng, c.lat]); return { id: c.id, x: q.x, y: q.y, off: !!m.getFeatureState({ source: 'cities', id: c.id }).edge, behind: m.transform.isLocationOccluded(new maplibregl.LngLat(c.lng, c.lat)) }; }); });
+    let cut = 0;
+    for (const [lng, lat] of [[0, 10], [100, 20], [-90, 0], [10, 60]]) {
+      await p.evaluate(at => __skyview.map.jumpTo({ center: at }), [lng, lat]); await p.waitForTimeout(120);
+      const d = await disc(p);
+      for (const c of await dots()) {
+        const inside = d.r - Math.hypot(c.x - d.x, c.y - d.y);
+        if (c.behind || inside < 6) { assert(c.off, `${c.id} 테두리까지 ${inside.toFixed(1)}px인데 보임`); if (!c.behind) cut++; }
+        else if (inside > 11) assert(!c.off, `${c.id} 테두리까지 ${inside.toFixed(1)}px인데 숨김`);
+      }
+    }
+    assert(cut > 5, '테두리에 걸친 점 표본 ' + cut);
+    assert.equal(await p.evaluate(() => JSON.stringify(__skyview.map.getPaintProperty('city-r1', 'circle-opacity')).includes('edge')), true, '숨김 상태가 점 그리기에 쓰인다');
+    /* 뒤편 핀은 비치지 않고, 앞으로 돌리면 다시 보인다 */
+    const pin = () => p.evaluate(() => getComputedStyle(document.getElementById('pinMarker')).visibility);
+    await p.evaluate(() => __skyview.map.jumpTo({ center: [-53, -37] })); await p.waitForTimeout(150); assert.equal(await pin(), 'hidden', '뒤편 핀');
+    await p.evaluate(() => __skyview.map.jumpTo({ center: [127, 37] })); await p.waitForTimeout(150); assert.equal(await pin(), 'visible', '앞면 핀');
+    /* 도시 이름은 배지가 사라지는 축척에서 확인한다 */
+    let names = 0;
+    for (const [lng, lat] of [[-10, 0], [60, 10]]) {
+      await p.evaluate(at => __skyview.map.jumpTo({ center: at, zoom: 3.42 }), [lng, lat]); await p.waitForTimeout(250);
+      const d = await disc(p), box = await p.evaluate(() => { const s = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll('#labels button:not([hidden])')].map(b => { const c = DATA.items.find(x => x.id === b.dataset.id), q = __skyview.map.project([c.lng, c.lat]); return [b.textContent, q.x, q.y]; }); });
+      for (const [t, x, y] of box) { names++; assert(d.r - Math.hypot(x - d.x, y - d.y) > 12, t + ' 이름이 테두리에 걸침'); }
+    }
+    assert(names > 10, '이름 표본 ' + names);
+    await p.click('#globeBtn'); await globeOff(p); await settle(p); assert.equal((await dots()).filter(c => c.off).length, 0, '평면에서는 숨긴 점 0');
+    assert.equal(await pin(), 'visible');
   });
 
   for (const [w, h] of [[390, 844], [1280, 800], [1920, 1080]]) await check(`지구본 ${w}×${h}: 가로 넘침 0, 콘솔·페이지 오류 0`, async o => {

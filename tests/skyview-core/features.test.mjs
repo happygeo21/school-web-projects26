@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { haversine, pathLength, polygonArea, polygonPerimeter, formatDistance, formatArea, measureResult } from '../../skyview/core/measure.mjs';
 import { route, buildHash, parsePin, KNOWN_KEYS } from '../../skyview/core/url.mjs';
 import { veil, MASK } from '../../skyview/core/question.mjs';
-import { worldCard, worldClusters } from '../../skyview/modes/world.mjs';
+import { worldCard, worldClusters, globeZoom, limbGap, spreadBadges } from '../../skyview/modes/world.mjs';
 import { koreaCard } from '../../skyview/modes/korea.mjs';
 import { PRESETS, presetById } from '../../skyview/features/presets.mjs';
 import { listChangeSpots, PRESET_SPOTS } from '../../skyview/features/compare-spots.mjs';
@@ -224,4 +224,42 @@ test('세계 배지: 멀리서는 대륙별 개수, 가까이서는 나라·지�
   assert.equal(half.length, 1); assert.equal(half[0].count, 3);
   assert.deepEqual(worldClusters([], { countries, continentName: names, project: screen, zoom: 3 }), []);
   assert.deepEqual(worldClusters(near.slice(0, 1), { countries, continentName: names, project: screen, zoom: 3 }), []);
+});
+
+test('지구본 크기: 정한 지름이 되는 축척을 화면 높이·위도와 상관없이 되짚는다', () => {
+  /* 축척 → 화면 지름을 거꾸로 셈해 확인한다(시야각 36.87°라 눈높이는 화면 높이의 1.5배) */
+  const shown = (zoom, height, lat) => { const R = 512 * 2 ** zoom / (2 * Math.PI) / Math.cos(lat * Math.PI / 180), D = height * 1.5; return 2 * D * R / Math.sqrt(D * D + 2 * D * R); };
+  for (const [diameter, height] of [[461, 720], [691, 1080], [281, 844], [160, 390]]) for (const lat of [0, 11, -33, 48.9, 64])
+    assert(Math.abs(shown(globeZoom({ diameter, height, lat }), height, lat) - diameter) < 0.01, [diameter, height, lat].join());
+});
+
+test('지평선 여백: 한가운데는 반지름만큼, 테두리는 0, 뒤편은 음수', () => {
+  const horizon = Math.cos(70 * Math.PI / 180), focal = 1080, at = deg => limbGap(Math.cos(deg * Math.PI / 180), horizon, focal);
+  assert(Math.abs(at(0) - focal * Math.tan(20 * Math.PI / 180)) < 1e-6, '가운데 = 화면 반지름');
+  assert(Math.abs(at(70)) < 1e-6, '테두리');
+  assert(at(71) < 0 && at(120) < 0 && at(180) < 0, '뒤편');
+  for (let d = 5; d <= 70; d += 5) assert(at(d) < at(d - 5), '테두리로 갈수록 줄어든다 ' + d);
+});
+
+test('배지 자리: 겹치지 않게 밀고, 안전 여백 안에 두고, 떨어져 있으면 그대로 둔다', () => {
+  const clash = (list, at, gap) => { for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++)
+    if (Math.abs(at[i].x - at[j].x) < (list[i].w + list[j].w) / 2 + gap - 0.5 && Math.abs(at[i].y - at[j].y) < (list[i].h + list[j].h) / 2 + gap - 0.5) return [i, j]; return null; };
+  const far = [{ x: 100, y: 100, w: 110, h: 38 }, { x: 300, y: 260, w: 110, h: 38 }], wide = { left: 0, top: 0, right: 800, bottom: 600 };
+  assert.deepEqual(spreadBadges(far, wide), [{ x: 100, y: 100 }, { x: 300, y: 260 }], '겹치지 않으면 제자리');
+  /* 똑같은 자리에 겹쳐도 갈라지고, 위아래 순서는 바뀌지 않는다 */
+  const same = spreadBadges([{ x: 200, y: 200, w: 110, h: 38 }, { x: 200, y: 200, w: 110, h: 38 }], wide);
+  assert.equal(clash([{ w: 110, h: 38 }, { w: 110, h: 38 }], same, 6), null);
+  const pair = spreadBadges([{ x: 200, y: 210, w: 110, h: 38 }, { x: 210, y: 190, w: 110, h: 38 }], wide); assert(pair[1].y < pair[0].y);
+  /* 휴대폰(왼쪽 '다른 자료' 탭·오른쪽 지도 단추)과 넓은 화면에서, 뭉친 대륙 6개를 여러 배치로 */
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const block = { left: 324, top: 418, right: 390, bottom: 624 };
+  for (let n = 0; n < 400; n++) {
+    const phone = n % 2 === 0, area = phone ? { left: 46, top: 219, right: 384, bottom: 651, blocks: [block] } : { left: 8, top: 112, right: 890, bottom: 496 };
+    const cx = phone ? 195 : 462, cy = phone ? 422 : 360, list = Array.from({ length: 6 }, () => ({ x: cx + (rnd() - 0.5) * 170, y: cy + (rnd() - 0.5) * 170, w: 74 + rnd() * 60, h: 38 }));
+    const at = spreadBadges(list, area);
+    assert.equal(clash(list, at, 6), null, `배치 ${n} 겹침`);
+    at.forEach((p, i) => { const b = list[i], L = p.x - b.w / 2, R = p.x + b.w / 2, T = p.y - b.h / 2, B = p.y + b.h / 2;
+      assert(L >= area.left - 0.5 && R <= area.right + 0.5 && T >= area.top - 0.5 && B <= area.bottom + 0.5, `배치 ${n} 안전 여백 밖`);
+      if (phone) assert(!(L < block.right - 0.5 && R > block.left + 0.5 && T < block.bottom - 0.5 && B > block.top + 0.5), `배치 ${n} 지도 단추와 겹침`); });
+  }
 });
