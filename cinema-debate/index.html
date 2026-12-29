@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; img-src 'self' data: https://i.ytimg.com; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="영화·드라마 장면과 2026년 일상·시사로 여는 고등학교 찬반 토론 모음. 뽑기, 수업 타이머, A4 활동지를 갖췄습니다.">
+<title>오늘의 한 장면 · 토론 노트</title>
+<script>(function(){var t=null;try{t=(JSON.parse(localStorage.getItem('cinema-debate:v1'))||{}).theme}catch(e){}
+document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#list">토론 목록으로 건너뛰기</a>
+<header class="mast wrap">
+ <div class="mast-top"><a class="home" href="../">행복해지리 허브</a><button class="icon-btn" id="theme" type="button"></button></div>
+ <h1>오늘의 한 장면 · 토론 노트</h1>
+ <p class="sub">영화·드라마부터 2026 일상·시사까지</p>
+</header>
+<noscript><p class="wrap notice">자바스크립트를 켜야 토론 카드를 볼 수 있습니다.</p></noscript>
+
+<main>
+ <section class="wrap hero" id="hero" aria-label="지금 고른 토론">
+  <div class="frame" id="frame">
+   <div class="bar bar-top"><p id="h-title"></p><p id="h-meta"></p></div>
+   <div class="shot" id="h-shot"></div>
+   <div class="bar bar-bottom"><p id="h-motion"></p></div>
+   <i class="shut shut-a"></i><i class="shut shut-b"></i>
+  </div>
+  <div class="hero-act">
+   <button class="btn primary big" id="draw" type="button"><span aria-hidden="true">🎲</span> 오늘의 토론 1개 뽑기</button>
+   <button class="btn" id="h-open" type="button"></button>
+   <button class="btn" id="h-print" type="button"></button>
+  </div>
+  <p class="scope"><span id="scope"></span><a href="#list">범위 바꾸기</a></p>
+  <p class="vh" id="live" role="status"></p>
+ </section>
+
+ <div class="tabbar"><div class="wrap tabrow">
+  <div class="tabs" role="tablist" aria-label="토론 종류">
+   <button role="tab" id="tab-film" aria-controls="list" type="button"><span aria-hidden="true">🎬</span> 영화·드라마 <span class="long">토론 </span><b id="n-film"></b></button>
+   <button role="tab" id="tab-issue" aria-controls="list" type="button"><span aria-hidden="true">💬</span> 2026 일상·시사 <span class="long">찬반 토론 </span><b id="n-issue"></b></button>
+  </div>
+ </div></div>
+
+ <section class="wrap panel" id="list" role="tabpanel" tabindex="-1">
+  <form class="filters" id="filters">
+   <fieldset><legend>주제</legend><div class="chips" id="f-cat"></div></fieldset>
+   <fieldset><legend>수업 시간</legend><div class="chips" id="f-time"></div></fieldset>
+   <fieldset><legend class="vh">내 표시</legend><div class="chips">
+    <label class="chip"><input type="checkbox" id="f-fav"><span>즐겨찾기만</span></label>
+    <label class="chip"><input type="checkbox" id="f-todo"><span>수업 안 한 주제만</span></label></div></fieldset>
+  </form>
+  <div class="count"><p id="count" role="status"></p><button class="pick" id="pics" type="button"></button><div class="count-act"><button class="btn" id="draw2" type="button"><span aria-hidden="true">🎲</span> 이 중에서 뽑기</button><button class="btn" id="add" type="button"></button></div></div>
+  <p class="notice" id="nosave" hidden>이 브라우저는 저장을 막아 두었습니다. 즐겨찾기와 직접 추가한 주제는 창을 닫으면 사라집니다.</p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden><p>고른 조건에 맞는 토론이 없습니다.</p><button class="btn" id="reset" type="button">조건 모두 풀기</button></div>
+ </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+ <p>영화 포스터와 스틸은 이 사이트에 저장하지 않습니다. 썸네일은 공식 영상의 그림을 유튜브 서버에서 바로 불러오고, 일러스트로 바꾸면 유튜브에 접속하지 않습니다.</p>
+ <p>영상은 유튜브에서 새 창으로 열립니다. 수업 전에 교사가 먼저 보고 장면을 골라 주세요.</p>
+ <p>일상·시사 카드의 '지금 상황'은 2026년 12월에 확인한 내용입니다. 제도는 바뀔 수 있으니 카드의 근거 자료를 다시 확인해 주세요.</p>
+ <p>즐겨찾기, 수업 완료, 직접 추가한 주제는 이 브라우저에만 저장되고 밖으로 보내지 않습니다.</p>
+ <p><a href="../">행복해지리 허브</a> <a href="../lesson-media-board/">수업 영상 보드</a> <a href="../homeroom-discussion-cards-gpt/">담임 토론 카드</a></p>
+ <p class="lic">글꼴 Hahmlet(SIL OFL 1.1), 아이콘 Phosphor Icons(MIT)</p>
+</div></footer>
+
+<dialog class="room" id="room" aria-labelledby="r-motion">
+ <div class="room-top"><p id="r-title"></p><button class="btn" id="r-close" type="button">닫기</button></div>
+ <div class="room-body">
+  <h2 id="r-motion"></h2>
+  <p class="room-scene" id="r-scene"></p>
+  <div class="room-links" id="r-links"></div>
+  <section class="timer" id="timer" aria-label="수업 타이머">
+   <div class="t-modes" role="radiogroup" aria-label="타이머 종류">
+    <label class="chip"><input type="radio" name="tmode" value="15"><span>15분</span></label>
+    <label class="chip"><input type="radio" name="tmode" value="45"><span>45분</span></label></div>
+   <p class="t-now" id="t-now"></p>
+   <p class="t-clock" id="t-clock" role="timer"></p>
+   <p class="t-tip" id="t-tip"></p>
+   <ol class="t-track" id="t-track"></ol>
+   <div class="t-act"><button class="btn primary" id="t-run" type="button"></button><button class="btn" id="t-next" type="button"></button><button class="btn" id="t-reset" type="button"></button></div>
+   <p class="vh" id="t-live" role="status"></p>
+  </section>
+  <div id="r-folds"></div>
+  <div class="room-act" id="r-act"></div>
+ </div>
+</dialog>
+
+<dialog class="sheetform" id="addbox" aria-labelledby="a-h">
+ <form id="aform" method="dialog" novalidate>
+  <div class="a-top"><h2 id="a-h">직접 주제 추가</h2><button class="btn" id="a-close" type="button">닫기</button></div>
+  <p class="notice">이 브라우저에만 저장됩니다. 학생 이름 같은 개인정보는 적지 마세요.</p>
+  <fieldset class="a-kind"><legend>종류</legend>
+   <label class="chip"><input type="radio" name="kind" value="film"><span>영화·드라마</span></label>
+   <label class="chip"><input type="radio" name="kind" value="issue"><span>일상·시사</span></label></fieldset>
+  <label class="fld">제목 <em>꼭 적기</em><input name="title" autocomplete="off" aria-describedby="e-title"><small class="err" id="e-title"></small></label>
+  <label class="fld">논제 <em>꼭 적기</em><textarea name="motion" rows="2" aria-describedby="e-motion" placeholder="예: 급식 순서는 매달 바꾸어야 한다."></textarea><small class="err" id="e-motion"></small></label>
+  <div class="a-row">
+   <label class="fld">주제<select name="cat"></select></label>
+   <label class="fld">수업 시간<select name="time_"></select></label>
+   <label class="fld" id="a-rating">관람 등급<select name="rating"></select></label></div>
+  <label class="fld">장면이나 상황<textarea name="scene" rows="2"></textarea></label>
+  <div class="a-two">
+   <fieldset><legend>찬성 논거</legend><input name="pro1" aria-label="찬성 논거 1" autocomplete="off"><input name="pro2" aria-label="찬성 논거 2" autocomplete="off"></fieldset>
+   <fieldset><legend>반대 논거</legend><input name="con1" aria-label="반대 논거 1" autocomplete="off"><input name="con2" aria-label="반대 논거 2" autocomplete="off"></fieldset></div>
+  <label class="fld">너라면?<input name="ask" autocomplete="off"></label>
+  <label class="fld">교사용 마무리<input name="close" autocomplete="off"></label>
+  <button class="btn primary big" type="submit">주제 추가</button>
+ </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<article class="sheet" id="sheet" aria-hidden="true"></article>
+
+<script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
+<script src="data/films.js"></script>
+<script src="data/issues.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
