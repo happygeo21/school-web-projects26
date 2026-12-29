@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>2027학년도 1학년 1반 진진가 동굴벽화 인쇄물 (A4 4쪽)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    @page land {
+      size: A4 landscape;
+      margin: 0;
+    }
+    @page port {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    :root {
+      --ink: #111111;
+      --ink-sub: #333333;
+      --line: #222222;
+      --line-soft: #666666;
+      --fill-soft: #F2F2F2;
+      --fill-head: #E8E8E8;
+      --font: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E5E5E5;
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Screen preview toolbar */
+    .no-print {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: #1F2A24;
+      color: #FFFFFF;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .no-print strong {
+      font-size: 15px;
+    }
+
+    .no-print-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+
+    .no-print-tools a {
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .print-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 2px solid #FFFFFF;
+      background: #FFFFFF;
+      color: #1F2A24;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sheets {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0 28px 0;
+    }
+
+    /* Sheet sizing (mm exact for A4) */
+    .sheet {
+      position: relative;
+      background: #FFFFFF;
+      color: var(--ink);
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .sheet-land {
+      page: land;
+      width: 297mm;
+      height: 209.6mm;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .sheet-port {
+      page: port;
+      width: 210mm;
+      height: 296.6mm;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .sheet:last-of-type {
+      break-after: auto;
+      page-break-after: auto;
+    }
+
+    /* ===========================
+       1쪽: 그림지 (가로, 99mm × 3칸)
+       =========================== */
+    .p1-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 99mm 99mm 99mm;
+      width: 297mm;
+      height: 209.6mm;
+    }
+
+    .p1-col {
+      position: relative;
+      width: 99mm;
+      height: 209.6mm;
+      padding: 10mm 8mm 10mm 8mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .p1-badge {
+      font-size: 19pt;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+      margin-top: 1mm;
+    }
+
+    .p1-fold-overlay {
+      position: absolute;
+      inset: 0;
+      width: 297mm;
+      height: 209.6mm;
+      pointer-events: none;
+    }
+
+    .p1-frame {
+      position: absolute;
+      top: 6mm;
+      left: 6mm;
+      right: 6mm;
+      bottom: 6mm;
+      border: 0.35mm solid #333333;
+      pointer-events: none;
+    }
+
+    .p1-worknum {
+      position: absolute;
+      right: 10mm;
+      bottom: 10mm;
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .p1-worknum-line {
+      display: inline-block;
+      width: 24mm;
+      border-bottom: 0.45mm solid var(--ink);
+      vertical-align: -1mm;
+      margin-left: 1.5mm;
+    }
+
+    /* ===========================
+       2쪽: 질문·기록지 (세로)
+       =========================== */
+    .p2-wrap {
+      width: 210mm;
+      height: 296.6mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .p2-half {
+      padding: 10mm 14mm 7mm 14mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .p2-top {
+      height: 143.3mm;
+    }
+
+    .p2-bottom {
+      height: 143.3mm;
+      padding-top: 7mm;
+      padding-bottom: 10mm;
+    }
+
+    .p2-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6mm;
+      border-bottom: 0.6mm solid var(--ink);
+      padding-bottom: 2.2mm;
+      margin-bottom: 2.5mm;
+    }
+
+    .p2-title {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .p2-meta {
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+
+    .p2-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9pt;
+      color: var(--ink-sub);
+      margin-bottom: 2mm;
+    }
+
+    .p2-worknum {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .p2-worknum-line {
+      display: inline-block;
+      width: 20mm;
+      border-bottom: 0.4mm solid var(--ink);
+      vertical-align: -0.8mm;
+      margin-left: 1mm;
+    }
+
+    .q-lines {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    .q-row {
+      display: flex;
+      align-items: center;
+      gap: 4mm;
+      height: 14mm;
+      border-bottom: 0.3mm solid #444444;
+    }
+
+    .q-circle {
+      width: 6mm;
+      height: 6mm;
+      border-radius: 50%;
+      border: 0.5mm solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    /* 자르는 선 (짧은 점선 + 가위 표시) */
+    .cut-band {
+      position: relative;
+      height: 10mm;
+      width: 210mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cut-band svg.cut-line-svg {
+      position: absolute;
+      inset: 0;
+      width: 210mm;
+      height: 10mm;
+    }
+
+    .cut-label {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5mm;
+      background: #FFFFFF;
+      padding: 0 3mm;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* 관람 기록지 표 (6줄) */
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 1.5mm;
+    }
+
+    .log-table th,
+    .log-table td {
+      border: 0.35mm solid var(--ink);
+      padding: 1.5mm 2.2mm;
+      vertical-align: middle;
+    }
+
+    .log-table th {
+      background: var(--fill-head);
+      font-size: 9.5pt;
+      font-weight: 800;
+      text-align: center;
+      height: 8.5mm;
+    }
+
+    .log-table td {
+      height: 13.5mm;
+      font-size: 9.5pt;
+      text-align: center;
+    }
+
+    .log-table td.choices {
+      font-size: 11.5pt;
+      font-weight: 700;
+      letter-spacing: 1.8mm;
+      color: var(--ink-sub);
+    }
+
+    .log-table td.left {
+      text-align: left;
+    }
+
+    .best-q-box {
+      margin-top: 5mm;
+      border: 0.45mm solid var(--ink);
+      padding: 3mm 4mm 4mm 4mm;
+      background: #FFFFFF;
+    }
+
+    .best-q-title {
+      font-size: 10pt;
+      font-weight: 800;
+      margin-bottom: 1mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .best-q-title span {
+      font-size: 8.5pt;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+
+    .best-q-line {
+      height: 10mm;
+      border-bottom: 0.35mm solid var(--ink);
+    }
+
+    /* ===========================
+       3쪽: 작품번호표 (4칸 × 6줄 = 24칸)
+       =========================== */
+    .p3-wrap {
+      width: 210mm;
+      height: 296.6mm;
+      padding: 12mm 12mm 12mm 12mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .p3-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5mm;
+      padding-bottom: 2.5mm;
+      border-bottom: 0.5mm solid var(--ink);
+    }
+
+    .p3-title {
+      margin: 0;
+      font-size: 15pt;
+      font-weight: 800;
+    }
+
+    .p3-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5mm;
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .num-grid {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      border-top: 0.4mm dashed #222222;
+      border-left: 0.4mm dashed #222222;
+    }
+
+    .num-cell {
+      border-right: 0.4mm dashed #222222;
+      border-bottom: 0.4mm dashed #222222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5mm;
+      padding: 3mm;
+    }
+
+    .num-cell-label {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .num-cell-value {
+      font-size: 30pt;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-cell-blank {
+      width: 24mm;
+      height: 10mm;
+      border-bottom: 0.55mm solid var(--ink);
+    }
+
+    .p3-foot {
+      margin-top: 3mm;
+      font-size: 8.5pt;
+      color: var(--ink-sub);
+      text-align: center;
+    }
+
+    /* ===========================
+       4쪽: 교사용 진행표 (2-3 + 2-9)
+       =========================== */
+    .p4-wrap {
+      width: 210mm;
+      height: 296.6mm;
+      padding: 8mm 10mm 8mm 10mm;
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      font-size: 7.5pt;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .p4-header {
+      border-bottom: 0.6mm solid var(--ink);
+      padding-bottom: 1.8mm;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4mm;
+    }
+
+    .p4-header h1 {
+      margin: 0;
+      font-size: 13pt;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .p4-header-meta {
+      font-size: 7.2pt;
+      font-weight: 600;
+      color: var(--ink-sub);
+      text-align: right;
+    }
+
+    .p4-sec-title {
+      margin: 0 0 1mm 0;
+      font-size: 8.5pt;
+      font-weight: 800;
+      background: var(--fill-head);
+      border-left: 1.2mm solid var(--ink);
+      padding: 0.8mm 2mm;
+      line-height: 1.2;
+    }
+
+    .t-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .t-table th,
+    .t-table td {
+      border: 0.25mm solid #333333;
+      padding: 0.9mm 1.4mm;
+      vertical-align: top;
+      text-align: left;
+      line-height: 1.25;
+    }
+
+    .t-table th {
+      background: var(--fill-soft);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .t-table td.c, .t-table th.c {
+      text-align: center;
+    }
+
+    .t-table td.r {
+      text-align: right;
+    }
+
+    .p4-two-col {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 3mm;
+    }
+
+    .p4-three-col {
+      display: grid;
+      grid-template-columns: 1.08fr 0.64fr 1.28fr;
+      gap: 2.5mm;
+    }
+
+    .p4-note {
+      margin: 1mm 0 0 0;
+      font-size: 6.9pt;
+      color: var(--ink-sub);
+      line-height: 1.26;
+    }
+
+    .script-box {
+      border: 0.3mm solid #333333;
+      padding: 1.8mm 2.4mm;
+      background: #FFFFFF;
+    }
+
+    .script-box p {
+      margin: 0 0 1.3mm 0;
+      font-size: 7.2pt;
+      line-height: 1.33;
+    }
+
+    .script-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .p4-foot-line {
+      margin-top: auto;
+      padding-top: 1.5mm;
+      border-top: 0.25mm solid #666666;
+      font-size: 6.9pt;
+      color: var(--ink-sub);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ===========================
+       @media print (A4 정확 4쪽)
+       =========================== */
+    @media print {
+      html, body {
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        background: #FFFFFF;
+        overflow: visible;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .sheets {
+        display: block;
+        margin: 0;
+        padding: 0;
+        gap: 0;
+      }
+
+      .sheet {
+        margin: 0;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <div>
+      <strong>진진가 동굴벽화 인쇄물 (A4 4쪽)</strong> — 인쇄 배율 100%, 여백 없음으로 설정하세요.
+      인쇄 수량: 1쪽 그림지 24장(22+여유 2) · 2쪽 질문·기록지 24장(22+여유 2) · 3쪽 번호표 1장 · 4쪽 교사용 진행표 1장 = 총 50장
+    </div>
+    <div class="no-print-tools">
+      <a href="../">← 첫 주 담임 스타터</a>
+      <a href="slides.html">슬라이드 12장</a>
+      <button type="button" class="print-btn" onclick="window.print()">인쇄하기</button>
+    </div>
+  </div>
+
+  <main class="sheets">
+
+    <!-- =====================================
+         1쪽: 그림지 (A4 가로, 99mm 칸 3개)
+         주의: "진짜", "거짓", "이름", "학번" 0개
+         ===================================== -->
+    <section class="sheet sheet-land" aria-label="1쪽 그림지 가로">
+      <div class="p1-grid">
+        <div class="p1-col">
+          <div class="p1-badge">①</div>
+        </div>
+        <div class="p1-col">
+          <div class="p1-badge">②</div>
+        </div>
+        <div class="p1-col">
+          <div class="p1-badge">③</div>
+        </div>
+
+        <div class="p1-frame" aria-hidden="true"></div>
+
+        <!-- 흑백 구분용 긴 점선 접는 선 2개 (x=99mm, x=198mm) -->
+        <svg class="p1-fold-overlay" viewBox="0 0 297 209.6" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="99" y1="6" x2="99" y2="203.6" stroke="#111111" stroke-width="0.55" stroke-dasharray="10 5"/>
+          <line x1="198" y1="6" x2="198" y2="203.6" stroke="#111111" stroke-width="0.55" stroke-dasharray="10 5"/>
+        </svg>
+
+        <div class="p1-worknum">작품번호<span class="p1-worknum-line" aria-hidden="true"></span></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         2쪽: 질문·기록지 (A4 세로)
+         위 절반 질문지 8줄 / 자르는 선 / 아래 절반 관람 기록지 6줄
+         ===================================== -->
+    <section class="sheet sheet-port" aria-label="2쪽 질문지와 관람 기록지 세로">
+      <div class="p2-wrap">
+        <!-- 위 절반: 질문지 -->
+        <div class="p2-half p2-top">
+          <div class="p2-head">
+            <h2 class="p2-title">질문지</h2>
+            <span class="p2-meta">말 말고 글로 물어요 · 이름은 쓰지 않아요 · 답할 질문 3개에 ○</span>
+          </div>
+          <div class="p2-subbar">
+            <span>그림 바로 밑에 붙이고, 내 질문지만 떼어 와요.</span>
+            <span class="p2-worknum">작품번호<span class="p2-worknum-line" aria-hidden="true"></span></span>
+          </div>
+          <div class="q-lines" aria-label="질문 8줄">
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+            <div class="q-row"><span class="q-circle" aria-hidden="true"></span></div>
+          </div>
+        </div>
+
+        <!-- 가운데: 자르는 선 (짧은 점선 + 가위 표시) -->
+        <div class="cut-band" aria-label="자르는 선">
+          <svg class="cut-line-svg" viewBox="0 0 210 10" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="8" y1="5" x2="202" y2="5" stroke="#111111" stroke-width="0.55" stroke-dasharray="2 2"/>
+          </svg>
+          <span class="cut-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="3"/>
+              <circle cx="6" cy="18" r="3"/>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+            </svg>
+            자르는 선
+          </span>
+        </div>
+
+        <!-- 아래 절반: 관람 기록지 -->
+        <div class="p2-half p2-bottom">
+          <div class="p2-head">
+            <h2 class="p2-title">관람 기록지</h2>
+            <span class="p2-meta">혼자 조용히 보고 적어요 · 손에 들고 다녀요</span>
+          </div>
+          <table class="log-table" aria-label="관람 기록지 6줄">
+            <colgroup>
+              <col style="width: 26mm;">
+              <col style="width: 38mm;">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>그림 번호</th>
+                <th>거짓 같은 칸</th>
+                <th>궁금한 점</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td></td><td class="choices">① ② ③</td><td class="left"></td></tr>
+              <tr><td></td><td class="choices">① ② ③</td><td class="left"></td></tr>
+              <tr><td></td><td class="choices">① ② ③</td><td class="left"></td></tr>
+              <tr><td></td><td class="choices">① ② ③</td><td class="left"></td></tr>
+              <tr><td></td><td class="choices">① ② ③</td><td class="left"></td></tr>
+              <tr><td></td><td class="choices">① ② ③</td><td class="left"></td></tr>
+            </tbody>
+          </table>
+
+          <div class="best-q-box">
+            <div class="best-q-title">
+              오늘 가장 좋았던 질문
+              <span>질문 문장과 작품번호를 적어요</span>
+            </div>
+            <div class="best-q-line" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         3쪽: 작품번호표 (4칸 × 6줄 = 24칸, 1~22 + 빈칸 2개)
+         ===================================== -->
+    <section class="sheet sheet-port" aria-label="3쪽 작품번호표 세로">
+      <div class="p3-wrap">
+        <div class="p3-head">
+          <h2 class="p3-title">작품번호표 (뽑기용 · 1~22 + 빈칸 2개)</h2>
+          <span class="p3-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="6" r="3"/>
+              <circle cx="6" cy="18" r="3"/>
+              <line x1="20" y1="4" x2="8.12" y2="15.88"/>
+              <line x1="14.47" y1="14.48" x2="20" y2="20"/>
+              <line x1="8.12" y1="8.12" x2="12" y2="12"/>
+            </svg>
+            짧은 점선을 따라 잘라요
+          </span>
+        </div>
+
+        <div class="num-grid" aria-label="작품번호 24칸">
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">1</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">2</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">3</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">4</span></div>
+
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">5</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">6</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">7</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">8</span></div>
+
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">9</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">10</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">11</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">12</span></div>
+
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">13</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">14</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">15</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">16</span></div>
+
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">17</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">18</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">19</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">20</span></div>
+
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">21</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-value">22</span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-blank" aria-hidden="true"></span></div>
+          <div class="num-cell"><span class="num-cell-label">작품번호</span><span class="num-cell-blank" aria-hidden="true"></span></div>
+        </div>
+
+        <p class="p3-foot">출석번호와 상관없는 뽑기 번호예요. 교사도 누가 몇 번인지 적어 두지 않아요.</p>
+      </div>
+    </section>
+
+    <!-- =====================================
+         4쪽: 교사용 진행표 (2-3 + 2-9)
+         ===================================== -->
+    <section class="sheet sheet-port" aria-label="4쪽 교사용 진행표 세로">
+      <div class="p4-wrap">
+        <div class="p4-header">
+          <h1>교사용 진행표 · 진진가 동굴벽화 (고1 22명 · 50분)</h1>
+          <div class="p4-header-meta">
+            인쇄: 그림지 24 + 질문·기록지 24 + 번호표 1 + 진행표 1 = 50장<br>
+            벽 길이 약 6.6m(29.7cm × 22장 = 653cm) [교사 확인 필요]
+          </div>
+        </div>
+
+        <!-- 2-3. 22명 진행표 -->
+        <div>
+          <h2 class="p4-sec-title">2-3. 22명 진행표 (준비 4 + 진행 40 + 맺음 6 = 50분)</h2>
+          <table class="t-table">
+            <colgroup>
+              <col style="width: 22mm;">
+              <col style="width: 10mm;">
+              <col style="width: 31mm;">
+              <col style="width: 66mm;">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>시간</th>
+                <th>분</th>
+                <th>단계</th>
+                <th>학생</th>
+                <th>교사</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="c">준비 0~4</td><td class="c">4</td><td>번호표·종이</td><td>작품번호를 뽑고 A4를 3칸으로 접어요</td><td>종이 2장씩 나눠 줘요</td></tr>
+              <tr><td class="c">0~3</td><td class="c">3</td><td>여는 말</td><td>규칙을 들어요</td><td>여는 말을 읽어요(아래 2-9)</td></tr>
+              <tr><td class="c">3~14</td><td class="c">11</td><td>① 그리고 붙이기</td><td>8분 그리고, 다 그린 사람부터 붙여요(붙이기 3분)</td><td>글자가 있으면 그림으로 바꾸게 도와요</td></tr>
+              <tr><td class="c">14~24</td><td class="c">10</td><td>② 글로만 묻기</td><td>11명씩 번갈아 봐요(2분 30초 × 4)</td><td>종을 치고 질문지를 훑어요</td></tr>
+              <tr><td class="c">24~37</td><td class="c">13</td><td>③ 작가의 답 + ④ 투표</td><td>모둠에서 돌아가며 답하고 투표해요</td><td>신호를 하나로 맞춰요</td></tr>
+              <tr><td class="c">37~40</td><td class="c">3</td><td>성찰</td><td>답이 없던 질문을 떠올려요</td><td>성찰 질문을 읽어요</td></tr>
+              <tr><td class="c">맺음 40~46</td><td class="c">6</td><td>쓰기·정리</td><td>성찰 한 줄 3분, 책걸상 정리 2분, 안내 1분</td><td>벽화를 며칠 둔다고 말해요</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 2-3. 세부 3표 -->
+        <div class="p4-three-col">
+          <div>
+            <h2 class="p4-sec-title">24~37분(13분) 안쪽 · 초 단위</h2>
+            <table class="t-table">
+              <colgroup>
+                <col>
+                <col style="width: 17mm;">
+                <col style="width: 11mm;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>하는 일</th>
+                  <th>시간</th>
+                  <th>초</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>자기 질문지만 떼어 와서 답할 질문 3개 고르기</td><td class="c">2분 30초</td><td class="r">150</td></tr>
+                <tr><td>작가 4차례 × 120초</td><td class="c">8분</td><td class="r">480</td></tr>
+                <tr><td>6모둠이 좋은 질문 하나씩 전체에 읽기(6 × 25초)</td><td class="c">2분 30초</td><td class="r">150</td></tr>
+                <tr><td><strong>합계</strong></td><td class="c"><strong>13분</strong></td><td class="r"><strong>780</strong></td></tr>
+              </tbody>
+            </table>
+            <p class="p4-note">※ 25초·50초·120초는 추정값(실제 연습 확인 필요). [교사 확인 필요]</p>
+          </div>
+
+          <div>
+            <h2 class="p4-sec-title">인원과 모둠</h2>
+            <table class="t-table">
+              <colgroup>
+                <col style="width: 11mm;">
+                <col>
+                <col style="width: 11mm;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>모둠</th>
+                  <th>작품번호</th>
+                  <th>인원</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="c">1</td><td class="c">1~4</td><td class="c">4</td></tr>
+                <tr><td class="c">2</td><td class="c">5~8</td><td class="c">4</td></tr>
+                <tr><td class="c">3</td><td class="c">9~12</td><td class="c">4</td></tr>
+                <tr><td class="c">4</td><td class="c">13~16</td><td class="c">4</td></tr>
+                <tr><td class="c">5</td><td class="c">17~19</td><td class="c">3</td></tr>
+                <tr><td class="c">6</td><td class="c">20~22</td><td class="c">3</td></tr>
+                <tr><td class="c" colspan="2"><strong>합계</strong></td><td class="c"><strong>22</strong></td></tr>
+              </tbody>
+            </table>
+            <p class="p4-note">3명 모둠 네 번째 차례는 옆 그림에 질문 추가. 21명: 4·4·4·3·3·3, 23명: 4·4·4·4·4·3 [교사 확인 필요]</p>
+          </div>
+
+          <div>
+            <h2 class="p4-sec-title">14~24분(10분) 관람 동선 (각 2분 30초)</h2>
+            <table class="t-table">
+              <colgroup>
+                <col style="width: 9mm;">
+                <col>
+                <col>
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>구간</th>
+                  <th>홀수 번호 11명</th>
+                  <th>짝수 번호 11명</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="c">1</td><td>벽 앞: 자기 번호 오른쪽부터 3장</td><td>자리: 칠판 보고 질문 2개 연습</td></tr>
+                <tr><td class="c">2</td><td>자리: 기록지 쓰기</td><td>벽 앞: 자기 번호 오른쪽부터 3장</td></tr>
+                <tr><td class="c">3</td><td>벽 앞: 이어서 3장</td><td>자리: 기록지 쓰기</td></tr>
+                <tr><td class="c">4</td><td>자리: 기록지 마무리</td><td>벽 앞: 이어서 3장</td></tr>
+              </tbody>
+            </table>
+            <p class="p4-note">그림 1개 50초(보기 20·쓰기 25·옮기기 5) 추정. 22번 다음은 1번. 4구간에 빈 질문지가 있으면 교사가 하나 적어요.</p>
+          </div>
+        </div>
+
+        <!-- 2-9. 교사 멘트 스크립트 -->
+        <div>
+          <h2 class="p4-sec-title">2-9. 여는 말 (3분, 쉬어 가며 천천히)</h2>
+          <div class="script-box">
+            <p>“오늘은 말 대신 그림으로 만나 볼 거예요. 아주 오래전 사람들은 동굴 벽에 그림을 남겼어요. 그런데 그 옆에는 설명해 주는 사람이 없어요. 그래서 우리는 지금도 묻게 돼요. 이건 무슨 일이었을까, 누가 그렸을까 하고요.</p>
+            <p>우리도 그렇게 해 볼 거예요. 지난겨울에 있었던 일 셋을 그려요. 둘은 진짜로 있었던 일이고, 하나는 지어낸 일이에요. 거창하지 않아도 돼요. 늦잠 잔 날, 처음 먹어 본 음식, 길을 잘못 든 날이면 충분해요.</p>
+            <p>그리지 않을 것도 있어요. 나나 다른 사람이 곤란해질 이야기는 그리지 않아요. 가족 사정, 아팠던 일, 성적, 누군가의 외모 같은 건 빼요. 친구를 주인공으로 그리지도 않아요.</p>
+            <p>규칙은 두 가지예요. 하나, 같은 높이로 한 줄로 이어 붙여요. 둘, 내 그림 옆에 서서 설명하지 않아요. 궁금한 건 말로 묻지 않고 그림 밑에 글로 적어요. 이름은 안 써도 돼요.</p>
+            <p>하나만 더요. 오늘은 잘 속인 사람을 뽑는 날이 아니에요. 끝에 남는 건 좋은 질문이에요. 그림을 못 그려도 괜찮아요. 그럼 시작해 볼까요?”</p>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="p4-sec-title">2-9. 단계 전환 멘트</h2>
+          <table class="t-table">
+            <colgroup>
+              <col style="width: 30mm;">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th>언제</th>
+                <th>멘트</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="c"><strong>그리기 시작</strong></td><td>“8분이에요. 글자는 쓰지 않아요. 구석에 작품번호만 적어요.”</td></tr>
+              <tr><td class="c"><strong>6분쯤</strong></td><td>“다 그린 사람은 지금 붙여도 돼요. 그림 밑에 질문지도 같이 붙여요.”</td></tr>
+              <tr><td class="c"><strong>관람 시작</strong></td><td>“이제부터는 말하지 않아요. 홀수 번호는 벽으로, 짝수 번호는 자리에서 질문을 연습해요. 종이 울리면 바꿔요.”</td></tr>
+              <tr><td class="c"><strong>질문이 막막할 때</strong></td><td>“칠판에서 하나만 골라 그대로 써도 돼요.”</td></tr>
+              <tr><td class="c"><strong>질문 고르기</strong></td><td>“내 질문지만 떼어 와요. 답하고 싶은 질문 세 개에 동그라미를 쳐요. 다 답하지 않아도 돼요.”</td></tr>
+              <tr><td class="c"><strong>작가의 답</strong></td><td>“번호가 가장 작은 사람부터예요. 적힌 질문에만 답해요. 설명은 참아요.”</td></tr>
+              <tr><td class="c"><strong>투표</strong></td><td>“거짓 같은 칸을 정했나요? 하나, 둘, 셋!”</td></tr>
+              <tr><td class="c"><strong>좋은 질문 읽기</strong></td><td>“모둠마다 가장 좋았던 질문 하나만 읽어 줘요. 누가 썼는지는 말하지 않아요.”</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <h2 class="p4-sec-title">2-9. 성찰 (3분)</h2>
+          <div class="script-box">
+            <p>“내가 물었는데 답이 없던 질문이 있나요? 그 질문이 거짓을 가리키고 있진 않았나요? 작가는 왜 그 질문을 고르지 않았을까요? 잠깐 생각해 봐요. (30초) 오늘 가장 좋았던 질문 하나를 기록지에 적어요. 친구 이름 말고 질문을 적어요. 좋은 질문은 상대를 이기려고 하는 게 아니라, 더 알고 싶어서 하는 거예요.”</p>
+          </div>
+        </div>
+
+        <div class="p4-two-col">
+          <div class="script-box">
+            <p><strong>설치 메모:</strong> 왼쪽 끝에 「출발선」, 그림 아랫변에 「높이 기준선」(바닥에서 130cm쯤 제안, [교사 확인 필요]). 기준선 아래 1~22를 29.7cm 간격 표시. 테이프 허용 여부 [교사 확인 필요].</p>
+          </div>
+          <div class="script-box">
+            <p><strong>사전 확인:</strong> 첫 주 50분 차시 확보 [교사 확인 필요] · 벽 6.6m(모자라면 옆벽으로 꺾거나 세로 3칸 4.62m) [교사 확인 필요]</p>
+          </div>
+        </div>
+
+        <div class="p4-foot-line">
+          <span>근거: 01_duet-homeroom-archive-ideas-20261224.md (2-3, 2-9, 5-3)</span>
+          <span>접는 선: 긴 점선 (1쪽) / 자르는 선: 짧은 점선+가위 (2·3쪽)</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

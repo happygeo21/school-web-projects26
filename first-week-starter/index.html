@@ -71,6 +71,11 @@ mark{background:var(--tag);color:var(--on-tag);padding:1px 6px;border-radius:4px
 .btn:hover{background:var(--soft)}
 .btn.main{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
 .btn.main:hover{text-decoration:underline}
+.go-btn{display:inline-flex;align-items:center;min-height:44px;padding:9px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-weight:700;text-decoration:none}
+.go-btn:hover{border-color:var(--edge);background:var(--soft)}
+.go-btn.main{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.go-btn.main:hover{text-decoration:underline}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .go-btn{border-color:var(--line)}}
 
 .week{margin-top:20px;border-top:4px solid var(--ink)}
 .day{padding:16px 0 18px;border-bottom:1px solid var(--line)}
@@ -278,7 +283,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <!-- ───────────── 교사용 ───────────── -->
 <div role="tabpanel" id="panel-teacher" aria-labelledby="tab-teacher"><div class="wrap">
   <nav class="jump" aria-label="교사용 차례">
-    <a href="#t-week">첫 주 체크리스트</a><a href="#t-vote">임원선거</a><a href="#t-role">1인 1역</a><a href="#t-note">안내문 복사</a><a href="#t-link">자료 바로가기</a>
+    <a href="#t-week">첫 주 체크리스트</a><a href="#t-mural">진진가 동굴벽화</a><a href="#t-vote">임원선거</a><a href="#t-role">1인 1역</a><a href="#t-note">안내문 복사</a><a href="#t-link">자료 바로가기</a>
   </nav>
 
   <section class="sec" id="t-week">
@@ -287,6 +292,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="bar"><output id="count"></output><button type="button" class="btn" id="clear">체크 모두 지우기</button></div>
     <p class="small" id="saveinfo" style="margin-top:8px">체크는 이 기기에만 저장됩니다.</p>
     <div class="week" id="week"></div>
+  </section>
+
+  <section class="sec" id="t-mural">
+    <h2>진진가 동굴벽화 (첫 주 50분)</h2>
+    <p class="lead">지난겨울의 일 셋(진짜 둘, 지어낸 하나)을 글자 없이 그리고, 말 대신 글로만 질문하는 벽화 활동입니다. 슬라이드 12장에는 단계별 타이머가 들어 있고, A4 인쇄물 4쪽은 그림지 99mm×3칸 · 질문·기록지 · 작품번호표 1~22 · 교사용 진행표입니다.</p>
+    <div class="bar">
+      <a class="go-btn main" href="cave-mural/slides.html">슬라이드 12장 열기</a>
+      <a class="go-btn" href="cave-mural/print.html">A4 인쇄물 4쪽 (교사용 진행표 포함)</a>
+    </div>
   </section>
 
   <section class="sec" id="t-vote">
@@ -354,6 +368,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <p class="after">교실에 꼭 필요한 일을 한 달에 한 자리씩 나눠 맡아요. 점수나 벌은 없어요.</p>
       <ul class="jobs" id="jobs"></ul>
       <p class="after" id="stuofficers"></p>
+    </section>
+    <section>
+      <h2>진진가 동굴벽화</h2>
+      <p class="after">첫 주에 하는 50분 활동이에요. 지난겨울의 일 셋을 글자 없이 그리고, 말 대신 글로만 질문해요.</p>
+      <p class="after"><a class="go-btn main" href="cave-mural/slides.html">수업 슬라이드 12장 보기</a></p>
+      <p class="after"><a href="cave-mural/print.html">A4 인쇄물 4쪽 (그림지·질문지·교사용 진행표)</a></p>
     </section>
     <section>
       <h2>휴대폰으로 보기</h2>
@@ -488,6 +508,8 @@ const LINKS = [
   { id:"notion", title:"노션 [담임] 1-1 학급 안내 페이지_2027", desc:"공지와 준비물을 모아 두는 페이지" },
   { id:"bday", title:"생일 책갈피", desc:"공개 페이지", url:"https://happygeo21.github.io/school-web-projects26/birthday-bookmark/" },
   { id:"slides", title:"첫날 슬라이드", desc:"첫 조회나 담임 시간에 띄울 자료" },
+  { id:"mural-slides", title:"진진가 동굴벽화 슬라이드 12장", desc:"첫 주 50분 수업용 · 단계별 타이머 포함", url:"cave-mural/slides.html" },
+  { id:"mural-print", title:"진진가 동굴벽화 A4 인쇄물 4쪽 (교사용 진행표 포함)", desc:"그림지 · 질문·기록지 · 작품번호표 · 교사용 진행표", url:"cave-mural/print.html" },
   { id:"calendar", title:"학사일정과 시정표", desc:"학교에서 확정한 자료" },
   { id:"etc", title:"그 밖의 자료", desc:"자주 여는 주소 하나" },
   { id:"student", title:"학생용 화면 주소", desc:"학생용 화면(‘student.html’) 주소입니다. 기본 주소가 들어 있고, 다른 주소로 바꾸려면 여기에 붙여 넣고 저장하세요. 학생용 탭의 QR이 이 주소를 따릅니다" }
