@@ -66,7 +66,7 @@
 | 27 | [파는 곳 · 일본 슈퍼마켓의 초콜릿 진열대. 값이 저마다 달라요](https://commons.wikimedia.org/wiki/File:Chocolate_in_Japan_%285137097169%29.jpg) | garycycles, 2010 | CC BY 2.0 |
 | 28 | [나는 곳 · 미국 텍사스. 땅속 석유를 퍼 올리는 기계예요](https://commons.wikimedia.org/wiki/File:Pumpjacks_in_Texas.JPG) | ErgoSum88, 2006(일부) | 퍼블릭 도메인 |
 | 28 | [쓰는 곳 · 일본 시미즈항. 배로 온 천연가스를 내리는 곳이에요](https://commons.wikimedia.org/wiki/File:Shimizu_LNG_Unloading_Arm_and_Mt_Fuji.jpg) | Tnk3a, 2009 | CC BY-SA 3.0 |
-| 29 | [화석연료 · 서울 노원의 열병합 발전소. 전기와 열을 함께 만들어요](https://commons.wikimedia.org/wiki/File:%EB%85%B8%EC%9B%90%EC%97%B4%EB%B3%91%ED%95%A9%EB%B0%9C%EC%A0%84%EC%86%8C%EC%9D%98_%EB%AA%A8%EC%8A%B5.jpg) | Ox1997cow, 2021 | 퍼블릭 도메인 |
+| 29 | [화석연료 · 서울 노원의 열병합 발전소. 전기와 열을 함께 만들어요](https://commons.wikimedia.org/wiki/File:%EB%85%B8%EC%9B%90%EC%97%B4%EB%B3%91%ED%95%A9%EB%B0%9C%EC%A0%84%EC%86%8C%EC%9D%98_%EB%AA%A8%EC%8A%B5.jpg) | Ox1997cow, 2021 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) |
 | 29 | [재생에너지 · 강원 태백 귀네미마을. 산 위 바람으로 전기를 만들어요](https://commons.wikimedia.org/wiki/File:Guinemi_Village_Taebaek_City_20260713_%2803%29.jpg) | Treeinkr, 2026 | CC BY-SA 4.0 |
 | 30 | [강 · 필리핀 마릴라오강. 도시의 쓰레기가 물에 떠 있어요](https://commons.wikimedia.org/wiki/File:1078Garbage-plastic_pollution_in_Marilao_River_04.jpg) | JFVelasquez Floro, 2021 | CC0 |
 | 30 | [바닷가 · 하와이 레이산섬. 바다에서 밀려온 쓰레기예요](https://commons.wikimedia.org/wiki/File:Beach_strewn_with_plastic_debris_%288080500982%29.jpg) | Susan White(USFWS), 2009 | 퍼블릭 도메인 |
@@ -75,14 +75,14 @@
 
 | 차시 | 최신 자료(기준 시점·출처) | 영상 |
 |---|---|---|
-| 26 | [농림축산식품부, 2025년 주요 농산물 유통 실태조사(2026.12.18. 배포)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794644) | [“과일값 올라도 돈 못 벌어”…왜곡된 유통 구조](https://www.youtube.com/watch?v=TTwwm6V0qSE) (KBS 뉴스 · 2024.04.02. · 길이 [미확인]) |
-| 27 | [국무조정실, 2025년 공적개발원조 잠정 통계(2026.4.10. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156753887) | [재료 수입부터 판로까지…지자체가 공정무역 기업 육성](https://www.youtube.com/watch?v=oL3Tbl8GmJk) (KBS 뉴스 · 2024.11.05. · 길이 [미확인]) |
-| 28 | [청와대 브리핑(2026.4.15.)](https://www.korea.kr/briefing/presidentView.do?newsId=148962742) | [원유 수입 비상…정부 “각별한 경계심”](https://www.youtube.com/watch?v=QEJVjeH7i6E) (KBS 뉴스 · 2026.03.02. · 길이 [미확인]) |
-| 29 | [에너지경제연구원, 에너지수급동향 2026년 2월호(2026.2.26.)](https://kesis.keei.re.kr/pdfOpen.es?bid=0018&list_no=2500&seq=1) | [첫 민간 해상풍력 단지 준공…에너지 대전환 시동](https://www.youtube.com/watch?v=95zalBwA9w0) (KBS 뉴스 · 2025.12.12. · 길이 [미확인]) |
-| 30 | [세계기상기구(WMO), 온실가스 연보(2026.10.27.)](https://wmo.int/news/media-centre/greenhouse-gas-levels-once-again-reach-record-high) | [섬마다 해양쓰레기와 전쟁 중…“근본 대책 필요”](https://www.youtube.com/watch?v=nN5HbFEM-Nk) (KBS 뉴스 · 2024.11.25. · 길이 [미확인]) |
-| 31 | [세계기상기구(WMO), 세계 수자원 현황(2026.9.17.)](https://wmo.int/media/press-release/wmo-recent-water-trends-have-serious-future-implications) | [에티오피아 나일강 상류 ‘아프리카 최대’ 르네상스댐 준공](https://www.youtube.com/watch?v=AyBoWLz9oe8) (MBC 뉴스 · 2025.09.10. · 길이 [미확인]) |
+| 26 | [농림축산식품부, 2025년 주요 농산물 유통 실태조사(2026.12.18. 배포)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794644) | [“과일값 올라도 돈 못 벌어”…왜곡된 유통 구조](https://www.youtube.com/watch?v=TTwwm6V0qSE) (KBS 뉴스 · 2024.04.02. · 3:51) |
+| 27 | [국무조정실, 2025년 공적개발원조 잠정 통계(2026.4.10. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156753887) | [재료 수입부터 판로까지…지자체가 공정무역 기업 육성](https://www.youtube.com/watch?v=oL3Tbl8GmJk) (KBS 뉴스 · 2024.11.05. · 2:23) |
+| 28 | [청와대 브리핑(2026.4.15.)](https://www.korea.kr/briefing/presidentView.do?newsId=148962742) | [원유 수입 비상…정부 “각별한 경계심”](https://www.youtube.com/watch?v=QEJVjeH7i6E) (KBS 뉴스 · 2026.03.02. · 1:57) |
+| 29 | [에너지경제연구원, 에너지수급동향 2026년 2월호(2026.2.26.)](https://kesis.keei.re.kr/pdfOpen.es?bid=0018&list_no=2500&seq=1) | [첫 민간 해상풍력 단지 준공…에너지 대전환 시동](https://www.youtube.com/watch?v=95zalBwA9w0) (KBS 뉴스 · 2025.12.12. · 2:17) |
+| 30 | [세계기상기구(WMO), 온실가스 연보(2026.10.27.)](https://wmo.int/news/media-centre/greenhouse-gas-levels-once-again-reach-record-high) | [섬마다 해양쓰레기와 전쟁 중…“근본 대책 필요”](https://www.youtube.com/watch?v=nN5HbFEM-Nk) (KBS 뉴스 · 2024.11.25. · 1:45) |
+| 31 | [세계기상기구(WMO), 세계 수자원 현황(2026.9.17.)](https://wmo.int/media/press-release/wmo-recent-water-trends-have-serious-future-implications) | [에티오피아 나일강 상류 ‘아프리카 최대’ 르네상스댐 준공](https://www.youtube.com/watch?v=AyBoWLz9oe8) (MBC 뉴스 · 2025.09.10. · 1:02) |
 
-영상은 공식 채널에 공개된 것까지 확인했습니다. 실제 재생과 재생 시간은 `[미확인]`이라, 수업 전에 학교 인터넷에서 한 번 재생해 내용까지 확인해 주세요.
+영상은 공식 채널에 공개되어 있고 재생되는 것까지 확인했습니다. 길이는 위 표와 같습니다. 26차시 영상은 0:00~2:20 구간이 유통 5단계·경매제·농가 몫을 다루니 이 부분만 발췌해 보여 주셔도 됩니다. 수업 전에 학교 인터넷에서 한 번 재생해 내용까지 확인해 주세요.
 
 ## 출처와 계승
 

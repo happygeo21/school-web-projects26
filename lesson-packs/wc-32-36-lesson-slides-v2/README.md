@@ -62,13 +62,13 @@
 
 | 차시 | 최신 자료(기준 시점·출처) | 영상 |
 |---|---|---|
-| 32 | [법무부 보도자료(2026.2.12. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156744527) | [‘바늘구멍’ 난민의 길…인정돼도 난관 ‘수두룩’](https://www.youtube.com/watch?v=wJqAMYp5kPc) (KBS 뉴스 · 2023.02.21. · 길이 [미확인]) |
-| 33 | [세계기상기구(WMO), 2025년 세계 기후 현황(2026.3.23.)](https://wmo.int/media/press-release/earths-climate-swings-increasingly-out-of-balance) | [알래스카 빙원 녹는 속도, 1980년보다 4.6배 빨라져](https://www.youtube.com/watch?v=7jNPx5RLhdM) (KBS 뉴스 · 2024.07.03. · 길이 [미확인]) |
-| 34 | [국가데이터처, 2025년 출생통계(2026.8.26. 발표)](https://mods.go.kr/board.es?act=view&bid=204&list_no=446625&mid=a10301010000) | [지난해 합계 출산율 0.8명 회복…2년 연속 증가세](https://www.youtube.com/watch?v=0pjfddhqTrI) (KBS 뉴스 · 2026.02.25. · 길이 [미확인]) |
-| 35 | [유엔식량농업기구(FAO), 세계산림자원평가 2025(2025.10.21.)](https://www.fao.org/newsroom/detail/global-deforestation-slows--but-forests-remain-under-pressure--fao-report-shows/en) | [콜롬비아·브라질, 아마존 삼림 벌채 크게 줄여](https://www.youtube.com/watch?v=6lyxcsJojVA) (KBS 뉴스 · 2024.07.11. · 길이 [미확인]) |
-| 36 | [국가데이터연구원, 한국의 SDG 이행현황 2026(2026.3.30.)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156751696) | [울퉁불퉁 달 뒤로 푸른 지구별…아르테미스 2호가 담아낸 광경들](https://www.youtube.com/watch?v=sG5Wg-KD6j4) (KBS 뉴스 · 2026.04.08. · 길이 [미확인]) |
+| 32 | [법무부 보도자료(2026.2.12. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156744527) | [‘바늘구멍’ 난민의 길…인정돼도 난관 ‘수두룩’](https://www.youtube.com/watch?v=wJqAMYp5kPc) (KBS 뉴스 · 2023.02.21. · 4:49) |
+| 33 | [세계기상기구(WMO), 2025년 세계 기후 현황(2026.3.23.)](https://wmo.int/media/press-release/earths-climate-swings-increasingly-out-of-balance) | [알래스카 빙원 녹는 속도, 1980년보다 4.6배 빨라져](https://www.youtube.com/watch?v=7jNPx5RLhdM) (KBS 뉴스 · 2024.07.03. · 1:26) |
+| 34 | [국가데이터처, 2025년 출생통계(2026.8.26. 발표)](https://mods.go.kr/board.es?act=view&bid=204&list_no=446625&mid=a10301010000) | [지난해 합계 출산율 0.8명 회복…2년 연속 증가세](https://www.youtube.com/watch?v=0pjfddhqTrI) (KBS 뉴스 · 2026.02.25. · 2:15) |
+| 35 | [유엔식량농업기구(FAO), 세계산림자원평가 2025(2025.10.21.)](https://www.fao.org/newsroom/detail/global-deforestation-slows--but-forests-remain-under-pressure--fao-report-shows/en) | [콜롬비아·브라질, 아마존 삼림 벌채 크게 줄여](https://www.youtube.com/watch?v=6lyxcsJojVA) (KBS 뉴스 · 2024.07.11. · 0:46) |
+| 36 | [국가데이터연구원, 한국의 SDG 이행보고서 2026(2026.3.30.)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156751696) | [울퉁불퉁 달 뒤로 푸른 지구별…아르테미스 2호가 담아낸 놀라운 광경들](https://www.youtube.com/watch?v=sG5Wg-KD6j4) (KBS 뉴스 · 2026.04.08. · 2:15) |
 
-영상은 공식 채널에 공개된 것까지 확인했습니다. 실제 재생과 재생 시간은 `[미확인]`이라, 수업 전에 학교 인터넷에서 한 번 재생해 내용까지 확인해 주세요.
+영상은 공식 채널에 공개되어 있고 재생되는 것까지 확인했습니다. 길이는 위 표와 같습니다. 32차시 영상은 후반부 약 3:10~4:49(무국적 자녀·사회보장) 발췌 시청을 권장합니다. 수업 전에 학교 인터넷에서 한 번 재생해 내용까지 확인해 주세요.
 
 ## 출처와 계승
 
