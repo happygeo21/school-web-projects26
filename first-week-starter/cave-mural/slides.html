@@ -1,0 +1,2291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>2027학년도 1학년 1반 진진가 동굴벽화 수업 안내</title>
+  <style>
+    :root {
+      --bg: #FBF8F1;
+      --surface: #FFFFFF;
+      --ink: #1F2A24;
+      --ink-muted: #3D4E45;
+      --line: #CFC8B8;
+      --green: #1E5B45;
+      --green-bg: #EAF3EE;
+      --green-bd: #B6D3C3;
+      --orange: #A34716;
+      --orange-bg: #FDF2E6;
+      --orange-bd: #E8C3A0;
+      --blue: #1F4E79;
+      --blue-bg: #ECF3FA;
+      --blue-bd: #B7CEE3;
+      --rose: #9B2C2C;
+      --rose-bg: #FDF1F1;
+      --rose-bd: #E5BDBD;
+      --shadow: 0 6px 18px rgba(31, 42, 36, 0.08);
+      --radius: 18px;
+      --font: "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    body {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button {
+      font-family: var(--font);
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 2px;
+    }
+
+    /* Main Stage Viewport */
+    #view {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+      background: var(--bg);
+    }
+
+    #stage {
+      width: 1280px;
+      height: 656px;
+      position: relative;
+      transform-origin: center center;
+      background: var(--bg);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 656px;
+      padding: 24px 36px 26px 36px;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Typography inside #stage (min text >= 24px) */
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1.2;
+    }
+
+    .slide h1 {
+      margin: 0;
+      font-size: 50px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .slide h2 {
+      margin: 0;
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--orange);
+      line-height: 1.25;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    /* Step reveal animation */
+    [data-step] {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    [data-step].is-hidden {
+      opacity: 0;
+      transform: translateY(10px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Layout Helpers */
+    .grow {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .split-wide-art {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 18px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card.green {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+    }
+
+    .card.orange {
+      background: var(--orange-bg);
+      border-color: var(--orange-bd);
+    }
+
+    .card.blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-bd);
+    }
+
+    .card.rose {
+      background: var(--rose-bg);
+      border-color: var(--rose-bd);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 27px;
+      font-weight: 800;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    .card-head.green { color: var(--green); }
+    .card-head.orange { color: var(--orange); }
+    .card-head.blue { color: var(--blue); }
+    .card-head.rose { color: var(--rose); }
+
+    .card-body {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .card-body.lg {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.32;
+    }
+
+    .art-panel {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .art-panel.green { border-color: var(--green-bd); }
+    .art-panel.orange { border-color: var(--orange-bd); }
+    .art-panel.blue { border-color: var(--blue-bd); }
+
+    .art-panel svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-box.green { background: #D7E9DE; color: var(--green); }
+    .icon-box.orange { background: #F8DFC6; color: var(--orange); }
+    .icon-box.blue { background: #D6E6F4; color: var(--blue); }
+
+    .flow-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .flow-num.green { background: var(--green); }
+    .flow-num.orange { background: var(--orange); }
+    .flow-num.blue { background: var(--blue); }
+    .flow-num.rose { background: var(--rose); }
+
+    .card-row-icon {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+    }
+
+    /* Cover */
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 26px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .cover-left {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      justify-content: center;
+    }
+
+    .cover-art {
+      background: var(--surface);
+      border: 2px solid var(--green-bd);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-plan {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-left: 6px solid var(--green);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    /* Badges */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      border: 2px solid transparent;
+    }
+
+    .badge.green { background: var(--green); color: #FFFFFF; }
+    .badge.orange { background: var(--orange); color: #FFFFFF; }
+    .badge.blue { background: var(--blue); color: #FFFFFF; }
+    .badge.soft-green { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
+    .badge.soft-orange { background: var(--orange-bg); color: var(--orange); border-color: var(--orange-bd); }
+    .badge.soft-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+
+    /* Ribbons & Notes */
+    .ribbon {
+      background: var(--green);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 10px 20px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.28;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .ribbon.orange {
+      background: var(--orange);
+      color: #FFFFFF;
+    }
+
+    .ribbon.soft {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 2px solid var(--green-bd);
+    }
+
+    .ribbon.soft-orange {
+      background: var(--orange-bg);
+      color: var(--orange);
+      border: 2px solid var(--orange-bd);
+    }
+
+    .note {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      line-height: 1.28;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Interactive Reveal Buttons & Panels */
+    .reveal-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .reveal-btn {
+      min-height: 48px;
+      padding: 8px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--blue);
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .reveal-btn:hover {
+      background: #173C5E;
+      border-color: #173C5E;
+    }
+
+    .reveal-btn.green {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .reveal-btn.green:hover {
+      background: #164735;
+      border-color: #164735;
+    }
+
+    .reveal-panel {
+      background: var(--blue-bg);
+      border: 2px solid var(--blue);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .reveal-panel.green {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .q-card {
+      padding: 20px 22px;
+      gap: 14px;
+      justify-content: flex-start;
+    }
+
+    .q-card .reveal-btn {
+      align-self: flex-start;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    .summary-row.green { border-color: var(--green-bd); background: var(--green-bg); }
+    .summary-row.blue { border-color: var(--blue-bd); background: var(--blue-bg); }
+
+    /* Timer Box */
+    .timer-box {
+      background: var(--surface);
+      border: 2px solid var(--green);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .timer-box.done {
+      border-color: var(--orange);
+      background: var(--orange-bg);
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: nowrap;
+    }
+
+    .timer-display {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      min-width: 116px;
+      flex-shrink: 0;
+    }
+
+    .timer-display.done {
+      color: var(--orange);
+    }
+
+    .timer-round {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      border: 2px solid var(--blue-bd);
+      color: var(--blue);
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .timer-msg {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    .timer-msg.done {
+      color: var(--orange);
+      font-weight: 800;
+    }
+
+    .timer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .timer-btn {
+      min-height: 46px;
+      padding: 6px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--green);
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .timer-btn.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .timer-btn.secondary:hover {
+      background: #ECE7DC;
+    }
+
+    .timer-btn:hover {
+      background: #164735;
+      border-color: #164735;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #E2DDD0;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transform-origin: left center;
+      transition: width 0.25s linear;
+    }
+
+    /* Bottom Dock */
+    #dock {
+      height: 56px;
+      flex: 0 0 56px;
+      background: #FFFFFF;
+      border-top: 2px solid var(--line);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    #seam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 5px;
+      background: #E2DDD0;
+    }
+
+    #seam-fill {
+      height: 100%;
+      width: 8.33%;
+      background: var(--green);
+      transition: width 0.2s ease;
+    }
+
+    .dock-left, .dock-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    #num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      min-width: 72px;
+      white-space: nowrap;
+    }
+
+    #dock-timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 2px solid var(--green);
+      color: var(--green);
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+
+    #dock-timer.done {
+      background: var(--orange-bg);
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .dock-btn {
+      min-height: 44px;
+      min-width: 78px;
+      padding: 6px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .dock-btn.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .dock-btn[aria-pressed="true"] {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    /* Mobile Portrait Reader Mirror (#read) */
+    #read {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 14px 20px 14px;
+      background: var(--bg);
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rotate-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 2px solid var(--blue-bd);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    #read-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    #read-body .m-slide {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    #read-body h1,
+    #read-body h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    #read-body .slide-kicker { font-size: 16px; }
+    #read-body .subtitle { font-size: 19px; }
+    #read-body .lead { font-size: 17px; }
+    #read-body .grow,
+    #read-body .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    #read-body .cover-layout,
+    #read-body .split,
+    #read-body .split-wide-art,
+    #read-body .grid-2,
+    #read-body .grid-3 {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    #read-body .card,
+    #read-body .q-card,
+    #read-body .card-row-icon,
+    #read-body .art-panel,
+    #read-body .cover-art {
+      min-height: 0 !important;
+      padding: 12px 14px;
+      gap: 8px;
+      width: 100%;
+    }
+
+    #read-body .card-row-icon {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    #read-body .card-head {
+      font-size: 19px;
+    }
+
+    #read-body .card-body,
+    #read-body .card-body.lg,
+    #read-body .cover-plan,
+    #read-body .note,
+    #read-body .ribbon,
+    #read-body .badge,
+    #read-body .reveal-panel,
+    #read-body .summary-row {
+      font-size: 16px;
+      line-height: 1.42;
+    }
+
+    #read-body .reveal-btn,
+    #read-body .timer-btn {
+      font-size: 16px;
+      min-height: 44px;
+      padding: 8px 14px;
+      white-space: normal;
+    }
+
+    #read-body .timer-row {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #read-body .timer-display {
+      font-size: 28px;
+      min-width: auto;
+    }
+
+    #read-body .timer-round {
+      font-size: 15px;
+      padding: 3px 10px;
+    }
+
+    #read-body .timer-msg {
+      font-size: 16px;
+      flex-basis: 100%;
+    }
+
+    #read-body svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    #read-body [data-step].is-hidden {
+      display: none;
+    }
+
+    /* Mobile Portrait Switch */
+    @media (max-width: 767px) and (orientation: portrait) {
+      #view {
+        display: none;
+      }
+      #read {
+        display: flex;
+      }
+      #dock {
+        padding: 0 10px;
+        gap: 6px;
+      }
+      .dock-btn {
+        min-width: 56px;
+        padding: 6px 10px;
+        font-size: 15px;
+      }
+      #num {
+        font-size: 15px;
+        min-width: 50px;
+      }
+      #dock-timer {
+        font-size: 13px;
+        padding: 3px 8px;
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      [data-step],
+      #seam-fill,
+      .timer-fill,
+      .reveal-btn {
+        transition: none !important;
+        animation: none !important;
+      }
+      [data-step].is-hidden {
+        transform: none !important;
+      }
+    }
+
+    /* 스타터·인쇄물 연결 막대 (인쇄에는 나오지 않음) */
+    #subnav {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 40px;
+      padding: 4px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 45;
+    }
+    #subnav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      color: var(--green);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    #subnav a:hover,
+    #subnav a:focus-visible {
+      text-decoration: underline;
+    }
+    @media (max-width: 480px) {
+      #subnav {
+        gap: 12px;
+        padding: 4px 12px;
+        font-size: 13px;
+      }
+    }
+
+    /* Print */
+    @media print {
+      body {
+        height: auto;
+        overflow: visible;
+        display: block;
+        background: #FFFFFF;
+      }
+      #subnav, #dock, #read {
+        display: none !important;
+      }
+      #view {
+        display: block;
+        overflow: visible;
+      }
+      #stage {
+        width: 1280px;
+        height: auto;
+        transform: none !important;
+        overflow: visible;
+        background: #FFFFFF;
+      }
+      .slide {
+        position: static;
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        background: #FFFFFF;
+        border-bottom: 1px solid #CCCCCC;
+      }
+      .slide * {
+        box-shadow: none !important;
+      }
+      [data-step].is-hidden {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <nav id="subnav" aria-label="자료 연결">
+    <a href="../">← 첫 주 담임 스타터</a>
+    <a href="print.html">A4 인쇄물 4쪽</a>
+  </nav>
+
+  <main id="view" aria-label="슬라이드 무대">
+    <div id="stage">
+
+      <!-- 1장: 표지 (0단계) -->
+      <section class="slide active" data-steps="0" data-title="설명이 없어야 질문이 생겨요">
+        <div class="cover-layout">
+          <div class="cover-left">
+            <span class="slide-kicker">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <line x1="9" y1="5" x2="9" y2="19"/>
+                <line x1="15" y1="5" x2="15" y2="19"/>
+              </svg>
+              2027학년도 1학년 1반 · 진진가 동굴벽화
+            </span>
+            <h1>설명이 없어야 질문이 생겨요</h1>
+            <p class="subtitle">오늘은 말 대신 그림으로 만나요</p>
+            <div class="badge-row" aria-label="활동 키워드">
+              <span class="badge green">그림 3칸</span>
+              <span class="badge blue">글 질문</span>
+              <span class="badge orange">좋은 질문</span>
+            </div>
+            <div class="cover-plan">
+              벽에 이어 붙인 그림을 보고, 궁금한 것을 글로만 물어요.
+            </div>
+          </div>
+          <div class="cover-art" aria-hidden="true">
+            <svg width="500" height="420" viewBox="0 0 500 420" fill="none">
+              <rect x="12" y="14" width="476" height="392" rx="22" fill="#EFE7D6" stroke="#CFC8B8" stroke-width="3"/>
+              <path d="M12 108 Q80 86 150 104 T320 98 T488 108" stroke="#D7CEBC" stroke-width="3"/>
+              <path d="M12 318 Q100 302 200 318 T390 310 T488 320" stroke="#D7CEBC" stroke-width="3"/>
+              <!-- 높이 기준선 -->
+              <line x1="28" y1="252" x2="472" y2="252" stroke="#1E5B45" stroke-width="4" stroke-dasharray="12 6"/>
+              <!-- 한 줄 그림 3장 -->
+              <g>
+                <rect x="36" y="156" width="136" height="92" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="81" y1="156" x2="81" y2="248" stroke="#999999" stroke-width="2" stroke-dasharray="7 4"/>
+                <line x1="127" y1="156" x2="127" y2="248" stroke="#999999" stroke-width="2" stroke-dasharray="7 4"/>
+                <circle cx="59" cy="196" r="11" fill="#F8DFC6" stroke="#A34716" stroke-width="3"/>
+                <path d="M92 216 L104 188 L116 216 Z" fill="#D7E9DE" stroke="#1E5B45" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M138 190 Q149 218 162 188" stroke="#1F4E79" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+              <g>
+                <rect x="182" y="156" width="136" height="92" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="227" y1="156" x2="227" y2="248" stroke="#999999" stroke-width="2" stroke-dasharray="7 4"/>
+                <line x1="273" y1="156" x2="273" y2="248" stroke="#999999" stroke-width="2" stroke-dasharray="7 4"/>
+                <rect x="194" y="188" width="22" height="28" rx="4" fill="#D6E6F4" stroke="#1F4E79" stroke-width="3"/>
+                <circle cx="250" cy="202" r="12" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                <path d="M286 216 L296 196 L306 208 L312 186" stroke="#A34716" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g>
+                <rect x="328" y="156" width="136" height="92" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="373" y1="156" x2="373" y2="248" stroke="#999999" stroke-width="2" stroke-dasharray="7 4"/>
+                <line x1="419" y1="156" x2="419" y2="248" stroke="#999999" stroke-width="2" stroke-dasharray="7 4"/>
+                <path d="M340 212 C340 190 364 190 364 212" stroke="#1E5B45" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M385 186 L409 216 M409 186 L385 216" stroke="#A34716" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="442" cy="198" r="11" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+              </g>
+              <!-- 질문지 3장 -->
+              <rect x="44" y="264" width="120" height="44" rx="6" fill="#FFFFFF" stroke="#1E5B45" stroke-width="2.5"/>
+              <line x1="58" y1="278" x2="148" y2="278" stroke="#1E5B45" stroke-width="2.5"/>
+              <line x1="58" y1="292" x2="128" y2="292" stroke="#1E5B45" stroke-width="2.5"/>
+              <rect x="190" y="264" width="120" height="44" rx="6" fill="#FFFFFF" stroke="#1F4E79" stroke-width="2.5"/>
+              <line x1="204" y1="278" x2="294" y2="278" stroke="#1F4E79" stroke-width="2.5"/>
+              <line x1="204" y1="292" x2="274" y2="292" stroke="#1F4E79" stroke-width="2.5"/>
+              <rect x="336" y="264" width="120" height="44" rx="6" fill="#FFFFFF" stroke="#A34716" stroke-width="2.5"/>
+              <line x1="350" y1="278" x2="440" y2="278" stroke="#A34716" stroke-width="2.5"/>
+              <line x1="350" y1="292" x2="420" y2="292" stroke="#A34716" stroke-width="2.5"/>
+              <!-- 물음표 장식 -->
+              <circle cx="104" cy="70" r="26" fill="#FFFFFF" stroke="#1E5B45" stroke-width="3"/>
+              <text x="104" y="80" text-anchor="middle" fill="#1E5B45" font-size="30" font-weight="800">?</text>
+              <circle cx="250" cy="64" r="30" fill="#FFFFFF" stroke="#A34716" stroke-width="3"/>
+              <text x="250" y="75" text-anchor="middle" fill="#A34716" font-size="34" font-weight="800">?</text>
+              <circle cx="396" cy="70" r="26" fill="#FFFFFF" stroke="#1F4E79" stroke-width="3"/>
+              <text x="396" y="80" text-anchor="middle" fill="#1F4E79" font-size="30" font-weight="800">?</text>
+              <text x="250" y="366" text-anchor="middle" fill="#1F2A24" font-size="24" font-weight="800">같은 높이로 이어 붙인 벽화</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2장: 규칙은 두 가지예요 (2단계) -->
+      <section class="slide" data-steps="2" data-title="규칙은 두 가지예요">
+        <h2>규칙은 두 가지예요</h2>
+        <div class="grow">
+          <div class="grid-2">
+            <div class="card green" data-step="1">
+              <div class="card-head green">
+                <span class="flow-num green">1</span>
+                같은 높이로 한 줄
+              </div>
+              <div class="art-panel green" style="padding: 10px;">
+                <svg width="480" height="220" viewBox="0 0 480 220" fill="none" aria-hidden="true">
+                  <line x1="20" y1="158" x2="460" y2="158" stroke="#1E5B45" stroke-width="5" stroke-dasharray="14 6"/>
+                  <rect x="34" y="64" width="128" height="90" rx="8" fill="#FFFFFF" stroke="#1E5B45" stroke-width="3"/>
+                  <rect x="176" y="64" width="128" height="90" rx="8" fill="#FFFFFF" stroke="#1E5B45" stroke-width="3"/>
+                  <rect x="318" y="64" width="128" height="90" rx="8" fill="#FFFFFF" stroke="#1E5B45" stroke-width="3"/>
+                  <circle cx="98" cy="109" r="18" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                  <path d="M214 128 L240 88 L266 128 Z" fill="#FDF2E6" stroke="#A34716" stroke-width="3" stroke-linejoin="round"/>
+                  <rect x="358" y="88" width="48" height="42" rx="6" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+                  <text x="240" y="198" text-anchor="middle" fill="#1E5B45" font-size="24" font-weight="800">높이 기준선 위에 나란히</text>
+                </svg>
+              </div>
+              <p class="card-body">높이가 제각각이면 게시물이고, 한 줄이면 벽화예요.</p>
+            </div>
+            <div class="card blue" data-step="2">
+              <div class="card-head blue">
+                <span class="flow-num blue">2</span>
+                내 그림 옆에 서지 않기
+              </div>
+              <div class="art-panel blue" style="padding: 10px;">
+                <svg width="480" height="220" viewBox="0 0 480 220" fill="none" aria-hidden="true">
+                  <rect x="46" y="34" width="160" height="104" rx="10" fill="#FFFFFF" stroke="#1F4E79" stroke-width="3"/>
+                  <line x1="99" y1="34" x2="99" y2="138" stroke="#B7CEE3" stroke-width="2" stroke-dasharray="6 4"/>
+                  <line x1="153" y1="34" x2="153" y2="138" stroke="#B7CEE3" stroke-width="2" stroke-dasharray="6 4"/>
+                  <circle cx="126" cy="86" r="16" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+                  <!-- 빈자리 표시 -->
+                  <rect x="234" y="42" width="76" height="96" rx="12" fill="none" stroke="#A34716" stroke-width="3" stroke-dasharray="8 6"/>
+                  <!-- 발자국 멀어지기 -->
+                  <path d="M326 108 H392" stroke="#1F4E79" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M380 96 L396 108 L380 120" stroke="#1F4E79" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <ellipse cx="426" cy="88" rx="12" ry="18" fill="#D6E6F4" stroke="#1F4E79" stroke-width="2.5" transform="rotate(14 426 88)"/>
+                  <ellipse cx="446" cy="122" rx="12" ry="18" fill="#D6E6F4" stroke="#1F4E79" stroke-width="2.5" transform="rotate(14 446 122)"/>
+                  <text x="240" y="198" text-anchor="middle" fill="#1F4E79" font-size="24" font-weight="800">설명은 하지 않고 자리를 비워요</text>
+                </svg>
+              </div>
+              <p class="card-body">설명이 없어야 궁금한 질문이 생겨요.</p>
+            </div>
+          </div>
+        </div>
+        <div class="ribbon">같은 높이로 한 줄 / 내 그림 옆에 서지 않기</div>
+      </section>
+
+      <!-- 3장: 오늘 남는 건 좋은 질문이에요 (1단계) -->
+      <section class="slide" data-steps="1" data-title="오늘 남는 건 좋은 질문이에요">
+        <h2>오늘 남는 건 좋은 질문이에요</h2>
+        <div class="grow">
+          <div class="split-wide-art">
+            <div class="stack" data-step="1">
+              <div class="card orange">
+                <div class="card-head orange">잘 속인 사람을 뽑지 않아요</div>
+                <p class="card-body">몇 명이 맞혔는지도 세지 않아요.</p>
+              </div>
+              <div class="card green">
+                <div class="card-head green">더 알고 싶어서 하는 질문</div>
+                <p class="card-body">상대를 이기려고 하는 게 아니라, 궁금해서 묻는 질문이 남아요.</p>
+              </div>
+            </div>
+            <div class="art-panel green">
+              <svg width="560" height="360" viewBox="0 0 560 360" fill="none" aria-hidden="true">
+                <circle cx="104" cy="212" r="46" fill="#ECF3FA" stroke="#1F4E79" stroke-width="4"/>
+                <text x="104" y="232" text-anchor="middle" fill="#1F4E79" font-size="56" font-weight="800">?</text>
+                <path d="M162 212 H190" stroke="#1E5B45" stroke-width="5" stroke-linecap="round"/>
+                <path d="M180 200 L194 212 L180 224" stroke="#1E5B45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="268" cy="190" r="64" fill="#FDF2E6" stroke="#A34716" stroke-width="4"/>
+                <text x="268" y="218" text-anchor="middle" fill="#A34716" font-size="78" font-weight="800">?</text>
+                <path d="M342 190 H370" stroke="#1E5B45" stroke-width="5" stroke-linecap="round"/>
+                <path d="M360 178 L374 190 L360 202" stroke="#1E5B45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="464" cy="164" r="82" fill="#EAF3EE" stroke="#1E5B45" stroke-width="5"/>
+                <text x="464" y="200" text-anchor="middle" fill="#1E5B45" font-size="104" font-weight="800">?</text>
+                <text x="280" y="324" text-anchor="middle" fill="#1F2A24" font-size="24" font-weight="800">궁금함이 자라는 질문</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="ribbon soft">그림을 못 그려도 괜찮아요. 오늘은 질문으로 만나요.</div>
+      </section>
+
+      <!-- 4장: 지난겨울, 세 가지 일을 떠올려요 (3단계) -->
+      <section class="slide" data-steps="3" data-title="지난겨울, 세 가지 일을 떠올려요">
+        <h2>지난겨울, 세 가지 일을 떠올려요</h2>
+        <div class="grow">
+          <div class="art-panel" style="padding: 14px 20px;">
+            <svg width="960" height="170" viewBox="0 0 960 170" fill="none" aria-hidden="true">
+              <rect x="20" y="16" width="288" height="138" rx="14" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3.5"/>
+              <rect x="336" y="16" width="288" height="138" rx="14" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3.5"/>
+              <rect x="652" y="16" width="288" height="138" rx="14" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3.5"/>
+              <text x="164" y="64" text-anchor="middle" fill="#1F2A24" font-size="34" font-weight="800">①</text>
+              <text x="480" y="64" text-anchor="middle" fill="#1F2A24" font-size="34" font-weight="800">②</text>
+              <text x="796" y="64" text-anchor="middle" fill="#1F2A24" font-size="34" font-weight="800">③</text>
+              <line x1="68" y1="112" x2="260" y2="112" stroke="#CFC8B8" stroke-width="3" stroke-dasharray="10 6"/>
+              <line x1="384" y1="112" x2="576" y2="112" stroke="#CFC8B8" stroke-width="3" stroke-dasharray="10 6"/>
+              <line x1="700" y1="112" x2="892" y2="112" stroke="#CFC8B8" stroke-width="3" stroke-dasharray="10 6"/>
+            </svg>
+          </div>
+          <div class="grid-3">
+            <div class="card green" data-step="1">
+              <div class="card-head green" style="font-size: 24px;">
+                <span class="flow-num green">1</span>
+                둘은 진짜,<br>하나는 지어낸 일
+              </div>
+              <p class="card-body">겨울방학·중학교 졸업 무렵의 일이에요. 지어낸 칸은 아무 데나 놓아요.</p>
+            </div>
+            <div class="card blue" data-step="2">
+              <div class="card-head blue" style="font-size: 24px;">
+                <span class="flow-num blue">2</span>
+                거창하지 않아도 돼요
+              </div>
+              <p class="card-body">늦잠 잔 날, 처음 먹어 본 음식, 길을 잘못 든 날이면 충분해요.</p>
+            </div>
+            <div class="card orange" data-step="3">
+              <div class="card-head orange" style="font-size: 24px;">
+                <span class="flow-num orange">3</span>
+                곤란해질 이야기는 빼요
+              </div>
+              <p class="card-body">가족 사정, 아팠던 일, 성적, 외모, 다른 친구 이야기는 빼요.</p>
+            </div>
+          </div>
+        </div>
+        <div class="ribbon soft-orange">둘은 진짜, 하나는 지어낸 일 / 곤란해질 이야기는 빼요</div>
+      </section>
+
+      <!-- 5장: 글자 없이 그려요 (2단계, 타이머 8:00 = 480초) -->
+      <section class="slide" data-steps="2" data-timer-seconds="480" data-timer-rounds="1" data-timer-id="t5" data-title="글자 없이 그려요">
+        <h2>글자 없이 그려요</h2>
+        <div class="grow">
+          <div class="split">
+            <div class="art-panel green">
+              <svg width="580" height="310" viewBox="0 0 580 310" fill="none" aria-hidden="true">
+                <rect x="20" y="24" width="540" height="262" rx="10" fill="#FFFFFF" stroke="#1F2A24" stroke-width="4"/>
+                <!-- 긴 점선 접는 선 2개 -->
+                <line x1="200" y1="24" x2="200" y2="286" stroke="#1F2A24" stroke-width="3" stroke-dasharray="16 8"/>
+                <line x1="380" y1="24" x2="380" y2="286" stroke="#1F2A24" stroke-width="3" stroke-dasharray="16 8"/>
+                <!-- 칸 번호 ①②③만 -->
+                <text x="110" y="72" text-anchor="middle" fill="#1F2A24" font-size="34" font-weight="800">①</text>
+                <text x="290" y="72" text-anchor="middle" fill="#1F2A24" font-size="34" font-weight="800">②</text>
+                <text x="470" y="72" text-anchor="middle" fill="#1F2A24" font-size="34" font-weight="800">③</text>
+                <!-- 단순 그림 예시 -->
+                <circle cx="110" cy="158" r="32" fill="#EAF3EE" stroke="#1E5B45" stroke-width="4"/>
+                <path d="M254 186 L290 124 L326 186 Z" fill="#FDF2E6" stroke="#A34716" stroke-width="4" stroke-linejoin="round"/>
+                <rect x="436" y="128" width="68" height="58" rx="8" fill="#ECF3FA" stroke="#1F4E79" stroke-width="4"/>
+                <!-- 오른쪽 아래 작품번호 -->
+                <text x="540" y="264" text-anchor="end" fill="#1F2A24" font-size="24" font-weight="800">작품번호 ___</text>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="card green" data-step="1">
+                <div class="card-head green">
+                  <span class="flow-num green">1</span>
+                  한 칸에 하나
+                </div>
+                <p class="card-body">가로 종이를 세 칸으로 접고, 글자 없이 그림만 그려요.</p>
+              </div>
+              <div class="card blue" data-step="2">
+                <div class="card-head blue">
+                  <span class="flow-num blue">2</span>
+                  구석에 작품번호만
+                </div>
+                <p class="card-body">이름 대신 뽑기로 정한 작품번호만 적어요.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-box" data-timer-box="t5" aria-label="8분 그리기 타이머">
+            <div class="timer-row">
+              <div class="timer-display" data-timer-display="t5">08:00</div>
+              <div class="timer-msg" data-timer-msg="t5">천천히 그려요. 글자는 쓰지 않아요.</div>
+              <div class="timer-actions">
+                <button type="button" class="timer-btn" data-timer-toggle="t5">시작</button>
+                <button type="button" class="timer-btn secondary" data-timer-reset="t5">처음부터</button>
+              </div>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill" data-timer-fill="t5"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6장: 다 그렸으면 바로 붙여요 (2단계) -->
+      <section class="slide" data-steps="2" data-title="다 그렸으면 바로 붙여요">
+        <h2>다 그렸으면 바로 붙여요</h2>
+        <div class="grow">
+          <div class="split-wide-art">
+            <div class="stack">
+              <div class="card green" data-step="1">
+                <div class="card-head green">
+                  <span class="flow-num green">1</span>
+                  내 번호 자리에
+                </div>
+                <p class="card-body">출발선에서 이어진 높이 기준선에 맞춰 한 줄로 붙여요.</p>
+              </div>
+              <div class="card orange" data-step="2">
+                <div class="card-head orange">
+                  <span class="flow-num orange">2</span>
+                  질문지는 그림 밑에
+                </div>
+                <p class="card-body">그림을 먼저, 질문지는 바로 밑에 붙여요. 관람 기록지는 손에 들어요.</p>
+              </div>
+            </div>
+            <div class="art-panel blue">
+              <svg width="580" height="360" viewBox="0 0 580 360" fill="none" aria-hidden="true">
+                <!-- 출발선 -->
+                <line x1="56" y1="36" x2="56" y2="306" stroke="#A34716" stroke-width="6"/>
+                <text x="64" y="58" fill="#A34716" font-size="24" font-weight="800">출발선</text>
+                <!-- 높이 기준선 -->
+                <line x1="56" y1="196" x2="554" y2="196" stroke="#1E5B45" stroke-width="5" stroke-dasharray="14 6"/>
+                <!-- 번호 자리 1, 2, 3 -->
+                <rect x="86" y="88" width="140" height="102" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="133" y1="88" x2="133" y2="190" stroke="#B6D3C3" stroke-width="2" stroke-dasharray="8 4"/>
+                <line x1="179" y1="88" x2="179" y2="190" stroke="#B6D3C3" stroke-width="2" stroke-dasharray="8 4"/>
+                <text x="156" y="148" text-anchor="middle" fill="#1E5B45" font-size="28" font-weight="800">1</text>
+
+                <rect x="242" y="88" width="140" height="102" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="289" y1="88" x2="289" y2="190" stroke="#B6D3C3" stroke-width="2" stroke-dasharray="8 4"/>
+                <line x1="335" y1="88" x2="335" y2="190" stroke="#B6D3C3" stroke-width="2" stroke-dasharray="8 4"/>
+                <text x="312" y="148" text-anchor="middle" fill="#1F4E79" font-size="28" font-weight="800">2</text>
+
+                <rect x="398" y="88" width="140" height="102" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3" stroke-dasharray="8 5"/>
+                <text x="468" y="148" text-anchor="middle" fill="#3D4E45" font-size="28" font-weight="800">3</text>
+
+                <!-- 테이프 -->
+                <rect x="142" y="76" width="28" height="22" rx="3" fill="#F8DFC6" stroke="#A34716" stroke-width="2"/>
+                <rect x="298" y="76" width="28" height="22" rx="3" fill="#F8DFC6" stroke="#A34716" stroke-width="2"/>
+
+                <!-- 질문지 -->
+                <rect x="92" y="212" width="128" height="82" rx="6" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                <text x="156" y="262" text-anchor="middle" fill="#1E5B45" font-size="24" font-weight="800">질문지</text>
+
+                <rect x="248" y="212" width="128" height="82" rx="6" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+                <text x="312" y="262" text-anchor="middle" fill="#1F4E79" font-size="24" font-weight="800">질문지</text>
+
+                <text x="312" y="336" text-anchor="middle" fill="#1F2A24" font-size="24" font-weight="800">높이 기준선 아래에 번호 자리</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="ribbon">내 번호 자리에 / 질문지는 그림 밑에</div>
+      </section>
+
+      <!-- 7장: 혼자, 조용히, 글로만 물어요 (3단계, 타이머 2:30 = 150초 × 4구간) -->
+      <section class="slide" data-steps="3" data-timer-seconds="150" data-timer-rounds="4" data-timer-id="t7" data-timer-unit="구간" data-title="혼자, 조용히, 글로만 물어요">
+        <h2>혼자, 조용히, 글로만 물어요</h2>
+        <div class="grow">
+          <div class="split">
+            <div class="art-panel blue">
+              <svg width="580" height="292" viewBox="0 0 580 292" fill="none" aria-hidden="true">
+                <!-- 벽 앞 11명 -->
+                <rect x="20" y="18" width="540" height="92" rx="14" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                <text x="290" y="54" text-anchor="middle" fill="#1E5B45" font-size="24" font-weight="800">벽 앞 11명 · 글로 묻기</text>
+                <g fill="#1E5B45">
+                  <circle cx="65" cy="84" r="11"/><circle cx="110" cy="84" r="11"/><circle cx="155" cy="84" r="11"/><circle cx="200" cy="84" r="11"/>
+                  <circle cx="245" cy="84" r="11"/><circle cx="290" cy="84" r="11"/><circle cx="335" cy="84" r="11"/><circle cx="380" cy="84" r="11"/>
+                  <circle cx="425" cy="84" r="11"/><circle cx="470" cy="84" r="11"/><circle cx="515" cy="84" r="11"/>
+                </g>
+                <!-- 교대 화살표 -->
+                <path d="M236 120 V168 M224 134 L236 118 L248 134" stroke="#A34716" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M344 120 V168 M332 156 L344 172 L356 156" stroke="#A34716" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- 자리 11명 -->
+                <rect x="20" y="180" width="540" height="92" rx="14" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+                <text x="290" y="216" text-anchor="middle" fill="#1F4E79" font-size="24" font-weight="800">자리 11명 · 질문 연습과 기록</text>
+                <g fill="#1F4E79">
+                  <circle cx="65" cy="246" r="11"/><circle cx="110" cy="246" r="11"/><circle cx="155" cy="246" r="11"/><circle cx="200" cy="246" r="11"/>
+                  <circle cx="245" cy="246" r="11"/><circle cx="290" cy="246" r="11"/><circle cx="335" cy="246" r="11"/><circle cx="380" cy="246" r="11"/>
+                  <circle cx="425" cy="246" r="11"/><circle cx="470" cy="246" r="11"/><circle cx="515" cy="246" r="11"/>
+                </g>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="card green card-row-icon" data-step="1">
+                <span class="flow-num green">1</span>
+                <p class="card-body">이름은 안 써도 돼요. 말 대신 글로만 물어요.</p>
+              </div>
+              <div class="card blue card-row-icon" data-step="2">
+                <span class="flow-num blue">2</span>
+                <p class="card-body">개수는 정하지 않아요. 기록지에 함께 적어요.</p>
+              </div>
+              <div class="card orange card-row-icon" data-step="3">
+                <span class="flow-num orange">3</span>
+                <p class="card-body">11명씩 2분 30초마다 벽과 자리를 바꿔요.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-box" data-timer-box="t7" aria-label="2분 30초 관람 타이머">
+            <div class="timer-row">
+              <div class="timer-display" data-timer-display="t7">02:30</div>
+              <span class="timer-round" data-timer-round="t7">1 / 4 구간</span>
+              <div class="timer-msg" data-timer-msg="t7">말하지 않고 글로만 물어요.</div>
+              <div class="timer-actions">
+                <button type="button" class="timer-btn" data-timer-toggle="t7">시작</button>
+                <button type="button" class="timer-btn secondary" data-timer-reset="t7">처음부터</button>
+              </div>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill" data-timer-fill="t7"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8장: 막막하면 이렇게 물어요 (2단계, 예시는 클릭으로만 열기) -->
+      <section class="slide" data-steps="2" data-title="막막하면 이렇게 물어요">
+        <h2>막막하면 이렇게 물어요</h2>
+        <p class="lead">두 갈래 중 하나를 골라 질문해 봐요.</p>
+        <div class="grow">
+          <div class="grid-2">
+            <div class="card green q-card" data-step="1">
+              <div class="card-head green">
+                <span class="icon-box green" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"/>
+                    <line x1="20" y1="20" x2="16" y2="16"/>
+                  </svg>
+                </span>
+                사실을 확인해요
+              </div>
+              <p class="card-body">시간이나 길이처럼 기본 사실부터 물어요.</p>
+              <button type="button" class="reveal-btn green" data-reveal-btn="q8a" aria-expanded="false" aria-pressed="false">예시 보기</button>
+              <div id="panel-q8a" class="reveal-panel green" data-reveal-panel="q8a" hidden>
+                “언제 있었던 일이에요?”<br>“얼마나 걸렸어요?”
+              </div>
+            </div>
+
+            <div class="card blue q-card" data-step="2">
+              <div class="card-head blue">
+                <span class="icon-box blue" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L4 20l1-4.5A8.5 8.5 0 1 1 21 11.5Z"/>
+                    <path d="M9 10h6"/>
+                    <path d="M9 14h4"/>
+                  </svg>
+                </span>
+                자세히 캐물어요
+              </div>
+              <p class="card-body">앞뒤 장면이나 감각을 하나 더 물어요.</p>
+              <button type="button" class="reveal-btn" data-reveal-btn="q8b" aria-expanded="false" aria-pressed="false">예시 보기</button>
+              <div id="panel-q8b" class="reveal-panel" data-reveal-panel="q8b" hidden>
+                “바로 다음에 뭘 했어요?”<br>“그때 어떤 소리가 났어요?”
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ribbon soft">질문은 관람하는 동안 이 화면을 보고 써도 돼요.</div>
+      </section>
+
+      <!-- 9장: 답할 질문, 세 개만 골라요 (2단계, 타이머 2:30 = 150초) -->
+      <section class="slide" data-steps="2" data-timer-seconds="150" data-timer-rounds="1" data-timer-id="t9" data-title="답할 질문, 세 개만 골라요">
+        <h2>답할 질문, 세 개만 골라요</h2>
+        <div class="grow">
+          <div class="split">
+            <div class="art-panel orange">
+              <svg width="560" height="310" viewBox="0 0 560 310" fill="none" aria-hidden="true">
+                <rect x="80" y="16" width="400" height="278" rx="14" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3.5"/>
+                <text x="114" y="54" fill="#1F2A24" font-size="24" font-weight="800">질문지</text>
+                <!-- 8줄 중 3개 동그라미 -->
+                <g stroke-width="3">
+                  <circle cx="122" cy="84" r="10" fill="#FDF2E6" stroke="#A34716"/>
+                  <line x1="146" y1="84" x2="438" y2="84" stroke="#1F2A24"/>
+                  <circle cx="122" cy="112" r="10" fill="#FFFFFF" stroke="#999999"/>
+                  <line x1="146" y1="112" x2="418" y2="112" stroke="#CCCCCC"/>
+                  <circle cx="122" cy="140" r="10" fill="#EAF3EE" stroke="#1E5B45"/>
+                  <line x1="146" y1="140" x2="444" y2="140" stroke="#1F2A24"/>
+                  <circle cx="122" cy="168" r="10" fill="#FFFFFF" stroke="#999999"/>
+                  <line x1="146" y1="168" x2="410" y2="168" stroke="#CCCCCC"/>
+                  <circle cx="122" cy="196" r="10" fill="#FFFFFF" stroke="#999999"/>
+                  <line x1="146" y1="196" x2="430" y2="196" stroke="#CCCCCC"/>
+                  <circle cx="122" cy="224" r="10" fill="#ECF3FA" stroke="#1F4E79"/>
+                  <line x1="146" y1="224" x2="434" y2="224" stroke="#1F2A24"/>
+                  <circle cx="122" cy="252" r="10" fill="#FFFFFF" stroke="#999999"/>
+                  <line x1="146" y1="252" x2="400" y2="252" stroke="#CCCCCC"/>
+                  <circle cx="122" cy="276" r="10" fill="#FFFFFF" stroke="#999999"/>
+                  <line x1="146" y1="276" x2="414" y2="276" stroke="#CCCCCC"/>
+                </g>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="card green" data-step="1">
+                <div class="card-head green">
+                  <span class="flow-num green">1</span>
+                  내 질문지만 떼어 와요
+                </div>
+                <p class="card-body">그림은 벽에 그대로 두고 질문지만 가져와요.</p>
+              </div>
+              <div class="card orange" data-step="2">
+                <div class="card-head orange">
+                  <span class="flow-num orange">2</span>
+                  다 답하지 않아도 돼요
+                </div>
+                <p class="card-body">답하고 싶은 질문 세 개에만 동그라미를 쳐요.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-box" data-timer-box="t9" aria-label="2분 30초 질문 고르기 타이머">
+            <div class="timer-row">
+              <div class="timer-display" data-timer-display="t9">02:30</div>
+              <div class="timer-msg" data-timer-msg="t9">답할 질문 세 개에 동그라미를 쳐요.</div>
+              <div class="timer-actions">
+                <button type="button" class="timer-btn" data-timer-toggle="t9">시작</button>
+                <button type="button" class="timer-btn secondary" data-timer-reset="t9">처음부터</button>
+              </div>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill" data-timer-fill="t9"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10장: 하나, 둘, 셋! (3단계, 타이머 2:00 = 120초 × 4차례) -->
+      <section class="slide" data-steps="3" data-timer-seconds="120" data-timer-rounds="4" data-timer-id="t10" data-timer-unit="차례" data-title="하나, 둘, 셋!">
+        <h2>하나, 둘, 셋!</h2>
+        <div class="grow">
+          <div class="split">
+            <div class="art-panel green">
+              <svg width="580" height="292" viewBox="0 0 580 292" fill="none" aria-hidden="true">
+                <!-- ① 손가락 1 -->
+                <g transform="translate(20, 20)">
+                  <rect x="0" y="0" width="166" height="252" rx="18" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                  <rect x="70" y="42" width="26" height="72" rx="13" fill="#FFFFFF" stroke="#1E5B45" stroke-width="4"/>
+                  <rect x="44" y="102" width="78" height="74" rx="22" fill="#FFFFFF" stroke="#1E5B45" stroke-width="4"/>
+                  <text x="83" y="224" text-anchor="middle" fill="#1E5B45" font-size="34" font-weight="800">①</text>
+                </g>
+                <!-- ② 손가락 2 -->
+                <g transform="translate(207, 20)">
+                  <rect x="0" y="0" width="166" height="252" rx="18" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+                  <rect x="52" y="42" width="26" height="72" rx="13" fill="#FFFFFF" stroke="#1F4E79" stroke-width="4"/>
+                  <rect x="88" y="42" width="26" height="72" rx="13" fill="#FFFFFF" stroke="#1F4E79" stroke-width="4"/>
+                  <rect x="44" y="102" width="78" height="74" rx="22" fill="#FFFFFF" stroke="#1F4E79" stroke-width="4"/>
+                  <text x="83" y="224" text-anchor="middle" fill="#1F4E79" font-size="34" font-weight="800">②</text>
+                </g>
+                <!-- ③ 손가락 3 -->
+                <g transform="translate(394, 20)">
+                  <rect x="0" y="0" width="166" height="252" rx="18" fill="#FDF2E6" stroke="#A34716" stroke-width="3"/>
+                  <rect x="38" y="48" width="24" height="68" rx="12" fill="#FFFFFF" stroke="#A34716" stroke-width="4"/>
+                  <rect x="71" y="34" width="24" height="80" rx="12" fill="#FFFFFF" stroke="#A34716" stroke-width="4"/>
+                  <rect x="104" y="48" width="24" height="68" rx="12" fill="#FFFFFF" stroke="#A34716" stroke-width="4"/>
+                  <rect x="44" y="102" width="78" height="74" rx="22" fill="#FFFFFF" stroke="#A34716" stroke-width="4"/>
+                  <text x="83" y="224" text-anchor="middle" fill="#A34716" font-size="34" font-weight="800">③</text>
+                </g>
+              </svg>
+            </div>
+            <div class="stack">
+              <div class="card green card-row-icon" data-step="1">
+                <span class="flow-num green">1</span>
+                <p class="card-body">적힌 질문에만 답해요. 설명은 덧붙이지 않아요.</p>
+              </div>
+              <div class="card blue card-row-icon" data-step="2">
+                <span class="flow-num blue">2</span>
+                <p class="card-body">신호에 맞춰 거짓 칸을 손가락으로 동시에 들어요.</p>
+              </div>
+              <div class="card orange card-row-icon" data-step="3">
+                <span class="flow-num orange">3</span>
+                <p class="card-body">정답을 말하고 답하기 어려웠던 질문 하나를 짚어요.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-box" data-timer-box="t10" aria-label="2분 작가의 답 타이머">
+            <div class="timer-row">
+              <div class="timer-display" data-timer-display="t10">02:00</div>
+              <span class="timer-round" data-timer-round="t10">1 / 4 차례</span>
+              <div class="timer-msg" data-timer-msg="t10">적힌 질문 3개에만 답하고 투표해요.</div>
+              <div class="timer-actions">
+                <button type="button" class="timer-btn" data-timer-toggle="t10">시작</button>
+                <button type="button" class="timer-btn secondary" data-timer-reset="t10">처음부터</button>
+              </div>
+            </div>
+            <div class="timer-track" aria-hidden="true">
+              <div class="timer-fill" data-timer-fill="t10"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11장: 답이 없던 질문이 있나요? (2단계) -->
+      <section class="slide" data-steps="2" data-title="답이 없던 질문이 있나요?">
+        <h2>답이 없던 질문이 있나요?</h2>
+        <div class="grow">
+          <div class="split-wide-art">
+            <div class="stack">
+              <div class="card blue" data-step="1">
+                <div class="card-head blue">그 질문이 거짓을 가리키고 있진 않았나요?</div>
+                <p class="card-body">작가는 왜 그 질문을 고르지 않았을까요? 잠깐 떠올려 봐요.</p>
+              </div>
+              <div class="card green" data-step="2">
+                <div class="card-head green">오늘 가장 좋았던 질문</div>
+                <p class="card-body">친구 이름 대신 질문 문장과 작품번호를 기록지에 적어요.</p>
+              </div>
+            </div>
+            <div class="art-panel">
+              <svg width="560" height="320" viewBox="0 0 560 320" fill="none" aria-hidden="true">
+                <path d="M90 66 Q90 36 122 36 H438 Q470 36 470 66 V206 Q470 236 438 236 H226 L154 290 V236 H122 Q90 236 90 206 Z" fill="#FFFFFF" stroke="#1F4E79" stroke-width="5" stroke-dasharray="14 8" stroke-linejoin="round"/>
+                <circle cx="220" cy="136" r="10" fill="#CFC8B8"/>
+                <circle cx="280" cy="136" r="10" fill="#CFC8B8"/>
+                <circle cx="340" cy="136" r="10" fill="#CFC8B8"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="ribbon">좋은 질문은 상대를 이기려고 하는 게 아니라, 더 알고 싶어서 하는 거예요.</div>
+      </section>
+
+      <!-- 12장: 벽화는 며칠 더 둬요 (1단계) -->
+      <section class="slide" data-steps="1" data-title="벽화는 며칠 더 둬요">
+        <h2>벽화는 며칠 더 둬요</h2>
+        <div class="grow">
+          <div class="art-panel green" style="padding: 16px;">
+            <svg width="980" height="252" viewBox="0 0 980 252" fill="none" aria-hidden="true">
+              <line x1="24" y1="126" x2="956" y2="126" stroke="#1E5B45" stroke-width="5" stroke-dasharray="14 6"/>
+              <!-- 벽화 4장 -->
+              <g>
+                <rect x="44" y="24" width="204" height="96" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="112" y1="24" x2="112" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <line x1="180" y1="24" x2="180" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="78" cy="72" r="16" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                <rect x="52" y="138" width="188" height="92" rx="8" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                <line x1="72" y1="158" x2="218" y2="158" stroke="#1E5B45" stroke-width="3"/>
+                <line x1="72" y1="180" x2="200" y2="180" stroke="#1E5B45" stroke-width="3"/>
+                <line x1="72" y1="202" x2="220" y2="202" stroke="#A34716" stroke-width="3"/>
+              </g>
+              <g>
+                <rect x="272" y="24" width="204" height="96" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="340" y1="24" x2="340" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <line x1="408" y1="24" x2="408" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <path d="M358 92 L374 52 L390 92 Z" fill="#FDF2E6" stroke="#A34716" stroke-width="3"/>
+                <rect x="280" y="138" width="188" height="92" rx="8" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+                <line x1="300" y1="158" x2="446" y2="158" stroke="#1F4E79" stroke-width="3"/>
+                <line x1="300" y1="180" x2="432" y2="180" stroke="#1F4E79" stroke-width="3"/>
+                <line x1="300" y1="202" x2="448" y2="202" stroke="#1E5B45" stroke-width="3"/>
+              </g>
+              <g>
+                <rect x="500" y="24" width="204" height="96" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="568" y1="24" x2="568" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <line x1="636" y1="24" x2="636" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <rect x="584" y="54" width="36" height="36" rx="6" fill="#ECF3FA" stroke="#1F4E79" stroke-width="3"/>
+                <rect x="508" y="138" width="188" height="92" rx="8" fill="#FDF2E6" stroke="#A34716" stroke-width="3"/>
+                <line x1="528" y1="158" x2="674" y2="158" stroke="#A34716" stroke-width="3"/>
+                <line x1="528" y1="180" x2="652" y2="180" stroke="#A34716" stroke-width="3"/>
+                <line x1="528" y1="202" x2="676" y2="202" stroke="#1F4E79" stroke-width="3"/>
+              </g>
+              <g>
+                <rect x="728" y="24" width="204" height="96" rx="8" fill="#FFFFFF" stroke="#1F2A24" stroke-width="3"/>
+                <line x1="796" y1="24" x2="796" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <line x1="864" y1="24" x2="864" y2="120" stroke="#999999" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="898" cy="72" r="16" fill="#FDF2E6" stroke="#A34716" stroke-width="3"/>
+                <rect x="736" y="138" width="188" height="92" rx="8" fill="#EAF3EE" stroke="#1E5B45" stroke-width="3"/>
+                <line x1="756" y1="158" x2="902" y2="158" stroke="#1E5B45" stroke-width="3"/>
+                <line x1="756" y1="180" x2="880" y2="180" stroke="#1E5B45" stroke-width="3"/>
+                <line x1="756" y1="202" x2="900" y2="202" stroke="#A34716" stroke-width="3"/>
+              </g>
+            </svg>
+          </div>
+          <div class="summary-row green" data-step="1">
+            <span class="flow-num green">1</span>
+            <span>쉬는 시간에 질문을 더 적어도 돼요. 모둠이 고른 좋은 질문 6개는 작품번호를 빼고 교실 한쪽에 붙여 둬요.</span>
+          </div>
+        </div>
+        <div class="ribbon">서로의 이야기를 궁금해하는 우리 반, 다음 시간에도 이어 가요.</div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Mobile Portrait Reader Mirror -->
+  <section id="read" aria-label="세로 읽기 보기">
+    <div class="rotate-hint">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="7" y="2" width="10" height="20" rx="2"/>
+        <path d="M17 12l4 4-4 4"/>
+      </svg>
+      가로로 돌리면 한 화면으로 볼 수 있어요
+    </div>
+    <div id="read-body"></div>
+  </section>
+
+  <!-- Bottom Control Dock -->
+  <footer id="dock" aria-label="슬라이드 탐색 도구">
+    <div id="seam" aria-hidden="true"><div id="seam-fill"></div></div>
+    <div class="dock-left">
+      <span id="num" aria-live="polite">1 / 12</span>
+      <span id="dock-timer" hidden aria-label="남은 시간">02:30</span>
+    </div>
+    <div class="dock-right">
+      <button type="button" id="btn-prev" class="dock-btn" aria-label="이전 단계 또는 이전 슬라이드">이전</button>
+      <button type="button" id="btn-next" class="dock-btn primary" aria-label="다음 단계 또는 다음 슬라이드">다음</button>
+      <button type="button" id="btn-fs" class="dock-btn" aria-pressed="false" aria-label="전체화면 전환">전체화면</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var slides = Array.prototype.slice.call(document.querySelectorAll('#stage .slide'));
+      var total = slides.length;
+      var stage = document.getElementById('stage');
+      var view = document.getElementById('view');
+      var readBody = document.getElementById('read-body');
+      var seamFill = document.getElementById('seam-fill');
+      var numEl = document.getElementById('num');
+      var liveEl = document.getElementById('live');
+      var btnPrev = document.getElementById('btn-prev');
+      var btnNext = document.getElementById('btn-next');
+      var btnFs = document.getElementById('btn-fs');
+      var dockTimer = document.getElementById('dock-timer');
+
+      var idx = 0;
+      var step = 0;
+
+      // Per-slide timer state (initialized from data-timer-seconds)
+      var activeTimerSlideIdx = null;
+      var activeTimerId = null;
+      var timerTotal = 0;
+      var timerRemaining = 0;
+      var timerRounds = 1;
+      var timerRound = 1;
+      var timerUnit = '구간';
+      var timerRunning = false;
+      var timerStarted = false;
+      var timerDone = false;
+      var timerHandle = null;
+
+      var TIMER_DEFAULT_MSG = {
+        t5: '천천히 그려요. 글자는 쓰지 않아요.',
+        t7: '말하지 않고 글로만 물어요.',
+        t9: '답할 질문 세 개에 동그라미를 쳐요.',
+        t10: '적힌 질문 3개에만 답하고 투표해요.'
+      };
+
+      function getMaxSteps(i) {
+        return parseInt(slides[i].getAttribute('data-steps') || '0', 10);
+      }
+
+      function announce(text) {
+        liveEl.textContent = '';
+        window.setTimeout(function () {
+          liveEl.textContent = text;
+        }, 10);
+      }
+
+      function fit() {
+        var vw = view.clientWidth;
+        var vh = view.clientHeight;
+        if (!vw || !vh) return;
+        var scale = Math.min(vw / 1280, vh / 656);
+        if (scale > 2.2) scale = 2.2;
+        stage.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      }
+
+      // Close all reveal panels when leaving a slide
+      function hideAnswers() {
+        var panels = document.querySelectorAll('[data-reveal-panel]');
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].hidden = true;
+        }
+        var btns = document.querySelectorAll('[data-reveal-btn]');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].setAttribute('aria-expanded', 'false');
+          btns[j].setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      function toggleReveal(key, triggerBtn) {
+        var stagePanel = document.querySelector('#stage [data-reveal-panel="' + key + '"]');
+        if (!stagePanel) return;
+        var willOpen = stagePanel.hidden;
+
+        var matchingPanels = document.querySelectorAll('[data-reveal-panel="' + key + '"]');
+        for (var i = 0; i < matchingPanels.length; i++) {
+          matchingPanels[i].hidden = !willOpen;
+        }
+        var matchingBtns = document.querySelectorAll('[data-reveal-btn="' + key + '"]');
+        for (var j = 0; j < matchingBtns.length; j++) {
+          matchingBtns[j].setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          matchingBtns[j].setAttribute('aria-pressed', willOpen ? 'true' : 'false');
+        }
+        if (triggerBtn && typeof triggerBtn.blur === 'function') {
+          triggerBtn.blur();
+        }
+        announce(willOpen ? '예시를 열었어요.' : '예시를 닫았어요.');
+      }
+
+      function syncReadMirror() {
+        var activeSlide = slides[idx];
+        readBody.innerHTML = '';
+        var wrap = document.createElement('div');
+        wrap.className = 'm-slide';
+        wrap.innerHTML = activeSlide.innerHTML;
+
+        var idNodes = wrap.querySelectorAll('[id]');
+        for (var i = 0; i < idNodes.length; i++) {
+          idNodes[i].removeAttribute('id');
+        }
+
+        var stagePanels = activeSlide.querySelectorAll('[data-reveal-panel]');
+        for (var j = 0; j < stagePanels.length; j++) {
+          var key = stagePanels[j].getAttribute('data-reveal-panel');
+          var mPanel = wrap.querySelector('[data-reveal-panel="' + key + '"]');
+          if (mPanel) {
+            mPanel.hidden = stagePanels[j].hidden;
+          }
+          var mBtn = wrap.querySelector('[data-reveal-btn="' + key + '"]');
+          if (mBtn) {
+            var expanded = !stagePanels[j].hidden;
+            mBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            mBtn.setAttribute('aria-pressed', expanded ? 'true' : 'false');
+          }
+        }
+        readBody.appendChild(wrap);
+        updateTimerUI();
+      }
+
+      function applySteps() {
+        var activeSlide = slides[idx];
+        var stepEls = activeSlide.querySelectorAll('[data-step]');
+        for (var i = 0; i < stepEls.length; i++) {
+          var n = parseInt(stepEls[i].getAttribute('data-step'), 10);
+          if (n <= step) {
+            stepEls[i].classList.remove('is-hidden');
+          } else {
+            stepEls[i].classList.add('is-hidden');
+          }
+        }
+      }
+
+      function render(slideChanged) {
+        for (var i = 0; i < slides.length; i++) {
+          if (i === idx) {
+            slides[i].classList.add('active');
+            slides[i].removeAttribute('aria-hidden');
+          } else {
+            slides[i].classList.remove('active');
+            slides[i].setAttribute('aria-hidden', 'true');
+          }
+        }
+
+        if (slideChanged) {
+          hideAnswers();
+          handleSlideTimerChange(idx);
+        }
+
+        applySteps();
+
+        var max = getMaxSteps(idx);
+        numEl.textContent = (idx + 1) + ' / ' + total;
+        seamFill.style.width = (((idx + 1) / total) * 100).toFixed(2) + '%';
+
+        btnPrev.disabled = (idx === 0 && step === 0);
+        btnNext.disabled = (idx === total - 1 && step === max);
+
+        syncReadMirror();
+        fit();
+
+        if (slideChanged) {
+          var title = slides[idx].getAttribute('data-title') || '';
+          announce((idx + 1) + '번 슬라이드: ' + title);
+        } else {
+          announce((idx + 1) + '번 슬라이드, ' + step + ' / ' + max + '단계');
+        }
+      }
+
+      function next() {
+        var max = getMaxSteps(idx);
+        if (step < max) {
+          step++;
+          render(false);
+        } else if (idx < total - 1) {
+          idx++;
+          step = 0;
+          render(true);
+        }
+      }
+
+      function prev() {
+        if (step > 0) {
+          step--;
+          render(false);
+        } else if (idx > 0) {
+          idx--;
+          step = getMaxSteps(idx);
+          render(true);
+        }
+      }
+
+      function goStart() {
+        var changed = (idx !== 0);
+        idx = 0;
+        step = 0;
+        render(changed);
+      }
+
+      function goEnd() {
+        var last = total - 1;
+        var changed = (idx !== last);
+        idx = last;
+        step = getMaxSteps(last);
+        render(changed);
+      }
+
+      // Fullscreen toggle
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+              var p = document.documentElement.requestFullscreen();
+              if (p && typeof p.catch === 'function') {
+                p.catch(function () {});
+              }
+            }
+          } else {
+            if (document.exitFullscreen) {
+              var q = document.exitFullscreen();
+              if (q && typeof q.catch === 'function') {
+                q.catch(function () {});
+              }
+            }
+          }
+        } catch (_err) {
+          // Ignore fullscreen denial
+        }
+      }
+
+      document.addEventListener('fullscreenchange', function () {
+        var isFs = !!document.fullscreenElement;
+        btnFs.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+        fit();
+      });
+
+      // AudioContext chime (offline safe)
+      function playChime() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = new AC();
+          var now = ctx.currentTime;
+          var notes = [523.25, 659.25];
+          for (var i = 0; i < notes.length; i++) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = notes[i];
+            gain.gain.setValueAtTime(0.001, now + i * 0.22);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.22 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.22 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.22);
+            osc.stop(now + i * 0.22 + 0.38);
+          }
+          window.setTimeout(function () {
+            if (ctx && typeof ctx.close === 'function') {
+              ctx.close().catch(function () {});
+            }
+          }, 900);
+        } catch (_err) {
+          // Silent if unavailable
+        }
+      }
+
+      function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function stopInterval() {
+        if (timerHandle !== null) {
+          window.clearInterval(timerHandle);
+          timerHandle = null;
+        }
+      }
+
+      function initTimerForSlide(slideIdx) {
+        var el = slides[slideIdx];
+        activeTimerSlideIdx = slideIdx;
+        activeTimerId = el.getAttribute('data-timer-id');
+        timerTotal = parseInt(el.getAttribute('data-timer-seconds'), 10);
+        timerRemaining = timerTotal;
+        timerRounds = parseInt(el.getAttribute('data-timer-rounds') || '1', 10);
+        timerRound = 1;
+        timerUnit = el.getAttribute('data-timer-unit') || '구간';
+        timerRunning = false;
+        timerStarted = false;
+        timerDone = false;
+      }
+
+      function handleSlideTimerChange(newIdx) {
+        var el = slides[newIdx];
+        if (el.hasAttribute('data-timer-seconds')) {
+          // Entering a different timer slide stops and resets to that slide's duration
+          if (activeTimerSlideIdx !== newIdx) {
+            stopInterval();
+            initTimerForSlide(newIdx);
+          }
+          // Returning to the same timer slide (e.g. 8장 -> 7장) keeps state
+        }
+        // Non-timer slides (e.g. 8장) let the active timer stay alive in #dock-timer
+      }
+
+      function getDoneMessage() {
+        if (activeTimerId === 't7') {
+          return timerRound < timerRounds
+            ? '벽과 자리를 바꿔요'
+            : '벽과 자리를 바꿔요 · 네 구간이 모두 끝났어요';
+        }
+        if (activeTimerId === 't10') {
+          return timerRound < timerRounds
+            ? '다음 작가 차례예요'
+            : '네 차례가 모두 끝났어요';
+        }
+        if (activeTimerId === 't5') {
+          return '8분이 지났어요. 다 그렸으면 붙여요.';
+        }
+        if (activeTimerId === 't9') {
+          return '2분 30초가 지났어요. 세 개를 골랐나요?';
+        }
+        return '시간이 끝났어요.';
+      }
+
+      function getToggleLabel() {
+        if (timerRunning) return '일시정지';
+        if (timerDone && timerRound < timerRounds) {
+          return timerUnit === '차례' ? '다음 차례 시작' : '다음 구간 시작';
+        }
+        if (timerDone && timerRound >= timerRounds && timerRounds > 1) {
+          return '다시 시작';
+        }
+        return '시작';
+      }
+
+      function updateTimerUI() {
+        if (activeTimerSlideIdx !== null && activeTimerId) {
+          var text = formatTime(timerRemaining);
+          var ratio = timerTotal > 0 ? (timerRemaining / timerTotal) * 100 : 0;
+          var msgText = timerDone
+            ? getDoneMessage()
+            : (TIMER_DEFAULT_MSG[activeTimerId] || '');
+          var toggleText = getToggleLabel();
+
+          var boxes = document.querySelectorAll('[data-timer-box="' + activeTimerId + '"]');
+          var displays = document.querySelectorAll('[data-timer-display="' + activeTimerId + '"]');
+          var fills = document.querySelectorAll('[data-timer-fill="' + activeTimerId + '"]');
+          var msgs = document.querySelectorAll('[data-timer-msg="' + activeTimerId + '"]');
+          var rounds = document.querySelectorAll('[data-timer-round="' + activeTimerId + '"]');
+          var toggles = document.querySelectorAll('[data-timer-toggle="' + activeTimerId + '"]');
+
+          for (var b = 0; b < boxes.length; b++) {
+            boxes[b].classList.toggle('done', timerDone);
+          }
+          for (var i = 0; i < displays.length; i++) {
+            displays[i].textContent = text;
+            displays[i].classList.toggle('done', timerDone);
+          }
+          for (var j = 0; j < fills.length; j++) {
+            fills[j].style.width = ratio.toFixed(2) + '%';
+            fills[j].style.background = timerDone ? '#A34716' : '#1E5B45';
+          }
+          for (var k = 0; k < msgs.length; k++) {
+            msgs[k].textContent = msgText;
+            msgs[k].classList.toggle('done', timerDone);
+          }
+          for (var r = 0; r < rounds.length; r++) {
+            rounds[r].textContent = timerRound + ' / ' + timerRounds + ' ' + timerUnit;
+          }
+          for (var m = 0; m < toggles.length; m++) {
+            toggles[m].textContent = toggleText;
+          }
+        }
+
+        // Compact dock timer when active timer is running/paused/done on a slide without its own timer
+        if (timerStarted && activeTimerId && !slides[idx].hasAttribute('data-timer-seconds')) {
+          var dockText = formatTime(timerRemaining);
+          if (timerDone) {
+            if (activeTimerId === 't7') {
+              dockText = '벽과 자리를 바꿔요';
+            } else {
+              dockText = '종료 ' + dockText;
+            }
+          } else if (timerRounds > 1) {
+            dockText = timerRound + '/' + timerRounds + ' ' + dockText;
+          }
+          dockTimer.hidden = false;
+          dockTimer.textContent = dockText;
+          dockTimer.classList.toggle('done', timerDone);
+        } else {
+          dockTimer.hidden = true;
+        }
+      }
+
+      function toggleTimer(timerId, triggerBtn) {
+        if (activeTimerId !== timerId) {
+          var targetIdx = slides.findIndex(function (s) {
+            return s.getAttribute('data-timer-id') === timerId;
+          });
+          if (targetIdx === -1) return;
+          stopInterval();
+          initTimerForSlide(targetIdx);
+        }
+
+        if (timerDone) {
+          if (timerRound < timerRounds) {
+            timerRound += 1;
+          } else if (timerRounds > 1) {
+            timerRound = 1;
+          }
+          timerRemaining = timerTotal;
+          timerDone = false;
+        }
+
+        if (timerRunning) {
+          timerRunning = false;
+          stopInterval();
+          announce('타이머를 일시정지했어요.');
+        } else {
+          timerStarted = true;
+          timerRunning = true;
+          stopInterval();
+          timerHandle = window.setInterval(function () {
+            if (timerRemaining > 0) {
+              timerRemaining -= 1;
+              if (timerRemaining === 0) {
+                timerRunning = false;
+                timerDone = true;
+                stopInterval();
+                playChime();
+                announce(getDoneMessage());
+              }
+              updateTimerUI();
+            }
+          }, 1000);
+          if (timerRounds > 1) {
+            announce(timerRound + '번째 ' + timerUnit + ' 타이머를 시작했어요.');
+          } else {
+            announce(formatTime(timerRemaining) + ' 타이머를 시작했어요.');
+          }
+        }
+        updateTimerUI();
+        if (triggerBtn && typeof triggerBtn.blur === 'function') {
+          triggerBtn.blur();
+        }
+      }
+
+      function resetTimer(timerId, triggerBtn) {
+        if (activeTimerId !== timerId) {
+          var targetIdx = slides.findIndex(function (s) {
+            return s.getAttribute('data-timer-id') === timerId;
+          });
+          if (targetIdx === -1) return;
+          stopInterval();
+          initTimerForSlide(targetIdx);
+        }
+        timerRunning = false;
+        timerStarted = false;
+        timerDone = false;
+        timerRound = 1;
+        timerRemaining = timerTotal;
+        stopInterval();
+        updateTimerUI();
+        announce('타이머를 처음부터 초기화했어요.');
+        if (triggerBtn && typeof triggerBtn.blur === 'function') {
+          triggerBtn.blur();
+        }
+      }
+
+      // Event Delegation for reveal & timer buttons (works in both #stage and #read)
+      document.addEventListener('click', function (e) {
+        var rBtn = e.target.closest('[data-reveal-btn]');
+        if (rBtn) {
+          toggleReveal(rBtn.getAttribute('data-reveal-btn'), rBtn);
+          return;
+        }
+        var tToggle = e.target.closest('[data-timer-toggle]');
+        if (tToggle) {
+          toggleTimer(tToggle.getAttribute('data-timer-toggle'), tToggle);
+          return;
+        }
+        var tReset = e.target.closest('[data-timer-reset]');
+        if (tReset) {
+          resetTimer(tReset.getAttribute('data-timer-reset'), tReset);
+          return;
+        }
+      });
+
+      btnPrev.addEventListener('click', function () {
+        prev();
+        btnPrev.blur();
+      });
+
+      btnNext.addEventListener('click', function () {
+        next();
+        btnNext.blur();
+      });
+
+      btnFs.addEventListener('click', function () {
+        toggleFullscreen();
+        btnFs.blur();
+      });
+
+      // Keyboard navigation (never opens reveal panels)
+      document.addEventListener('keydown', function (e) {
+        var target = e.target;
+        var inButton = target && target.closest && target.closest('button, [role="button"]');
+        var key = e.key;
+
+        if (key === ' ' || key === 'Enter') {
+          if (inButton) return;
+          if (key === ' ') {
+            e.preventDefault();
+            next();
+          }
+          return;
+        }
+
+        if (key === 'ArrowRight' || key === 'PageDown') {
+          e.preventDefault();
+          next();
+        } else if (key === 'ArrowLeft' || key === 'PageUp') {
+          e.preventDefault();
+          prev();
+        } else if (key === 'Home') {
+          e.preventDefault();
+          goStart();
+        } else if (key === 'End') {
+          e.preventDefault();
+          goEnd();
+        } else if (key === 'f' || key === 'F') {
+          if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            toggleFullscreen();
+          }
+        }
+      });
+
+      // Touch swipe navigation (never opens reveal panels)
+      var touchX = 0;
+      var touchY = 0;
+      var touchActive = false;
+
+      document.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+        touchActive = true;
+      }, { passive: true });
+
+      document.addEventListener('touchend', function (e) {
+        if (!touchActive || !e.changedTouches || e.changedTouches.length !== 1) return;
+        touchActive = false;
+        var dx = e.changedTouches[0].clientX - touchX;
+        var dy = e.changedTouches[0].clientY - touchY;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) {
+            next();
+          } else {
+            prev();
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', fit);
+      window.addEventListener('orientationchange', fit);
+
+      render(true);
+      updateTimerUI();
+    })();
+  </script>
+</body>
+</html>
