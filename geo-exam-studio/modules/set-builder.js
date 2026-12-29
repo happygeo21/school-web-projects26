@@ -57,17 +57,16 @@ export function builder(app, history = []) {
   function update() {
     save();
     builder(app, history);
-    document.querySelector("nav button:nth-child(6)").textContent =
-      "시험지 세트 · " + s.set.length;
+    app.nav();
   }
   const groups = () =>
     s.seed == null ? [{ name: "", rows: rows() }] : variants(rows(), s.seed);
-  work.innerHTML = `<style id="pageRule"></style><div class="card noPrint"><div class="grid examFields">${field("세트 이름", "name", s.name)}${field("과목", "subject", s.subject, subjects)}${field("목적", "purpose", s.purpose, ["방과후", "형성평가", "내신 참고", "수행 연계"])}${field("용지 · 정기시험 B4 / 형성평가 A4", "paper", s.exam.paper, ["B4", "A4"])}</div>
+  work.innerHTML = `<style id="pageRule"></style>${s.set.length ? "" : `<div class="card noPrint row" id="emptySet"><b>먼저 문항을 담아 보세요.</b><button class="primary" id="pick">문항 고르러 가기 →</button><button id="five">샘플 5문항 담기</button></div>`}<div class="card noPrint"><div class="grid examFields">${field("세트 이름", "name", s.name)}${field("과목", "subject", s.subject, subjects)}${field("목적", "purpose", s.purpose, ["방과후", "형성평가", "내신 참고", "수행 연계", "수능 연습"])}${field("용지 · 정기시험 B4 / 형성평가 A4", "paper", s.exam.paper, ["B4", "A4"])}</div>
  <section class="plan">
  <div class="row"><button id="csat" class="primary">2028 통합사회 수능 프리셋</button><b>${s.exam.profile === "2028" ? "적용 중 · " : ""}25문항 / 50점 / 40분</b></div>
  <p>권장 배점　1.5점(8) · 2점(9) · 2.5점(8)　|　현재 문항과 배점은 유지합니다.</p>
  <div class="grid examFields">${field("목표 총점", "targetPoints", s.exam.targetPoints, "number")}${field("제한 시간(분)", "limitMinutes", s.exam.limitMinutes, "number")}${field("답안 작성(분)", "writingMinutes", s.exam.writingMinutes, "number")}</div></section>
- <details id="settings"><summary>시험 기본 정보 · 프리셋 · 내 양식</summary>
+ <details id="settings"><summary>학교·시험 정보와 내 한글 양식</summary>
  <div class="grid examFields">${Object.entries(labels)
    .map(([k, t]) => field(t, k, s.exam[k], k === "copyright" ? "area" : "text"))
    .join("")}</div>
@@ -78,11 +77,22 @@ export function builder(app, history = []) {
  <div id="order" ${s.seed == null ? "" : "hidden"}></div><div id="stats"></div>
  <p>문항정보표에서 쪽·주영역·행동 영역·배점·정답·시간을 눌러 수정할 수 있습니다.</p><div class="row" id="modes">${["학생용 문제지", "정답 및 해설지", "문항정보표", "검수 결과 및 판단 근거"].map((t, i) => `<button aria-pressed="${mode === i}">${t}</button>`).join("")}</div>
  ${officeUI()}</div><div class="paper"></div>`;
+  if (!s.set.length) {
+    $("#pick").onclick = () => app.go(0);
+    $("#five").onclick = () => {
+      remember();
+      app.fillSample();
+      mode = 0;
+      update();
+    };
+  }
   $("#csat").onclick = () => {
     remember();
     Object.assign(s.exam, profile2028);
+    s.purpose = "수능 연습";
     s.subject = "통합사회";
-    if (s.name === "지리 정기시험") s.name = "2028 통합사회 수능";
+    if (["지리 정기시험", "형성평가"].includes(s.name))
+      s.name = "2028 통합사회 수능";
     update();
   };
   $("#targetPoints").readOnly = s.exam.profile === "2028";

@@ -52,6 +52,8 @@ async function run() {
           await p.screenshot({ path: process.env.SHOTS + "/" + name + ".png" });
       }
       await p.goto(base);
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await p.waitForSelector("#cards article");
       await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
       await context.setOffline(true);
@@ -125,6 +127,8 @@ async function run() {
       assert.equal(await p.locator(".paper tr").count(), 26);
       await check();
       await p.reload();
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await tab(5);
       await click("#modes button:nth-child(3)");
       assert.equal(await cells.nth(9).innerText(), code);

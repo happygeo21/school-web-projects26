@@ -92,7 +92,7 @@ export function splitQuestion(input) {
 }
 export function quick(app, reset) {
   $("#quick").innerHTML =
-    `<summary>1분 간편 변환기 · 한글 / PDF</summary><p>한 문항씩 붙여넣고 분리된 내용을 확인하세요. 원문을 다시 바꾸면 아래 입력란도 갱신됩니다.</p><button id="sampleRaw">예시 넣기</button><textarea id="rough" aria-label="문제 원문"></textarea><p id="issues" role="status"></p><div id="review"></div>`;
+    `<summary>한글·PDF 붙여넣기 · 1분 간편 변환기</summary><p>학생 개인정보를 지운 뒤 한 문항씩 붙여넣고 분리된 내용을 확인하세요. 원문을 다시 바꾸면 아래 입력란도 갱신됩니다.</p><button id="sampleRaw">예시 넣기</button><textarea id="rough" aria-label="문제 원문"></textarea><p id="issues" role="status"></p><div id="review"></div>`;
   function preview() {
     const { draft: d, errors } = splitQuestion($("#rough").value);
     $("#issues").textContent =
