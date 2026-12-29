@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#1d3a78">
+<title>기후 감각 여행 24시간 | 행복해지리</title>
+<meta name="description" content="하늘빛과 소리로 세계 여섯 곳의 하루를 여행하고, 화순의 날씨와 견주어 보는 수업 도입 자료">
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/hahmlet-600-ks.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<svg hidden aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><path d="M3 5h18v11H3zM12 16v4M8 20h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="stage" aria-hidden="true">
+  <canvas id="back"></canvas>
+  <div id="scene"></div>
+  <div id="ground"></div>
+  <canvas id="front"></canvas>
+</div>
+
+<header id="top">
+  <h1>기후 감각 여행 <span>24시간</span></h1>
+  <button id="panelBtn" class="glass" type="button" aria-expanded="false" aria-controls="panel">교과서 알맹이</button>
+  <button id="presentBtn" class="glass" type="button"><svg><use href="#i-board"/></svg><span>발표 모드</span></button>
+</header>
+
+<main id="hero">
+  <div class="place"><h2 id="name"></h2><p id="where"></p></div>
+  <div id="seasons" class="glass" role="group" aria-label="계절 바꾸기"></div>
+  <p class="big"><time id="clock"></time><b id="temp"></b></p>
+  <p id="extra"><span id="hum"></span><span id="range" class="badge"></span><span id="diff"></span></p>
+  <p id="story"></p>
+</main>
+
+<section id="panel" class="glass" aria-label="교과서 알맹이">
+  <div id="tabs" role="tablist" aria-label="알맹이 고르기">
+    <button role="tab" type="button" data-tab="data" id="tab-data" aria-controls="body">기온·습도</button>
+    <button role="tab" type="button" data-tab="climate" id="tab-climate" aria-controls="body">기후 특징</button>
+    <button role="tab" type="button" data-tab="field" id="tab-field" aria-controls="body">현지 자료</button>
+    <button role="tab" type="button" data-tab="quiz" id="tab-quiz" aria-controls="body">퀴즈</button>
+    <button id="panelClose" type="button" aria-label="알맹이 접기"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div id="body" role="tabpanel" tabindex="0"></div>
+</section>
+
+<footer id="dock" class="glass">
+  <div id="regions" role="group" aria-label="지역 고르기"></div>
+  <div class="strip">
+    <div id="band"></div>
+    <input id="scrub" type="range" min="0" max="1439" step="1" aria-label="하루 시각">
+    <div class="hours" aria-hidden="true"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
+  </div>
+  <div class="controls">
+    <button id="play" type="button" aria-pressed="false"><svg><use href="#i-play"/></svg><span>하루 재생</span></button>
+    <div id="soundbox">
+      <button id="sound" type="button"><svg><use href="#i-sound"/></svg><span>소리 켜기</span></button>
+      <input id="volume" type="range" min="0" max="100" value="60" aria-label="소리 크기" hidden>
+      <div id="meter" data-level="0" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <p id="note"><span>기온·습도는 교육용 예시값이며 실측 통계가 아닙니다.</span><span id="hearing"></span><span class="keys"><kbd>←</kbd><kbd>→</kbd> 1시간 <kbd>Space</kbd> 재생 <kbd>1</kbd>~<kbd>6</kbd> 지역 <kbd>S</kbd> 계절 <kbd>M</kbd> 음소거 <kbd>B</kbd> 블랙아웃</span></p>
+</footer>
+
+<div id="presentBar" hidden>
+  <button id="blackBtn" type="button">화면 끄기</button>
+  <button id="presentEnd" type="button">발표 마치기</button>
+</div>
+<div id="toast" class="glass" role="status" hidden></div>
+<button id="black" type="button" hidden>B 키나 화면을 누르면 돌아옵니다</button>
+<noscript>이 자료는 자바스크립트를 켜야 볼 수 있습니다.</noscript>
+</body>
+</html>
