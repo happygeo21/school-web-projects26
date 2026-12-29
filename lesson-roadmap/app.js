@@ -1,0 +1,179 @@
+import {lessons,standards} from './data/lessons.js'
+import {subjects,tools,quickLinks} from './data/tools.js'
+import {notion,route,validate} from './model.js'
+
+const $ = selector=>document.querySelector(selector)
+const dialog = $('dialog')
+const storageKey = 'happygeo.roadmap.v1'
+let data = {version:1,notes:{}}
+let subject, rows, index, opener
+function add(parent,tag,text,cls=''){
+  const el = document.createElement(tag)
+  el.textContent = text
+  el.className = cls
+  parent.append(el)
+  return el
+}
+function link(parent,label,path){
+  const el = add(parent,'a',label+' ↗')
+  el.href = path
+  el.target = '_blank'
+  el.rel = 'noopener noreferrer'
+}
+function board(parent,links){
+  parent.replaceChildren()
+  for(const [name,path] of Object.entries(links)) link(parent,name,'../'+path)
+}
+function theme(dark){
+  document.documentElement.classList.toggle('dark',dark)
+  $('#dark').setAttribute('aria-pressed',dark)
+}
+try {
+  theme(localStorage.getItem('roadmap.dark')==='true')
+  const saved = localStorage.getItem(storageKey)
+  if(saved) data = validate(JSON.parse(saved))
+} catch { alert('저장 내용을 불러오지 못했습니다. 브라우저 저장 설정과 백업을 확인하세요.') }
+$('#dark').onclick = ()=>{
+  const dark = !document.documentElement.classList.contains('dark')
+  theme(dark)
+  try { localStorage.setItem('roadmap.dark',dark) } catch {}
+}
+function persist(){
+  try {
+    localStorage.setItem(storageKey,JSON.stringify(data))
+    $('#status').textContent = '이 브라우저에 저장됨'
+  } catch { $('#status').textContent = '저장 실패 · JSON 백업을 이용하세요.' }
+}
+$('#backup').onclick = ()=>{
+  const a = document.createElement('a')
+  a.download = 'lesson-roadmap.json'
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('#restore').onclick = ()=>$('#file').click()
+$('#file').onchange = async event=>{
+  const file = event.target.files[0]
+  if(!file) return
+  event.target.value = ''
+  try {
+    const backup = validate(JSON.parse(await file.text()))
+    if(!confirm('현재 수업 메모, 노션 주소, 체크를 백업 내용으로 교체할까요?')) return
+    localStorage.setItem(storageKey,JSON.stringify(backup))
+    data = backup
+    render()
+  } catch { alert('복원하지 못했습니다. JSON 형식과 브라우저 저장 공간을 확인하세요.') }
+}
+
+for(const [key,label] of Object.entries(subjects)) add($('nav'),'a',label).href = '#'+key
+function navigate(){
+  dialog.close()
+  subject = route(location.hash)
+  rows = lessons.filter(l=>l.id.startsWith(subject+'-'))
+  for(const a of $('nav').children) a.setAttribute('aria-current',a.hash==='#'+subject?'page':'false')
+  $('#search').value = ''
+  $('#slides').checked = $('#linked').checked = false
+  render()
+}
+const pad = n=>String(n).padStart(2,'0')
+function number(l,i){
+  const n = pad(i+1)
+  return subject==='ts' ? '기준 '+n : n+'차시'+(subject==='hj'?' · 원본 '+l.id:'')
+}
+function render(){
+  const list = $('#list')
+  list.replaceChildren()
+  $('#filters').hidden = subject==='tools'
+  if(subject==='tools'){
+    board(add(list,'div','','grid tools'),tools)
+    add(list,'p','지리 출제실 · 미배포')
+    return
+  }
+  const q = $('#search').value.trim().toLowerCase()
+  const num = q.match(/^(\d+)\s*(차시)?$/)
+  let group, unit, count = 0
+  rows.forEach((l,i)=>{
+    const note = data.notes[l.id] || {}
+    if($('#slides').checked && !l.slides || $('#linked').checked && !note.url) return
+    const keywords = [l.id,l.title,l.unit,l.ask,l.song,l.story,...l.standards,
+      ...l.standards.map(c=>standards[c]),note.title,note.ask,note.song,note.story]
+    if(num ? +num[1]!==i+1 && !(l.slides && +num[1]===+l.id.slice(3)) :
+      !keywords.join(' ').toLowerCase().includes(q)) return
+    if(unit!==l.unit){
+      unit = l.unit
+      add(list,'h2',unit)
+      group = add(list,'div','','grid')
+    }
+    count++
+    const card = add(group,'button','','card')
+    card.dataset.id = l.id
+    const top = add(card,'span','','row')
+    add(top,'b',number(l,i))
+    add(top,'span','도구 '+Object.keys(quickLinks(l)).length,'badge')
+    add(card,'strong',l.title)
+    add(card,'span',(l.standards.join(' · ') || '발표 · 개별 기준 미지정')+(note.url?' · 노션':''),'code')
+    card.onclick = ()=>{ opener=l.id; show(i) }
+  })
+  $('#count').textContent = count+' / '+rows.length+(subject==='ts'?'개 기준':'차시')
+  if(!count) add(list,'p','일치하는 항목이 없습니다. 검색어나 필터를 바꿔 보세요.')
+}
+function show(i){
+  index = i
+  const l = rows[i]
+  const note = data.notes[l.id] ??= {}
+  $('#number').textContent = subjects[subject]+'   /   '+number(l,i)
+  $('#heading').textContent = l.title
+  $('#standard').textContent = l.standards.map(c=>'['+c+'] '+standards[c]).join(' · ') || '수행평가 발표 · 원본에 개별 성취기준 미지정'
+  $('#flow').replaceChildren()
+  for(const [key,label] of Object.entries({title:'주제 · 5분',ask:'질문 · 10분',story:'이야기 · 20분',song:'노래/영상 · 10분'})){
+    const field = add(add($('#flow'),'label',label),'textarea','')
+    field.rows = 2
+    field.placeholder = '수업 메모 입력'
+    field.value = note[key] ?? l[key] ?? ''
+    field.oninput = ()=>{ note[key]=field.value; persist() }
+  }
+  board($('#links'),quickLinks(l))
+  $('#status').textContent = '흐름과 체크는 자동 저장됩니다.'
+  $('#url').value = note.url || ''
+  function plan(){
+    $('#plan').replaceChildren()
+    if(note.url) link($('#plan'),'노션 지도안',notion(note.url))
+  }
+  plan()
+  $('#save').onclick = ()=>{
+    const url = notion($('#url').value)
+    if(!url){ $('#status').textContent='HTTPS 노션 페이지 주소를 입력하세요.'; return }
+    note.url = url
+    plan()
+    persist()
+  }
+  $('#remove').onclick = ()=>{
+    delete note.url
+    $('#url').value = ''
+    plan()
+    persist()
+  }
+  $('#checks').replaceChildren()
+  for(const [key,text] of Object.entries({review:'전 시간 복습',today:'오늘 체크',next:'다음 차시 예고'})){
+    const label = add($('#checks'),'label','')
+    const box = add(label,'input','')
+    box.type = 'checkbox'
+    box.checked = !!note[key]
+    label.append(' '+text)
+    box.onchange = ()=>{ note[key]=box.checked; persist() }
+  }
+  $('#prev').disabled = i===0
+  $('#next').disabled = i===rows.length-1
+  dialog.showModal()
+  dialog.scrollTop = 0
+}
+$('#prev').onclick = ()=>show(index-1)
+$('#next').onclick = ()=>show(index+1)
+$('#close').onclick = ()=>dialog.close()
+dialog.onclose = ()=>{
+  render()
+  document.querySelector('[data-id="'+opener+'"]')?.focus({preventScroll:true})
+}
+$('#filters').oninput = render
+window.onhashchange = navigate
+navigate()

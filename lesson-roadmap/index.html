@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 출발판 · 행복해지리</title>
+<link rel="icon" href="hills.svg">
+<link rel="stylesheet" href="style.css">
+<header><div class="row wrap">
+  <strong class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="7" ry="14"/><path d="M2 16h28M5 8q11 5 22 0M5 24q11-5 22 0"/></svg>행복해지리</strong>
+  <button id="backup">JSON 백업</button><button id="restore">복원</button>
+  <input hidden type="file" id="file" accept=".json">
+  <button id="dark" aria-label="다크 모드">◐</button>
+</div></header>
+<main class="wrap">
+  <div class="hero">
+    <small>TEACHER’S GUIDE &nbsp; / &nbsp; GEOGRAPHY</small>
+    <h1>수업 출발판</h1>
+    <p>통합사회 9개 성취기준과 지리 54차시를 한곳에서 준비하세요.</p>
+  </div>
+  <nav aria-label="과목"></nav>
+  <section id="filters" class="row">
+    <input id="search" type="search" placeholder="키워드, 성취기준, 차시 번호 검색" aria-label="목차 검색">
+    <label><input type="checkbox" id="slides"> 슬라이드 있음</label>
+    <label><input type="checkbox" id="linked"> 노션 연결됨</label>
+    <output id="count"></output>
+  </section>
+  <div id="list"></div>
+  <footer>입력한 내용은 이 브라우저에만 저장됩니다. 공용 기기에서는 개인 정보를 입력하지 마세요.</footer>
+</main>
+<dialog aria-labelledby="heading">
+  <div class="row"><small id="number"></small><button id="close" aria-label="닫기">×</button></div>
+  <h2 id="heading"></h2><p id="standard"></p>
+  <div class="columns">
+    <section><h3>45분 수업 흐름 <small>시간 배분 예시</small></h3>
+      <div id="flow"></div>
+    </section>
+    <section><h3>바로 열기</h3>
+      <div id="links"></div>
+      <p class="notice">지리 출제실 · 미배포</p>
+      <label for="url">노션 지도안</label>
+      <input type="url" id="url" placeholder="노션 지도안 주소 입력 대기">
+      <div class="row"><button id="save">주소 저장</button><button id="remove">삭제</button><span id="plan"></span></div>
+      <output id="status"></output>
+      <h3>교사용 준비 체크</h3>
+      <div id="checks" class="row"></div>
+    </section>
+  </div>
+  <div class="row bottom"><button id="prev">← 이전 차시</button><button id="next">다음 차시 →</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</html>
