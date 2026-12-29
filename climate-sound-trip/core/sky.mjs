@@ -193,7 +193,7 @@ export function drawFront (canvas, f) {
   /* 먼 번개: 화면 전체를 번쩍이지 않고, 구름 아래가 천천히 옅게 밝아졌다 사라진다. 움직임 줄이기에서는 그리지 않는다 */
   if (!still && wx.thunder > .1 && f.flash > 0) {
     const c = g.createRadialGradient(w * .68, geo.horizon * .42, 10, w * .68, geo.horizon * .42, w * .45);
-    c.addColorStop(0, `rgba(232,238,255,${.2 * f.flash * wx.thunder})`); c.addColorStop(1, 'rgba(232,238,255,0)');
+    c.addColorStop(0, `rgba(232,238,255,${.12 * f.flash * wx.thunder})`); c.addColorStop(1, 'rgba(232,238,255,0)');
     g.fillStyle = c; g.fillRect(0, 0, w, geo.horizon + 40);
   }
 }

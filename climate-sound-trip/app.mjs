@@ -64,6 +64,7 @@ function tint () {
   if (wx.cloud > .1) behind.push(...cloudColors(sky, wx).map(c => mix(sky.mid, c, .8)));
   const need = (under, text) => { let a = .1; for (const c of behind) while (a < .9) { const b = luminance(mix(c, under, a)); if ((Math.max(b, text) + .05) / (Math.min(b, text) + .05) >= 5.5) break; a += .04; } return a; };
   const veil = { dark: need([255, 255, 255], luminance([11, 24, 38])), light: need([6, 12, 28], luminance([245, 248, 252])) }, prev = body.dataset.ink, other = prev === 'light' ? 'dark' : 'light';
+  if (wx.rain > .45) veil.dark += .2;   /* 비가 쏟아질 때는 어두운 하늘을 살리고 밝은 글자를 쓴다 */
   const ink = !prev ? (veil.dark <= veil.light ? 'dark' : 'light') : veil[other] + .08 < veil[prev] ? other : prev;
   if (prev !== ink) body.dataset.ink = ink;
   $('stage').parentElement.style.setProperty('--scrim', css(ink === 'light' ? [6, 12, 28] : [255, 255, 255], veil[ink].toFixed(2)));
@@ -124,12 +125,13 @@ function renderClimate () {
 }
 const outside = 'target="_blank" rel="noopener noreferrer"';
 function renderField () {
-  const r = REGIONS[S.id], m = MEDIA[S.id], how = k => (k === 'direct' ? '유튜브 영상으로 이동' : '유튜브 검색 결과로 이동');
-  $('body').innerHTML = m.photos.map((p, i) => `<figure><div class="shot"><img src="${p.src}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" data-photo="${i}" decoding="async"></div>
-<figcaption>${p.caption}<span class="fine">사진 ${esc(p.author)}, <a href="${p.licenseUrl}" ${outside}>${p.license}</a>, <a href="${p.source}" ${outside}>원본 보기</a> (크기만 줄임)</span></figcaption></figure>`).join('')
-    + `<div class="links"><a class="act" id="skyLink" href="${m.sky}" ${outside}><span>하늘에서 이곳 보기 ↗<small>${m.skyNote}</small></span></a>
-<a class="act" id="fieldLink" href="${m.field.url}" ${outside}><span>현장 영상: ${m.field.label} ↗<small>${how(m.field.kind)}</small></span></a>
-<a class="act" id="songLink" href="${m.song.url}" ${outside}><span>한 곡의 노래: ${esc(m.song.label)} ↗<small>${how(m.song.kind)}</small></span></a></div><p>${m.song.why}</p>`;
+  const r = REGIONS[S.id], m = MEDIA[S.id], how = x => (x.kind === 'direct' ? `유튜브 영상(${esc(x.channel)})` : `유튜브 검색 결과에서 ${esc(x.channel)} 채널 영상 고르기`);
+  const cards = m.photos.map((p, i) => `<figure><div class="shot"><img src="${p.src}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" data-photo="${i}" decoding="async"></div>
+<figcaption>${p.caption}<span class="fine">사진 ${esc(p.author)}, <a href="${p.licenseUrl}" ${outside}>${p.license}</a>, <a href="${p.source}" ${outside}>원본 보기</a> (크기만 줄임)</span></figcaption></figure>`);
+  const links = `<div class="links"><a class="act" id="skyLink" href="${m.sky}" ${outside}><span>하늘에서 이 곳 보기 ↗<small>${m.skyNote}</small></span></a>
+<a class="act" id="fieldLink" href="${m.field.url}" ${outside}><span>현장 영상: ${m.field.label} ↗<small>${how(m.field)}</small></span></a>
+<a class="act" id="songLink" href="${m.song.url}" ${outside}><span>한 곡의 노래: ${esc(m.song.label)} ↗<small>${how(m.song)}</small></span></a></div><p>${m.song.why}</p>`;
+  $('body').innerHTML = [cards[0], links, ...cards.slice(1)].join('');
   /* 사진을 못 불러오면 같은 자리에 지형 실루엣을 그린다 */
   for (const img of $('body').querySelectorAll('img')) {
     const swap = () => { const box = img.parentElement; if (!box) return; box.innerHTML = scenery(S.id, S.seasons[S.id]); box.classList.add('drawn'); box.insertAdjacentHTML('afterend', '<p class="fine">사진을 불러오지 못해 그림으로 대신합니다.</p>'); };

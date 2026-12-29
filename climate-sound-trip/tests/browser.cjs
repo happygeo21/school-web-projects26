@@ -113,25 +113,25 @@ async function main (browser, base, w, h) {
 }
 
 /* 글자 대비: 글자를 숨긴 화면의 실제 픽셀과 글자색을 견준다 */
-async function contrast (browser, base, w, h, ids) {
-  const { p, ctx } = await open(browser, base, w, h), low = []; await p.addStyleTag({ content: '*{transition:none!important} .ghost #hero *{color:transparent!important;border-color:transparent!important}.ghost #hero .glass{visibility:hidden}' }); let min = 99;
+async function contrast (browser, base, w, h, ids, board = false) {
+  const { p, ctx } = await open(browser, base, w, h), low = []; await p.addStyleTag({ content: '*{transition:none!important} .ghost #hero *{color:transparent!important;border-color:transparent!important}.ghost #hero .glass{visibility:hidden}' }); let min = 99, where = ''; if (board) await p.click('#presentBtn');
   for (const id of ids) for (let k = 0; k < (id === 'manaus' || id === 'sahara' ? 1 : 2); k++) {
     await p.keyboard.press(String(IDS.indexOf(id) + 1)); if (k) await p.keyboard.press('s');
-    for (let m = 0; m < 1440; m += 60) {
+    for (let m = board ? 30 : 0; m < 1440; m += board ? 180 : 60) {
       await at(p, m); await p.evaluate(() => document.body.classList.add('ghost')); await p.waitForTimeout(50); const png = (await p.screenshot({ type: 'jpeg', quality: 90 })).toString('base64');
       const r = await p.evaluate(async src => { document.body.classList.remove('ghost'); const im = new Image(); im.src = 'data:image/jpeg;base64,' + src; await im.decode(); const c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0); const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, L = (a, i = 0) => .2126 * lin(a[i]) + .7152 * lin(a[i + 1]) + .0722 * lin(a[i + 2]), out = {};
-        for (const id of ['name', 'where', 'clock', 'temp', 'hum', 'story']) { const e = document.getElementById(id), b = e.getBoundingClientRect(), d = g.getImageData(b.x, b.y, b.width, b.height).data, t = L(getComputedStyle(e).color.match(/[\d.]+/g).map(Number)), v = []; for (let i = 0; i < d.length; i += 4 * 23) { const q = L(d, i); v.push((Math.max(q, t) + .05) / (Math.min(q, t) + .05)); } v.sort((a, b) => a - b); out[id] = v[Math.floor(v.length * .05)]; } return out; }, png);
-      for (const [n, v] of Object.entries(r)) { min = Math.min(min, v); if (v < (['name', 'clock', 'temp'].includes(n) ? 3 : 4.5)) low.push(`${id}/${k} ${m / 60}시 ${n} ${v.toFixed(2)}`); }
+        for (const id of ['name', 'where', 'clock', 'temp', 'hum', 'story']) { const e = document.getElementById(id), b = e.getBoundingClientRect(); if (!b.width) continue; const d = g.getImageData(b.x, b.y, b.width, b.height).data, t = L(getComputedStyle(e).color.match(/[\d.]+/g).map(Number)), v = []; for (let i = 0; i < d.length; i += 4 * 23) { const q = L(d, i); v.push((Math.max(q, t) + .05) / (Math.min(q, t) + .05)); } v.sort((a, b) => a - b); out[id] = v[Math.floor(v.length * .05)]; } return out; }, png);
+      for (const [n, v] of Object.entries(r)) { if (v < min) { min = v; where = `${id}/${k} ${m / 60}시 ${n}`; } if (v < (['name', 'clock', 'temp'].includes(n) ? 3 : 4.5)) low.push(`${id}/${k} ${m / 60}시 ${n} ${v.toFixed(2)}`); }
     }
   }
-  ok(`${w}×${h}`, `글자 대비 ${ids.join('·')} 24시간`, !low.length, low.length ? `${low.length}건: ${low.slice(0, 8).join(' / ')}` : `가장 낮은 값 ${min.toFixed(2)}:1`); await ctx.close();
+  ok(`${w}×${h}`, `글자 대비 ${ids.join('·')} ${board ? '발표 모드' : '24시간'}`, !low.length, low.length ? `${low.length}건: ${low.slice(0, 8).join(' / ')}` : `가장 낮은 값 ${min.toFixed(2)}:1 (${where})`); await ctx.close();
 }
 
 /* 사진 실패 대체, 움직임 줄이기, SkyView가 그 장소로 열리는지, 다른 화면 크기 */
 async function extra (browser, base) {
   { const { p, ctx } = await open(browser, base, 390, 844); await p.route('**/assets/photos/**', r => r.abort()); await p.click('#panelBtn'); await p.click('#tab-field'); await p.waitForSelector('.shot.drawn svg'); ok('대체', '사진 실패 시 지형 실루엣과 안내', (await p.locator('#body').innerText()).includes('그림으로 대신') && await p.locator('.shot img').count() === 0); await ctx.close(); }
   { const { p, ctx, errors } = await open(browser, base, 1280, 800, { reducedMotion: 'reduce' }); await at(p, 930); const shot = () => p.evaluate(() => document.getElementById('front').toDataURL().length + document.getElementById('back').toDataURL()); const a = await shot(); await p.waitForTimeout(700); ok('움직임 줄이기', '정지 화면에서 비·구름이 멈춤', a === await shot()); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(60); ok('움직임 줄이기', '시각을 옮기면 하늘은 바뀜', a !== await shot()); ok('움직임 줄이기', '오류 0건', !errors.length); await ctx.close(); }
-  for (const [w, h] of [[320, 568], [360, 740], [844, 390], [768, 1024], [1024, 768], [2560, 1440]]) { const { p, ctx } = await open(browser, base, w, h); let o = 0, hidden = []; for (const k of ['1', '5', '6']) { await p.keyboard.press(k); await p.keyboard.press('s'); o = Math.max(o, await overflow(p)); const s = await p.evaluate(() => document.getElementById('dock').getBoundingClientRect().top - document.getElementById('story').getBoundingClientRect().bottom); if (s < 0 && await p.locator('#story').isVisible()) hidden.push(k + ':' + s.toFixed(0)); } ok(`${w}×${h}`, '가로 넘침 0px, 글이 조작부에 가리지 않음', o <= 0 && !hidden.length, `${o}px ${hidden}`); await ctx.close(); }
+  for (const [w, h] of [[320, 568], [375, 667], [360, 740], [844, 390], [768, 1024], [1024, 768], [2560, 1440]]) { const { p, ctx } = await open(browser, base, w, h); let o = 0, hidden = []; for (const k of ['1', '5', '6']) { await p.keyboard.press(k); await p.keyboard.press('s'); o = Math.max(o, await overflow(p)); const s = await p.evaluate(() => document.getElementById('dock').getBoundingClientRect().top - document.getElementById('story').getBoundingClientRect().bottom); if (s < 0 && await p.locator('#story').isVisible()) hidden.push(k + ':' + s.toFixed(0)); } ok(`${w}×${h}`, '가로 넘침 0px, 글이 조작부에 가리지 않음', o <= 0 && !hidden.length, `${o}px ${hidden}`); await ctx.close(); }
 }
 async function skyview (browser, base) {
   const { p, ctx } = await open(browser, base, 1280, 800); const links = []; for (let i = 1; i <= 6; i++) { await p.keyboard.press(String(i)); await p.click('#tab-field'); links.push(await p.locator('#skyLink').getAttribute('href')); }
@@ -141,7 +141,7 @@ async function skyview (browser, base) {
 
 server.listen(0, '127.0.0.1', async () => {
   const base = `http://127.0.0.1:${server.address().port}`, browser = await chromium.launch(), began = Date.now(), only = process.argv.find(a => a.startsWith('--only='))?.slice(7);
-  const jobs = { main: () => Promise.all([[390, 844], [1280, 800], [1920, 1080]].map(([w, h]) => main(browser, base, w, h))), contrast: () => Promise.all([[390, 844], [1280, 800]].flatMap(([w, h]) => [IDS.slice(0, 2), IDS.slice(2, 4), IDS.slice(4)].map(ids => contrast(browser, base, w, h, ids)))), extra: () => extra(browser, base), skyview: () => skyview(browser, base) };
+  const jobs = { main: () => Promise.all([[390, 844], [1280, 800], [1920, 1080]].map(([w, h]) => main(browser, base, w, h))), contrast: () => Promise.all([[390, 844], [1280, 800]].flatMap(([w, h]) => [IDS.slice(0, 2), IDS.slice(2, 4), IDS.slice(4)].map(ids => contrast(browser, base, w, h, ids))).concat(contrast(browser, base, 1280, 800, IDS, true))), extra: () => extra(browser, base), skyview: () => skyview(browser, base) };
   for (const [k, job] of Object.entries(jobs)) if (!only || only === k) await job().catch(e => ok(k, '도중에 멈춤', false, e.message.split('\n').slice(0, 3).join(' ')));
   await browser.close(); server.close(); console.log(`${count - bad}/${count} 통과, ${((Date.now() - began) / 1000).toFixed(0)}초`); process.exit(bad ? 1 : 0);
 });

@@ -38,7 +38,7 @@ h1 { margin-right: auto; font-size: 1.05rem; letter-spacing: -.02em; transition:
 
 /* 지금 이곳 */
 #hero { position: fixed; z-index: 2; left: 1.6rem; top: 4.9rem; width: min(31rem, calc(100vw - 30rem)); transition: color .5s; isolation: isolate; }
-#hero::before { content: ""; position: absolute; z-index: -1; inset: -5rem -9rem -6rem -2rem; background: var(--scrim, transparent);
+#hero::before { content: ""; position: absolute; z-index: -1; inset: -5rem -9rem -6rem -12rem; background: var(--scrim, transparent);
   -webkit-mask: linear-gradient(90deg, #000 calc(100% - 11rem), transparent), linear-gradient(transparent, #000 5rem, #000 calc(100% - 6rem), transparent); -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, #000 calc(100% - 11rem), transparent) intersect, linear-gradient(transparent, #000 5rem, #000 calc(100% - 6rem), transparent); }
 .place { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .8rem; }
@@ -124,7 +124,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin: 0 .1em 
 
 /* 휴대전화·세로 태블릿: 알맹이는 하루 막대 위까지만 덮어, 보면서 시각을 옮길 수 있다 */
 @media (max-width: 899px) {
-  #hero { left: 1.1rem; right: 1.1rem; top: 4.1rem; width: auto; } #hero::before { inset: -4rem -12rem -5rem -2rem; }
+  #hero { left: 1.1rem; right: 1.1rem; top: 4.1rem; width: auto; } #hero::before { inset: -4rem -12rem -5rem -6rem; }
   #name { font-size: 2.15rem; } .big { font-size: min(3.6rem, 13.6vw); gap: 0 .26em; } #story { font-size: 1.2rem; margin-top: .45rem; } .place { gap: 0 .6rem; }
   #seasons { margin: .35rem 0 0; }
   #presentBtn span { display: none; } #presentBtn { padding: 0 .8rem; } #top { inset-inline: .8rem; gap: .4rem; }
@@ -140,6 +140,14 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin: 0 .1em 
 }
 @media (min-width: 600px) and (max-width: 899px) { #regions { grid-template-columns: repeat(6, minmax(0, 1fr)); } #name { font-size: 3rem; } .big { font-size: 5rem; } #story { font-size: 1.5rem; } }
 @media (max-width: 600px) and (min-height: 1px) { .present #hero { left: 1.2rem; right: 1.2rem; width: auto; } .present .big { flex-direction: column; font-size: 5.2rem; } }
+/* 작은 휴대전화 */
+@media (max-width: 340px) { #regions i { display: none; } #regions button { grid-template-columns: 1fr; padding-left: .6rem !important; } #note { letter-spacing: -.03em; } }
+@media (max-width: 370px) { h1 span { display: none; } #top button { padding: 0 .75rem; } }
+@media (max-width: 599px) and (max-height: 690px) {
+  #hero { top: 3.7rem; } #name { font-size: 1.7rem; } #where { font-size: .92rem; } .big { font-size: min(2.7rem, 12vw); } #extra { font-size: .95rem; } #story { font-size: 1.08rem; margin-top: .2rem; line-height: 1.4; }
+  #seasons { margin-top: .1rem; } #seasons button { min-height: 36px; }
+  #dock { gap: .35rem; padding-top: .4rem; } #regions button { min-height: 40px; font-size: .88rem; line-height: 1.15; } #regions i { height: 1.9rem; width: 1.5rem; } .hours { display: none; } #band, #scrub { height: 2rem; }
+}
 /* 가로로 눕힌 휴대전화 */
 @media (max-height: 520px) and (min-width: 600px) {
   :root { font-size: 14px; } #hero { top: 3.9rem; width: min(26rem, 55vw); } #name { font-size: 1.7rem; } .big { font-size: 2.6rem; } #story { font-size: 1.05rem; margin-top: .1rem; }
