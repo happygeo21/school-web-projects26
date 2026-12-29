@@ -376,6 +376,116 @@
   .foot-from { margin-left: auto; font-family: var(--display); font-weight: 700; color: var(--navy); }
   .foot-from .k { font-family: var(--sans); }
 
+  /* ---------- 배경음악(BGM): 공식 YouTube IFrame 재생 토글 ---------- */
+  .bgm-dock {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .45rem;
+    margin-top: .7rem;
+  }
+  .bgm-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .34rem;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 1.05rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--gold);
+    background: #fffdf5;
+    color: var(--navy);
+    font-family: var(--sans);
+    font-size: .86rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -12px rgba(7, 10, 22, .75), inset 0 1px 0 rgba(255, 255, 255, .5);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .18s ease, background-color .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .bgm-toggle:hover { transform: translateY(-1px); }
+  .bgm-toggle:active { transform: translateY(0); }
+  .bgm-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .bgm-toggle[aria-pressed="true"] {
+    background: linear-gradient(135deg, #2a3a6e 0%, var(--navy) 100%);
+    border-color: var(--gold);
+    color: #f6dfa0;
+    box-shadow: 0 12px 26px -12px rgba(7, 10, 22, .88), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .bgm-toggle .bgm-ico { font-size: 1rem; line-height: 1; }
+
+  .bgm-player {
+    width: 248px;
+    max-width: 100%;
+    padding: .4rem;
+    border-radius: 16px;
+    border: 1.5px solid rgba(211, 164, 65, .65);
+    background: linear-gradient(180deg, #1b2849 0%, var(--navy-deep) 100%);
+    box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  .bgm-frame {
+    width: 100%;
+    height: 132px;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #000;
+  }
+  .bgm-frame iframe { display: block; width: 100% !important; height: 100% !important; border: 0; pointer-events: none; }
+  .bgm-player-bar {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .42rem;
+    padding: 0 .15rem;
+    font-size: .68rem;
+    line-height: 1.35;
+  }
+  .bgm-now { color: var(--gold); }
+  .bgm-now-text { flex: 1 1 auto; min-width: 0; color: #fff9ea; font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bgm-direct { flex: 0 0 auto; color: #ffe9a8; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .bgm-direct:hover { color: #fff; }
+
+  .bgm-error {
+    margin: 0;
+    max-width: 21rem;
+    padding: .5rem .75rem;
+    border-radius: 12px;
+    border: 1px solid rgba(211, 164, 65, .5);
+    background: rgba(21, 32, 56, .92);
+    color: #d6c08d;
+    font-size: .72rem;
+    line-height: 1.5;
+  }
+  .bgm-error a { color: #ffe9a8; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+  .bgm-credit {
+    margin: 0;
+    max-width: 23rem;
+    font-size: .64rem;
+    line-height: 1.55;
+    letter-spacing: -.01em;
+    color: #aab4cf;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .bgm-credit a { color: #d6c08d; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(211, 164, 65, .55); }
+  .bgm-credit a:hover { color: #ffe9a8; }
+  .bgm-credit .bgm-cc { display: block; color: #8f9bbb; }
+
+  /* 넓은 화면: 토글·캡션은 우하단, 미니 플레이어는 카드 왼쪽 아래에 고정(카드와 겹치지 않는 여백) */
+  @media (min-width: 1024px) {
+    .bgm-toggle { position: fixed; right: 20px; bottom: 44px; z-index: 1200; }
+    .bgm-credit { position: fixed; right: 20px; bottom: 4px; z-index: 1200; margin: 0; max-width: 360px; text-align: right; }
+    .bgm-player { position: fixed; left: 18px; bottom: 18px; z-index: 1200; }
+    .bgm-error { position: fixed; right: 20px; bottom: 96px; z-index: 1200; margin: 0; }
+  }
+
   @media (max-width: 360px) {
     .card { padding-left: 1rem; padding-right: 1rem; }
     .ticket-time { gap: .28rem; }
@@ -413,7 +523,7 @@
     <p class="subtitle">MEMORIES UNSEALED · 9:00 AM</p>
 
     <p class="body">
-      내일 아침, 2026년 1년 동안의<br>
+      오늘 아침, 2026년 1년 동안의<br>
       <b>웃음과 기억</b>이 봉인된 상자가 열립니다.<br>
       조금만 기다려 주세요 —<br>
       정각이 되면 도감의 봉인이 자동으로 풀립니다.<br>
@@ -438,6 +548,24 @@
       <p class="foot-from"><span class="k">FROM</span> · 담임선생님</p>
     </footer>
   </article>
+  <section class="bgm-dock" id="bgmDock" aria-label="배경음악">
+    <div class="bgm-player" id="bgmPlayer" hidden>
+      <div class="bgm-frame" id="bgmFrame"></div>
+      <div class="bgm-player-bar">
+        <span class="bgm-now" aria-hidden="true">♪</span>
+        <span class="bgm-now-text">The Black Waltz</span>
+        <a class="bgm-direct" href="https://www.youtube.com/watch?v=cqvG7qY78gM&amp;t=16s" target="_blank" rel="noopener">유튜브에서 직접 듣기 ↗</a>
+      </div>
+    </div>
+    <p class="bgm-error" id="bgmError" role="status" hidden>지금 환경에서는 유튜브 재생이 막혀 있어요. <a href="https://www.youtube.com/watch?v=cqvG7qY78gM&amp;t=16s" target="_blank" rel="noopener">유튜브에서 직접 듣기 ↗</a></p>
+    <button id="bgmToggle" class="bgm-toggle" type="button" aria-pressed="false" aria-label="배경음악 켜기">
+      <span class="bgm-ico" id="bgmIco" aria-hidden="true">♪</span> <span id="bgmLabel">음악 켜기</span>
+    </button>
+    <p class="bgm-credit">
+      <a href="https://www.youtube.com/watch?v=cqvG7qY78gM" target="_blank" rel="noopener">BGM: Scott Buckley - The Black Waltz (via 데이비 Davey)</a>
+      <span class="bgm-cc">'The Black Waltz' by Scott Buckley · CC-BY 4.0 · www.scottbuckley.com.au</span>
+    </p>
+  </section>
 </main>
 <script>
 (function () {
@@ -466,6 +594,170 @@
   if (Date.now() >= UNLOCK_AT) { finish(); return; }
   tick();
   timer = setInterval(tick, 250);
+})();
+</script>
+<script>
+/* 예고장 배경음악 — 공식 YouTube IFrame Player API
+   · 영상 cqvG7qY78gM (데이비 Davey), 본곡 Scott Buckley - The Black Waltz
+   · 0~15.0초 채널 인트로(Machinimasound - Battle Of Kings) → 건너뛴다
+   · 15.0~16.0초 무음(검은 화면)
+   · 16.05초~ 본곡 시작 (공식 음원 176.52초 + 16.05초 ≈ 영상 길이 192.6초)
+   · 끝나면 0초(인트로)가 아니라 START_SEC부터 다시 재생한다. */
+(function () {
+  var VIDEO_ID = 'cqvG7qY78gM';
+  var START_SEC = 16.05;
+  var VOLUME = 70;
+
+  var toggle = document.getElementById('bgmToggle');
+  var ico = document.getElementById('bgmIco');
+  var label = document.getElementById('bgmLabel');
+  var playerBox = document.getElementById('bgmPlayer');
+  var frame = document.getElementById('bgmFrame');
+  var errBox = document.getElementById('bgmError');
+  if (!toggle || !ico || !label || !playerBox || !frame || !errBox) return;
+
+  var player = null;
+  var apiLoading = false;
+  var wantPlay = false;
+  var failTimer = null;
+  var apiTimer = null;
+
+  function setUI(on) {
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    toggle.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
+    ico.textContent = on ? '🔊' : '♪';
+    label.textContent = on ? '음악 끄기' : '음악 켜기';
+  }
+
+  function clearTimers() {
+    if (failTimer) { clearTimeout(failTimer); failTimer = null; }
+    if (apiTimer) { clearTimeout(apiTimer); apiTimer = null; }
+  }
+
+  function showError() {
+    clearTimers();
+    wantPlay = false;
+    try { if (player && typeof player.destroy === 'function') player.destroy(); } catch (e) {}
+    player = null;
+    apiLoading = false;
+    try { frame.innerHTML = ''; } catch (e) {}
+    playerBox.hidden = true;
+    errBox.hidden = false;
+    setUI(false);
+  }
+
+  function playbackStuck() {
+    if (!wantPlay) return;
+    try {
+      if (!player || typeof player.getPlayerState !== 'function') { showError(); return; }
+      var st = player.getPlayerState();
+      var t = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+      // 재생 중(1)이거나 버퍼링(3)이더라도 본곡 위치(START_SEC)까지 넘어왔어야 정상이다.
+      if ((st === 1 || st === 3) && t >= START_SEC - 0.75) return;
+      showError();
+    } catch (e) { showError(); }
+  }
+
+  function startPlayback() {
+    if (!player) return;
+    try {
+      player.setVolume(VOLUME);
+      player.loadVideoById({ videoId: VIDEO_ID, startSeconds: START_SEC });
+      player.playVideo();
+    } catch (e) { showError(); return; }
+    clearTimers();
+    failTimer = setTimeout(playbackStuck, 10000);
+  }
+
+  function onReady(ev) {
+    player = ev.target;
+    try { player.setVolume(VOLUME); } catch (e) {}
+    if (wantPlay) startPlayback();
+  }
+
+  function onStateChange(ev) {
+    var S = (window.YT && window.YT.PlayerState) || { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
+    try {
+      if (ev.data === S.ENDED) {
+        if (wantPlay && player) { player.seekTo(START_SEC, true); player.playVideo(); }
+      } else if (ev.data === S.PLAYING) {
+        clearTimers();
+        var t = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : START_SEC;
+        if (wantPlay && t < START_SEC - 1.2) player.seekTo(START_SEC, true);
+      }
+    } catch (e) {}
+  }
+
+  function onError() { showError(); }
+
+  function createPlayer() {
+    if (!(window.YT && window.YT.Player)) { showError(); return; }
+    try {
+      playerBox.hidden = !wantPlay;
+      frame.innerHTML = '<div id="ytPlayer"></div>';
+      player = new window.YT.Player(document.getElementById('ytPlayer'), {
+        width: 235,
+        height: 132,
+        videoId: VIDEO_ID,
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          playsinline: 1,
+          loop: 1,
+          playlist: VIDEO_ID,
+          start: Math.floor(START_SEC),
+          rel: 0,
+          iv_load_policy: 3
+        },
+        events: { onReady: onReady, onStateChange: onStateChange, onError: onError }
+      });
+    } catch (e) { showError(); }
+  }
+
+  function ensureApi() {
+    if (window.YT && window.YT.Player) { createPlayer(); return; }
+    if (apiLoading) return;
+    apiLoading = true;
+    window.onYouTubeIframeAPIReady = function () {
+      apiLoading = false;
+      createPlayer();
+      if (wantPlay) apiTimer = setTimeout(playbackStuck, 12000);  // onReady가 끝내 오지 않아도 안내 링크로 전환
+    };
+    apiTimer = setTimeout(function () { if (apiLoading) showError(); }, 9000);
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    s.onerror = function () { showError(); };
+    document.head.appendChild(s);
+  }
+
+  // 상태 확인용 핸들(읽기 전용 용도, UI·동작에는 영향 없음)
+  window.__noticeBgm = {
+    get player() { return player; },
+    get wantPlay() { return wantPlay; },
+    START_SEC: START_SEC,
+    VIDEO_ID: VIDEO_ID
+  };
+  toggle.addEventListener('click', function () {
+    if (wantPlay) {
+      wantPlay = false;
+      clearTimers();
+      setUI(false);
+      try { if (player && typeof player.pauseVideo === 'function') player.pauseVideo(); } catch (e) {}
+      playerBox.hidden = true;
+      return;
+    }
+    errBox.hidden = true;
+    wantPlay = true;
+    setUI(true);
+    playerBox.hidden = false;
+    clearTimers();
+    apiTimer = setTimeout(playbackStuck, 12000);   // API·임베드가 응답하지 않아도 12초 뒤 안내 링크로 전환
+    if (player) startPlayback();
+    else ensureApi();
+  });
 })();
 </script>
 </body>
