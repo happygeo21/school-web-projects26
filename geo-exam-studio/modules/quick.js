@@ -90,11 +90,15 @@ export function splitQuestion(input) {
     errors.push((answerLine || lines.length) + "행 · 정답 확인");
   return { draft, errors };
 }
+let roughText = "";
 export function quick(app, reset) {
   $("#quick").innerHTML =
     `<summary>한글·PDF 붙여넣기 · 1분 간편 변환기</summary><p>학생 개인정보를 지운 뒤 한 문항씩 붙여넣고 분리된 내용을 확인하세요. 원문을 다시 바꾸면 아래 입력란도 갱신됩니다.</p><button id="sampleRaw">예시 넣기</button><textarea id="rough" aria-label="문제 원문"></textarea><p id="issues" role="status"></p><div id="review"></div>`;
+  const rough = $("#rough");
+  rough.value = roughText;
   function preview() {
-    const { draft: d, errors } = splitQuestion($("#rough").value);
+    roughText = rough.value;
+    const { draft: d, errors } = splitQuestion(rough.value);
     $("#issues").textContent =
       errors.join(" / ") || "자동 분리 완료 · 저장 전 원문과 대조하세요.";
     const f = (title, k, t) => field(title, k, d[k], t);
@@ -118,9 +122,10 @@ export function quick(app, reset) {
       }
     };
   }
-  $("#rough").oninput = preview;
+  rough.oninput = preview;
   $("#sampleRaw").onclick = () => {
-    $("#rough").value = example;
+    rough.value = example;
     preview();
   };
+  if (roughText) preview();
 }

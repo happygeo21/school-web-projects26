@@ -99,6 +99,17 @@ async function run() {
       await click("#expert");
       assert.equal(await p.inputValue("#rough"), "작성 중인 내용");
       await click("#home");
+      await click("#convert");
+      assert.equal(await p.inputValue("#rough"), "작성 중인 내용");
+      await click("#home");
+      await click("#fast");
+      await p.locator("summary", { hasText: "문항 파일 열기" }).click();
+      await p.fill("#paste", "붙여넣은 문항 원문");
+      await click("#home");
+      await click("#fast");
+      await p.locator("summary", { hasText: "문항 파일 열기" }).click();
+      assert.equal(await p.inputValue("#paste"), "붙여넣은 문항 원문");
+      await click("#home");
       await click("#sat");
       assert.equal(await p.inputValue("#targetPoints"), "50");
       assert.equal(await p.inputValue("#limitMinutes"), "40");

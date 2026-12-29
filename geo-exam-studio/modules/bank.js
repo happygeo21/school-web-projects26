@@ -19,6 +19,7 @@ import {
   opt,
 } from "./core.js";
 const filters = {};
+let pasteText = "";
 export function bank({ state: s, work, save, go, add, toast, restore }) {
   const unique = (k) => [...new Set(s.items.map((q) => q[k]).filter(Boolean))];
   const fields = {
@@ -44,6 +45,7 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
     )
     .join("")}</div></details></aside>
 <div><div class="row"><input id="search" type="search" placeholder="발문, 자료, 해설, 출처, 태그 검색" value="${esc(filters.search)}"><button class="primary" id="create">＋ 직접 만들기</button></div><p id="count"></p><div id="cards"></div></div></div>`;
+  $("#paste").value = pasteText;
   let list = [],
     batch = [];
   const reset = () => {
@@ -123,9 +125,10 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
       }),
   );
   function preview() {
+    pasteText = $("#paste").value;
     batch = [];
     try {
-      batch = imports($("#paste").value);
+      batch = imports(pasteText);
       $("#parsed").textContent =
         batch.length +
         "문항 · " +
@@ -167,5 +170,6 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
     $("#" + id + "c").onclick = () => download("items.csv", itemCSV(rows()));
   }
   $("#back").onclick = () => download("geo-backup.json", { ...s, version: 1 });
+  if (pasteText) preview();
   render();
 }
