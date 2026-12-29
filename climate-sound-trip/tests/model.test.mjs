@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { REGIONS, ORDER, BASE, GROUPS, ZONES, CALLS, OFTEN, WEATHER, seasonIds, seasonOf, firstSeason, now, daily, compare, signed, story, solar, weather, clock, wrap, makeQuiz, zone, position, animalsAt, pickAnimal, pause } from '../core/model.mjs';
+import { REGIONS, ORDER, BASE, GROUPS, ZONES, ANIMALS, WHEN, OFTEN, WEATHER, seasonIds, seasonOf, firstSeason, now, daily, compare, signed, story, solar, weather, clock, wrap, makeQuiz, zone, position, animalsAt, wildlife, pickAnimal, pause } from '../core/model.mjs';
 import { MEDIA } from '../data/media.mjs';
-import { SCENES } from '../core/scenery.mjs';
+import { SCENES, scenery } from '../core/scenery.mjs';
 import { soundMix, soundNames, VOICE_NAMES } from '../core/sound.mjs';
 import { worldMap, project, PARALLELS } from '../core/chart.mjs';
 
@@ -102,19 +102,77 @@ test('시간대와 서머타임, 화순과의 시차', () => {
   assert.equal(zone('sydney', 'summer').gap, '화순보다 2시간 빠름'); assert.equal(zone('quito', 'all').label, 'UTC−5'); assert.equal(zone('hwasun', 'summer').gap, '화순과 같음');
   assert.ok(REGIONS.sejong.note.includes('현지 시각은 UTC−3으로 두었습니다.')); assert.ok(REGIONS.sejong.note.includes('EF') && REGIONS.sejong.note.includes('ET'));
 });
-test('동물 소리: 지역 × 계절 × 시각에 맞게 고른다', () => {
-  const names = (id, k, h) => animalsAt(id, k, h * 60).map(a => a.name), has = (id, k, h, list) => assert.deepEqual(names(id, k, h).sort(), [...list].sort(), `${id} ${k} ${h}시`);
-  has('manaus', 'all', 9, ['열대 새']); has('manaus', 'all', 22, ['개구리', '숲 풀벌레']); has('manaus', 'all', 15.5, []);   /* 스콜 때는 새가 숨는다 */
-  has('serengeti', 'dry', 8, ['초원 새', '초원 비둘기']); has('serengeti', 'dry', 22, ['풀벌레']); has('sahara', 'all', 14, []); has('sahara', 'all', 22, ['밤 귀뚜라미']);
-  has('santorini', 'summer', 11, ['갈매기']); has('svalbard', 'summer', 0, ['바닷새', '얼음 갈라지는 소리']); has('svalbard', 'winter', 12, ['얼음 갈라지는 소리']);
-  has('hwasun', 'summer', 13, ['여름 매미']); has('hwasun', 'spring', 10, ['봄 새']); has('hwasun', 'autumn', 21, ['귀뚜라미']); has('hwasun', 'winter', 12, []);
-  has('london', 'summer', 8, ['공원 새', '비둘기']); has('ulaanbaatar', 'summer', 12, ['초원 새', '말발굽']); has('sapporo', 'summer', 6, ['뻐꾸기', '숲 새']); has('sapporo', 'winter', 12, []);
-  has('sejong', 'summer', 12, ['남극 바닷새', '얼음 갈라지는 소리']); has('sejong', 'winter', 12, ['얼음 갈라지는 소리']); has('sydney', 'summer', 11, ['여름 매미', '갈매기']); has('sydney', 'summer', 15.6, []); has('quito', 'all', 9, ['안데스 새']);
+/* ---- 동물: 데이터와 따로 적은 표로 두 번 확인한다. 데이터를 바꾸면 이 표도 근거를 확인하고 바꿔야 한다 ---- */
+const LIVES = {
+  manaus: 'toucan jungleFrog jungleCicada jungleBug howler', serengeti: 'bulbul ringDove savannaBug savannaFrog lion elephant hyena', sahara: 'desertLark desertCricket sandWind camel fennec',
+  santorini: 'yellowGull swift medCicada medBug', svalbard: 'whiteGull arcticTern glacier polarBear reindeer', hwasun: 'cuckoo magpie koreaCicada koreaBug greenFrog koreaCricket sparrow',
+  london: 'robin woodPigeon blackbird mallard', ulaanbaatar: 'steppeLark kite steppeBug herdHorse takhi sheep', sapporo: 'cuckoo tit crow owl northCicada northBug',
+  sejong: 'skua iceberg gentoo adelie weddell', sydney: 'kookaburra silverGull ausMagpie southCicada southBug', quito: 'hummingbird andesBird andesCricket condor'
+};
+/* 한 지역에만 나와야 하는 동물. 이름·학명·그림 어디에든 다른 지역에서 보이면 실패한다 */
+const ONLY = {
+  sejong: [/펭귄|Pygoscelis|Spheniscidae|🐧/, /물범|Leptonychotes|🦭/, /도둑갈매기|스쿠아|Stercorarius/], svalbard: [/북극곰|Ursus|🐻/, /순록|Rangifer|🦌/, /북극/],
+  serengeti: [/사자|Panthera|🦁/, /코끼리|Loxodonta|🐘/, /하이에나|Crocuta/], sahara: [/낙타|Camelus|🐪|🐫/, /사막/, /여우|Vulpes|🦊/], manaus: [/큰부리새|투칸|Ramphastos/, /원숭이|Alouatta|🐒/],
+  sydney: [/쿠카부라|Dacelo|코알라|🐨|캥거루|🦘/, /호주까치|Gymnorhina/], quito: [/벌새|Colibri/, /콘도르|Vultur/], ulaanbaatar: [/야생마|타히|Equus|🐎|🐴/, /양 떼|Ovis|🐑/, /솔개|Milvus/],
+  london: [/로빈|유럽울새|Erithacus/, /오리|Anas|🦆/], sapporo: [/올빼미|부엉이|Strix|🦉/], santorini: [/지중해/, /칼새|Apus/], hwasun: [/참새|Passer/, /청개구리|Dryophytes/]
+};
+const label = a => `${a.name} ${a.sci} ${a.icon}`;
+test('동물 서식지: 지역마다 정해 둔 동물만 나온다', () => {
+  for (const id of ORDER) {
+    const want = LIVES[id].split(' ').sort();
+    assert.deepEqual(Object.keys(ANIMALS).filter(k => ANIMALS[k].at.includes(id)).sort(), want, `${id} 사전`);
+    assert.deepEqual([...new Set(seasonIds(id).flatMap(k => seasonOf(id, k).wild.map(w => w[0])))].sort(), want, `${id} 계절 목록. 사전에만 있고 나오지 않는 동물도 없어야 한다`);
+  }
+  for (const [key, a] of Object.entries(ANIMALS)) for (const id of a.at) assert.ok(ORDER.includes(id), `${key}의 지역 ${id}`);
 });
-test('동물 소리: 모든 소리에 합성기와 그림이 있고 고르기·쉬는 시간이 범위 안이다', () => {
-  assert.deepEqual(Object.keys(CALLS).sort(), [...VOICE_NAMES].sort());
-  for (const [id, k, s] of all) for (const [call, when, name, weight] of s.wild) { assert.ok(CALLS[call] && ['day', 'night', 'any'].includes(when) && name && weight > 0, `${id} ${k} ${call}`); }
-  const list = animalsAt('sejong', 'summer', 720); assert.equal(pickAnimal(list, () => 0).name, '남극 바닷새'); assert.equal(pickAnimal(list, () => .99).name, '얼음 갈라지는 소리'); assert.equal(pickAnimal([]), null);
+test('동물 서식지 금지 검사: 남극에 북극곰, 북극에 펭귄, 사하라에 사자, 화순에 코알라가 없다', () => {
+  for (const [home, patterns] of Object.entries(ONLY)) for (const id of ORDER) if (id !== home) for (const k of seasonIds(id)) for (const a of wildlife(id, k)) for (const p of patterns) assert.ok(!p.test(label(a)), `${REGIONS[id].name}에 ${label(a)}`);
+  for (const [home, patterns] of Object.entries(ONLY)) for (const p of patterns.slice(0, 1)) assert.ok(wildlife(home, seasonIds(home)[0]).concat(seasonIds(home).flatMap(k => wildlife(home, k))).some(a => p.test(label(a))), `${home}에는 ${p}이 있다`);
+  /* 하루 이야기와 풍경 그림도 같은 규칙을 지킨다 */
+  const told = id => seasonIds(id).flatMap(k => seasonOf(id, k).story.map(x => x[1])).join(' ');
+  for (const [word, home] of [['펭귄', 'sejong'], ['북극곰', 'svalbard'], ['순록', 'svalbard'], ['얼룩말', 'serengeti'], ['코알라', 'sydney'], ['사자', 'serengeti'], ['낙타', 'sahara']]) for (const id of ORDER) if (id !== home) assert.ok(!told(id).includes(word), `${id} 이야기에 ${word}`);
+  const mark = '#1d2731'; for (const [id, k] of all) assert.equal(scenery(id, k).includes(mark), id === 'sejong' && k === 'summer', `${id} ${k} 풍경의 펭귄`);
+});
+test('동물 사전: 이름·힌트·그림이 있고, 소리가 없는 동물은 배지와 힌트만 나온다', () => {
+  const calls = new Set();
+  for (const [key, a] of Object.entries(ANIMALS)) {
+    assert.ok(a.name && /^\p{Extended_Pictographic}/u.test(a.icon) && a.hint.endsWith('.') && a.hint.length >= 12 && a.hint.length <= 48, `${key} 힌트 ${a.hint.length}자`);
+    assert.ok([undefined, 'farm', 'nature'].includes(a.kind), key); assert.equal(!a.sci, a.kind === 'nature', `${key} 학명`); if (a.call) { calls.add(a.call); assert.ok(VOICE_NAMES.includes(a.call), `${key}의 합성음 ${a.call}`); }
+  }
+  assert.deepEqual([...calls].sort(), [...VOICE_NAMES].sort(), '쓰지 않는 합성음이 없다');
+  const mute = Object.keys(ANIMALS).filter(k => !ANIMALS[k].call); assert.deepEqual(mute.sort(), 'howler lion elephant hyena camel fennec polarBear reindeer takhi sheep gentoo adelie weddell condor'.split(' ').sort(), '배지 전용 동물');
+  assert.deepEqual(Object.keys(ANIMALS).filter(k => ANIMALS[k].kind === 'farm').sort(), ['camel', 'herdHorse', 'sheep'], '가축은 가축이라고 적는다');
+  for (const [id, k, s] of all) { assert.ok(s.wild.length, `${id} ${k}`); assert.equal(new Set(s.wild.map(w => w[0])).size, s.wild.length); for (const [key, when, weight] of s.wild) assert.ok(ANIMALS[key] && WHEN[when] && weight > 0, `${id} ${k} ${key}`); }
+});
+test('동물 고르기: 12곳 × 계절 × 아침 7시·낮 1시·밤 10시', () => {
+  for (const [id, k, morning, noon, night] of [
+    ['manaus', 'all', 'toucan jungleCicada howler', 'toucan jungleCicada', 'jungleFrog jungleBug'],
+    ['serengeti', 'wet', 'bulbul ringDove', 'ringDove', 'savannaBug savannaFrog lion hyena'], ['serengeti', 'dry', 'bulbul ringDove elephant', 'ringDove elephant', 'savannaBug lion hyena'],
+    ['sahara', 'all', 'desertLark sandWind camel', 'sandWind camel', 'desertCricket fennec'],
+    ['santorini', 'summer', 'yellowGull swift medCicada', 'yellowGull swift medCicada', 'medBug'], ['santorini', 'winter', '', 'yellowGull', ''],
+    ['svalbard', 'summer', 'arcticTern whiteGull glacier polarBear reindeer', 'arcticTern whiteGull glacier polarBear reindeer', 'arcticTern whiteGull glacier polarBear reindeer'], ['svalbard', 'winter', 'glacier polarBear reindeer', 'glacier polarBear reindeer', 'glacier polarBear reindeer'],
+    ['hwasun', 'spring', 'cuckoo magpie', 'cuckoo', 'greenFrog'], ['hwasun', 'summer', 'koreaCicada magpie', 'koreaCicada', 'koreaBug greenFrog'], ['hwasun', 'autumn', 'magpie sparrow koreaBug', 'sparrow koreaBug', 'koreaCricket'], ['hwasun', 'winter', 'magpie', 'sparrow', ''],
+    ['london', 'summer', 'woodPigeon mallard robin', 'woodPigeon mallard robin', ''], ['london', 'winter', '', 'robin woodPigeon mallard', ''],
+    ['ulaanbaatar', 'summer', 'steppeLark kite herdHorse takhi sheep', 'steppeLark kite herdHorse takhi sheep', 'steppeBug'], ['ulaanbaatar', 'winter', '', 'herdHorse takhi sheep', ''],
+    ['sapporo', 'summer', 'cuckoo tit northCicada crow', 'cuckoo northCicada crow', 'northBug'], ['sapporo', 'winter', '', 'crow', 'owl'],
+    ['sejong', 'summer', 'skua gentoo adelie weddell iceberg', 'skua gentoo adelie weddell iceberg', 'skua gentoo adelie weddell iceberg'], ['sejong', 'winter', 'iceberg weddell', 'iceberg weddell', 'iceberg weddell'],
+    ['sydney', 'summer', 'kookaburra ausMagpie southCicada silverGull', 'kookaburra southCicada silverGull', 'southBug'], ['sydney', 'winter', 'kookaburra ausMagpie silverGull', 'kookaburra silverGull', ''],
+    ['quito', 'all', 'hummingbird andesBird condor', 'hummingbird andesBird condor', 'andesCricket']
+  ]) for (const [h, want] of [[7, morning], [13, noon], [22, night]]) assert.deepEqual(animalsAt(id, k, h * 60).map(a => a.key).sort(), want.split(' ').filter(Boolean).sort(), `${id} ${k} ${h}시`);
+  const has = (id, k, h, key) => animalsAt(id, k, h * 60).some(a => a.key === key);
+  assert.ok(has('london', 'summer', 4.7, 'blackbird') && has('london', 'summer', 21, 'blackbird') && !has('london', 'summer', 13, 'blackbird'), '검은지빠귀는 새벽과 해 질 녘');
+  assert.ok(has('sapporo', 'winter', 9, 'tit') && has('hwasun', 'winter', 8.5, 'magpie') && !has('hwasun', 'winter', 14, 'magpie'), '박새와 까치는 아침'); assert.ok(has('manaus', 'all', 6, 'howler') && !has('manaus', 'all', 12, 'howler'));
+  assert.deepEqual(animalsAt('manaus', 'all', 15.5 * 60), [], '스콜 때는 새와 매미가 숨는다'); assert.deepEqual(animalsAt('sydney', 'summer', 15.6 * 60), []);
+});
+test('동물과 계절: 철새와 벌레는 추운 철에 나오지 않고, 남반구 매미는 1월에 운다', () => {
+  const cold = all.filter(([, , s]) => Math.max(...s.temp) < 16).map(([id, k]) => [id, k]); assert.ok(cold.length >= 6);
+  for (const [id, k] of cold) for (const a of wildlife(id, k)) assert.ok(!['cicada', 'drone', 'rasp', 'cricket', 'frog', 'treefrog'].includes(a.call), `${id} ${k}에 ${a.name}`);
+  for (const [id, k] of [['santorini', 'winter'], ['svalbard', 'winter'], ['sejong', 'winter'], ['ulaanbaatar', 'winter'], ['sapporo', 'winter'], ['hwasun', 'winter']]) for (const a of wildlife(id, k)) assert.ok(!['swift', 'arcticTern', 'whiteGull', 'skua', 'gentoo', 'adelie', 'kite', 'steppeLark', 'cuckoo'].includes(a.key), `${id} ${k}에 철새 ${a.name}`);
+  assert.equal(REGIONS.sydney.seasons.summer.month, 1); assert.ok(wildlife('sydney', 'summer').some(a => a.key === 'southCicada')); assert.ok(!wildlife('sydney', 'winter').some(a => /매미|풀벌레/.test(a.name)));
+  for (const k of ['spring', 'summer', 'autumn', 'winter']) assert.ok(wildlife('hwasun', k).some(a => a.key === 'magpie' && a.when === 'morning'), `까치는 ${k} 아침에도`);
+});
+test('동물 고르기와 쉬는 시간이 범위 안이다', () => {
+  const list = animalsAt('sejong', 'summer', 720); assert.equal(pickAnimal(list, () => 0).key, 'skua'); assert.equal(pickAnimal(list, () => .99).key, 'iceberg'); assert.equal(pickAnimal([]), null);
   for (const [k, [, a, b]] of Object.entries(OFTEN)) { assert.equal(pause(k, () => 0), a); assert.ok(pause(k, () => .999) < b); } assert.ok(OFTEN.calm[1] > OFTEN.normal[2], '조용함은 늘 보통보다 뜸하다');
 });
 /* 지도 경로에서 핀까지의 거리. 음영 안이면 0 */
