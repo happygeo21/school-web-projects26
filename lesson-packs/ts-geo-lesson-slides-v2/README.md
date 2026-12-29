@@ -68,6 +68,8 @@
 | 08 | 독일 가르츠바일러. 땅을 넓게 파서 갈탄을 캐는 곳 | Martin Falbisoner · 2018 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [파일 페이지](https://commons.wikimedia.org/wiki/File:Garzweiler_surface_mine,_October_2018,_-01.jpg) |
 | 08 | 덴마크 미델그룬덴 해상 풍력 단지 | Kim Hansen·Richard Bartz · 2009 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [파일 페이지](https://commons.wikimedia.org/wiki/File:Middelgrunden_wind_farm_2009-07-01_edit_filtered.jpg) |
 
+7차시 일본 옛 학교는 홋카이도 하보로정의 옛 다이요(太陽)초등학교로, 1970년 탄광 폐광에 따라 1971년에 폐교했습니다. 저출생에 따른 폐교 사례가 아닙니다.
+
 ## 공식 통계
 
 | 차시 | 값 | 기준연도 | 구분 | 출처 |
@@ -78,36 +80,40 @@
 | 04 | 세계 쌀 생산량 가운데 아시아 89.7%(소비량은 85.4%) | 2025/26년도 | 추정(2026.12. 자료, 나라별 값을 더해 계산) | [미국 농무부(USDA) 곡물 자료 PSD(영문)](https://apps.fas.usda.gov/psdonline/app/index.html) |
 | 05 | 큰 도시 거주 비율 20% → 45% → 48%, 거대 도시 인구 | 1950·2025·2050년 | 추정(2050년은 추계) | [유엔 「세계 도시화 전망 2025」 핵심 요약(영문, PDF 0.7MB)](https://population.un.org/wup/assets/Publications/undesa_pd_2024_key_messages_wup_2025.pdf) |
 | 06 | 외국계 기업 비중: 기업 1.1%, 일자리 15.5%, 부가가치 24.2% | 2024년(EU 27개국) | 공표값(잠정 표시 없음) | [유럽 연합 통계청(Eurostat) fats_ctrl](https://ec.europa.eu/eurostat/databrowser/view/fats_ctrl/default/table) |
-| 07 | 세계 인구 82.3억 → 96.6억 → 102.9억, 나라별 증감·피라미드 · 우리나라 출생아 25만 4,500명·합계출산율 0.80명 | 2025·2050·2084년 · 2025년 | 유엔 중위 추계 · 국내값은 잠정 | [유엔 「세계 인구 전망 2024」](https://population.un.org/wpp/) · [대한민국 정책브리핑, 2026.2.25.](https://www.korea.kr/briefing/policyBriefingView.do?newsId=156745912) |
+| 07 | 세계 인구 82.3억 → 96.6억 → 102.9억, 나라별 증감·피라미드 · 우리나라 출생아 25만 4,341명(잠정 25만 4,500명)·합계출산율 0.80명 | 2025·2050·2084년 · 2025년 | 유엔 중위 추계 · 국내값은 확정(2026.8.26. 국가데이터처 공표) | [유엔 「세계 인구 전망 2024」](https://population.un.org/wpp/) · [국가데이터처 「2025년 출생 통계」, 2026.8.26.](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775545) · [대한민국 정책브리핑, 2026.2.25.](https://www.korea.kr/briefing/policyBriefingView.do?newsId=156745912) |
 | 08 | 재생 에너지 비율: 전기 15.9% → 49.9%, 전체 26.6% · 수입 의존도 56.7% | 2004·2025년(EU 27개국) | 공표값(잠정 표시 없음) | [유럽 연합 통계청(Eurostat) nrg_ind_ren](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_ren/default/table) · [Eurostat nrg_ind_id](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_id/default/table) |
 
 함께 쓴 원자료: 5차시 거대 도시 순위와 7차시 나라별 값은 유엔 「세계 도시화 전망 2025」·「세계 인구 전망 2024」 자료 파일에서, 4차시 쌀 비중은 미국 농무부 PSD 곡물 자료 파일에서 읽었습니다.
 
 ## 영상
 
+외부 임베드 제한(`err=150`) 영상이 8건 포함돼, 영상과 노래는 모두 `<a target="_blank">` 새 창 열기 방식으로 운영합니다. 길이는 실측값(`lengthSeconds`, 2026.12.29. 독립 검증)입니다.
+
 | 차시 | 제목 | 채널 · 날짜 · 길이 |
 |---|---|---|
-| 01 | [말라버린 호수에 버려진 배들…ODA로 기후위기 파고 넘는다](https://www.youtube.com/watch?v=O2F1YHTx99Q) | KBS News · 2025.08.25. · 02:14 |
+| 01 | [말라버린 호수에 버려진 배들…ODA로 기후위기 파고 넘는다](https://www.youtube.com/watch?v=O2F1YHTx99Q) | KBS News · 2025.08.25. · 02:13 |
 | 02 | [청소년들이 낸 기후소송에 헌재 “탄소 중립법 헌법불합치”](https://www.youtube.com/watch?v=jdTrcSEZICc) | KBS News · 2024.08.29. · 02:08 |
-| 03 | [동물과 자연에게도 권리가 있다?!](https://www.youtube.com/watch?v=f14hbYenEKY) | EBS 지식채널e · 2025.04.01. · 04:37 |
-| 04 | [젓가락 길이만 봐도 어느 나라 젓가락인지 안다?](https://www.youtube.com/watch?v=Wjpge5DWk34) | EBS재미있는상식 · 2020.11.18. · 03:06 |
-| 05 | [도심 달군 폭염…‘바람길숲’은 3도 낮췄다](https://www.youtube.com/watch?v=RCn68tq2c7Q) | KBS울산 · 2026.08.02. · 01:58 |
-| 06 | [“함께 지켜보게마씸!” 소멸 위기 ‘제주어’ 보전 안간힘](https://www.youtube.com/watch?v=vbcM0SIqFLw) | JIBS 뉴스 · 2025.10.08. · 03:05 |
-| 07 | [전 세계 노인인구, 사상 첫 영유아 추월](https://www.youtube.com/watch?v=djJIREl5zYk) | KBS News · 2026.09.07. · 01:14 |
+| 03 | [동물과 자연에게도 권리가 있다?!](https://www.youtube.com/watch?v=f14hbYenEKY) | EBS 지식채널e · 2025.04.01. · 04:36 |
+| 04 | [젓가락 길이만 봐도 어느 나라 젓가락인지 안다?](https://www.youtube.com/watch?v=Wjpge5DWk34) | EBS재미있는상식 · 2020.11.18. · 03:05 |
+| 05 | [도심 달군 폭염…‘바람길숲’은 3도 낮췄다](https://www.youtube.com/watch?v=RCn68tq2c7Q) | KBS울산 · 2026.08.02. · 01:57 |
+| 06 | [“함께 지켜보게마씸!” 소멸 위기 ‘제주어’ 보전 안간힘](https://www.youtube.com/watch?v=vbcM0SIqFLw) | JIBS 뉴스/제주방송 · 2025.10.08. · 03:05 |
+| 07 | [전 세계 노인인구, 사상 첫 영유아 추월](https://www.youtube.com/watch?v=djJIREl5zYk) | KBS News · 2026.09.07. · 01:13 |
 | 08 | [햇빛·바람 좋은데 “발전기 꺼라”…제주가 보여준 역설](https://www.youtube.com/watch?v=4yuH_UObp8g) | KBS News · 2026.08.08. · 02:35 |
 
 ## 노래
 
 | 차시 | 곡 | 채널 · 날짜 · 길이 |
 |---|---|---|
-| 01 | [시간을 달려서 — 여자친구 · 공식 뮤직비디오](https://www.youtube.com/watch?v=0VKcLPdY9lI) | 1theK · 2016.01.24. · 04:47 |
-| 02 | [가을 아침 — 아이유 · 공식 음원 영상](https://www.youtube.com/watch?v=ZDoH5dQ58ps) | 이지금 [IU Official] · 2017.11.18. · 03:39 |
-| 03 | [흰수염고래 — YB · 공식 뮤직비디오](https://www.youtube.com/watch?v=nu3YsyDplUQ) | YB 공식 채널 · 2011.11.23. · 05:03 · **발췌 00:00~02:00** |
-| 04 | [Not a Dream — 송소희 · 공식 영상](https://www.youtube.com/watch?v=Zbo7UY8dxh8) | 송소희 공식 채널 · 2025.01.09. · 04:12 |
+| 01 | [시간을 달려서 — 여자친구 · 공식 뮤직비디오](https://www.youtube.com/watch?v=0VKcLPdY9lI) | 1theK (원더케이) · 2016.01.24. · 04:46 |
+| 02 | [가을 아침 — 아이유 · 공식 음원 영상](https://www.youtube.com/watch?v=ZDoH5dQ58ps) | IU - Topic (이지금 [IU Official]) · 2017.11.18. · 03:39 |
+| 03 | [흰수염고래 — YB · 공식 음원](https://www.youtube.com/watch?v=rBPwJf2gIDI) | YB - Topic · 2020.03.16. · 04:39 · 발췌 00:00~02:00 `[미확인]`·수업 전 확인 |
+| 04 | [Not a Dream — 송소희 · 공식 영상](https://www.youtube.com/watch?v=Zbo7UY8dxh8) | 송소희 공식 채널 · 2025.01.09. · 04:11 |
 | 05 | [별 보러 가자 — 적재 × 이수현 · 방송 무대](https://www.youtube.com/watch?v=2Eutw0bshlo) | JTBC Entertainment · 2020.06.06. · 03:46 |
-| 06 | [Touch — KATSEYE · 공식 뮤직비디오](https://www.youtube.com/watch?v=l9CZykYZkOQ) | HYBE LABELS · 2024.07.25. · 02:19 |
-| 07 | [엄마가 딸에게 — 양희은 · 공식 뮤직비디오](https://www.youtube.com/watch?v=8rWuQI9ljsY) | STONE MUSIC · 2015.05.03. · 04:39 |
+| 06 | [Touch — KATSEYE · 공식 뮤직비디오](https://www.youtube.com/watch?v=l9CZykYZkOQ) | HYBE LABELS · 2024.07.25. · 02:18 |
+| 07 | [엄마가 딸에게 — 양희은 · 공식 뮤직비디오](https://www.youtube.com/watch?v=8rWuQI9ljsY) | STONE MUSIC · 2015.05.03. · 04:38 |
 | 08 | [Power Up — 레드벨벳 · 공식 뮤직비디오](https://www.youtube.com/watch?v=aiHSVQy9xN8) | SMTOWN · 2018.08.06. · 03:28 |
+
+3차시 노래는 처음에 고른 뮤직비디오가 한국에서 재생되지 않아 공식 음원으로 바꿨습니다. 음원은 앞부분 길이가 달라 발췌 구간에 나오는 노랫말을 수업 전에 확인해야 합니다. 날짜는 음원이 유튜브에 올라온 날이며, 곡은 2011년에 나왔습니다.
 
 ## 지도
 
@@ -126,14 +132,13 @@
 
 ## `[미확인]`과 교사 대조 목록
 
-1. **영상·노래 16개의 실제 재생**: 공개 여부·채널·날짜는 확인했지만 제작 환경에서 로그인을 요구해 재생하지 못했습니다. 길이는 유튜브 목록 표시값입니다. 영상을 끝까지 보지 못했으므로 영상 질문의 답도 수업 전에 확인해 주세요.
-2. **2차시** 헌법 제35조, 유엔 총회 결의 A/RES/76/300 · **3차시** 뉴질랜드 테 아와 투푸아법(2017년): 원문 누리집 연결을 허용한 뒤에도 서버가 응답하지 않거나 빈 화면을 보내, 검색 결과로만 대조 `[교사 대조 필요]`
+1. **영상·노래의 내용**: 제작 환경에서 로그인을 요구해 끝까지 보거나 듣지 못했습니다. 영상 질문의 답과 3차시 노래의 발췌 구간은 `[미확인]`이니 수업 전에 확인해 주세요.
+2. **2차시** 헌법 제35조 제1·2항, 유엔 총회 결의 A/RES/76/300 · **3차시** 뉴질랜드 테 아와 투푸아법(2017년): 원문 누리집 연결을 허용한 뒤에도 서버가 응답하지 않거나 빈 화면을 보내, 검색 결과로만 대조 `[교사 대조 필요]`
 3. **1차시** 아랄해의 최근 넓이·어획량 `[미확인]` (화면의 값은 과거 기록)
 4. **4차시** 문화권 구분과 빗금(점이 지대) 표시는 학습용 예시 `[교사 대조 필요]`
 5. **6차시** 인사동 한글 간판의 구체적 까닭(규정·협의)은 사진 설명에 없음 `[교사 대조 필요]`
-6. **7차시** 우리나라 2025년 출생 통계의 확정값 `[미확인]` (화면은 2026.2.25. 발표 잠정값)
-7. **8차시** 우리나라 재생 에너지 비율의 최신값 `[미확인]` · ‘페르시아만’ 표기는 교과서와 대조
-8. 실제 휴대폰·전자칠판·사파리에서의 모습 `[미확인]` (자동 화면 점검은 크로미움만)
+6. **8차시** 우리나라 재생 에너지 비율의 최신값 `[미확인]` · ‘페르시아만’ 표기는 교과서와 대조
+7. 실제 휴대폰·전자칠판·사파리에서의 모습 `[미확인]` (자동 화면 점검은 크로미움만)
 
 ## 학생 배려
 
