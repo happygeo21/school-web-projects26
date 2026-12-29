@@ -1,4 +1,5 @@
-const cacheName = "geo-exam-studio-easy-v1";
+const cachePrefix = "geo-exam-studio-";
+const cacheName = cachePrefix + "easy-v2";
 const files = [
   "./",
   "index.html",
@@ -31,6 +32,16 @@ const files = [
 ];
 self.oninstall = (e) =>
   e.waitUntil(caches.open(cacheName).then((c) => c.addAll(files)));
+self.onactivate = (e) =>
+  e.waitUntil(
+    caches.keys().then((names) =>
+      Promise.all(
+        names
+          .filter((name) => name.startsWith(cachePrefix) && name !== cacheName)
+          .map((name) => caches.delete(name)),
+      ),
+    ),
+  );
 self.onfetch = (e) => {
   if (
     e.request.method === "GET" &&

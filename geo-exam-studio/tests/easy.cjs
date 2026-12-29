@@ -1,8 +1,11 @@
-// Run from geo-exam-studio/ with Playwright available and a local HTTP server on port 8080.
+// Run from geo-exam-studio/ with Playwright and a local HTTP server (TEST_BASE_URL can override port 8080).
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const base = "http://127.0.0.1:8080/";
+const base = new URL(
+  "/",
+  process.env.TEST_BASE_URL || "http://127.0.0.1:8080/",
+).href;
 async function run() {
   const b = await chromium.launch({
     executablePath: process.env.CHROME || undefined,
@@ -129,8 +132,15 @@ async function run() {
       assert.ok(fs.statSync(await d.path()).size > 0);
       await click("#home");
       await click("#fast");
+      assert.equal(
+        await p.locator("#progress b").innerText(),
+        "기존 세트 설정 유지 · 5문항",
+      );
+      assert.equal(await p.locator("#progress progress").count(), 0);
       await click("#progress button");
       assert.equal(await p.locator("#order .grip").count(), 5);
+      assert.equal(await p.inputValue("#purpose"), "수능 연습");
+      assert.equal(await p.inputValue("#targetPoints"), "50");
       assert.deepEqual(issues, []);
       console.log(width, height, "easy PASS");
       await context.close();

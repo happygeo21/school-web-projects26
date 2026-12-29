@@ -140,6 +140,7 @@ export function outputs(vector = false) {
   return `<div id="mapView"></div><p id="mapError" role="alert"></p><div class="row">${field("배율", "ratio", "2", ["1", "2", "3"])}<button id="mapPNG">PNG 저장</button>${vector ? '<button id="mapSVG">SVG 저장</button>' : ""}<button class="primary" id="mapInsert">문항에 삽입</button></div>`;
 }
 export function bindOutput(app, make) {
+  const insertButton = $("#mapInsert");
   async function output(mode) {
     try {
       const scale = +$("#ratio").value;
@@ -173,8 +174,9 @@ export function bindOutput(app, make) {
           .getContext("2d")
           .drawImage(img, 0, 0, canvas.width, canvas.height);
         const image = canvas.toDataURL();
-        if (mode === "insert") app.insert({ media: "지도", image });
-        else savePNG(image);
+        if (mode === "insert") {
+          if (insertButton.isConnected) app.insert({ media: "지도", image });
+        } else savePNG(image);
       } finally {
         setTimeout(() => URL.revokeObjectURL(url), 30000);
       }
@@ -183,6 +185,13 @@ export function bindOutput(app, make) {
     }
   }
   $("#mapPNG").onclick = () => output("png");
-  $("#mapInsert").onclick = () => output("insert");
+  insertButton.onclick = async () => {
+    insertButton.disabled = true;
+    try {
+      await output("insert");
+    } finally {
+      insertButton.disabled = false;
+    }
+  };
   if ($("#mapSVG")) $("#mapSVG").onclick = () => output("svg");
 }
