@@ -2427,7 +2427,7 @@ function lockApp() {
 if (!teacherPreview && Date.now() < UNLOCK_AT) { lockApp(); } else { render(); }
 
 /* ---------- 잔잔한 배경음악(BGM): 외부 파일 없는 내장 Web Audio 앰비언트 피아노 ---------- */
-const bgmKey = 'happygeo-finale-2026-bgm';
+const bgmStoreName = 'happygeo-finale-2026-bgm';
 const BGM_VOLUME = 0.18, BGM_BEAT = 0.92, BGM_BAR = BGM_BEAT * 4;
 const BGM_CHORDS = [
   { bass: 41, pad: [53, 57, 60, 64], top: [72, 76, 72, 69] },   // Fmaj7
@@ -2437,7 +2437,7 @@ const BGM_CHORDS = [
 ];
 const BGM_PATTERNS = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, -1, 2], [0, 2, 3, 1]];
 let bgmWantOn = true, bgmPlaying = false, bgmCtx = null, bgmMaster = null, bgmBus = null, bgmTimer = null, bgmHideTimer = null, bgmTipTimer = null, bgmNextTime = 0, bgmBar = 0;
-try { bgmWantOn = localStorage.getItem(bgmKey) !== '0'; } catch { bgmWantOn = true; }
+try { bgmWantOn = localStorage.getItem(bgmStoreName) !== '0'; } catch { bgmWantOn = true; }
 const bgmHz = m => 440 * Math.pow(2, (m - 69) / 12);
 function bgmImpulse(ac) {
   const len = Math.floor(ac.sampleRate * 2.6), buf = ac.createBuffer(2, len, ac.sampleRate);
@@ -2593,10 +2593,10 @@ function bgmFirstGesture(e) {
 if ($('bgmToggle')) {
   $('bgmToggle').onclick = () => {
     if (bgmPlaying) {
-      bgmWantOn = false; try { localStorage.setItem(bgmKey, '0'); } catch {}
+      bgmWantOn = false; try { localStorage.setItem(bgmStoreName, '0'); } catch {}
       stopBgm();
     } else {
-      bgmWantOn = true; try { localStorage.setItem(bgmKey, '1'); } catch {}
+      bgmWantOn = true; try { localStorage.setItem(bgmStoreName, '1'); } catch {}
       if (!startBgm()) flash('이 브라우저에서는 배경음악을 재생할 수 없어요.');
     }
     syncBgmBtn();
