@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1d3a78">
 <title>기후 감각 여행 24시간 | 행복해지리</title>
-<meta name="description" content="하늘빛과 소리로 세계 여섯 곳의 하루를 여행하고, 화순의 날씨와 견주어 보는 수업 도입 자료">
+<meta name="description" content="하늘빛과 소리로 세계 열두 곳의 하루를 여행하고, 화순의 날씨와 견주어 보는 수업 도입 자료">
 <link rel="icon" href="data:,">
 <link rel="preload" href="assets/fonts/hahmlet-600-ks.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -45,8 +45,8 @@
 
 <section id="panel" class="glass" aria-label="교과서 알맹이">
   <div id="tabs" role="tablist" aria-label="알맹이 고르기">
+    <button role="tab" type="button" data-tab="climate" id="tab-climate" aria-controls="body">기후·위치</button>
     <button role="tab" type="button" data-tab="data" id="tab-data" aria-controls="body">기온·습도</button>
-    <button role="tab" type="button" data-tab="climate" id="tab-climate" aria-controls="body">기후 특징</button>
     <button role="tab" type="button" data-tab="field" id="tab-field" aria-controls="body">현지 자료</button>
     <button role="tab" type="button" data-tab="quiz" id="tab-quiz" aria-controls="body">퀴즈</button>
     <button id="panelClose" type="button" aria-label="알맹이 접기"><svg><use href="#i-close"/></svg></button>
@@ -55,7 +55,10 @@
 </section>
 
 <footer id="dock" class="glass">
-  <div id="regions" role="group" aria-label="지역 고르기"></div>
+  <div id="picker">
+    <div id="groups" role="group" aria-label="기후대로 묶어 보기"></div>
+    <div id="regions" role="group" aria-label="지역 고르기"></div>
+  </div>
   <div class="strip">
     <div id="band"></div>
     <input id="scrub" type="range" min="0" max="1439" step="1" aria-label="하루 시각">
@@ -68,10 +71,12 @@
       <input id="volume" type="range" min="0" max="100" value="60" aria-label="소리 크기" hidden>
       <div id="meter" data-level="0" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
     </div>
+    <div id="wildbox" role="group" aria-label="동물 소리"><button id="wild" type="button" aria-pressed="true" aria-keyshortcuts="A">동물 소리</button><button id="often" type="button">보통</button></div>
   </div>
-  <p id="note"><span>기온·습도는 교육용 예시값이며 실측 통계가 아닙니다.</span><span id="hearing"></span><span class="keys"><kbd>←</kbd><kbd>→</kbd> 1시간 <kbd>Space</kbd> 재생 <kbd>1</kbd>~<kbd>6</kbd> 지역 <kbd>S</kbd> 계절 <kbd>M</kbd> 음소거 <kbd>B</kbd> 블랙아웃</span></p>
+  <p id="note"><span>기온·습도는 교육용 예시값이며 실측 통계가 아닙니다.</span><span id="hearing"></span><span class="keys"><kbd>←</kbd><kbd>→</kbd> 1시간 <kbd>Space</kbd> 재생 <kbd>1</kbd>~<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd> 지역 <kbd>S</kbd> 계절 <kbd>A</kbd> 동물 <kbd>M</kbd> 음소거 <kbd>B</kbd> 블랙아웃</span></p>
 </footer>
 
+<div id="cue" class="glass" aria-hidden="true" hidden></div>
 <div id="presentBar" hidden>
   <button id="blackBtn" type="button">화면 끄기</button>
   <button id="presentEnd" type="button">발표 마치기</button>

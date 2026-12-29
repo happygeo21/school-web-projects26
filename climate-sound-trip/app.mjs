@@ -1,8 +1,8 @@
-import { REGIONS, ORDER, BASE, clock, wrap, now, daily, story, seasonIds, seasonOf, solar, weather, compare, signed, degrees, makeQuiz } from './core/model.mjs';
+import { REGIONS, ORDER, BASE, GROUPS, ZONES, OFTEN, clock, wrap, now, daily, story, seasonIds, seasonOf, firstSeason, solar, weather, compare, signed, degrees, makeQuiz, zone, position, animalsAt, pickAnimal, pause } from './core/model.mjs';
 import { skyColors, gradient, colorAt, luminance, cloudColors, mix, css, drawBack, drawFront } from './core/sky.mjs';
 import { SCENES, scenery } from './core/scenery.mjs';
 import { createSound, soundNames } from './core/sound.mjs';
-import { chart, minuteAt } from './core/chart.mjs';
+import { chart, minuteAt, worldMap } from './core/chart.mjs';
 import { MEDIA } from './data/media.mjs';
 
 const $ = id => document.getElementById(id), body = document.body;
@@ -11,11 +11,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const icon = id => `<svg><use href="#${id}"/></svg>`;
 const sound = createSound();
 
+/* 자판의 숫자 줄 열두 글쇠가 지역 순서와 같다 */
+const KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'], CAPS = [...'1234567890-='];
+
 const S = {
-  id: 'manaus', minute: 6 * 60 + 20, playing: false, compare: false, present: false, black: false, tab: 'data',
-  seasons: Object.fromEntries(ORDER.map(id => [id, seasonIds(id)[0]])), quiz: null
+  id: 'manaus', minute: 6 * 60 + 20, playing: false, compare: false, present: false, black: false, tab: 'climate', group: '전체', wild: true, often: 'normal',
+  seasons: Object.fromEntries(ORDER.map(id => [id, firstSeason(id)])), quiz: null
 };
-let ref = 'summer', geo = {}, live = {}, flash = 0, flashAt = 0, last = 0, drawn = 0, shownKey = '', wasPlaying = false;
+let ref = 'summer', geo = {}, live = {}, flash = 0, flashAt = 0, last = 0, drawn = 0, shownKey = '', wasPlaying = false, wildAt = 0;
 
 const season = (id = S.id) => seasonOf(id, S.seasons[id]);
 /* 화면 숫자: 재생 중에는 10분 단위로 바꿔 깜빡이지 않게 한다 */
@@ -39,7 +42,7 @@ function layout () {
   const hero = $('hero').getBoundingClientRect(), side = wide.matches, open = body.classList.contains('panel-open') && side && !S.present;
   const horizon = y(sc.hz);
   geo = {
-    horizon, sea: sc.sea ? y(sc.sea) : 0, ground: sc.ground ? y(sc.ground) : 0,
+    horizon, dock, north: REGIONS[S.id].lat < -23.5, sea: sc.sea ? y(sc.sea) : 0, ground: sc.ground ? y(sc.ground) : 0,
     ceiling: side ? innerHeight * .15 : Math.min(horizon - 40, Math.max(hero.bottom + 34, horizon * .3)),
     left: side ? Math.max(hero.right, innerWidth * .4) : innerWidth * .06, right: innerWidth - (open ? $('panel').offsetWidth + 60 : innerWidth * .06), heroTop: hero.top, heroBottom: hero.bottom
   };
@@ -76,7 +79,22 @@ function draw (ts) {
 
 /* ---------- 글자와 숫자 ---------- */
 function buildRegions () {
-  $('regions').innerHTML = ORDER.map((id, i) => `<button type="button" data-id="${id}" aria-keyshortcuts="${i + 1}"><i></i><span>${REGIONS[id].name}</span><b></b></button>`).join('');
+  const chip = id => `<button type="button" data-id="${id}" aria-keyshortcuts="${CAPS[ORDER.indexOf(id)]}"><i></i><span>${REGIONS[id].chip || REGIONS[id].name}</span><b></b></button>`;
+  $('regions').innerHTML = GROUPS.map(([name, ids]) => `<div class="group" role="group" aria-label="${name}" data-group="${name}" style="--n:${ids.length}"><span aria-hidden="true">${name}</span>${ids.map(chip).join('')}</div>`).join('');
+  $('groups').innerHTML = ['전체', ...GROUPS.map(g => g[0])].map(name => `<button type="button" data-group="${name}">${name}</button>`).join('');
+  setGroup(S.group);
+}
+/* 좁은 화면: 기후대 묶음 하나만 보거나 모두 옆으로 밀어 본다 */
+function setGroup (name) {
+  S.group = name;
+  for (const b of $('groups').children) b.setAttribute('aria-pressed', b.dataset.group === name);
+  for (const g of $('regions').children) g.classList.toggle('off', name !== '전체' && g.dataset.group !== name);
+  $('regions').scrollLeft = 0;
+}
+function reveal () {
+  const b = $('regions').querySelector(`[data-id="${S.id}"]`), row = $('regions'); if (b.parentElement.classList.contains('off')) setGroup('전체');
+  const a = b.getBoundingClientRect(), r = row.getBoundingClientRect();
+  if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: row.scrollLeft + a.left - r.left - (r.width - a.width) / 2, behavior: calm.matches ? 'instant' : 'smooth' });
 }
 function buildSeasons () {
   const ids = seasonIds(S.id);
@@ -92,18 +110,18 @@ function update (force = false) {
   const d = S.compare && S.id !== BASE ? compare(v, now(BASE, ref, m)) : null;
   $('diff').textContent = d ? `화순(${seasonOf(BASE, ref).label})보다 ${signed(d.temp)}°C, 습도 ${signed(d.hum)}%p` : ''; $('extra').classList.toggle('on', !!d);
   const scrub = $('scrub'); if (+scrub.value !== Math.floor(S.minute)) scrub.value = Math.floor(S.minute); scrub.setAttribute('aria-valuetext', `${clock(m)}, ${degrees(v.temp)}도`);
-  for (const b of $('regions').children) {
+  for (const b of $('regions').querySelectorAll('button')) {
     const id = b.dataset.id, q = season(id), c = skyColors(id, solar(REGIONS[id], q, m).alt, weather(q, m));
     b.setAttribute('aria-pressed', id === S.id); b.firstChild.style.background = gradient(c); b.lastChild.textContent = degrees(now(id, S.seasons[id], m).temp) + '°';
   }
-  if (S.tab === 'data') renderData();
+  if (S.tab === 'data') renderData(); else if (S.tab === 'climate') paintThere();
 }
 
 const range = (label, v, max, cls = '') => `<span>${label}</span><i class="${cls}" style="width:${(v / max * 100).toFixed(1)}%"></i><b>${v}°C</b>`;
 function renderData () {
   const box = $('body'), m = shown(), r = REGIONS[S.id], s = season(), v = now(S.id, S.seasons[S.id], m), base = S.id === BASE, D = daily(s), on = S.compare;
   const other = on && !base ? seasonOf(BASE, ref) : null, max = Math.max(D.range, r.annual, 26), sun = solar(r, s, m);
-  let html = `<div class="row"><button type="button" class="act" data-do="compare" aria-pressed="${on}">${base ? '다섯 지역과 지금 비교' : '화순과 지금 비교'}</button>`;
+  let html = `<div class="row"><button type="button" class="act" data-do="compare" aria-pressed="${on}">${base ? '열한 곳과 지금 비교' : '화순과 지금 비교'}</button>`;
   if (other) html += `<span class="pair" role="group" aria-label="비교할 화순의 계절">${seasonIds(BASE).map(k => `<button type="button" data-ref="${k}" aria-pressed="${k === ref}">${REGIONS[BASE].seasons[k].label}</button>`).join('')}</span>`;
   html += '</div>';
   if (on) {
@@ -120,8 +138,22 @@ function renderData () {
   box.innerHTML = html; box.scrollTop = top; if (sel) box.querySelector(sel)?.focus({ preventScroll: true });
 }
 function renderClimate () {
-  const r = REGIONS[S.id];
-  $('body').innerHTML = `<p class="code">${r.code}</p><p class="kind">${r.name}, ${r.climate}</p><ul>${r.facts.map(f => `<li>${f}</li>`).join('')}</ul><p class="ask">${r.ask}</p><p class="fine">${r.note}</p>`;
+  const r = REGIONS[S.id], [kind, why] = ZONES[r.code], m = MEDIA[S.id], high = r.code === 'H';
+  $('body').innerHTML = `<p class="zone"><b class="code">${r.code}</b><span><b>${kind}</b> <span>(${why})</span></span></p>
+<div class="where"><a id="mapLink" href="${m.sky}" ${outside} title="하늘에서 이 곳 보기">${worldMap(r, r.chip || r.name, `세계지도에서 ${r.name}의 위치, ${position(r)}. 누르면 위성 지도가 새 탭에서 열립니다.`)}</a>
+<p class="fine" id="mapNote"><i></i>${high ? '저위도 고산 지역과 티베트·안데스 고지대' : r.code + ' 기후'}의 <b>교육용 개략 분포</b>입니다.</p></div>
+<p id="spot"><b>${r.name}</b> ${position(r)}</p><p id="there"></p>
+<a class="act" id="mapSky" href="${m.sky}" ${outside}><span>하늘에서 이 곳 보기 ↗<small>${m.skyNote}</small></span></a>
+<ul>${r.facts.map(f => `<li>${f}</li>`).join('')}</ul><p class="ask">${r.ask}</p>
+<p class="fine">${r.note}${r.check ? ` ${r.check === 1 ? '' : r.check + ' '}<b class="check">[교사 대조 필요]</b>` : ''}</p>
+<p class="fine">지도 윤곽은 Natural Earth, 분포는 Rubel 외(2016)의 쾨펜 지도를 단순하게 다듬었습니다.${high ? ' 고산(H)은 쾨펜 지도에 없어 서늘한 고지대를 따로 모아 칠했습니다.' : ''}</p>`;
+  paintThere();
+}
+/* 화순과의 시차: 같은 순간의 두 시계 */
+function paintThere () {
+  const box = $('there'); if (!box) return;
+  const z = zone(S.id, S.seasons[S.id]), m = shown(), home = m + z.late * 60, day = home >= 1440 ? '다음 날 ' : home < 0 ? '전날 ' : '';
+  box.textContent = (S.id === BASE ? '한국 표준시(UTC+9)를 씁니다.' : `${z.label}${z.dst ? '(서머타임)' : ''}, ${z.gap}.`) + (z.late ? ` 이곳이 ${clock(m)}이면 화순은 ${day}${clock(wrap(home))}입니다.` : '');
 }
 const outside = 'target="_blank" rel="noopener noreferrer"';
 function renderField () {
@@ -134,7 +166,7 @@ function renderField () {
   $('body').innerHTML = [cards[0], links, ...cards.slice(1)].join('');
   /* 사진을 못 불러오면 같은 자리에 지형 실루엣을 그린다 */
   for (const img of $('body').querySelectorAll('img')) {
-    const swap = () => { const box = img.parentElement; if (!box) return; box.innerHTML = scenery(S.id, S.seasons[S.id]); box.classList.add('drawn'); box.insertAdjacentHTML('afterend', '<p class="fine">사진을 불러오지 못해 그림으로 대신합니다.</p>'); };
+    const swap = () => { const box = img.parentElement; if (!box) return; box.innerHTML = scenery(S.id, S.seasons[S.id]); box.style.cssText = $('stage').style.cssText; box.classList.add('drawn'); box.insertAdjacentHTML('afterend', '<p class="fine">사진을 불러오지 못해 그림으로 대신합니다.</p>'); };
     if (img.complete && !img.naturalWidth && img.src) swap(); else img.addEventListener('error', swap, { once: true });
   }
 }
@@ -161,9 +193,9 @@ function render () {
 function setMinute (m) { S.minute = wrap(m); tint(); update(); mixSound(); if (calm.matches) draw(0); }
 function setRegion (id) {
   S.id = id; ref = season().vs; if (id === BASE) ref = S.seasons[BASE];
-  buildSeasons(); buildScene(); update(true); layout(); tint(); render(); $('body').scrollTop = 0; mixSound(); draw(performance.now());
+  buildSeasons(); buildScene(); update(true); layout(); tint(); render(); $('body').scrollTop = 0; mixSound(); draw(performance.now()); reveal(); hushCue();
 }
-function setSeason (k) { S.seasons[S.id] = k; ref = season().vs; buildSeasons(); buildScene(); update(true); layout(); tint(); render(); mixSound(); draw(performance.now()); }
+function setSeason (k) { S.seasons[S.id] = k; ref = season().vs; buildSeasons(); buildScene(); update(true); layout(); tint(); render(); mixSound(); draw(performance.now()); hushCue(); }
 function nextSeason () {
   const ids = seasonIds(S.id); if (ids.length < 2) return toast(REGIONS[S.id].noSeason);
   setSeason(ids[(ids.indexOf(S.seasons[S.id]) + 1) % ids.length]);
@@ -176,9 +208,29 @@ let toastTimer = 0;
 function toast (text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3400); }
 
 function mixSound () {
-  live.mix = sound.set(S.id, live.wx);
-  $('hearing').textContent = sound.on && !sound.muted ? '들리는 합성음: ' + (soundNames(S.id, live.mix).join(', ') || '고요함') : '';
+  live.mix = sound.set(S.id, S.wild ? live.wx : { ...live.wx, bugs: 0 });
+  const names = soundNames(S.id, live.mix); if (S.wild) names.push(...animalsAt(S.id, S.seasons[S.id], S.minute).map(a => a.name));
+  $('hearing').textContent = sound.on && !sound.muted ? '들리는 합성음: ' + ([...new Set(names)].join(', ') || '고요함') : '';
 }
+/* ---------- 동물 소리: 소리와 함께 말풍선을 띄운다. 소리를 켜지 않았거나 음소거해도 말풍선은 뜬다 ---------- */
+let cueTimer = 0;
+function hushCue () { clearTimeout(cueTimer); $('cue').hidden = true; wildAt = performance.now() + 1800; }
+function cue (ts) {
+  const a = pickAnimal(animalsAt(S.id, S.seasons[S.id], S.minute)); if (!a) { wildAt = ts + 1200; return; }
+  wildAt = ts + pause(S.often); sound.call(a.call);
+  const box = $('cue'); box.innerHTML = `<span>${a.icon}</span> ${a.name}`; box.dataset.call = a.call; box.hidden = false; box.classList.remove('out');
+  /* 풍경 위, 글자와 조작 단추를 피한 자리에 놓는다 */
+  const w = box.offsetWidth, h = box.offsetHeight, floor = innerHeight - (S.present ? 84 : geo.dock + 12) - h, roof = Math.max(geo.heroBottom + 14, geo.horizon - h * .5);
+  const x1 = Math.min(innerWidth - 12, geo.right) - w, x0 = Math.min(x1, wide.matches && !S.present ? Math.max(12, geo.left) : innerWidth * .05);
+  box.style.left = Math.round(x0 + Math.max(0, x1 - x0) * (.12 + .76 * Math.random())) + 'px'; box.style.top = Math.round(Math.min(floor, roof + Math.max(0, floor - roof) * .45 * Math.random())) + 'px';
+  clearTimeout(cueTimer); cueTimer = setTimeout(() => { box.classList.add('out'); cueTimer = setTimeout(() => { box.hidden = true; }, calm.matches ? 0 : 400); }, 3000);
+}
+function paintWild () {
+  $('wild').setAttribute('aria-pressed', S.wild); $('often').disabled = !S.wild;
+  $('often').textContent = OFTEN[S.often][0]; $('often').setAttribute('aria-label', `동물 소리 빈도: ${OFTEN[S.often][0]}. 누르면 ${OFTEN[S.often === 'normal' ? 'calm' : 'normal'][0]}으로 바뀝니다`);
+  hushCue(); mixSound();
+}
+const toggleWild = () => { S.wild = !S.wild; paintWild(); if (S.present) toast(S.wild ? '동물 소리를 켰습니다.' : '동물 소리를 껐습니다.'); };
 function paintSound () {
   const on = sound.on, off = sound.muted;
   body.classList.toggle('sound-on', on); $('volume').hidden = !on; $('meter').hidden = !on;
@@ -194,20 +246,23 @@ function present (on = !S.present) {
   if (S.present === on) return;
   S.present = on; body.classList.toggle('present', on); $('presentBar').hidden = !on;
   if (on) document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  (on ? $('presentEnd') : $('presentBtn')).focus({ preventScroll: true }); update(true); layout(); tint(); draw(performance.now());
+  (on ? $('presentEnd') : $('presentBtn')).focus({ preventScroll: true }); update(true); layout(); tint(); draw(performance.now()); hushCue();
 }
 function blackout (on = !S.black) {
   if (S.black === on) return;
-  S.black = on; $('black').hidden = !on; sound.hush(on);
+  S.black = on; $('black').hidden = !on; sound.hush(on); hushCue();
   if (on) { wasPlaying = S.playing; if (S.playing) play(false); } else if (wasPlaying) play(true);
 }
 
 $('regions').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setRegion(b.dataset.id); });
+$('groups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setGroup(b.dataset.group); });
 $('seasons').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSeason(b.dataset.season); });
 $('scrub').addEventListener('input', e => { if (S.playing) play(false); setMinute(+e.target.value); });
 $('play').addEventListener('click', () => play());
 $('sound').addEventListener('click', toggleSound);
 $('volume').addEventListener('input', e => { sound.setVolume(e.target.value / 100); if (sound.muted) { sound.mute(false); paintSound(); } });
+$('wild').addEventListener('click', toggleWild);
+$('often').addEventListener('click', () => { S.often = S.often === 'normal' ? 'calm' : 'normal'; paintWild(); });
 $('panelBtn').addEventListener('click', () => togglePanel());
 $('panelClose').addEventListener('click', () => { togglePanel(false); $('panelBtn').focus(); });
 $('presentBtn').addEventListener('click', () => present(true));
@@ -243,9 +298,9 @@ addEventListener('keydown', e => {
   if (code === 'Space') { /* 자판으로 단추에 머물러 있을 때는 그 단추를 누르는 동작을 살린다 */
     if (el?.matches?.('button, a, summary') && el.matches(':focus-visible')) return; e.preventDefault(); return play();
   }
-  const digit = /^(?:Digit|Numpad)([1-6])$/.exec(code); if (digit) return setRegion(ORDER[digit[1] - 1]);
+  const place = KEYS.indexOf(code.replace('Numpad', 'Digit')); if (place >= 0) return setRegion(ORDER[place]);
   if (e.repeat) return;
-  if (code === 'KeyM') toggleSound(); else if (code === 'KeyS') nextSeason(); else if (code === 'KeyB') blackout(true);
+  if (code === 'KeyM') toggleSound(); else if (code === 'KeyS') nextSeason(); else if (code === 'KeyA') toggleWild(); else if (code === 'KeyB') blackout(true);
   else if (code === 'Escape') { if (S.present) present(false); else if (!wide.matches && body.classList.contains('panel-open')) togglePanel(false); }
 });
 addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && S.present) present(false); });
@@ -261,11 +316,12 @@ function frame (ts) {
   if (S.black) return;
   if (live.wx.thunder > .12 && ts > flashAt && (sound.thunder() || !sound.on || sound.muted)) { flashAt = ts + 9000 + Math.random() * 6000; live.flash0 = ts; }
   const age = (ts - (live.flash0 ?? -9999)) / 1000; flash = age < .35 ? age / .35 : Math.max(0, 1 - (age - .35) / 1.3);
+  if (S.wild && ts > wildAt) cue(ts);
   if (!calm.matches) draw(ts);
   if (sound.on && !sound.muted && ts - (live.meterAt || 0) > 120) { live.meterAt = ts; $('meter').dataset.level = Math.min(5, Math.ceil(Math.sqrt(sound.level()) * 9 - .3)) || 0; }
 }
 
 if (innerWidth >= 1100) body.classList.add('panel-open');
 $('panelBtn').setAttribute('aria-expanded', body.classList.contains('panel-open'));
-buildRegions(); setRegion(S.id); requestAnimationFrame(frame);
-document.fonts?.ready.then(() => { layout(); tint(); if (calm.matches) draw(0); });
+buildRegions(); setRegion(S.id); paintWild(); requestAnimationFrame(frame);
+document.fonts?.ready.then(() => { layout(); tint(); reveal(); if (calm.matches) draw(0); });
