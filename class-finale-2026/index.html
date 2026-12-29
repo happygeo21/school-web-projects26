@@ -810,7 +810,7 @@ body {
 
 .route {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   margin: 0 0 .4rem;
   padding: 0 .1rem;
   position: relative;
@@ -1729,6 +1729,63 @@ dialog { overflow: auto; }
   .hint-touch { display: inline; }
 }
 
+
+/* ---------- 4안: 무엇이든 물어보세요! (Q&A · 마지막 토크 타임) ---------- */
+.stage[data-kind="ama"] { justify-content: flex-start; padding: clamp(1.1rem, 2.2vw, 1.9rem) clamp(1.25rem, 2.8vw, 2.6rem); }
+.ama-scene { width: 100%; }
+.ama-head h1 { font-size: clamp(1.9rem, 3.2vw, 3.2rem); margin: .25rem 0 .45rem; }
+.ama-sub { font-size: clamp(1rem, 1.35vw, 1.25rem); line-height: 1.6; margin: 0 0 .6rem; max-width: 60rem; }
+.ama-layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .98fr); gap: 1rem 1.25rem; align-items: start; }
+.ama-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.ama-card { position: relative; display: flex; align-items: flex-start; gap: .55rem; width: 100%; text-align: left; padding: .62rem .8rem; background: var(--bg); border: 1.5px solid var(--paper-line); border-radius: 16px 16px 16px 4px; font: inherit; color: var(--text-strong); cursor: pointer; box-shadow: 0 2px 0 color-mix(in srgb, var(--paper-line) 55%, transparent); transition: transform .16s var(--ease), box-shadow .16s var(--ease), border-color .16s var(--ease), background-color .16s var(--ease); }
+.ama-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.ama-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ama-card.is-active { background: var(--accent-weak); border-color: var(--accent); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 22%, transparent); transform: translateY(-2px); }
+.ama-card.is-active::after { content: "이 질문!"; position: absolute; top: -.55rem; right: .7rem; padding: .08rem .45rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: .66rem; font-weight: 800; letter-spacing: 0; }
+.ama-emoji { font-size: 1.35rem; line-height: 1.1; flex: none; }
+.ama-card-body { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.ama-card-body strong { font-size: .95rem; color: var(--accent-text); letter-spacing: -.02em; }
+.ama-bubble { display: block; font-size: .95rem; line-height: 1.5; color: var(--text-strong); word-break: keep-all; overflow-wrap: anywhere; }
+.ama-side { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.ama-spotlight { position: relative; min-height: 6.3rem; display: flex; flex-direction: column; justify-content: center; gap: .45rem; padding: .85rem 1.05rem; background-color: var(--surface); background-image: var(--contour-img); background-size: 320px 320px; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 5px 0 var(--paper-line); }
+.ama-spot-label { align-self: flex-start; font-size: .78rem; font-weight: 800; color: var(--accent-text); background: var(--lemon); padding: .16rem .55rem; border-radius: 999px; }
+.ama-spot-text { position: relative; z-index: 1; margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.2rem, 2vw, 1.85rem); line-height: 1.42; letter-spacing: -.03em; color: var(--text-strong); word-break: keep-all; overflow-wrap: anywhere; }
+.ama-spot-text.is-empty { font-family: inherit; font-weight: 600; font-size: 1rem; line-height: 1.55; letter-spacing: 0; color: var(--text-muted); }
+.ama-spotlight.is-live { border-color: var(--accent); background-color: var(--accent-weak); }
+.ama-actions { display: flex; gap: .5rem; }
+.ama-actions .dt-btn { flex: 1 1 auto; min-height: 46px; font-weight: 800; }
+.ama-live { display: flex; flex-direction: column; gap: .35rem; margin: 0; }
+.ama-live label { font-size: .85rem; font-weight: 700; color: var(--text-strong); }
+.ama-opt { color: var(--text-muted); font-weight: 500; }
+.ama-live-row { display: flex; gap: .45rem; }
+.ama-live-row input { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: .55rem .75rem; border: 1.5px solid var(--paper-line); border-radius: 12px; background: var(--surface); color: var(--text-strong); font: inherit; font-size: .95rem; }
+.ama-live-row input::placeholder { color: var(--text-muted); opacity: .85; }
+.ama-live-row input:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+.ama-live-row .dt-btn { flex: none; min-height: 46px; padding-inline: .9rem; white-space: nowrap; }
+.ama-note { margin: 0; }
+@media (max-width: 640px) {
+  .stage[data-kind="ama"] { padding: 1.1rem .95rem 1.2rem; }
+  .ama-head h1 { font-size: clamp(1.7rem, 8.4vw, 2.15rem); margin: .3rem 0 .5rem; }
+  .ama-sub { font-size: .93rem; line-height: 1.55; margin-bottom: .8rem; }
+  .ama-layout { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .ama-cards { gap: .5rem; }
+  .ama-card { padding: .58rem .58rem; gap: .32rem; border-radius: 13px 13px 13px 4px; }
+  .ama-card.is-active::after { font-size: .58rem; padding: .06rem .36rem; }
+  .ama-emoji { font-size: 1.05rem; }
+  .ama-card-body strong { font-size: .78rem; }
+  .ama-bubble { font-size: .8rem; line-height: 1.42; }
+  .ama-spotlight { min-height: 5.4rem; padding: .72rem .85rem; box-shadow: 3px 4px 0 var(--paper-line); }
+  .ama-spot-label { font-size: .7rem; }
+  .ama-spot-text { font-size: 1.16rem; line-height: 1.4; }
+  .ama-spot-text.is-empty { font-size: .88rem; }
+  .ama-live-row { flex-direction: column; }
+  .ama-live-row input { width: 100%; }
+  .ama-live-row .dt-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ama-card { transition: none; }
+}
+
 /* ---------- 인쇄: 번호표만 깔끔하게 ---------- */
 @media print {
   body { background: #fff !important; background-image: none !important; }
@@ -1931,7 +1988,7 @@ body.is-locked .bgm-toggle[aria-pressed="true"] { background: linear-gradient(13
     <div class="journey-top">
       <button class="position-btn" id="tocOpen" type="button" aria-haspopup="dialog" aria-controls="toc" title="장면 목차 열기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>
-        <span id="position">1 / 19 장면</span>
+        <span id="position">1 / 20 장면</span>
         <span class="position-cta">목차</span>
       </button>
       <span class="journey-hint small muted"><span class="hint-desktop">← → · Space 이동</span><span class="hint-touch">좌우로 밀어 장면 넘기기</span></span>
@@ -1959,7 +2016,7 @@ body.is-locked .bgm-toggle[aria-pressed="true"] { background: linear-gradient(13
     <div><p class="kicker">장면 바로가기</p><h2 id="tocTitle">오늘의 목차</h2></div>
     <button class="dt-btn dt-btn--neutral" id="tocClose" type="button">닫기</button>
   </div>
-  <p class="small muted toc-help">표지부터 마지막 인사까지 <span id="tocCount">19</span>개 장면이에요. 보고 싶은 장면을 누르면 바로 이동해요.</p>
+  <p class="small muted toc-help">표지부터 마지막 인사까지 <span id="tocCount">20</span>개 장면이에요. 보고 싶은 장면을 누르면 바로 이동해요.</p>
   <ol id="tocList" class="toc-list"></ol>
 </dialog>
 <dialog id="survey2" aria-labelledby="survey2Title">
@@ -1990,8 +2047,8 @@ let shuffling=false,shuffleTimer=null,shuffleToken=0,activeConfettiCleanup=null,
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- 검증 · 저장 (원본 규칙 그대로) ---------- */
-function validate(c,s){if(!c||!Array.isArray(c.gifts)||c.gifts.length<1||c.gifts.length>60||c.gifts.some(x=>typeof x!=='string'||!x.trim()||x.length>200))throw Error('선물은 1~60개의 이름으로 적어 주세요.');if(!Array.isArray(c.rounds)||c.rounds.length!==2||c.rounds.some(x=>!Number.isInteger(x)||x<1)||c.rounds[0]+c.rounds[1]>=c.gifts.length)throw Error('앞 두 순서의 합계보다 선물 수가 많아야 해요.');if(!Array.isArray(c.slides)||c.slides.length!==7||c.slides.some(x=>!x||['chapter','title','question'].some(k=>typeof x[k]!=='string')||!Array.isArray(x.lines)||x.lines.some(v=>typeof v!=='string'))||typeof c.closing!=='string')throw Error('회고 설정 형식을 확인해 주세요.');if(s&&(!Number.isInteger(s.page)||s.page<0||s.page>=12+(c.endingSlides||original.endingSlides||[]).length||!Array.isArray(s.draws)||s.draws.some(n=>!Number.isInteger(n)||n<1||n>c.gifts.length)||new Set(s.draws).size!==s.draws.length))throw Error('진행 기록 형식을 확인해 주세요.');if(s&&s.giftOrder!=null&&!isOrder(s.giftOrder,c.gifts.length))throw Error('선물 배치 기록을 확인해 주세요.');if(s&&s.draws.length&&!isOrder(s.giftOrder,c.gifts.length))throw Error('선물 배치가 없는 이전 기록이에요. 원래 파일에서 이어 진행해 주세요.');}
-try{const saved=JSON.parse(localStorage.getItem(key));if(saved){validate(saved.cfg,saved.state);cfg=saved.cfg;state=saved.state;if(saved.cfg.gifts.length===23&&saved.cfg.gifts.filter(g=>g==='아이보리 분리형 장갑').length===2&&saved.cfg.gifts.includes('홀베리 레몬 비타C')&&!saved.state.draws.length){cfg=structuredClone(original);state={page:Math.max(0,Math.min(18,Number(saved.state.page)||0)),draws:[],giftOrder:null};}}}catch(e){storageOK=false;}
+function validate(c,s){if(!c||!Array.isArray(c.gifts)||c.gifts.length<1||c.gifts.length>60||c.gifts.some(x=>typeof x!=='string'||!x.trim()||x.length>200))throw Error('선물은 1~60개의 이름으로 적어 주세요.');if(!Array.isArray(c.rounds)||c.rounds.length!==2||c.rounds.some(x=>!Number.isInteger(x)||x<1)||c.rounds[0]+c.rounds[1]>=c.gifts.length)throw Error('앞 두 순서의 합계보다 선물 수가 많아야 해요.');if(!Array.isArray(c.slides)||c.slides.length!==7||c.slides.some(x=>!x||['chapter','title','question'].some(k=>typeof x[k]!=='string')||!Array.isArray(x.lines)||x.lines.some(v=>typeof v!=='string'))||typeof c.closing!=='string')throw Error('회고 설정 형식을 확인해 주세요.');if(s&&(!Number.isInteger(s.page)||s.page<0||s.page>=13+(c.endingSlides||original.endingSlides||[]).length||!Array.isArray(s.draws)||s.draws.some(n=>!Number.isInteger(n)||n<1||n>c.gifts.length)||new Set(s.draws).size!==s.draws.length))throw Error('진행 기록 형식을 확인해 주세요.');if(s&&s.giftOrder!=null&&!isOrder(s.giftOrder,c.gifts.length))throw Error('선물 배치 기록을 확인해 주세요.');if(s&&s.draws.length&&!isOrder(s.giftOrder,c.gifts.length))throw Error('선물 배치가 없는 이전 기록이에요. 원래 파일에서 이어 진행해 주세요.');}
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved){validate(saved.cfg,saved.state);cfg=saved.cfg;state=saved.state;if(saved.cfg.gifts.length===23&&saved.cfg.gifts.filter(g=>g==='아이보리 분리형 장갑').length===2&&saved.cfg.gifts.includes('홀베리 레몬 비타C')&&!saved.state.draws.length){cfg=structuredClone(original);state={page:Math.max(0,Math.min(19,Number(saved.state.page)||0)),draws:[],giftOrder:null};}}}catch(e){storageOK=false;}
 if(!Array.isArray(cfg.endingSlides)){cfg.endingSlides=structuredClone(original.endingSlides);if(cfg.closing==="너희와 1년을 함께해서 선생님도 행복했다.\n함께 웃었던 날도, 조금 아쉬웠던 날도 우리 반의 시간이었어.\n한 번 담임은 영원한 담임.\n학교에서 또 만나면 언제든 반갑게 인사하자.\n계속 격려하고 응원할게. 다들 수고 많았다.")cfg.closing=original.closing;}
 function persist(){try{localStorage.setItem(key,JSON.stringify({cfg,state}));}catch{storageOK=false;} $('storageNote').textContent=storageOK?'이 브라우저에 설정과 진행 상황을 저장해요. 다른 컴퓨터로 옮길 때는 준비한 HTML과 진행 기록을 저장해 주세요.':'브라우저 자동 저장을 사용할 수 없어요. 진행 기록 저장 버튼으로 백업해 주세요.';}
 
@@ -2014,7 +2071,7 @@ function isOrder(a,n){return Array.isArray(a)&&a.length===n&&a.every(v=>Number.i
 function ensureGiftOrder(){if(isOrder(state.giftOrder,cfg.gifts.length))return;if(state.draws.length)throw Error('번호와 선물 배치 기록을 복원할 수 없어요. 저장한 진행 기록을 불러와 주세요.');if(isOrder(cfg.presetOrder,cfg.gifts.length)){state.giftOrder=[...cfg.presetOrder];return;}const a=cfg.gifts.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=randomIndex(i+1);[a[i],a[j]]=[a[j],a[i]];}state.giftOrder=a;}
 function giftIndex(n){ensureGiftOrder();return state.giftOrder[n-1];}
 function giftName(n){return cfg.gifts[giftIndex(n)];}
-function sequence(){return [{kind:'intro'},...cfg.slides.slice(0,2).map(s=>({kind:'story',s})),{kind:'draw',round:0},...cfg.slides.slice(2,4).map(s=>({kind:'story',s})),{kind:'draw',round:1},...cfg.slides.slice(4).map(s=>({kind:'story',s})),{kind:'draw',round:2},...(cfg.endingSlides||original.endingSlides).map(s=>({kind:'ending',s})),{kind:'closing'}];}
+function sequence(){return [{kind:'intro'},...cfg.slides.slice(0,2).map(s=>({kind:'story',s})),{kind:'draw',round:0},...cfg.slides.slice(2,4).map(s=>({kind:'story',s})),{kind:'draw',round:1},...cfg.slides.slice(4).map(s=>({kind:'story',s})),{kind:'draw',round:2},{kind:'ama'},...(cfg.endingSlides||original.endingSlides).map(s=>({kind:'ending',s})),{kind:'closing'}];}
 function roundInfo(r){let start=r===0?0:r===1?cfg.rounds[0]:cfg.rounds[0]+cfg.rounds[1],end=r===0?cfg.rounds[0]:r===1?cfg.rounds[0]+cfg.rounds[1]:cfg.gifts.length;return {start,end};}
 function randomIndex(n){const a=new Uint32Array(1),bound=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a);}while(a[0]>=bound);return a[0]%n;}
 function reducedMotion(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
@@ -2029,6 +2086,7 @@ function buildSegments(){
     else if(x.kind==='story'){const n=cfg.slides.indexOf(x.s)+1,last=segs[segs.length-1];if(last&&last.kind==='story'){last.nums.push(n);last.end=i;}else segs.push({kind:'story',start:i,end:i,nums:[n]});}
     else if(x.kind==='draw')segs.push({kind:'draw',round:x.round,start:i,end:i});
     else if(x.kind==='ending'){const last=segs[segs.length-1];if(last&&last.kind==='ending')last.end=i;else segs.push({kind:'ending',start:i,end:i});}
+    else if(x.kind==='ama')segs.push({kind:'ama',start:i,end:i,full:'무엇이든',short:'Q&A',aria:'무엇이든 물어보세요 — Q&A · 마지막 토크 타임'});
     else if(x.kind==='closing')segs.push({kind:'closing',start:i,end:i,full:'마지막 인사',short:'인사',aria:'마지막 인사 — 우리 반이라서 좋았다'});
   });
   let sg=0;const circled=['①','②','③','④','⑤'];
@@ -2056,6 +2114,7 @@ function buildTocItems(){
     else if(x.kind==='story'){sn++;items.push({page:i,kind:'회고 '+sn,title:x.s.title,sub:x.s.chapter});}
     else if(x.kind==='draw'){const {start,end}=roundInfo(x.round);const c=Math.max(0,Math.min(state.draws.length,end)-start);const done=state.draws.length>=end;items.push({page:i,kind:'뽑기 '+(x.round+1),title:(x.round+1)+'번째 선물 뽑기',sub:'이번 라운드 '+(end-start)+'명',badge:done?'완료':c>0?c+'/'+(end-start)+' 진행 중':'예정',badgeState:done?'done':c>0?'doing':'todo'});}
     else if(x.kind==='ending'){en++;items.push({page:i,kind:'엔딩 '+en,title:String(x.s.title||'').replace(/\n/g,' '),sub:x.s.chapter});}
+    else if(x.kind==='ama')items.push({page:i,kind:'Q&A',title:'무엇이든 물어보세요!',sub:'마지막 토크 타임 · 공부·진로·2학년·선생님 TMI'});
     else if(x.kind==='closing')items.push({page:i,kind:'마지막 인사',title:'우리 반이라서 좋았다',sub:'선생님의 마지막 인사'});
   });
   return items;
@@ -2143,6 +2202,7 @@ function render(){
   if(x.kind==='intro')renderIntro();
   if(x.kind==='story')renderStory(x.s);
   if(x.kind==='ending')renderEnding(x.s,(cfg.endingSlides||original.endingSlides).indexOf(x.s));
+  if(x.kind==='ama')renderAma();
   if(x.kind==='closing')renderClosing();
   if(x.kind==='draw')renderDraw(x.round);
   persist();
@@ -2170,6 +2230,92 @@ function renderEnding(e,idx){
   const emphasis=e.emphasis?.length?'<div class="ending-emphasis"><span class="emphasis-label">함께 새길 말</span>'+e.emphasis.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>':'';
   const q=e.question?'<div class="question-box"><span>오늘의 질문</span><p>'+esc(e.question)+'</p></div>':'';
   $('stage').innerHTML='<div class="ending-scene"><div class="ending-head"><span class="chapter-badge">CHAPTER '+num+' <small>/ '+String(total).padStart(2,'0')+'</small></span><p class="kicker">'+esc(e.chapter)+'</p><h1>'+titleHtml+'</h1></div>'+principles+body+emphasis+q+'</div>';
+}
+
+
+/* ---------- 4안: 무엇이든 물어보세요! (Q&A · 마지막 토크 타임) ---------- */
+const AMA_CARDS = [
+  { emoji: '🎯', label: '2학년 준비', q: '겨울방학에 이거 하나만 해 두면 좋을 것!' },
+  { emoji: '🏫', label: '선생님 TMI', q: '선생님은 고1 때 어떤 학생이었나요?' },
+  { emoji: '💭', label: '솔직 고민', q: '성적·진로가 막막할 때 어떻게 버텼나요?' },
+  { emoji: '✨', label: '아무 말', q: '우리 반에서 제일 기억에 남는 순간은?' }
+];
+const AMA_EXTRAS = [
+  '선생님이 고등학교 때 가장 좋아했던 과목은?',
+  '선생님의 학창 시절 로망은 뭐였어요?',
+  '10년 뒤 우리 반은 어떤 모습일까?'
+];
+const AMA_HINT = '카드를 눌러 보거나, ‘질문 뽑기’로 오늘의 질문을 골라 봐요.';
+let amaState = { card: null, spot: null, label: '오늘의 질문', live: false, last: -1 };
+function amaSetSpot(text, label, live) {
+  amaState.spot = text || null;
+  amaState.label = label || '오늘의 질문';
+  amaState.live = !!live;
+  updateAmaUI();
+}
+function updateAmaUI() {
+  const spot = $('amaSpotlight'); if (!spot) return;
+  const cards = document.querySelectorAll('[data-ama-card]');
+  cards.forEach((b, i) => {
+    const on = amaState.card === i;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  const txt = $('amaSpotText'), lab = $('amaSpotLabel');
+  if (txt) {
+    if (amaState.spot) { txt.textContent = amaState.spot; txt.classList.remove('is-empty'); }
+    else { txt.textContent = AMA_HINT; txt.classList.add('is-empty'); }
+  }
+  if (lab) lab.textContent = amaState.label;
+  spot.classList.toggle('is-live', !!amaState.spot && amaState.live);
+  const draw = $('amaDraw');
+  if (draw) draw.disabled = false;
+}
+function renderAma() {
+  $('stage').innerHTML = '<div class="ama-scene"><div class="ama-head"><p class="kicker">Q&amp;A · 마지막 토크 타임</p><h1>무엇이든 <span class="title-tag">물어보세요!</span></h1><p class="lead ama-sub">공부·진로·2학년·선생님 TMI… 오늘 궁금했던 거 편하게 물어봐!</p></div>'
+    + '<div class="ama-layout"><div class="ama-cards" role="group" aria-label="질문 말풍선 카드">'
+    + AMA_CARDS.map((c, i) => '<button type="button" class="ama-card" data-ama-card="' + i + '" aria-pressed="false"><span class="ama-emoji" aria-hidden="true">' + c.emoji + '</span><span class="ama-card-body"><strong>' + esc(c.label) + '</strong><span class="ama-bubble">' + esc(c.q) + '</span></span></button>').join('')
+    + '</div><aside class="ama-side"><div class="ama-spotlight" id="amaSpotlight" aria-live="polite"><span class="ama-spot-label" id="amaSpotLabel">오늘의 질문</span><p class="ama-spot-text is-empty" id="amaSpotText">' + esc(AMA_HINT) + '</p></div>'
+    + '<div class="ama-actions"><button class="dt-btn dt-btn--primary" id="amaDraw" type="button">🎲 질문 뽑기</button></div>'
+    + '<form class="ama-live" id="amaLiveForm" autocomplete="off"><label for="amaLiveInput">현장 질문 크게 띄우기 <span class="ama-opt">(선택)</span></label><div class="ama-live-row"><input id="amaLiveInput" type="text" maxlength="90" placeholder="손든 친구의 질문을 짧게 적어 주세요" inputmode="text"><button class="dt-btn dt-btn--neutral" id="amaLiveBtn" type="submit">화면에 띄우기</button></div><p class="small muted ama-note">입력한 질문은 화면에만 보여요. 서버 전송·저장 없음.</p></form>'
+    + '</aside></div></div>';
+  document.querySelectorAll('[data-ama-card]').forEach(b => {
+    b.onclick = e => {
+      const i = Number(b.dataset.amaCard);
+      if (amaState.card === i) { amaState.card = null; amaState.spot = null; amaState.label = '오늘의 질문'; amaState.live = false; }
+      else { amaState.card = i; amaState.spot = AMA_CARDS[i].q; amaState.label = AMA_CARDS[i].emoji + ' ' + AMA_CARDS[i].label; amaState.live = false; }
+      sfx.pop();
+      if (e && e.detail > 0) { try { b.blur(); } catch {} }
+      updateAmaUI();
+    };
+  });
+  const drawBtn = $('amaDraw');
+  if (drawBtn) drawBtn.onclick = e => {
+    const pool = [...AMA_CARDS.map(c => ({ q: c.q, label: c.emoji + ' ' + c.label, card: AMA_CARDS.indexOf(c) })), ...AMA_EXTRAS.map(q => ({ q, label: '🎲 번외 질문', card: null }))];
+    let pick = randomIndex(pool.length);
+    if (pool.length > 1 && pick === amaState.last) pick = (pick + 1) % pool.length;
+    amaState.last = pick;
+    const it = pool[pick];
+    amaState.card = it.card;
+    amaState.spot = it.q; amaState.label = it.label; amaState.live = false;
+    sfx.pop();
+    if (e && e.detail > 0) { try { drawBtn.blur(); } catch {} }
+    updateAmaUI();
+  };
+  const form = $('amaLiveForm');
+  if (form) form.onsubmit = e => {
+    e.preventDefault();
+    const inp = $('amaLiveInput'); if (!inp) return;
+    const val = inp.value.trim();
+    if (!val) { flash('띄우고 싶은 질문을 먼저 적어 주세요.'); inp.focus(); return; }
+    amaState.card = null;
+    amaState.spot = val.slice(0, 90); amaState.label = '🙋 현장 질문'; amaState.live = true;
+    inp.value = '';
+    try { inp.blur(); } catch {}
+    sfx.pop();
+    updateAmaUI();
+  };
+  updateAmaUI();
 }
 
 function renderClosing(){
@@ -2307,7 +2453,7 @@ $('saveHtml').onclick=()=>{
   ['stage','printarea','slideEditor','giftList','historyList','photoEditor','atlasBody','prizeBody','tocList','route','atlasSummary','survey2Tabs','survey2Panel'].forEach(id=>{const el=dom.querySelector('#'+id);if(el)el.innerHTML='';});
   dom.querySelectorAll('.confetti-canvas').forEach(c=>c.remove());
   const stage=dom.querySelector('#stage');if(stage)stage.removeAttribute('data-kind');
-  const pos=dom.querySelector('#position');if(pos)pos.textContent='1 / 19 장면';
+  const pos=dom.querySelector('#position');if(pos)pos.textContent='1 / 20 장면';
   const bar=dom.querySelector('#bar');if(bar)bar.removeAttribute('style');
   ['message','status'].forEach(id=>{const el=dom.querySelector('#'+id);if(el)el.textContent='';});
   const nx=dom.querySelector('#next');if(nx){nx.disabled=false;nx.textContent='도감 펼치기';}
