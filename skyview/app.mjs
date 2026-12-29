@@ -859,6 +859,7 @@ function applyLocation () {
     toast('이름 숨기기 중에는 뒤로 가기로 숨기기가 풀리지 않아요. [👁 숨기기 끝내기]로 끝내 주세요.');
     return;
   }
+  if (req.league && !league.isOpen()) league.show();
   return open(req.mode, { req });
 }
 
