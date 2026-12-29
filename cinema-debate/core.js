@@ -29,6 +29,13 @@ function videoLink(t){
  return t.video?{official:true,href:'https://www.youtube.com/watch?v='+t.video.id,note:t.video.kind+' 열기'}
   :{official:false,href:searchUrl(t.q),note:'검색 열기'};}
 
+/* 썸네일은 확인한 공식 영상 ID로만 만든다. 그림 파일은 저장소에 두지 않고 유튜브 주소만 가리킨다. */
+function thumbUrl(t){return t.video&&/^[\w-]{11}$/.test(t.video.id)?'https://i.ytimg.com/vi/'+t.video.id+'/hqdefault.jpg':null;}
+const PICS=['thumb','art'];
+function picMode(st,id){return st.pic.own[id]||st.pic.all;}
+/* 카드 하나만 바꾼 선택은 own에, 모두 바꾼 선택은 all에 둔다. 모두 바꾸면 카드별 선택은 지운다. */
+function setPic(st,mode,id){if(!id)st.pic={all:mode,own:{}};else if(mode===st.pic.all)delete st.pic.own[id];else st.pic.own[id]=mode;}
+
 /* 타이머는 '지난 시간' 하나로만 계산한다. 화면이 잠시 멈췄다 돌아와도 어긋나지 않는다. */
 function phaseAt(mode,elapsedMs){
  const ps=MODES[mode];let start=0;
@@ -48,7 +55,7 @@ function makeCustom(v,id){
   scene:clean(v.scene,LIMITS.scene),pro:args('pro'),con:args('con'),ask:clean(v.ask,LIMITS.ask),close:clean(v.close,LIMITS.close),tags:[],terms:[],video:null,
   q:title+(kind==='film'?' 장면':' 토론')}};}
 
-function emptyState(){return{fav:[],done:{},custom:[],last:null,theme:null};}
+function emptyState(){return{fav:[],done:{},custom:[],last:null,theme:null,pic:{all:'thumb',own:{}}};}
 function parseState(raw){
  const s=emptyState();let v;
  try{v=JSON.parse(raw);}catch(e){return s;}
@@ -57,7 +64,8 @@ function parseState(raw){
  if(v.done&&typeof v.done==='object')for(const k of Object.keys(v.done))if(/^\d{4}-\d\d-\d\d$/.test(v.done[k]))s.done[k]=v.done[k];
  if(Array.isArray(v.custom))for(const c of v.custom.slice(0,MAX_CUSTOM))if(c&&/^my-[a-z0-9-]+$/.test(c.id)){const r=makeCustom(c,c.id);if(r.topic)s.custom.push(r.topic);}
  if(v.last&&typeof v.last.id==='string'&&typeof v.last.day==='string')s.last={id:v.last.id,day:v.last.day};
+ if(v.pic&&typeof v.pic==='object'){if(PICS.includes(v.pic.all))s.pic.all=v.pic.all;const o=v.pic.own;if(o&&typeof o==='object')for(const k of Object.keys(o))if(PICS.includes(o[k])&&o[k]!==s.pic.all)s.pic.own[k]=o[k];}
  if(v.theme==='dark'||v.theme==='light')s.theme=v.theme;
  return s;}
-return{CATS,TIMES,TAGS,RATINGS,MODES,LIMITS,KEY,MAX_CUSTOM,filterTopics,pickRandom,pickOfDay,dayKey,searchUrl,videoLink,phaseAt,clock,makeCustom,emptyState,parseState};
+return{CATS,TIMES,TAGS,RATINGS,MODES,LIMITS,KEY,MAX_CUSTOM,filterTopics,pickRandom,pickOfDay,dayKey,searchUrl,videoLink,thumbUrl,picMode,setPic,phaseAt,clock,makeCustom,emptyState,parseState};
 });

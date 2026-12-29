@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; img-src 'self' data:; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; img-src 'self' data: https://i.ytimg.com; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="영화·드라마 장면과 2026년 일상·시사로 여는 고등학교 찬반 토론 모음. 뽑기, 수업 타이머, A4 활동지를 갖췄습니다.">
@@ -53,7 +53,7 @@ document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(p
     <label class="chip"><input type="checkbox" id="f-fav"><span>즐겨찾기만</span></label>
     <label class="chip"><input type="checkbox" id="f-todo"><span>수업 안 한 주제만</span></label></div></fieldset>
   </form>
-  <div class="count"><p id="count" role="status"></p><div class="count-act"><button class="btn" id="draw2" type="button"><span aria-hidden="true">🎲</span> 이 중에서 뽑기</button><button class="btn" id="add" type="button"></button></div></div>
+  <div class="count"><p id="count" role="status"></p><button class="pick" id="pics" type="button"></button><div class="count-act"><button class="btn" id="draw2" type="button"><span aria-hidden="true">🎲</span> 이 중에서 뽑기</button><button class="btn" id="add" type="button"></button></div></div>
   <p class="notice" id="nosave" hidden>이 브라우저는 저장을 막아 두었습니다. 즐겨찾기와 직접 추가한 주제는 창을 닫으면 사라집니다.</p>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden><p>고른 조건에 맞는 토론이 없습니다.</p><button class="btn" id="reset" type="button">조건 모두 풀기</button></div>
@@ -61,7 +61,8 @@ document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(p
 </main>
 
 <footer class="foot"><div class="wrap">
- <p>영화 포스터와 스틸은 싣지 않았습니다. 영상은 유튜브에서 새 창으로 열립니다. 수업 전에 교사가 먼저 보고 장면을 골라 주세요.</p>
+ <p>영화 포스터와 스틸은 이 사이트에 저장하지 않습니다. 썸네일은 공식 영상의 그림을 유튜브 서버에서 바로 불러오고, 일러스트로 바꾸면 유튜브에 접속하지 않습니다.</p>
+ <p>영상은 유튜브에서 새 창으로 열립니다. 수업 전에 교사가 먼저 보고 장면을 골라 주세요.</p>
  <p>일상·시사 카드의 '지금 상황'은 2026년 12월에 확인한 내용입니다. 제도는 바뀔 수 있으니 카드의 근거 자료를 다시 확인해 주세요.</p>
  <p>즐겨찾기, 수업 완료, 직접 추가한 주제는 이 브라우저에만 저장되고 밖으로 보내지 않습니다.</p>
  <p><a href="../">행복해지리 허브</a> <a href="../lesson-media-board/">수업 영상 보드</a> <a href="../homeroom-discussion-cards-gpt/">담임 토론 카드</a></p>
@@ -118,6 +119,7 @@ document.documentElement.dataset.theme=t==='dark'||t==='light'?t:(matchMedia('(p
 <article class="sheet" id="sheet" aria-hidden="true"></article>
 
 <script src="assets/icons.js"></script>
+<script src="assets/art.js"></script>
 <script src="data/films.js"></script>
 <script src="data/issues.js"></script>
 <script src="core.js"></script>

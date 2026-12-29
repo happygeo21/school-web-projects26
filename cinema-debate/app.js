@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const C=window.CDCore,I=window.CD_ICONS,$=id=>document.getElementById(id);
+const C=window.CDCore,I=window.CD_ICONS,ART=window.CD_ART,$=id=>document.getElementById(id);
 const BASE=[...window.CD_FILMS.map(t=>({kind:'film',...t})),...window.CD_ISSUES.map(t=>({kind:'issue',...t}))];
 
 /* ---------- 화면 만들기 도구: 글은 모두 textContent로만 넣는다 ---------- */
@@ -36,7 +36,7 @@ const careful=t=>!!t.care||t.rating==='15세';
 function badges(t){
  const b=h('p',{cls:'badges'});
  if(t.mine)b.append(h('span',{cls:'badge mine'},'우리 반 주제'));
- if(t.kind==='film'){b.append(h('span',{cls:'badge'},C.RATINGS[t.rating]));if(careful(t))b.append(h('span',{cls:'badge care'},'[장면 선별 권장]'));if(!t.mine)b.append(h('span',{cls:'badge'},'영상: '+(t.video?t.video.channel:'유튜브 검색')));}
+ if(t.kind==='film'){b.append(h('span',{cls:'badge'},C.RATINGS[t.rating]));if(careful(t))b.append(h('span',{cls:'badge care'},'[장면 선별 권장]'));}
  else if(!t.mine)b.append(t.src?outLink(t.src.url,'badge src','근거: '+t.src.name):h('span',{cls:'badge'},'학급 생활 주제'));
  return b;}
 function videoBtn(t){const v=C.videoLink(t);
@@ -55,13 +55,46 @@ function doneBtn(t,after){const b=h('button',{type:'button',cls:'btn done',on:{c
  paint();return b;}
 function linkLine(t){return t.link?h('p',{cls:'link'},t.tags.map(x=>h('span',{cls:'tag'},C.TAGS[x])),h('span',{cls:'link-t'},t.link)):null;}
 
+/* ---------- 그림: 일러스트를 먼저 깔고, 썸네일은 제대로 받아졌을 때만 그 위에 올린다 ---------- */
+const broken=new Set();let pics=[],got=0,lost=0;
+/* 하나도 못 받고 두 번 실패하면 유튜브가 막힌 망으로 보고 더 요청하지 않는다. 단추를 누르면 다시 시도한다. */
+const blocked=()=>navigator.onLine===false||(!got&&lost>=2);
+function drawing(t){
+ if(t.kind==='film'&&ART[t.id]){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 320 180');s.setAttribute('preserveAspectRatio','xMidYMid slice');s.setAttribute('class','art');s.setAttribute('aria-hidden','true');s.innerHTML=ART[t.id];return[s];}
+ const far=icon('t-'+t.icon);far.classList.add('far');return[far,icon('t-'+t.icon)];}
+const wantsThumb=t=>!!C.thumbUrl(t)&&C.picMode(st,t.id)==='thumb'&&!broken.has(t.id)&&!blocked();
+function picture(box,t,after){
+ const base=drawing(t);box.prepend(...base);let img=null;
+ function paint(){
+  if(wantsThumb(t)!==!!img){
+   if(img){img.remove();img=null;box.classList.remove('has-thumb');}
+   else{const im=img=h('img',{cls:'thumb',alt:'',loading:'lazy',decoding:'async',referrerpolicy:'no-referrer',width:480,height:360});
+    /* 없는 영상이면 유튜브가 오류 대신 120×90 회색 그림을 준다. 그것도 실패로 본다. */
+    const fail=()=>{if(img!==im)return;broken.add(t.id);lost++;paintPics(blocked()?null:t.id);};
+    im.addEventListener('error',fail);im.addEventListener('load',()=>{if(im.naturalWidth<=120)fail();else{got++;box.classList.add('has-thumb');}});
+    base[base.length-1].after(im);im.src=C.thumbUrl(t);}}
+  if(after)after();}
+ paint();return{id:t.id,paint};}
+function paintPics(id){for(const p of [heroPic,...pics])if(p&&(!id||p.id===id))p.paint();paintAll();}
+function setPick(b,on,name,lead){b.replaceChildren(...(lead?[h('span',{cls:'pick-lead'},lead)]:[]),h('span',{cls:'pick-in'},h('span',{cls:on?'on':null},'썸네일'),h('span',{cls:on?null:'on'},'일러스트')));
+ b.setAttribute('role','switch');b.setAttribute('aria-checked',on);b.setAttribute('aria-label',name);}
+function paintAll(){setPick($('pics'),st.pic.all==='thumb','모든 카드를 썸네일로 보기','모든 그림');}
+$('pics').addEventListener('click',()=>{broken.clear();lost=0;C.setPic(st,st.pic.all==='thumb'?'art':'thumb');save();paintPics();});
+function credit(t){
+ const src=h('span'),row=h('div',{cls:'credit'},src);let b=null;
+ if(C.thumbUrl(t)){b=h('button',{type:'button',cls:'pick',on:{click(){const on=wantsThumb(t);broken.delete(t.id);lost=0;C.setPic(st,on?'art':'thumb',t.id);save();paintPics(t.id);}}});row.append(b);}
+ return{row,paint(){src.textContent=C.thumbUrl(t)&&C.picMode(st,t.id)==='thumb'&&!wantsThumb(t)?'썸네일을 불러오지 못했습니다':'영상: '+(t.video?t.video.channel:'유튜브 검색');if(b)setPick(b,wantsThumb(t),t.title+' 썸네일로 보기');}};}
+
+function filmHead(t){
+ const c=credit(t),box=h('div',{cls:'pic'},h('div',{cls:'pic-top'},h('div',{cls:'card-name'},h('h2',null,t.title,t.year?h('span',{cls:'yr'},(t.drama?' 드라마 ':' ')+t.year):null),badges(t)),favBtn(t)),h('p',{cls:'motion'},t.motion));
+ pics.push(picture(box,t,c.paint));return[box,c.row];}
+function plainHead(t){return[h('div',{cls:'card-head'},h('div',{cls:'still'},icon('t-'+t.icon)),h('div',{cls:'card-name'},h('h2',null,t.title),badges(t)),favBtn(t)),h('p',{cls:'motion'},t.motion)];}
+
 function card(t){
  const print=h('button',{type:'button',cls:'btn',on:{click(){choose(t);doPrint();}}});setBtn(print,'printer','활동지');print.setAttribute('aria-label',t.title+' 활동지 인쇄');
  const open=h('button',{type:'button',cls:'btn',on:{click(){choose(t);openRoom();}}});setBtn(open,'projector-screen','수업 화면');open.setAttribute('aria-label',t.title+' 수업 화면 열기');
  const el=h('article',{cls:'card','data-id':t.id,'data-cat':t.cats[0]},
-  h('div',{cls:'card-head'},h('div',{cls:'still'},icon('t-'+t.icon)),
-   h('div',{cls:'card-name'},h('h2',null,t.title),t.year?h('p',{cls:'yr'},(t.drama?'드라마 ':'')+t.year):null,badges(t)),favBtn(t)),
-  h('p',{cls:'motion'},t.motion),
+  ...(t.kind==='film'?filmHead(t):plainHead(t)),
   t.scene?h('p',{cls:'scene'},t.scene):null,
   t.care?h('p',{cls:'caretext'},t.care):null,
   linkLine(t),
@@ -78,7 +111,7 @@ function counts(){const n=pool().length,all=topics();
  $('count').textContent='토론 '+n+'개';$('scope').textContent='뽑는 범위: '+scopeText()+' ('+n+'개)';
  $('n-film').textContent=all.filter(t=>t.kind==='film').length;$('n-issue').textContent=all.filter(t=>t.kind==='issue').length;}
 function render(){
- const list=pool();$('grid').replaceChildren(...list.map(card));$('empty').hidden=!!list.length;
+ const list=pool();pics=[];$('pics').hidden=f.tab!=='film';$('grid').replaceChildren(...list.map(card));$('empty').hidden=!!list.length;
  for(const k of ['film','issue']){const b=$('tab-'+k),on=f.tab===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;}
  $('list').setAttribute('aria-labelledby','tab-'+f.tab);counts();}
 function setTab(k,focus){f.tab=k;render();if(focus)$('tab-'+k).focus();
@@ -88,9 +121,10 @@ function chips(box,name,map){box.append(...[['','전체'],...Object.entries(map)
 
 /* ---------- 지금 고른 토론 ---------- */
 function choose(t){cur=t;st.last={id:t.id,day:today};save();paintHero();fillSheet();}
+let heroPic=null;
 function paintHero(){const t=cur;$('frame').dataset.cat=t.cats[0];
  $('h-title').textContent=t.title+(t.year?' ('+t.year+')':'');$('h-meta').textContent=t.kind==='film'?C.RATINGS[t.rating]+(careful(t)?' [장면 선별 권장]':''):C.CATS[t.cats[0]];
- const far=icon('t-'+t.icon);far.classList.add('far');$('h-shot').replaceChildren(far,icon('t-'+t.icon));$('h-motion').textContent=t.motion;}
+ $('h-shot').replaceChildren();$('h-shot').classList.remove('has-thumb');heroPic=picture($('h-shot'),t);$('h-motion').textContent=t.motion;}
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 let shutT;
 function draw(){
@@ -195,5 +229,5 @@ for(const [n,k] of Object.entries({title:'title',motion:'motion',scene:'scene',p
 window.addEventListener('storage',e=>{if(e.key!==C.KEY)return;load();if(!byId(cur.id))cur=C.pickOfDay(BASE,today);render();paintHero();fillSheet();});
 window.addEventListener('beforeprint',fillSheet);
 
-$('nosave').hidden=canSave;paintTheme();paintHero();fillSheet();render();resetTimer(15);
+$('nosave').hidden=canSave;paintTheme();paintAll();paintHero();fillSheet();render();resetTimer(15);
 })();

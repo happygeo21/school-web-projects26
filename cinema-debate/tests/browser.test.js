@@ -5,6 +5,10 @@ const {chromium}=require('playwright');
 const root=path.join(__dirname,'..'),types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2'};
 const SIZES={'390x844':[390,844],'1280x800':[1280,800],'1920x1080':[1920,1080]};
 let browser,server,base;
+/* 검사에서는 유튜브에 접속하지 않는다. 썸네일 요청에는 가장 불리한 조건인 새하얀 그림을 돌려준다. */
+const OFFICIAL=new Set(JSON.parse(fs.readFileSync(path.join(root,'docs/youtube-check.json'),'utf8')).videos.map(v=>'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'));
+const white=(w,h)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#fff"/></svg>`;
+const THUMB={ok:r=>r.fulfill({contentType:'image/svg+xml',body:white(480,360)}),gone:r=>r.fulfill({status:404,contentType:'image/svg+xml',body:white(120,90)}),block:r=>r.abort()};
 before(async()=>{
  server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(root,p);
   if(p==='/favicon.ico'){r.writeHead(204).end();return;}
@@ -12,11 +16,11 @@ before(async()=>{
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));base='http://127.0.0.1:'+server.address().port+'/';browser=await chromium.launch();});
 after(async()=>{await browser.close();server.close();});
 
-async function open(size,{dark=false,init,url,...opt}={}){
- const [width,height]=SIZES[size],ctx=await browser.newContext({viewport:{width,height},colorScheme:dark?'dark':'light',reducedMotion:'reduce',...opt}),page=await ctx.newPage(),bad=[];
- page.on('pageerror',e=>bad.push('page: '+e.message));page.on('console',m=>{if(['error','warning'].includes(m.type()))bad.push('console: '+m.text());});
- page.on('request',r=>{if(!/^(data|file):/.test(r.url())&&!r.url().startsWith(base))bad.push('external: '+r.url());});
- page.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url());});
+async function open(size,{dark=false,init,url,thumb='ok',...opt}={}){
+ const [width,height]=SIZES[size],ctx=await browser.newContext({viewport:{width,height},colorScheme:dark?'dark':'light',reducedMotion:'reduce',...opt}),page=await ctx.newPage(),bad=[];page.ext=[];await ctx.route('https://i.ytimg.com/**',THUMB[thumb]);
+ page.on('pageerror',e=>bad.push('page: '+e.message));page.on('console',m=>{if(thumb!=='ok'&&/^Failed to load resource/.test(m.text())&&OFFICIAL.has(m.location().url))return;if(['error','warning'].includes(m.type()))bad.push('console: '+m.text());});
+ page.on('request',r=>{if(OFFICIAL.has(r.url())&&r.resourceType()==='image'&&r.method()==='GET'&&!r.headers().referer){page.ext.push(r.url());return;}if(!/^(data|file):/.test(r.url())&&!r.url().startsWith(base))bad.push('external: '+r.url());});
+ page.on('response',r=>{if(r.status()>=400&&!(thumb!=='ok'&&OFFICIAL.has(r.url())))bad.push(r.status()+' '+r.url());});
  await page.addInitScript(()=>{window.printed=0;window.print=()=>{window.printed++;};});if(init)await page.addInitScript(init);
  await page.goto(url||base);await page.evaluate(()=>document.fonts.ready);
  page.done=async()=>{assert.equal(await over(page),0);assert.deepEqual(bad,[]);await ctx.close();};return page;}
@@ -69,7 +73,7 @@ for(const size of Object.keys(SIZES)){
   await p.fill('#aform [name=pro1]','찬성 '+evil);await p.fill('#aform [name=con1]','반대 하나');await p.fill('#aform [name=ask]','나라면?');
   if(process.env.SHOTS&&size==='390x844')await p.screenshot({path:path.join(process.env.SHOTS,'form-390.png')});
   await p.click('#aform button[type=submit]');
-  const mine=p.locator('#grid .card').first();assert.match(await mine.locator('h2').textContent(),/^우리 반 영화 <img/);assert.ok((await mine.textContent()).includes('[장면 선별 권장]'));assert.equal(await p.locator('img').count(),0);
+  const mine=p.locator('#grid .card').first();assert.match(await mine.locator('h2').textContent(),/^우리 반 영화 <img/);assert.ok((await mine.textContent()).includes('[장면 선별 권장]'));assert.equal(await p.locator('img:not(.thumb)').count(),0);assert.equal(await mine.locator('img').count(),0);assert.equal(await mine.locator('.pic > svg').count(),2);
   assert.match(await mine.locator('.video').getAttribute('href'),/^https:\/\/www\.youtube\.com\/results\?search_query=/);assert.match(await mine.locator('.video').textContent(),/검색 열기/);
   await mine.locator('.fav').click();await p.locator('.card[data-id="wonder"] .fav').click();await p.locator('.card[data-id="wonder"] .done').click();
   await p.reload();assert.equal((await saved(p)).custom.length,1);const n=await p.evaluate(()=>CD_FILMS.length);assert.equal(await p.locator('#n-film').textContent(),String(n+1));
@@ -82,8 +86,7 @@ for(const size of Object.keys(SIZES)){
 
  test(size+' 어두운 화면: 기기 설정을 따르고, 바꾸면 기억한다',async()=>{
   const p=await open(size,{dark:true});const theme=()=>p.evaluate(()=>document.documentElement.dataset.theme);
-  assert.equal(await theme(),'dark');if(process.env.SHOTS)await p.screenshot({path:path.join(process.env.SHOTS,'dark-'+size+'.png')});
-  await p.click('#theme');assert.equal(await theme(),'light');await p.reload();assert.equal(await theme(),'light');await p.done();});
+  assert.equal(await theme(),'dark');await p.click('#theme');assert.equal(await theme(),'light');await p.reload();assert.equal(await theme(),'light');await p.done();});
 }
 
 for(const part of [0,1,2,3])test('활동지: 모든 주제와 가장 긴 직접 주제가 A4 1쪽에 들어가고 잘리지 않는다 ('+(part+1)+'/4)',async()=>{
@@ -95,8 +98,8 @@ for(const part of [0,1,2,3])test('활동지: 모든 주제와 가장 긴 직접 
   await p.locator(`.card[data-id="${id}"] .card-act .btn`).nth(1).click();
   await p.emulateMedia({media:'print'});await p.setViewportSize(size);
   const r=await p.evaluate(()=>{const s=document.getElementById('sheet'),b=s.getBoundingClientRect(),kids=[...s.querySelectorAll('.ln,h2,p')].map(e=>e.getBoundingClientRect());
-   return{over:s.scrollHeight-s.clientHeight,low:Math.max(...kids.map(k=>k.bottom))-b.bottom,wide:Math.max(...kids.map(k=>k.right))-b.right,min:Math.min(...[...s.querySelectorAll('.ln')].map(e=>e.getBoundingClientRect().height)),heads:[...s.querySelectorAll('h3')].map(e=>e.firstChild.textContent),shown:[...document.body.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.id)};});
-  assert.deepEqual(r.shown,['sheet'],id);assert.ok(r.over<=0&&r.low<=0.5&&r.wide<=0.5,id+JSON.stringify(r));assert.ok(r.min>=24,id+' 줄 간격 '+r.min);
+   return{over:s.scrollHeight-s.clientHeight,low:Math.max(...kids.map(k=>k.bottom))-b.bottom,wide:Math.max(...kids.map(k=>k.right))-b.right,min:Math.min(...[...s.querySelectorAll('.ln')].map(e=>e.getBoundingClientRect().height)),heads:[...s.querySelectorAll('h3')].map(e=>e.firstChild.textContent),pics:[...document.images].filter(e=>e.offsetParent).length,shown:[...document.body.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.id)};});
+  assert.deepEqual(r.shown,['sheet'],id);assert.equal(r.pics,0,id);assert.ok(r.over<=0&&r.low<=0.5&&r.wide<=0.5,id+JSON.stringify(r));assert.ok(r.min>=24,id+' 줄 간격 '+r.min);
   assert.deepEqual(r.heads,['① 장면 핵심','② 내 입장','③ 근거 2가지','④ 상대 반론 예상','⑤ 교과 개념 연결','⑥ 한 줄 성찰']);
   const pdf=await p.pdf({preferCSSPageSize:true});assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1,id);n++;
   if(process.env.SHOTS&&id==='wall-e')fs.writeFileSync(path.join(process.env.SHOTS,'sheet.pdf'),pdf);
@@ -115,17 +118,48 @@ test('뽑기 화면 전환: 연달아 눌러도 마지막 결과로 끝난다',a
  await p.waitForFunction(()=>document.getElementById('live').textContent&&!document.getElementById('frame').classList.contains('cut'));
  assert.notEqual(await curTitle(p),a);assert.ok((await p.locator('#live').textContent()).includes(await p.locator('#h-motion').textContent()));await p.done();});
 
-test('화면 요소: 이미지 0개, 유튜브 링크는 새 창, 손가락으로 누를 크기 44px',async()=>{
+test('화면 요소: 그림은 공식 썸네일뿐, 유튜브 링크는 새 창, 손가락으로 누를 크기 44px',async()=>{
  const p=await open('390x844');for(const tab of ['film','issue']){await p.click('#tab-'+tab);
-  const r=await p.evaluate(()=>({img:document.querySelectorAll('img,picture,video,iframe,canvas').length,bg:[...document.querySelectorAll('*')].filter(e=>getComputedStyle(e).backgroundImage!=='none').length,
+  const r=await p.evaluate(()=>({other:document.querySelectorAll('picture,video,iframe,canvas,embed,object').length,img:[...document.querySelectorAll('#grid img')].map(e=>[e.getAttribute('src'),e.getAttribute('loading'),e.getAttribute('referrerpolicy'),e.alt].join('|')),bg:[...document.querySelectorAll('*')].filter(e=>getComputedStyle(e).backgroundImage!=='none').length,
    links:[...document.querySelectorAll('.video')].filter(a=>!(a.target==='_blank'&&/noopener/.test(a.rel)&&/^https:\/\/www\.youtube\.com\/(watch\?v=[\w-]{11}|results\?search_query=.+)$/.test(a.href))).length,
    small:[...document.querySelectorAll('button,summary,.chip span,.btn')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<43.5).map(e=>e.textContent)}));
-  assert.deepEqual(r,{img:0,bg:0,links:0,small:[]});}
+  assert.deepEqual(r,{other:0,img:tab==='film'?await p.evaluate(()=>CD_FILMS.filter(t=>t.video).map(t=>CDCore.thumbUrl(t)+'|lazy|no-referrer|')):[],bg:0,links:0,small:[]});}
  await p.done();});
+
+const shown=p=>p.evaluate(()=>[...document.querySelectorAll('#grid .card')].filter(c=>c.querySelector('.has-thumb')).map(c=>c.dataset.id));
+const loadAll=p=>p.evaluate(()=>document.querySelectorAll('img.thumb').forEach(i=>{i.loading='eager';}));
+for(const size of Object.keys(SIZES))test(size+' 그림: 썸네일과 일러스트를 모두 또는 하나씩 바꾸고 기억한다',async()=>{
+ const p=await open(size);const with_=await p.evaluate(()=>CD_FILMS.filter(t=>t.video).map(t=>t.id));await loadAll(p);
+ await p.waitForFunction(n=>document.querySelectorAll('#grid .has-thumb').length===n,with_.length);assert.deepEqual(await shown(p),with_);
+ assert.equal(await p.locator('#grid svg.art').count(),30);const box=await p.locator('.card[data-id="wall-e"] .pic').boundingBox();assert.ok(Math.abs(box.width/box.height-16/9)<.02,JSON.stringify(box));
+ assert.equal(await p.locator('.card[data-id="wall-e"] .thumb').evaluate(e=>getComputedStyle(e).objectFit),'cover');assert.equal(await p.locator('.card[data-id="minari"] .pick,.card[data-id="truman"] .pick').count(),0);
+ const one=p.locator('.card[data-id="wonder"] .pick');await one.click();assert.equal(await one.getAttribute('aria-checked'),'false');assert.ok(!(await shown(p)).includes('wonder'));assert.equal((await shown(p)).length,with_.length-1);
+ await p.reload();assert.equal(await one.getAttribute('aria-checked'),'false');assert.equal(await p.locator('.card[data-id="wonder"] img').count(),0);
+ await p.click('#pics');assert.equal(await p.getAttribute('#pics','aria-checked'),'false');assert.equal(await p.locator('img').count(),0);assert.deepEqual((await saved(p)).pic,{all:'art',own:{}});
+ p.ext.length=0;await p.reload();for(let i=0;i<5;i++)await p.click('#draw');await p.click('#tab-issue');assert.equal(await p.locator('#pics').isVisible(),false);await p.click('#tab-film');await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));assert.deepEqual(p.ext,[]);assert.equal(await p.locator('img').count(),0);
+ await p.click('#pics');assert.equal(await p.locator('#grid img').count(),with_.length);await p.done();});
+
+for(const [thumb,why] of [['block','유튜브가 막힌 망'],['gone','영상이 사라져 작은 회색 그림이 올 때']])test('그림: '+why+'에는 일러스트로 바뀐다',async()=>{
+ const p=await open('390x844',{thumb});const c=p.locator('.card[data-id="wall-e"]');await p.waitForFunction(()=>!document.images.length);
+ assert.deepEqual(await shown(p),[]);assert.ok(await c.locator('svg.art').isVisible());assert.equal(await c.locator('.credit span').first().textContent(),'썸네일을 불러오지 못했습니다');assert.equal(await c.locator('.pick').getAttribute('aria-checked'),'false');
+ const n=p.ext.length;assert.ok(n<=14,'요청 '+n);await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.waitForTimeout(150);assert.equal(p.ext.length,n);
+ await c.locator('.pick').click();await p.waitForTimeout(100);/* 회색 그림은 브라우저가 기억해 두므로 다시 요청하지 않을 수 있다 */if(thumb==='block')assert.ok(p.ext.length>n);await p.waitForFunction(()=>!document.images.length);assert.equal((await saved(p)).pic.all,'thumb');await p.done();});
+
+test('글자 대비: 새하얀 썸네일과 30개 일러스트 위에서 제목·논제가 4.5:1 이상',async()=>{
+ for(const size of ['390x844','1280x800'])for(const mode of ['thumb','art']){const p=await open(size);if(mode==='art')await p.click('#pics');else{await loadAll(p);await p.waitForFunction(()=>document.querySelectorAll('#grid .has-thumb').length===28);}
+  await p.addStyleTag({content:'.card>*:not(.pic),.tabs{display:none!important}.thumb{transition:none!important}.pic h2,.pic .motion{color:transparent!important}'});await p.waitForTimeout(100);
+  const spots=await p.evaluate(()=>[...document.querySelectorAll('.pic h2,.pic .motion')].flatMap(e=>{const r=document.createRange();r.selectNodeContents(e);return[...r.getClientRects()].map(b=>({id:e.closest('.card').dataset.id+' '+e.tagName,ink:e.tagName==='H2'?[255,249,234]:[245,215,122],x:b.x+scrollX,y:b.y+scrollY,w:b.width,h:b.height}));}));
+  const shot='data:image/png;base64,'+(await p.screenshot({fullPage:true})).toString('base64');
+  const low=await p.evaluate(async([shot,spots])=>{const im=new Image();im.src=shot;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+   const f=v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4,lum=(r,g,b)=>.2126*f(r)+.7152*f(g)+.0722*f(b);let min=99,at='';
+   for(const s of spots){const L=lum(...s.ink),d=g.getImageData(s.x,s.y,Math.max(1,s.w),Math.max(1,s.h)).data;for(let i=0;i<d.length;i+=4){const k=(L+.05)/(lum(d[i],d[i+1],d[i+2])+.05);if(k<min){min=k;at=s.id;}}}
+   return{min:+min.toFixed(2),at};},[shot,spots]);
+  if(process.env.SHOTS)console.log(size,mode,JSON.stringify(low));assert.ok(spots.length>=60&&low.min>=4.5,size+mode+JSON.stringify(low));await p.done();}});
 
 test('화면 사진',{skip:!process.env.SHOTS},async()=>{
  for(const size of Object.keys(SIZES)){const p=await open(size,{deviceScaleFactor:2});const s=n=>p.screenshot({path:path.join(process.env.SHOTS,n+'-'+size+'.png')});
-  await p.evaluate(()=>{localStorage.setItem('cinema-debate:v1',JSON.stringify({last:{id:'wall-e',day:CDCore.dayKey(new Date())}}));});await p.reload();await p.evaluate(()=>document.fonts.ready);
+  await p.evaluate(()=>{/* 저장소에 올리는 사진이므로 일러스트로 찍는다 */localStorage.setItem('cinema-debate:v1',JSON.stringify({pic:{all:'art'},last:{id:'wall-e',day:CDCore.dayKey(new Date())}}));});await p.reload();await p.evaluate(()=>document.fonts.ready);
   await s('home');await p.locator('.count').evaluate(e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-70));await s('cards');
-  await p.click('#h-open');await s('class');await p.click('#r-close');await p.click('#tab-issue');await p.locator('.count').evaluate(e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-70));await p.locator('.args summary').first().click();await s('issue');await p.done();}});
+  await p.click('#h-open');await s('class');await p.click('#r-close');await p.click('#tab-issue');await p.locator('.count').evaluate(e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-70));await p.locator('.args summary').first().click();await s('issue');
+  await p.click('#tab-film');await p.evaluate(()=>scrollTo(0,0));await p.click('#theme');await s('dark');await p.done();}});
 });

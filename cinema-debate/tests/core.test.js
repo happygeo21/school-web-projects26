@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 global.window={};
 const root=path.join(__dirname,'..');
-require('../data/films.js');require('../data/issues.js');require('../assets/icons.js');
+require('../data/films.js');require('../data/issues.js');require('../assets/icons.js');require('../assets/art.js');
 const C=require('../core.js'),F=window.CD_FILMS,I=window.CD_ISSUES;
 const films=F.map(t=>({kind:'film',...t})),issues=I.map(t=>({kind:'issue',...t})),all=[...films,...issues];
 
@@ -42,11 +42,25 @@ test('직접 추가: 제목과 논제가 없으면 거절하고, 길이를 자�
 test('저장값: 깨진 값이면 처음 상태, 올바른 값은 그대로 되살린다',()=>{
  for(const bad of [null,'','{','[]','3','"x"','{"fav":3,"done":[1],"custom":{},"last":1}'])assert.deepEqual(C.parseState(bad),C.emptyState());
  const c=C.makeCustom({kind:'film',title:'우리 반 영화',motion:'논제',rating:'12세',cat:'life',time_:'club',pro:['a','b'],con:['c']},'my-abc').topic;
- const s={fav:['wall-e'],done:{'wall-e':'2026-12-29'},custom:[c],last:{id:'wall-e',day:'2026-12-29'},theme:'dark'};
+ const s={fav:['wall-e'],done:{'wall-e':'2026-12-29'},custom:[c],last:{id:'wall-e',day:'2026-12-29'},theme:'dark',pic:{all:'art',own:{wonder:'thumb'}}};
  assert.deepEqual(C.parseState(JSON.stringify(s)),s);
  assert.equal(C.parseState(JSON.stringify({custom:[{...c,id:'"><img'}]})).custom.length,0);});
-test('이미지·외부 불러오기·만든 이 배지가 없다',()=>{
- const files=['index.html','style.css','app.js','core.js','data/films.js','data/issues.js'].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]);
- for(const [f,s] of files){assert.doesNotMatch(s,/<img|\.(png|jpe?g|gif|webp)\b|url\(\s*['"]?https?:/i,f);assert.doesNotMatch(s,/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/,f);
+test('썸네일: 확인한 공식 영상 ID로만 만들고, 모두 바꾸면 카드별 선택을 지운다',()=>{
+ for(const t of all)assert.equal(C.thumbUrl(t),t.video?'https://i.ytimg.com/vi/'+t.video.id+'/hqdefault.jpg':null,t.id);
+ assert.equal(C.thumbUrl({video:{id:'../x'}}),null);assert.deepEqual(films.filter(t=>!C.thumbUrl(t)).map(t=>t.id),['truman','minari']);
+ const s=C.emptyState();assert.equal(C.picMode(s,'wonder'),'thumb');C.setPic(s,'art','wonder');assert.equal(C.picMode(s,'wonder'),'art');assert.equal(C.picMode(s,'okja'),'thumb');
+ C.setPic(s,'thumb','wonder');assert.deepEqual(s.pic.own,{});C.setPic(s,'art','wonder');C.setPic(s,'art');assert.deepEqual(s.pic,{all:'art',own:{}});
+ assert.deepEqual(C.parseState('{"pic":{"all":"x","own":{"a":"y","b":"art"}}}').pic,{all:'thumb',own:{b:'art'}});});
+test('일러스트: 영화·드라마마다 하나씩 서로 다르고, 도형만 쓴다',()=>{
+ const art=window.CD_ART;assert.deepEqual(Object.keys(art).sort(),films.map(t=>t.id).sort());assert.equal(new Set(Object.values(art)).size,films.length);
+ for(const [id,s] of Object.entries(art)){assert.doesNotMatch(s,/NaN|undefined|<(image|use|script|foreignObject|text|style)|href|url\(|\son\w+=/i,id);
+  for(const m of s.matchAll(/<(\w+)/g))assert.ok(['circle','ellipse','rect','path','g'].includes(m[1]),id+' '+m[1]);}});
+test('저장소에 그림 파일은 앱 화면 사진뿐이다',()=>{
+ const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.relative(root,path.join(d,e.name)).split(path.sep).join('/')]);
+ const pics=walk(root).filter(f=>/\.(png|jpe?g|gif|webp|avif|bmp|svg|ico|pdf|mp4|webm)$/i.test(f));
+ assert.ok(pics.every(f=>/^docs\/screenshots\/(home|cards|class|dark|worksheet)-[\w]+\.png$/.test(f)),pics.join());});
+test('외부 불러오기는 썸네일 주소 하나뿐이고, 만든 이 배지가 없다',()=>{
+ const files=['index.html','style.css','app.js','core.js','assets/art.js','data/films.js','data/issues.js'].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]);
+ for(let [f,s] of files){if(f==='core.js'){assert.equal(s.split("'/hqdefault.jpg'").length,2);s=s.replace("'/hqdefault.jpg'",'');}assert.doesNotMatch(s,/<img|\.(png|jpe?g|gif|webp)\b|url\(\s*['"]?https?:/i,f);assert.doesNotMatch(s,/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/,f);
   assert.doesNotMatch(s,/Made with|Generated (by|with)|AI (제작|생성) ?배지|Claude|ChatGPT|Gemini/i,f);}
- const html=files[0][1];for(const m of html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g))assert.doesNotMatch(m[1],/^(https?:)?\/\//);});
+ const html=files[0][1];assert.match(html,/content="connect-src 'none'; img-src 'self' data: https:\/\/i\.ytimg\.com;/);assert.equal(html.match(/<meta http-equiv="Content-Security-Policy"[^>]+>/)[0].match(/https?:/g).length,1);for(const m of html.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g))assert.doesNotMatch(m[1],/^(https?:)?\/\//);});
