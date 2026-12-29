@@ -7,12 +7,12 @@
 | 파일 | 내용 | 장 수 |
 |---|---|---|
 | `index.html` | 6차시 입구 메뉴 | - |
-| `wc-02/slides.html` | 02차시 세계화 속 지역의 생존 전략 [12세지01-01] | 17 |
-| `wc-03/slides.html` | 03차시 내 선택은 세계와 어떻게 연결될까? [12세지01-01] | 15 |
-| `wc-04/slides.html` | 04차시 지역은 누가 나누는가? [12세지01-02] | 15 |
-| `wc-05/slides.html` | 05차시 국가들이 팀을 만드는 이유 [12세지01-02] | 16 |
-| `wc-06/slides.html` | 06차시 함께할까, 따로 갈까? [12세지01-02] | 16 |
-| `wc-07/slides.html` | 07차시 좋은 세계지도는 하나일까? [12세지01-03] | 17 |
+| `wc-02/slides.html` | 02차시 세계화 속 지역의 생존 전략 [12세지01-01] | 19 |
+| `wc-03/slides.html` | 03차시 내 선택은 세계와 어떻게 연결될까? [12세지01-01] | 17 |
+| `wc-04/slides.html` | 04차시 지역은 누가 나누는가? [12세지01-02] | 17 |
+| `wc-05/slides.html` | 05차시 국가들이 팀을 만드는 이유 [12세지01-02] | 18 |
+| `wc-06/slides.html` | 06차시 함께할까, 따로 갈까? [12세지01-02] | 18 |
+| `wc-07/slides.html` | 07차시 좋은 세계지도는 하나일까? [12세지01-03] | 19 |
 
 각 차시는 도입 5분, 핵심 20분, 활동 12분, 정리·확인 8분 순서입니다.
 
@@ -35,7 +35,7 @@
 
 ## 오프라인 원칙
 
-그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림과 지도는 모두 파일 안의 SVG입니다. 04·05·07차시 지도의 해안선과 경계는 Natural Earth(퍼블릭 도메인)를 단순화했습니다. 문화권·경제 블록 지도는 나라 단위로 단순하게 칠한 수업용 도식입니다.
+그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림과 지도는 파일 안의 SVG이고, 실제 사진도 파일 안에 넣어 인터넷 없이 보입니다. 04·05·07차시 지도의 해안선과 경계는 Natural Earth(퍼블릭 도메인)를 단순화했습니다. 문화권·경제 블록 지도는 나라 단위로 단순하게 칠한 수업용 도식입니다.
 
 05차시 경제 블록 지도에 넣은 동티모르(ASEAN)·볼리비아(MERCOSUR) 표기는 교과서 지도와 대조가 필요한 참고 사항입니다.
 
@@ -53,6 +53,36 @@
 | 07 | [장기하와 얼굴들 「그건 니 생각이고」](https://www.youtube.com/watch?v=bCMTgsFnc30) | [쉼터를 어디에 지을까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=01-03), [USGS The National Map](https://apps.nationalmap.gov/viewer/), [OSM Map Compare](https://tools.geofabrik.de/mc/) |
 
 USGS와 OSM 지도는 링크·시연 전용이며 슬라이드가 자동으로 불러오지 않습니다. USGS The National Map은 Public Domain, OSM은 데이터 ODbL·타일 CC BY-SA입니다.
+
+## 실제 사진과 최신 자료(2026-12-29 추가)
+
+각 차시 핵심 부분에 `실제 사진` 한 장과 `최신 자료·영상` 한 장을 더했습니다. 사진은 위키미디어 공용에서 받아 크기를 줄여 파일 안에 넣었고, 작가·라이선스는 사진 아래에도 적었습니다.
+
+| 차시 | 사진 | 작가·연도 | 라이선스 |
+|---|---|---|---|
+| 02 | [전라남도 보성. 산비탈을 따라 차나무가 줄지어 있어요](https://commons.wikimedia.org/wiki/File:Boseong_-_Boseong3018.jpg) | lumoplank, 2025년 이전 | CC0 |
+| 02 | [인도 다르질링. 안개 낀 가파른 비탈의 차밭이에요](https://commons.wikimedia.org/wiki/File:Darjeeling_Tea_Plantation,_India.jpg) | Marc Shandro, 2004 | CC BY 2.0 |
+| 03 | [지역. 서울시가 만든 공공자전거 대여소예요](https://commons.wikimedia.org/wiki/File:Bicycle-sharing_station_in_Seoul_1.jpg) | Sarang, 2018 | 퍼블릭 도메인 |
+| 03 | [세계. 브라질 벨렝에 모인 각 나라 대표들이에요](https://commons.wikimedia.org/wiki/File:07.11.2025_%E2%80%93_Fotografia_oficial_da_C%C3%BApula_do_Clima_%28COP30%29_%2854907903518%29.jpg) | Lula Oficial(Ricardo Stuckert), 2025 | CC BY-SA 4.0 |
+| 04 | [1984년 베를린. 장벽과 빈 땅이 동과 서를 갈랐어요](https://commons.wikimedia.org/wiki/File:East_Berlin_Death_Strip_seen_from_Axel_Springer_Building_1984.jpg) | George Garrigues, 1984 | CC BY-SA 3.0 |
+| 04 | [2020년 브뤼셀. 유럽 연합(EU) 집행위원회 건물이에요](https://commons.wikimedia.org/wiki/File:Berlaymont_building_%28DSCF7542-DSCF7548%29.jpg) | Benoit Brummer, 2020 | CC BY 4.0 |
+| 05 | [미국과 멕시코의 국경. 차들이 길게 줄을 섰어요](https://commons.wikimedia.org/wiki/File:SanYsidroBorderCrossingByPhilKonstantin.jpg) | Phil Konstantin, 2011 | CC BY-SA 3.0 |
+| 05 | [스페인 공항. 유럽 밖 여행객의 등록 기계예요](https://commons.wikimedia.org/wiki/File:At_Valencia_2025_394_-_EES_kiosks.jpg) | Mike Peel (www.mikepeel.net), 2025 | CC BY-SA 4.0 |
+| 06 | [영국 스코틀랜드. 독립을 바라는 행진이에요](https://commons.wikimedia.org/wiki/File:Scotland_Independence_March,_28_March_2026_%2823%29.jpg) | Lucas Kendall, 2026.3.28. | CC BY-SA 4.0 |
+| 06 | [에스파냐 카탈루냐. 현수막은 ‘자유’란 뜻](https://commons.wikimedia.org/wiki/File:Catalan_Nationalist_Symbols_on_display_in_Girona.jpg) | Sgroey, 2023 | CC BY-SA 4.0 |
+| 07 | [1861년 대동여지도. 산과 물길을 골라 담았어요](https://commons.wikimedia.org/wiki/File:Daedongyeojido_%28Gyujanggak%29_18-05.jpg) | 김정호, 규장각 소장본 | 퍼블릭 도메인 |
+| 07 | [오늘날 지도 앱. 카메라를 메고 거리를 찍어요](https://commons.wikimedia.org/wiki/File:Google_Street_View_at_ALMA_AOS.jpg) | ALMA (ESO/NAOJ/NRAO), 2014 | CC BY 4.0 |
+
+| 차시 | 최신 자료(기준 시점·출처) | 영상 |
+|---|---|---|
+| 02 | [국립농산물품질관리원 보도자료(2026.3.2.), 2026.2.27. 기준](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156746770) | [곡우 앞두고 첫 녹차 수확](https://www.youtube.com/watch?v=DRK00-lC3oc) (KBS 뉴스 · 2025.4.17.) |
+| 03 | [기후에너지환경부 등 합동 보도자료(2025.11.11.)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156727601) | [‘기후소송’ 헌재 결정 의미는?](https://www.youtube.com/watch?v=RLqNo3-sZvY) (KBS 한눈에 이슈 · 2024.8.30.) |
+| 04 | [유럽연합 통계청(Eurostat), 2026.7.10. 발표](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260710-3) | [‘브렉시트’ 선택 10년](https://www.youtube.com/watch?v=XMhw0TSJ68I) (SBS Biz 뉴스) |
+| 05 | [산업통상부 보도자료(2026.3.5.)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156747404) | [EU–남미공동시장 FTA에 성난 유럽 농심](https://www.youtube.com/watch?v=fqif04yz5f4) (KBS 세계는지금 · 2026.5.23. 방송) |
+| 06 | [앨버타주 선거관리위원회(Elections Alberta), 2026.10.19. 주민투표 공식 결과](https://www.elections.ab.ca/elections/referendum/referendum-results/) | [앨버타, 캐나다에 남기로](https://www.youtube.com/watch?v=58hHeBv2Xb0) (KBS 뉴스 · 2026.10.20.) |
+| 07 | [국토교통부(2026.2.27.)·산업통상부(2026.11.13.) 보도자료](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789175) | [구글, 국내 ‘길 안내’ 길 열렸다](https://www.youtube.com/watch?v=ir0DJObffw0) (KBS 한눈에 이슈 · 2026.2.28.) |
+
+영상은 유튜브 공식 조회(oEmbed)로 공개 상태와 채널까지 확인했습니다. 실제 재생은 확인하지 못했으므로 수업 전에 한 번 눌러 보세요.
 
 ## 출처와 계승
 
