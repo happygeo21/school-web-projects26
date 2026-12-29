@@ -73,6 +73,8 @@ for (const q of state.items) {
 }
 state.exam = { ...defaults, ...state.exam };
 state.presets ??= [];
+const isFormativeSet = () =>
+  state.purpose === "형성평가" && state.exam.profile === "general";
 let pending;
 function save() {
   assignCodes(state.items);
@@ -126,7 +128,7 @@ const app = {
     save();
     nav();
     toast(
-      forming && state.set.length === 5
+      forming && isFormativeSet() && state.set.length === 5
         ? "5문항을 담았어요. ③ 시험지 뽑기에서 확인하세요."
         : "시험지 세트에 담았습니다.",
     );
@@ -273,7 +275,9 @@ function nav() {
   if (!expert && forming && current === 0) {
     const strip = document.createElement("div");
     strip.id = "progress";
-    strip.innerHTML = `<b>형성평가 · ${state.set.length} / 5문항</b><progress aria-label="담은 문항 수" max="5" value="${Math.min(5, state.set.length)}"></progress>`;
+    strip.innerHTML = isFormativeSet()
+      ? `<b>형성평가 · ${state.set.length} / 5문항</b><progress aria-label="담은 문항 수" max="5" value="${Math.min(5, state.set.length)}"></progress>`
+      : `<b>기존 세트 설정 유지 · ${state.set.length}문항</b>`;
     link(strip, 5, "시험지 확인 →", false);
     sub.append(strip);
   }

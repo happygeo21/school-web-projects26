@@ -1,8 +1,11 @@
-// Run from geo-exam-studio/ with Playwright available and a local HTTP server on port 8080.
+// Run from geo-exam-studio/ with Playwright and a local HTTP server (TEST_BASE_URL can override port 8080).
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const base = "http://127.0.0.1:8080/";
+const base = new URL(
+  "/",
+  process.env.TEST_BASE_URL || "http://127.0.0.1:8080/",
+).href;
 async function run() {
   const b = await chromium.launch({
     executablePath: process.env.CHROME || undefined,
@@ -63,6 +66,11 @@ async function run() {
           assert.match(bytes.toString(), /^<svg/);
           assert.doesNotMatch(bytes.toString(), /NaN|undefined|<script|href=/);
         }
+      }
+      async function insertMap() {
+        await click("#mapInsert");
+        await p.locator(".columns img").first().waitFor({ state: "attached" });
+        assert.equal(await p.locator(".columns img").count(), 1);
       }
       async function drag(selector) {
         const el = p.locator(selector).first();
@@ -131,8 +139,7 @@ async function run() {
           }
         }
       }
-      await click("#mapInsert");
-      assert.equal(await p.locator(".columns img").count(), 1);
+      await insertMap();
       await tab(7);
       for (const [i, name] of ["대한민국", "서울", "브라질"].entries()) {
         await p.selectOption("#mode", { index: i });
@@ -163,7 +170,7 @@ async function run() {
       await capture("pins");
       await download("#mapSVG");
       await download("#mapPNG", 2);
-      await click("#mapInsert");
+      await insertMap();
       assert.equal(await p.inputValue("#media"), "지도");
       await tab(0);
       for (let i = 1; i < 14; i++)

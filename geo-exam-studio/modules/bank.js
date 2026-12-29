@@ -53,6 +53,7 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
     go(0);
   };
   quick({ state: s, save, toast }, reset);
+  const filterInputs = [...work.querySelectorAll("#filterBox select")];
   function edit(draft) {
     if (s.draft && !confirm("현재 편집 초안을 교체할까요?")) return;
     s.draft = draft;
@@ -64,9 +65,7 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
   function render() {
     list = s.items.filter(
       (q) =>
-        Object.keys(fields).every(
-          (k) => !$("#" + k).value || q[k] === $("#" + k).value,
-        ) &&
+        filterInputs.every((el) => !el.value || q[el.id] === el.value) &&
         Object.entries(q)
           .filter(([k]) => k !== "image")
           .map(([, v]) => v)
@@ -117,7 +116,7 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
         };
       });
   }
-  work.querySelectorAll("select,#search").forEach(
+  [...filterInputs, $("#search")].forEach(
     (el) =>
       (el.oninput = () => {
         filters[el.id] = el.value;
