@@ -85,6 +85,8 @@ for doc in docs:
         await p.keyboard.press("Enter");
       }
       await p.goto(base);
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await p.waitForSelector("#cards article");
       await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
       await context.setOffline(true);
@@ -227,6 +229,8 @@ with ZipFile(sys.argv[2],'w',compression=ZIP_DEFLATED) as out:out.writestr('Cont
       assert.ok((await p.pdf({ preferCSSPageSize: true })).length > 1000);
       await p.emulateMedia({ media: "screen" });
       await p.reload();
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await tab(5);
       assert.equal(await p.locator(".booklet").count(), 2);
       assert.equal(await p.inputValue("#year"), "2027");

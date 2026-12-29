@@ -62,6 +62,8 @@ async function run() {
         assert.equal(bytes.readUInt32BE(20), 1200);
       }
       await p.goto(base);
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await p.waitForSelector("#cards article");
       await check();
       await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
@@ -187,6 +189,8 @@ async function run() {
       assert.equal(await p.locator(".columns table").count(), 1);
       await context.setOffline(true);
       await p.reload();
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await p.waitForSelector("#cards article");
       assert.match(await p.innerText("#count"), /19문항/);
       await tab(5);

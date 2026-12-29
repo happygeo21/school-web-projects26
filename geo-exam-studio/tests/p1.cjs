@@ -55,6 +55,8 @@ async function run() {
             .screenshot({ path: process.env.SHOTS + "/" + name + ".png" });
       };
       await p.goto(base);
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await p.waitForSelector("#cards article");
       assert.match(await p.innerText(".privacy"), /학생 이름.*개인정보/);
       await capture("header", "privacy");

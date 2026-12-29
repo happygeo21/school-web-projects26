@@ -23,14 +23,16 @@ const tabs = [
 const work = $("#work");
 let db,
   timer,
-  current = 0;
+  current = -1,
+  expert = false,
+  forming = false;
 function toast(s) {
   $("output").textContent = s;
   clearTimeout(timer);
   timer = setTimeout(() => ($("output").textContent = ""), 3500);
 }
 const initial = () => ({
-  items: samples,
+  items: structuredClone(samples),
   exam: { ...defaults },
   presets: [],
   seed: null,
@@ -85,6 +87,20 @@ const app = {
   work,
   toast,
   go,
+  nav,
+  fillSample() {
+    if (state.set.length) return;
+    for (const sample of samples.slice(0, 5)) {
+      let q = state.items.find(
+        (item) => item.origin === "창작 샘플" && item.prompt === sample.prompt,
+      );
+      if (!q) {
+        q = { ...structuredClone(sample), id: uid() };
+        state.items.push(q);
+      }
+      state.set.push({ id: q.id, points: q.points });
+    }
+  },
   save,
   later() {
     clearTimeout(pending);
@@ -109,7 +125,11 @@ const app = {
     state.set.push({ id: q.id, points: q.points });
     save();
     nav();
-    toast("시험지 세트에 담았습니다.");
+    toast(
+      forming && state.set.length === 5
+        ? "5문항을 담았어요. ③ 시험지 뽑기에서 확인하세요."
+        : "시험지 세트에 담았습니다.",
+    );
   },
   restore(data) {
     if (
@@ -198,27 +218,129 @@ const app = {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && pending) save();
 });
+const pages = [
+  bank,
+  author,
+  grapher,
+  annotator,
+  catalog,
+  builder,
+  mapStudio,
+  blankMap,
+];
+const steps = [[0, 1], [2, 3, 4, 6, 7], [5]];
+const stepNames = ["① 문항 고르기", "② 자료 붙이기", "③ 시험지 뽑기"];
 function nav() {
-  $("nav").innerHTML = tabs
-    .map(
-      (t, i) =>
-        `<button aria-pressed="${i === current}">${t}${i === 5 ? " · " + state.set.length : ""}</button>`,
-    )
-    .join("");
-  $("nav")
-    .querySelectorAll("button")
-    .forEach((b, i) => (b.onclick = () => go(i)));
+  const bar = $("nav"),
+    sub = $("#toolsRow");
+  bar.replaceChildren();
+  sub.replaceChildren();
+  bar.classList.toggle("steps", !expert);
+  bar.setAttribute("aria-label", expert ? "전체 도구" : "작업 순서");
+  $("#expert").textContent = expert ? "기본 보기" : "전체 8탭";
+  $("#expert").setAttribute("aria-pressed", expert);
+  if (current < 0) return;
+  const group = steps.findIndex((pages) => pages.includes(current));
+  function link(target, page, title, active) {
+    const btn = document.createElement("button");
+    btn.textContent = title;
+    btn.dataset.page = page;
+    btn.setAttribute("aria-pressed", active);
+    btn.onclick = () => {
+      if (page !== current) go(page);
+    };
+    target.append(btn);
+  }
+  const count = " · " + state.set.length;
+  if (expert)
+    tabs.forEach((t, i) =>
+      link(bar, i, t + (i === 5 ? count : ""), i === current),
+    );
+  else {
+    steps.forEach(([page], i) =>
+      link(
+        bar,
+        page,
+        stepNames[i] + (i === 2 && state.set.length ? count : ""),
+        i === group,
+      ),
+    );
+    if (group !== 2)
+      steps[group].forEach((i) =>
+        link(sub, i, i === 1 ? "직접 문제 만들기" : tabs[i], i === current),
+      );
+  }
+  if (!expert && forming && current === 0) {
+    const strip = document.createElement("div");
+    strip.id = "progress";
+    strip.innerHTML = `<b>형성평가 · ${state.set.length} / 5문항</b><progress aria-label="담은 문항 수" max="5" value="${Math.min(5, state.set.length)}"></progress>`;
+    link(strip, 5, "시험지 확인 →", false);
+    sub.append(strip);
+  }
 }
+function start() {
+  work.replaceChildren($("#tasks").content.cloneNode(true));
+  $("#fast").onclick = () => {
+    forming = true;
+    if (!state.set.length) {
+      Object.assign(state.exam, {
+        profile: "general",
+        targetPoints: "",
+        paper: "A4",
+      });
+      state.purpose = "형성평가";
+      if (["지리 정기시험", "2028 통합사회 수능"].includes(state.name))
+        state.name = "형성평가";
+      save();
+    }
+    go(0);
+    $("#filterBox").open = true;
+  };
+  $("#sat").onclick = () => {
+    go(5);
+    $("#csat").click();
+  };
+  $("#art").onclick = () => $("#pictures").showModal();
+  $("#convert").onclick = () => {
+    go(0);
+    $("#quick").open = true;
+    $("#rough").focus({ preventScroll: true });
+  };
+}
+$("#dismiss").onclick = () => $("#pictures").close();
+$("#pictures")
+  .querySelectorAll("[data-page]")
+  .forEach(
+    (b) =>
+      (b.onclick = () => {
+        $("#pictures").close();
+        go(+b.dataset.page);
+      }),
+  );
+$("#home").onclick = () => {
+  expert = false;
+  forming = false;
+  go(-1);
+};
+$("#expert").onclick = () => {
+  expert = !expert;
+  if (current < 0) go(0);
+  else nav();
+};
 function go(i) {
   current = i;
+  document.body.classList.toggle("landing", i < 0);
   $("output").textContent = "";
   nav();
   window.onkeydown = null;
-  $("h1").innerHTML = `<small>0${i + 1} / 08</small> ${tabs[i]}`;
   work.replaceChildren();
-  [bank, author, grapher, annotator, catalog, builder, mapStudio, blankMap][i](
-    app,
-  );
+  if (i < 0) {
+    $("h1").textContent = "오늘 뭐 하실 건가요?";
+    start();
+  } else {
+    $("h1").textContent = tabs[i];
+    pages[i](app);
+  }
   window.scrollTo(0, 0);
 }
 document.body.classList.toggle("dark", !!state.dark);
@@ -227,7 +349,7 @@ $("#theme").onclick = () => {
   save();
 };
 save();
-go(0);
+go(-1);
 if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("./sw.js")

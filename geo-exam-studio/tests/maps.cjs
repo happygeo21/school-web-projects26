@@ -83,6 +83,8 @@ async function run() {
         }
       }
       await p.goto(base);
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await p.waitForSelector("#cards article");
       await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
       await click("#quick summary");
@@ -197,6 +199,8 @@ async function run() {
       await p.emulateMedia({ media: "screen" });
       await context.setOffline(true);
       await p.reload();
+      await p.waitForSelector("#fast");
+      await click("#expert");
       await tab(7);
       await check();
       assert.deepEqual(issues, []);

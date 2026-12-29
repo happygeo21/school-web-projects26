@@ -161,6 +161,12 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     assert(await p.isDisabled('#coordPick'));
     assert(await p.evaluate(() => !__skyview.map.getLayer('coordinate-grid')));
   });
+  await check('교실 리그 직행 링크는 패널을 자동으로 연다', async o => {
+    for (const hash of ['#league=1', '#mode=world&league=1', '#league=0', '#league=abc']) {
+      const p = await o(APP + hash); await ready(p, 'world');
+      assert.equal(await p.isVisible('#leagueBar'), hash.endsWith('league=1'), hash);
+    }
+  });
   await check('교실 리그: 시간이 끝나도 라운드는 한 번만 오르고, 보던 도시는 첫 문제로 나오지 않는다', async o => {
     const p = await o(APP + '#city=paris'); await ready(p, 'world');
     const seen = await hash(p), league = () => p.evaluate(() => __skyview.get().league);
