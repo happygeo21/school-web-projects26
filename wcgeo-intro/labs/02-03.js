@@ -11,7 +11,7 @@
   const PLACES = { dj: ['젠네', 13.9, -4.55], xi: ['시안', 34.27, 108.95], is: ['이스탄불', 41, 28.97], mecca: ['메카', 21.42, 39.83] };
   function locator(s) {
     if (!EQ) return '';
-    const INK = A.INK, at = k => EQ.project(PLACES[k][1], PLACES[k][2]), spots = { dj: [0, 22, 'middle'], xi: [9, 5, 'start'], is: [-8, -5, 'end'] };
+    const INK = A.INK, at = k => EQ.project(PLACES[k][1], PLACES[k][2]), spots = { dj: [0, 25, 'middle'], xi: [13, 5, 'start'], is: [12, -7, 'start'] };
     let marks = '';
     for (const k of ['dj', 'xi', 'is']) {
       const [x, y] = at(k), on = s.at === k, [dx, dy, anchor] = spots[k], X = x.toFixed(1), Y = y.toFixed(1);

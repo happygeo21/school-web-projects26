@@ -208,3 +208,6 @@ tbody td{font-family:var(--round);font-size:18px}
 /* 02-03 미니 세계지도 위치 표시 (공용 Equal Earth 도법) */
 .eq-loc svg{display:block;width:100%;height:auto;border:2.5px solid var(--ink);border-radius:14px;background:#e8f5fb}
 .eq-loc p{font-size:16px;line-height:1.4;margin-top:5px;color:var(--ink)}
+/* 휴대전화: 위에 붙는 방위 지구본(.scene)이 아래로 지나가는 내용을 가리므로,
+   위치 지도(.eq-loc)는 지구본보다 먼저 보이게 두어 가려지지 않게 한다 */
+@media(max-width:759px) and (min-height:640px){.eq-loc{order:-1}}

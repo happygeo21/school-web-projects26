@@ -246,10 +246,12 @@ export function terrain(k, a, b, zoom, steep, water) {
 /* 쾨펜 기후 분포 미니 세계지도: 공용 Equal Earth 도법(150°E 중심, 넓이가 맞는 지도)에
    지금 판독한 기호와 같은 갈래의 개략 분포를 강조한다. */
 const ZONE_NAMES = {
-  Af: "열대 우림(Af)", Aw: "사바나(Aw)", BWh: "사막(BW)", BS: "스텝(BS)",
+  Af: "열대 우림(Af)", Aw: "사바나(Aw)", BWh: "열대 사막(BWh)", BS: "스텝(BS)",
   Cs: "지중해성(Cs)", Cfb: "서안 해양성(Cfb)", Cfa: "온대 남동 해안(Cfa)",
-  Cwa: "온대 계절풍(Cwa)", Dfb: "냉대(Dfb)", ET: "툰드라(ET)", EF: "빙설(EF)", H: "고산(H)",
+  Cwa: "온대 계절풍(Cwa)", Dfb: "냉대 습윤(Dfb)", ET: "툰드라(ET)", EF: "빙설(EF)", H: "고산(H)",
 };
+/* 공용 개략 분포에는 없는 갈래 안내: 차가운 사막(BWk)·겨울 건조 냉대(Dw)는 뺐고, 그 지역(예: 서울)은 칠해지지 않는다. */
+const OMIT_NOTE = "교육용으로 단순하게 그린 개략 지도에는 차가운 사막(BWk)과 겨울 건조 냉대(Dw, 서울·동북아) 갈래가 빠져 있어 그 지역은 안 칠해 보여요.";
 export function distribution(code) {
   const zone = code ? koppenZone(code) : null;
   const paths = ZONE_CODES.map(
@@ -274,6 +276,7 @@ export function distribution(code) {
     `<div class="dist-head"><h3>쾨펜 기후 분포 지도</h3><small>Equal Earth 도법 · 넓이가 실제와 같은 지도</small></div>` +
     `<p class="dist-cap">${caption}</p>` +
     svg(360, 187, body, `쾨펜 기후 분포 세계지도${zone ? `, 강조한 기후 갈래 ${zone}` : ""}`) +
-    `<p class="dist-note">${note}</p>`
+    `<p class="dist-note">${note}</p>` +
+    `<p class="dist-note">${OMIT_NOTE}</p>`
   );
 }
