@@ -80,7 +80,7 @@ export function makeQuiz (minute, seasons, random = Math.random) {
   const m = REGIONS.manaus, mr = daily(m.seasons.all).range;
   return [
     {
-      q: `지금 이 시각(현지 ${clock(minute)}), 기온이 가장 높은 곳은?`,
+      q: `보기 중 지금 이 시각(현지 ${clock(minute)}), 기온이 가장 높은 곳은?`,
       options: shuffle(hot.map(x => ({ text: x.name, ok: x.id === hot[0].id })), random),
       why: hot.map(x => `${x.name} ${degrees(x.v)}°C`).join(', ') + ` 순입니다. 같은 시각이라도 위도, 구름, 계절에 따라 기온이 다릅니다.`
     },

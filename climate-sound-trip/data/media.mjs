@@ -1,8 +1,9 @@
 /* 지역별 현장 자료: SkyView 주소, 사진(출처·라이선스), 유튜브 링크
    - sky: skyview/core/url.mjs에 정의된 주소 규칙만 쓴다(city, r, mode=world와 pin).
-   - tube(): 재생까지 직접 확인한 영상만 kind를 'direct'로 바꾼다. 'search'면 유튜브 검색 결과로 연결한다.
-     video는 2026-12-29에 유튜브 oEmbed로 공개 상태와 채널 이름만 확인한 영상 번호다(재생은 미확인). */
-const tube = (label, channel, query, video, extra = {}) => { const kind = extra.kind || 'search'; return { label, channel, video, ...extra, kind, url: kind === 'direct' ? 'https://www.youtube.com/watch?v=' + video : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query) }; };
+   - tube(): 영상을 바로 연다. 영상이 내려가면 그 항목에 { kind: 'search' }를 넣어 유튜브 검색 결과로 돌린다.
+     video 12개는 2026-12-29에 공개 상태와 채널 이름(oEmbed 200), 재생 가능 상태(별도 독립 검증)를 확인했다.
+     수업 전에는 교사가 한 번 재생해 본다. 세렝게티 현장 영상의 원제목 철자는 Wildebeast다. */
+const tube = (label, channel, query, video, extra = {}) => { const kind = extra.kind || 'direct'; return { label, channel, video, ...extra, kind, url: kind === 'direct' ? 'https://www.youtube.com/watch?v=' + video : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query) }; };
 const cc = (kind, ver) => ({ license: `CC ${kind.toUpperCase()} ${ver}`, licenseUrl: `https://creativecommons.org/licenses/${kind}/${ver}/` });
 const photo = (file, w, h, caption, alt, author, license, page) => ({ src: `assets/photos/${file}.jpg`, w, h, caption, alt, author, ...license, source: 'https://commons.wikimedia.org/wiki/File:' + page });
 
