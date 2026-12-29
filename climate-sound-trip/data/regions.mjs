@@ -50,7 +50,7 @@ export const ANIMALS = {
   camel: A('sahara', '🐪', '단봉낙타', 'Camelus dromedarius', '', '사람이 기르는 가축입니다. 혹에 모은 지방으로 오래 버팁니다.', farm),
   fennec: A('sahara', '🦊', '사막여우', 'Vulpes zerda', '', '큰 귀로 몸의 열을 내보냅니다. 더운 낮을 피해 밤에 다닙니다.', tough),
 
-  yellowGull: A('santorini', '🐦', '지중해 갈매기', 'Larus michahellis', 'gull', '다리가 노란 갈매기입니다. 바닷가 절벽에 둥지를 틉니다.'),
+  yellowGull: A('santorini', '🐦', '노랑다리갈매기', 'Larus michahellis', 'gull', '다리가 노란 갈매기입니다. 바닷가 절벽에 둥지를 틉니다.'),
   swift: A('santorini', '🐦', '칼새', 'Apus apus', 'swift', '여름을 나고 겨울에는 아프리카로 떠나는 철새입니다.'),
   medCicada: A('santorini', '🦗', '지중해 매미', 'Cicada orni', 'rasp', '산토리니가 속한 키클라데스 제도에 삽니다. 덥고 메마른 여름 한낮에 웁니다.'),
   medBug: A('santorini', '🦗', '풀벌레', 'Orthoptera', 'cricket', '한낮의 열기가 식은 여름밤에 웁니다.'),
