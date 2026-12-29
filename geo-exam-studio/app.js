@@ -1,3 +1,4 @@
+import { assignCodes } from "./modules/review.js";
 import { edited, defaults } from "./modules/exam.js";
 import { samples } from "./data/sample-items.js";
 import { $, validate, uid, keys } from "./modules/core.js";
@@ -72,6 +73,7 @@ state.exam = { ...defaults, ...state.exam };
 state.presets ??= [];
 let pending;
 function save() {
+  assignCodes(state.items);
   clearTimeout(pending);
   if (!db) return;
   const tx = db.transaction("docs", "readwrite");
@@ -138,6 +140,11 @@ const app = {
         const q = next.items.find((item) => item.id === rec.id);
         const result = validate(edited(q, r), 1);
         rec.edits = {
+          ...Object.fromEntries(
+            ["page", "seconds", "behavior", "domain", "part"]
+              .filter((k) => k in r.edits)
+              .map((k) => [k, result[k] || ""]),
+          ),
           prompt: result.prompt,
           answer: result.answer,
           choices: result.choices,
@@ -219,6 +226,7 @@ $("#theme").onclick = () => {
   state.dark = document.body.classList.toggle("dark");
   save();
 };
+save();
 go(0);
 if ("serviceWorker" in navigator)
   navigator.serviceWorker

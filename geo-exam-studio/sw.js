@@ -1,4 +1,4 @@
-const cacheName = "geo-exam-studio-v3";
+const cacheName = "geo-exam-studio-v4";
 const files = [
   "./",
   "index.html",
@@ -13,6 +13,7 @@ const files = [
   ...[
     "archive",
     "exam",
+    "review",
     "hwpx-export",
     "office",
     "map-core",

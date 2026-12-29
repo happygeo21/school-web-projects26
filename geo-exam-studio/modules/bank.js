@@ -1,3 +1,4 @@
+import { assignCodes, explanation } from "./review.js";
 import { quick } from "./quick.js";
 import {
   standards,
@@ -80,7 +81,7 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
             q,
             i,
           ) => `<div class="card"><div class="meta"><b>${esc(q.subject)}</b>　${esc(q.topic)} · ${q.level} · ${q.type} · ${q.origin} ${esc(q.year)}</div>${question(q, i + 1)}<small>${esc(q.standard)} ${esc(standards.find((t) => t.standard === q.standard)?.reference)}</small>
-<details><summary>정답 · 해설</summary><p>${esc(q.answer)}　${esc(q.explanation)}</p><p>${esc(q.rubric)} ${esc(q.trap)}</p></details>
+<details><summary>정답 · 해설</summary><p>${esc(q.answer)}　${esc(explanation(q))}</p></details>
 <div class="row"><button class="primary">세트에 담기</button><button>복제해서 변형</button><button>수정</button><button>삭제</button></div></div>`,
         )
         .join("") || "조건에 맞는 문항이 없습니다.";
@@ -90,7 +91,8 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
         const q = list[i],
           [put, copy, mod, del] = el.querySelectorAll("button");
         put.onclick = () => add(q);
-        copy.onclick = () => edit({ ...q, id: "", origin: "내가 만든 문항" });
+        copy.onclick = () =>
+          edit({ ...q, itemCode: "", id: "", origin: "내가 만든 문항" });
         mod.onclick = () => edit({ ...q });
         del.onclick = () => {
           if (confirm("문항은행과 세트에서 삭제할까요?")) {
@@ -132,6 +134,7 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
     preview();
   };
   $("#importBtn").onclick = () => {
+    assignCodes([...s.items, ...batch]);
     s.items = batch
       .map((q) => ({ ...q, origin: "가져온 기출", id: uid() }))
       .concat(s.items);

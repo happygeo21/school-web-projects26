@@ -1,13 +1,14 @@
+import { review } from "./review.js";
 import { $, table, esc } from "./core.js";
 import { hwpx, readForm } from "./hwpx-export.js";
 import { answers, info } from "./exam.js";
 import { zip } from "./archive.js";
-const names = ["문제지", "정답해설", "문항정보표"];
+const names = ["문제지", "정답해설", "문항정보표", "검수결과"];
 let template = null;
 export function officeUI() {
   return `<div class="row"><button id="hwpx" class="primary">HWPX 저장</button><button id="help">이음오피스에서 열기 안내</button><button id="bundle">3종 일괄 ZIP</button><button id="print">인쇄 / PDF</button><button id="csv">정보표 CSV</button><button id="json">세트 JSON</button></div>
 <small id="activeForm"></small><dialog id="office"><h3>이음오피스에서 열기</h3><ol><li>HWPX를 내려받으세요. ZIP은 압축을 먼저 풀어 주세요.</li><li>이음오피스의 파일 열기에서 기기의 .hwpx 파일을 선택하세요.</li></ol>
-<p>표 복사는 현재 유형의 정답표 또는 문항정보표를 포함합니다. 학생용 문서에 붙여넣지 마세요.</p>
+<p>표 복사는 현재 유형의 정답표, 검수표 또는 문항정보표를 포함합니다. 학생용 문서에 붙여넣지 마세요.</p>
 <div class="row"><button id="copyHTML">HTML 표 복사</button><button id="copyRTF">RTF 표 복사</button><button id="closeOffice">닫기</button></div><p id="clipStatus" role="status"></p></dialog>`;
 }
 export const templateUI = `<label>내 출제 양식 (.hwpx) · 현재 세션에서만 사용<input id="formUpload" type="file" accept=".hwpx"></label><div class="row"><button id="clearForm" type="button">표준 양식 사용</button><small id="formStatus" role="status"></small></div><div id="formSample"></div>`;
@@ -143,7 +144,12 @@ export function connectOffice(app, groups, mode) {
   async function copy(rtf) {
     const tables = groups().map(({ name, rows }) => ({
       name,
-      data: mode === 2 ? info(rows) : answers(rows),
+      data:
+        mode === 3
+          ? review(rows, s.exam)
+          : mode === 2
+            ? info(rows)
+            : answers(rows),
     }));
     const html = tables
       .map(

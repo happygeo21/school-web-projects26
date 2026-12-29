@@ -117,7 +117,7 @@ export function csv(rows) {
     .join("\r\n");
 }
 export const keys =
-  "subject title topic standard type level points prompt material media view choices answer explanation source year tags intent rubric trap image".split(
+  "subject title topic standard type level points prompt material media view choices answer explanation source year tags intent rubric trap image itemCode page part domain behavior seconds basis reason0 reason1 reason2 reason3 reason4 recheck".split(
     " ",
   );
 export function itemCSV(items) {
@@ -149,6 +149,8 @@ export function validate(obj, line) {
         q[k] = String(obj[k]).trim();
       }
     q.points = Number(q.points);
+    for (const k of ["seconds", "page"])
+      if (q[k] && (!Number.isSafeInteger(+q[k]) || +q[k] <= 0)) throw Error(k);
     if (
       !subjects.includes(q.subject) ||
       !types.includes(q.type) ||

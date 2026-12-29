@@ -1,3 +1,11 @@
+import {
+  review,
+  domains,
+  parts,
+  partOf,
+  explanation,
+  profile2028,
+} from "./review.js";
 import { subjects } from "../data/standards.js";
 import {
   $,
@@ -16,6 +24,7 @@ import { officeUI, templateUI, connectOffice } from "./office.js";
 
 let mode = 0;
 const labels = {
+  series: "회차 코드",
   school: "학교명",
   year: "학년도",
   term: "학기",
@@ -54,6 +63,10 @@ export function builder(app, history = []) {
   const groups = () =>
     s.seed == null ? [{ name: "", rows: rows() }] : variants(rows(), s.seed);
   work.innerHTML = `<style id="pageRule"></style><div class="card noPrint"><div class="grid examFields">${field("세트 이름", "name", s.name)}${field("과목", "subject", s.subject, subjects)}${field("목적", "purpose", s.purpose, ["방과후", "형성평가", "내신 참고", "수행 연계"])}${field("용지 · 정기시험 B4 / 형성평가 A4", "paper", s.exam.paper, ["B4", "A4"])}</div>
+ <section class="plan">
+ <div class="row"><button id="csat" class="primary">2028 통합사회 수능 프리셋</button><b>${s.exam.profile === "2028" ? "적용 중 · " : ""}25문항 / 50점 / 40분</b></div>
+ <p>권장 배점　1.5점(8) · 2점(9) · 2.5점(8)　|　현재 문항과 배점은 유지합니다.</p>
+ <div class="grid examFields">${field("목표 총점", "targetPoints", s.exam.targetPoints, "number")}${field("제한 시간(분)", "limitMinutes", s.exam.limitMinutes, "number")}${field("답안 작성(분)", "writingMinutes", s.exam.writingMinutes, "number")}</div></section>
  <details id="settings"><summary>시험 기본 정보 · 프리셋 · 내 양식</summary>
  <div class="grid examFields">${Object.entries(labels)
    .map(([k, t]) => field(t, k, s.exam[k], k === "copyright" ? "area" : "text"))
@@ -63,8 +76,20 @@ export function builder(app, history = []) {
  <div class="row"><button id="shuffle" class="primary">A/B형 ${s.seed == null ? "생성" : "다시 섞기"}</button><button id="original" ${s.seed == null ? "disabled" : ""}>원안 편집</button><button id="undoSet" ${history.length ? "" : "disabled"}>실행 취소 · Ctrl+Z</button></div>
  <p>${s.seed == null ? "⠿ 손잡이를 끌거나 화살표로 순서를 바꾸세요. 미리보기의 문항을 누르면 이 세트에서만 수정됩니다." : "A형과 B형을 함께 인쇄하거나 ZIP으로 받습니다. 수정은 원안 편집에서 하세요. 해설의 선지 번호와 순서 의존 문항을 확인하세요."}</p>
  <div id="order" ${s.seed == null ? "" : "hidden"}></div><div id="stats"></div>
- <div class="row" id="modes">${["학생용 문제지", "정답 및 해설지", "문항정보표"].map((t, i) => `<button aria-pressed="${mode === i}">${t}</button>`).join("")}</div>
+ <p>문항정보표에서 쪽·주영역·행동 영역·배점·정답·시간을 눌러 수정할 수 있습니다.</p><div class="row" id="modes">${["학생용 문제지", "정답 및 해설지", "문항정보표", "검수 결과 및 판단 근거"].map((t, i) => `<button aria-pressed="${mode === i}">${t}</button>`).join("")}</div>
  ${officeUI()}</div><div class="paper"></div>`;
+  $("#csat").onclick = () => {
+    remember();
+    Object.assign(s.exam, profile2028);
+    s.subject = "통합사회";
+    if (s.name === "지리 정기시험") s.name = "2028 통합사회 수능";
+    update();
+  };
+  $("#targetPoints").readOnly = s.exam.profile === "2028";
+  $("#targetPoints").min = 0;
+  $("#targetPoints").step = "any";
+  $("#limitMinutes").min = 1;
+  $("#writingMinutes").min = 0;
   const undo = () => {
     if (history.length) {
       Object.assign(s, history.pop());
@@ -95,7 +120,7 @@ export function builder(app, history = []) {
     s.exam = {
       ...($("#presets").value === ""
         ? defaults
-        : s.presets[+$("#presets").value]),
+        : { ...defaults, ...s.presets[+$("#presets").value] }),
     };
     update();
     $("#settings").open = true;
@@ -128,13 +153,28 @@ export function builder(app, history = []) {
   };
   $("#answerSize").onchange = () => (sizing = false);
   resize();
+  function breakdown(list) {
+    const bars = (labels, read) =>
+      [...labels, "미분류"]
+        .map((label) => {
+          const count = list.filter(
+            (q) => (labels.includes(read(q)) ? read(q) : "미분류") === label,
+          ).length;
+          const percent = Math.round((100 * count) / (list.length || 1));
+          return `<div><span>${label}</span><meter value="${count}" max="${list.length || 1}"></meter><span>${count}문항 · ${percent}%</span></div>`;
+        })
+        .join("");
+    return `<h3>과정과 주영역 분포</h3><div class="balance"><div>${bars(parts, partOf)}<p>영역형 : 통합형 ≈ 7 : 3 권장<br>현재 ${list.filter((q) => domains.includes(q.domain) && q.domain !== "통합형").length} : ${list.filter((q) => q.domain === "통합형").length} (미분류 제외)</p></div><div>${bars(domains, (q) => q.domain)}</div></div>`;
+  }
   function report({ rows: list, name }) {
     const { total, bias, counts } = summary(list);
     const distribution = (k) =>
       Object.entries(tally(list, k))
         .map(([t, v]) => esc(t) + " " + v)
         .join(" · ");
-    return `<h3>${name}　${list.length}문항　${total}점</h3><div class="row">${[...nums].map((n, i) => `<span>${n} <meter max="${list.length || 1}" value="${counts[i + 1] || 0}"></meter> ${counts[i + 1] || 0}</span>`).join("")}</div>${bias.length ? "정답 40% 이상 · " + bias.join(", ") + "번" : ""}<details><summary>난이도　${distribution("level")} · 성취기준 보기</summary>${distribution("standard")}</details>`;
+    const checks = review(list, s.exam);
+    const warnings = checks.filter((row) => row[1] === "경고").length;
+    return `<h3>${name}　${list.length}문항　${total}점</h3><div class="row">${[...nums].map((n, i) => `<span>${n} <meter max="${list.length || 1}" value="${counts[i + 1] || 0}"></meter> ${counts[i + 1] || 0}</span>`).join("")}</div>${bias.length ? "정답 40% 이상 · " + bias.join(", ") + "번" : ""}<details><summary>난이도　${distribution("level")} · 성취기준 보기</summary>${distribution("standard")}</details>${list.length ? `${breakdown(list)}<details class="audit"><summary>자동 검수 · 경고 ${warnings}건　|　${esc(checks.at(-1)[2])}</summary><p>키워드 검사는 검토 대상을 추립니다. 그림 속 글자와 실제 계산은 직접 대조하세요.</p>${table(checks)}</details>` : ""}`;
   }
   function render() {
     const lists = groups();
@@ -142,7 +182,7 @@ export function builder(app, history = []) {
     const paper = $(".paper");
     paper.dataset.size = s.exam.paper;
     $("#pageRule").textContent =
-      `@page{size:${s.exam.paper === "A4" ? "210mm 297mm" : "257mm 364mm"};margin:14mm 13mm}`;
+      `@page{size:${s.exam.paper === "A4" ? "210mm 297mm" : "257mm 364mm"};margin:${s.exam.paper === "B4" ? "25.7mm 15mm" : "14mm 13mm"}}`;
     paper.innerHTML = lists
       .map(({ name, rows: list }) => {
         const exam = { ...s.exam, name: s.name, subject: s.subject };
@@ -159,10 +199,12 @@ export function builder(app, history = []) {
                   list
                     .map(
                       (q, i) =>
-                        `<article><b data-edit="answer">${i + 1}. ${esc(q.answer)}</b>　${esc(q.explanation)}\n${esc(q.rubric)} ${esc(q.trap)}</article>`,
+                        `<article><b data-edit="answer">${i + 1}. ${esc(q.answer)}</b>　${esc(explanation(q))}</article>`,
                     )
                     .join("")
-                : "<h3>문항정보표</h3>" + table(info(list))) +
+                : mode === 2
+                  ? `<h3>문항정보표</h3><p>시간 미입력 시 80초로 추정합니다. 쪽은 원안 기준으로 입력하며 섞은 뒤에는 비워 둡니다.</p><div class="infoSheet">${table(info(list))}</div><small>주제　${list.map((q, i) => esc(i + 1 + ". " + q.topic)).join(" · ")}</small>`
+                  : `<h3>검수 결과 및 판단 근거</h3><div class="audit">${table(review(list, exam))}</div><p>키워드 기반 검수입니다. 자료 이미지와 계산의 정확성은 직접 확인하세요.</p>`) +
           "</div>"
         );
       })
@@ -178,7 +220,17 @@ export function builder(app, history = []) {
       paper
         .querySelectorAll("table:not(.examCover table) tr:not(:first-child)")
         .forEach((tr, i) => {
-          if (mode !== 0) editable(tr.lastElementChild, i, "answer");
+          if (mode === 1) editable(tr.lastElementChild, i, "answer");
+          if (mode === 2)
+            for (const [index, key] of Object.entries({
+              1: "page",
+              2: "domain",
+              4: "behavior",
+              6: "points",
+              7: "answer",
+              8: "seconds",
+            }))
+              editable(tr.cells[index], i, key);
         });
     }
   }
@@ -191,12 +243,17 @@ export function builder(app, history = []) {
     function start() {
       if (el.querySelector("textarea")) return;
       const old = choice ? q.choices[index] : (q[key] ?? "");
-      const editor = document.createElement("textarea");
+      const editor = document.createElement(
+        key === "domain" ? "select" : "textarea",
+      );
+      if (key === "domain")
+        for (const d of ["", ...domains])
+          editor.add(new Option(d || "미분류", d));
       editor.value = old;
       editor.setAttribute("aria-label", "빠른 수정");
       el.replaceChildren(editor);
       editor.focus();
-      editor.select();
+      editor.select?.();
       editor.onkeydown = (e) => {
         e.stopPropagation();
         if (e.key === "Escape") {
@@ -212,7 +269,13 @@ export function builder(app, history = []) {
         const v = editor.value.trim(),
           r = s.set[i];
         if (
-          (!v && key !== "title") ||
+          (!v &&
+            !["title", "page", "domain", "behavior", "seconds"].includes(
+              key,
+            )) ||
+          (v &&
+            ["page", "seconds"].includes(key) &&
+            (!Number.isSafeInteger(+v) || +v < 1)) ||
           (key === "points" && (!Number.isFinite(+v) || +v <= 0)) ||
           (key === "answer" && q.type !== "서술형" && !/^[1-5]$/.test(v))
         ) {
@@ -243,8 +306,16 @@ export function builder(app, history = []) {
   }
   work.querySelectorAll(".examFields [name]").forEach((el) => {
     let fresh = true;
-    el.onblur = () => (fresh = true);
+    el.onblur = () => {
+      fresh = true;
+      if (el.type === "number") el.value = s.exam[el.name];
+    };
     el.oninput = () => {
+      if (
+        ["limitMinutes", "writingMinutes", "targetPoints"].includes(el.name) &&
+        (!el.validity.valid || (!el.value && el.name !== "targetPoints"))
+      )
+        return;
       if (fresh) remember();
       fresh = false;
       if (Object.hasOwn(defaults, el.name)) s.exam[el.name] = el.value;
@@ -323,7 +394,9 @@ export function builder(app, history = []) {
     );
   $("#csv").onclick = () =>
     download(
-      "info.csv",
+      (s.exam.series
+        ? s.exam.series.replace(/[^가-힣a-zA-Z0-9_-]/g, "_") + "-"
+        : "") + "info.csv",
       csv(
         groups().flatMap((g) =>
           g.name ? [[g.name], ...info(g.rows)] : info(g.rows),
@@ -335,6 +408,7 @@ export function builder(app, history = []) {
       name: s.name,
       subject: s.subject,
       purpose: s.purpose,
+      exam: s.exam,
       items: rows(),
       variants: s.seed == null ? undefined : groups(),
     });

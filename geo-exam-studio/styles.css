@@ -685,3 +685,72 @@ dialog::backdrop {
     break-after: avoid;
   }
 }
+.plan {
+  margin-block: 1rem;
+  border-block: 1px solid;
+  padding-block: 1rem;
+}
+.plan .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+.balance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  gap: 1rem;
+}
+.balance > div > div {
+  display: grid;
+  grid-template-columns: 6em 1fr 8em;
+  align-items: center;
+  font-size: 0.9em;
+}
+.balance meter {
+  width: 100%;
+}
+.balance span:last-child {
+  text-align: right;
+}
+.audit {
+  margin-block: 1rem;
+}
+.audit :is(th, td):first-child {
+  width: 22%;
+}
+.audit :is(th, td):nth-child(2) {
+  width: 16%;
+}
+.audit td:last-child {
+  text-align: left;
+}
+.infoSheet table {
+  font-size: 0.9em;
+}
+.infoSheet :is(th, td) {
+  padding: 4px;
+}
+.infoSheet :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(7)) {
+  width: 6%;
+}
+.infoSheet :is(th, td):nth-child(4) {
+  width: 24%;
+}
+@media screen {
+  .infoSheet {
+    overflow-x: auto;
+  }
+  .infoSheet table {
+    min-width: 760px;
+  }
+}
+@media print {
+  .paper[data-size="B4"] .columns {
+    column-gap: 5.01mm;
+  }
+  .paper[data-size="B4"] article {
+    margin-bottom: 8mm;
+    line-height: 1.55;
+  }
+  .booklet tr {
+    break-inside: avoid;
+  }
+}

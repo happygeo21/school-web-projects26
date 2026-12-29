@@ -1,3 +1,4 @@
+import { review, explanation } from "./review.js";
 import { crc, zip, templateXML } from "./archive.js";
 import { parse, nums } from "./core.js";
 import { defaults, cover, heading, answers, info } from "./exam.js";
@@ -56,11 +57,11 @@ function styles() {
       )
       .join(
         "",
-      )}${id === 1 ? "<hh:bold/>" : ""}<hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr>`;
+      )}${id === 1 || id === 3 ? "<hh:bold/>" : ""}<hh:underline type="${id === 3 ? "BOTTOM" : "NONE"}" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr>`;
   return (
     xml +
     `<hh:head ${namespaces} version="1.5" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList>
-<hh:fontfaces itemCnt="7">${family}</hh:fontfaces><hh:borderFills itemCnt="2">${border(1, "NONE")}${border(2, "SOLID")}</hh:borderFills><hh:charProperties itemCnt="3">${char(0, 1000)}${char(1, 1050)}${char(2, 850)}</hh:charProperties>
+<hh:fontfaces itemCnt="7">${family}</hh:fontfaces><hh:borderFills itemCnt="2">${border(1, "NONE")}${border(2, "SOLID")}</hh:borderFills><hh:charProperties itemCnt="4">${char(0, 1000)}${char(1, 1050)}${char(2, 850)}${char(3, 1050)}</hh:charProperties>
 <hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties>
 <hh:paraProperties itemCnt="1"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="0" suppressLineNumbers="0" checked="0"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="1" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hh:margin>${["intent", "left", "right", "prev", "next"].map((k) => `<hc:${k} value="0" unit="HWPUNIT"/>`).join("")}</hh:margin><hh:lineSpacing type="PERCENT" value="145" unit="HWPUNIT"/><hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr></hh:paraProperties>
 <hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList><hh:compatibleDocument targetProgram="HWP201X"><hh:layoutCompatibility/></hh:compatibleDocument><hh:trackchangeConfig flags="0"/></hh:head>`
@@ -183,13 +184,25 @@ export async function readForm(file) {
 export function hwpx(rows, options = {}, mode = 0, form = null) {
   const e = { ...defaults, ...options };
   const [pageWidth, pageHeight] = form?.size || dimensions[e.paper],
-    m = form?.m || margins;
+    m =
+      form?.m ||
+      (e.paper === "B4"
+        ? {
+            left: 4252,
+            right: 4252,
+            top: 3684,
+            bottom: 3684,
+            header: 3600,
+            footer: 3600,
+            gutter: 0,
+          }
+        : margins);
   const [w, h] =
     form?.landscape === "NARROWLY"
       ? [pageHeight, pageWidth]
       : [pageWidth, pageHeight];
-  const cols = form?.cols || 2,
-    gap = form?.gap ?? 1600,
+  const cols = mode >= 2 ? 1 : form?.cols || 2,
+    gap = form?.gap ?? (e.paper === "B4" ? 1420 : 1600),
     total = w - m.left - m.right - m.gutter;
   const width = Math.floor((total - gap * (cols - 1)) / cols) - 150;
   const pictures = [];
@@ -272,7 +285,12 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
   let content = p(
     properties +
       text(
-        [e.name, e.name + " · 정답 및 해설", e.name + " · 문항정보표"][mode],
+        [
+          e.name,
+          e.name + " · 정답 및 해설",
+          e.name + " · 문항정보표",
+          e.name + " · 검수 결과 및 판단 근거",
+        ][mode],
       ),
     1,
   );
@@ -289,33 +307,57 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
       : fields;
     content += table(sheet, 1900, form?.cells?.length ? form.widths : [1, 3]);
   } else if (mode === 1) content += table(answers(rows));
-  else {
+  else if (mode === 3) {
+    const [head, ...records] = review(rows, e);
+    for (let i = 0; i < records.length; i += 6)
+      content += table([head, ...records.slice(i, i + 6)], 2100, [21, 14, 65]);
+    content += para(
+      "키워드 기반 검수입니다. 자료 이미지와 계산의 정확성은 직접 확인하세요.",
+      2,
+    );
+  } else {
+    content += para(
+      "미입력 시간은 80초로 추정합니다. 쪽은 원안 기준이며 섞은 뒤에는 비워 둡니다.",
+      2,
+    );
     const [head, ...records] = info(rows);
     const refs = new Map();
     for (const row of records) {
-      const code = row[1]?.match(/^\[[^\]]+\]/)?.[0];
+      const code = row[3]?.match(/^\[[^\]]+\]/)?.[0];
       if (code && code !== "[확인 필요]") {
-        refs.set(code, row[1]);
-        row[1] = code;
+        refs.set(code, row[3]);
+        row[3] = code;
       }
     }
-    for (let i = 0; i < records.length; i += 4)
-      content += table([head, ...records.slice(i, i + 4)]);
+    for (let i = 0; i < records.length; i += 8)
+      content += table(
+        [head, ...records.slice(i, i + 8)],
+        1900,
+        [6, 5, 10, 18, 12, 11, 7, 8, 12, 11],
+      );
     if (refs.size)
       content +=
         para("성취기준 원문", 1) +
         [...refs.values()].map((s) => para(s, 2)).join("");
   }
-  if (mode !== 2)
+  if (mode < 2)
     rows.forEach((q, i) => {
       if (mode === 1) {
-        content += para(
-          `${i + 1}. ${q.answer}　${q.explanation || ""}\n${q.rubric || ""} ${q.trap || ""}`,
-        );
+        content += para(`${i + 1}. ${q.answer}　${explanation(q)}`);
         return;
       }
-      content += para(
-        `${i + 1}. ${q.title ? q.title + " · " : ""}${q.prompt.replace(/(__|\*\*)/g, "")} [${q.points}점]`,
+      const prompt = q.prompt
+        .split(/(__.+?__|\*\*.+?\*\*)/g)
+        .map((v, j) =>
+          j % 2
+            ? `</hp:run><hp:run charPrIDRef="3">${text(v.slice(2, -2))}</hp:run><hp:run charPrIDRef="1">`
+            : text(v),
+        )
+        .join("");
+      content += p(
+        text(`${i + 1}. ${q.title ? q.title + " · " : ""}`) +
+          prompt +
+          text(` [${q.points}점]`),
         1,
       );
       if (q.material) {
@@ -349,7 +391,7 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
         q.type === "서술형"
           ? table([[" "]], [3000, 5000, 9000][e.answerSize ?? 1])
           : q.choices.map((v, j) => para(nums[j] + " " + v)).join("");
-      content += para("");
+      content += para("", e.paper === "B4" ? 1 : 2);
     });
   const section = xml + `<hs:sec ${namespaces}>${content}</hs:sec>`;
   const manifest = pictures
@@ -382,7 +424,11 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
       "Preview/PrvText.txt",
       [
         e.name,
-        ...rows.map((q, i) => `${i + 1}. ${mode === 0 ? q.prompt : q.answer}`),
+        ...(mode === 3
+          ? review(rows, e).map((r) => r.join(" "))
+          : rows.map(
+              (q, i) => `${i + 1}. ${mode === 0 ? q.prompt : q.answer}`,
+            )),
       ].join("\r\n"),
     ],
     ["Contents/content.hpf", hpf],

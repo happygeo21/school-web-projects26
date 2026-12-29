@@ -133,7 +133,7 @@ ids={n.get('id'):n.get('href') for n in manifest.findall('.//{*}item')}
 assert all(path in z.namelist() for path in ids.values())
 page=s.find('.//{*}pagePr')
 assert (page.get('width'),page.get('height'))==tuple(sys.argv[1:3])
-assert s.find('.//{*}colPr').get('colCount')=='2'
+assert s.find('.//{*}colPr').get('colCount')==('2' if int(sys.argv[3])<2 else '1')
 assert [n.get('numType') for n in s.findall('.//{*}autoNum')]==['PAGE','TOTAL_PAGE']
 assert s.find('.//{*}tbl') is not None
 if sys.argv[3]=='0':
@@ -152,7 +152,7 @@ for (const [paper, w, h] of [
       readFileSync(new URL("./screenshots/pins.png", import.meta.url)).toString(
         "base64",
       );
-    for (const mode of [0, 1, 2]) {
+    for (const mode of [0, 1, 2, 3]) {
       const input = hwpx(
         [
           { ...samples[0], image },
@@ -233,4 +233,119 @@ test("시도 합계, 주요국 예시, RTF 표", () => {
     rtfTables([{ name: "A", data: [["{가}", "나"]] }]),
     /\\cellx4700.*\\u-?\d+\?.*\\row/,
   );
+});
+
+import {
+  review,
+  streaks,
+  timing,
+  assignCodes,
+  scoreCheck,
+  profile2028,
+  explanation,
+} from "../modules/review.js";
+import { info } from "../modules/exam.js";
+test("A-02 같은 정답 세 번 이상 연속 · 서술형은 연속 중단", () => {
+  const rows = [1, 1, 1, 1, 2, 2, null, 2, 2, 2].map((answer) => ({
+    ...samples[0],
+    type: answer ? "5지선다" : "서술형",
+    answer,
+  }));
+  assert.deepEqual(streaks(rows), [1, 8]);
+  assert.equal(review(rows)[2][1], "경고");
+});
+test("A-01 총점이 같아도 8·9·8 배점 분포 검사", () => {
+  const rows = Array.from({ length: 25 }, (_, i) => ({
+    points: i < 8 ? 1.5 : i < 17 ? 2 : 2.5,
+  }));
+  assert.deepEqual(scoreCheck(rows, profile2028), {
+    target: 50,
+    total: 50,
+    counts: [8, 9, 8],
+    warn: false,
+  });
+  rows[0].points = rows[24].points = 2;
+  assert.equal(scoreCheck(rows, profile2028).warn, true);
+  assert.equal(scoreCheck(rows.slice(1), { targetPoints: "50" }).warn, true);
+});
+test("A-12 영역 전환과 답안 작성 · 초과 및 여유", () => {
+  const rows = ["경제", "경제", "지리", "통합형"].map((domain) => ({
+    domain,
+    seconds: "555",
+  }));
+  assert.deepEqual(timing(rows), {
+    solve: 2220,
+    changes: 2,
+    write: 180,
+    limit: 2400,
+    total: 2410,
+    spare: -10,
+  });
+  assert.equal(timing(rows, { writingMinutes: "0" }).spare, 170);
+  assert.equal(timing([{ domain: "경제" }, {}, { domain: "지리" }]).changes, 0);
+});
+test("문항 코드 중복·오류 보정과 안정성, 정보표 열 순서", () => {
+  const items = Array.from({ length: 1000 }, (_, i) => ({
+    itemCode: i % 2 ? "AA0001" : "!",
+  }));
+  assignCodes(items);
+  const codes = items.map((q) => q.itemCode);
+  assert.equal(new Set(codes).size, 1000);
+  assert.ok(codes.every((c) => /^[0-9A-Z]{6}$/.test(c)));
+  assert.equal(codes[1], "AA0001");
+  assignCodes(items);
+  assert.deepEqual(
+    info(items)
+      .slice(1)
+      .map((r) => r[9]),
+    codes,
+  );
+  assert.equal(
+    info([])[0].join("|"),
+    "번호|쪽|주영역|주 성취기준|행동 영역|형식|배점|정답|예상 시간(초)|문항 코드",
+  );
+});
+test("보기 조합 순서·부정 발문 강조·시점 및 수동 대조", () => {
+  const row = {
+    ...samples[2],
+    prompt: "옳지 않은 것은?",
+    material: "인구 20%",
+    year: "",
+    source: "",
+    choices: ["ㄱ", "ㄴ", "ㄷ", "ㄱ, ㄴ", "ㄴ ㄱ"],
+  };
+  const result = review([row]);
+  assert.equal(result.length, 13);
+  assert.deepEqual(
+    result.slice(3, 6).map((r) => r[1]),
+    ["경고", "경고", "경고"],
+  );
+  assert.equal(result[9][1], "수동 확인");
+  assert.equal(
+    review([{ ...row, prompt: "옳지 __않은__ 것은?" }])[4][1],
+    "통과",
+  );
+  assert.equal(review([samples[2]])[3][1], "통과");
+});
+test("선지별 해설은 A/B 섞기 후 해당 선지와 함께 이동", () => {
+  const q = {
+    ...samples[0],
+    basis: "근거 확인",
+    recheck: "다시 확인",
+    domain: "경제",
+    seconds: "90",
+  };
+  q.choices.forEach((c, i) => (q["reason" + i] = "근거" + c));
+  for (const {
+    rows: [item],
+  } of variants([q], 123)) {
+    item.choices.forEach((c, i) =>
+      assert.equal(item["reason" + i], "근거" + c),
+    );
+    assert.ok(
+      !explanation(item).includes("근거" + item.choices[+item.answer - 1]),
+    );
+    assert.ok(explanation(item).includes(q.recheck));
+  }
+  assert.equal(imports(itemCSV([q]))[0].basis, q.basis);
 });
