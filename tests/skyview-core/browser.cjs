@@ -23,9 +23,9 @@ const ONLY = process.env.SKYVIEW_ONLY ? new RegExp(process.env.SKYVIEW_ONLY) : n
 (async () => {
   await new Promise(ok => server.listen(0, ok));
   const BASE = `http://localhost:${server.address().port}${PRE}`, APP = 'skyview/';
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
-  let failed = 0, passed = 0;
-  async function open (url, { size = [1280, 800], touch = false, route, expectNoise = false } = {}) {
+  const launch = () => chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])] });
+  let failed = 0, passed = 0; const jobs = [];
+  async function open (browser, url, { size = [1280, 800], touch = false, route, expectNoise = false } = {}) {
     const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, permissions: ['clipboard-read', 'clipboard-write'] });
     const p = await ctx.newPage(); p.noise = []; p.reqs = [];
     p.on('pageerror', e => p.noise.push('오류 ' + e.message));
@@ -47,9 +47,10 @@ const ONLY = process.env.SKYVIEW_ONLY ? new RegExp(process.env.SKYVIEW_ONLY) : n
   const hash = p => p.evaluate(() => decodeURIComponent(location.hash)), name = p => p.textContent('#cardName');
   const korea = p => p.reqs.filter(u => u.includes('/korea-city-skyview/'));
   const shot = (p, n) => SHOTS && p.screenshot({ path: path.join(SHOTS, n + '.png') });
-  async function check (title, f) {
-    if (ONLY && !ONLY.test(title)) return;
-    const pages = []; const o = async (...a) => { const p = await open(...a); pages.push(p); return p; };
+  /* 시험은 적어 두었다가 맨 끝에서 브라우저 두 개로 나눠 돌린다. 시험마다 새 창을 쓰고 브라우저도 따로라 서로 섞이지 않는다 */
+  const check = async (title, f) => { if (!ONLY || ONLY.test(title)) jobs.push([title, f]); };
+  async function run (browser, title, f) {
+    const pages = []; const o = async (...a) => { const p = await open(browser, ...a); pages.push(p); return p; };
     try { await f(o); for (const p of pages) if (p.quiet) assert.deepEqual(p.noise, [], '콘솔'); passed++; console.log('통과', title); }
     catch (e) { failed++; console.log('실패', title, '\n   ', String(e.message).slice(0, 900), pages.flatMap(p => p.noise || []).slice(0, 4).join(' | ')); }
     for (const p of pages) await p.context().close();
@@ -694,6 +695,8 @@ const ONLY = process.env.SKYVIEW_ONLY ? new RegExp(process.env.SKYVIEW_ONLY) : n
       assert.equal(await name(p), n); assert.equal(await p.evaluate(() => location.pathname.includes('/skyview/')), false);
     }
   });
-  await browser.close(); server.close();
-  console.log(`브라우저 시험: 통과 ${passed}, 실패 ${failed}`); process.exit(failed ? 1 : 0);
+  const total = jobs.length;
+  await Promise.all([0, 1].map(async () => { const browser = await launch(); while (jobs.length) await run(browser, ...jobs.shift()); await browser.close(); }));
+  server.close(); assert.equal(passed + failed, total, '돌지 않은 시험');
+  console.log(`브라우저 시험: 통과 ${passed}, 실패 ${failed}`); process.exit(failed || !total ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
