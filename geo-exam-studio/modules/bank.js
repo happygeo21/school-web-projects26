@@ -19,6 +19,7 @@ import {
   opt,
 } from "./core.js";
 const filters = {};
+let pasteText = "";
 export function bank({ state: s, work, save, go, add, toast, restore }) {
   const unique = (k) => [...new Set(s.items.map((q) => q[k]).filter(Boolean))];
   const fields = {
@@ -31,11 +32,11 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
     type: ["문항 유형", types],
     media: ["자료 유형", media],
   };
-  work.innerHTML = `<details class="card"><summary>가져오기 · 내보내기 · 백업</summary>
+  work.innerHTML = `<details class="card"><summary>문항 파일 열기 · 저장 · 백업</summary>
 <p>기출 JSON / CSV 파일을 고르거나 붙여넣으세요. <a href="./data/schema.md">규격 보기</a></p>
 <input type="file" id="file" accept=".json,.csv,.txt"><textarea id="paste" aria-label="문항 붙여넣기"></textarea><p id="parsed"></p>
 <div class="row"><button id="importBtn" disabled>가져오기</button><button id="tc">CSV 예시</button><button id="tj">JSON 예시</button><button id="ec">검색 결과 CSV</button><button id="ej">검색 결과 JSON</button><button id="back">전체 백업</button><label>백업 복원<input type="file" id="restore" accept=".json"></label></div></details>
-<details class="card" id="quick"></details><div class="layout"><aside class="card"><details id="filterBox" ${matchMedia("(min-width:851px)").matches || Object.values(filters).some(Boolean) ? "open" : ""}><summary>상세 필터</summary><div class="row"><button id="reset">초기화</button></div><div class="filters">${Object.entries(
+<details class="card" id="quick"></details><div class="layout"><aside class="card"><details id="filterBox" ${matchMedia("(min-width:851px)").matches || Object.values(filters).some(Boolean) ? "open" : ""}><summary>과목·난이도로 찾기</summary><div class="row"><button id="reset">조건 지우기</button></div><div class="filters">${Object.entries(
     fields,
   )
     .map(
@@ -43,7 +44,8 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
         `<label>${title}<select id="${k}"><option value="">전체</option>${opt(arr, filters[k])}</select></label>`,
     )
     .join("")}</div></details></aside>
-<div><div class="row"><input id="search" type="search" placeholder="발문, 자료, 해설, 출처, 태그 검색" value="${esc(filters.search)}"><button class="primary" id="create">＋ 새 문항</button></div><p id="count"></p><div id="cards"></div></div></div>`;
+<div><div class="row"><input id="search" type="search" placeholder="발문, 자료, 해설, 출처, 태그 검색" value="${esc(filters.search)}"><button class="primary" id="create">＋ 직접 만들기</button></div><p id="count"></p><div id="cards"></div></div></div>`;
+  $("#paste").value = pasteText;
   let list = [],
     batch = [];
   const reset = () => {
@@ -90,7 +92,17 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
       .forEach((el, i) => {
         const q = list[i],
           [put, copy, mod, del] = el.querySelectorAll("button");
-        put.onclick = () => add(q);
+        const markAdded = () => {
+          put.textContent = "✓ 담음 · 시험지 보기";
+          put.onclick = () => go(5);
+          put.title = "담은 문항을 시험지에서 확인합니다";
+        };
+        if (s.set.some((r) => r.id === q.id)) markAdded();
+        else
+          put.onclick = () => {
+            add(q);
+            markAdded();
+          };
         copy.onclick = () =>
           edit({ ...q, itemCode: "", id: "", origin: "내가 만든 문항" });
         mod.onclick = () => edit({ ...q });
@@ -113,9 +125,10 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
       }),
   );
   function preview() {
+    pasteText = $("#paste").value;
     batch = [];
     try {
-      batch = imports($("#paste").value);
+      batch = imports(pasteText);
       $("#parsed").textContent =
         batch.length +
         "문항 · " +
@@ -157,5 +170,6 @@ export function bank({ state: s, work, save, go, add, toast, restore }) {
     $("#" + id + "c").onclick = () => download("items.csv", itemCSV(rows()));
   }
   $("#back").onclick = () => download("geo-backup.json", { ...s, version: 1 });
+  if (pasteText) preview();
   render();
 }
