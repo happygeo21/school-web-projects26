@@ -505,6 +505,35 @@ const [PART, PARTS] = (process.env.SKYVIEW_PART || '1/1').split('/').map(Number)
     assert.equal(await name(p), '🌍 세계 지도', '도시 없이 숨김 상태 유지');
   });
 
+  /* 안내 문구(#toast)는 가려져 있어도 문서에 남으면 정답 단서가 된다. 글자까지 비었는지 본다 */
+  await check('지구본: 지역 배지 안내 문구는 저절로 닫힐 때도, 이름 숨기기로 들어갈 때도 글자까지 지운다', async o => {
+    const toast = p => p.evaluate(() => { const t = document.getElementById('toast'); return { text: t.textContent, hidden: t.hidden }; });
+    const p = await o(APP, { still: true }); await ready(p, 'world');
+    const badge = async () => { await p.locator('#clusters .cl:not([hidden])').first().click(); assert.match((await toast(p)).text, /(유럽|아시아|아프리카|아메리카|오세아니아).* 도시 \d+곳 쪽으로 확대/); };
+    await p.click('#globeBtn'); await globeOn(p); await badge();
+    await p.waitForFunction(() => document.getElementById('toast').hidden, null, { timeout: 10000 });
+    assert.equal((await toast(p)).text, '', '시간이 지나 닫힌 뒤');
+    await p.click('#homeBtn'); await badge(); await p.click('#hideBtn');
+    assert.deepEqual(await toast(p), { text: '', hidden: true }, '이름 숨기기 단추로 들어간 직후');
+    /* 문제를 풀다 끝낸 뒤 배지를 누르고 뒤로 가면 단추 없이도 숨기기로 들어간다 */
+    await p.click('#nextBtn'); await p.click('#homeBtn'); await p.click('#hideBtn'); await badge(); await p.goBack();
+    await p.waitForFunction(() => __skyview.get().q, null, { timeout: 5000 });
+    assert.deepEqual(await toast(p), { text: '', hidden: true }, '뒤로 가기로 들어간 직후');
+  });
+
+  await check('지구본: 측정 중 뒤로 가기로 지구본 주소에 돌아와도 측정과 지구본이 함께 켜지지 않는다', async o => {
+    for (const btn of ['#measureLineBtn', '#measurePolyBtn']) {
+      const p = await o(APP + '#city=paris', { still: true }); await ready(p, 'world');
+      await p.click('#globeBtn'); await globeOn(p); assert.match(await hash(p), /city=paris.*globe=1/);
+      await p.click('#nextBtn'); await p.waitForFunction(() => document.getElementById('cardName').textContent !== '파리', null, { timeout: 5000 });
+      await p.click('#toolsBtn'); await p.click('#tab-measure'); await p.click(btn); await globeOff(p);
+      await p.goBack(); await p.waitForFunction(() => document.getElementById('cardName').textContent === '파리', null, { timeout: 5000 }); await p.waitForTimeout(300);
+      const s = await p.evaluate(() => ({ measuring: document.body.classList.contains('measuring') && !document.getElementById('measureBar').hidden, globe: __skyview.get().globe, cls: document.body.classList.contains('globe-on'), proj: __skyview.map.getProjection().type, pressed: document.getElementById('globeBtn').getAttribute('aria-pressed') }));
+      assert.deepEqual(s, { measuring: true, globe: false, cls: false, proj: 'mercator', pressed: 'false' }, btn); assert.doesNotMatch(await hash(p), /globe=1/);
+      await p.click('#measureStop'); await p.click('#globeBtn'); await globeOn(p);   /* 측정을 끝내면 지구본을 다시 쓸 수 있다 */
+    }
+  });
+
   await check('지구본: 거리·면적 측정과 2014년 위성 비교·두 도시 탐구를 시작하면 평면으로 돌아간다', async o => {
     const p = await o(APP); await ready(p, 'world'); await p.waitForTimeout(250);
     await p.click('#globeBtn'); await globeOn(p); assert.equal(await p.evaluate(() => __skyview.get().globe), true);

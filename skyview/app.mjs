@@ -640,7 +640,7 @@ function applyVeil () {
 }
 function toggleHide () {
   S.q = !S.q; S.step = 0; setSettings(false); setList(false);
-  if (S.q) { S.pinMode = false; $('pinMemo').value = ''; $('pinTag').value = ''; }   /* 숨기기 중에는 핀 메모를 가린다 */
+  if (S.q) { clearToast(); S.pinMode = false; $('pinMemo').value = ''; $('pinTag').value = ''; }   /* 숨기기 중에는 핀 메모와 앞 안내 문구를 가린다 */
   applyVeil(); writeUrl(); renderPin();
   if (S.q) fold(false); if (M().st.id) fly(false);
 }
@@ -1090,12 +1090,13 @@ function open (mode, { req = null, push = false } = {}) {
 /* 주소에 담긴 상태를 옮긴다. 위성 비교를 열어야 하면 밀대값을 돌려준다 */
 function applyRequest (m, req) {
   S.q = !!req.q; S.step = 0; S.prevBase = ''; S.base = req.base || 'sat'; S.view = req.view || '2d';
-  /* 2014년 위성 비교(wb)가 있으면 평면 지도만 쓴다. 지구본 주소와 섞여 와도 평면으로 연다 */
-  S.globe = !!req.globe && req.wb === null; flatView = null;
+  /* 2014년 위성 비교(wb)가 있거나 측정 중이면 평면 지도만 쓴다. 지구본 주소와 섞여 와도 평면으로 연다 */
+  S.globe = !!req.globe && req.wb === null && !measure.isActive(); flatView = null;
   if (S.preset) { S.preset = null; S.presetPrev = null; renderPresetBar(); }
   S.pin = req.pin ? { ...req.pin, memo: req.memo || '', tag: req.tag || '' } : null;
   S.pinMode = false;
   if (S.q) {
+    clearToast();
     m.st.id = req.q.length > 1 ? idFromCode(req.q, S.mode, m.ids()) : ''; m.st.poi = '';
     if (req.badQ) notice('문제 링크가 잘렸거나 잘못됐어요. 링크를 다시 받아 열거나 ▼ 다음을 눌러 주세요.');
     else if (req.q.length > 1 && !m.st.id) notice('문제 링크의 지역을 찾지 못했어요.');
@@ -1134,7 +1135,9 @@ function pickOne (list) {
   list.forEach(c => { const b = el('button', '', (c.sido ? c.sido + ' ' : '') + c.name); b.type = 'button'; b.addEventListener('click', () => { hideNotice(); select(c.code); }); $('notice').insertBefore(b, $('notice').lastChild); });
 }
 let toastT = 0;
-function toast (t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 3600); }
+/* 가리기만 하면 도시·지역 이름이 문서에 남으므로 글자까지 지운다 */
+function clearToast () { clearTimeout(toastT); $('toast').textContent = ''; $('toast').hidden = true; }
+function toast (t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(clearToast, 3600); }
 
 /* ---------------- 설정·단추 ---------------- */
 function koreaSettings () {
