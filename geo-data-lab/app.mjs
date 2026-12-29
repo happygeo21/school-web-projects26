@@ -11,7 +11,7 @@ import {
   distance,
   series,
 } from "./model.mjs";
-import { compact, weather, population, trend, terrain } from "./charts.mjs";
+import { compact, weather, population, trend, terrain, distribution } from "./charts.mjs";
 const $$ = (s) => [...document.querySelectorAll(s)];
 const $ = (s) => document.querySelector(s);
 const names = [
@@ -115,7 +115,7 @@ function render() {
 }
 function climatePage() {
   return panels(
-    `<div id="plot"></div><div id="readout"></div>`,
+    `<div id="plot"></div><div id="readout"></div><div id="dist"></div>`,
     `<div class="row"><h3>기후 프리셋</h3>${button("hide", hidden ? "정답 보기" : "이 지역 가리기", hidden)}</div>
 ${hidden ? "" : choices(Object.keys(climates), Object.keys(climates).indexOf(key), "preset")}
 <div class="split">${choices(["북반구", "남반구"], +south, "hem")}</div>
@@ -191,6 +191,7 @@ function update() {
   if (tab === 0) {
     $("#plot").innerHTML = weather(rows, month);
     $("#readout").innerHTML = explain();
+    $("#dist").innerHTML = distribution(hidden ? null : climate(rows, south).code);
   } else if (tab === 1) {
     const { bars, stats: v } = pyramid(shape, birth, life);
     const previous = $$("#plot .bar");

@@ -87,6 +87,17 @@ export function climate([t, p], south = false) {
     code += high >= 22 ? "a" : t.filter((v) => v >= 10).length >= 4 ? "b" : "c";
   return { low, high, mean, total, threshold, code, s, w, sd, wd, sw, ww, dry };
 }
+/* 판독 기호를 공용 Equal Earth 쾨펜 개략 분포(12갈래)에 이어 준다. 모델에는 없는 갈래(예: H)는 null */
+const ZONE_GROUPS = {
+  Af: "Af", Am: "Af", Aw: "Aw", As: "Aw",
+  BWh: "BWh", BWk: "BWh", BSh: "BS", BSk: "BS",
+  Cs: "Cs", Csa: "Cs", Csb: "Cs", Csc: "Cs",
+  Cwa: "Cwa", Cwb: "Cwa", Cwc: "Cwa", Cw: "Cwa",
+  Cfa: "Cfa", Cfb: "Cfb", Cfc: "Cfb", Cf: "Cfa",
+  Dfb: "Dfb", Df: "Dfb", Dfc: "Dfb", Dw: "Dfb", Ds: "Dfb", Dwa: "Dfb", Dwb: "Dfb", Dwc: "Dfb",
+  ET: "ET", EF: "EF", H: "H",
+};
+export const koppenZone = (code) => ZONE_GROUPS[code] || null;
 export const shapes = [
   ["피라미드형", 39, 57, "최근 출생 규모가 커서 아래쪽이 넓어요."],
   ["종형", 19, 74, "청장년층과 유소년층의 폭이 비슷해요."],

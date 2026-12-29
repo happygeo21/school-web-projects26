@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { chro
 const { ROOT, SUBJECTS, TAPS, subject, states } = require('./load.cjs');
 const only = process.argv.slice(2), SHOTS = process.env.SHOTS, MAP = { 'hjgeo-intro/01-01': { time: 1, at: ['office', 'school', 'room'] } };
 let pass = 0; const fails = [], ok = (v, t) => { if (v) pass++; else { fails.push(t); console.log('  ✕', t); } };
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
 const server = http.createServer((q, s) => fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])), (e, b) => { s.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(q.url.split('?')[0])] || 'text/plain' }); s.end(e ? '' : b); }));
 
 /* 화면 재기 */
