@@ -18,6 +18,7 @@ test('지역 12곳과 계절 구성이 맞다', () => {
   assert.deepEqual(GROUPS.flatMap(g => g[1]).sort(), [...ORDER].sort(), '묶음 단추에 빠지거나 겹친 지역이 없다'); assert.equal(firstSeason('hwasun'), 'summer');
   for (const [id, , s] of all) assert.ok(REGIONS[BASE].seasons[s.vs], `${id} 비교할 화순 계절`);
   for (const id of ORDER) { assert.equal(REGIONS[id].facts.length, 2); assert.ok(REGIONS[id].ask.endsWith('?')); if (seasonIds(id).length < 2) assert.ok(REGIONS[id].noSeason); }
+  for (const id of ORDER) assert.equal(REGIONS[id].check, undefined, `${id}에 [교사 대조 필요] 표시가 남아 있다`);
 });
 test('기온·습도는 24개이고 값이 물리적으로 가능하다', () => {
   for (const [id, k, s] of all) {
@@ -79,7 +80,7 @@ test('현장 자료: 사진 출처와 유튜브 링크 형식', () => {
       assert.ok(p.author && p.alt && p.caption); assert.match(p.license, /^CC (BY|BY-SA) \d\.\d( DE)?$/); assert.match(p.licenseUrl, /^https:\/\/creativecommons\.org\/licenses\//); assert.match(p.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
       assert.ok(statSync(new URL('../' + p.src, import.meta.url)).size > 20000);
     }
-    for (const x of [m.field, m.song]) assert.match(x.url, x.kind === 'direct' ? /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/ : /^https:\/\/www\.youtube\.com\/results\?search_query=.+/);
+    for (const x of [m.field, m.song]) { assert.equal(x.kind, 'direct', `${id} ${x.label}`); assert.match(x.url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/); }
   }
 });
 test('남반구는 계절이 반대이고 북반구와 해의 길이도 반대다', () => {
@@ -99,6 +100,7 @@ test('시간대와 서머타임, 화순과의 시차', () => {
   assert.deepEqual(z('london', 'summer'), [1, true, 8]); assert.deepEqual(z('london', 'winter'), [0, false, 9]); assert.deepEqual(z('sydney', 'summer'), [11, true, -2]); assert.deepEqual(z('sydney', 'winter'), [10, false, -1]);
   assert.deepEqual(z('ulaanbaatar', 'summer'), [8, false, 1]); assert.deepEqual(z('sapporo', 'winter'), [9, false, 0]); assert.deepEqual(z('quito', 'all'), [-5, false, 14]); assert.deepEqual(z('sejong', 'summer'), [-3, false, 12]);
   assert.equal(zone('sydney', 'summer').gap, '화순보다 2시간 빠름'); assert.equal(zone('quito', 'all').label, 'UTC−5'); assert.equal(zone('hwasun', 'summer').gap, '화순과 같음');
+  assert.ok(REGIONS.sejong.note.includes('현지 시각은 UTC−3으로 두었습니다.')); assert.ok(REGIONS.sejong.note.includes('EF') && REGIONS.sejong.note.includes('ET'));
 });
 test('동물 소리: 지역 × 계절 × 시각에 맞게 고른다', () => {
   const names = (id, k, h) => animalsAt(id, k, h * 60).map(a => a.name), has = (id, k, h, list) => assert.deepEqual(names(id, k, h).sort(), [...list].sort(), `${id} ${k} ${h}시`);

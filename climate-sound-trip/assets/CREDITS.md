@@ -16,7 +16,7 @@
 | `london-1.jpg` | 영국 런던 하이드 파크 | WFan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [20191102 Hyde Park 2.jpg](https://commons.wikimedia.org/wiki/File:20191102_Hyde_Park_2.jpg) |
 | `ulaanbaatar-1.jpg` | 몽골 셀렝게 지방(울란바토르 북쪽) | Arabsalam | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [AimagSelenge4.JPG](https://commons.wikimedia.org/wiki/File:AimagSelenge4.JPG) |
 | `sapporo-1.jpg` | 일본 삿포로 홋카이도 대학 | ノボホショコロトソ | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Main Street of Hokkaido University in winter.jpg](https://commons.wikimedia.org/wiki/File:Main_Street_of_Hokkaido_University_in_winter.jpg) |
-| `sejong-1.jpg` | 남극 킹조지섬 | Stefan Brending | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) | [2024 King George Island - by 2eight - 7DS8692.jpg](https://commons.wikimedia.org/wiki/File:2024_King_George_Island_-_by_2eight_-_7DS8692.jpg) |
+| `sejong-1.jpg` | 남극 킹조지섬 | Stefan Brending (2eight) | [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/) | [2024 King George Island - by 2eight - 7DS8692.jpg](https://commons.wikimedia.org/wiki/File:2024_King_George_Island_-_by_2eight_-_7DS8692.jpg) |
 | `sydney-1.jpg` | 오스트레일리아 시드니항 | Jorge Láscar | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Sydney Harbour Bridge and Opera House as seen from an airplane (29102154375).jpg](https://commons.wikimedia.org/wiki/File:Sydney_Harbour_Bridge_and_Opera_House_as_seen_from_an_airplane_\(29102154375\).jpg) |
 | `quito-1.jpg` | 에콰도르 키토 | Arabsalam | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Altstadt Quito Ecuador 871.jpg](https://commons.wikimedia.org/wiki/File:Altstadt_Quito_Ecuador_871.jpg) |
 

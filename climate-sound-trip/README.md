@@ -28,11 +28,11 @@ python3 -m http.server 8000
 
 - 기온·습도·연교차는 **기후 특징이 드러나도록 만든 교육용 예시값**이며 실측 통계가 아닙니다. 평가 문항의 근거 자료로 쓰지 마세요.
 - 해 뜨고 지는 시각, 백야와 극야는 위도·경도·날짜로 계산합니다(대기 굴절은 어림값). 달은 늘 보름달로 그립니다.
-- 쾨펜 구분과 새로 더한 6곳의 예시값·시간대는 화면에 `[교사 대조 필요]`로 표시합니다. 확인을 마치면 `data/regions.mjs`에서 그 지역의 `check`를 지웁니다.
+- 열두 곳의 쾨펜 구분과 예시값·시간대는 모두 대조를 마쳐 `[교사 대조 필요]` 표시가 없습니다. 새 지역을 더할 때는 확인을 마칠 때까지 `data/regions.mjs`의 그 지역에 `check: 1`을 두면 화면에 `[교사 대조 필요]`가 표시됩니다.
 - 남반구(시드니, 세종과학기지)는 1월이 여름입니다. 해가 북쪽 하늘을 지나므로 화면에서도 오른쪽(동)에서 떠 왼쪽(서)으로 집니다.
 - 비교는 두 곳의 **현지 시각을 똑같이 맞춘** 것입니다. 같은 순간의 비교가 아닙니다.
 - 값과 문구는 `data/regions.mjs` 한 곳에서 고칩니다. 고치면 그래프, 일교차, 화순 비교, 퀴즈 정답이 함께 바뀝니다.
-- 사진·SkyView·유튜브 연결은 `data/media.mjs`에서 고칩니다. 처음 6곳의 영상은 바로 열리고(`tube`), 새로 더한 6곳은 재생을 확인하지 못해 검색 결과로 엽니다(`look`). 재생을 확인한 항목은 `look`을 `tube`로 바꿉니다.
+- 사진·SkyView·유튜브 연결은 `data/media.mjs`에서 고칩니다. 열두 곳의 현장 영상과 노래는 모두 유튜브 영상으로 바로 열립니다(`tube`). 영상이 내려가면 그 항목에 `{ kind: 'search' }`를 넣어 검색 결과로 돌립니다.
 
 ## 동물 소리
 
@@ -66,15 +66,6 @@ node climate-sound-trip/tests/browser.cjs
 
 ## 배포
 
-처음 만든 실행 파일 21개가 `scripts/public-files.json`에 있습니다. `main`에 병합하면 GitHub Pages에 자동으로 공개됩니다.
-
-**아래 사진 6장은 아직 목록에 없습니다.** 추가하기 전에는 공개 사이트에서 사진 대신 지형 그림이 나옵니다. 나머지 기능은 그대로 작동합니다.
-
-- `climate-sound-trip/assets/photos/london-1.jpg`
-- `climate-sound-trip/assets/photos/ulaanbaatar-1.jpg`
-- `climate-sound-trip/assets/photos/sapporo-1.jpg`
-- `climate-sound-trip/assets/photos/sejong-1.jpg`
-- `climate-sound-trip/assets/photos/sydney-1.jpg`
-- `climate-sound-trip/assets/photos/quito-1.jpg`
+실행 파일과 사진 27개가 `scripts/public-files.json`에 있습니다. `main`에 병합하면 GitHub Pages에 자동으로 공개됩니다.
 
  앱에 새 파일을 더하면 그 목록에도 추가하세요. README, 테스트, 스크린샷은 공개하지 않습니다.

@@ -328,7 +328,7 @@ export const REGIONS = {
   },
 
   london: {
-    name: '런던', where: '영국', climate: '서안 해양성 기후', code: 'Cfb', check: 1,
+    name: '런던', where: '영국', climate: '서안 해양성 기후', code: 'Cfb',
     lat: 51.51, lng: -.13, utc: 0, annual: 13,
     facts: [
       '편서풍과 북대서양 해류의 영향으로 겨울이 온화하고 여름이 서늘합니다.',
@@ -377,7 +377,7 @@ export const REGIONS = {
   },
 
   ulaanbaatar: {
-    name: '울란바토르', where: '몽골', climate: '스텝 기후', code: 'BS', check: 1,
+    name: '울란바토르', where: '몽골', climate: '스텝 기후', code: 'BS',
     lat: 47.92, lng: 106.92, utc: 8, annual: 40,
     facts: [
       '연 강수량이 250~500mm로 적습니다. 숲 대신 키 작은 풀이 자라는 초원이 펼쳐집니다.',
@@ -423,7 +423,7 @@ export const REGIONS = {
   },
 
   sapporo: {
-    name: '삿포로', where: '일본 홋카이도', climate: '냉대 습윤 기후', code: 'Dfb', check: 1,
+    name: '삿포로', where: '일본 홋카이도', climate: '냉대 습윤 기후', code: 'Dfb',
     lat: 43.06, lng: 141.35, utc: 9, annual: 26,
     facts: [
       '겨울이 길고 추우며 눈이 많이 쌓입니다. 비와 눈이 일 년 내내 고르게 옵니다.',
@@ -471,14 +471,14 @@ export const REGIONS = {
   },
 
   sejong: {
-    name: '세종과학기지', chip: '세종기지', where: '남극 킹조지섬', climate: '빙설 기후', code: 'EF', check: '현지 시각은 UTC−3으로 두었습니다.',
+    name: '세종과학기지', chip: '세종기지', where: '남극 킹조지섬', climate: '빙설 기후', code: 'EF',
     lat: -62.22, lng: -58.79, utc: -3, annual: 8,
     facts: [
       '눈과 얼음이 땅을 덮고 있어 식물이 자라기 매우 어렵습니다. 강한 눈보라(블리자드)가 붑니다.',
       '남반구라 계절이 우리와 반대입니다. 1월이 여름, 7월이 겨울입니다.'
     ],
     ask: '남극은 1월이 여름인데도 왜 얼음이 다 녹지 않을까?',
-    note: '세종과학기지는 빙설 기후(EF)로 분류한 자료가 있지만, 남극 바닷가라 가장 따뜻한 달이 0℃를 조금 넘어 툰드라(ET)로 보기도 합니다. 남극 대륙 안쪽은 훨씬 춥습니다.',
+    note: '세종과학기지는 빙설 기후(EF)로 분류한 자료가 있지만, 남극 바닷가라 가장 따뜻한 달이 0℃를 조금 넘어 툰드라(ET)로 보기도 합니다. 남극 대륙 안쪽은 훨씬 춥습니다. 현지 시각은 UTC−3으로 두었습니다.',
     seasons: {
       summer: {
         label: '여름(1월)', month: 1, day: 15, vs: 'winter',
@@ -520,7 +520,7 @@ export const REGIONS = {
   },
 
   sydney: {
-    name: '시드니', where: '오스트레일리아', climate: '온난 습윤 기후', code: 'Cfa', check: 1,
+    name: '시드니', where: '오스트레일리아', climate: '온난 습윤 기후', code: 'Cfa',
     lat: -33.87, lng: 151.21, utc: 10, annual: 10,
     facts: [
       '비가 일 년 내내 내립니다. 여름은 덥고 습하며 겨울은 온난합니다.',
@@ -570,7 +570,7 @@ export const REGIONS = {
   },
 
   quito: {
-    name: '키토', where: '에콰도르', climate: '고산 기후', code: 'H', check: 1,
+    name: '키토', where: '에콰도르', climate: '고산 기후', code: 'H',
     lat: -.18, lng: -78.47, utc: -5, annual: 1,
     noSeason: '키토는 일 년 내내 기온이 비슷해 계절 단추가 없습니다.',
     facts: [
