@@ -7,12 +7,12 @@
 | 파일 | 단원 | 내용 | 장 수 |
 |---|---|---|---|
 | `index.html` | - | 6차시 입구 메뉴 | - |
-| `hj-31/slides.html` | Ⅲ | 31차시 왜 수도권으로 모일까? [12한탐03-04] | 16 |
-| `hj-32/slides.html` | Ⅳ | 32차시 보전할 국토, 개발할 국토 [12한탐04-01] [12한탐04-02] | 17 |
-| `hj-33/slides.html` | Ⅳ | 33차시 비가 많이 오면 반드시 재해일까? [12한탐04-03] | 16 |
-| `hj-34/slides.html` | Ⅳ | 34차시 전기는 어디에서 오는가? [12한탐04-04] | 16 |
-| `hj-35/slides.html` | Ⅴ | 35차시 가깝고도 먼 국토의 공간 [12한탐05-01] | 16 |
-| `hj-36/slides.html` | Ⅴ | 36차시 경계는 벽인가, 만남의 장소인가? [12한탐05-02] | 18 |
+| `hj-31/slides.html` | Ⅲ | 31차시 왜 수도권으로 모일까? [12한탐03-04] | 18 |
+| `hj-32/slides.html` | Ⅳ | 32차시 보전할 국토, 개발할 국토 [12한탐04-01] [12한탐04-02] | 19 |
+| `hj-33/slides.html` | Ⅳ | 33차시 비가 많이 오면 반드시 재해일까? [12한탐04-03] | 18 |
+| `hj-34/slides.html` | Ⅳ | 34차시 전기는 어디에서 오는가? [12한탐04-04] | 18 |
+| `hj-35/slides.html` | Ⅴ | 35차시 가깝고도 먼 국토의 공간 [12한탐05-01] | 18 |
+| `hj-36/slides.html` | Ⅴ | 36차시 경계는 벽인가, 만남의 장소인가? [12한탐05-02] | 20 |
 
 - 단원: Ⅲ. 국토의 변화와 균형 발전 탐구(31차시), Ⅳ. 환경과 지속가능성 탐구(32\~34차시), Ⅴ. 동아시아 갈등과 공존 탐구(35\~36차시)
 - 시간 흐름: 도입 5분 → 핵심 20분 → 활동 12분 → 정리·확인 8분
@@ -37,7 +37,7 @@
 
 ## 오프라인 원칙
 
-그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림은 모두 파일 안의 SVG 개념 도식입니다. 바깥으로 나가는 것은 아래 안내용 링크뿐이며, 열지 않아도 수업이 됩니다. 화면에 `[가상 자료]`, `[가상 도식]`, `[가상 지명]`으로 적은 것은 수업용으로 지어낸 자료입니다.
+그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림은 파일 안의 SVG 개념 도식이고, 실제 사진도 파일 안에 넣어 인터넷 없이 보입니다. 바깥으로 나가는 것은 아래 안내용 링크뿐이며, 열지 않아도 수업이 됩니다. 화면에 `[가상 자료]`, `[가상 도식]`, `[가상 지명]`으로 적은 것은 수업용으로 지어낸 자료입니다.
 
 ## 도입 앱(선택)
 
@@ -63,6 +63,41 @@
 | 34 | f(x), Electric Shock (2012) | https://www.youtube.com/watch?v=n8I8QGFA1oM | `f(x) Electric Shock` |
 | 35 | 강산에, 라구요 (1992) | https://www.youtube.com/watch?v=Efw6x5EvuJ0 | `강산에 라구요` |
 | 36 | 세븐틴, 손오공 (2023) | https://www.youtube.com/watch?v=-GQg25oP0S4 | `세븐틴 손오공` |
+
+## 실제 사진과 최신 자료(2026-12-29 추가)
+
+각 차시에 `실제 사진` 한 장과 `최신 자료·영상` 한 장을 더했습니다. 작가 이름 뒤에 `(일부)`라고 적은 사진은 둘레를 잘라 실었습니다. 사진은 위키미디어 공용에서 받아 크기를 줄여 파일 안에 넣었고, 작가·라이선스는 사진 아래에도 적었습니다. 정당·시위·국기·분쟁 상징이 나오는 사진은 쓰지 않았습니다.
+
+| 차시 | 사진 | 작가·연도 | 라이선스 |
+|---|---|---|---|
+| 31 | [서울 강남역 · 회사와 가게가 많은 강남역. 열차를 기다리고 있어요](https://commons.wikimedia.org/wiki/File:20260808_2%ED%98%B8%EC%84%A0_%EA%B0%95%EB%82%A8%EC%97%AD_%EB%82%B4%EC%84%A0%EC%88%9C%ED%99%98_%EC%8A%B9%EA%B0%95%EC%9E%A5.jpg) | Striker9498, 2026 | CC0 |
+| 31 | [정부세종청사 · 2012년 과천에서 세종으로 옮긴 농림축산식품부예요](https://commons.wikimedia.org/wiki/File:Government_Complex_Sejong_20190611_06.jpg) | *Youngjin, 2019 | CC BY-SA 3.0 |
+| 32 | [보전 · 전남 순천만. 갈대밭 사이로 나무 길을 냈어요](https://commons.wikimedia.org/wiki/File:Suncheon_Bay_Ecological_Park.jpg) | Jakob Reichmann, 2017 | CC BY-SA 3.0 |
+| 32 | [개발 · 전북 새만금 방조제. 바다를 막아 땅을 만드는 곳이에요](https://commons.wikimedia.org/wiki/File:Saemangeum2018.jpg) | Kimhs5400(블루시티), 2018 | CC BY-SA 4.0 |
+| 33 | [불어난 강 · 서울 한남대교에서 본 한강. 흙탕물이 가득 불어났어요](https://commons.wikimedia.org/wiki/File:Han_River_at_Hannam_bridge_20220814_01.jpg) | Twotwo2019, 2022(일부) | CC BY-SA 4.0 |
+| 33 | [비가 지나간 뒤 · 경기 평택의 세월교. 떠내려온 것을 함께 치워요](https://commons.wikimedia.org/wiki/File:Saewol-gyo_bridge,_Jinwi,_Pyeongtaek_0812_01.jpg) | Twotwo2019, 2022 | CC BY-SA 4.0 |
+| 34 | [원자력 · 전남 영광의 한빛 원전. 바닷물로 열을 식혀요](https://commons.wikimedia.org/wiki/File:Yonggwang_%28now_Hanbit%29_04790184_%288505820561%29.jpg) | IAEA Imagebank, 2013 | CC BY-SA 2.0 |
+| 34 | [태양광 · 충남 태안의 태양광 발전소. 넓은 땅에 판을 깔았어요](https://commons.wikimedia.org/wiki/File:Taean_Solar_Farm_by_Hyosung_Corporation_-_panoramio.jpg) | junilly, 2008 | CC BY 3.0 |
+| 35 | [서쪽 평야 · 서쪽 용강군. 물을 댄 논이 넓게 이어져요](https://commons.wikimedia.org/wiki/File:Ryonggang-gun,_North_Korea2.jpg) | (stephan), 2008 | CC BY-SA 2.0 |
+| 35 | [북쪽 산지 · 묘향산 가는 길. 산 아래에 밭과 집이 있어요](https://commons.wikimedia.org/wiki/File:1085_-_Nordkorea_2015_-_Myohyang_Berge_%2822557027398%29.jpg) | Uwe Brodrecht, 2015(일부) | CC BY-SA 2.0 |
+| 36 | [유럽의 국경 · 바닥의 십자 줄이 국경이에요. B는 벨기에, NL은 네덜란드](https://commons.wikimedia.org/wiki/File:Baarle-Hertog_of_Baarle-Nassau_12.jpg) | Gargarapalvin, 2026 | CC BY-SA 4.0 |
+| 36 | [강원 철원 · 철원의 산과 들. 북쪽으로 더 가면 비무장지대예요](https://commons.wikimedia.org/wiki/File:A_mountain_view_of_cheorwon-gun_sangno-ri.jpg) | Raccoon Dog, 2024(일부) | CC BY 4.0 |
+
+| 차시 | 최신 자료(기준 시점·출처) | 영상 |
+|---|---|---|
+| 31 | [국가데이터처, 2025년 국내인구이동통계 결과(2026.1.29. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156742003) | [‘알짜 기관’ 174곳 지방으로…가족까지 7만 5천 명 짐 싼다](https://www.youtube.com/watch?v=XOeYXjnmHzg) (KBS 뉴스 · 2026.12.23. · 08:57) |
+| 32 | [해양수산부 보도자료(2026.11.11. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788713) | [[Deep] 한국의 갯벌](https://www.youtube.com/watch?v=8HffGY6taig) (KBS 뉴스 · 2021.09.25. · 02:25) |
+| 33 | [행정안전부 보도자료(2026.10.15. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156785302) | [뒤늦게 드러난 ‘침수’ 결정적 원인, 배수구 덮개 다 바꾸는 강릉](https://www.youtube.com/watch?v=ght-nO3FCfo) (KBS 뉴스 · 2026.08.29. · 01:53) |
+| 34 | [온실가스종합정보센터, 2024년 지역 온실가스(2026.12.23. 보도)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795130) | [‘차등 전기요금’ 곧 시행…‘원전도시’ 부산 혜택은?](https://www.youtube.com/watch?v=JS9UifUhSoY) (KBS 뉴스 부산 · 2026.08.05. · 02:11) |
+| 35 | [농촌진흥청 보도자료(2026.12.22. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794854) | [산림복구전투 10년…남북 산림협력 절실](https://www.youtube.com/watch?v=6MDrANWzUyw) (KBS 뉴스 · 2024.10.05. · 10:31) |
+| 36 | [법무부 보도자료(2026.12.9. 배포)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792931) | [철원 평야 수놓는 겨울 진객 두루미…지역 소득 창출까지](https://www.youtube.com/watch?v=KUwC70vbAk4) (KBS 뉴스 · 2023.11.18. · 02:09) |
+
+영상은 공식 채널에 공개되어 있습니다. 날짜는 유튜브 게시일(한국 시각)이고, 날짜와 재생 시간은 2026-12-29에 확인한 값입니다. 학교 인터넷에서는 막힐 수 있으니 수업 전에 한 번 재생해 내용까지 확인해 주세요.
+
+5분이 넘는 영상의 권장 발췌 구간(45분 수업용):
+
+- 31차시(08:57): `00:00~03:36`(3분 36초). 짧게 보려면 `02:04~03:36`(1분 32초). `05:38`부터는 수업과 관계없는 경제 뉴스가 섞여 있어 뺍니다.
+- 35차시(10:31): 처음부터 산림이 황폐해진 까닭까지, 약 `00:00~02:50`. 끝나는 시각은 어림이라 [교사 대조 필요]입니다. 조선중앙TV 화면을 피하려면 탈북민·국립산림과학원 인터뷰가 나오는 곳부터 2분쯤 고릅니다.
 
 ## 출처와 계승
 
