@@ -190,6 +190,23 @@ o.data = example(o);
 // Choropleth and proportional symbols share one area/value table.
 const sheets = new Map();
 const sheetKey = () => o.area + Math.max(1, kinds.indexOf(o.kind));
+// Reserve outer lanes for Korea so dense capital-region labels never cover symbols.
+export function koreaLabels(points) {
+  const offsets = [];
+  for (const side of [-1, 1]) {
+    const lane = points
+      .map(([x, y], i) => ({ x, y, i }))
+      .filter((p) => (p.x < 400 ? -1 : 1) === side)
+      .sort((a, b) => a.y - b.y);
+    let prev = 30;
+    lane.forEach(({ x, y, i }, j) => {
+      const center = clamp(y, prev + 28, 540 - 28 * (lane.length - j - 1));
+      offsets[i] = [400 + side * 260 - x, center - y];
+      prev = center;
+    });
+  }
+  return offsets;
+}
 function draw() {
   const [head, ...rows] = parse(o.data),
     k = kinds.indexOf(o.kind);
@@ -285,15 +302,18 @@ function draw() {
   let art = base(o),
     labels = "";
   if (k === 1) {
-    const used = data.map((d) => [...project(d.region.point), 16, 16]);
-    for (const { region, v } of data.sort((a, b) => b.v - a.v)) {
+    data.sort((a, b) => b.v - a.v);
+    const points = data.map((d) => project(d.region.point));
+    const offsets = o.area === "한국" ? koreaLabels(points) : [];
+    const used = points.map((p) => [...p, 16, 16]);
+    for (const [i, { region, v }] of data.entries()) {
       const pt = project(region.point),
         [x, y] = pt,
         r = 23 * Math.sqrt(v / max),
         h = (60 * v) / max;
       if (v)
         art += `<g fill="#777" fill-opacity=".65" stroke="#111">${o.shape === "원" ? `<circle cx="${x}" cy="${y}" r="${r}"/>` : `<rect x="${x - 6}" y="${y - h}" width="12" height="${h}"/>`}</g>`;
-      labels += label(region.name + " " + v, pt, used);
+      labels += label(region.name + " " + v, pt, used, "직선", i, offsets[i]);
     }
   } else {
     art +=

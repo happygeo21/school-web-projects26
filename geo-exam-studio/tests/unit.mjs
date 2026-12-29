@@ -133,9 +133,12 @@ ids={n.get('id'):n.get('href') for n in manifest.findall('.//{*}item')}
 assert all(path in z.namelist() for path in ids.values())
 page=s.find('.//{*}pagePr')
 assert (page.get('width'),page.get('height'))==tuple(sys.argv[1:3])
-assert s.find('.//{*}colPr').get('colCount')==('2' if int(sys.argv[3])<2 else '1')
+assert s.find('.//{*}colPr').get('colCount')==('2' if int(sys.argv[3])<3 else '1')
 assert [n.get('numType') for n in s.findall('.//{*}autoNum')]==['PAGE','TOTAL_PAGE']
 assert s.find('.//{*}tbl') is not None
+if sys.argv[3]=='2':
+ assert s.find('.//{*}tbl').get('colCnt')=='10'
+ assert '문항 코드' in ''.join(s.itertext())
 if sys.argv[3]=='0':
  assert z.read(ids[s.find('.//{*}img').get('binaryItemIDRef')]).startswith(b'\x89PNG')
  text=''.join(s.itertext())
@@ -348,4 +351,43 @@ test("선지별 해설은 A/B 섞기 후 해당 선지와 함께 이동", () => 
     assert.ok(explanation(item).includes(q.recheck));
   }
   assert.equal(imports(itemCSV([q]))[0].basis, q.basis);
+});
+
+import { koreaLabels } from "../modules/map-studio.js";
+import { tickText } from "../modules/grapher.js";
+test("객관식이 1~2개면 서술형 수와 무관하게 편중 경고 보류", () => {
+  const rows = [samples[1], samples[1]];
+  for (let i = 0; i < 2; i++) {
+    rows.push(samples[0]);
+    assert.deepEqual(summary(rows).bias, []);
+    assert.equal(review(rows)[2][1], "통과");
+  }
+  rows.push(samples[0]);
+  assert.equal(summary(rows).bias.length, 1);
+  assert.equal(review(rows)[2][1], "경고");
+});
+test("소수 눈금의 서로 다른 값 유지와 부동 소수점 꼬리 제거", () => {
+  assert.equal(tickText(0.1 + 0.2), "0.3");
+  assert.equal(tickText(-0), "0");
+  assert.equal(tickText(51764822), "51764822");
+  assert.equal(
+    new Set(Array.from({ length: 6 }, (_, i) => tickText(i * 0.00012))).size,
+    6,
+  );
+});
+test("한국 도형표현도 17개 라벨 분리와 제주 화살촉 여백", () => {
+  const { project } = projection({ area: "한국" });
+  const points = korea.map((r) => project(r.point));
+  const offsets = koreaLabels(points);
+  const centers = points.map(([x, y], i) => [
+    x + offsets[i][0],
+    y + offsets[i][1],
+  ]);
+  centers.forEach(([x, y], i) => {
+    assert.ok(y >= 55 && y <= 545);
+    for (const [u, v] of centers.slice(i + 1))
+      assert.ok(Math.abs(x - u) > 250 || Math.abs(y - v) >= 27.99);
+  });
+  const [, y] = project(korea.find((r) => r.name.startsWith("제주")).point);
+  assert.ok(y + 28 < 537);
 });

@@ -7,7 +7,7 @@ export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // Equidistant cylindrical, standard parallel at the center of the view.
 export function projection({ area, center, zoom = 1 }) {
   const [lon, lat, scale] = {
-    한국: [127.8, 35.93, 87],
+    한국: [127.8, 35.93, 77],
     동아시아: [121, 36.5, 12.4],
     유럽: [15, 53, 13.1],
   }[area] || [center === "태평양" ? 180 : 0, 0, 2.16];

@@ -133,7 +133,7 @@ export function draw(canvas, o) {
     M = (R + L) / 2;
   const label = o.labels === "켜기",
     tick = o.ticks === "안쪽" ? 6 : -6;
-  const round = (x) => String(+x.toFixed(2));
+  const round = tickText;
   function text(
     s,
     x,
@@ -370,15 +370,16 @@ export function draw(canvas, o) {
     const p = B - (i * H) / 5;
     line(L, p, R, p, 1, "#ccc");
     line(L, p, L + tick, p);
-    text(
-      round(low + ((high - low) * i) / 5) + (k === 3 ? "%" : ""),
-      L - 10,
-      p,
-      14,
-      "right",
-      false,
-      90,
-    );
+    if (k !== 0 || Math.abs(p - y(0)) >= 18)
+      text(
+        round(low + ((high - low) * i) / 5) + (k === 3 ? "%" : ""),
+        L - 10,
+        p,
+        14,
+        "right",
+        false,
+        90,
+      );
     if (k === 0) {
       line(R, p, R - tick, p);
       text(round((rain * i) / 5), R + 10, p, 14, "left");
@@ -443,6 +444,11 @@ export function draw(canvas, o) {
       });
     }
   });
+  if (k === 0) {
+    const zero = y(0);
+    line(L - 6, zero, R, zero, 2, "#222", [8, 4]);
+    text("0℃", L - 10, zero, 16, "right", true);
+  }
   if (k === 0 || k === 6)
     for (let j = 0; j < (k === 0 ? 1 : m); j++) {
       a.forEach((r, i) => {
@@ -460,6 +466,12 @@ export function draw(canvas, o) {
         if (label) text(round(r[j]), x(i), y(r[j]) - 13, 13);
       });
     }
+}
+// Retain significant digits on small scales without floating-point tails.
+export function tickText(value) {
+  return String(
+    Math.abs(value) >= 1 ? +value.toFixed(4) : +value.toPrecision(6),
+  );
 }
 export function grapher(app) {
   const o = settings,

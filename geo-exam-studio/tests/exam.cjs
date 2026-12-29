@@ -71,7 +71,7 @@ for doc in docs:
  assert not doc.testzip()
  root=ET.fromstring(doc.read('Contents/section0.xml'))
  assert root.find('.//{*}pagePr').get('width')==sys.argv[3]
- assert root.find('.//{*}colPr').get('colCount')==('1' if ' · 문항정보표' in ''.join(root.itertext()) else '2')
+ assert root.find('.//{*}colPr').get('colCount')=='2'
 `,
           dest,
           String(n),

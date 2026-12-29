@@ -61,7 +61,7 @@ function styles() {
   return (
     xml +
     `<hh:head ${namespaces} version="1.5" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList>
-<hh:fontfaces itemCnt="7">${family}</hh:fontfaces><hh:borderFills itemCnt="2">${border(1, "NONE")}${border(2, "SOLID")}</hh:borderFills><hh:charProperties itemCnt="4">${char(0, 1000)}${char(1, 1050)}${char(2, 850)}${char(3, 1050)}</hh:charProperties>
+<hh:fontfaces itemCnt="7">${family}</hh:fontfaces><hh:borderFills itemCnt="2">${border(1, "NONE")}${border(2, "SOLID")}</hh:borderFills><hh:charProperties itemCnt="5">${char(0, 1000)}${char(1, 1050)}${char(2, 850)}${char(3, 1050)}${char(4, 750)}</hh:charProperties>
 <hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties>
 <hh:paraProperties itemCnt="1"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="0" suppressLineNumbers="0" checked="0"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="1" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hh:margin>${["intent", "left", "right", "prev", "next"].map((k) => `<hc:${k} value="0" unit="HWPUNIT"/>`).join("")}</hh:margin><hh:lineSpacing type="PERCENT" value="145" unit="HWPUNIT"/><hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr></hh:paraProperties>
 <hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles></hh:refList><hh:compatibleDocument targetProgram="HWP201X"><hh:layoutCompatibility/></hh:compatibleDocument><hh:trackchangeConfig flags="0"/></hh:head>`
@@ -201,7 +201,7 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
     form?.landscape === "NARROWLY"
       ? [pageHeight, pageWidth]
       : [pageWidth, pageHeight];
-  const cols = mode >= 2 ? 1 : form?.cols || 2,
+  const cols = mode === 3 ? 1 : form?.cols || 2,
     gap = form?.gap ?? (e.paper === "B4" ? 1420 : 1600),
     total = w - m.left - m.right - m.gutter;
   const width = Math.floor((total - gap * (cols - 1)) / cols) - 150;
@@ -219,7 +219,10 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
       weights.length === n && weights.every((v) => (v / sum) * width > 1000)
         ? weights.map((v) => Math.floor((v / sum) * width))
         : Array(n).fill(cw);
-    const cellMargins = 'left="240" right="240" top="150" bottom="150"';
+    const compact = mode === 2;
+    const cellMargins = compact
+      ? 'left="65" right="65" top="100" bottom="100"'
+      : 'left="240" right="240" top="150" bottom="150"';
     const lines = (v) => String(v ?? "").split(/\r?\n/);
     const heights = matrix.map((row) =>
       Math.max(
@@ -227,15 +230,23 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
         ...row.map(
           (v, j) =>
             450 +
-            1300 *
+            (compact ? 1100 : 1300) *
               lines(v).reduce(
                 (n, line) =>
                   n +
                   Math.max(
                     1,
                     Math.ceil(
-                      (Array.from(line).length * 860) /
-                        Math.max(900, sizes[j] - 480),
+                      Array.from(line).reduce(
+                        (w, ch) =>
+                          w +
+                          (compact
+                            ? ch.charCodeAt(0) < 128
+                              ? 490
+                              : 750
+                            : 860),
+                        0,
+                      ) / Math.max(900, sizes[j] - (compact ? 130 : 480)),
                     ),
                   ),
                 0,
@@ -261,7 +272,7 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
             (_, j) =>
               `<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2">${sub(
                 lines(row[j])
-                  .map((line) => para(line, 2))
+                  .map((line) => para(line, compact ? 4 : 2))
                   .join(""),
               )}<hp:cellAddr colAddr="${j}" rowAddr="${i}"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="${sizes[j]}" height="${heights[i]}"/><hp:cellMargin ${cellMargins}/></hp:tc>`,
           ).join("") +
@@ -306,8 +317,26 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
         )
       : fields;
     content += table(sheet, 1900, form?.cells?.length ? form.widths : [1, 3]);
-  } else if (mode === 1) content += table(answers(rows));
-  else if (mode === 3) {
+  } else if (mode === 1) {
+    const [head, ...records] = answers(rows);
+    // Short numbered keys share a row. Written responses need the full column.
+    const short = records.filter((_, i) => rows[i].type !== "서술형");
+    const written = records.filter((_, i) => rows[i].type === "서술형");
+    for (let i = 0; i < short.length; i += 5) {
+      const group = short.slice(i, i + 5);
+      content += table(
+        head.map((h, j) => [h, ...group.map((r) => r[j])]),
+        1750,
+      );
+    }
+    if (written.length)
+      content += table(
+        [["번호", "서술형 모범 답안"], ...written],
+        1800,
+        [1, 5],
+      );
+    content += para("문항별 해설", 1);
+  } else if (mode === 3) {
     const [head, ...records] = review(rows, e);
     for (let i = 0; i < records.length; i += 6)
       content += table([head, ...records.slice(i, i + 6)], 2100, [21, 14, 65]);
@@ -329,11 +358,11 @@ export function hwpx(rows, options = {}, mode = 0, form = null) {
         row[3] = code;
       }
     }
-    for (let i = 0; i < records.length; i += 8)
+    for (let i = 0; i < records.length; i += 6)
       content += table(
-        [head, ...records.slice(i, i + 8)],
+        [head, ...records.slice(i, i + 6)],
         1900,
-        [6, 5, 10, 18, 12, 11, 7, 8, 12, 11],
+        [6.5, 4.5, 10, 20, 11, 10, 6.5, 7, 11, 13.5],
       );
     if (refs.size)
       content +=

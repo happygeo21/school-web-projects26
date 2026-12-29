@@ -72,9 +72,10 @@ function paint(c, o) {
   } else if (k === "T") {
     c.lineTo(u, v);
     c.lineTo(u + 24, v);
-  } else for (const point of p.slice(1)) c.lineTo(...point);
+  } else if (!"tm".includes(k))
+    for (const point of p.slice(1)) c.lineTo(...point);
   if ("soy".includes(k)) c.fill();
-  c.stroke();
+  if (!"tm".includes(k)) c.stroke();
   if ("tTm".includes(k)) {
     c.fillStyle = "black";
     c.font = font + "px sans-serif";
@@ -98,7 +99,7 @@ export function annotator(app) {
     .join("")}</div>
 ${field("텍스트 / 지시선 내용", "caption", "(가)")}<div class="grid">${field("기호", "stamp", "A", stamps)}${field("글자 크기", "font", "22", "number")}${field("선 굵기", "size", "2", "number")}${field("선", "dash", "실선", ["실선", "점선"])}${field("채우기", "fill", "없음", ["없음", "흰색", "회색", "검정"])}${field("스냅", "snap", "끄기", ["끄기", "10px", "20px"])}</div></aside>
 <div><div class="card row"><button id="blank">흰 배경</button><button id="fromGraph">그래프 배경</button><input type="file" aria-label="배경 이미지" accept="image/png,image/jpeg,image/webp" id="bg"></div>
-<canvas width="1600" height="1200"></canvas><div class="row"><button id="undo">실행 취소</button><button id="redo">다시 실행</button><button id="front">맨 앞</button><button id="back">맨 뒤</button><button id="del">삭제</button><button id="png">PNG 저장</button><button class="primary" id="insert">문항에 삽입</button></div><p>끌어서 그리세요. 꺾은선은 누른 채 꼭짓점마다 잠깐 멈추세요. 선택 후 R은 15° 회전, Delete는 삭제, Ctrl+Z / Y는 취소 / 재실행입니다.</p></div></div>`;
+<canvas width="1600" height="1200"></canvas><div class="row"><button id="undo">실행 취소</button><button id="redo">다시 실행</button><button id="front">맨 앞</button><button id="back">맨 뒤</button><button id="del">삭제</button><button id="png">PNG 저장</button><button class="primary" id="insert">문항에 삽입</button></div><p>끌어서 그리세요. 꺾은선은 누른 채 꼭짓점마다 잠깐 멈추세요. 선택 후 R은 15° 회전, Esc는 선택 해제, Delete는 삭제, Ctrl+Z / Y는 취소 / 재실행입니다.</p></div></div>`;
   const canvas = $("canvas"),
     c = canvas.getContext("2d"),
     image = new Image();
@@ -131,6 +132,7 @@ ${field("텍스트 / 지시선 내용", "caption", "(가)")}<div class="grid">${
   }
   function history(a, b) {
     if (!a.length) return;
+    endDrag();
     b.push(snapshot());
     ({ objects, bg } = a.pop());
     selected = -1;
@@ -152,11 +154,22 @@ ${field("텍스트 / 지시선 내용", "caption", "(가)")}<div class="grid">${
       background(url);
       load();
     });
+  function endDrag() {
+    start = original = null;
+    clearTimeout(pause);
+  }
+  function deselect() {
+    selected = -1;
+    choose("v");
+    if (app.work.contains(document.activeElement))
+      document.activeElement.blur();
+    render();
+  }
   function layer(action) {
     if (!objects[selected]) return;
     remember();
     const [o] = objects.splice(selected, 1);
-    selected = -1;
+    if (action === "del") return deselect();
     if (action === "front") selected = objects.push(o) - 1;
     if (action === "back") {
       objects.unshift(o);
@@ -175,6 +188,7 @@ ${field("텍스트 / 지시선 내용", "caption", "(가)")}<div class="grid">${
       }
       return;
     }
+    endDrag();
     tool = k;
     $("#tools")
       .querySelectorAll("button")
@@ -184,6 +198,7 @@ ${field("텍스트 / 지시선 내용", "caption", "(가)")}<div class="grid">${
     if (e.target.dataset.key) choose(e.target.dataset.key);
   };
   window.onkeydown = (e) => {
+    if (e.key === "Escape") return deselect();
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey) {
@@ -264,7 +279,8 @@ ${field("텍스트 / 지시선 내용", "caption", "(가)")}<div class="grid">${
     if (!start || !e.isPrimary || selected < 0) return;
     const pt = point(e),
       o = objects[selected];
-    if (tool === "v")
+    if ("tm".includes(o.kind) && tool !== "v") o.points = [pt, pt];
+    else if (tool === "v")
       o.points = original.map((p) => p.map((v, i) => v + pt[i] - start[i]));
     else if (tool === "d") o.points.push(pt);
     else {
@@ -279,10 +295,7 @@ ${field("텍스트 / 지시선 내용", "caption", "(가)")}<div class="grid">${
   canvas.onlostpointercapture =
     canvas.onpointercancel =
     canvas.onpointerup =
-      () => {
-        start = null;
-        clearTimeout(pause);
-      };
+      endDrag;
   function png() {
     render(false);
     const url = canvas.toDataURL();

@@ -139,7 +139,9 @@ export function review(rows, e = {}) {
   const runs = streaks(rows);
   add(
     "정답 분포",
-    Math.max(...freq) - Math.min(...freq) > 1 || runs.length,
+    (freq.reduce((sum, n) => sum + n, 0) >= 3 &&
+      Math.max(...freq) - Math.min(...freq) > 1) ||
+      runs.length,
     freq.map((v, i) => "①②③④⑤"[i] + " " + v + "회").join(" · ") +
       " (최대 차이 1회 권장) · 3연속 시작 " +
       locate(runs),

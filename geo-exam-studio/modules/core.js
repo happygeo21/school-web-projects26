@@ -213,7 +213,9 @@ export function summary(rows) {
   return {
     counts,
     total: +rows.reduce((a, q) => a + Number(q.points), 0).toFixed(3),
-    bias: Object.keys(counts).filter((n) => counts[n] / mc.length >= 0.4),
+    bias: Object.keys(counts).filter(
+      (n) => mc.length >= 3 && counts[n] / mc.length >= 0.4,
+    ),
   };
 }
 export function checks(q) {
