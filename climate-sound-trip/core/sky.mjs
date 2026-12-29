@@ -21,7 +21,8 @@ const STOPS = [
 /* 지역 공기의 색: [색, 지평선에 섞는 정도] */
 const AIR = {
   manaus: ['#dfeee6', .35], serengeti: ['#f6dfb0', .3], sahara: ['#f2cf98', .6],
-  santorini: ['#cfeaf8', .15], svalbard: ['#e4eef6', .45], hwasun: ['#dbe9ec', .3]
+  santorini: ['#cfeaf8', .15], svalbard: ['#e4eef6', .45], hwasun: ['#dbe9ec', .3],
+  london: ['#dfe4e6', .5], ulaanbaatar: ['#f0e2bd', .25], sapporo: ['#e0e9f0', .3], sejong: ['#e3ecf3', .5], sydney: ['#d3ecf7', .15], quito: ['#e3ecee', .25]
 };
 
 export function skyColors (id, alt, w) {
@@ -62,7 +63,8 @@ function fit (canvas) {
   const g = canvas.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h];
 }
 
-/* geo: { horizon, ceiling, left, right } — 해와 달이 글자 뒤로 지나가지 않도록 화면이 정해 준다 */
+/* geo: { horizon, ceiling, left, right } — 해와 달이 글자 뒤로 지나가지 않도록 화면이 정해 준다.
+   geo.north: 남반구 중·고위도에서는 해가 북쪽 하늘을 지나므로 북쪽을 바라본 화면이다. 해가 오른쪽(동)에서 떠 왼쪽(서)으로 진다 */
 export function drawBack (canvas, f) {
   const [g, w, h] = fit(canvas), { sky, wx, sun, time, geo, still } = f, hz = geo.horizon;
   const bg = g.createLinearGradient(0, 0, 0, hz);
@@ -80,7 +82,7 @@ export function drawBack (canvas, f) {
   if (wx.aurora > .02) aurora(g, w, hz, wx.aurora * night, still ? 4 : time);
   const spot = (alt, turn) => {
     const span = geo.right - geo.left;
-    return [geo.left + span * turn, hz - (hz - geo.ceiling) * Math.sin(Math.max(-12, alt) * Math.PI / 180) * 1.0];
+    return [geo.left + span * (geo.north ? 1 - turn : turn), hz - (hz - geo.ceiling) * Math.sin(Math.max(-12, alt) * Math.PI / 180) * 1.0];
   };
   /* 뜨는 시각과 지는 시각 사이를 가로지른다. 백야·극야에는 24시간 동안 한 바퀴 돈다 */
   const turn = (m, noon, len) => { const d = ((m - noon + 720 + 1440) % 1440) - 720; return .5 + d / Math.max(len, 1); };
@@ -144,10 +146,10 @@ function aurora (g, w, hz, amount, t) {
 
 /* 지형 앞쪽 캔버스 */
 export function drawFront (canvas, f) {
-  const [g, w, h] = fit(canvas), { wx, time, sky, still, id, geo } = f;
+  const [g, w, h] = fit(canvas), { wx, time, sky, still, geo } = f;
   g.clearRect(0, 0, w, h);
   const t = still ? 1.7 : time, many = Math.min(1, w * h / 700000 + .35);
-  if (id === 'santorini' || id === 'svalbard') glints(g, w, h, geo, sky, wx, t);
+  if (geo.sea) glints(g, w, h, geo, sky, wx, t);
   if (wx.heat > .02) {
     g.lineWidth = 2; g.strokeStyle = `rgba(255,246,222,${.26 * wx.heat})`;
     for (let i = 0; i < 9; i++) {

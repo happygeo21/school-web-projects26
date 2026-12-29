@@ -1,7 +1,7 @@
 /* 지역별 현장 자료: SkyView 주소, 사진(출처·라이선스), 유튜브 링크
    - sky: skyview/core/url.mjs에 정의된 주소 규칙만 쓴다(city, r, mode=world와 pin).
    - tube(): 영상을 바로 연다. 영상이 내려가면 그 항목에 { kind: 'search' }를 넣어 유튜브 검색 결과로 돌린다.
-     video 12개는 2026-12-29에 공개 상태와 채널 이름(oEmbed 200), 재생 가능 상태(별도 독립 검증)를 확인했다.
+     영상 24개 모두 2026-12-29에 공개 상태·채널 이름(oEmbed 200)과 재생 가능 상태(재생 됨, 퍼가기 허용)를 확인했다.
      수업 전에는 교사가 한 번 재생해 본다. 세렝게티 현장 영상의 원제목 철자는 Wildebeast다. */
 const tube = (label, channel, query, video, extra = {}) => { const kind = extra.kind || 'direct'; return { label, channel, video, ...extra, kind, url: kind === 'direct' ? 'https://www.youtube.com/watch?v=' + video : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query) }; };
 const cc = (kind, ver) => ({ license: `CC ${kind.toUpperCase()} ${ver}`, licenseUrl: `https://creativecommons.org/licenses/${kind}/${ver}/` });
@@ -66,5 +66,59 @@ export const MEDIA = {
     field: tube('화순 11경', '화순군청', '화순군청 화순군 대표 관광지 화순11경', '9M_yaeedIGo'),
     song: tube('거북이, 사계', 'MBCkpop', '거북이 사계 음악캠프 20020810 MBCkpop', 'BN7AcBRiOHc',
       { why: '봄부터 겨울까지 한 해를 노래합니다. 사계절이 뚜렷한 우리 기후와, 쉬지 못한 노동자의 마음을 함께 듣습니다.' })
+  },
+  london: {
+    sky: '../skyview/#city=london', skyNote: '템스강과 시내 공원이 보입니다.',
+    photos: [
+      photo('london-1', 960, 540, '11월 초의 하이드 파크. 길은 젖어 있고 잔디는 푸릅니다.', '비에 젖은 산책로 양쪽으로 푸른 잔디와 노랗게 물든 큰 나무가 늘어선 공원 사진', 'WFan', cc('by-sa', '4.0'), '20191102_Hyde_Park_2.jpg')
+    ],
+    field: tube('템스강 남쪽 강변 걷기', "Rick Steves' Europe", "Rick Steves' Europe London England South Bank", 'HrutYNbElOk'),
+    song: tube('폴킴, 비', '뉴런뮤직', '폴킴 비 뉴런뮤직 MV', 'Q0sGc0WUago',
+      { why: '빗소리에 그리운 사람을 떠올리는 노래입니다. 비가 잦은 도시의 하루와 이어 봅니다.' })
+  },
+  ulaanbaatar: {
+    sky: '../skyview/#city=ulaanbaatar', skyNote: '도시와 둘레의 초원이 보입니다.',
+    photos: [
+      photo('ulaanbaatar-1', 960, 720, '울란바토르 북쪽 셀렝게 지방의 7월 초원. 나무가 거의 없습니다.', '낮은 언덕이 겹겹이 이어지는 초록 풀밭 위로 뭉게구름이 뜬 사진', 'Arabsalam', cc('by-sa', '4.0'), 'AimagSelenge4.JPG')
+    ],
+    field: tube('몽골의 유목 생활', 'National Geographic', 'National Geographic Mongolia nomads', 'Q_ME77BeKGE'),
+    song: tube('김동률, 출발', '뮤직팜', '김동률 출발 뮤직팜 Music Farm', '6TZ_GLJlD84',
+      { why: '낯선 길을 걸어 떠나는 노래입니다. 풀을 따라 옮겨 다니는 유목민의 길을 떠올려 봅니다.' })
+  },
+  sapporo: {
+    sky: '../skyview/#city=sapporo', skyNote: '시내와 서쪽 산지가 보입니다.',
+    photos: [
+      photo('sapporo-1', 960, 720, '2월의 홋카이도 대학. 눈이 두껍게 쌓여 있습니다.', '잎이 진 큰 나무들 사이로 하얀 눈이 두껍게 덮인 교정 사진', 'ノボホショコロトソ', cc('by', '4.0'), 'Main_Street_of_Hokkaido_University_in_winter.jpg')
+    ],
+    field: tube('삿포로 눈 축제', '札幌市公式チャンネル', '札幌市公式チャンネル さっぽろ雪まつり', '7N3hvxT7HGo'),
+    song: tube('정승환, 눈사람', '안테나', '정승환 눈사람 안테나 MV', '5U_rbLPhY9U',
+      { why: '봄이 오면 녹을 눈사람의 마음을 담은 노래입니다. 눈이 오래 남는 도시의 겨울과 이어 봅니다.' })
+  },
+  sejong: {
+    sky: '../skyview/#city=kingsejong', skyNote: '킹조지섬의 기지 위치로 열립니다.',
+    photos: [
+      photo('sejong-1', 960, 640, '세종과학기지가 있는 킹조지섬의 11월 바닷가. 이곳은 봄인데도 눈이 덮여 있습니다.', '눈 덮인 비탈과 검은 바위 너머로 안개 낀 바다가 보이는 남극 섬 사진', 'Stefan Brending (2eight)', { license: 'CC BY-SA 3.0 DE', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/de/' }, '2024_King_George_Island_-_by_2eight_-_7DS8692.jpg')
+    ],
+    field: tube('세종과학기지의 하루', '극지연구소', '극지연구소 남극 세종과학기지 브이로그', 'IAGi0C_dFPQ'),
+    song: tube('윤하, 오르트구름', 'YOUNHA OFFICIAL', '윤하 오르트구름 YOUNHA OFFICIAL', 'TqFLIZG_aXA',
+      { why: '끝을 알 수 없는 곳으로 나아가는 탐사의 노래입니다. 남극에서 한 해를 보내는 대원들을 떠올려 봅니다.' })
+  },
+  sydney: {
+    sky: '../skyview/#city=sydney', skyNote: '시드니항과 태평양 해안이 보입니다.',
+    photos: [
+      photo('sydney-1', 960, 641, '하늘에서 본 시드니항. 바닷가 숲이 일 년 내내 푸릅니다.', '큰 아치 다리와 흰 지붕의 오페라 하우스가 있는 항구를 하늘에서 찍은 사진', 'Jorge Láscar', cc('by', '2.0'), 'Sydney_Harbour_Bridge_and_Opera_House_as_seen_from_an_airplane_(29102154375).jpg')
+    ],
+    field: tube('하늘과 바다에서 본 시드니', 'Australia', 'Australia Tourism Australia Sydney', 'Mm1tqnY-bn4'),
+    song: tube('볼빨간사춘기, 여행', '1theK', '볼빨간사춘기 여행 1theK MV', 'xRbPAVnqtcs',
+      { why: '훌쩍 떠나는 마음을 노래합니다. 1월에 떠나면 여름을 만나는 까닭을 물어봅니다.' })
+  },
+  quito: {
+    sky: '../skyview/#city=quito', skyNote: '안데스 산지 사이의 고원 도시가 보입니다.',
+    photos: [
+      photo('quito-1', 960, 720, '6월의 키토. 고원의 비탈까지 집이 빼곡합니다.', '구름 낀 하늘 아래 산비탈을 따라 집들이 층층이 들어선 도시 사진', 'Arabsalam', cc('by-sa', '4.0'), 'Altstadt_Quito_Ecuador_871.jpg')
+    ],
+    field: tube('하늘에서 본 키토', 'Quito Turismo', 'Quito Turismo Quito Ecuador', 'sJWpCPughvs'),
+    song: tube('버스커 버스커, 벚꽃 엔딩', 'STONE MUSIC', '버스커 버스커 벚꽃 엔딩 Stone Music', 'tXV7dfvSefo',
+      { why: '짧은 봄을 노래합니다. 일 년 내내 봄 같은 도시에도 봄노래가 있을지 물어봅니다.' })
   }
 };

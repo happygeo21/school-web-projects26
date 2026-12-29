@@ -1,5 +1,5 @@
-/* 화면과 무관한 계산: 시각별 값, 해의 고도, 화순 비교, 퀴즈 */
-import { REGIONS, ORDER, BASE } from '../data/regions.mjs';
+/* 화면과 무관한 계산: 시각별 값, 해의 고도, 시차, 화순 비교, 동물 소리 고르기, 퀴즈 */
+import { REGIONS, ORDER, BASE, GROUPS, ZONES, CALLS } from '../data/regions.mjs';
 
 const rad = Math.PI / 180;
 export const DAY = 1440;
@@ -26,7 +26,9 @@ export function level (keys, minute) {
 }
 
 export const seasonIds = id => Object.keys(REGIONS[id].seasons);
-export const seasonOf = (id, season) => REGIONS[id].seasons[season] || REGIONS[id].seasons[seasonIds(id)[0]];
+/* 처음 보여 줄 계절 */
+export const firstSeason = id => REGIONS[id].first || seasonIds(id)[0];
+export const seasonOf = (id, season) => REGIONS[id].seasons[season] || REGIONS[id].seasons[firstSeason(id)];
 
 /* 화면에 쓰는 값은 모두 반올림한 정수다. 차이도 반올림한 값끼리 빼서 눈으로 검산할 수 있다 */
 export function now (id, season, minute) {
@@ -60,8 +62,32 @@ export function solar (region, season, minute) {
   return { alt, moon, noon: wrap(noon), rise: wrap(noon - half), set: wrap(noon + half), dayLength: half * 2, polar: half === 0 ? 'night' : half === DAY / 2 ? 'day' : '' };
 }
 
+/* 표준시와 서머타임, 화순과의 시차(시간) */
+export function zone (id, season) {
+  const r = REGIONS[id], utc = r.utc + (seasonOf(id, season).dst ? 1 : 0), late = REGIONS[BASE].utc - utc, sign = n => (n < 0 ? '−' : '+') + Math.abs(n);
+  return { utc, late, dst: !!seasonOf(id, season).dst, label: 'UTC' + (utc ? sign(utc) : '±0'), gap: late ? `화순보다 ${Math.abs(late)}시간 ${late > 0 ? '늦음' : '빠름'}` : '화순과 같음' };
+}
+const angle = (v, plus, minus) => `${v < 0 ? minus : plus} ${Math.abs(v).toFixed(1)}°`;
+export const position = r => `${angle(r.lat, '북위', '남위')}, ${angle(r.lng, '동경', '서경')}`;
+
 export const WEATHER = ['cloud', 'rain', 'snow', 'sand', 'fog', 'heat', 'wind', 'thunder', 'sea', 'bugs', 'aurora'];
 export const weather = (s, minute) => Object.fromEntries(WEATHER.map(k => [k, level(s[k], minute)]));
+
+/* ---- 동물 소리: 지역·계절·시각과 날씨에 맞는 것만 남긴다 ---- */
+const RAIN_LOVERS = ['frog', 'ice'];
+export function animalsAt (id, season, minute) {
+  const s = seasonOf(id, season), alt = solar(REGIONS[id], s, minute).alt, wx = weather(s, minute);
+  const when = { day: alt > -1, night: alt < -4, any: true }, rough = wx.rain > .4 || wx.snow > .55 || wx.wind > .9;
+  return s.wild.filter(([call, time]) => when[time] && (!rough || RAIN_LOVERS.includes(call))).map(([call, , name, weight]) => ({ call, name, weight, icon: CALLS[call] }));
+}
+export function pickAnimal (list, random = Math.random) {
+  let n = random() * list.reduce((sum, a) => sum + a.weight, 0);
+  for (const a of list) if ((n -= a.weight) < 0) return a;
+  return list[list.length - 1] || null;
+}
+/* 다음 소리까지 쉬는 시간(밀리초) */
+export const OFTEN = { calm: ['조용함', 13000, 21000], normal: ['보통', 5000, 9000] };
+export const pause = (often, random = Math.random) => OFTEN[often][1] + (OFTEN[often][2] - OFTEN[often][1]) * random();
 
 /* ---- 미니 퀴즈 3문항: 정답은 예시 데이터에서 계산한다 ---- */
 function pick (rows, count) { return rows.slice(0, count); }
@@ -100,4 +126,4 @@ export function makeQuiz (minute, seasons, random = Math.random) {
     }
   ];
 }
-export { REGIONS, ORDER, BASE };
+export { REGIONS, ORDER, BASE, GROUPS, ZONES, CALLS };
