@@ -94,14 +94,14 @@
 
 | 차시 | 최신 자료(기준 시점·출처) | 영상 |
 |---|---|---|
-| 07 | [문화체육관광부, 국가관광전략회의(2026.12.7. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792622) | [“그만 좀 놀러오세요” 관광객 등쌀에 통금까지](https://www.youtube.com/watch?v=OVUsSu-LokY) (KBS 뉴스 · 2025.03.20. · 길이 [미확인]) |
-| 08 | [국가데이터처, 한국의 사회동향 2026(2026.12.24. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795335) | [‘KTX 이음’ 운행 추가…더 가까워진 강원 동해안](https://www.youtube.com/watch?v=xI_qq4S6WzE) (KBS강원 · 2025.12.30. · 길이 [미확인]) |
-| 09 | [국토교통부 보도자료(2026.11.27. 보도)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791099) | [시내버스 개선 시도 잇따라…이번엔 ‘수요응답형’](https://www.youtube.com/watch?v=STiR337ab6A) (KBS 뉴스 · 2025.08.14. · 길이 [미확인]) |
-| 28 | [국가데이터처, 2025년 출생·사망통계(잠정)(2026.2.25. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156745900) | [만 원짜리 집에 외국인 마을 유치까지…지방 소멸 위기 대응하는 ‘인구 유입’ 전략](https://www.youtube.com/watch?v=n7PI41Ila1s) (KBS 뉴스 · 2025.12.23. · 길이 [미확인]) |
-| 29 | [국가데이터처, 2025년 농가 및 어가경제조사 결과(2026.5.22. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156763193) | [쌀 이어 콩 재고도 급증…‘정부도 농민도 걱정’](https://www.youtube.com/watch?v=Fev9XUeV9OI) (KBS 뉴스 · 2025.12.17. · 길이 [미확인]) |
-| 30 | [국가데이터처, 2025년 12월 및 연간 고용동향(2026.1.14. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156739551) | [조선 호황인데 지역경기는 침체…해결책 엇갈린 주장](https://www.youtube.com/watch?v=NM8ZgcexvXA) (KBS뉴스 경남 · 2025.12.18. · 길이 [미확인]) |
+| 07 | [문화체육관광부, 국가관광전략회의(2026.12.7. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792622) | [“그만 좀 놀러오세요” 관광객 등쌀에 통금까지](https://www.youtube.com/watch?v=OVUsSu-LokY) (KBS 뉴스 · 2025.03.20. · 02:54) |
+| 08 | [국가데이터처, 한국의 사회동향 2026(2026.12.24. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795335) | [‘KTX 이음’ 운행 추가…더 가까워진 강원 동해안](https://www.youtube.com/watch?v=xI_qq4S6WzE) (KBS강원 · 2025.12.30. · 02:11) |
+| 09 | [국토교통부 보도자료(2026.11.27. 보도)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791099) | [시내버스 개선 시도 잇따라…이번엔 ‘수요응답형’](https://www.youtube.com/watch?v=STiR337ab6A) (KBS 뉴스 · 2025.08.14. · 02:08) |
+| 28 | [국가데이터처, 2025년 출생·사망통계(잠정)(2026.2.25. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156745900) | [만 원짜리 집에 외국인 마을 유치까지…지방 소멸 위기 대응하는 ‘인구 유입’ 전략](https://www.youtube.com/watch?v=n7PI41Ila1s) (KBS 뉴스 · 2025.12.23. · 02:53) |
+| 29 | [국가데이터처, 2025년 농가 및 어가경제조사 결과(2026.5.22. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156763193) | [쌀 이어 콩 재고도 급증…‘정부도 농민도 걱정’](https://www.youtube.com/watch?v=Fev9XUeV9OI) (KBS 뉴스 · 2025.12.17. · 02:19) |
+| 30 | [국가데이터처, 2025년 12월 및 연간 고용동향(2026.1.14. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156739551) | [조선 호황인데 지역경기는 침체…해결책 엇갈린 주장](https://www.youtube.com/watch?v=NM8ZgcexvXA) (KBS뉴스 경남 · 2025.12.18. · 02:07) |
 
-영상은 공식 채널에 공개된 것까지 확인했습니다. 실제 재생과 재생 시간은 `[미확인]`이라, 수업 전에 학교 인터넷에서 한 번 재생해 내용까지 확인해 주세요.
+영상은 공식 채널에 공개되어 있습니다. 날짜는 유튜브 게시일(한국 시각)이고, 날짜와 재생 시간은 2026-12-29에 확인한 값입니다. 학교 인터넷에서는 막힐 수 있으니 수업 전에 한 번 재생해 내용까지 확인해 주세요.
 
 ## 출처와 계승
 

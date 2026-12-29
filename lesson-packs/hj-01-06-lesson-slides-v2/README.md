@@ -81,14 +81,17 @@
 
 | 차시 | 최신 자료(기준 시점·출처) | 영상 |
 |---|---|---|
-| 01 | [해양경찰청 보도자료(2026.4.29. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156759065) | [조개 캐다 차오른 물에 고립…갯벌 사고 ‘주의’](https://www.youtube.com/watch?v=3AKdf-8SG6o) (KBS 뉴스 · 2024.05.08. · 길이 [미확인]) |
-| 02 | [질병관리청 보도자료(2026.10.12. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784839) | [‘한여름 불볕도 못 피해’…그늘도 없는 버스 승강장](https://www.youtube.com/watch?v=MSO1SP5GuJA) (KBS뉴스 전북 · 2024.07.28. · 길이 [미확인]) |
-| 03 | [행정안전부·국가데이터처, 2026년 3/4분기 생활인구 산정 결과(2026.12.29. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795757) | [인구 감소 89개 지자체에 ‘생활인구 등록제’ 도입](https://www.youtube.com/watch?v=cb6BI1iQw2s) (KBS 뉴스 · 2025.08.25. · 길이 [미확인]) |
-| 04 | [국가데이터처, 2026 고령자 통계(2026.10.1. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156783937) | [고령화 속도 전국 1위 울산…일자리 지형도 급변](https://www.youtube.com/watch?v=XXZuTV7_9hc) (KBS 뉴스 · 2026.12.06. · 길이 [미확인]) |
-| 05 | [국가데이터처, 2025년 어업생산동향조사 결과(잠정)(2026.2.27. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156746530) | [노르웨이산 고등어도 1만 원 훌쩍…왜 한국만 비쌀까](https://www.youtube.com/watch?v=ohV7AswWgPo) (KBS 뉴스 · 2026.01.05. · 길이 [미확인]) |
-| 06 | [온실가스종합정보센터, 2025년 온실가스 잠정배출량(2026.9.20. 보도)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782809) | [“지갑을 안 열 수가 없어요” 난리났다는 동네 마트](https://www.youtube.com/watch?v=oKdZJ0fLcZM) (KBS 뉴스 · 2024.01.04. · 길이 [미확인]) |
+| 01 | [해양경찰청 보도자료(2026.4.29. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156759065) | [조개 캐다 차오른 물에 고립…갯벌 사고 ‘주의’](https://www.youtube.com/watch?v=3AKdf-8SG6o) (KBS 뉴스 · 2024.05.08. · 03:47) |
+| 02 | [질병관리청 보도자료(2026.10.12. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784839) | [‘한여름 불볕도 못 피해’…그늘도 없는 버스 승강장](https://www.youtube.com/watch?v=MSO1SP5GuJA) (KBS뉴스 전북 · 2024.07.28. · 01:59) |
+| 03 | [행정안전부·국가데이터처, 2026년 3/4분기 생활인구 산정 결과(2026.12.29. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795757) | [인구 감소 89개 지자체에 ‘생활인구 등록제’ 도입](https://www.youtube.com/watch?v=cb6BI1iQw2s) (KBS 뉴스 · 2025.08.25. · 02:11) |
+| 04 | [국가데이터처, 2026 고령자 통계(2026.10.1. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156783937) | [고령화 속도 전국 1위 울산…일자리 지형도 급변](https://www.youtube.com/watch?v=XXZuTV7_9hc) (KBS 뉴스 · 2026.12.07. · 02:08 · 방송일 2026.12.06.) |
+| 05 | [국가데이터처, 2025년 어업생산동향조사 결과(잠정)(2026.2.27. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156746530) | [노르웨이산 고등어도 1만 원 훌쩍…왜 한국만 비쌀까](https://www.youtube.com/watch?v=ohV7AswWgPo) (KBS 뉴스 · 2026.01.05. · 01:31) |
+| 06 | [온실가스종합정보센터, 2025년 온실가스 잠정배출량(2026.9.20. 보도)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782809) | [“지갑을 안 열 수가 없어요” 난리났다는 동네 마트](https://www.youtube.com/watch?v=oKdZJ0fLcZM) (KBS 뉴스 · 2024.01.04. · 02:08) |
 
-영상은 공식 채널에 공개된 것까지 확인했습니다. 실제 재생과 재생 시간은 `[미확인]`이라, 수업 전에 학교 인터넷에서 한 번 재생해 내용까지 확인해 주세요.
+영상은 공식 채널에 공개되어 있습니다. 날짜는 유튜브 게시일(한국 시각)이고, 날짜와 재생 시간은 2026-12-29에 확인한 값입니다. 학교 인터넷에서는 막힐 수 있으니 수업 전에 한 번 재생해 내용까지 확인해 주세요.
+
+- 04차시 영상: 제목에 적힌 방송일(2026.12.06.)과 유튜브 게시일(2026.12.07.)이 하루 다릅니다.
+- 05차시 식판 사진(`Food tray 3.jpg`, 국립국어원, CC BY-SA 2.0 KR): 위키미디어 공용의 라이선스 검토(`LicenseReview`)를 아직 기다리는 상태입니다(2026-12-29 확인).
 
 ## 출처와 계승
 

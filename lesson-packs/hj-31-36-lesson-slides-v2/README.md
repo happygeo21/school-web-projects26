@@ -85,14 +85,19 @@
 
 | 차시 | 최신 자료(기준 시점·출처) | 영상 |
 |---|---|---|
-| 31 | [국가데이터처, 2025년 국내인구이동통계 결과(2026.1.29. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156742003) | [‘알짜 기관’ 174곳 지방으로…가족까지 7만 5천 명 짐 싼다](https://www.youtube.com/watch?v=XOeYXjnmHzg) (KBS 뉴스 · 2026.12.23. · 길이 [미확인]) |
-| 32 | [해양수산부 보도자료(2026.11.11. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788713) | [[Deep] 한국의 갯벌](https://www.youtube.com/watch?v=8HffGY6taig) (KBS 뉴스 · 2021.09.25. · 길이 [미확인]) |
-| 33 | [행정안전부 보도자료(2026.10.15. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156785302) | [뒤늦게 드러난 ‘침수’ 결정적 원인, 배수구 덮개 다 바꾸는 강릉](https://www.youtube.com/watch?v=ght-nO3FCfo) (KBS 뉴스 · 2026.08.29. · 길이 [미확인]) |
-| 34 | [온실가스종합정보센터, 2024년 지역 온실가스(2026.12.23. 보도)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795130) | [‘차등 전기요금’ 곧 시행…‘원전도시’ 부산 혜택은?](https://www.youtube.com/watch?v=JS9UifUhSoY) (KBS 뉴스 부산 · 2026.08.05. · 길이 [미확인]) |
-| 35 | [농촌진흥청 보도자료(2026.12.22. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794854) | [산림복구전투 10년…남북 산림협력 절실](https://www.youtube.com/watch?v=6MDrANWzUyw) (KBS 뉴스 · 2024.10.05. · 길이 [미확인]) |
-| 36 | [법무부 보도자료(2026.12.9. 배포)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792931) | [철원 평야 수놓는 겨울 진객 두루미…지역 소득 창출까지](https://www.youtube.com/watch?v=KUwC70vbAk4) (KBS 뉴스 · 2023.11.18. · 길이 [미확인]) |
+| 31 | [국가데이터처, 2025년 국내인구이동통계 결과(2026.1.29. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156742003) | [‘알짜 기관’ 174곳 지방으로…가족까지 7만 5천 명 짐 싼다](https://www.youtube.com/watch?v=XOeYXjnmHzg) (KBS 뉴스 · 2026.12.23. · 08:57) |
+| 32 | [해양수산부 보도자료(2026.11.11. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788713) | [[Deep] 한국의 갯벌](https://www.youtube.com/watch?v=8HffGY6taig) (KBS 뉴스 · 2021.09.25. · 02:25) |
+| 33 | [행정안전부 보도자료(2026.10.15. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156785302) | [뒤늦게 드러난 ‘침수’ 결정적 원인, 배수구 덮개 다 바꾸는 강릉](https://www.youtube.com/watch?v=ght-nO3FCfo) (KBS 뉴스 · 2026.08.29. · 01:53) |
+| 34 | [온실가스종합정보센터, 2024년 지역 온실가스(2026.12.23. 보도)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795130) | [‘차등 전기요금’ 곧 시행…‘원전도시’ 부산 혜택은?](https://www.youtube.com/watch?v=JS9UifUhSoY) (KBS 뉴스 부산 · 2026.08.05. · 02:11) |
+| 35 | [농촌진흥청 보도자료(2026.12.22. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794854) | [산림복구전투 10년…남북 산림협력 절실](https://www.youtube.com/watch?v=6MDrANWzUyw) (KBS 뉴스 · 2024.10.05. · 10:31) |
+| 36 | [법무부 보도자료(2026.12.9. 배포)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792931) | [철원 평야 수놓는 겨울 진객 두루미…지역 소득 창출까지](https://www.youtube.com/watch?v=KUwC70vbAk4) (KBS 뉴스 · 2023.11.18. · 02:09) |
 
-영상은 공식 채널에 공개된 것까지 확인했습니다. 실제 재생과 재생 시간은 `[미확인]`이라, 수업 전에 학교 인터넷에서 한 번 재생해 내용까지 확인해 주세요.
+영상은 공식 채널에 공개되어 있습니다. 날짜는 유튜브 게시일(한국 시각)이고, 날짜와 재생 시간은 2026-12-29에 확인한 값입니다. 학교 인터넷에서는 막힐 수 있으니 수업 전에 한 번 재생해 내용까지 확인해 주세요.
+
+5분이 넘는 영상의 권장 발췌 구간(45분 수업용):
+
+- 31차시(08:57): `00:00~03:36`(3분 36초). 짧게 보려면 `02:04~03:36`(1분 32초). `05:38`부터는 수업과 관계없는 경제 뉴스가 섞여 있어 뺍니다.
+- 35차시(10:31): 처음부터 산림이 황폐해진 까닭까지, 약 `00:00~02:50`. 끝나는 시각은 어림이라 [교사 대조 필요]입니다. 조선중앙TV 화면을 피하려면 탈북민·국립산림과학원 인터뷰가 나오는 곳부터 2분쯤 고릅니다.
 
 ## 출처와 계승
 
