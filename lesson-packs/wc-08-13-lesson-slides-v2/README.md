@@ -7,11 +7,11 @@
 | 파일 | 내용 | 장 수 |
 |---|---|---|
 | `index.html` | 6차시 입구 메뉴 | - |
-| `wc-08/slides.html` | 08차시 위성사진으로 읽는 세계 도시 [12세지01-03] | 17 |
-| `wc-09/slides.html` | 09차시 지도로 문제를 해결하는 세계시민 [12세지01-03] | 17 |
-| `wc-10/slides.html` | 10차시 기후를 만드는 다섯 가지 요인 [12세지02-01] | 18 |
-| `wc-11/slides.html` | 11차시 열대 기후의 다양성 [12세지02-01] | 17 |
-| `wc-12/slides.html` | 12차시 온대 기후, 같은 온대 다른 생활 [12세지02-01] | 17 |
+| `wc-08/slides.html` | 08차시 위성사진으로 읽는 세계 도시 [12세지01-03] | 19 |
+| `wc-09/slides.html` | 09차시 지도로 문제를 해결하는 세계시민 [12세지01-03] | 19 |
+| `wc-10/slides.html` | 10차시 기후를 만드는 다섯 가지 요인 [12세지02-01] | 20 |
+| `wc-11/slides.html` | 11차시 열대 기후의 다양성 [12세지02-01] | 19 |
+| `wc-12/slides.html` | 12차시 온대 기후, 같은 온대 다른 생활 [12세지02-01] | 19 |
 | `wc-13/slides.html` | 13차시 건조·냉대·한대·고산의 적응 [12세지02-01] | 18 |
 
 08·09차시는 Ⅰ단원, 10~13차시는 Ⅱ단원입니다. 각 차시는 도입 5분, 핵심 20분, 활동 12분, 정리·확인 8분 순서입니다.
@@ -35,7 +35,7 @@
 
 ## 오프라인 원칙
 
-그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림과 지도는 모두 파일 안의 SVG입니다.
+그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림과 지도는 파일 안의 SVG이고, 실제 사진(08~12차시)도 파일 안에 넣어 인터넷 없이 보입니다.
 
 - 08차시 위성 영상은 실제 도시가 아니라 직접 그린 도식입니다.
 - 09차시 A·B·C 지역과 지도는 가상 자료입니다.
@@ -49,12 +49,39 @@
 
 | 차시 | 노래 | 그 밖의 링크 |
 |---|---|---|
-| 08 | 윤하 「오르트구름」(검색어 안내) | [세계 도시 3D 지도](https://happygeo21.github.io/school-web-projects26/world-city-skyview/) |
+| 08 | [윤하 「오르트구름」](https://www.youtube.com/watch?v=TqFLIZG_aXA) (공식 라이브 클립) | [세계 도시 3D 지도](https://happygeo21.github.io/school-web-projects26/world-city-skyview/) |
 | 09 | [키키 「404 (New Era)」](https://www.youtube.com/watch?v=zhHB4dZTChw) | - |
 | 10 | [QWER 「내 이름 맑음」](https://www.youtube.com/watch?v=AlirzLFEHUI) | - |
 | 11 | [최유리 「숲」](https://www.youtube.com/watch?v=7ihLv8_Vd-4) (가사 영상) | - |
 | 12 | [한로로 「입춘」](https://www.youtube.com/watch?v=pNi9PjmbUrI) | - |
 | 13 | [백예린 「Antifreeze」](https://www.youtube.com/watch?v=74_yqNBhQbA) (가사 영상, 원곡 검정치마) | [이 집은 왜 떠 있을까](https://happygeo21.github.io/school-web-projects26/wcgeo-intro/app.html?id=02-01) |
+
+## 실제 사진과 최신 자료(2026-12-29 추가)
+
+각 차시 핵심 부분에 `실제 사진` 한 장과 `최신 자료·영상` 한 장을 더했습니다. 사진은 위키미디어 공용에서 받아 크기를 줄여 파일 안에 넣었고, 작가·라이선스는 사진 아래에도 적었습니다.
+
+| 차시 | 사진 | 작가·연도 | 라이선스 |
+|---|---|---|---|
+| 08 | [라스베이거스의 밤. 불빛이 어떤 모양인가요](https://commons.wikimedia.org/wiki/File:Las_Vegas_at_Night.JPG) | NASA, 2010 | 퍼블릭 도메인 |
+| 08 | [두바이 앞바다. 자연이 만든 땅일까요](https://commons.wikimedia.org/wiki/File:Artificial_Archipelagos,_Dubai,_United_Arab_Emirates_ISS022-E-024940_lrg_%28cropped%29.jpg) | NASA, 2010 | 퍼블릭 도메인 |
+| 09 | [1854년 런던. 검은 막대가 콜레라 사망자예요](https://commons.wikimedia.org/wiki/File:Snow-cholera-map-1.jpg) | John Snow, 1854(일부) | 퍼블릭 도메인 |
+| 09 | [지금의 런던. 그 펌프를 기억하는 자리예요](https://commons.wikimedia.org/wiki/File:Pump_Handle_-_John_Snow_2.jpg) | Jamzze, 2021 | CC BY-SA 4.0 |
+| 10 | [에콰도르 만타. 낮은 바닷가라 일 년 내내 더워요](https://commons.wikimedia.org/wiki/File:Playa_de_Manta.jpg) | Monserrate Carrillo, 2009 | 퍼블릭 도메인 |
+| 10 | [에콰도르 침보라소산. 꼭대기에 늘 눈과 얼음이 있어요](https://commons.wikimedia.org/wiki/File:Vista_del_Volc%C3%A1n_Chimborazo_desde_Riobamba.jpg) | Eduardo Navas, 2014 | CC BY-SA 2.0 |
+| 11 | [말레이시아 보르네오. 늘 비가 와 숲이 빽빽해요](https://commons.wikimedia.org/wiki/File:Dipterocarp_Forest_at_Danum_Valley_%2813997709808%29.jpg) | Mike Prince, 2014 | CC BY 2.0 |
+| 11 | [캄보디아 톤레사프, 1월. 집의 기둥이 왜 이렇게 높을까요](https://commons.wikimedia.org/wiki/File:Tonle_Sap_stilt_houses.JPG) | Dmitry A. Mottl, 2015 | CC BY-SA 4.0 |
+| 12 | [이탈리아 남부의 6월. 마른땅의 올리브밭이에요](https://commons.wikimedia.org/wiki/File:Olive_Grove_prunings_in_neat_rows._Ostuni,_Puglia.jpg) | Ian Alexander, 2019 | CC BY-SA 4.0 |
+| 12 | [전북 남원. 물을 가득 댄 논에 모가 자라요](https://commons.wikimedia.org/wiki/File:Rice_fields_in_Namwon.jpg) | Shamus7792003, 2007 | 퍼블릭 도메인 |
+
+| 차시 | 최신 자료(기준 시점·출처) | 영상 |
+|---|---|---|
+| 08 | [유엔(UN), 세계 도시화 전망 2025(2025.11. 발표)](https://population.un.org/wup/assets/Publications/undesa_pd_2025_wup2025_summary_of_results_final.pdf) | [우리 위성 촬영 ‘고해상도 영상’ 공개](https://www.youtube.com/watch?v=kW0iZzGX9Fw) (KBS 뉴스 · 2026.3.17.) |
+| 09 | [국가데이터처, 2026 고령자 통계(2026.10.1. 발표)](https://mods.go.kr/board.es?mid=a10301010000&bid=10820&act=view&list_no=447294) | [200개 나라, 200년, 4분](https://www.youtube.com/watch?v=jbkSRLYSojo) (BBC · 한스 로슬링의 통계 이야기) |
+| 10 | [기상청, 2026년 여름철 기후특성(2026.9.3. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780105) | [에콰도르 최후의 얼음 장수](https://www.youtube.com/watch?v=GqHd1dAlcA4) (EBS 세계테마기행) |
+| 11 | [세계기상기구(WMO), 2026.12.3. 발표](https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027) | [이사 갈 때 집을 통째로 들고 갑니다](https://www.youtube.com/watch?v=gru9fX7idI0) (EBS 세계테마기행) |
+| 12 | [기상청, 2026년 여름철 기후특성(2026.9.3. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780105) | [스페인 가뭄… 올리브유 가격↑](https://www.youtube.com/watch?v=19r0tGY63ZU) (KBS 기후는 말한다 · 2024.9.5.) |
+
+영상은 유튜브 공식 조회(oEmbed)로 공개 상태와 채널까지 확인했습니다. 실제 재생은 확인하지 못했으므로 수업 전에 한 번 눌러 보세요.
 
 ## 출처와 계승
 
