@@ -82,9 +82,9 @@
 | 10 | [기상청, 2026년 여름철 기후특성(2026.9.3. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780105) | [에콰도르 최후의 얼음 장수](https://www.youtube.com/watch?v=GqHd1dAlcA4) (EBS 세계테마기행) |
 | 11 | [세계기상기구(WMO), 2026.12.3. 발표](https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027) | [이사 갈 때 집을 통째로 들고 갑니다](https://www.youtube.com/watch?v=gru9fX7idI0) (EBS 세계테마기행) |
 | 12 | [기상청, 2026년 여름철 기후특성(2026.9.3. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780105) | [스페인 가뭄… 올리브유 가격↑](https://www.youtube.com/watch?v=19r0tGY63ZU) (KBS 기후는 말한다 · 2024.9.5.) |
-| 13 | [세계기상기구(WMO), 2025년 아시아 기후 보고서(2026.6.17.)](https://wmo.int/media/press-release/extreme-heat-and-rainfall-glacier-loss-and-record-ocean-heat-impact-asia-2025) | [겨울왕국, 시베리아를 가다: 동토의 땅 야쿠츠크](https://www.youtube.com/watch?v=SnANecwH03Q) (EBS 세계테마기행 1부) |
+| 13 | [세계기상기구(WMO), 2025년 아시아 기후 보고서(2026.6.17.)](https://wmo.int/media/press-release/extreme-heat-and-rainfall-glacier-loss-and-record-ocean-heat-impact-asia-2025) | [겨울왕국, 시베리아를 가다: 동토의 땅 야쿠츠크](https://www.youtube.com/watch?v=SnANecwH03Q) (EBS 세계테마기행 1부 · 11:00) |
 
-영상은 유튜브 공식 조회(oEmbed)로 공개 상태와 채널까지 확인했습니다. 실제 재생은 확인하지 못했으므로 수업 전에 한 번 눌러 보세요.
+영상은 유튜브 공식 조회(oEmbed)로 공개 상태와 채널까지 확인했습니다. 13차시는 재생되는 것까지 확인했습니다. 08~12차시는 실제 재생을 확인하지 못했으므로 수업 전에 한 번 눌러 보세요.
 
 ## 출처와 계승
 

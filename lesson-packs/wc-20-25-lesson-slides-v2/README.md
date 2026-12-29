@@ -62,8 +62,8 @@
 |---|---|---|---|
 | 20 | [아이들 · 탄자니아의 교실. 칠판을 보며 공부해요](https://commons.wikimedia.org/wiki/File:Students_in_classroom_Tanzania.JPG) | Seemannaufland, 2013 | CC BY-SA 4.0 |
 | 20 | [어르신들 · 우리나라 경주. 잔디밭에서 게이트볼을 해요](https://commons.wikimedia.org/wiki/File:Korea-2008_Gyeongju_Citizens%27_Athletics_Festival-Gateball-01.jpg) | Grete Howard, 2008 | CC BY 3.0 |
-| 21 | [이민 제한 찬성 · 호바트에 모인 사람들](https://commons.wikimedia.org/wiki/File:Protestors_in_Hobart_gathering_for_March_for_Australia.jpg) | DeadlyRampage26, 2025 | CC BY-SA 4.0 |
-| 21 | [이민 제한 반대 · 시드니에 모인 사람들](https://commons.wikimedia.org/wiki/File:2025_Sydney_counter_anti-immigration_march.jpg) | Sheminghui.WU, 2025 | CC BY-SA 4.0 |
+| 21 | [떠난 곳 · 모로코 라바트의 가게. 외국에서 보낸 돈을 찾을 수 있어요](https://commons.wikimedia.org/wiki/File:Enseigne_Cash_plus_rabat_Maroc-photo_bertrand_SOUBEYRAND.jpg) | Bertrand SOUBEYRAND, 2026 | CC BY-SA 4.0 |
+| 21 | [도착한 곳 · 경기도 안산의 빵집. 간판에 러시아 글자와 한글이 함께 있어요](https://commons.wikimedia.org/wiki/File:Russian_neighbourhood_near_ERICA_campus_in_Ansan,_Korea_06.jpg) | Piotrus, 2023(일부) | CC BY-SA 4.0 |
 | 22 | [쌀 · 베트남의 논. 덥고 비가 많아 벼가 잘 자라요](https://commons.wikimedia.org/wiki/File:Rice_fields_in_Vietnam.jpg) | Chris Feser, 2009 | CC BY 2.0 |
 | 22 | [밀 · 우크라이나의 밀가루가 아프리카 수단에 도착했어요](https://commons.wikimedia.org/wiki/File:WF1845837_20240220_SDN_Abubaker-Garelnabei_067.jpg) | WFP/Abubaker Garelnabei, 2024 | CC BY 4.0 |
 | 23 | [시장 · 말리 바마코의 가게. 곡물이 그릇마다 쌓여 있어요](https://commons.wikimedia.org/wiki/File:Food_sales_stand_in_Mali%27s_capital_Bamako.._%2823965606197%29.jpg) | Ralf Steinberger, 2009 | CC BY 2.0 |
@@ -75,11 +75,11 @@
 |---|---|---|
 | 20 | [국가데이터처, 2025 인구주택총조사 등록센서스(2026.7.28. 발표)](https://mods.go.kr/board.es?act=view&bid=203&list_no=446219&mid=a10301010000) | [학령인구 감소…대구 학교 3곳 또 문 닫는다](https://www.youtube.com/watch?v=vUNjWYzl-Mg) (KBS 뉴스 · 2026.8.6.) |
 | 21 | [국가데이터처·법무부, 2025년 체류자격별 외국인의 한국생활(2026.3.10. 발표)](https://mods.go.kr/board.es?mid=a10301010000&bid=11109&act=view&list_no=443915) | [이주민 10만 명, 안산…“대한민국 이민사회 축소판”](https://www.youtube.com/watch?v=G4q1QTaS8hs) (KBS 뉴스 · 2025.9.26.) |
-| 22 | [미국 농무부(USDA), 세계 곡물 시장과 무역(2026년 12월)](https://apps.fas.usda.gov/psdonline/circulars/2026/12/grain.pdf) | [인도 쌀 수출 금지…배경과 영향은?](https://www.youtube.com/watch?v=VRfryG1RTck) (KBS 글로벌K · 2023.9.19.) |
-| 23 | [유엔식량농업기구(FAO) 등, 세계 식량안보와 영양 현황 2026(2026.7.21.)](https://www.fao.org/newsroom/detail/un-report--global-hunger-levels-ease-for-third-consecutive-year-as-regional-disparities-persist/en) | [세계 기아 문제 더 심해지는데...구호 기금은 줄어](https://www.youtube.com/watch?v=nOTxzu0ilSE) (YTN) |
-| 24 | [농림축산식품부, 2026년 공공비축 시행계획(2026.8.25.)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775416) | [‘식량 안보’ 밀 비축 기지 첫 공개...국내 밀 자급률 0.8%](https://www.youtube.com/watch?v=3LBHXU0__aQ) (YTN) |
+| 22 | [미국 농무부(USDA), 세계 곡물 시장과 무역(2026년 12월)](https://apps.fas.usda.gov/psdonline/circulars/2026/12/grain.pdf) | [인도 쌀 수출 금지…배경과 영향은?](https://www.youtube.com/watch?v=VRfryG1RTck) (KBS 글로벌K · 2023.9.19. · 7:14) |
+| 23 | [유엔식량농업기구(FAO) 등, 세계 식량안보와 영양 현황 2026(2026.7.21.)](https://www.fao.org/newsroom/detail/un-report--global-hunger-levels-ease-for-third-consecutive-year-as-regional-disparities-persist/en) | [세계 기아 문제 더 심해지는데...구호 기금은 줄어](https://www.youtube.com/watch?v=nOTxzu0ilSE) (YTN · 2025.7.5.) |
+| 24 | [농림축산식품부, 2026년 공공비축 시행계획(2026.8.25.)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775416) | [‘식량 안보’ 밀 비축 기지 첫 공개...국내 밀 자급률 0.8%](https://www.youtube.com/watch?v=3LBHXU0__aQ) (YTN · 2022.4.28.) |
 
-영상은 유튜브 공식 조회(oEmbed)로 공개 상태와 채널까지 확인했습니다. 실제 재생은 확인하지 못했으므로 수업 전에 한 번 눌러 보세요.
+영상은 공식 채널에 공개되어 있고 재생되는 것까지 확인했습니다. 학교 인터넷에서는 막힐 수 있으니 수업 전에 한 번 재생해 내용까지 확인해 주세요.
 
 ## 출처와 계승
 

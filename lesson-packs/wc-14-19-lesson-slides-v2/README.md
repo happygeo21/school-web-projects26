@@ -77,13 +77,13 @@
 | 차시 | 최신 자료(기준 시점·출처) | 영상 |
 |---|---|---|
 | 14 | [기상청, 2025 지진연보(2026.2.25. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156745882) | [아이슬란드 한 달 만에 또 화산 폭발…주민 대피](https://www.youtube.com/watch?v=SMLRkLkf1QI) (KBS 뉴스 · 2024.1.15.) |
-| 15 | [국립공원공단(2026.2.24. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156745647) | [“오버투어리즘 억제 위해”…바르셀로나 관광세 2배 인상](https://www.youtube.com/watch?v=4cTEJblAvmk) (KBS 뉴스 · 2026.2.27.) |
-| 16 | [국가데이터처, 2025 인구주택총조사 표본조사(2026.11.24. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790506) | [유라시아 로드 3부: 간다라, 세계의 종교 불교를 낳다](https://www.youtube.com/watch?v=ahazblfZT4w) (KBS 다큐 · 2004.4.20. 방송) |
-| 17 | [교육부, 2026년 교육기본통계(2026.8.26. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775547) | [교내 ‘할랄 식당’·기도실 설치…외국인 학생 10만 시대](https://www.youtube.com/watch?v=0c6b3na0LCE) (KBS 뉴스) |
+| 15 | [국립공원공단 보도자료(2026.2.24. 게시)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156745647) | [“오버투어리즘 억제 위해”…바르셀로나 관광세 2배 인상](https://www.youtube.com/watch?v=4cTEJblAvmk) (KBS 뉴스 · 2026.2.27.) |
+| 16 | [국가데이터처, 2025 인구주택총조사 표본조사(2026.11.24. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790506) | [유라시아 로드 3부: 간다라, 세계의 종교 불교를 낳다](https://www.youtube.com/watch?v=ahazblfZT4w) (KBS 다큐 · 2004.4.20. 방송 · 50:46) |
+| 17 | [교육부, 2026년 교육기본통계(2026.8.26. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775547) | [교내 ‘할랄 식당’·기도실 설치…외국인 학생 10만 시대](https://www.youtube.com/watch?v=0c6b3na0LCE) (KBS 뉴스 · 2016.10.19.) |
 | 18 | [국가데이터처, 2025년 양곡소비량조사(2026.1.22. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156740843) | [스트릿 삼바 파이터? 삼바 학교부터 프로 삼바 선수까지](https://www.youtube.com/watch?v=EXBK8BjxhK8) (스브스뉴스) |
-| 19 | [국가데이터처, 2025 인구주택총조사 등록센서스(2026.7.28. 발표)](https://mods.go.kr/board.es?act=view&bid=203&list_no=446219&mid=a10301010000) | [인구 1억 7천만 명이 사는 나라 방글라데시](https://www.youtube.com/watch?v=GSlDfbDdRug) (EBS 다큐프라임) |
+| 19 | [국가데이터처, 2025 인구주택총조사 등록센서스(2026.7.28. 발표)](https://mods.go.kr/board.es?act=view&bid=203&list_no=446219&mid=a10301010000) | [인구 1억 7천만 명이 사는 나라 방글라데시](https://www.youtube.com/watch?v=GSlDfbDdRug) (EBS 다큐프라임 · 31:56) |
 
-영상은 유튜브 공식 조회(oEmbed)로 공개 상태와 채널까지 확인했습니다. 실제 재생은 확인하지 못했으므로 수업 전에 한 번 눌러 보세요.
+영상은 공식 채널에 공개되어 있고 재생되는 것까지 확인했습니다. 학교 인터넷에서는 막힐 수 있으니 수업 전에 한 번 재생해 내용까지 확인해 주세요.
 
 ## 출처와 계승
 
