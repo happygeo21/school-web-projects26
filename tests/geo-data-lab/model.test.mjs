@@ -13,6 +13,7 @@ import {
   elevation,
   distance,
   section,
+  koppenZone,
 } from "../../geo-data-lab/model.mjs";
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-8, `${x} ≠ ${y}`);
 const repeat = (v) => Array(12).fill(v);
@@ -102,4 +103,15 @@ test("terrain interval, valley floor, section distance and percent gradient", ()
   assert.equal(section(0, [0, 0], [0, 0]).max, 0);
   assert.ok(elevation(1, 570, 400) > elevation(1, 1000, 400));
   assert.ok(section(4, [0, 400], [2000, 400]).max > 100);
+});
+
+test("판독 기호를 공용 Equal Earth 개략 분포 갈래로 잇는다", () => {
+  assert.equal(koppenZone("Cfa"), "Cfa");
+  assert.equal(koppenZone("Dw"), "Dfb");
+  assert.equal(koppenZone("BWk"), "BWh");
+  assert.equal(koppenZone("BSk"), "BS");
+  assert.equal(koppenZone("ET"), "ET");
+  assert.equal(koppenZone("EF"), "EF");
+  assert.equal(koppenZone("없는기호"), null);
+  for (const name of Object.keys(climates)) assert.ok(koppenZone(climate(climates[name]).code), name);
 });

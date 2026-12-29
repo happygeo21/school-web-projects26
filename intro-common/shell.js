@@ -121,4 +121,6 @@
     };
     document.head.append(tag);
   };
+  /* 공용 모듈을 늦게 불러온 실험 화면이 다시 그릴 때 쓴다 */
+  WG.repaint = () => { if (box) draw(); };
 })();

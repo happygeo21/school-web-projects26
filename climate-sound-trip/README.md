@@ -69,7 +69,7 @@ python3 -m http.server 8000
 | `core/model.mjs` | 시각별 값, 해의 고도, 시차, 비교, 지금 나올 동물 고르기, 퀴즈(화면과 무관) |
 | `core/sky.mjs`, `core/scenery.mjs` | 하늘·날씨 Canvas, 지형 SVG |
 | `core/sound.mjs` | Web Audio 합성음. 음원 파일 없음 |
-| `core/chart.mjs` | 24시간 그래프, 미니 세계지도와 쾨펜 개략 분포 |
+| `core/chart.mjs` | 24시간 그래프. 미니 세계지도와 쾨펜 개략 분포는 `shared/equal-earth/equal-earth.mjs` 공용 모듈을 다시 내보낸다 |
 | `assets/CREDITS.md` | 사진·소리·지도·글꼴 출처와 라이선스 |
 
 ## 검사

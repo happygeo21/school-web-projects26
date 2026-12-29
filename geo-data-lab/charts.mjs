@@ -1,4 +1,5 @@
-import { series, interval, elevation, section, transition } from "./model.mjs";
+import { series, interval, elevation, section, transition, koppenZone } from "./model.mjs";
+import { GLOBE_PATH, LAND_PATH, ZONE_PATHS, ZONE_CODES, PARALLELS, edge } from "../shared/equal-earth/equal-earth.mjs";
 export const compact = matchMedia("(max-width: 650px)");
 const ink = "var(--ink)",
   blue = "var(--blue)",
@@ -240,4 +241,39 @@ export function terrain(k, a, b, zoom, steep, water) {
     start: points[0].h,
     end: points.at(-1).h,
   };
+}
+
+/* 쾨펜 기후 분포 미니 세계지도: 공용 Equal Earth 도법(150°E 중심, 넓이가 맞는 지도)에
+   지금 판독한 기호와 같은 갈래의 개략 분포를 강조한다. */
+const ZONE_NAMES = {
+  Af: "열대 우림(Af)", Aw: "사바나(Aw)", BWh: "사막(BW)", BS: "스텝(BS)",
+  Cs: "지중해성(Cs)", Cfb: "서안 해양성(Cfb)", Cfa: "온대 남동 해안(Cfa)",
+  Cwa: "온대 계절풍(Cwa)", Dfb: "냉대(Dfb)", ET: "툰드라(ET)", EF: "빙설(EF)", H: "고산(H)",
+};
+export function distribution(code) {
+  const zone = code ? koppenZone(code) : null;
+  const paths = ZONE_CODES.map(
+    (k) =>
+      `<path d="${ZONE_PATHS[k]}" data-zone="${k}" fill-rule="evenodd" fill="${k === zone ? "var(--green)" : "var(--fill)"}"${k === zone ? ' class="on"' : ""}/>`,
+  ).join("");
+  const lines = PARALLELS.map(([, lat]) => {
+    const [half, y] = edge(lat);
+    return `<path d="M${(180 - half).toFixed(1)} ${y.toFixed(1)}H${(180 + half).toFixed(1)}" fill="none" stroke="var(--muted)" stroke-width="${lat === 0 ? 2 : 1.1}" stroke-dasharray="${lat ? "4 3" : ""}" opacity="${lat === 0 ? 0.6 : 0.35}"/>`;
+  }).join("");
+  const body =
+    `<g transform="translate(0 5)"><path d="${GLOBE_PATH}" fill="var(--wash)" stroke="var(--grid)" stroke-width="1"/>` +
+    `<g transform="scale(.1)"><path d="${LAND_PATH}" fill="var(--card)" stroke="var(--grid)" stroke-width="7"/>${paths}</g>${lines}</g>`;
+  const caption = zone
+    ? `<b>${code}</b> 기호가 나타나는 개략 분포 — ${ZONE_NAMES[zone]}${zone !== code ? ` 갈래로 표시` : ``}`
+    : `기후 기호를 숨긴 동안에는 분포를 칠하지 않았어요. 정답 보기를 누르면 그 기호가 나타나는 곳을 칠해 줄게요.`;
+  const note =
+    zone && zone !== code
+      ? `간이 판정 기호 ${code}는 공용 개략 지도에 따로 없어 가까운 갈래(${ZONE_NAMES[zone]})로 묶어 칠했어요.`
+      : `넓이가 실제와 같은 Equal Earth 도법 · 땅 윤곽 Natural Earth 1:110m · 분포는 교육용 개략도예요.`;
+  return (
+    `<div class="dist-head"><h3>쾨펜 기후 분포 지도</h3><small>Equal Earth 도법 · 넓이가 실제와 같은 지도</small></div>` +
+    `<p class="dist-cap">${caption}</p>` +
+    svg(360, 187, body, `쾨펜 기후 분포 세계지도${zone ? `, 강조한 기후 갈래 ${zone}` : ""}`) +
+    `<p class="dist-note">${note}</p>`
+  );
 }
