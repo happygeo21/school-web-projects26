@@ -1782,7 +1782,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 </style>
 <style>
-/* ---------- 2026-12-30 08:30 예고장 봉인 카운트다운 ---------- */
+/* ---------- 2026-12-30 09:00 예고장 봉인 카운트다운 ---------- */
 .countdown-lock { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: max(3.1rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom)); overflow: auto; background: radial-gradient(circle at 50% 16%, #33477d 0%, #1a2647 48%, #0c1327 100%); color: #1f2a5c; opacity: 1; transition: opacity .45s var(--ease); }
 .countdown-lock[hidden] { display: none; }
 .countdown-lock.is-unlocking { opacity: 0; pointer-events: none; }
@@ -1819,6 +1819,59 @@ body.is-locked > .site-header, body.is-locked > main, body.is-locked > .site-foo
   .countdown-lock { transition: none; }
 }
 </style>
+<style>
+/* ---------- 잔잔한 배경음악(BGM) 토글: 우하단 플로팅 ---------- */
+.site-footer { padding-right: calc(8.5rem + env(safe-area-inset-right)); }
+@media (max-width: 860px) { .site-footer { padding-right: calc(8rem + env(safe-area-inset-right)); } }
+@media (max-width: 640px) {
+  .site-footer { padding-right: calc(.85rem + env(safe-area-inset-right)); }
+  .footer-actions { width: auto; flex: 1 1 auto; margin-right: 6.9rem; }
+}
+.bgm-toggle {
+  position: fixed;
+  right: max(.75rem, env(safe-area-inset-right));
+  bottom: max(.55rem, env(safe-area-inset-bottom));
+  z-index: 1100;
+  display: inline-flex; align-items: center; justify-content: center; gap: .34rem;
+  height: 44px; min-height: 44px; padding: 0 .8rem;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 42%, var(--paper-line));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font-family: var(--font); font-size: .84rem; font-weight: 700; line-height: 1; white-space: nowrap;
+  box-shadow: 0 10px 24px -12px rgba(24, 30, 52, .55), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+}
+.bgm-toggle:hover { border-color: var(--accent); }
+.bgm-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bgm-toggle svg, .bgm-toggle .bgm-eq { width: 1rem; height: 1rem; flex: none; }
+.bgm-toggle .bgm-eq { display: none; align-items: flex-end; justify-content: center; gap: 2px; }
+.bgm-toggle .bgm-eq i { display: block; width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: bgm-eq 1.3s ease-in-out infinite; }
+.bgm-toggle .bgm-eq i:nth-child(2) { animation-delay: -.45s; }
+.bgm-toggle .bgm-eq i:nth-child(3) { animation-delay: -.9s; }
+@keyframes bgm-eq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+.bgm-toggle[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--accent), #e07a3f);
+  border-color: transparent; color: var(--on-accent);
+  box-shadow: 0 12px 26px -12px color-mix(in srgb, var(--accent) 72%, transparent);
+}
+.bgm-toggle[aria-pressed="true"] .bgm-ico-note { display: none; }
+.bgm-toggle[aria-pressed="true"] .bgm-eq { display: inline-flex; }
+.bgm-toggle::after {
+  content: attr(data-tip);
+  position: absolute; right: 0; bottom: calc(100% + .5rem);
+  padding: .34rem .62rem; border-radius: .6rem;
+  background: #1f2a5c; color: #fff8e6;
+  font-size: .76rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap;
+  pointer-events: none; opacity: 0; transform: translateY(4px);
+  transition: opacity .2s var(--ease), transform .2s var(--ease);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .45);
+}
+.bgm-toggle:hover::after, .bgm-toggle:focus-visible::after, .bgm-toggle.is-tip::after { opacity: 1; transform: none; }
+body.is-locked .bgm-toggle { background: #fffdf5; border-color: #d3a441; color: #1f2a5c; box-shadow: 0 12px 28px -12px rgba(7, 10, 22, .75); }
+body.is-locked .bgm-toggle[aria-pressed="true"] { background: linear-gradient(135deg, #2a3a6e, #1f2a5c); border-color: #d3a441; color: #f6dfa0; }
+@media (prefers-reduced-motion: reduce) { .bgm-toggle .bgm-eq i { animation: none; transform: none; } .bgm-toggle::after { transition: none; } }
+</style>
 </head>
 <body>
 <div id="countdownLock" class="countdown-lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle" aria-describedby="lockSub" hidden>
@@ -1826,7 +1879,7 @@ body.is-locked > .site-header, body.is-locked > main, body.is-locked > .site-foo
     <div class="lock-seal" aria-hidden="true"><span>2026</span></div>
     <p class="lock-kicker">2026 우리 반 추억 도감</p>
     <h1 id="lockTitle" class="lock-title">예고장 · 봉인 중</h1>
-    <p class="lock-sub" id="lockSub">12월 30일(수) 오전 8:30에 우리 반 추억 도감이 열립니다.</p>
+    <p class="lock-sub" id="lockSub">12월 30일(수) 오전 9:00에 우리 반 추억 도감이 열립니다.</p>
     <div class="lock-count" role="timer" aria-label="봉인 해제까지 남은 시간">
       <span class="lock-days" id="lockDays" hidden><b id="lockDaysNum">0</b><small>일</small></span>
       <span class="lock-unit"><b id="lockHH">00</b><small>시간</small></span>
@@ -1838,6 +1891,11 @@ body.is-locked > .site-header, body.is-locked > main, body.is-locked > .site-foo
     <p class="lock-note">봉인이 풀리면 이 화면이 저절로 넘어가요.</p>
   </div>
 </div>
+<button id="bgmToggle" class="bgm-toggle" type="button" aria-pressed="false" aria-label="잔잔한 배경음악 켜기" title="잔잔한 배경음악 켜기" data-tip="잔잔한 음악 켜기">
+  <svg class="bgm-ico-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="bgm-label" id="bgmLabel">음악 켜기</span>
+</button>
 <header class="site-header">
   <span class="brand"><span class="brand-year">2026</span> 우리 반 추억 도감</span>
   <div class="actions header-actions">
@@ -2322,8 +2380,8 @@ $('survey2Open').onclick = () => { openSurvey2(); blurFocus(); };
 $('survey2Close').onclick = () => $('survey2').close();
 syncSoundBtn();
 
-/* ---------- 예고장 봉인 해제: 2026-12-30 08:30 KST ---------- */
-const UNLOCK_AT = Date.parse('2026-12-30T08:30:00+09:00');
+/* ---------- 예고장 봉인 해제: 2026-12-30 09:00 KST ---------- */
+const UNLOCK_AT = Date.parse('2026-12-30T09:00:00+09:00');
 const teacherPreview = new URLSearchParams(location.search).get('open') === 'teacher';
 const pad2 = n => String(n).padStart(2, '0');
 function updateLockCountdown() {
@@ -2367,6 +2425,204 @@ function lockApp() {
   if (appLocked) lockTimer = setInterval(updateLockCountdown, 250);
 }
 if (!teacherPreview && Date.now() < UNLOCK_AT) { lockApp(); } else { render(); }
+
+/* ---------- 잔잔한 배경음악(BGM): 외부 파일 없는 내장 Web Audio 앰비언트 피아노 ---------- */
+const bgmKey = 'happygeo-finale-2026-bgm';
+const BGM_VOLUME = 0.18, BGM_BEAT = 0.92, BGM_BAR = BGM_BEAT * 4;
+const BGM_CHORDS = [
+  { bass: 41, pad: [53, 57, 60, 64], top: [72, 76, 72, 69] },   // Fmaj7
+  { bass: 45, pad: [52, 57, 60, 64], top: [69, 72, 76, 72] },   // Am7
+  { bass: 46, pad: [53, 58, 62, 65], top: [74, 77, 74, 70] },   // B♭maj7
+  { bass: 48, pad: [55, 60, 62, 64], top: [72, 76, 79, 76] }    // Cadd9
+];
+const BGM_PATTERNS = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, -1, 2], [0, 2, 3, 1]];
+let bgmWantOn = true, bgmPlaying = false, bgmCtx = null, bgmMaster = null, bgmBus = null, bgmTimer = null, bgmHideTimer = null, bgmTipTimer = null, bgmNextTime = 0, bgmBar = 0;
+try { bgmWantOn = localStorage.getItem(bgmKey) !== '0'; } catch { bgmWantOn = true; }
+const bgmHz = m => 440 * Math.pow(2, (m - 69) / 12);
+function bgmImpulse(ac) {
+  const len = Math.floor(ac.sampleRate * 2.6), buf = ac.createBuffer(2, len, ac.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch); let last = 0;
+    for (let i = 0; i < len; i++) {
+      const x = i / len, env = Math.pow(1 - x, 2.4) * Math.exp(-x * 2.6), w = Math.random() * 2 - 1;
+      last = last * 0.74 + w * 0.26;
+      d[i] = last * env;
+    }
+  }
+  return buf;
+}
+function bgmPad(freq, t, dur) {
+  const ac = bgmCtx, bus = bgmBus; if (!ac || !bus) return;
+  try {
+    const g = ac.createGain(); g.connect(bus);
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
+    o1.type = 'triangle'; o1.frequency.value = freq;
+    o2.type = 'sine'; o2.frequency.value = freq * 2.002; g2.gain.value = 0.18;
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    const hold = t + Math.max(1.4, dur - 0.4), end = t + dur + 1.5;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.072, t + 1.3);
+    g.gain.setValueAtTime(0.072, hold);
+    g.gain.linearRampToValueAtTime(0.0001, end);
+    o1.start(t); o2.start(t); o1.stop(end + 0.08); o2.stop(end + 0.08);
+  } catch {}
+}
+function bgmBass(freq, t) {
+  const ac = bgmCtx, bus = bgmBus; if (!ac || !bus) return;
+  try {
+    const g = ac.createGain(); g.connect(bus);
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
+    o1.type = 'sine'; o1.frequency.value = freq;
+    o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.16;
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    const stop = t + BGM_BAR + 1.0;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.15, t + 0.5);
+    g.gain.setValueAtTime(0.15, t + BGM_BAR - 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + BGM_BAR + 0.9);
+    o1.start(t); o2.start(t); o1.stop(stop); o2.stop(stop);
+  } catch {}
+}
+function bgmPluck(freq, t, gain) {
+  const ac = bgmCtx, bus = bgmBus; if (!ac || !bus) return;
+  try {
+    const g = ac.createGain(); g.connect(bus);
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), o3 = ac.createOscillator();
+    const g2 = ac.createGain(), g3 = ac.createGain();
+    o1.type = 'sine'; o1.frequency.value = freq;
+    o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.16;
+    o3.type = 'sine'; o3.frequency.value = freq * 3.01; g3.gain.value = 0.05;
+    o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+    const stop = t + 2.7;
+    o1.start(t); o2.start(t); o3.start(t); o1.stop(stop); o2.stop(stop); o3.stop(stop);
+  } catch {}
+}
+function bgmScheduleBar(t) {
+  if (!bgmCtx || !bgmBus) return;
+  const chord = BGM_CHORDS[bgmBar % BGM_CHORDS.length];
+  const pattern = BGM_PATTERNS[bgmBar % BGM_PATTERNS.length];
+  chord.pad.forEach((m, i) => bgmPad(bgmHz(m), t + i * 0.035, BGM_BAR));
+  bgmBass(bgmHz(chord.bass), t);
+  for (let b = 0; b < 4; b++) {
+    const idx = pattern[b];
+    if (idx < 0) continue;
+    bgmPluck(bgmHz(chord.top[idx]), t + b * BGM_BEAT + (b % 2 ? 0.018 : 0), b === 0 ? 0.105 : 0.085);
+  }
+  bgmBar++;
+}
+function bgmTick() {
+  const ac = bgmCtx; if (!ac || ac.state !== 'running') return;
+  const now = ac.currentTime;
+  if (bgmNextTime < now - 0.05) bgmNextTime = now + 0.16;
+  let guard = 0;
+  while (bgmNextTime < now + 0.95 && guard++ < 4) { bgmScheduleBar(bgmNextTime); bgmNextTime += BGM_BAR; }
+}
+function bgmSetVol(target, sec) {
+  if (!bgmCtx || !bgmMaster) return;
+  try {
+    const now = bgmCtx.currentTime;
+    bgmMaster.gain.cancelScheduledValues(now);
+    bgmMaster.gain.setValueAtTime(Math.max(0.0001, bgmMaster.gain.value), now);
+    bgmMaster.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + Math.max(0.02, sec));
+  } catch {}
+}
+function syncBgmBtn() {
+  const b = $('bgmToggle'); if (!b) return;
+  b.setAttribute('aria-pressed', String(bgmPlaying));
+  b.setAttribute('aria-label', bgmPlaying ? '잔잔한 배경음악 끄기' : '잔잔한 배경음악 켜기');
+  b.title = bgmPlaying ? '잔잔한 배경음악 끄기' : '잔잔한 배경음악 켜기';
+  b.dataset.tip = bgmPlaying ? '잔잔한 음악 재생 중' : (bgmWantOn ? '잔잔한 음악 켜기' : '음악 꺼짐 · 누르면 다시 켜기');
+  if ($('bgmLabel')) $('bgmLabel').textContent = bgmPlaying ? '재생 중' : '음악 켜기';
+}
+function startBgm() {
+  if (bgmPlaying) return true;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    const ac = new AC();
+    const master = ac.createGain();
+    master.gain.value = 0.0001;
+    master.connect(ac.destination);
+    const bus = ac.createGain();
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000; lp.Q.value = 0.4;
+    const dry = ac.createGain(); dry.gain.value = 0.82;
+    const wet = ac.createGain(); wet.gain.value = 0.36;
+    const conv = ac.createConvolver(); conv.buffer = bgmImpulse(ac);
+    bus.connect(lp); lp.connect(dry); dry.connect(master); lp.connect(conv); conv.connect(wet); wet.connect(master);
+    bgmCtx = ac; bgmMaster = master; bgmBus = bus;
+    bgmNextTime = ac.currentTime + 0.16; bgmBar = 0;
+    bgmPlaying = true;
+    clearInterval(bgmTimer); bgmTimer = setInterval(bgmTick, 200);
+    const begin = () => { if (bgmCtx !== ac) return; bgmSetVol(BGM_VOLUME, 2.4); bgmTick(); };
+    if (ac.state === 'suspended') {
+      ac.resume().then(begin).catch(() => {
+        if (bgmCtx !== ac) return;
+        clearInterval(bgmTimer); bgmTimer = null;
+        bgmCtx = null; bgmMaster = null; bgmBus = null; bgmPlaying = false;
+        try { ac.close().catch(() => {}); } catch {}
+        syncBgmBtn();
+      });
+    } else begin();
+    return true;
+  } catch { return false; }
+}
+function stopBgm() {
+  clearInterval(bgmTimer); bgmTimer = null;
+  clearTimeout(bgmHideTimer); bgmHideTimer = null;
+  const ac = bgmCtx, master = bgmMaster;
+  bgmPlaying = false; bgmCtx = null; bgmMaster = null; bgmBus = null;
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    if (master) {
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+      master.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+    }
+    setTimeout(() => { try { ac.close(); } catch {} }, 620);
+  } catch { try { ac.close(); } catch {} }
+}
+function bgmFirstGesture(e) {
+  if (e && e.target && e.target.closest && e.target.closest('#bgmToggle')) return;
+  if (!bgmWantOn || bgmPlaying || appLocked) return;
+  if (startBgm()) syncBgmBtn();
+}
+if ($('bgmToggle')) {
+  $('bgmToggle').onclick = () => {
+    if (bgmPlaying) {
+      bgmWantOn = false; try { localStorage.setItem(bgmKey, '0'); } catch {}
+      stopBgm();
+    } else {
+      bgmWantOn = true; try { localStorage.setItem(bgmKey, '1'); } catch {}
+      if (!startBgm()) flash('이 브라우저에서는 배경음악을 재생할 수 없어요.');
+    }
+    syncBgmBtn();
+    const b = $('bgmToggle');
+    b.classList.add('is-tip'); clearTimeout(bgmTipTimer); bgmTipTimer = setTimeout(() => b.classList.remove('is-tip'), 2600);
+    blurFocus();
+  };
+  syncBgmBtn();
+}
+document.addEventListener('pointerdown', bgmFirstGesture, true);
+document.addEventListener('keydown', bgmFirstGesture, true);
+document.addEventListener('visibilitychange', () => {
+  if (!bgmCtx || !bgmPlaying) return;
+  try {
+    if (document.hidden) {
+      bgmSetVol(0.0001, 0.25);
+      clearTimeout(bgmHideTimer);
+      bgmHideTimer = setTimeout(() => { try { if (bgmCtx && document.hidden) bgmCtx.suspend().catch(() => {}); } catch {} }, 330);
+    } else {
+      clearTimeout(bgmHideTimer);
+      bgmCtx.resume().then(() => { if (bgmPlaying) bgmSetVol(BGM_VOLUME, 1.2); bgmTick(); }).catch(() => {});
+    }
+  } catch {}
+});
+window.addEventListener('pagehide', () => { if (bgmCtx && bgmPlaying) { bgmSetVol(0.0001, 0.2); try { bgmCtx.suspend().catch(() => {}); } catch {} } });
+window.addEventListener('pageshow', () => { if (bgmCtx && bgmPlaying && !document.hidden) { bgmCtx.resume().then(() => { bgmSetVol(BGM_VOLUME, 1.0); bgmTick(); }).catch(() => {}); } });
 
 </script>
 </body>
