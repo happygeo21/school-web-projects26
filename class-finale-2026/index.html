@@ -1871,6 +1871,43 @@ body.is-locked > .site-header, body.is-locked > main, body.is-locked > .site-foo
 body.is-locked .bgm-toggle { background: #fffdf5; border-color: #d3a441; color: #1f2a5c; box-shadow: 0 12px 28px -12px rgba(7, 10, 22, .75); }
 body.is-locked .bgm-toggle[aria-pressed="true"] { background: linear-gradient(135deg, #2a3a6e, #1f2a5c); border-color: #d3a441; color: #f6dfa0; }
 @media (prefers-reduced-motion: reduce) { .bgm-toggle .bgm-eq i { animation: none; transform: none; } .bgm-toggle::after { transition: none; } }
+/* ---------- BGM 출처 표기 · 유튜브 직접 듣기 안내 · 숨긴 플레이어 ---------- */
+.bgm-credit {
+  flex: 0 0 100%; margin: 0; padding: .1rem 0 0;
+  font-size: .7rem; line-height: 1.5; letter-spacing: -.01em;
+  color: var(--text-muted); text-align: left;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.bgm-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.bgm-credit a:hover { color: var(--accent-text); }
+.lock-bgm-credit {
+  position: fixed; left: max(.9rem, env(safe-area-inset-left));
+  right: calc(7.5rem + env(safe-area-inset-right));
+  bottom: max(.7rem, env(safe-area-inset-bottom));
+  z-index: 1; margin: 0; padding: 0;
+  font-size: .68rem; line-height: 1.55; color: rgba(221, 230, 250, .72);
+}
+.lock-bgm-credit a { color: rgba(246, 223, 160, .86); }
+.bgm-notice {
+  position: fixed; right: max(.75rem, env(safe-area-inset-right));
+  bottom: calc(8.4rem + env(safe-area-inset-bottom));
+  z-index: 1101; max-width: min(21rem, calc(100vw - 1.5rem));
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .45rem;
+  padding: .55rem .72rem; border-radius: .8rem;
+  background: #1f2a5c; color: #fff8e6;
+  font-size: .78rem; line-height: 1.5;
+  pointer-events: none;
+  box-shadow: 0 12px 26px -12px rgba(0, 0, 0, .55);
+}
+.bgm-notice a { color: #f6dfa0; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; pointer-events: auto; }
+.yt-bgm-host {
+  position: fixed; left: -9999px; top: 0;
+  width: 200px; height: 200px; overflow: hidden; pointer-events: none;
+}
+@media (max-width: 640px) {
+  .site-footer .bgm-credit { flex: 0 0 calc(100% - 7rem); margin-right: 7rem; font-size: .66rem; }
+  .lock-bgm-credit { right: calc(7.4rem + env(safe-area-inset-right)); bottom: max(.55rem, env(safe-area-inset-bottom)); font-size: .64rem; }
+}
 </style>
 </head>
 <body>
@@ -1890,12 +1927,21 @@ body.is-locked .bgm-toggle[aria-pressed="true"] { background: linear-gradient(13
     </div>
     <p class="lock-note">봉인이 풀리면 이 화면이 저절로 넘어가요.</p>
   </div>
+  <p class="bgm-credit lock-bgm-credit" id="lockBgmCredit">
+    <span>BGM: 감성 브이로그 브금 모음집 · Music @브금통장</span>
+    <a href="https://youtu.be/FnRTSyuUyq0" target="_blank" rel="noopener">https://youtu.be/FnRTSyuUyq0</a>
+  </p>
 </div>
 <button id="bgmToggle" class="bgm-toggle" type="button" aria-pressed="false" aria-label="잔잔한 배경음악 켜기" title="잔잔한 배경음악 켜기" data-tip="잔잔한 음악 켜기">
   <svg class="bgm-ico-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
   <span class="bgm-eq" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="bgm-label" id="bgmLabel">음악 켜기</span>
 </button>
+<div id="bgmNotice" class="bgm-notice" role="status" hidden>
+  <span>유튜브 연결이 막혀 배경음악을 재생하지 못했어요.</span>
+  <a href="https://youtu.be/FnRTSyuUyq0" target="_blank" rel="noopener">유튜브에서 직접 듣기 ↗</a>
+</div>
+<div id="ytBgmHost" class="yt-bgm-host" aria-hidden="true"><div id="ytBgmPlayer"></div></div>
 <header class="site-header">
   <span class="brand"><span class="brand-year">2026</span> 우리 반 추억 도감</span>
   <div class="actions header-actions">
@@ -1948,6 +1994,10 @@ body.is-locked .bgm-toggle[aria-pressed="true"] { background: linear-gradient(13
     <button class="dt-btn dt-btn--neutral" id="prev" type="button">이전 장면</button>
     <button class="dt-btn dt-btn--primary" id="next" type="button">다음 장면</button>
   </div>
+  <p class="bgm-credit footer-bgm-credit" id="footerBgmCredit">
+    <span>BGM: 감성 브이로그 브금 모음집 · Music @브금통장</span>
+    <a href="https://youtu.be/FnRTSyuUyq0" target="_blank" rel="noopener">https://youtu.be/FnRTSyuUyq0</a>
+  </p>
 </footer>
 <dialog id="config" aria-labelledby="configTitle"><div class="actions" style="justify-content:space-between"><h2 id="configTitle">선생님 준비실</h2><button class="dt-btn dt-btn--neutral" id="close">닫기</button></div><p>회고와 뽑기를 번갈아 진행해요. 학생 이름과 응답자별 원문은 넣지 않았어요. 아래 준비 화면은 학생들에게 화면을 공유하기 전에 열어 주세요.</p><p class="small muted">2026.12.24 기준 익명 응답 12건을 주제별로 요약했어요. 정리 문장은 직접 인용이 아니며 전체 학생의 의견을 뜻하지 않아요. 2차 익명 설문 17건(12.21~29)은 「2차 설문」에서 질문별로 모아 보여요. 이름·학번·반·학교를 알 수 있는 표현은 덜어냈어요. 인터넷 연결 없이 사용할 수 있어요.</p>
 <label for="giftEditor">선물 목록 (한 줄에 한 개)</label><p class="small warning">선물 수량 합계 22개. 주문내역의 15종을 실제 상품명과 사진으로 넣었어요. ‘홀베리 레몬 비타C + 학교 기념 우산’은 한 세트로 1개예요. 아래 목록 순서와 실제 뽑기 번호는 달라요. 번호 배치는 무작위로 고정하며 아래 포장 준비표에서 확인할 수 있어요. 가격은 학생 화면에 표시하지 않아요.</p><textarea id="giftEditor" rows="12"></textarea><label for="roundEditor">첫 번째, 두 번째 뽑기 인원</label><input id="roundEditor" value="7,8" inputmode="numeric"><p class="small muted">마지막 순서에서 남은 선물을 뽑아요. 학생마다 한 번씩 참여하도록 진행자가 확인해 주세요. 학생을 뽑는 기능이 아니라 선물 번호를 뽑는 기능이에요.</p>
@@ -2411,6 +2461,7 @@ function unlockApp(smooth) {
   const finish = () => { lock.hidden = true; lock.classList.remove('is-unlocking'); };
   if (smooth && !reducedMotion()) { lock.classList.add('is-unlocking'); setTimeout(finish, 460); } else { finish(); }
   render();
+  bgmOnUnlock();
 }
 function lockApp() {
   appLocked = true;
@@ -2426,178 +2477,178 @@ function lockApp() {
 }
 if (!teacherPreview && Date.now() < UNLOCK_AT) { lockApp(); } else { render(); }
 
-/* ---------- 잔잔한 배경음악(BGM): 외부 파일 없는 내장 Web Audio 앰비언트 피아노 ---------- */
+/* ---------- 배경음악(BGM): 저작권 무료 유튜브 플레이리스트 공식 IFrame Player API ---------- */
 const bgmStoreName = 'happygeo-finale-2026-bgm';
-const BGM_VOLUME = 0.18, BGM_BEAT = 0.92, BGM_BAR = BGM_BEAT * 4;
-const BGM_CHORDS = [
-  { bass: 41, pad: [53, 57, 60, 64], top: [72, 76, 72, 69] },   // Fmaj7
-  { bass: 45, pad: [52, 57, 60, 64], top: [69, 72, 76, 72] },   // Am7
-  { bass: 46, pad: [53, 58, 62, 65], top: [74, 77, 74, 70] },   // B♭maj7
-  { bass: 48, pad: [55, 60, 62, 64], top: [72, 76, 79, 76] }    // Cadd9
-];
-const BGM_PATTERNS = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, -1, 2], [0, 2, 3, 1]];
-let bgmWantOn = true, bgmPlaying = false, bgmCtx = null, bgmMaster = null, bgmBus = null, bgmTimer = null, bgmHideTimer = null, bgmTipTimer = null, bgmNextTime = 0, bgmBar = 0;
+const YT_VIDEO_ID = 'FnRTSyuUyq0';
+const YT_VOLUME = 55;
+const YT_START_TIMEOUT = 8000;
+let bgmWantOn = true, bgmPlaying = false, bgmFailed = false, bgmEmbedBlocked = false, bgmTipTimer = null;
+let ytApiState = 'idle', ytApiTimer = null, ytPlayer = null, ytReady = false, ytEverPlayed = false;
+let ytStartTimer = null, ytGraceCount = 0, ytPauseRetryTimer = null;
 try { bgmWantOn = localStorage.getItem(bgmStoreName) !== '0'; } catch { bgmWantOn = true; }
-const bgmHz = m => 440 * Math.pow(2, (m - 69) / 12);
-function bgmImpulse(ac) {
-  const len = Math.floor(ac.sampleRate * 2.6), buf = ac.createBuffer(2, len, ac.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch); let last = 0;
-    for (let i = 0; i < len; i++) {
-      const x = i / len, env = Math.pow(1 - x, 2.4) * Math.exp(-x * 2.6), w = Math.random() * 2 - 1;
-      last = last * 0.74 + w * 0.26;
-      d[i] = last * env;
-    }
-  }
-  return buf;
-}
-function bgmPad(freq, t, dur) {
-  const ac = bgmCtx, bus = bgmBus; if (!ac || !bus) return;
-  try {
-    const g = ac.createGain(); g.connect(bus);
-    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
-    o1.type = 'triangle'; o1.frequency.value = freq;
-    o2.type = 'sine'; o2.frequency.value = freq * 2.002; g2.gain.value = 0.18;
-    o1.connect(g); o2.connect(g2); g2.connect(g);
-    const hold = t + Math.max(1.4, dur - 0.4), end = t + dur + 1.5;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.072, t + 1.3);
-    g.gain.setValueAtTime(0.072, hold);
-    g.gain.linearRampToValueAtTime(0.0001, end);
-    o1.start(t); o2.start(t); o1.stop(end + 0.08); o2.stop(end + 0.08);
-  } catch {}
-}
-function bgmBass(freq, t) {
-  const ac = bgmCtx, bus = bgmBus; if (!ac || !bus) return;
-  try {
-    const g = ac.createGain(); g.connect(bus);
-    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
-    o1.type = 'sine'; o1.frequency.value = freq;
-    o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.16;
-    o1.connect(g); o2.connect(g2); g2.connect(g);
-    const stop = t + BGM_BAR + 1.0;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.15, t + 0.5);
-    g.gain.setValueAtTime(0.15, t + BGM_BAR - 0.7);
-    g.gain.linearRampToValueAtTime(0.0001, t + BGM_BAR + 0.9);
-    o1.start(t); o2.start(t); o1.stop(stop); o2.stop(stop);
-  } catch {}
-}
-function bgmPluck(freq, t, gain) {
-  const ac = bgmCtx, bus = bgmBus; if (!ac || !bus) return;
-  try {
-    const g = ac.createGain(); g.connect(bus);
-    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), o3 = ac.createOscillator();
-    const g2 = ac.createGain(), g3 = ac.createGain();
-    o1.type = 'sine'; o1.frequency.value = freq;
-    o2.type = 'triangle'; o2.frequency.value = freq * 2; g2.gain.value = 0.16;
-    o3.type = 'sine'; o3.frequency.value = freq * 3.01; g3.gain.value = 0.05;
-    o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(gain, t + 0.014);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
-    const stop = t + 2.7;
-    o1.start(t); o2.start(t); o3.start(t); o1.stop(stop); o2.stop(stop); o3.stop(stop);
-  } catch {}
-}
-function bgmScheduleBar(t) {
-  if (!bgmCtx || !bgmBus) return;
-  const chord = BGM_CHORDS[bgmBar % BGM_CHORDS.length];
-  const pattern = BGM_PATTERNS[bgmBar % BGM_PATTERNS.length];
-  chord.pad.forEach((m, i) => bgmPad(bgmHz(m), t + i * 0.035, BGM_BAR));
-  bgmBass(bgmHz(chord.bass), t);
-  for (let b = 0; b < 4; b++) {
-    const idx = pattern[b];
-    if (idx < 0) continue;
-    bgmPluck(bgmHz(chord.top[idx]), t + b * BGM_BEAT + (b % 2 ? 0.018 : 0), b === 0 ? 0.105 : 0.085);
-  }
-  bgmBar++;
-}
-function bgmTick() {
-  const ac = bgmCtx; if (!ac || ac.state !== 'running') return;
-  const now = ac.currentTime;
-  if (bgmNextTime < now - 0.05) bgmNextTime = now + 0.16;
-  let guard = 0;
-  while (bgmNextTime < now + 0.95 && guard++ < 4) { bgmScheduleBar(bgmNextTime); bgmNextTime += BGM_BAR; }
-}
-function bgmSetVol(target, sec) {
-  if (!bgmCtx || !bgmMaster) return;
-  try {
-    const now = bgmCtx.currentTime;
-    bgmMaster.gain.cancelScheduledValues(now);
-    bgmMaster.gain.setValueAtTime(Math.max(0.0001, bgmMaster.gain.value), now);
-    bgmMaster.gain.linearRampToValueAtTime(Math.max(0.0001, target), now + Math.max(0.02, sec));
-  } catch {}
-}
+
+function showBgmNotice() { const n = $('bgmNotice'); if (n) n.hidden = false; }
+function hideBgmNotice() { const n = $('bgmNotice'); if (n) n.hidden = true; }
 function syncBgmBtn() {
   const b = $('bgmToggle'); if (!b) return;
   b.setAttribute('aria-pressed', String(bgmPlaying));
   b.setAttribute('aria-label', bgmPlaying ? '잔잔한 배경음악 끄기' : '잔잔한 배경음악 켜기');
   b.title = bgmPlaying ? '잔잔한 배경음악 끄기' : '잔잔한 배경음악 켜기';
-  b.dataset.tip = bgmPlaying ? '잔잔한 음악 재생 중' : (bgmWantOn ? '잔잔한 음악 켜기' : '음악 꺼짐 · 누르면 다시 켜기');
+  b.dataset.tip = bgmPlaying ? '잔잔한 음악 재생 중' : (bgmFailed ? '유튜브에서 직접 들을 수 있어요' : (bgmWantOn ? '잔잔한 음악 켜기' : '음악 꺼짐 · 누르면 다시 켜기'));
   if ($('bgmLabel')) $('bgmLabel').textContent = bgmPlaying ? '재생 중' : '음악 켜기';
 }
-function startBgm() {
-  if (bgmPlaying) return true;
+function clearYtTimers() {
+  clearTimeout(ytStartTimer); ytStartTimer = null;
+  clearTimeout(ytPauseRetryTimer); ytPauseRetryTimer = null;
+}
+function bgmFail() {
+  clearYtTimers(); clearTimeout(ytApiTimer); ytApiTimer = null;
+  bgmFailed = true; bgmPlaying = false;
+  showBgmNotice();
+  syncBgmBtn();
+}
+function onYtReady() {
+  ytReady = true; clearTimeout(ytApiTimer); ytApiTimer = null;
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return false;
-    const ac = new AC();
-    const master = ac.createGain();
-    master.gain.value = 0.0001;
-    master.connect(ac.destination);
-    const bus = ac.createGain();
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000; lp.Q.value = 0.4;
-    const dry = ac.createGain(); dry.gain.value = 0.82;
-    const wet = ac.createGain(); wet.gain.value = 0.36;
-    const conv = ac.createConvolver(); conv.buffer = bgmImpulse(ac);
-    bus.connect(lp); lp.connect(dry); dry.connect(master); lp.connect(conv); conv.connect(wet); wet.connect(master);
-    bgmCtx = ac; bgmMaster = master; bgmBus = bus;
-    bgmNextTime = ac.currentTime + 0.16; bgmBar = 0;
-    bgmPlaying = true;
-    clearInterval(bgmTimer); bgmTimer = setInterval(bgmTick, 200);
-    const begin = () => { if (bgmCtx !== ac) return; bgmSetVol(BGM_VOLUME, 2.4); bgmTick(); };
-    if (ac.state === 'suspended') {
-      ac.resume().then(begin).catch(() => {
-        if (bgmCtx !== ac) return;
-        clearInterval(bgmTimer); bgmTimer = null;
-        bgmCtx = null; bgmMaster = null; bgmBus = null; bgmPlaying = false;
-        try { ac.close().catch(() => {}); } catch {}
-        syncBgmBtn();
-      });
-    } else begin();
-    return true;
-  } catch { return false; }
+    ytPlayer.setVolume(YT_VOLUME);
+    if (typeof ytPlayer.setLoop === 'function') ytPlayer.setLoop(true);
+    const f = ytPlayer.getIframe && ytPlayer.getIframe();
+    if (f) { f.setAttribute('tabindex', '-1'); f.setAttribute('aria-hidden', 'true'); }
+  } catch {}
+  if (bgmPlaying && bgmWantOn) ytPlayNow();
+}
+function scheduleYtStartCheck() {
+  clearTimeout(ytStartTimer);
+  ytStartTimer = setTimeout(() => {
+    ytStartTimer = null;
+    if (!bgmPlaying || !ytPlayer) return;
+    let st = -1, time = 0, frac = 0;
+    try { st = ytPlayer.getPlayerState(); time = ytPlayer.getCurrentTime(); frac = ytPlayer.getVideoLoadedFraction(); } catch {}
+    if (st === 1) return;
+    if ((time > 0 || frac > 0.001) && ytGraceCount < 3) { ytGraceCount++; scheduleYtStartCheck(); return; }
+    bgmFail();
+  }, YT_START_TIMEOUT);
+}
+function ytPlayNow() {
+  if (!ytReady || !ytPlayer || !bgmPlaying) return;
+  try {
+    ytPlayer.setVolume(YT_VOLUME);
+    ytPlayer.playVideo();
+  } catch { bgmFail(); return; }
+  if (!ytEverPlayed && !ytStartTimer) scheduleYtStartCheck();
+}
+function onYtStateChange(e) {
+  const st = e && e.data;
+  if (st === 1) {
+    ytEverPlayed = true; clearTimeout(ytStartTimer); ytStartTimer = null;
+    if (bgmPlaying) { bgmFailed = false; hideBgmNotice(); }
+    syncBgmBtn();
+  } else if (st === 3) {
+    if (bgmPlaying && !ytEverPlayed && !ytStartTimer) scheduleYtStartCheck();
+  } else if (st === 2) {
+    if (bgmPlaying && !document.hidden && !ytPauseRetryTimer) {
+      ytPauseRetryTimer = setTimeout(() => {
+        ytPauseRetryTimer = null;
+        if (!bgmPlaying || !ytReady || document.hidden) return;
+        try { if (ytPlayer.getPlayerState() === 2) ytPlayer.playVideo(); } catch {}
+      }, 350);
+    }
+  } else if (st === 0) {
+    if (bgmPlaying && ytReady) {
+      try { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); } catch {}
+    }
+  } else if (st === -1 || st === 5) {
+    if (bgmPlaying && ytReady && !ytEverPlayed && !ytStartTimer) scheduleYtStartCheck();
+  }
+}
+function onYtError() {
+  bgmEmbedBlocked = true; ytReady = false;
+  clearYtTimers(); clearTimeout(ytApiTimer); ytApiTimer = null;
+  if (bgmPlaying) bgmFail(); else syncBgmBtn();
+}
+function createYtPlayer() {
+  if (ytPlayer || ytApiState !== 'ready' || !window.YT || typeof window.YT.Player !== 'function') return;
+  const host = document.getElementById('ytBgmPlayer');
+  if (!host) return;
+  try {
+    ytPlayer = new YT.Player(host, {
+      width: 200, height: 200,
+      videoId: YT_VIDEO_ID,
+      playerVars: {
+        autoplay: 0, controls: 0, disablekb: 1, fs: 0, playsinline: 1,
+        loop: 1, playlist: YT_VIDEO_ID, start: 0, rel: 0,
+        modestbranding: 1, iv_load_policy: 3, cc_load_policy: 0,
+        origin: /^https?:$/.test(location.protocol) ? location.origin : undefined
+      },
+      events: { onReady: onYtReady, onStateChange: onYtStateChange, onError: onYtError }
+    });
+  } catch { ytPlayer = null; bgmFail(); }
+}
+function ensureYtPlayer() {
+  if (ytPlayer) return ytReady;
+  if (window.YT && typeof window.YT.Player === 'function') {
+    ytApiState = 'ready'; createYtPlayer(); return false;
+  }
+  if (ytApiState === 'loading') return false;
+  ytApiState = 'loading';
+  clearTimeout(ytApiTimer);
+  ytApiTimer = setTimeout(() => {
+    if (ytApiState === 'ready' || ytReady) return;
+    ytApiState = 'fail';
+    if (bgmPlaying) bgmFail(); else syncBgmBtn();
+  }, YT_START_TIMEOUT);
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.async = true;
+  s.onerror = () => {
+    if (ytApiState === 'ready' || ytReady) return;
+    clearTimeout(ytApiTimer); ytApiTimer = null;
+    ytApiState = 'fail';
+    if (bgmPlaying) bgmFail(); else syncBgmBtn();
+  };
+  document.head.appendChild(s);
+  return false;
+}
+window.onYouTubeIframeAPIReady = function () {
+  ytApiState = 'ready';
+  clearTimeout(ytApiTimer); ytApiTimer = null;
+  createYtPlayer();
+};
+function startBgm(retrying) {
+  if (bgmPlaying) return true;
+  if (bgmEmbedBlocked) { bgmFail(); return false; }
+  if (retrying && ytApiState === 'fail') ytApiState = 'idle';
+  bgmPlaying = true; bgmFailed = false; ytGraceCount = 0; ytEverPlayed = false;
+  hideBgmNotice();
+  syncBgmBtn();
+  if (ytReady && ytPlayer) { ytPlayNow(); return true; }
+  ensureYtPlayer();
+  return true;
 }
 function stopBgm() {
-  clearInterval(bgmTimer); bgmTimer = null;
-  clearTimeout(bgmHideTimer); bgmHideTimer = null;
-  const ac = bgmCtx, master = bgmMaster;
-  bgmPlaying = false; bgmCtx = null; bgmMaster = null; bgmBus = null;
-  if (!ac) return;
-  try {
-    const now = ac.currentTime;
-    if (master) {
-      master.gain.cancelScheduledValues(now);
-      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-      master.gain.linearRampToValueAtTime(0.0001, now + 0.5);
-    }
-    setTimeout(() => { try { ac.close(); } catch {} }, 620);
-  } catch { try { ac.close(); } catch {} }
+  clearYtTimers();
+  bgmPlaying = false;
+  try { if (ytPlayer && ytReady && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo(); } catch {}
 }
 function bgmFirstGesture(e) {
   if (e && e.target && e.target.closest && e.target.closest('#bgmToggle')) return;
-  if (!bgmWantOn || bgmPlaying || appLocked) return;
-  if (startBgm()) syncBgmBtn();
+  if (!bgmWantOn || bgmPlaying || appLocked || bgmFailed) return;
+  if (bgmEmbedBlocked) { bgmFail(); return; }
+  startBgm(false);
+}
+function bgmOnUnlock() {
+  if (bgmWantOn && !bgmFailed && !bgmEmbedBlocked) ensureYtPlayer();
 }
 if ($('bgmToggle')) {
   $('bgmToggle').onclick = () => {
     if (bgmPlaying) {
       bgmWantOn = false; try { localStorage.setItem(bgmStoreName, '0'); } catch {}
+      bgmFailed = false; hideBgmNotice();
       stopBgm();
     } else {
       bgmWantOn = true; try { localStorage.setItem(bgmStoreName, '1'); } catch {}
-      if (!startBgm()) flash('이 브라우저에서는 배경음악을 재생할 수 없어요.');
+      bgmFailed = false; hideBgmNotice();
+      if (!startBgm(true)) flash('유튜브에서 배경음악을 바로 재생하지 못했어요. 아래 링크에서 들을 수 있어요.');
     }
     syncBgmBtn();
     const b = $('bgmToggle');
@@ -2609,20 +2660,15 @@ if ($('bgmToggle')) {
 document.addEventListener('pointerdown', bgmFirstGesture, true);
 document.addEventListener('keydown', bgmFirstGesture, true);
 document.addEventListener('visibilitychange', () => {
-  if (!bgmCtx || !bgmPlaying) return;
+  if (!ytPlayer || !ytReady) return;
   try {
-    if (document.hidden) {
-      bgmSetVol(0.0001, 0.25);
-      clearTimeout(bgmHideTimer);
-      bgmHideTimer = setTimeout(() => { try { if (bgmCtx && document.hidden) bgmCtx.suspend().catch(() => {}); } catch {} }, 330);
-    } else {
-      clearTimeout(bgmHideTimer);
-      bgmCtx.resume().then(() => { if (bgmPlaying) bgmSetVol(BGM_VOLUME, 1.2); bgmTick(); }).catch(() => {});
-    }
+    if (document.hidden) { if (bgmPlaying) ytPlayer.pauseVideo(); }
+    else if (bgmPlaying && bgmWantOn) ytPlayer.playVideo();
   } catch {}
 });
-window.addEventListener('pagehide', () => { if (bgmCtx && bgmPlaying) { bgmSetVol(0.0001, 0.2); try { bgmCtx.suspend().catch(() => {}); } catch {} } });
-window.addEventListener('pageshow', () => { if (bgmCtx && bgmPlaying && !document.hidden) { bgmCtx.resume().then(() => { bgmSetVol(BGM_VOLUME, 1.0); bgmTick(); }).catch(() => {}); } });
+window.addEventListener('pagehide', () => { try { if (ytPlayer && ytReady && bgmPlaying) ytPlayer.pauseVideo(); } catch {} });
+window.addEventListener('pageshow', () => { try { if (ytPlayer && ytReady && bgmPlaying && bgmWantOn && !document.hidden) ytPlayer.playVideo(); } catch {} });
+if (!appLocked && bgmWantOn && !bgmFailed && !bgmEmbedBlocked) ensureYtPlayer();
 
 </script>
 </body>
