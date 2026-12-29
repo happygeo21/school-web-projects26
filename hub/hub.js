@@ -63,6 +63,17 @@
   // 제작일·제작도구는 links.js에 기록만 남기고 화면 배지로는 보여 주지 않는다. 화면에는 업데이트 날짜만 쓴다.
   const hasOrigin = item => Boolean(item.제작일 || item.제작도구);
   const isDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  // 최근 7일 안에 처음 만들었거나 고친 자료에는 작은 ★ 배지를 붙인다. 화면을 여는 날을 기준으로 계산한다.
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const within7Days = s => {
+    if (!isDate(s)) return false;
+    const [y, m, d] = s.split("-").map(Number);
+    const diff = (today - Date.UTC(y, m - 1, d)) / 86400000;
+    return diff >= 0 && diff < 7;
+  };
+  const isFresh = item => within7Days(item.업데이트) || within7Days(item.제작일);
+  const freshTag = () => el("span", { class: "recent", title: "최근 7일 안에 새로 만들었거나 고친 자료" }, "★ 최근");
   const time = d => el("time", { datetime: d }, d);
   const updated = item => !item.원작자 && isDate(item.업데이트) && ["업데이트 ", time(item.업데이트)];
 
@@ -86,7 +97,7 @@
   };
 
   const row = (item, n) => el("li", {}, link(item, picture(item, n),
-    el("span", {}, el("span", { class: "t" }, item.이름),
+    el("span", {}, el("span", { class: "t" }, item.이름, isFresh(item) && freshTag()),
       item.원작자 ? el("small", { class: "maker" }, maker(item)) : updated(item) && el("small", {}, ...updated(item)))));
 
   const card = (item, n, words) => {
@@ -101,7 +112,7 @@
       : el("div", { class: "more" }, ...subs.map(s => link(s, s.이름)));
     return el("article", { class: "card " + cssOf(item.탭) }, picture(item, n, true),
       el("div", {},
-        el("h3", {}, link(item, item.이름, isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
+        el("h3", {}, link(item, item.이름, isFresh(item) && freshTag(), isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
         el("p", {}, item.설명),
         el("p", { class: "by" },
           item.원작자 ? el("span", { class: "maker" }, maker(item)) : el("b", {}, "직접 만든 자료"),
