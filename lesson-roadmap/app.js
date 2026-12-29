@@ -24,6 +24,9 @@ function board(parent,links){
   parent.replaceChildren()
   for(const [name,path] of Object.entries(links)) link(parent,name,'../'+path)
 }
+function latestCaseLink(parent,lesson){
+  link(parent,'최신 사례 바로 열기','../'+lesson.slides+'#nowdata')
+}
 function theme(dark){
   document.documentElement.classList.toggle('dark',dark)
   $('#dark').setAttribute('aria-pressed',dark)
@@ -105,14 +108,17 @@ function render(){
       group = add(list,'div','','grid')
     }
     count++
-    const card = add(group,'button','','card')
+    const cardGroup = l.latestCaseBadge ? add(group,'div','','case-card') : group
+    const card = add(cardGroup,'button','','card')
     card.dataset.id = l.id
     const top = add(card,'span','','row')
     add(top,'b',number(l,i))
     add(top,'span','도구 '+Object.keys(quickLinks(l)).length,'badge')
+    if(l.latestCaseBadge) add(top,'span',l.latestCaseBadge,'badge case-badge')
     add(card,'strong',l.title)
     add(card,'span',(l.standards.join(' · ') || '발표 · 개별 기준 미지정')+(note.url?' · 노션':''),'code')
     card.onclick = ()=>{ opener=l.id; show(i) }
+    if(l.latestCaseBadge) latestCaseLink(cardGroup,l)
   })
   $('#count').textContent = count+' / '+rows.length+(subject==='ts'?'개 기준':'차시')
   if(!count) add(list,'p','일치하는 항목이 없습니다. 검색어나 필터를 바꿔 보세요.')
@@ -122,6 +128,9 @@ function show(i){
   const l = rows[i]
   const note = data.notes[l.id] ??= {}
   $('#number').textContent = subjects[subject]+'   /   '+number(l,i)
+  const badge = $('#case-badge')
+  badge.textContent = l.latestCaseBadge || ''
+  badge.hidden = !l.latestCaseBadge
   $('#heading').textContent = l.title
   $('#standard').textContent = l.standards.map(c=>'['+c+'] '+standards[c]).join(' · ') || '수행평가 발표 · 원본에 개별 성취기준 미지정'
   $('#flow').replaceChildren()
@@ -133,6 +142,7 @@ function show(i){
     field.oninput = ()=>{ note[key]=field.value; persist() }
   }
   board($('#links'),quickLinks(l))
+  if(l.latestCaseBadge) latestCaseLink($('#links'),l)
   $('#status').textContent = '흐름과 체크는 자동 저장됩니다.'
   $('#url').value = note.url || ''
   function plan(){

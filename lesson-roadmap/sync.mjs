@@ -18,7 +18,11 @@ for(const {id,unit,title,standards,ask,slides,lesson,subject} of source.lessons)
   const song = media.find(m=>m.s===subject && m.n===Number(lesson) && m.k==='노래')
   const intro = html.split('<section').find(s=>/도입 이야기|aria-label="(도입 · (?!의견)|오늘의 호기심)/.test(s))
   const story = intro?.match(/<h[12][^>]*>(.*?)<\/h[12]>/s)?.[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim() || ''
-  lessons.push({id,unit,title,standards,ask,story,song:song ? song.artist+' · '+song.title : '',slides})
+  const lessonData = {id,unit,title,standards,ask,story,song:song ? song.artist+' · '+song.title : '',slides}
+  if(/^wc-(0[1-9]|1[0-2])$/.test(id) && html.includes('id="nowdata"')){
+    lessonData.latestCaseBadge = ['wc-03','wc-08'].includes(id) ? '사진·최신 자료' : '실제 사진·최신 자료'
+  }
+  lessons.push(lessonData)
 }
 for(const c of new Set(lessons.flatMap(l=>l.standards))) standards[c]=media.find(m=>m.c===c).cx
 writeFileSync(new URL('data/lessons.js',import.meta.url),
