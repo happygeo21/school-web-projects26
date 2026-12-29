@@ -374,7 +374,7 @@ window.HAPPYGEO = {
         { 이름: "신기한 지구 v4", 주소: "skyview/compare.html#amazing" },
         { 이름: "SkyView 세계 지도", 주소: "skyview/#mode=world" },
         { 이름: "SkyView 한국 지도", 주소: "skyview/#mode=korea" },
-        { 이름: "교실 리그 (툴박스에서 켜기)", 주소: "skyview/" },
+        { 이름: "교실 리그 바로 열기", 주소: "skyview/#league=1" },
         { 이름: "기존 세계편", 주소: "world-city-skyview/" },
         { 이름: "기존 한국편", 주소: "korea-city-skyview/" }
       ]
