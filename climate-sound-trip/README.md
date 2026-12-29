@@ -55,4 +55,4 @@ node climate-sound-trip/tests/browser.cjs
 
 ## 배포
 
-`scripts/public-files.json`에 이 폴더가 아직 없습니다. 병합해도 공개 사이트에는 나오지 않으며, 공개하려면 그 목록에 파일을 따로 추가해야 합니다.
+실행에 필요한 파일 21개가 `scripts/public-files.json`에 있습니다. `main`에 병합하면 GitHub Pages에 자동으로 공개됩니다. 앱에 새 파일을 더하면 그 목록에도 추가하세요. README, 테스트, 스크린샷은 공개하지 않습니다.

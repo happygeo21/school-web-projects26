@@ -23,7 +23,8 @@ const at = (p, m) => p.locator('#scrub').evaluate((e, v) => { e.value = v; e.dis
 const read = p => p.evaluate(() => { const t = id => document.getElementById(id).textContent, c = document.getElementById('back'), g = (window.probe ||= new OffscreenCanvas(8, 8).getContext('2d', { willReadFrequently: true })); g.drawImage(c, 0, 0, 8, 8); const px = [...g.getImageData(4, 0, 1, 3).data]; return { name: t('name'), clock: t('clock'), temp: t('temp'), hum: t('hum'), story: t('story'), diff: t('diff'), sky: px.join() }; });
 const expected = (p, id, season, m) => p.evaluate(async ([id, season, m]) => { const M = await import('./core/model.mjs'), v = M.now(id, season, m); return { temp: M.degrees(v.temp) + '°C', hum: `습도 ${v.hum}%`, story: M.story(M.seasonOf(id, season), m), clock: M.clock(m) }; }, [id, season, m]);
 const overflow = p => p.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('#top *, #hero > *, #dock *, #panel, #presentBar *')].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map(e => { const r = e.getBoundingClientRect(); return r.width ? Math.max(r.right - innerWidth, -r.left) : 0; }), document.getElementById('body').scrollWidth - document.getElementById('body').clientWidth));
-const settle = p => p.waitForTimeout(140);
+/* 앱은 30ms 넘게 지난 뒤의 화면 갱신에서만 하늘을 그린다. 컴퓨터가 바쁠 때 옛 하늘을 읽지 않도록 갱신이 실제로 일어날 때까지 기다린다 */
+const settle = async p => { await p.waitForTimeout(140); await p.evaluate(() => new Promise(done => { const from = performance.now(); let n = 0; const step = ts => (ts - from > 45 && ++n > 1 ? done() : requestAnimationFrame(step)); requestAnimationFrame(step); })); };
 
 async function main (browser, base, w, h) {
   const who = `${w}×${h}`, small = w < 900, { p, ctx, errors, outside } = await open(browser, base, w, h), check = (...a) => ok(who, ...a);
