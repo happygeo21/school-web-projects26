@@ -1,4 +1,4 @@
-import { REGIONS, ORDER, BASE, GROUPS, ZONES, OFTEN, clock, wrap, now, daily, story, seasonIds, seasonOf, firstSeason, solar, weather, compare, signed, degrees, makeQuiz, zone, position, animalsAt, pickAnimal, pause } from './core/model.mjs';
+import { REGIONS, ORDER, BASE, GROUPS, ZONES, OFTEN, clock, wrap, now, daily, story, seasonIds, seasonOf, firstSeason, solar, weather, compare, signed, degrees, makeQuiz, zone, position, animalsAt, wildlife, pickAnimal, pause, WHEN } from './core/model.mjs';
 import { skyColors, gradient, colorAt, luminance, cloudColors, mix, css, drawBack, drawFront } from './core/sky.mjs';
 import { SCENES, scenery } from './core/scenery.mjs';
 import { createSound, soundNames } from './core/sound.mjs';
@@ -145,6 +145,8 @@ function renderClimate () {
 <p id="spot"><b>${r.name}</b> ${position(r)}</p><p id="there"></p>
 <a class="act" id="mapSky" href="${m.sky}" ${outside}><span>하늘에서 이 곳 보기 ↗<small>${m.skyNote}</small></span></a>
 <ul>${r.facts.map(f => `<li>${f}</li>`).join('')}</ul><p class="ask">${r.ask}</p>
+<section id="fauna" aria-labelledby="faunaTitle"><h3 id="faunaTitle">이 지역에 실제로 사는 동물</h3><p class="fine">${seasonIds(S.id).length > 1 ? season().label + '에 만날 수 있는 동물입니다. ' : ''}소리는 모두 합성음이며, 흉내 내기 어색한 동물은 소리를 넣지 않았습니다.</p>
+<ul>${wildlife(S.id, S.seasons[S.id]).map(a => `<li data-key="${a.key}"><i aria-hidden="true">${a.icon}</i><p><b>${a.name}</b> <span class="fine">${a.when === 'any' ? '' : WHEN[a.when] + ', '}${a.silent ? '소리 없음' : '합성음'}${{ farm: ', 가축', nature: ', 자연의 소리' }[a.kind] || ''}</span><br>${a.hint}</p></li>`).join('')}</ul></section>
 <p class="fine">${r.note}${r.check ? ` ${r.check === 1 ? '' : r.check + ' '}<b class="check">[교사 대조 필요]</b>` : ''}</p>
 <p class="fine">지도 윤곽은 Natural Earth, 분포는 Rubel 외(2016)의 쾨펜 지도를 단순하게 다듬었습니다.${high ? ' 고산(H)은 쾨펜 지도에 없어 서늘한 고지대를 따로 모아 칠했습니다.' : ''}</p>`;
   paintThere();
@@ -209,21 +211,30 @@ function toast (text) { $('toast').textContent = text; $('toast').hidden = false
 
 function mixSound () {
   live.mix = sound.set(S.id, S.wild ? live.wx : { ...live.wx, bugs: 0 });
-  const names = soundNames(S.id, live.mix); if (S.wild) names.push(...animalsAt(S.id, S.seasons[S.id], S.minute).map(a => a.name));
+  const names = soundNames(S.id, live.mix); if (S.wild) names.push(...animalsAt(S.id, S.seasons[S.id], S.minute).filter(a => !a.silent).map(a => a.name));
   $('hearing').textContent = sound.on && !sound.muted ? '들리는 합성음: ' + ([...new Set(names)].join(', ') || '고요함') : '';
 }
-/* ---------- 동물 소리: 소리와 함께 말풍선을 띄운다. 소리를 켜지 않았거나 음소거해도 말풍선은 뜬다 ---------- */
-let cueTimer = 0;
-function hushCue () { clearTimeout(cueTimer); $('cue').hidden = true; wildAt = performance.now() + 1800; }
+/* ---------- 동물: 소리와 함께 말풍선을 띄운다. 소리를 켜지 않았거나 음소거해도 말풍선은 뜬다.
+   말풍선을 누르면 한 줄 힌트가 열린다. 소리가 없는 동물은 힌트를 처음부터 보여 준다 ---------- */
+const CHIP = { farm: '이 지역에서 기르는 가축', nature: '이 지역 자연의 소리' };
+let cueTimer = 0, cueSpot = null;
+function hushCue () { clearTimeout(cueTimer); $('cue').hidden = true; cueSpot = null; wildAt = performance.now() + 1800; }
 function cue (ts) {
   const a = pickAnimal(animalsAt(S.id, S.seasons[S.id], S.minute)); if (!a) { wildAt = ts + 1200; return; }
-  wildAt = ts + pause(S.often); sound.call(a.call);
-  const box = $('cue'); box.innerHTML = `<span>${a.icon}</span> ${a.name}`; box.dataset.call = a.call; box.hidden = false; box.classList.remove('out');
-  /* 풍경 위, 글자와 조작 단추를 피한 자리에 놓는다 */
-  const w = box.offsetWidth, h = box.offsetHeight, floor = innerHeight - (S.present ? 84 : geo.dock + 12) - h, roof = Math.max(geo.heroBottom + 14, geo.horizon - h * .5);
-  const x1 = Math.min(innerWidth - 12, geo.right) - w, x0 = Math.min(x1, wide.matches && !S.present ? Math.max(12, geo.left) : innerWidth * .05);
-  box.style.left = Math.round(x0 + Math.max(0, x1 - x0) * (.12 + .76 * Math.random())) + 'px'; box.style.top = Math.round(Math.min(floor, roof + Math.max(0, floor - roof) * .45 * Math.random())) + 'px';
-  clearTimeout(cueTimer); cueTimer = setTimeout(() => { box.classList.add('out'); cueTimer = setTimeout(() => { box.hidden = true; }, calm.matches ? 0 : 400); }, 3000);
+  wildAt = ts + pause(S.often); if (!a.silent) sound.call(a.call);
+  const box = $('cue');
+  box.innerHTML = `<i>${a.icon}</i><b>${a.name}</b><small>${a.silent ? '<em>소리 없음</em>' : ''}<em>${CHIP[a.kind] || '이 지역 실제 서식'}</em></small><p>${a.hint}</p>`;
+  box.dataset.key = a.key; box.hidden = false; box.classList.remove('out'); cueSpot = [Math.random(), Math.random()]; openCue(a.silent, true);
+}
+/* 풍경 위, 글자와 조작 단추를 피한 자리에 놓는다. 힌트를 펼치면 커지므로 다시 놓는다 */
+function openCue (open, auto = false) {
+  const box = $('cue'), hold = open ? 6500 : 4000; box.classList.toggle('open', open); box.style.left = box.style.top = '0';
+  const w = box.offsetWidth, h = box.offsetHeight, floor = innerHeight - (S.present ? 84 : geo.dock + 12) - h, below = geo.heroBottom + 14, low = floor < below;   /* low: 눕힌 휴대전화처럼 글자 아래에 자리가 없다 */
+  if (auto && open && low && w > innerWidth * .6) return openCue(false);   /* 아주 작은 화면에서는 접은 채로 띄운다 */
+  const roof = low ? floor : Math.max(below, geo.horizon - h * .5), x1 = Math.min(innerWidth - 12, low ? innerWidth : geo.right) - w, x0 = Math.min(x1, low ? x1 : wide.matches && !S.present ? Math.max(12, geo.left) : innerWidth * .05);
+  box.style.left = Math.round(x0 + Math.max(0, x1 - x0) * (.12 + .76 * cueSpot[0])) + 'px'; box.style.top = Math.round(Math.min(floor, roof + Math.max(0, floor - roof) * .45 * cueSpot[1])) + 'px';
+  wildAt = Math.max(wildAt, performance.now() + hold + 900);
+  clearTimeout(cueTimer); cueTimer = setTimeout(() => { box.classList.add('out'); cueTimer = setTimeout(() => { box.hidden = true; }, calm.matches ? 0 : 400); }, hold);
 }
 function paintWild () {
   $('wild').setAttribute('aria-pressed', S.wild); $('often').disabled = !S.wild;
@@ -262,6 +273,7 @@ $('play').addEventListener('click', () => play());
 $('sound').addEventListener('click', toggleSound);
 $('volume').addEventListener('input', e => { sound.setVolume(e.target.value / 100); if (sound.muted) { sound.mute(false); paintSound(); } });
 $('wild').addEventListener('click', toggleWild);
+$('cue').addEventListener('click', () => { const box = $('cue'); if (cueSpot && !box.classList.contains('out')) openCue(!box.classList.contains('open')); });
 $('often').addEventListener('click', () => { S.often = S.often === 'normal' ? 'calm' : 'normal'; paintWild(); });
 $('panelBtn').addEventListener('click', () => togglePanel());
 $('panelClose').addEventListener('click', () => { togglePanel(false); $('panelBtn').focus(); });

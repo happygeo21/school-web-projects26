@@ -2,7 +2,7 @@
    - temp(°C)·hum(%)는 0시부터 23시까지 한 시간 간격의 24개 값이다. 기후 특징이 드러나도록 꾸민 '대표적인 하루'이며 실측 통계가 아니다.
    - cloud·rain·snow·sand·fog·heat·wind·thunder·sea·bugs·aurora는 [시각, 세기 0~1] 목록이다. 하늘 그림과 합성음의 세기를 함께 정한다.
    - month·day·utc·dst(서머타임)·lat·lng는 해의 고도(일출·일몰·백야·극야)와 화순과의 시차를 계산하는 데 쓴다. 남반구는 1월이 여름, 7월이 겨울이다.
-   - wild는 [소리, 때, 이름, 자주 나오는 정도] 목록이다. 소리는 CALLS에 있는 것만, 때는 day(해가 뜬 동안)·night(해가 진 뒤)·any만 쓴다.
+   - wild는 [동물, 때, 자주 나오는 정도] 목록이다. 동물은 ANIMALS에 있고 at에 그 지역이 적힌 것만, 때는 WHEN에 있는 것만 쓴다.
    - vs는 처음 비교할 화순의 계절이다.
    - annual은 연교차 예시값(°C)이다. 값을 고치면 화면의 일교차·비교·퀴즈가 함께 바뀐다. */
 
@@ -20,8 +20,90 @@ export const ZONES = {
   Cs: ['지중해성', '여름 고온 건조, 겨울 온난 습윤'], Cfb: ['서안 해양성', '연중 고른 비, 서늘한 여름'], Cfa: ['온난 습윤', '연중 습윤, 더운 여름'], Cwa: ['온대 겨울 건조', '덥고 습한 여름, 건조한 겨울'],
   Dfb: ['냉대 습윤', '연중 습윤, 춥고 긴 겨울'], ET: ['툰드라', '가장 따뜻한 달 0~10℃'], EF: ['빙설', '가장 따뜻한 달도 0℃ 미만'], H: ['고산', '저위도 고지대, 연중 서늘']
 };
-/* 간헐적으로 들리는 소리. 화면 말풍선의 그림이다 */
-export const CALLS = { songbird: '🐦', tropic: '🐦', cuckoo: '🐦', coo: '🐦', gull: '🐦', tern: '🐦', cicada: '🦗', cricket: '🦗', frog: '🐸', hooves: '🐎', ice: '❄️' };
+/* 동물이 나오는 때. 해의 고도와 해 뜨고 지는 시각으로 정한다(core/model.mjs) */
+export const WHEN = { morning: '아침', twilight: '새벽과 해 질 녘', day: '낮', night: '밤', any: '하루 내내' };
+/* 동물 사전. 그 지역에 실제로 사는 동물만 at에 적는다.
+   - sci는 학명이나 무리 이름이다. 화면에는 나오지 않고 자료를 대조할 때 쓴다.
+   - call은 합성음 이름(core/sound.mjs). 흉내 내기 어색한 동물은 비워 두며, 소리 없이 배지와 힌트만 나온다.
+   - kind: farm은 사람이 기르는 가축, nature는 동물이 아닌 자연의 소리다. 없으면 야생 동물이다.
+   - tough: 비바람이 거센 때에도 나온다. */
+const A = (at, icon, name, sci, call, hint, extra = {}) => ({ at: at.split(' '), icon, name, sci, call, hint, ...extra });
+const farm = { kind: 'farm', tough: true }, nature = { kind: 'nature', tough: true }, tough = { tough: true };
+export const ANIMALS = {
+  toucan: A('manaus', '🐦', '큰부리새(투칸)', 'Ramphastos tucanus', 'toucan', '숲 꼭대기에서 커다란 부리로 열매를 따 먹습니다.'),
+  jungleFrog: A('manaus', '🐸', '나무개구리', 'Hylidae', 'treefrog', '비가 잦은 숲이라 나무 위에서도 살 수 있습니다. 밤에 웁니다.', tough),
+  jungleCicada: A('manaus', '🦗', '열대 매미', 'Cicadidae', 'drone', '겨울이 없는 숲에 삽니다. 해 질 녘에 특히 크게 웁니다.'),
+  jungleBug: A('manaus', '🦗', '숲 풀벌레', 'Orthoptera', 'cricket', '밤에도 25℃ 안팎이라 밤새 울 수 있습니다.'),
+  howler: A('manaus', '🐒', '울음원숭이', 'Alouatta macconnelli', '', '새벽에 몇 km 밖까지 들릴 만큼 크게 외쳐 영역을 알립니다.', tough),
+
+  bulbul: A('serengeti', '🐦', '초원 직박구리', 'Pycnonotus barbatus', 'bulbul', '덤불과 아카시아에 앉아 아침을 알립니다. 우리나라 직박구리의 친척입니다.'),
+  ringDove: A('serengeti', '🐦', '초원 비둘기', 'Streptopelia capicola', 'coo', '목 뒤에 검은 띠가 있습니다. 나무가 드문드문 선 초원에 흔합니다.'),
+  savannaBug: A('serengeti', '🦗', '풀벌레', 'Orthoptera', 'cricket', '키 큰 풀 사이에 숨어 밤에 웁니다.'),
+  savannaFrog: A('serengeti', '🐸', '초원 개구리', 'Anura', 'frog', '비가 와서 물웅덩이가 생기는 우기에 짝을 부릅니다.', tough),
+  lion: A('serengeti', '🦁', '사자', 'Panthera leo', '', '더운 낮에는 쉬고 주로 밤에 무리 지어 사냥합니다.', tough),
+  elephant: A('serengeti', '🐘', '아프리카코끼리', 'Loxodonta africana', '', '건기에는 물과 나뭇잎을 찾아 강가로 모입니다.', tough),
+  hyena: A('serengeti', '🐾', '점박이하이에나', 'Crocuta crocuta', '', '밤에 무리 지어 사냥합니다. 먹이를 두고 사자와 다툽니다.', tough),
+
+  desertLark: A('sahara', '🐦', '사막종달새', 'Ammomanes deserti', 'desertlark', '모래와 비슷한 깃털로 몸을 숨깁니다. 덜 더운 아침에 노래합니다.'),
+  desertCricket: A('sahara', '🦗', '밤 귀뚜라미', 'Gryllidae', 'cricket', '더운 낮에는 틈에 숨어 있다가 서늘한 밤에 나옵니다.'),
+  sandWind: A('sahara', '💨', '모래 스치는 소리', '', 'sand', '바람에 날린 모래알이 언덕을 스치며 냅니다.', nature),
+  camel: A('sahara', '🐪', '단봉낙타', 'Camelus dromedarius', '', '사람이 기르는 가축입니다. 혹에 모은 지방으로 오래 버팁니다.', farm),
+  fennec: A('sahara', '🦊', '사막여우', 'Vulpes zerda', '', '큰 귀로 몸의 열을 내보냅니다. 더운 낮을 피해 밤에 다닙니다.', tough),
+
+  yellowGull: A('santorini', '🐦', '지중해 갈매기', 'Larus michahellis', 'gull', '다리가 노란 갈매기입니다. 바닷가 절벽에 둥지를 틉니다.'),
+  swift: A('santorini', '🐦', '칼새', 'Apus apus', 'swift', '여름을 나고 겨울에는 아프리카로 떠나는 철새입니다.'),
+  medCicada: A('santorini', '🦗', '지중해 매미', 'Cicada orni', 'rasp', '산토리니가 속한 키클라데스 제도에 삽니다. 덥고 메마른 여름 한낮에 웁니다.'),
+  medBug: A('santorini', '🦗', '풀벌레', 'Orthoptera', 'cricket', '한낮의 열기가 식은 여름밤에 웁니다.'),
+
+  whiteGull: A('svalbard', '🐦', '북극 흰갈매기', 'Larus hyperboreus', 'gull', '봄에 돌아와 북극 바닷가 절벽에서 새끼를 기릅니다.'),
+  arcticTern: A('svalbard', '🐦', '북극제비갈매기', 'Sterna paradisaea', 'tern', '북극의 여름과 남극의 여름을 오가는 철새입니다.'),
+  glacier: A('svalbard', '❄️', '빙하 갈라지는 소리', '', 'ice', '빙하가 밀려 내려오다 금이 가거나 바다로 떨어질 때 납니다.', nature),
+  polarBear: A('svalbard', '🐻‍❄️', '북극곰', 'Ursus maritimus', '', '바다 얼음 위에서 물범을 사냥합니다. 남극에는 살지 않습니다.', tough),
+  reindeer: A('svalbard', '🦌', '스발바르순록', 'Rangifer tarandus platyrhynchus', '', '다리가 짧고 털이 두껍습니다. 겨울에는 눈을 헤쳐 먹이를 찾습니다.', tough),
+
+  cuckoo: A('hwasun sapporo', '🐦', '뻐꾸기', 'Cuculus canorus', 'cuckoo', '늦봄에 찾아오는 여름 철새입니다. 다른 새의 둥지에 알을 낳습니다.'),
+  magpie: A('hwasun', '🐦', '까치', 'Pica serica', 'magpie', '마을 가까이에 일 년 내내 사는 텃새입니다.'),
+  koreaCicada: A('hwasun', '🦗', '여름 매미', 'Hyalessa maculaticollis', 'cicada', '참매미가 맴맴 웁니다. 애벌레 때는 땅속에서 여러 해를 보냅니다.'),
+  koreaBug: A('hwasun', '🦗', '풀벌레', 'Orthoptera', 'cricket', '늦여름부터 가을까지 논둑과 풀밭에서 웁니다.'),
+  greenFrog: A('hwasun', '🐸', '청개구리', 'Dryophytes japonicus', 'frog', '물을 댄 논에 모여 밤에 짝을 부릅니다.', tough),
+  koreaCricket: A('hwasun', '🦗', '귀뚜라미', 'Teleogryllus emma', 'cricket', '날개를 비벼 소리를 냅니다. 추워질수록 느리게 웁니다.'),
+  sparrow: A('hwasun', '🐦', '참새', 'Passer montanus', 'sparrow', '텃새입니다. 추운 철에는 떼 지어 낟알을 찾습니다.'),
+
+  robin: A('london', '🐦', '유럽울새(로빈)', 'Erithacus rubecula', 'robin', '겨울에도 영역을 지키려고 노래합니다.'),
+  woodPigeon: A('london', '🐦', '숲비둘기', 'Columba palumbus', 'woodcoo', '공원과 정원에 흔합니다. 다섯 마디씩 구구 웁니다.'),
+  blackbird: A('london', '🐦', '검은지빠귀', 'Turdus merula', 'blackbird', '봄부터 초여름까지 새벽과 해 질 녘에 맑게 노래합니다.'),
+  mallard: A('london', '🦆', '공원 오리(청둥오리)', 'Anas platyrhynchos', 'duck', '겨울이 온화해 연못이 잘 얼지 않습니다. 그래서 일 년 내내 보입니다.'),
+
+  steppeLark: A('ulaanbaatar', '🐦', '초원 종달새', 'Melanocorypha mongolica', 'lark', '앉을 나무가 드물어 하늘로 날아오르며 노래합니다.'),
+  kite: A('ulaanbaatar', '🦅', '솔개', 'Milvus migrans lineatus', 'kite', '매처럼 사냥하는 수리과 새입니다. 여름에 초원 위를 빙빙 돕니다.'),
+  steppeBug: A('ulaanbaatar', '🦗', '초원 풀벌레', 'Orthoptera', 'cricket', '짧은 여름의 따뜻한 밤에 웁니다.'),
+  herdHorse: A('ulaanbaatar', '🐎', '말발굽', 'Equus caballus', 'hooves', '유목민이 기르는 몽골말입니다. 겨울에도 눈 밑의 풀을 찾습니다.', farm),
+  takhi: A('ulaanbaatar', '🐴', '야생마(타히)', 'Equus ferus przewalskii', '', '한때 야생에서 사라졌다가 1990년대에 몽골 초원으로 돌아왔습니다.', tough),
+  sheep: A('ulaanbaatar', '🐑', '유목 양 떼', 'Ovis aries', '', '사람이 기르는 가축입니다. 유목민은 풀을 따라 양 떼와 옮겨 다닙니다.', farm),
+
+  tit: A('sapporo', '🐦', '박새', 'Parus cinereus minor', 'tit', '홋카이도의 추운 겨울도 떠나지 않고 나는 작은 텃새입니다.'),
+  crow: A('sapporo', '🐦', '까마귀', 'Corvus macrorhynchos', 'crow', '부리가 큰 까마귀입니다. 숲과 도시에 일 년 내내 삽니다.'),
+  owl: A('sapporo', '🦉', '올빼미', 'Strix uralensis japonica', 'owl', '눈 덮인 숲에서 밤에 들쥐를 사냥합니다. 낮에는 나무 구멍에서 쉽니다.', tough),
+  northCicada: A('sapporo', '🦗', '여름 매미', 'Yezoterpnosia nigricosta', 'drone', '여름이 짧은 홋카이도의 숲에서도 매미가 웁니다.'),
+  northBug: A('sapporo', '🦗', '풀벌레', 'Orthoptera', 'cricket', '여름밤이 서늘해 남쪽보다 우는 때가 짧습니다.'),
+
+  skua: A('sejong', '🐦', '도둑갈매기(스쿠아)', 'Stercorarius antarcticus, S. maccormicki', 'skua', '여름에 기지 둘레에서 번식합니다. 펭귄의 알과 새끼를 노립니다.'),
+  iceberg: A('sejong', '❄️', '빙산 갈라지는 소리', '', 'ice', '빙하 끝이나 바다에 뜬 빙산에 금이 갈 때 납니다.', nature),
+  gentoo: A('sejong', '🐧', '젠투펭귄', 'Pygoscelis papua', '', '기지에서 가까운 펭귄마을에 둥지를 틉니다. 북극에는 펭귄이 없습니다.', tough),
+  adelie: A('sejong', '🐧', '아델리펭귄', 'Pygoscelis adeliae', '', '눈 둘레에 흰 테가 있습니다. 킹조지섬에도 번식지가 있습니다.', tough),
+  weddell: A('sejong', '🦭', '웨델물범', 'Leptonychotes weddellii', '', '얼음에 뚫린 숨구멍을 이빨로 갉아 넓히며 삽니다.', tough),
+
+  kookaburra: A('sydney', '🐦', '쿠카부라', 'Dacelo novaeguineae', 'kookaburra', '웃음소리 같은 울음으로 영역을 알립니다. 오스트레일리아의 새입니다.'),
+  silverGull: A('sydney', '🐦', '은갈매기', 'Chroicocephalus novaehollandiae', 'gull', '시드니항과 바닷가에 일 년 내내 흔합니다.'),
+  ausMagpie: A('sydney', '🐦', '호주까치', 'Gymnorhina tibicen', 'warble', '이름만 까치일 뿐 우리나라 까치와 다른 무리입니다. 아침에 맑게 지저귑니다.'),
+  southCicada: A('sydney', '🦗', '1월의 매미', 'Cyclochila australasiae', 'drone', '남반구는 1월이 한여름입니다. 그래서 이때 매미가 웁니다.'),
+  southBug: A('sydney', '🦗', '풀벌레', 'Orthoptera', 'cricket', '덥고 습한 1월 밤에 풀숲에서 웁니다.'),
+
+  hummingbird: A('quito', '🐦', '벌새', 'Colibri coruscans', 'hum', '1초에 수십 번 날갯짓하며 꿀을 먹습니다. 키토의 공원에도 삽니다.'),
+  andesBird: A('quito', '🐦', '안데스 산새', 'Zonotrichia capensis', 'andes', '목둘레가 붉은 작은 새입니다. 높은 산의 마을과 밭에 흔합니다.'),
+  andesCricket: A('quito', '🦗', '밤 귀뚜라미', 'Gryllidae', 'cricket', '밤이면 10℃ 안팎까지 식는 고원의 풀밭에서 웁니다.'),
+  condor: A('quito', '🦅', '안데스콘도르', 'Vultur gryphus', '', '날개를 펴면 3m쯤 됩니다. 산에서 솟는 바람을 타고 납니다.')
+};
 
 export const REGIONS = {
   manaus: {
@@ -37,7 +119,7 @@ export const REGIONS = {
     seasons: {
       all: {
         label: '연중', month: 3, day: 20, vs: 'summer',
-        wild: [['tropic', 'day', '열대 새', 3], ['frog', 'night', '개구리', 2], ['cricket', 'night', '숲 풀벌레', 2]],
+        wild: [['toucan', 'day', 3], ['jungleCicada', 'day', 2], ['howler', 'morning', 2], ['jungleFrog', 'night', 3], ['jungleBug', 'night', 2]],
         temp: [25, 25, 24, 24, 24, 23, 23, 24, 26, 28, 30, 31, 32, 32, 30, 27, 26, 26, 26, 26, 26, 25, 25, 25],
         hum: [92, 93, 94, 95, 96, 97, 96, 93, 86, 78, 71, 66, 62, 63, 74, 90, 94, 93, 92, 92, 92, 92, 92, 92],
         cloud: [[0, .3], [6, .4], [9, .25], [12, .45], [13.5, .8], [15, 1], [17, .8], [19, .45]],
@@ -71,7 +153,7 @@ export const REGIONS = {
     seasons: {
       wet: {
         label: '우기', month: 4, day: 15, vs: 'summer',
-        wild: [['songbird', 'day', '초원 새', 3], ['coo', 'day', '초원 비둘기', 1], ['cricket', 'night', '풀벌레', 3], ['frog', 'night', '개구리', 1]],
+        wild: [['bulbul', 'morning', 3], ['ringDove', 'day', 2], ['savannaBug', 'night', 2], ['savannaFrog', 'night', 3], ['lion', 'night', 1], ['hyena', 'night', 1]],
         temp: [18, 17, 17, 17, 16, 16, 16, 17, 19, 22, 24, 26, 27, 27, 27, 26, 24, 22, 21, 20, 20, 19, 19, 18],
         hum: [88, 89, 90, 91, 92, 93, 92, 90, 83, 73, 64, 57, 53, 52, 55, 62, 74, 83, 86, 87, 88, 88, 88, 88],
         cloud: [[0, .35], [7, .3], [11, .4], [14, .7], [16, .95], [18.5, .55], [21, .4]],
@@ -91,7 +173,7 @@ export const REGIONS = {
       },
       dry: {
         label: '건기', month: 8, day: 15, vs: 'summer',
-        wild: [['songbird', 'day', '초원 새', 2], ['coo', 'day', '초원 비둘기', 1], ['cricket', 'night', '풀벌레', 3]],
+        wild: [['bulbul', 'morning', 3], ['ringDove', 'day', 2], ['elephant', 'day', 1], ['savannaBug', 'night', 3], ['lion', 'night', 1], ['hyena', 'night', 1]],
         temp: [17, 16, 16, 15, 15, 14, 14, 16, 20, 23, 26, 28, 29, 29, 29, 28, 27, 25, 22, 21, 20, 19, 18, 17],
         hum: [62, 64, 66, 68, 70, 72, 71, 66, 54, 44, 37, 32, 29, 28, 28, 30, 34, 40, 47, 51, 54, 57, 59, 61],
         cloud: [[0, .02], [12, .12], [18, .08]],
@@ -124,7 +206,7 @@ export const REGIONS = {
     seasons: {
       all: {
         label: '맑은 5월', month: 5, day: 15, vs: 'summer',
-        wild: [['cricket', 'night', '밤 귀뚜라미', 1]],
+        wild: [['desertLark', 'morning', 4], ['sandWind', 'day', 2], ['camel', 'day', 1], ['desertCricket', 'night', 3], ['fennec', 'night', 1]],
         temp: [23, 21, 20, 19, 18, 17, 18, 22, 26, 30, 33, 35, 37, 38, 38, 38, 37, 35, 32, 29, 27, 26, 25, 24],
         hum: [34, 37, 40, 42, 44, 46, 44, 36, 28, 21, 16, 13, 11, 10, 9, 9, 10, 12, 16, 21, 25, 28, 30, 32],
         cloud: [[0, 0], [13, .06], [18, .1]],
@@ -156,7 +238,7 @@ export const REGIONS = {
     seasons: {
       summer: {
         label: '여름', month: 7, day: 20, dst: 1, vs: 'summer',
-        wild: [['gull', 'day', '갈매기', 3], ['cricket', 'night', '풀벌레', 1]],
+        wild: [['yellowGull', 'day', 3], ['swift', 'day', 2], ['medCicada', 'day', 1], ['medBug', 'night', 1]],
         temp: [25, 24, 24, 24, 23, 23, 23, 24, 25, 26, 27, 28, 29, 30, 30, 30, 29, 29, 28, 27, 26, 26, 25, 25],
         hum: [70, 71, 72, 73, 74, 74, 73, 70, 66, 61, 57, 53, 50, 48, 47, 48, 50, 53, 57, 61, 64, 66, 68, 69],
         cloud: [[0, 0], [12, .04]],
@@ -175,7 +257,7 @@ export const REGIONS = {
       },
       winter: {
         label: '겨울', month: 1, day: 20, vs: 'winter',
-        wild: [['gull', 'day', '갈매기', 1]],
+        wild: [['yellowGull', 'day', 1]],
         temp: [11, 11, 10, 10, 10, 10, 10, 10, 11, 12, 13, 14, 14, 14, 14, 13, 13, 12, 12, 12, 11, 11, 11, 11],
         hum: [78, 79, 80, 80, 81, 81, 80, 79, 77, 74, 71, 69, 68, 68, 69, 71, 74, 76, 77, 78, 78, 78, 78, 78],
         cloud: [[0, .8], [7, .9], [11, .6], [13, .5], [16, .85], [20, .85]],
@@ -205,7 +287,7 @@ export const REGIONS = {
     seasons: {
       summer: {
         label: '백야(여름)', month: 7, day: 5, dst: 1, vs: 'summer',
-        wild: [['tern', 'day', '바닷새', 3], ['ice', 'any', '얼음 갈라지는 소리', 1]],
+        wild: [['arcticTern', 'day', 3], ['whiteGull', 'day', 2], ['glacier', 'any', 1], ['polarBear', 'any', 1], ['reindeer', 'any', 1]],
         temp: [5, 5, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5],
         hum: [82, 83, 84, 85, 85, 84, 83, 82, 80, 78, 76, 75, 74, 73, 73, 74, 75, 76, 77, 78, 79, 80, 81, 81],
         cloud: [[0, .3], [6, .45], [13, .25], [19, .4]],
@@ -223,7 +305,7 @@ export const REGIONS = {
       },
       winter: {
         label: '극야(겨울)', month: 12, day: 25, vs: 'winter',
-        wild: [['ice', 'any', '얼음 갈라지는 소리', 1]],
+        wild: [['glacier', 'any', 2], ['polarBear', 'any', 1], ['reindeer', 'any', 1]],
         temp: [-14, -14, -14, -14, -15, -15, -15, -14, -14, -14, -14, -13, -13, -13, -13, -14, -14, -14, -14, -14, -14, -14, -14, -14],
         hum: [73, 73, 74, 74, 75, 75, 75, 74, 74, 74, 73, 72, 72, 72, 72, 73, 73, 73, 73, 73, 73, 73, 73, 73],
         cloud: [[0, .3], [5, .7], [10, .75], [14, .4], [16.5, .05], [21, .05]],
@@ -254,7 +336,7 @@ export const REGIONS = {
     seasons: {
       spring: {
         label: '봄', month: 4, day: 20, vs: 'summer',
-        wild: [['songbird', 'day', '봄 새', 3], ['frog', 'night', '개구리', 2]],
+        wild: [['cuckoo', 'day', 3], ['magpie', 'morning', 2], ['greenFrog', 'night', 2]],
         temp: [10, 10, 9, 8, 8, 7, 7, 9, 12, 14, 16, 18, 19, 20, 20, 20, 19, 17, 15, 14, 13, 12, 11, 10],
         hum: [78, 80, 82, 84, 86, 87, 86, 78, 67, 57, 50, 44, 41, 39, 38, 39, 42, 48, 55, 61, 66, 70, 74, 76],
         cloud: [[0, .15], [7, .1], [14, .25], [20, .15]],
@@ -271,7 +353,7 @@ export const REGIONS = {
       },
       summer: {
         label: '여름', month: 8, day: 5, vs: 'winter',
-        wild: [['cicada', 'day', '여름 매미', 4], ['cricket', 'night', '풀벌레', 3], ['frog', 'night', '청개구리', 1]],
+        wild: [['koreaCicada', 'day', 4], ['magpie', 'morning', 2], ['koreaBug', 'night', 3], ['greenFrog', 'night', 1]],
         temp: [25, 24, 24, 24, 23, 23, 23, 25, 27, 29, 30, 31, 32, 32, 32, 31, 29, 28, 27, 27, 26, 26, 25, 25],
         hum: [90, 91, 92, 93, 94, 94, 93, 88, 80, 72, 67, 63, 60, 60, 62, 68, 80, 84, 84, 85, 86, 87, 88, 89],
         cloud: [[0, .2], [6, .35], [10, .25], [14, .5], [16, .85], [18, .45], [21, .25]],
@@ -292,7 +374,7 @@ export const REGIONS = {
       },
       autumn: {
         label: '가을', month: 10, day: 20, vs: 'summer',
-        wild: [['cricket', 'night', '귀뚜라미', 3], ['songbird', 'day', '가을 새', 2], ['cricket', 'day', '풀벌레', 1]],
+        wild: [['magpie', 'morning', 2], ['sparrow', 'day', 1], ['koreaBug', 'day', 1], ['koreaCricket', 'night', 3]],
         temp: [12, 11, 11, 10, 9, 9, 8, 9, 12, 15, 18, 20, 21, 21, 21, 20, 19, 17, 16, 15, 14, 13, 13, 12],
         hum: [85, 87, 89, 91, 92, 93, 93, 89, 78, 66, 56, 50, 47, 45, 45, 48, 54, 62, 69, 74, 77, 80, 82, 84],
         cloud: [[0, .05], [12, .12], [18, .08]],
@@ -310,7 +392,7 @@ export const REGIONS = {
       },
       winter: {
         label: '겨울', month: 1, day: 20, vs: 'summer',
-        wild: [],
+        wild: [['sparrow', 'day', 3], ['magpie', 'morning', 2]],
         temp: [-2, -2, -3, -3, -4, -4, -5, -5, -4, -1, 2, 4, 5, 6, 6, 5, 4, 2, 1, 0, 0, -1, -1, -2],
         hum: [74, 76, 77, 79, 80, 82, 82, 81, 76, 66, 57, 51, 48, 46, 45, 47, 52, 58, 62, 65, 68, 70, 71, 73],
         cloud: [[0, .1], [9, .15], [15, .25], [20, .1]],
@@ -339,7 +421,7 @@ export const REGIONS = {
     seasons: {
       summer: {
         label: '여름', month: 7, day: 10, dst: 1, vs: 'summer',
-        wild: [['songbird', 'day', '공원 새', 3], ['coo', 'day', '비둘기', 1]],
+        wild: [['blackbird', 'twilight', 4], ['woodPigeon', 'day', 2], ['mallard', 'day', 1], ['robin', 'day', 1]],
         temp: [14, 14, 13, 13, 12, 12, 13, 14, 16, 17, 19, 20, 21, 22, 22, 22, 22, 21, 20, 18, 17, 16, 15, 15],
         hum: [82, 84, 86, 87, 88, 88, 86, 81, 74, 67, 62, 58, 55, 53, 52, 53, 55, 59, 64, 70, 75, 78, 80, 81],
         cloud: [[0, .55], [6, .6], [10, .5], [12, .8], [14, .5], [17, .8], [20, .55]],
@@ -357,7 +439,7 @@ export const REGIONS = {
       },
       winter: {
         label: '겨울', month: 1, day: 15, vs: 'winter',
-        wild: [['songbird', 'day', '공원 새', 1], ['coo', 'day', '비둘기', 1]],
+        wild: [['robin', 'day', 3], ['woodPigeon', 'day', 1], ['mallard', 'day', 1]],
         temp: [5, 5, 5, 4, 4, 4, 4, 4, 5, 5, 6, 7, 8, 8, 8, 8, 7, 7, 6, 6, 6, 5, 5, 5],
         hum: [86, 87, 87, 88, 88, 88, 88, 88, 87, 85, 82, 79, 77, 75, 75, 77, 80, 82, 83, 84, 85, 85, 86, 86],
         cloud: [[0, .9], [12, .85], [18, .9]],
@@ -388,7 +470,7 @@ export const REGIONS = {
     seasons: {
       summer: {
         label: '여름', month: 7, day: 10, vs: 'summer',
-        wild: [['songbird', 'day', '초원 새', 3], ['hooves', 'day', '말발굽', 2], ['cricket', 'night', '풀벌레', 2]],
+        wild: [['steppeLark', 'day', 3], ['kite', 'day', 2], ['herdHorse', 'day', 1], ['takhi', 'day', 1], ['sheep', 'day', 1], ['steppeBug', 'night', 2]],
         temp: [16, 15, 14, 14, 13, 13, 14, 16, 18, 20, 22, 23, 24, 25, 25, 25, 25, 24, 23, 21, 20, 18, 17, 16],
         hum: [68, 71, 74, 76, 78, 78, 74, 66, 57, 49, 43, 39, 36, 34, 33, 33, 35, 38, 43, 50, 56, 60, 63, 66],
         cloud: [[0, .1], [10, .2], [15, .4], [18, .3], [21, .1]],
@@ -405,7 +487,7 @@ export const REGIONS = {
       },
       winter: {
         label: '겨울', month: 1, day: 15, vs: 'winter',
-        wild: [['hooves', 'day', '말발굽', 1]],
+        wild: [['herdHorse', 'day', 2], ['takhi', 'day', 1], ['sheep', 'day', 1]],
         temp: [-23, -24, -24, -25, -25, -26, -26, -26, -26, -24, -22, -20, -18, -17, -16, -16, -16, -17, -18, -20, -21, -22, -22, -23],
         hum: [76, 77, 77, 78, 78, 79, 79, 79, 78, 76, 73, 70, 67, 65, 64, 64, 66, 69, 71, 73, 74, 75, 75, 76],
         cloud: [[0, .05], [12, .12], [18, .06]],
@@ -434,7 +516,7 @@ export const REGIONS = {
     seasons: {
       summer: {
         label: '여름', month: 7, day: 10, vs: 'summer',
-        wild: [['cuckoo', 'day', '뻐꾸기', 3], ['songbird', 'day', '숲 새', 1], ['cricket', 'night', '풀벌레', 1]],
+        wild: [['cuckoo', 'day', 2], ['tit', 'morning', 3], ['northCicada', 'day', 2], ['crow', 'day', 1], ['northBug', 'night', 1]],
         temp: [19, 19, 18, 18, 18, 18, 19, 20, 21, 22, 23, 24, 25, 25, 25, 24, 24, 23, 22, 21, 21, 20, 20, 19],
         hum: [84, 85, 87, 88, 88, 87, 84, 79, 74, 69, 66, 63, 61, 60, 61, 63, 66, 70, 74, 77, 79, 81, 82, 83],
         cloud: [[0, .4], [7, .35], [13, .3], [18, .45]],
@@ -452,7 +534,7 @@ export const REGIONS = {
       },
       winter: {
         label: '겨울', month: 1, day: 20, vs: 'winter',
-        wild: [],
+        wild: [['tit', 'morning', 3], ['crow', 'day', 2], ['owl', 'night', 2]],
         temp: [-5, -6, -6, -6, -7, -7, -7, -7, -6, -4, -3, -2, -1, -1, -1, -1, -2, -3, -3, -4, -4, -4, -5, -5],
         hum: [74, 74, 75, 75, 76, 76, 76, 75, 73, 70, 67, 65, 64, 63, 64, 66, 69, 71, 72, 73, 73, 74, 74, 74],
         cloud: [[0, .85], [9, .75], [13, .65], [17, .9]],
@@ -482,7 +564,7 @@ export const REGIONS = {
     seasons: {
       summer: {
         label: '여름(1월)', month: 1, day: 15, vs: 'winter',
-        wild: [['gull', 'day', '남극 바닷새', 3], ['ice', 'any', '얼음 갈라지는 소리', 1]],
+        wild: [['skua', 'day', 3], ['gentoo', 'any', 1], ['adelie', 'any', 1], ['weddell', 'any', 1], ['iceberg', 'any', 1]],
         temp: [1, 1, 1, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 2, 1, 1, 1],
         hum: [89, 90, 90, 91, 91, 90, 90, 89, 88, 87, 86, 85, 84, 84, 84, 84, 85, 86, 87, 87, 88, 88, 89, 89],
         cloud: [[0, .75], [10, .65], [15, .5], [20, .75]],
@@ -500,7 +582,7 @@ export const REGIONS = {
       },
       winter: {
         label: '겨울(7월)', month: 7, day: 15, vs: 'summer',
-        wild: [['ice', 'any', '얼음 갈라지는 소리', 1]],
+        wild: [['iceberg', 'any', 2], ['weddell', 'any', 1]],
         temp: [-9, -9, -10, -10, -11, -11, -12, -12, -11, -10, -9, -8, -8, -7, -7, -7, -8, -8, -8, -9, -9, -9, -9, -9],
         hum: [88, 88, 88, 87, 87, 87, 87, 88, 88, 88, 87, 86, 86, 85, 85, 86, 87, 87, 88, 88, 88, 88, 88, 88],
         cloud: [[0, .7], [7, .9], [15, .7], [21, .6]],
@@ -531,7 +613,7 @@ export const REGIONS = {
     seasons: {
       summer: {
         label: '여름(1월)', month: 1, day: 15, dst: 1, vs: 'winter',
-        wild: [['cicada', 'day', '여름 매미', 3], ['gull', 'day', '갈매기', 3], ['cricket', 'night', '풀벌레', 2]],
+        wild: [['kookaburra', 'day', 3], ['ausMagpie', 'morning', 3], ['southCicada', 'day', 2], ['silverGull', 'day', 2], ['southBug', 'night', 2]],
         temp: [21, 21, 21, 20, 20, 20, 21, 22, 23, 24, 25, 26, 27, 27, 27, 26, 25, 24, 23, 23, 22, 22, 22, 21],
         hum: [78, 79, 80, 81, 82, 81, 78, 73, 68, 64, 61, 59, 58, 58, 60, 66, 74, 77, 77, 77, 77, 78, 78, 78],
         cloud: [[0, .25], [9, .2], [13, .4], [15.5, .9], [18, .5], [21, .3]],
@@ -551,7 +633,7 @@ export const REGIONS = {
       },
       winter: {
         label: '겨울(7월)', month: 7, day: 15, vs: 'summer',
-        wild: [['gull', 'day', '갈매기', 3], ['songbird', 'day', '공원 새', 1]],
+        wild: [['kookaburra', 'day', 3], ['ausMagpie', 'morning', 3], ['silverGull', 'day', 2]],
         temp: [11, 10, 10, 10, 9, 9, 9, 9, 11, 13, 14, 16, 17, 17, 17, 17, 16, 15, 14, 13, 13, 12, 12, 11],
         hum: [74, 75, 76, 77, 78, 78, 78, 76, 70, 63, 57, 52, 49, 48, 48, 50, 55, 61, 66, 69, 71, 72, 73, 73],
         cloud: [[0, .15], [10, .15], [15, .3], [20, .2]],
@@ -582,7 +664,7 @@ export const REGIONS = {
     seasons: {
       all: {
         label: '연중', month: 3, day: 20, vs: 'spring',
-        wild: [['songbird', 'day', '안데스 새', 1]],
+        wild: [['hummingbird', 'day', 3], ['andesBird', 'day', 2], ['condor', 'day', 1], ['andesCricket', 'night', 1]],
         temp: [11, 10, 10, 10, 9, 9, 9, 11, 13, 15, 17, 18, 19, 19, 18, 16, 15, 14, 13, 13, 12, 12, 11, 11],
         hum: [87, 89, 90, 91, 92, 93, 92, 86, 78, 70, 63, 59, 57, 58, 66, 78, 84, 86, 87, 87, 87, 87, 87, 87],
         cloud: [[0, .45], [6, .35], [9, .3], [12, .55], [14.5, .9], [17, .75], [20, .5]],

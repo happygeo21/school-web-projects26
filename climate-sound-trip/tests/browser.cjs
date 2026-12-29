@@ -23,6 +23,14 @@ async function open (browser, base, w, h, opts = {}) {
 const at = (p, m) => p.locator('#scrub').evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input')); }, m);
 const read = p => p.evaluate(() => { const t = id => document.getElementById(id).textContent, c = document.getElementById('back'), g = (window.probe ||= new OffscreenCanvas(8, 8).getContext('2d', { willReadFrequently: true })); g.drawImage(c, 0, 0, 8, 8); const px = [...g.getImageData(4, 0, 1, 3).data]; return { name: t('name'), clock: t('clock'), temp: t('temp'), hum: t('hum'), story: t('story'), diff: t('diff'), sky: px.join() }; });
 const expected = (p, id, season, m) => p.evaluate(async ([id, season, m]) => { const M = await import('./core/model.mjs'), v = M.now(id, season, m); return { temp: M.degrees(v.temp) + '°C', hum: `습도 ${v.hum}%`, story: M.story(M.seasonOf(id, season), m), clock: M.clock(m) }; }, [id, season, m]);
+/* 떠 있는 동물 말풍선을 기다려 내용과 자리를 잰다. 글자는 상자가 아니라 실제로 글이 있는 자리와 견준다 */
+const measure = p => p.evaluate(() => {
+  const e = document.getElementById('cue'), r = e.getBoundingClientRect(), texts = ['name', 'clock', 'temp', 'story', 'extra'], t = q => e.querySelector(q)?.textContent ?? '';
+  const hits = [...texts, 'dock', 'panel', 'seasons', 'presentBar', 'top'].filter(id => { const x = document.getElementById(id), g = document.createRange(); g.selectNodeContents(x); const q = (texts.includes(id) ? g : x).getBoundingClientRect(); return x.checkVisibility() && q.width && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom; });
+  const hint = e.querySelector('p'), mid = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return { key: e.dataset.key, name: t('i') + ' ' + t('b'), chips: [...e.querySelectorAll('em')].map(x => x.textContent), hint: hint.checkVisibility() ? hint.textContent : '', hits: hits.join(), inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && [...e.querySelectorAll('b, em, p')].every(x => !x.checkVisibility() || x.getBoundingClientRect().right <= r.right + .5), tap: !!mid && e.contains(mid) };
+});
+const bubble = (p, ms = 4500) => p.waitForSelector('#cue:not([hidden])', { timeout: ms }).then(() => measure(p), () => null);
 /* 옆으로 미는 지역 줄은 줄 자체만 잰다 */
 const overflow = p => p.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('#top *, #hero > *, #dock *, #panel, #presentBar *')].filter(e => !(e.closest('#regions') && e.id !== 'regions' && document.getElementById('regions').scrollWidth > document.getElementById('regions').clientWidth)).filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map(e => { const r = e.getBoundingClientRect(); return r.width ? Math.max(r.right - innerWidth, -r.left) : 0; }), document.getElementById('body').scrollWidth - document.getElementById('body').clientWidth));
 /* 앱은 30ms 넘게 지난 뒤의 화면 갱신에서만 하늘을 그린다. 컴퓨터가 바쁠 때 옛 하늘을 읽지 않도록 갱신이 실제로 일어날 때까지 기다린다 */
@@ -47,9 +55,9 @@ async function main (browser, base, w, h) {
     check('지역·묶음 단추 높이 40px 이상', await p.evaluate(() => [...document.querySelectorAll('#regions button, #groups button')].every(b => b.offsetHeight >= 40)));
   }
 
-  /* 동물 소리 말풍선: 소리를 켜지 않은 상태에서도 뜬다 */
-  const cue = (ms = 4500) => p.waitForSelector('#cue:not([hidden])', { timeout: ms }).then(() => p.evaluate(() => { const r = document.getElementById('cue').getBoundingClientRect(), hits = ['name', 'clock', 'temp', 'story', 'dock', 'panel', 'seasons', 'extra', 'presentBar'].filter(id => { const e = document.getElementById(id), q = e.getBoundingClientRect(); return e.checkVisibility() && q.width && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom; }); return { text: document.getElementById('cue').textContent.trim(), hits: hits.join(), inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, hidden: document.getElementById('cue').getAttribute('aria-hidden') }; }), () => null);
-  for (const [k, m, want] of [['6', 780, '🦗 여름 매미'], ['1', 540, '🐦 열대 새'], ['9', 420, /뻐꾸기|숲 새/]]) { await p.keyboard.press(k); await at(p, m); const c = await cue(); check(`말풍선 ${want}`, !!c && (want.test ? want.test(c.text) : c.text === want) && c.inside, JSON.stringify(c)); check('말풍선이 글자·조작부·알맹이를 가리지 않음', !!c && !c.hits, c?.hits); }
+  /* 동물 말풍선: 소리를 켜지 않은 상태에서도 뜬다 */
+  const cue = ms => bubble(p, ms);
+  for (const [k, m, want] of [['6', 780, '🦗 여름 매미'], ['4', 780, /갈매기|칼새|지중해 매미/], ['9', 1320, '🦗 풀벌레']]) { await p.keyboard.press(k); await at(p, m); const c = await cue(); check(`말풍선 ${want}`, !!c && (want.test ? want.test(c.name) : c.name === want) && c.inside && c.chips.join() === '이 지역 실제 서식', JSON.stringify(c)); check('말풍선이 글자·조작부·알맹이를 가리지 않음', !!c && !c.hits, c?.hits); }
   await p.click('#often'); check('빈도: 보통 → 조용함', await p.locator('#often').innerText() === '조용함'); await p.click('#often'); check('빈도: 조용함 → 보통', await p.locator('#often').innerText() === '보통');
   await p.click('#wild'); check('동물 소리 끄기', await p.locator('#wild').getAttribute('aria-pressed') === 'false' && await p.locator('#often').isDisabled() && !await p.locator('#cue').isVisible()); check('끄면 말풍선이 뜨지 않음', await cue(2800) === null);
   await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('a'); check('A로 다시 켜기', await p.locator('#wild').getAttribute('aria-pressed') === 'true');
@@ -93,14 +101,14 @@ async function main (browser, base, w, h) {
   for (const [k, m] of [['1', 930], ['2', 1020], ['3', 900], ['4', 600], ['5', 720], ['6', 960], ['7', 1020], ['8', 900], ['9', 900], ['0', 720], ['-', 940], ['=', 900]]) { await p.keyboard.press(k); await at(p, m); let top = 0; for (let i = 0; i < 9 && !top; i++) { await p.waitForTimeout(180); top = Math.max(top, +await p.locator('#meter').getAttribute('data-level')); } if (!top) quiet.push(k); }
   check('12곳 모두 소리 레벨 막대가 움직임', !quiet.length, quiet.join());
   /* 말풍선이 뜰 때 합성음도 실제로 만들어지고, 음소거하면 말풍선만 뜬다 */
-  const osc = () => p.evaluate(() => window.osc || 0); await p.keyboard.press('1'); await at(p, 540); let o0 = await osc(); check('동물 소리 합성음이 말풍선과 함께 남', !!await cue() && await osc() > o0, `${o0} → ${await osc()}`);
+  const osc = () => p.evaluate(() => window.osc || 0); await p.keyboard.press('1'); await at(p, 780); let o0 = await osc(); check('동물 소리 합성음이 말풍선과 함께 남', !!await cue() && await osc() > o0, `${o0} → ${await osc()}`);
   await p.keyboard.press('m'); await p.keyboard.press('6'); await at(p, 1320); o0 = await osc(); check('음소거 중에는 말풍선만 뜸', !!await cue() && await osc() === o0, `${o0} → ${await osc()}`); await p.keyboard.press('m'); await p.waitForTimeout(150); await p.keyboard.press('m'); await p.waitForTimeout(150); check('M 음소거', await p.locator('#sound').getAttribute('aria-label') === '음소거 풀기' && await p.locator('#meter').getAttribute('data-level') === '0'); await p.keyboard.press('m'); await p.locator('#volume').fill('30'); check('소리를 켠 뒤 가로 넘침 0px', await overflow(p) <= 0, await overflow(p));
 
   /* 발표 모드·블랙아웃 */
   await p.keyboard.press('1'); await at(p, 930); await p.click('#presentBtn'); await p.waitForTimeout(200);
   const vis = await p.evaluate(() => ['name', 'clock', 'temp', 'story', 'top', 'dock', 'panel', 'where', 'hum', 'seasons'].filter(id => document.getElementById(id).checkVisibility())); check('발표 모드: 이름·시각·기온·이야기만', vis.join() === 'name,clock,temp,story', vis.join()); check('발표 모드 가로 넘침 0px', await overflow(p) <= 0);
   const size = await p.evaluate(() => [parseFloat(getComputedStyle(document.getElementById('clock')).fontSize) / innerHeight, document.getElementById('story').getBoundingClientRect().bottom <= innerHeight - 60]); check('발표 모드 시각이 큼직하고 글이 화면 안', size[0] > .09 && size[1], size.join());
-  for (const [k, m] of [['-', 660], ['5', 300], ['0', 60]]) { await p.keyboard.press(k); if (k === '5') await p.keyboard.press('s'); await at(p, m); const c = await cue(); check(`발표 모드 말풍선(${c?.text})이 화면 안에 있고 글자를 가리지 않음`, !!c && c.inside && !c.hits, JSON.stringify(c)); }
+  for (const [k, m] of [['-', 660], ['5', 300], ['0', 60]]) { await p.keyboard.press(k); if (k === '5') await p.keyboard.press('s'); await at(p, m); const c = await cue(); check(`발표 모드 말풍선(${c?.name})이 화면 안에 있고 글자를 가리지 않음`, !!c && c.inside && !c.hits, JSON.stringify(c)); }
   await p.keyboard.press('b'); check('B 블랙아웃', await p.evaluate(() => { const r = document.getElementById('black').getBoundingClientRect(); return r.width === innerWidth && r.height === innerHeight && getComputedStyle(document.getElementById('black')).backgroundColor === 'rgb(0, 0, 0)'; })); await p.keyboard.press('b'); check('B로 돌아오기', !await p.locator('#black').isVisible() && await p.evaluate(() => document.body.classList.contains('present')));
   await p.click('#presentEnd'); check('발표 마치기', await p.locator('#dock').isVisible());
   check('전체 과정 콘솔·페이지 오류 0건', errors.length === 0, errors.join(' | ')); check('바깥 서버 요청 0건', outside.length === 0, outside.join()); await ctx.close();
@@ -136,7 +144,7 @@ async function places (browser, base, w, h, from, to) {
     check(`${NAMES[i]} 세계지도: 위선 4개(점선)·반짝이는 핀·${CODES[i]} 음영`, g.box > 200 && g.lines === '66.5,23.5,0,-23.5' && g.dash !== 'none' && g.pin && g.zone === CODES[i] && g.area > 4 && g.text && g.ping === 'ping' && g.top, JSON.stringify(g));
     check(`${NAMES[i]} 지도와 단추가 SkyView로, 개략 분포 주석, 위도·경도`, g.same && g.href.includes('/skyview/#') && g.label.startsWith('하늘에서 이 곳 보기 ↗') && g.note.includes('교육용 개략 분포') && /[남북]위 [\d.]+°, [동서]경 [\d.]+°/.test(t));
     check(`${NAMES[i]} [교사 대조 필요] 표기 없음`, !t.includes('[교사 대조 필요]')); check(`${NAMES[i]} 기후·위치 탭 가로 넘침 0px`, await overflow(p) <= 0, await overflow(p));
-    check(`${NAMES[i]} 쾨펜 기호·특징 2줄·도입 질문`, t.startsWith(CODES[i]) && await p.locator('#body li').count() === 2 && /\?/.test(await p.locator('.ask').innerText()));
+    check(`${NAMES[i]} 쾨펜 기호·특징 2줄·도입 질문`, t.startsWith(CODES[i]) && await p.locator('#body > ul li').count() === 2 && /\?/.test(await p.locator('.ask').innerText()));
     await p.click('#tab-field'); await p.waitForFunction(() => [...document.querySelectorAll('#body img')].every(x => x.complete)); await p.evaluate(() => Promise.all([...document.querySelectorAll('#body img')].map(x => x.decode())));
     const f = await p.evaluate(() => ({ img: [...document.querySelectorAll('#body img')].map(x => x.naturalWidth), cap: [...document.querySelectorAll('figcaption')].map(x => x.querySelectorAll('a').length), links: [...document.querySelectorAll('#body a')].map(a => [a.id, a.href, a.target, a.rel]), hit: [...document.querySelectorAll('.links a')].map(a => a.getBoundingClientRect()).map(r => [r.top, r.bottom, r.height]) }));
     check(`${NAMES[i]} 사진 ${f.img.length}장 표시(naturalWidth > 0)`, f.img.length >= 1 && f.img.every(x => x > 0), f.img.join()); check(`${NAMES[i]} 사진마다 라이선스·원본 링크`, f.cap.every(x => x === 2));
@@ -146,6 +154,29 @@ async function places (browser, base, w, h, from, to) {
     const sky = f.links.find(x => x[0] === 'skyLink')[1], res = await p.request.get(sky.split('#')[0]); check(`${NAMES[i]} SkyView 주소 HTTP 200`, res.status() === 200 && sky.includes('/skyview/#'), sky.split('/').pop().slice(0, 60)); check(`${NAMES[i]} 자료 탭 가로 넘침 0px`, await overflow(p) <= 0, await overflow(p));
   }
   check(`${NAMES[from]}~${NAMES[to - 1]} 콘솔·페이지 오류 0건`, errors.length === 0, errors.join(' | ')); check(`${NAMES[from]}~${NAMES[to - 1]} 바깥 서버 요청 0건`, outside.length === 0, outside.join()); await ctx.close();
+}
+
+/* 동물: 12곳에서 말풍선이 그 지역 동물이고, 누르면 힌트가 열리고, 소리 없는 동물은 소리를 내지 않는지 */
+async function animals (browser, base, w, h) {
+  const who = `${w}×${h}`, { p, ctx, errors } = await open(browser, base, w, h), check = (...a) => ok(who, ...a);
+  if (await p.evaluate(() => document.body.classList.contains('panel-open')) && w < 900) await p.click('#panelBtn');
+  await p.click('#sound'); await p.evaluate(() => { const real = Math.random; window.fix = v => { Math.random = v === null ? real : () => v; }; });
+  /* 자판, 계절 단추, 시각, 고르는 값 → 나와야 할 동물. 마지막이 참이면 소리 없는 동물 */
+  const list = [['1', '', 370, .9, 'howler', true], ['2', 'dry', 1320, .7, 'lion', true], ['3', '', 780, .9, 'camel', true], ['4', 'summer', 660, .5, 'swift'], ['5', 'winter', 720, .6, 'polarBear', true], ['6', 'winter', 510, .9, 'magpie'], ['7', 'summer', 1230, .1, 'blackbird'], ['8', 'summer', 720, .8, 'takhi', true], ['9', 'winter', 1320, .5, 'owl'], ['0', 'summer', 720, .5, 'gentoo', true], ['-', 'summer', 480, .1, 'kookaburra'], ['=', '', 600, .1, 'hummingbird']];
+  for (const [k, season, m, v, key, silent] of list) {
+    await p.keyboard.press(k); if (season) await p.click(`#seasons [data-season="${season}"]`); await at(p, m); await p.evaluate(v => window.fix(v), v); const before = await p.evaluate(() => window.osc || 0), c = await bubble(p), made = await p.evaluate(() => window.osc || 0) - before; await p.evaluate(() => window.fix(null));
+    const name = NAMES[KEYS.indexOf(k)], want = await p.evaluate(async k => { const { ANIMALS } = await import('./core/model.mjs'), a = ANIMALS[k]; return { hint: a.hint, name: a.icon + ' ' + a.name, farm: a.kind === 'farm' }; }, key), chips = [...(silent ? ['소리 없음'] : []), want.farm ? '이 지역에서 기르는 가축' : '이 지역 실제 서식'].join();
+    check(`${name}: ${want.name} 말풍선과 서식 표시`, c?.key === key && c.name === want.name && c.chips.join() === chips, JSON.stringify(c)); if (!c) continue;
+    check(`${name}: ${silent ? '소리 없는 동물은 합성음을 만들지 않음' : '합성음이 함께 남'}`, silent ? made === 0 : made > 0, String(made));
+    check(`${name}: ${silent ? '힌트를 처음부터 보여 줌' : '누르기 전에는 힌트가 접혀 있음'}`, silent ? c.hint === want.hint : !c.hint, c.hint);
+    let d = c; if (!silent) { await (w < 900 ? p.locator('#cue').click() : p.mouse.click(...await p.evaluate(() => { const r = document.getElementById('cue').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }))); d = await measure(p); check(`${name}: 누르면 한 줄 힌트가 열림`, d.hint === want.hint, d.hint); }
+    check(`${name}: 펼친 말풍선이 화면 안이고 글자·조작부·알맹이를 가리지 않음`, d.inside && !d.hits && d.tap, JSON.stringify(d)); if (await overflow(p) > 0) check(`${name}: 가로 넘침 0px`, false, await overflow(p));
+  }
+  /* 힌트는 저절로 닫히고, 알맹이의 목록이 데이터와 같다 */
+  check('말풍선이 저절로 사라짐', await p.waitForSelector('#cue', { state: 'hidden', timeout: 8000 }).then(() => true, () => false)); await p.click('#wild');
+  if (!await p.locator('#panel').isVisible()) await p.click('#panelBtn'); await p.click('#tab-climate'); let wrong = [];
+  for (const k of KEYS) for (let n = 0; n < 4; n++) { const r = await p.evaluate(async () => { const M = await import('./core/model.mjs'), id = document.querySelector('#regions [aria-pressed="true"]').dataset.id, all = [...document.querySelectorAll('#seasons button')], s = all.find(b => b.ariaPressed === 'true')?.dataset.season || 'all', want = M.wildlife(id, s), got = [...document.querySelectorAll('#fauna li')]; return { id, s, n: all.length, ok: got.length === want.length && want.every((a, i) => got[i].dataset.key === a.key && got[i].textContent.includes(a.name) && got[i].textContent.includes(a.hint) && got[i].textContent.includes('소리 없음') === a.silent) }; }); if (!n) { await p.keyboard.press(k); continue; } if (!r.ok) wrong.push(r.id + '/' + r.s); if (r.n > 1) await p.keyboard.press('s'); }
+  check('알맹이의 동물 목록이 12곳 모두 데이터와 같음', !wrong.length, wrong.join()); check('목록을 펼쳐도 가로 넘침 0px', await overflow(p) <= 0, await overflow(p)); check('오류 0건', !errors.length, errors.join(' | ')); await ctx.close();
 }
 
 /* 글자 대비: 글자를 숨긴 화면의 실제 픽셀과 글자색을 견준다 */
@@ -178,7 +209,7 @@ async function skyview (browser, base) {
 server.listen(0, '127.0.0.1', async () => {
   const base = `http://127.0.0.1:${server.address().port}`, browser = await chromium.launch(), began = Date.now(), only = process.argv.find(a => a.startsWith('--only='))?.slice(7);
   const sizes = [[390, 844], [1280, 800], [1920, 1080]];
-  const jobs = { main: () => Promise.all(sizes.map(([w, h]) => main(browser, base, w, h))), places: () => Promise.all(sizes.map(([w, h]) => places(browser, base, w, h, 0, 6))), places2: () => Promise.all(sizes.map(([w, h]) => places(browser, base, w, h, 6, 12))), contrast: () => Promise.all([[390, 844], [1280, 800]].flatMap(([w, h]) => [IDS.slice(0, 3), IDS.slice(3, 6)].map(ids => contrast(browser, base, w, h, ids)))), contrast2: () => Promise.all([[390, 844], [1280, 800]].flatMap(([w, h]) => [IDS.slice(6, 9), IDS.slice(9)].map(ids => contrast(browser, base, w, h, ids)))), board: () => Promise.all([IDS.slice(0, 6), IDS.slice(6)].map(ids => contrast(browser, base, 1280, 800, ids, true))), extra: () => extra(browser, base), skyview: () => skyview(browser, base) };
+  const jobs = { main: () => Promise.all(sizes.map(([w, h]) => main(browser, base, w, h))), animals: () => Promise.all(sizes.map(([w, h]) => animals(browser, base, w, h))), animals2: () => Promise.all([[844, 390], [360, 740], [2560, 1440]].map(([w, h]) => animals(browser, base, w, h))), places: () => Promise.all(sizes.map(([w, h]) => places(browser, base, w, h, 0, 6))), places2: () => Promise.all(sizes.map(([w, h]) => places(browser, base, w, h, 6, 12))), contrast: () => Promise.all([[390, 844], [1280, 800]].flatMap(([w, h]) => [IDS.slice(0, 3), IDS.slice(3, 6)].map(ids => contrast(browser, base, w, h, ids)))), contrast2: () => Promise.all([[390, 844], [1280, 800]].flatMap(([w, h]) => [IDS.slice(6, 9), IDS.slice(9)].map(ids => contrast(browser, base, w, h, ids)))), board: () => Promise.all([IDS.slice(0, 6), IDS.slice(6)].map(ids => contrast(browser, base, 1280, 800, ids, true))), extra: () => extra(browser, base), skyview: () => skyview(browser, base) };
   for (const [k, job] of Object.entries(jobs)) if (!only || only === k) await job().catch(e => ok(k, '도중에 멈춤', false, e.message.split('\n').slice(0, 3).join(' ')));
   await browser.close(); server.close(); console.log(`${count - bad}/${count} 통과, ${((Date.now() - began) / 1000).toFixed(0)}초`); process.exit(bad ? 1 : 0);
 });

@@ -1,5 +1,5 @@
 /* 화면과 무관한 계산: 시각별 값, 해의 고도, 시차, 화순 비교, 동물 소리 고르기, 퀴즈 */
-import { REGIONS, ORDER, BASE, GROUPS, ZONES, CALLS } from '../data/regions.mjs';
+import { REGIONS, ORDER, BASE, GROUPS, ZONES, ANIMALS, WHEN } from '../data/regions.mjs';
 
 const rad = Math.PI / 180;
 export const DAY = 1440;
@@ -73,12 +73,20 @@ export const position = r => `${angle(r.lat, '북위', '남위')}, ${angle(r.lng
 export const WEATHER = ['cloud', 'rain', 'snow', 'sand', 'fog', 'heat', 'wind', 'thunder', 'sea', 'bugs', 'aurora'];
 export const weather = (s, minute) => Object.fromEntries(WEATHER.map(k => [k, level(s[k], minute)]));
 
-/* ---- 동물 소리: 지역·계절·시각과 날씨에 맞는 것만 남긴다 ---- */
-const RAIN_LOVERS = ['frog', 'ice'];
+/* ---- 동물: 지역·계절·시각과 날씨에 맞는 것만 남긴다 ---- */
+/* 지금이 어떤 때인지. 아침과 새벽·해 질 녘은 해 뜨고 지는 시각에서 센다(분) */
+export function moments (sun, minute) {
+  const since = t => ((minute - t + DAY / 2) % DAY + DAY) % DAY - DAY / 2, up = !sun.polar, near = (t, a, b) => up && since(t) >= a && since(t) <= b;
+  return { morning: near(sun.rise, -40, 210), twilight: near(sun.rise, -60, 60) || near(sun.set, -90, 30), day: sun.alt > -1, night: sun.alt < -4, any: true };
+}
+const card = (key, weight, when) => ({ key, weight, when, ...ANIMALS[key], silent: !ANIMALS[key].call });
+/* 이 계절에 만날 수 있는 동물 전부(시각과 날씨는 따지지 않는다) */
+export const wildlife = (id, season) => seasonOf(id, season).wild.map(([key, when, weight]) => card(key, weight, when));
 export function animalsAt (id, season, minute) {
-  const s = seasonOf(id, season), alt = solar(REGIONS[id], s, minute).alt, wx = weather(s, minute);
-  const when = { day: alt > -1, night: alt < -4, any: true }, rough = wx.rain > .4 || wx.snow > .55 || wx.wind > .9;
-  return s.wild.filter(([call, time]) => when[time] && (!rough || RAIN_LOVERS.includes(call))).map(([call, , name, weight]) => ({ call, name, weight, icon: CALLS[call] }));
+  const s = seasonOf(id, season), wx = weather(s, minute), time = moments(solar(REGIONS[id], s, minute), wrap(minute));
+  /* 비바람이 거세면 새와 벌레는 숨는다 */
+  const rough = wx.rain > .4 || wx.snow > .55 || wx.wind > .9;
+  return wildlife(id, season).filter(a => time[a.when] && (!rough || a.tough));
 }
 export function pickAnimal (list, random = Math.random) {
   let n = random() * list.reduce((sum, a) => sum + a.weight, 0);
@@ -126,4 +134,4 @@ export function makeQuiz (minute, seasons, random = Math.random) {
     }
   ];
 }
-export { REGIONS, ORDER, BASE, GROUPS, ZONES, CALLS };
+export { REGIONS, ORDER, BASE, GROUPS, ZONES, ANIMALS, WHEN };
