@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { route, resolveWorld, resolveKorea, buildHash, addressBar, shareUrl, BASEMAPS } from '../../skyview/core/url.mjs';
+import { route, resolveWorld, resolveKorea, buildHash, addressBar, shareUrl, BASEMAPS, KNOWN_KEYS } from '../../skyview/core/url.mjs';
 import { createLoader, createModeGate } from '../../skyview/core/loader.mjs';
 import { worldRecord, koreaRecord, compareMetric, comparePlaces } from '../../skyview/core/normalize.mjs';
 
@@ -157,4 +157,29 @@ test('교실 리그는 해시의 league=1만 인식한다', () => {
   assert.equal(route('#league=1').league, true);
   assert.equal(route('#mode=korea&league=1').mode, 'korea');
   for (const hash of ['#mode=world', '#league=0', '#league=abc']) assert.equal(route(hash).league, false);
+});
+
+test('지구본 주소: globe=1만 켜고 끄며 기존 주소·문제 주소와 함께 왕복한다', () => {
+  assert(KNOWN_KEYS.includes('globe'));
+  const base = { mode: 'world', id: 'paris', poi: '', base: 'sat', view: '2d', wb: null };
+  assert.equal(buildHash(base), 'city=paris');   /* 기본(평면)은 예전과 똑같다 */
+  assert.equal(route('#city=paris').globe, false);
+  const gh = buildHash({ ...base, globe: true });
+  assert.equal(gh, 'city=paris&globe=1');
+  const g = route('#' + gh);
+  assert.deepEqual([g.mode, g.key, g.globe, g.base, g.view], ['world', 'paris', true, '', '']);
+  assert.equal(route('#globe=1').globe, true); assert.equal(route('#globe=1').mode, 'world');
+  assert.equal(route('#globe=0').globe, false); assert.equal(route('#globe=yes').globe, false);
+  assert.equal(route('#mode=korea&globe=1').mode, 'korea'); assert.equal(route('#mode=korea&globe=1').globe, true);
+  const kh = buildHash({ mode: 'korea', id: '', base: 'sat', view: '2d', wb: null, globe: true });
+  assert.equal(kh, 'mode=korea&globe=1');
+  assert.equal(route('#' + kh).globe, true);
+  /* 문제(이름 숨기기) 주소에도 지구본 상태가 남는다 */
+  const qh = buildHash({ mode: 'world', id: 'paris', q: 'w1234567', base: 'terrain', view: '3d', globe: true });
+  assert.equal(qh, 'q=w1234567&base=terrain&view=3d&globe=1');
+  const q = route('#' + qh);
+  assert.deepEqual([q.q, q.globe, q.base, q.view, q.key], ['w1234567', true, 'terrain', '3d', '']);
+  assert.equal(buildHash({ q: 'k1234567', base: 'sat', view: '2d' }), 'q=k1234567');
+  /* 주소창 정리에서도 지구본 키를 해시로 옮긴다 */
+  assert.equal(addressBar('/a/skyview/', '?globe=1&utm=x', { ...base, globe: true }), '/a/skyview/?utm=x#city=paris&globe=1');
 });

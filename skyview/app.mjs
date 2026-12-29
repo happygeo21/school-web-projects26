@@ -18,8 +18,13 @@ const compact = () => matchMedia('(max-width:900px), (max-width:1400px) and (poi
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function el (tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-const S = { mode: '', q: false, step: 0, base: 'sat', view: '2d', wb: null, ex: 2, rotate: false, prevBase: '',
+const S = { mode: '', q: false, step: 0, base: 'sat', view: '2d', wb: null, ex: 2, rotate: false, prevBase: '', globe: false, graticule: true,
   pin: null, pinMode: false, preset: null, presetPrev: null, presenting: false };
+/* 평면(원래 하늘)과 지구본의 하늘·우주 색. 지구본의 atmosphere-blend 가 지평선 대기 광채를 만든다 */
+const SKY_FLAT = { 'sky-color': '#6ea8dd', 'sky-horizon-blend': 0.5, 'horizon-color': '#e6f1fa', 'horizon-fog-blend': 0.45, 'fog-color': '#dcebf7', 'fog-ground-blend': 0.05, 'atmosphere-blend': 0.8 };
+const SKY_GLOBE = { 'sky-color': '#030712', 'sky-horizon-blend': 0.05, 'horizon-color': '#1b4a86', 'horizon-fog-blend': 0.04, 'fog-color': '#030712', 'fog-ground-blend': 0.01, 'atmosphere-blend': 0.9 };
+const SPACE_BG = '#030712', CLUSTER_MAX_ZOOM = 3.4;
+let skyMode = '';
 const Q = window.__skyview = { ready: false, mode: '', errors: [], stage: {} };
 const loader = createLoader({ onStatus: (k, s) => { Q.stage[k.split('/').pop().split('?')[0]] = s; } });
 const enter = createModeGate();
@@ -48,12 +53,14 @@ const mapReady = (async () => {
     map = m; Q.map = m;
   } catch (e) { mapFail = 'webgl'; Q.errors.push(String(e?.message || e)); return; }
   map.addControl(new window.maplibregl.ScaleControl({ maxWidth: 90, unit: 'metric' }), 'bottom-right');
-  try { map.setSky({ 'sky-color': '#6ea8dd', 'sky-horizon-blend': 0.5, 'horizon-color': '#e6f1fa', 'horizon-fog-blend': 0.45, 'fog-color': '#dcebf7', 'fog-ground-blend': 0.05 }); } catch { /* 하늘 표현은 없어도 된다 */ }
-  map.on('move', () => { placeMarkers(); scheduleLabels(); placePinMarker(); });
-  map.on('resize', scheduleLabels);
+  try { map.setSky(SKY_FLAT); } catch { /* 하늘 표현은 없어도 된다 */ }
+  skyMode = 'flat';
+  ensureGraticule();
+  map.on('move', () => { placeMarkers(); scheduleLabels(); placePinMarker(); placeClusters(); });
+  map.on('resize', () => { scheduleLabels(); syncClusters(); });
   map.on('rotate', compass);
   map.on('dragstart', () => setRotate(false));
-  map.on('moveend', drawGrid);
+  map.on('moveend', () => { drawGrid(); drawLabels(); syncClusters(); });
   map.on('click', e => {
     if (pickingCoords && !locked()) {
       clearCoords();
@@ -104,6 +111,80 @@ function drawGrid () {
   if (map.getSource(id)) return map.getSource(id).setData(data);
   map.addSource(id, { type: 'geojson', data });
   map.addLayer({ id, type: 'line', source: id, paint: { 'line-color': '#ffcf4a', 'line-width': 1.5, 'line-dasharray': [4, 3] } });
+}
+
+/* ---------------- 지구본: 위선·경선 격자, 투영, 우주 배경 ---------------- */
+/* 15° 간격 위선·경선. 30°마다 조금 더 진하게 그려 지구본에서 위도·경도 읽기 쉽게 한다 */
+const GRATICULE_DATA = (() => {
+  const features = [];
+  for (let lng = -180; lng <= 180; lng += 15) {
+    features.push({ type: 'Feature', properties: { major: lng % 30 === 0 }, geometry: { type: 'LineString', coordinates: lng === -180 || lng === 180 ? [[lng, -90], [lng, 90]] : [[lng, -85], [lng, 85]] } });
+  }
+  for (let lat = -75; lat <= 75; lat += 15) {
+    features.push({ type: 'Feature', properties: { major: lat % 30 === 0 }, geometry: { type: 'LineString', coordinates: [[-180, lat], [180, lat]] } });
+  }
+  return { type: 'FeatureCollection', features };
+})();
+function ensureGraticule () {
+  if (!map || map.getSource('graticule')) return;
+  try {
+    map.addSource('graticule', { type: 'geojson', data: GRATICULE_DATA });
+    map.addLayer({ id: 'graticule', type: 'line', source: 'graticule', layout: { visibility: 'none', 'line-cap': 'round' },
+      paint: { 'line-color': '#eaf6ff', 'line-width': ['case', ['get', 'major'], 1.4, 0.9], 'line-opacity': ['case', ['get', 'major'], 0.5, 0.24] } });
+  } catch { /* 지도가 없는 기기 */ }
+}
+function syncGraticule () {
+  if (!map || !map.getLayer('graticule')) return;
+  const bm = BASEMAPS.find(b => b.id === S.base) || BASEMAPS[0], light = bm.id === 'osm' || bm.id === 'topo';
+  try {
+    map.setLayoutProperty('graticule', 'visibility', S.globe && S.graticule ? 'visible' : 'none');
+    map.setPaintProperty('graticule', 'line-color', light ? '#1d4d63' : '#eaf6ff');
+    map.setPaintProperty('graticule', 'line-opacity', ['case', ['get', 'major'], light ? 0.6 : 0.52, light ? 0.32 : 0.24]);
+  } catch { /* 무시 */ }
+}
+function applyGlobe () {
+  const on = !!S.globe;
+  document.body.classList.toggle('globe-on', on);
+  if ($('globeBtn')) {
+    $('globeBtn').setAttribute('aria-pressed', String(on));
+    $('globeBtn').setAttribute('aria-label', on ? '지구본(🌐) 보기 — 지금 지구본. 누르면 평면 지도로 돌아갑니다' : '지구본(🌐) 보기 — 지금 평면 지도. 누르면 지구본으로 바꿉니다');
+  }
+  if ($('graticuleBtn')) $('graticuleBtn').setAttribute('aria-pressed', String(!!S.graticule));
+  if (!map) return;
+  /* 이미 그 투영·하늘일 때는 다시 건드리지 않는다(평면 기본 화면은 예전과 똑같이 동작) */
+  const want = on ? 'globe' : 'mercator';
+  let cur = '';
+  try { cur = map.getProjection?.().type || ''; } catch { /* 무시 */ }
+  if (cur !== want) { try { map.setProjection({ type: want }); } catch (e) { Q.errors.push('projection: ' + String(e?.message || e)); } }
+  if (skyMode !== (on ? 'globe' : 'flat')) {
+    try { map.setSky(on ? SKY_GLOBE : SKY_FLAT); } catch { /* 하늘 표현은 없어도 된다 */ }
+    skyMode = on ? 'globe' : 'flat';
+  }
+  applyBase();
+  drawLabels(); placeMarkers();
+}
+/* 지구본으로 바꾸고 끄는 단추. 측정·위성 비교 중에는 평면만 허용한다 */
+function setGlobe (on, { msg = '', quiet = false } = {}) {
+  on = !!on;
+  if (on && measure.isActive()) { on = false; if (!quiet) toast('📏 측정 중에는 평면 지도만 쓸 수 있어요.'); }
+  if (on && window.SkyviewWayback?.isOpen()) { on = false; if (!quiet) toast('🛰️ 2014년 위성 비교 중에는 평면 지도만 쓸 수 있어요.'); }
+  const changed = S.globe !== on;
+  S.globe = on;
+  applyGlobe();
+  syncClusters();
+  if (changed) { writeUrl(); if (msg) toast(msg); }
+  return changed;
+}
+/* 평면이 필요한 도구(측정·2014년 위성 비교·두 도시 탐구)로 갈 때 지구본이면 자동으로 되돌린다 */
+function revertFlat (reason) {
+  if (!S.globe) return false;
+  S.globe = false;
+  applyGlobe();
+  syncClusters();
+  writeUrl();
+  toast(reason === 'measure' ? '📏 측정할 때는 좌표 오차를 막기 위해 평면 지도로 바꿨어요.'
+    : reason === 'wayback' ? '🛰️ 2014년 위성 비교에서는 평면 지도로 바꿨어요.' : '🗺️ 두 도시 탐구에서는 평면 지도로 바꿨어요.');
+  return true;
 }
 
 /* 조작부와 카드 사이에서 지도가 실제로 보이는 자리(지도 가장자리에서 잰 여백) */
@@ -162,7 +243,7 @@ function fly (instant) {
   map.flyTo({ ...t, duration: 900, curve: 1.32 });
   map.once('moveend', () => { flying = false; afterMove(); });
 }
-function afterMove () { drawLabels(); placeMarkers(); terrainCheck(); if (S.rotate) startRotate(); }
+function afterMove () { drawLabels(); placeMarkers(); terrainCheck(); syncClusters(); if (S.rotate) startRotate(); }
 
 /* 고도 자료가 깨진 곳에서는 입체 지형을 끈다(기존 세계 지도와 같음) */
 function setTerrain () {
@@ -184,8 +265,9 @@ function applyBase () {
   credit();
   if (!map) return;
   BASEMAP_LAYERS.forEach(l => map.setLayoutProperty(l, 'visibility', bm.layers.includes(l) ? 'visible' : 'none'));
-  map.setPaintProperty('bg', 'background-color', bm.bg);
+  map.setPaintProperty('bg', 'background-color', S.globe ? SPACE_BG : bm.bg);
   map.setMaxZoom(maxZoomFor(bm, S.mode));
+  syncGraticule();
   if (bm.id === 'topo') probeTopo();
 }
 /* 배경지도 타일이 잇달아 실패하고 그 뒤로 하나도 오지 않으면 알린다(-1: 이미 알림) */
@@ -260,9 +342,12 @@ function drawLabels () {
   if (!map || !S.mode) return;
   /* 숨기는 동안에는 지명을 문서에서 아예 뺀다 */
   if (locked()) { $('labels').replaceChildren(); pool.length = 0; Q.labels = 0; return; }
+  /* 지구본에서 멀리 볼 때는 개수 배지가 도시 이름을 대신한다 */
+  if (S.globe && S.mode === 'world' && map.getZoom() < CLUSTER_MAX_ZOOM) { $('labels').replaceChildren(); pool.length = 0; Q.labels = 0; return; }
   const w = map.getCanvas().clientWidth, h = map.getCanvas().clientHeight, { max, list } = M().labels(map.getZoom(), w < 700), placed = [];
   for (const c of list) {
     if (placed.length >= max) break;
+    if (S.globe && globeOccluded(c.lng, c.lat)) continue;   /* 지구본 뒤편 지명은 띄우지 않는다 */
     const p = map.project([c.lng, c.lat]), wide = c.text.length * 11.4 + 12;
     if (p.x < 0 || p.y < 0 || p.x > w || p.y > h) continue;
     const flip = !c.mid && !c.up && p.x > w - wide - 14, x = c.mid || c.up ? p.x : flip ? p.x - wide / 2 : p.x + wide / 2, y = c.up ? p.y - 14 : p.y;
@@ -289,7 +374,91 @@ function drawMarkers () {
   });
   placeMarkers();
 }
-function placeMarkers () { marks.forEach(([b, at]) => { const p = map.project(at); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
+function placeMarkers () { marks.forEach(([b, at]) => { if (S.globe && globeOccluded(at[0], at[1])) { b.style.display = 'none'; return; } b.style.display = ''; const p = map.project(at); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }); }
+/* 지구본에서 뒤편(가려진 면)인지 확인한다. 평면 지도에서는 항상 false */
+function globeOccluded (lng, lat) {
+  if (!map || !S.globe) return false;
+  try {
+    if (map.transform && typeof map.transform.isLocationOccluded === 'function') {
+      return map.transform.isLocationOccluded(new window.maplibregl.LngLat(lng, lat));
+    }
+  } catch { /* 무시 */ }
+  return false;
+}
+
+/* ---------------- 세계 지도: 멀리서 보이는 지역·나라 개수 배지 ---------------- */
+const clusterBox = $('clusters');
+let clusterList = [], clusterBtns = [], clusterSig = '';
+function clearClusters () { if (clusterBox.firstChild || clusterList.length) { clusterBox.replaceChildren(); clusterList = []; clusterBtns = []; clusterSig = ''; clusterBox.style.visibility = ''; } }
+/* 지구본 뒤편(가려진 면)과 화면 밖 점은 빼고 화면 좌표를 돌려준다 */
+function clusterPoint (lng, lat, pad = 70) {
+  if (!map) return null;
+  try {
+    if (map.transform && typeof map.transform.isLocationOccluded === 'function') {
+      const ll = new window.maplibregl.LngLat(lng, lat);
+      if (map.transform.isLocationOccluded(ll)) return null;
+    }
+    const p = map.project([lng, lat]), cv = map.getCanvas();
+    if (p.x < -pad || p.y < -pad || p.x > cv.clientWidth + pad || p.y > cv.clientHeight + pad) return null;
+    return p;
+  } catch { return null; }
+}
+function clusterSignature (list) {
+  return (locked() ? 'v|' : 'n|') + S.base + '|' + list.map(c => c.count + ':' + c.label + ':' + c.kind).join(',');
+}
+function renderClusters (list) {
+  clusterBox.replaceChildren();
+  clusterBtns = list.map(c => {
+    const hide = locked(), b = el('button', 'cl ' + (hide ? 'cl-neutral' : 'cl-' + c.kind));
+    b.type = 'button';
+    b.append(el('span', 'clDot', ''));
+    if (!hide && c.label) b.append(el('span', 'clL', c.label));
+    b.append(el('span', 'clN', c.count + '곳'));
+    b.setAttribute('aria-label', hide ? `도시 ${c.count}곳 묶음 — 눌러서 확대` : `${c.label ? c.label + ' ' : ''}도시 ${c.count}곳 — 눌러서 이 지역 확대`);
+    b.addEventListener('click', () => zoomCluster(c));
+    clusterBox.append(b);
+    return b;
+  });
+  clusterList = list;
+  placeClusters();
+}
+function placeClusters () {
+  if (!clusterList.length || !map) return;
+  if (map.getZoom() >= CLUSTER_MAX_ZOOM) { clusterBox.style.visibility = 'hidden'; return; }
+  clusterBox.style.visibility = '';
+  clusterList.forEach((c, i) => {
+    const b = clusterBtns[i]; if (!b) return;
+    const p = clusterPoint(c.lng, c.lat, 0);
+    if (!p) { b.hidden = true; return; }
+    b.hidden = false;
+    b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`;
+  });
+}function syncClusters () {
+  if (!map || !S.globe || S.mode !== 'world' || !M().clusters) { clearClusters(); return; }
+  const z = map.getZoom();
+  const list = z >= CLUSTER_MAX_ZOOM ? [] : M().clusters(([lng, lat]) => clusterPoint(lng, lat), { zoom: z, threshold: (compact() ? 56 : 66) + Math.max(0, 3.8 - z) * 70 });
+  const sig = clusterSignature(list);
+  if (sig !== clusterSig) { clusterSig = sig; renderClusters(list); }
+  else { clusterList = list; placeClusters(); }
+}
+/* 배지를 누르면 그 묶음이 화면에 들어오도록 부드럽게 날아간다 */
+function zoomCluster (c) {
+  if (!map) return;
+  let fit = null;
+  try { fit = map.cameraForBounds([[c.bounds[0], c.bounds[1]], [c.bounds[2], c.bounds[3]]], { padding: padding(), maxZoom: 6.4 }); } catch { /* 기본값 */ }
+  const minZ = c.kind === 'country' ? 4.8 : 3.45, maxZ = c.kind === 'country' ? 6.4 : 3.6;
+  const to = c.kind === 'country' && fit && Number.isFinite(fit.zoom) && fit.center
+    ? { center: fit.center, zoom: Math.max(minZ, Math.min(maxZ, fit.zoom + 0.3)) }
+    : { center: [c.lng, c.lat], zoom: Math.max(minZ, Math.min(maxZ, (fit && Number.isFinite(fit.zoom) ? fit.zoom + 0.6 : minZ))) };
+  stopRotate();
+  if (reduced()) { map.jumpTo({ ...to, pitch: 0, bearing: 0 }); afterMove(); syncClusters(); }
+  else {
+    flying = true;
+    map.flyTo({ ...to, pitch: 0, bearing: 0, duration: 1100, curve: 1.32 });
+    map.once('moveend', () => { flying = false; afterMove(); });
+  }
+  toast(locked() ? `🔍 도시 ${c.count}곳이 모인 곳으로 확대했어요.` : `🔍 ${c.label ? c.label + ' ' : ''}도시 ${c.count}곳 쪽으로 확대했어요.`);
+}
 
 /* ---------------- 카드 ---------------- */
 function renderCard () {
@@ -460,7 +629,7 @@ function renderList () {
 }
 function refresh () {
   document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove());
-  M().filter(); shown = 60; renderFilters(); renderList(); if (map) M().update(map); drawLabels();
+  M().filter(); shown = 60; renderFilters(); renderList(); if (map) M().update(map); drawLabels(); syncClusters();
 }
 function setList (on) { document.body.classList.toggle('list-open', on); $('listBtn').setAttribute('aria-expanded', String(on)); }
 function setFilters (on) { document.body.classList.toggle('filters-open', on); $('filterBtn').setAttribute('aria-expanded', String(on)); }
@@ -488,7 +657,7 @@ function step (d) {
   select(ids[i < 0 ? (d > 0 ? 0 : ids.length - 1) : (i + d + ids.length) % ids.length]);
 }
 function urlState () {
-  const m = M(), id = m.st.id, base = { mode: S.mode, base: S.base, view: S.view };
+  const m = M(), id = m.st.id, base = { mode: S.mode, base: S.base, view: S.view, globe: S.globe || undefined };
   if (S.q) return { ...base, q: id ? placeCode(S.mode, id) : S.mode[0] };
   const wb = window.SkyviewWayback?.state();
   return { ...base, id, poi: m.st.poi, wb: wb ? wb.mix : null, ...m.urlState(), pin: (!S.q && S.pin) ? S.pin : null };
@@ -716,6 +885,7 @@ async function openCompareSpot (spot) {
   if (locked()) { toast('이름을 숨기는 동안에는 위성 비교를 열 수 없어요.'); return; }
   closeToolbox(); closeCompareGuide();
   if (spot.page === S.mode) {
+    if (spot.verified) revertFlat('wayback');
     select(spot.key, { instant: true });
     if (spot.verified) { window.SkyviewWayback?.open(spot.key, 0); return; }
     if (map) map.flyTo({ center: [spot.lng, spot.lat], zoom: spot.zoom, pitch: 0, bearing: 0, duration: 900 });
@@ -791,13 +961,13 @@ function renderAll () {
   $('tabWorld').setAttribute('aria-pressed', String(S.mode === 'world')); $('tabKorea').setAttribute('aria-pressed', String(S.mode === 'korea'));
   $('homeBtn').lastChild.textContent = M().homeLabel.split(' ').pop(); $('search').placeholder = M().searchHint; if (!locked()) $('search').value = M().st.query;
   document.querySelectorAll('#baseGrid button, #baseSelect option').forEach(b => { b.disabled = locked() && !SAFE_BASEMAPS.includes(b.dataset.base || b.value); });
-  setView(S.view); applyBase(); koreaSettings(); renderFilters(); renderList(); renderCard(); drawMarkers();
+  setView(S.view); applyGlobe(); koreaSettings(); renderFilters(); renderList(); renderCard(); drawMarkers();
   if (map) M().update(map);
-  drawLabels(); renderPresetBar(); renderPin();
+  drawLabels(); syncClusters(); renderPresetBar(); renderPin();
 }
 function leave () {
   if (!S.mode) return;
-  clearWayback();
+  clearWayback(); clearClusters();
   if (map) { const c = map.getCenter(); M().st.cam = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() }; M().unmount(map); document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove()); }
 }
 function open (mode, { req = null, push = false } = {}) {
@@ -817,8 +987,8 @@ function open (mode, { req = null, push = false } = {}) {
     fold(compact() && !S.q);
     renderAll();
     if (map) {
-      if (req && req.pin) { map.jumpTo({ center: [req.pin.lng, req.pin.lat], zoom: req.pin.zoom }); drawLabels(); placeMarkers(); }
-      else if (!req && m.st.cam) { map.jumpTo(m.st.cam); drawLabels(); }
+      if (req && req.pin) { map.jumpTo({ center: [req.pin.lng, req.pin.lat], zoom: req.pin.zoom }); drawLabels(); placeMarkers(); syncClusters(); }
+      else if (!req && m.st.cam) { map.jumpTo(m.st.cam); drawLabels(); syncClusters(); }
       else fly(true);
       if (moved) map.setMinZoom(m.minZoom);
       measure.raise();
@@ -835,6 +1005,8 @@ function open (mode, { req = null, push = false } = {}) {
 /* 주소에 담긴 상태를 옮긴다. 위성 비교를 열어야 하면 밀대값을 돌려준다 */
 function applyRequest (m, req) {
   S.q = !!req.q; S.step = 0; S.prevBase = ''; S.base = req.base || 'sat'; S.view = req.view || '2d';
+  /* 2014년 위성 비교(wb)가 있으면 평면 지도만 쓴다. 지구본 주소와 섞여 와도 평면으로 연다 */
+  S.globe = !!req.globe && req.wb === null;
   if (S.preset) { S.preset = null; S.presetPrev = null; renderPresetBar(); }
   S.pin = req.pin ? { ...req.pin, memo: req.memo || '', tag: req.tag || '' } : null;
   S.pinMode = false;
@@ -916,7 +1088,7 @@ on('help', e => { if (e.target === $('help')) $('help').close(); });
 on('reset', () => { if (S.preset) endPreset(true); M().resetFilters(); $('search').value = ''; refresh(); drawMarkers(); renderCard(); writeUrl(); });
 
 on('search', () => { if (compact()) setList(true); }, 'focus');
-on('search', e => { if (S.preset) endPreset(true); M().st.query = e.target.value; M().filter(); shown = 60; renderList(); if (map) M().update(map); drawLabels(); if (compact()) setList(true); }, 'input');
+on('search', e => { if (S.preset) endPreset(true); M().st.query = e.target.value; M().filter(); shown = 60; renderList(); if (map) M().update(map); drawLabels(); syncClusters(); if (compact()) setList(true); }, 'input');
 on('search', e => {
   if (e.isComposing) return;
   const rows = [...document.querySelectorAll('#list .row')];
@@ -968,6 +1140,7 @@ league = createLeague({ bar: $('leagueBar'),
   onPresent: () => setPresent(!S.presenting), toast });
 const measure = createMeasureTool({ bar: $('measureBar'), modeEl: $('measureMode'), valueEl: $('measureValue'),
   undoBtn: $('measureUndo'), clearBtn: $('measureClear'), stopBtn: $('measureStop'), getMap: () => map,
+  beforeStart: () => revertFlat('measure'),
   onChange: () => { document.body.classList.toggle('measuring', measure.isActive()); updateMeasureState(); fit(); }, toast });
 const capture = createCapture({ dialog: $('captureDialog'), img: $('captureImg'), saveBtn: $('captureSave'), closeBtn: $('captureClose'), getInfo: buildCaptureInfo, toast });
 
@@ -983,8 +1156,10 @@ on('coordPick', () => {
 });
 on('latGrid', drawGrid, 'change');
 on('lngGrid', drawGrid, 'change');
-on('measureLineBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); measure.start('line'); });
-on('measurePolyBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); measure.start('polygon'); });
+on('globeBtn', () => setGlobe(!S.globe, { msg: S.globe ? '🌐 지구본으로 바꿨어요.' : '🗺️ 평면 지도로 돌아왔어요.' }));
+on('graticuleBtn', () => { S.graticule = !S.graticule; $('graticuleBtn').setAttribute('aria-pressed', String(S.graticule)); syncGraticule(); toast(S.graticule ? '🧭 위선·경선 격자를 켰어요.' : '🧭 위선·경선 격자를 껐어요.'); });
+on('measureLineBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); revertFlat('measure'); measure.start('line'); });
+on('measurePolyBtn', () => { closeToolbox(); endMapTools({ keepMeasure: true }); revertFlat('measure'); measure.start('polygon'); });
 on('measureClearBtn', () => { measure.clear(); updateMeasureState(); });
 on('captureBtn', openCapture);
 on('shareClose', () => $('shareDialog').close());
@@ -996,6 +1171,16 @@ new ResizeObserver(fit).observe($('cityCard')); new ResizeObserver(fit).observe(
 new MutationObserver(() => { layoutTop(); watchWaybackPanel(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 fit(); renderPresetBar(); updateMeasureState(); watchWaybackPanel();
 Q.get = () => ({ mode: S.mode, q: S.q, step: S.step, preset: S.preset, pin: S.pin, pinMode: S.pinMode, presenting: S.presenting,
+  globe: S.globe, graticule: S.graticule, clusters: clusterList.length, clusterMode: clusterList.length ? clusterList[0].kind : '',
   measure: measure.result(), league: league.state(), compareGuide: !$('compareGuide').hidden });
+
+/* 평면이 필요한 곳으로 들어가기 전에 지구본이면 자동으로 되돌린다: 2014년 위성 비교(.wb-open·wb 주소)와 두 도시 탐구(compare.html) */
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest ? e.target : null;
+  if (!t) return;
+  if (t.closest('.wb-open')) { revertFlat('wayback'); return; }
+  const cmp = t.closest('a[href*="compare.html"]');
+  if (cmp && S.globe) revertFlat('compare');
+}, true);
 
 applyLocation();

@@ -33,6 +33,71 @@ function nations (codes) {
   return !codes.has('AQ') ? `${n}개국` : n ? `${n}개국·남극` : '남극';
 }
 
+/* 멀리서 볼 때 화면에서 가까운 도시 점들을 하나로 묶어 '지역·나라별 개수 배지'로 만든다.
+   zoom < 2.2에서는 대륙별로 하나씩(지역 배지), 그보다 가까우면 같은 대륙 안에서 화면상 가까운
+   도시끼리 묶고 한 나라만 모이면 나라 배지를 만든다. project([lng, lat]) → { x, y }
+   (화면 밖·지구 반대편은 null). 이름을 숨기는 동안(veiled)에는 나라·도시·대륙 이름과 코드를
+   하나도 담지 않고 개수만 돌려준다. */
+export function worldClusters (list, { countries, continentName, project, veiled = false, threshold = 64, margin = 70, zoom = 2, width = 0, height = 0 } = {}) {
+  if (!Array.isArray(list) || list.length < 2 || typeof project !== 'function') return [];
+  const coOf = code => (countries && typeof countries.get === 'function' ? countries.get(code) : countries && countries[code]) || null;
+  const contOf = k => (continentName && continentName[k]) || '';
+  const avgGeo = members => {
+    const n = members.length, lats = members.map(c => c.lat), lngs = members.map(c => c.lng);
+    const lat = lats.reduce((s, v) => s + v, 0) / n, l0 = lngs[0];
+    /* 날짜변경선 근처에서도 평균이 튀지 않게 첫 경도를 기준으로 경도를 펼친다 */
+    const ulng = lngs.map(v => { let d = v - l0; if (d > 180) d -= 360; if (d < -180) d += 360; return l0 + d; });
+    let lng = ulng.reduce((s, v) => s + v, 0) / n; if (lng > 180) lng -= 360; if (lng < -180) lng += 360;
+    const lo = Math.min(...ulng.map(v => v > 180 ? v - 360 : v)), hi = Math.max(...ulng.map(v => v > 180 ? v - 360 : v));
+    return { lat, lng, bounds: [lo, Math.min(...lats), hi, Math.max(...lats)] };
+  };
+  const bucketOf = c => coOf(c.c)?.continent || '';
+  const pushOut = (members, at) => {
+    const codes = new Set(members.map(c => c.c));
+    let label = '', kind = 'mixed';
+    if (!veiled) {
+      if (codes.size === 1) { label = coOf([...codes][0])?.name || ''; kind = 'country'; }
+      else { label = contOf(bucketOf(members[0])); kind = 'region'; }
+    }
+    const g = avgGeo(members), p = project([g.lng, g.lat]);
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+    out.push({ id: 'cl-' + out.length, count: members.length, lng: g.lng, lat: g.lat, x: p.x, y: p.y, bounds: g.bounds, label, kind, veiled });
+  };
+  const out = [];
+  /* 아주 멀리서는 대륙별 배지 하나씩 */
+  if (zoom < 2.2) {
+    const by = new Map();
+    for (const c of list) { const k = bucketOf(c); if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+    for (const members of by.values()) if (members.length >= 2) pushOut(members, null);
+    return out.sort((a, b) => b.count - a.count || a.lng - b.lng);
+  }
+  /* 가까이서는 같은 대륙 안에서 화면상 가까운 점끼리 묶는다 */
+  const buckets = new Map();
+  for (const c of list) {
+    let p = null;
+    try { p = project([c.lng, c.lat]); } catch { p = null; }
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+    if (width && height && (p.x < -margin || p.y < -margin || p.x > width + margin || p.y > height + margin)) continue;
+    const k = bucketOf(c); if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push({ c, x: p.x, y: p.y });
+  }
+  for (const pts of buckets.values()) {
+    if (pts.length < 2) continue;
+    pts.sort((a, b) => (RANK[a.c.type] || 3) - (RANK[b.c.type] || 3) || String(a.c.id).localeCompare(String(b.c.id)));
+    const groups = [];
+    for (const pt of pts) {
+      let hit = null;
+      for (const g of groups) if (Math.hypot(g.x - pt.x, g.y - pt.y) <= threshold) { hit = g; break; }
+      if (!hit) { hit = { sumX: 0, sumY: 0, x: pt.x, y: pt.y, members: [] }; groups.push(hit); }
+      hit.members.push(pt.c);
+      hit.sumX += pt.x; hit.sumY += pt.y;
+      hit.x = hit.sumX / hit.members.length; hit.y = hit.sumY / hit.members.length;
+    }
+    for (const g of groups) if (g.members.length >= 2) pushOut(g.members, g);
+  }
+  return out.sort((a, b) => b.count - a.count || a.lng - b.lng);
+}
+
 /* 카드 내용(이름 숨기기 전). 화면과 무관해서 전 도시를 시험할 수 있다 */
 export function worldCard (c, { country, continent, photo = null, links = [], questions = [] }) {
   const g = unChange(c);
@@ -205,8 +270,11 @@ export function createWorld (env) {
   }
 
   const spot = () => { const c = byId.get(st.id); return [c.lng, c.lat]; };
+  /* 지금 필터에 남은 도시들을 화면 위치로 묶는다. 숨기기는 env.veiled()를 따른다.
+     검색·필터로 후보가 크게 줄면(전체의 60% 미만) 점을 그대로 보여 주도록 묶지 않는다 */
+  const clusters = (project, opts = {}) => (items.length < D.items.length * 0.6 ? [] : worldClusters(items, { countries: country, continentName: contName, project, veiled: env.veiled(), ...opts }));
 
-  return { mode: 'world', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois, camera, exact,
+  return { mode: 'world', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois, camera, exact, clusters,
     home: { center: [22, 18], zoom: 1.2 }, minZoom: 0, terrain: true, searchHint: '도시·명소·국가 검색 (예: 뉴욕, 에펠탑)', homeLabel: '🌍 전체',
     resolve: req => resolveWorld(req, D.items), ids: () => D.items.map(c => c.id), order: () => items.map(c => c.id),
     count: () => `${nations(new Set(items.map(c => c.c)))} · ${items.length}곳`, urlState: () => ({}), applyReq () {}, legendHTML: () => '' };

@@ -47,6 +47,23 @@ h1{font-size:18px;margin:0;line-height:1.3}
 #map{position:absolute;inset:0}
 .no-map #map{background:#0c1720}
 #labels,#markers{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+/* 멀리서 볼 때 도시를 지역·나라별 개수 배지로 묶는 층 — 라벨·점 위, 조작부·카드 아래 */
+#clusters{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#clusters:empty{display:none}
+#clusters .cl{position:absolute;left:0;top:0;min-height:38px;padding:0 11px;display:inline-flex;align-items:center;gap:6px;border-radius:19px;border:1px solid rgba(255,255,255,.55);background:rgba(8,18,28,.86);color:#fff;font-size:12.5px;font-weight:800;line-height:1;white-space:nowrap;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.45);transform:translate(-50%,-50%)}
+#clusters .cl:hover{background:rgba(24,54,72,.95)}
+#clusters .cl .clDot{width:8px;height:8px;border-radius:50%;background:#43d6a4;box-shadow:0 0 0 2px rgba(8,18,28,.85);flex:none}
+#clusters .cl.cl-country .clDot{background:#ffc247}
+#clusters .cl.cl-region .clDot{background:#5aa9ff}
+#clusters .cl .clN{color:#ffe08a;font-variant-numeric:tabular-nums}
+#clusters .cl.cl-neutral .clDot{background:#dfe8ee}
+#clusters .cl.cl-neutral .clN{color:#e9f0f6}
+body.globe-on #map{background:#030712}
+#settings .globe-only{display:none;gap:8px}
+body.globe-on #settings .globe-only{display:grid}
+body.measuring #clusters button,body.pin-picking #clusters button{pointer-events:none}
+body.globe-on #topbar #globeBtn{background:#153d37;border-color:#7fe3c0;color:#a5f0db}
+@media (max-width:520px){#globeBtn{padding:0;width:44px;flex:none}#globeBtn .gTxt{display:none}}
 #labels button{position:absolute;left:0;top:0;min-height:0;padding:1px 6px;border:0;background:none;font-size:12.5px;font-weight:700;line-height:1.35;color:#fff;white-space:nowrap;pointer-events:auto;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000}
 #labels .sido{font-size:13.5px}
 #labels .tr{pointer-events:none;font-size:11.5px;color:#d5e6ff}

@@ -17,6 +17,8 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 /* 지형(DEM) 타일은 terrarium RGB 인코딩이라 일반 그림 PNG로 바꾸면 -32513m가 되어 v5 지형 검사가 지형을 끈다. 해발 0m(128,0,0)로 돌려준다 */
 const DEM_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mNoYGAAAAGEAIHHA7YkAAAAAElFTkSuQmCC', 'base64');
 const SHOTS = process.env.SKYVIEW_SHOTS;
+/* 로컬에서 일부 시험만 돌려 볼 때만 쓴다(CI는 전체 실행) */
+const ONLY = process.env.SKYVIEW_ONLY ? new RegExp(process.env.SKYVIEW_ONLY) : null;
 
 (async () => {
   await new Promise(ok => server.listen(0, ok));
@@ -27,7 +29,7 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch, permissions: ['clipboard-read', 'clipboard-write'] });
     const p = await ctx.newPage(); p.noise = []; p.reqs = [];
     p.on('pageerror', e => p.noise.push('오류 ' + e.message));
-    p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message|WebGL/.test(m.text())) p.noise.push(m.type() + ' ' + m.text()); });
+    p.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message|WebGL|performance warning:/.test(m.text())) p.noise.push(m.type() + ' ' + m.text()); });
     p.on('request', r => p.reqs.push(r.url()));
     await p.route(u => u.hostname !== 'localhost', r => {
       const u = r.request().url();
@@ -46,9 +48,10 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
   const korea = p => p.reqs.filter(u => u.includes('/korea-city-skyview/'));
   const shot = (p, n) => SHOTS && p.screenshot({ path: path.join(SHOTS, n + '.png') });
   async function check (title, f) {
+    if (ONLY && !ONLY.test(title)) return;
     const pages = []; const o = async (...a) => { const p = await open(...a); pages.push(p); return p; };
     try { await f(o); for (const p of pages) if (p.quiet) assert.deepEqual(p.noise, [], '콘솔'); passed++; console.log('통과', title); }
-    catch (e) { failed++; console.log('실패', title, '\n   ', String(e.message).slice(0, 900)); }
+    catch (e) { failed++; console.log('실패', title, '\n   ', String(e.message).slice(0, 900), pages.flatMap(p => p.noise || []).slice(0, 4).join(' | ')); }
     for (const p of pages) await p.context().close();
   }
 
@@ -284,11 +287,11 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
       assert((await p.textContent('#cardCountry')).includes(country)); assert.equal(await p.textContent('#cardNote') + await p.textContent('#cardFacts'), '');
       assert.match(await p.textContent('#revealNext'), /설명 공개/); await p.click('#revealNext'); await clean(2);
       assert((await p.textContent('#cardNote') + await p.textContent('#cardFacts')).includes(note)); if (u.includes('paris')) await shot(p, 'hide2');
-      assert.match(await p.textContent('#revealNext'), /이름 공개/); await p.click('#revealNext'); assert.notEqual(await name(p), '어디일까요?');
+      assert.match(await p.textContent('#revealNext'), /이름 공개/); await p.click('#revealNext'); assert.notEqual(await name(p), '어디일까요?', u + ' 3/3 공개 후');
       await p.click('#nextBtn'); assert.equal(await name(p), '어디일까요?', '다음 문제는 다시 숨김'); await p.click('#prevBtn'); await clean(0);
       await p.click('#shareBtn'); const link = await p.evaluate(() => navigator.clipboard.readText()); assert.match(link, /\/skyview\/#q=[wk]\w{7}$/);
       const q = await o(APP + link.split('/skyview/')[1]); await ready(q); assert.equal(await name(q), '어디일까요?'); assert(!(await q.evaluate(() => document.querySelector('#stage').outerHTML)).includes(words[0]), '공유 링크');
-      await p.click('#hideBtn'); assert.notEqual(await name(p), '어디일까요?'); if (u.includes('osm')) assert.equal(await p.inputValue('#baseSelect'), 'osm', '배경지도 복원');
+      await p.click('#hideBtn'); assert.notEqual(await name(p), '어디일까요?', u + ' 숨기기 끝낸 뒤'); if (u.includes('osm')) assert.equal(await p.inputValue('#baseSelect'), 'osm', '배경지도 복원');
     }
   });
   await check('잘리거나 깨진 문제 링크는 이름을 숨긴 채 알린다', async o => {
@@ -408,6 +411,132 @@ const SHOTS = process.env.SKYVIEW_SHOTS;
     await p.evaluate(() => { location.hash = 'city=kyoto'; }); await p.waitForTimeout(400); await p.click('#cardLinks a:has-text("대구")'); await ready(p, 'korea'); assert.equal(await name(p), '대구광역시');
     await p.evaluate(() => { location.hash = 'city=singapore&view=3d'; }); await ready(p, 'world'); assert(await p.evaluate(() => !!__skyview.map.getTerrain())); await p.click('.wb-open'); assert.match(await hash(p), /wb=0/); await p.click('#wbClose'); assert.doesNotMatch(await hash(p), /wb/);
   });
+  /* ===== SkyView 3D 지구본 뷰 ===== */
+  const globeOn = p => p.waitForFunction(() => __skyview.map?.getProjection().type === 'globe', null, { timeout: 10000 });
+  const globeOff = p => p.waitForFunction(() => __skyview.map?.getProjection().type === 'mercator', null, { timeout: 10000 });
+
+  await check('지구본: 평면 ↔ 지구본 단추(키보드)·우주 배경·하늘 복원·주소 공유·뒤로가기', async o => {
+    const p = await o(APP + '#city=paris'); await ready(p, 'world'); await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(() => __skyview.map.getProjection().type), 'mercator', '기본은 평면');
+    assert.equal(await p.getAttribute('#globeBtn', 'aria-pressed'), 'false');
+    assert(await p.evaluate(() => !document.body.classList.contains('globe-on')));
+    await p.focus('#globeBtn'); await p.keyboard.press('Enter'); await globeOn(p); await p.waitForTimeout(250);
+    const g = await p.evaluate(() => ({ sky: __skyview.map.getSky(), bg: __skyview.map.getPaintProperty('bg', 'background-color'), cls: document.body.classList.contains('globe-on'), gr: __skyview.map.getLayoutProperty('graticule', 'visibility'), hash: decodeURIComponent(location.hash) }));
+    assert.equal(g.sky['sky-color'], '#030712'); assert(g.sky['atmosphere-blend'] >= 0.5, '대기 광채'); assert.equal(g.bg, '#030712');
+    assert(g.cls); assert.equal(g.gr, 'visible', '지구본에서 격자 기본 켜짐'); assert.match(g.hash, /globe=1/); assert.match(g.hash, /city=paris/);
+    assert.equal(await p.getAttribute('#globeBtn', 'aria-pressed'), 'true');
+    await p.click('#shareBtn'); const link = await p.evaluate(() => navigator.clipboard.readText());
+    assert.match(link, /#city=paris&globe=1$/); assert.match(await p.getAttribute('#globeBtn', 'aria-label'), /지구본/);
+    const q = await o(APP + link.split('/skyview/')[1]); await ready(q, 'world'); await globeOn(q);
+    assert.equal(await q.evaluate(() => __skyview.get().globe), true);
+    await p.click('#nextBtn'); await p.waitForTimeout(400); assert.match(await hash(p), /globe=1/);
+    await p.goBack(); await ready(p, 'world'); await globeOn(p); await p.waitForFunction(() => document.getElementById('cardName').textContent === '파리', null, { timeout: 5000 }); assert.match(await hash(p), /globe=1/);
+    await p.click('#globeBtn'); await globeOff(p); await p.waitForTimeout(250);
+    const f = await p.evaluate(() => ({ sky: __skyview.map.getSky(), bg: __skyview.map.getPaintProperty('bg', 'background-color'), cls: document.body.classList.contains('globe-on'), gr: __skyview.map.getLayoutProperty('graticule', 'visibility'), hash: decodeURIComponent(location.hash) }));
+    assert.equal(f.sky['sky-color'], '#6ea8dd'); assert.equal(f.sky['atmosphere-blend'], 0.8); assert.equal(f.bg, '#08121a');
+    assert(!f.cls); assert.equal(f.gr, 'none'); assert.doesNotMatch(f.hash, /globe=1/); assert.match(f.hash, /city=paris/);
+    const l = await o(APP + '#globe=1&league=1'); await ready(l, 'world'); await globeOn(l);
+    assert(await l.isVisible('#leagueBar'), '리그 바'); assert(!(await l.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+    const m = await o(APP, { size: [390, 844], touch: true }); await ready(m, 'world');
+    const mb = await m.evaluate(() => { const b = document.getElementById('globeBtn'), r = b.getBoundingClientRect(); return { w: r.width, h: r.height, l: r.left, r: r.right, top: r.top, bottom: r.bottom, aria: b.getAttribute('aria-label') }; });
+    assert(mb.h >= 44 && mb.w >= 44 && mb.l >= 0 && mb.r <= 390 && mb.top >= 0 && mb.bottom <= 844, JSON.stringify(mb));
+    assert.match(mb.aria, /지구본/);
+  });
+
+  await check('지구본: 위선·경선 격자 켜고 끄기와 배경지도 전환', async o => {
+    const p = await o(APP + '#globe=1', { size: [1280, 800] }); await ready(p, 'world'); await globeOn(p); await p.waitForTimeout(300);
+    const gr = () => p.evaluate(() => ({ vis: __skyview.map.getLayoutProperty('graticule', 'visibility'), color: __skyview.map.getPaintProperty('graticule', 'line-color'), feats: __skyview.map.getSource('graticule').serialize().data.features.length }));
+    let g = await gr(); assert.equal(g.vis, 'visible'); assert(g.feats >= 30, '격자 선 ' + g.feats); assert.equal(g.color, '#eaf6ff');
+    await p.click('#settingsBtn'); assert(await p.isVisible('#graticuleBtn'));
+    await p.click('#graticuleBtn'); await p.waitForTimeout(150);
+    g = await gr(); assert.equal(g.vis, 'none'); assert.equal(await p.getAttribute('#graticuleBtn', 'aria-pressed'), 'false');
+    await p.click('#graticuleBtn'); await p.waitForTimeout(150);
+    g = await gr(); assert.equal(g.vis, 'visible'); assert.equal(await p.getAttribute('#graticuleBtn', 'aria-pressed'), 'true');
+    await p.selectOption('#baseSelect', 'osm'); await p.waitForTimeout(250);
+    g = await gr(); assert.equal(g.vis, 'visible', '배경지도 전환에도 격자 유지'); assert.equal(g.color, '#1d4d63', '밝은 지도에서는 어두운 격자');
+    assert.equal(await p.evaluate(() => __skyview.map.getProjection().type), 'globe');
+    await p.selectOption('#baseSelect', 'sat'); await p.waitForTimeout(250);
+    g = await gr(); assert.equal(g.color, '#eaf6ff');
+  });
+
+  await check('지구본: 멀리서 지역·나라 개수 배지, 누르면 부드럽게 확대', async o => {
+    const p = await o(APP); await ready(p, 'world'); await p.waitForTimeout(300);
+    await p.click('#globeBtn'); await globeOn(p); await p.waitForTimeout(500);
+    const before = await p.evaluate(() => ({ c: __skyview.get().clusters, labels: __skyview.labels, texts: [...document.querySelectorAll('#clusters .cl:not([hidden])')].map(b => b.textContent), aria: [...document.querySelectorAll('#clusters .cl')].map(b => b.getAttribute('aria-label')), imgs: document.querySelectorAll('#clusters img').length, z: __skyview.map.getZoom(), center: __skyview.map.getCenter() }));
+    assert(before.c >= 2, '배지 ' + before.c); assert.equal(before.imgs, 0, '사진 없음');
+    assert(before.texts.some(t => /유럽|아시아|아프리카|북아메리카|남아메리카|오세아니아/.test(t) && /\d+곳/.test(t)), before.texts.join(','));
+    assert(before.aria.every(a => /곳/.test(a)));
+    assert.equal(before.labels, 0, '배지가 있을 때 도시 이름은 대신 숨김');
+    const first = p.locator('#clusters .cl:not([hidden])').first(); assert(/\d+곳/.test(await first.textContent()));
+    await first.click(); await p.waitForFunction(() => !__skyview.map.isMoving() && __skyview.map.getZoom() > 3.3, null, { timeout: 12000 }); await p.waitForTimeout(400);
+    const after = await p.evaluate(() => ({ z: __skyview.map.getZoom(), c: __skyview.get().clusters, labels: __skyview.labels, center: __skyview.map.getCenter() }));
+    assert(after.z > before.z + 1.5, 'flyTo 확대 ' + before.z + '→' + after.z);
+    assert.equal(after.c, 0, '확대하면 배지가 사라지고'); assert(after.labels > 0, '도시 이름');
+    assert(Math.abs(after.center.lng - before.center.lng) > 0.5 || Math.abs(after.center.lat - before.center.lat) > 0.5, '그 지역으로 이동');
+    await p.evaluate(() => __skyview.map.jumpTo({ center: [-10, 52], zoom: 3.1 })); await p.waitForFunction(() => !__skyview.map.isMoving(), null, { timeout: 8000 }); await p.waitForTimeout(300);
+    const mid = await p.evaluate(() => ({ c: __skyview.get().clusters, texts: [...document.querySelectorAll('#clusters .cl:not([hidden])')].map(b => b.textContent), kinds: [...document.querySelectorAll('#clusters .cl:not([hidden])')].map(b => b.className) }));
+    assert(mid.c > 0, '중간 확대 배지'); assert(mid.kinds.some(k => /cl-country|cl-region/.test(k)), mid.kinds.join(','));
+  });
+
+  await check('지구본: 이름 숨기기 중에는 배지·지도에 정답 단서가 없다', async o => {
+    const p = await o(APP + '#city=paris'); await ready(p, 'world'); await p.waitForTimeout(200);
+    await p.click('#globeBtn'); await globeOn(p);
+    await p.click('#hideBtn'); await p.waitForTimeout(200);
+    await p.click('#homeBtn'); await p.waitForFunction(() => !__skyview.map.isMoving(), null, { timeout: 10000 }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => {
+      const box = document.getElementById('clusters'), btns = [...box.querySelectorAll('.cl')];
+      const d = document.documentElement.cloneNode(true); d.querySelectorAll('#help,script,style,head').forEach(x => x.remove());
+      return { n: btns.length, texts: btns.map(b => b.textContent), aria: btns.map(b => b.getAttribute('aria-label')), cls: btns.map(b => b.className), imgs: box.querySelectorAll('img').length,
+        clusterHtml: box.innerHTML, labels: __skyview.labels, html: d.outerHTML + decodeURIComponent(location.href), hash: decodeURIComponent(location.hash), q: __skyview.get().q, globe: __skyview.get().globe };
+    });
+    assert(r.q && r.globe); assert.match(r.hash, /globe=1/); assert(r.n >= 1, '배지');
+    assert(r.texts.every(t => /^\d+곳$/.test(t)), '개수만: ' + r.texts.join(','));
+    assert(r.aria.every(a => /^도시 \d+곳 묶음 — 눌러서 확대$/.test(a)), r.aria.join(','));
+    assert(r.cls.every(c => /cl-neutral/.test(c)), '중립 배지');
+    assert.equal(r.imgs, 0); assert.equal(r.labels, 0);
+    for (const w of ['파리', 'Paris', '프랑스', '서울', '도쿄', '일본', '유럽', '아시아', '아프리카', '대한민국']) assert(!r.html.includes(w), '숨김 중 노출: ' + w);
+    assert(!/KR|JP|US|FR|CN/.test(r.clusterHtml), '배지에 국가 코드 없음: ' + r.clusterHtml);
+    await p.locator('#clusters .cl').first().click(); await p.waitForFunction(() => !__skyview.map.isMoving(), null, { timeout: 10000 }); await p.waitForTimeout(400);
+    assert(!(await p.evaluate(() => document.getElementById('clusters').innerHTML + document.getElementById('cardName').textContent + document.getElementById('cardCountry').textContent)).includes('파리'));
+    assert.equal(await name(p), '🌍 세계 지도', '도시 없이 숨김 상태 유지');
+  });
+
+  await check('지구본: 거리·면적 측정과 2014년 위성 비교·두 도시 탐구를 시작하면 평면으로 돌아간다', async o => {
+    const p = await o(APP); await ready(p, 'world'); await p.waitForTimeout(250);
+    await p.click('#globeBtn'); await globeOn(p); assert.equal(await p.evaluate(() => __skyview.get().globe), true);
+    await p.click('#toolsBtn'); await p.click('#tab-measure'); await p.click('#measureLineBtn'); await globeOff(p); await p.waitForTimeout(250);
+    const s = await p.evaluate(() => ({ globe: __skyview.get().globe, cls: document.body.classList.contains('globe-on'), measuring: document.body.classList.contains('measuring'), bar: !document.getElementById('measureBar').hidden, hash: decodeURIComponent(location.hash), sky: __skyview.map.getSky()['sky-color'], bg: __skyview.map.getPaintProperty('bg', 'background-color') }));
+    assert.equal(s.globe, false); assert(!s.cls); assert(s.measuring && s.bar, '측정 시작'); assert.doesNotMatch(s.hash, /globe=1/); assert.equal(s.sky, '#6ea8dd'); assert.equal(s.bg, '#08121a');
+    assert.equal(await p.getAttribute('#globeBtn', 'aria-pressed'), 'false');
+    await p.click('#globeBtn'); await p.waitForTimeout(150);
+    assert.equal(await p.evaluate(() => __skyview.map.getProjection().type), 'mercator'); assert.match(await p.textContent('#toast'), /측정 중에는 평면/);
+    await p.click('#measureStop');
+    const q = await o(APP + '#city=singapore'); await ready(q, 'world'); await q.waitForTimeout(300);
+    await q.click('#globeBtn'); await globeOn(q);
+    await q.click('.wb-open'); await globeOff(q); await q.waitForTimeout(400);
+    const w = await q.evaluate(() => ({ globe: __skyview.get().globe, wb: !document.getElementById('wbPanel').hidden, hash: decodeURIComponent(location.hash), cls: document.body.classList.contains('globe-on') }));
+    assert.equal(w.globe, false); assert(w.wb, '비교창 열림'); assert.doesNotMatch(w.hash, /globe=1/); assert.match(w.hash, /wb=0/); assert(!w.cls);
+    await q.click('#globeBtn'); await q.waitForTimeout(150);
+    assert.equal(await q.evaluate(() => __skyview.map.getProjection().type), 'mercator'); assert.match(await q.textContent('#toast'), /위성 비교 중에는 평면/);
+    await q.click('#wbClose'); await globeOff(q);
+    const wbUrl = await o(APP + '#city=singapore&wb=0&globe=1'); await ready(wbUrl, 'world'); await wbUrl.waitForTimeout(300);
+    assert.equal(await wbUrl.evaluate(() => __skyview.map.getProjection().type), 'mercator'); assert.equal(await wbUrl.evaluate(() => __skyview.get().globe), false);
+    const c = await o(APP + '#globe=1'); await ready(c, 'world'); await globeOn(c);
+    await c.click('#settingsBtn'); await Promise.all([c.waitForURL(/compare\.html/, { timeout: 15000 }), c.click('#settings a[href="compare.html"]')]);
+    assert.match(c.url(), /compare\.html/);
+    await c.goBack(); await ready(c, 'world'); await globeOff(c);
+    assert.equal(await c.evaluate(() => __skyview.get().globe), false); assert.doesNotMatch(await hash(c), /globe=1/);
+  });
+
+  for (const [w, h] of [[390, 844], [1280, 800], [1920, 1080]]) await check(`지구본 ${w}×${h}: 가로 넘침 0, 콘솔·페이지 오류 0`, async o => {
+    const p = await o(APP, { size: [w, h], touch: w <= 900 }); await ready(p, 'world'); await p.waitForTimeout(250);
+    await p.click('#globeBtn'); await globeOn(p); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ over: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth, proj: __skyview.map.getProjection().type, clusters: __skyview.get().clusters }));
+    assert.equal(r.over, 0); assert.equal(r.proj, 'globe');
+    await p.click('#settingsBtn'); await p.click('#graticuleBtn'); await p.click('#settingsBtn'); await p.waitForTimeout(200);
+    assert.equal(await p.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth), 0);
+  });
+
   for (const [w, h] of [[390, 844], [320, 568], [360, 740], [844, 390], [820, 1180], [1180, 820]]) await check(`${w}×${h}: 가로 넘침 0, 단추 44px·화면 안`, async o => {
     for (const u of ['#city=paris', '#r=12760', '#q=w', '#rg=honam&st=pop']) {
       const p = await o(APP + u, { size: [w, h], touch: true }); await ready(p); if (/r=|rg=/.test(u)) await bounds(p); await p.waitForTimeout(300);

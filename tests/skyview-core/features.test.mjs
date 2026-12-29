@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { haversine, pathLength, polygonArea, polygonPerimeter, formatDistance, formatArea, measureResult } from '../../skyview/core/measure.mjs';
 import { route, buildHash, parsePin, KNOWN_KEYS } from '../../skyview/core/url.mjs';
 import { veil, MASK } from '../../skyview/core/question.mjs';
-import { worldCard } from '../../skyview/modes/world.mjs';
+import { worldCard, worldClusters } from '../../skyview/modes/world.mjs';
 import { koreaCard } from '../../skyview/modes/korea.mjs';
 import { PRESETS, presetById } from '../../skyview/features/presets.mjs';
 import { listChangeSpots, PRESET_SPOTS } from '../../skyview/features/compare-spots.mjs';
@@ -170,4 +170,58 @@ test('측정: 거리에서 면적으로 바꾸면 다음 점을 찍지 않아도
   assert.equal(src['measure-line'].data.features[0].geometry.coordinates.length, 4, '닫힌 테두리');
   tool.start('line');
   assert.equal(src['measure-area'].data.features.length, 0, '거리로 돌아오면 면적이 사라진다');
+});
+
+test('측정 시작 알림: beforeStart가 지구본을 평면으로 되돌리고, 오류가 나도 측정은 시작된다', () => {
+  const src = {}, node = () => ({ hidden: false, textContent: '', disabled: false, addEventListener () {} });
+  const map = { style: {}, isStyleLoaded: () => true, getSource: id => src[id], addSource: id => { src[id] = { data: null, setData (d) { this.data = d; } }; }, getLayer: () => true, addLayer () {}, moveLayer () {} };
+  let calls = 0;
+  const tool = createMeasureTool({ bar: node(), modeEl: node(), valueEl: node(), undoBtn: node(), clearBtn: node(), stopBtn: node(), getMap: () => map, beforeStart: () => { calls++; } });
+  assert.equal(calls, 0);
+  tool.start('line'); assert.equal(calls, 1); assert.equal(tool.isActive(), true);
+  tool.start('polygon'); assert.equal(calls, 2);
+  tool.stop(); assert.equal(tool.isActive(), false);
+  const broken = createMeasureTool({ bar: node(), modeEl: node(), valueEl: node(), undoBtn: node(), clearBtn: node(), stopBtn: node(), getMap: () => map, beforeStart: () => { throw new Error('boom'); } });
+  broken.start('line'); assert.equal(broken.isActive(), true, '알림이 실패해도 측정은 켜진다');
+});
+
+test('세계 배지: 멀리서는 대륙별 개수, 가까이서는 나라·지역별 개수, 숨기면 개수만', () => {
+  const coMap = new Map(DATA.countries.map(c => [c.code, c]));
+  const contName = Object.fromEntries(DATA.continents.map(c => [c.k, c.name]));
+  const proj = scale => ([lng, lat]) => ({ x: (lng + 180) * scale, y: (90 - lat) * scale });
+  /* 1. 멀리서(zoom 1.2): 대륙 배지 6개, 남극(1곳)은 빠진다 */
+  const far = worldClusters(DATA.items, { countries: coMap, continentName: contName, project: proj(2), zoom: 1.2 });
+  assert.equal(far.length, 6);
+  assert.equal(far.reduce((s, c) => s + c.count, 0), 417);
+  assert(far.every(c => c.kind === 'region' && c.label && c.count >= 2));
+  assert(far.some(c => c.label === '아시아') && far.some(c => c.label === '유럽'));
+  for (const c of far) {
+    assert(c.bounds[0] <= c.lng && c.lng <= c.bounds[2] + 0.001, c.label + ' 경도');
+    assert(c.bounds[1] <= c.lat && c.lat <= c.bounds[3], c.label + ' 위도');
+  }
+  /* 이름 숨기기: 나라·도시·대륙 이름과 코드가 하나도 없다 */
+  const hiddenFar = worldClusters(DATA.items, { countries: coMap, continentName: contName, project: proj(2), zoom: 1.2, veiled: true });
+  assert.deepEqual(hiddenFar.map(c => c.count), far.map(c => c.count));
+  assert(hiddenFar.every(c => c.label === '' && c.kind === 'mixed' && c.veiled === true));
+  assert(!/아시아|유럽|아프리카|미국|중국|서울|파리|KR|US|JP/.test(JSON.stringify(hiddenFar)));
+  /* 2. 가까이서(zoom 3): 화면에서 가까운 같은 대륙 점끼리 묶고, 한 나라만 모이면 나라 배지 */
+  const mk = (id, code, lat, lng, type = 'met') => ({ id, c: code, lat, lng, type });
+  const countries = new Map([['AA', { code: 'AA', name: '가라국', continent: 'asia' }], ['BB', { code: 'BB', name: '나라국', continent: 'asia' }], ['CC', { code: 'CC', name: '다라국', continent: 'europe' }]]);
+  const names = { asia: '아시아', europe: '유럽' };
+  const screen = ([lng, lat]) => ({ x: lng * 10, y: -lat * 10 });
+  const near = [mk('a1', 'AA', 10, 10), mk('a2', 'AA', 10.5, 10.5), mk('b1', 'BB', 10.2, 10.4), mk('c1', 'CC', 40, 40), mk('c2', 'CC', 40.3, 40.3), mk('d1', 'AA', 70, 70)];
+  const mid = worldClusters(near, { countries, continentName: names, project: screen, zoom: 3, threshold: 20 });
+  const aa = mid.find(c => c.count === 3);
+  assert(aa && aa.kind === 'region' && aa.label === '아시아', '같은 대륙 여러 나라 → 대륙 배지');
+  const cc = mid.find(c => c.label === '다라국');
+  assert(cc && cc.kind === 'country' && cc.count === 2, '한 나라만 → 나라 배지');
+  assert(!mid.some(c => c.count === 1), '혼자인 도시는 배지가 아니다');
+  const hiddenMid = worldClusters(near, { countries, continentName: names, project: screen, zoom: 3, threshold: 20, veiled: true });
+  assert(hiddenMid.every(c => c.label === '' && c.kind === 'mixed' && c.veiled));
+  assert(!/가라국|나라국|다라국|아시아|유럽|AA|BB|CC/.test(JSON.stringify(hiddenMid)));
+  /* 3. 지구 반대편·화면 밖(project null)은 빠진다 */
+  const half = worldClusters(near, { countries, continentName: names, project: ([lng, lat]) => (lng > 30 ? null : { x: lng * 10, y: -lat * 10 }), zoom: 3, threshold: 20 });
+  assert.equal(half.length, 1); assert.equal(half[0].count, 3);
+  assert.deepEqual(worldClusters([], { countries, continentName: names, project: screen, zoom: 3 }), []);
+  assert.deepEqual(worldClusters(near.slice(0, 1), { countries, continentName: names, project: screen, zoom: 3 }), []);
 });
