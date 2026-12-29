@@ -12,7 +12,7 @@
 | `wc-10/slides.html` | 10차시 기후를 만드는 다섯 가지 요인 [12세지02-01] | 20 |
 | `wc-11/slides.html` | 11차시 열대 기후의 다양성 [12세지02-01] | 19 |
 | `wc-12/slides.html` | 12차시 온대 기후, 같은 온대 다른 생활 [12세지02-01] | 19 |
-| `wc-13/slides.html` | 13차시 건조·냉대·한대·고산의 적응 [12세지02-01] | 18 |
+| `wc-13/slides.html` | 13차시 건조·냉대·한대·고산의 적응 [12세지02-01] | 20 |
 
 08·09차시는 Ⅰ단원, 10~13차시는 Ⅱ단원입니다. 각 차시는 도입 5분, 핵심 20분, 활동 12분, 정리·확인 8분 순서입니다.
 
@@ -35,7 +35,7 @@
 
 ## 오프라인 원칙
 
-그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림과 지도는 파일 안의 SVG이고, 실제 사진(08~12차시)도 파일 안에 넣어 인터넷 없이 보입니다.
+그림·스크립트는 밖에서 불러오지 않습니다. 글꼴(Do Hyeon, IBM Plex Sans KR)만 인터넷이 될 때 Google Fonts에서 불러오며, 안 되면 기기의 기본 글꼴로 바뀌고 수업은 그대로 됩니다. 그림과 지도는 파일 안의 SVG이고, 실제 사진도 파일 안에 넣어 인터넷 없이 보입니다.
 
 - 08차시 위성 영상은 실제 도시가 아니라 직접 그린 도식입니다.
 - 09차시 A·B·C 지역과 지도는 가상 자료입니다.
@@ -72,6 +72,8 @@
 | 11 | [캄보디아 톤레사프, 1월. 집의 기둥이 왜 이렇게 높을까요](https://commons.wikimedia.org/wiki/File:Tonle_Sap_stilt_houses.JPG) | Dmitry A. Mottl, 2015 | CC BY-SA 4.0 |
 | 12 | [이탈리아 남부의 6월. 마른땅의 올리브밭이에요](https://commons.wikimedia.org/wiki/File:Olive_Grove_prunings_in_neat_rows._Ostuni,_Puglia.jpg) | Ian Alexander, 2019 | CC BY-SA 4.0 |
 | 12 | [전북 남원. 물을 가득 댄 논에 모가 자라요](https://commons.wikimedia.org/wiki/File:Rice_fields_in_Namwon.jpg) | Shamus7792003, 2007 | 퍼블릭 도메인 |
+| 13 | [사우디아라비아 사막. 둥근 점 하나하나가 밭이에요](https://commons.wikimedia.org/wiki/File:Saudi_Arabia_irrigation.jpg) | NASA, 1997(일부) | 퍼블릭 도메인 |
+| 13 | [캐나다 이누빅의 창고. 언 땅 위에 바닥을 띄워 지었어요](https://commons.wikimedia.org/wiki/File:Elevated_warehouse_in_Inuvik,_NT.jpg) | Daniel Case, 2015 | CC BY-SA 3.0 |
 
 | 차시 | 최신 자료(기준 시점·출처) | 영상 |
 |---|---|---|
@@ -80,6 +82,7 @@
 | 10 | [기상청, 2026년 여름철 기후특성(2026.9.3. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780105) | [에콰도르 최후의 얼음 장수](https://www.youtube.com/watch?v=GqHd1dAlcA4) (EBS 세계테마기행) |
 | 11 | [세계기상기구(WMO), 2026.12.3. 발표](https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027) | [이사 갈 때 집을 통째로 들고 갑니다](https://www.youtube.com/watch?v=gru9fX7idI0) (EBS 세계테마기행) |
 | 12 | [기상청, 2026년 여름철 기후특성(2026.9.3. 발표)](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780105) | [스페인 가뭄… 올리브유 가격↑](https://www.youtube.com/watch?v=19r0tGY63ZU) (KBS 기후는 말한다 · 2024.9.5.) |
+| 13 | [세계기상기구(WMO), 2025년 아시아 기후 보고서(2026.6.17.)](https://wmo.int/media/press-release/extreme-heat-and-rainfall-glacier-loss-and-record-ocean-heat-impact-asia-2025) | [겨울왕국, 시베리아를 가다: 동토의 땅 야쿠츠크](https://www.youtube.com/watch?v=SnANecwH03Q) (EBS 세계테마기행 1부) |
 
 영상은 유튜브 공식 조회(oEmbed)로 공개 상태와 채널까지 확인했습니다. 실제 재생은 확인하지 못했으므로 수업 전에 한 번 눌러 보세요.
 
