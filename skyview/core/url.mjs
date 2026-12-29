@@ -8,7 +8,7 @@ const POI_CATS = ['tour', 'food', 'film', 'ind', 'transit'];
 const STATS = ['pop', 'aged', 'chg'];
 const REGIONS = ['sudogwon', 'gangwon', 'chungcheong', 'honam', 'yeongnam'];
 const KOREA_KEYS = ['r', 'rg', 'cat', 'st'];
-export const KNOWN_KEYS = ['q', 'mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st', 'pin', 'memo', 'tag', 'league'];
+export const KNOWN_KEYS = ['q', 'mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st', 'pin', 'memo', 'tag', 'league', 'globe'];
 
 const isMode = m => m === 'world' || m === 'korea';
 const oneOf = (list, v) => (list.includes(v) ? v : '');
@@ -58,6 +58,7 @@ function common (p) {
     poi: p.get('poi') || '',
     base: oneOf(BASEMAPS, p.get('base')),
     view: oneOf(['2d', '3d'], p.get('view')),
+    globe: p.get('globe') === '1',
     wb: wb !== null && /^\d{1,3}$/.test(wb) && Number(wb) <= 100 ? Number(wb) : null
   };
 }
@@ -133,6 +134,7 @@ export function buildHash (s) {
     p.set('q', s.q);
     if (s.base && s.base !== DEFAULTS.base) p.set('base', s.base);
     if (s.view && s.view !== DEFAULTS.view) p.set('view', s.view);
+    if (s.globe) p.set('globe', '1');
     return p.toString();
   }
   const korea = s.mode === 'korea';
@@ -144,6 +146,8 @@ export function buildHash (s) {
   if (s.view && s.view !== DEFAULTS.view) p.set('view', s.view);
   if (s.wb !== null && s.wb !== undefined) p.set('wb', String(s.wb));
   if (korea && s.st) p.set('st', s.st);
+  /* 지구본 보기는 켤 때만 붙인다. 기존 주소에는 영향이 없다 */
+  if (s.globe) p.set('globe', '1');
   /* 학생 핀: 좌표·현재 확대·1줄 메모·모둠 별명(선택). 숨기기(q) 주소에는 넣지 않는다 */
   if (!s.q && s.pin && Number.isFinite(s.pin.lat) && Number.isFinite(s.pin.lng)) {
     const z = Number.isFinite(s.pin.zoom) ? Math.max(0, Math.min(19, s.pin.zoom)) : 10;

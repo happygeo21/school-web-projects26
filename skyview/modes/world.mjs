@@ -33,6 +33,113 @@ function nations (codes) {
   return !codes.has('AQ') ? `${n}개국` : n ? `${n}개국·남극` : '남극';
 }
 
+/* 멀리서 볼 때 화면에서 가까운 도시 점들을 하나로 묶어 '지역·나라별 개수 배지'로 만든다.
+   zoom < 2.2에서는 대륙별로 하나씩(지역 배지), 그보다 가까우면 같은 대륙 안에서 화면상 가까운
+   도시끼리 묶고 한 나라만 모이면 나라 배지를 만든다. project([lng, lat]) → { x, y }
+   (화면 밖·지구 반대편은 null). 이름을 숨기는 동안(veiled)에는 나라·도시·대륙 이름과 코드를
+   하나도 담지 않고 개수만 돌려준다. */
+export function worldClusters (list, { countries, continentName, project, veiled = false, threshold = 64, margin = 70, zoom = 2, width = 0, height = 0 } = {}) {
+  if (!Array.isArray(list) || list.length < 2 || typeof project !== 'function') return [];
+  const coOf = code => (countries && typeof countries.get === 'function' ? countries.get(code) : countries && countries[code]) || null;
+  const contOf = k => (continentName && continentName[k]) || '';
+  const avgGeo = members => {
+    const n = members.length, lats = members.map(c => c.lat), lngs = members.map(c => c.lng);
+    const lat = lats.reduce((s, v) => s + v, 0) / n, l0 = lngs[0];
+    /* 날짜변경선 근처에서도 평균이 튀지 않게 첫 경도를 기준으로 경도를 펼친다 */
+    const ulng = lngs.map(v => { let d = v - l0; if (d > 180) d -= 360; if (d < -180) d += 360; return l0 + d; });
+    let lng = ulng.reduce((s, v) => s + v, 0) / n; if (lng > 180) lng -= 360; if (lng < -180) lng += 360;
+    const lo = Math.min(...ulng.map(v => v > 180 ? v - 360 : v)), hi = Math.max(...ulng.map(v => v > 180 ? v - 360 : v));
+    return { lat, lng, bounds: [lo, Math.min(...lats), hi, Math.max(...lats)] };
+  };
+  const bucketOf = c => coOf(c.c)?.continent || '';
+  const pushOut = (members, at) => {
+    const codes = new Set(members.map(c => c.c));
+    let label = '', kind = 'mixed';
+    if (!veiled) {
+      if (codes.size === 1) { label = coOf([...codes][0])?.name || ''; kind = 'country'; }
+      else { label = contOf(bucketOf(members[0])); kind = 'region'; }
+    }
+    const g = avgGeo(members), p = project([g.lng, g.lat]);
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+    out.push({ id: 'cl-' + out.length, count: members.length, lng: g.lng, lat: g.lat, x: p.x, y: p.y, bounds: g.bounds, label, kind, veiled });
+  };
+  const out = [];
+  /* 아주 멀리서는 대륙별 배지 하나씩 */
+  if (zoom < 2.2) {
+    const by = new Map();
+    for (const c of list) { const k = bucketOf(c); if (!by.has(k)) by.set(k, []); by.get(k).push(c); }
+    for (const members of by.values()) if (members.length >= 2) pushOut(members, null);
+    return out.sort((a, b) => b.count - a.count || a.lng - b.lng);
+  }
+  /* 가까이서는 같은 대륙 안에서 화면상 가까운 점끼리 묶는다 */
+  const buckets = new Map();
+  for (const c of list) {
+    let p = null;
+    try { p = project([c.lng, c.lat]); } catch { p = null; }
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+    if (width && height && (p.x < -margin || p.y < -margin || p.x > width + margin || p.y > height + margin)) continue;
+    const k = bucketOf(c); if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push({ c, x: p.x, y: p.y });
+  }
+  for (const pts of buckets.values()) {
+    if (pts.length < 2) continue;
+    pts.sort((a, b) => (RANK[a.c.type] || 3) - (RANK[b.c.type] || 3) || String(a.c.id).localeCompare(String(b.c.id)));
+    const groups = [];
+    for (const pt of pts) {
+      let hit = null;
+      for (const g of groups) if (Math.hypot(g.x - pt.x, g.y - pt.y) <= threshold) { hit = g; break; }
+      if (!hit) { hit = { sumX: 0, sumY: 0, x: pt.x, y: pt.y, members: [] }; groups.push(hit); }
+      hit.members.push(pt.c);
+      hit.sumX += pt.x; hit.sumY += pt.y;
+      hit.x = hit.sumX / hit.members.length; hit.y = hit.sumY / hit.members.length;
+    }
+    for (const g of groups) if (g.members.length >= 2) pushOut(g.members, g);
+  }
+  return out.sort((a, b) => b.count - a.count || a.lng - b.lng);
+}
+
+/* ---- 지구본 화면 셈(지도 엔진 없이 시험할 수 있는 순수 함수) ---- */
+/* 지구본 지름이 화면에서 diameter(px)로 보이는 축척. 눈높이는 화면 높이의 1.5배(기본 시야각 36.87°)이고,
+   지도 엔진은 가운데 위도가 높을수록 지구본을 키우므로 그만큼 축척을 낮춘다 */
+export function globeZoom ({ diameter, height, lat = 0 }) {
+  const r = diameter / 2, eye = height * 1.5, R = r * r / eye + r * Math.hypot(r / eye, 1);
+  return Math.log2(2 * Math.PI * R * Math.cos(lat * Math.PI / 180) / 512);
+}
+/* 지구본 테두리에서 안쪽으로 떨어진 화면 거리(px). 테두리는 0, 뒤편은 음수다.
+   cosA: 눈 바로 아래 지점과 그 지점 사이 각의 코사인, cosH: 지평선까지 각의 코사인, eye: 눈에서 지도 가운데까지 거리(px) */
+export function limbGap (cosA, cosH, eye) {
+  if (cosA < cosH) return (cosA - cosH) * eye;
+  return eye * (cosH / Math.sqrt(1 - cosH * cosH) - Math.sqrt(Math.max(0, 1 - cosA * cosA)) / (1 / cosH - cosA));
+}
+/* 배지 가운데 좌표와 크기 [{ x, y, w, h }]를 받아, 서로 gap 이상 떨어지고 안전 여백(left·top·right·bottom) 안에
+   들어오도록 가장 조금 밀어낸 자리를 돌려준다. blocks는 피해야 할 단추 자리로, 가까운 화면 가장자리의 반대쪽으로 민다 */
+export function spreadBadges (boxes, { left, top, right, bottom, gap = 6, blocks = [] }) {
+  const at = boxes.map(b => ({ x: b.x, y: b.y })), mid = (left + right) / 2;
+  const between = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
+  const keep = () => at.forEach((p, i) => {
+    const w = boxes[i].w / 2, h = boxes[i].h / 2; let lo = left + w, hi = right - w;
+    p.y = between(p.y, top + h, bottom - h);
+    for (const k of blocks) if (p.y + h > k.top && p.y - h < k.bottom) { if ((k.left + k.right) / 2 > mid) hi = Math.min(hi, k.left - w); else lo = Math.max(lo, k.right + w); }
+    p.x = between(p.x, lo, hi);
+  });
+  keep();
+  for (let n = 0; n < 160; n++) {
+    let moved = false;
+    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) {
+      const dx = at[j].x - at[i].x, dy = at[j].y - at[i].y;
+      const ox = (boxes[i].w + boxes[j].w) / 2 + gap - Math.abs(dx), oy = (boxes[i].h + boxes[j].h) / 2 + gap - Math.abs(dy);
+      if (ox < 0.05 || oy < 0.05) continue;
+      moved = true;
+      /* 겹친 폭이 작은 쪽(대개 위아래)으로 반씩 민다. 위아래가 꽉 차 풀리지 않으면 옆으로 민다 */
+      if (oy <= ox && n < 60) { const d = (dy < 0 ? -oy : oy) / 2; at[i].y -= d; at[j].y += d; }
+      else { const d = (dx < 0 ? -ox : ox) / 2; at[i].x -= d; at[j].x += d; }
+    }
+    if (!moved) break;
+    keep();
+  }
+  return at;
+}
+
 /* 카드 내용(이름 숨기기 전). 화면과 무관해서 전 도시를 시험할 수 있다 */
 export function worldCard (c, { country, continent, photo = null, links = [], questions = [] }) {
   const g = unChange(c);
@@ -152,13 +259,26 @@ export function createWorld (env) {
 
   /* ---- 지도 ---- */
   function mount (map) {
+    edge.clear();
     map.addSource('cities', { type: 'geojson', promoteId: 'id', data: { type: 'FeatureCollection', features: D.items.map(c => ({ type: 'Feature',
       properties: { id: c.id, type: c.type, rank: RANK[c.type] || 3, c: c.c }, geometry: { type: 'Point', coordinates: [c.lng, c.lat] } })) } });
     map.addLayer({ id: 'city-sel', type: 'circle', source: 'cities', filter: ['==', ['get', 'id'], NONE], paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 7, 4, 9, 8, 12, 14, 15], 'circle-color': TYPE_COLOR, 'circle-stroke-width': 2.4, 'circle-stroke-color': '#fff' } });
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 0, 7, 4, 9, 8, 12, 14, 15], 'circle-color': TYPE_COLOR, 'circle-stroke-width': 2.4, 'circle-stroke-color': '#fff', ...FADE } });
     DOTS.forEach(([id, rank, minzoom]) => map.addLayer({ id, type: 'circle', source: 'cities', minzoom, filter: ['==', ['get', 'rank'], rank], paint: {
-      'circle-radius': radius(rank), 'circle-color': TYPE_COLOR, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, 1.6], 'circle-stroke-color': 'rgba(255,255,255,.92)' } }));
+      'circle-radius': radius(rank), 'circle-color': TYPE_COLOR, 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, 1.6], 'circle-stroke-color': 'rgba(255,255,255,.92)', ...FADE } }));
     update(map);
+  }
+  /* 지구본 테두리에 걸치거나 뒤로 넘어간 도시 점을 숨긴다. visible(경도, 위도)가 없으면(평면) 모두 되살린다 */
+  const edge = new Set(), OFF = ['boolean', ['feature-state', 'edge'], false];
+  const FADE = { 'circle-opacity': ['case', OFF, 0, 1], 'circle-stroke-opacity': ['case', OFF, 0, 1] };
+  function horizon (map, visible) {
+    if (!D || !map.getSource('cities')) return;
+    for (const c of D.items) {
+      const off = !!visible && !visible(c.lng, c.lat);
+      if (off === edge.has(c.id)) continue;
+      if (off) edge.add(c.id); else edge.delete(c.id);
+      map.setFeatureState({ source: 'cities', id: c.id }, { edge: off });
+    }
   }
   const radius = rank => ['interpolate', ['linear'], ['zoom'], 0, rank === 1 ? 4.2 : 3, 4, rank === 1 ? 6 : 4.6, 8, rank === 1 ? 7 : 5.6, 13, rank === 1 ? 8 : 6.2];
   function unmount (map) {
@@ -181,7 +301,7 @@ export function createWorld (env) {
   }
   function hit (map, point) {
     const layers = ['city-sel', ...DOTS.map(d => d[0])].filter(l => map.getLayer(l));
-    const f = map.queryRenderedFeatures([[point.x - 9, point.y - 9], [point.x + 9, point.y + 9]], { layers });
+    const f = map.queryRenderedFeatures([[point.x - 9, point.y - 9], [point.x + 9, point.y + 9]], { layers }).filter(x => !edge.has(x.properties.id));
     return f.length ? { id: f[0].properties.id } : null;
   }
   function labels (z, mobile) {
@@ -205,8 +325,11 @@ export function createWorld (env) {
   }
 
   const spot = () => { const c = byId.get(st.id); return [c.lng, c.lat]; };
+  /* 지금 필터에 남은 도시들을 화면 위치로 묶는다. 숨기기는 env.veiled()를 따른다.
+     검색·필터로 후보가 크게 줄면(전체의 60% 미만) 점을 그대로 보여 주도록 묶지 않는다 */
+  const clusters = (project, opts = {}) => (items.length < D.items.length * 0.6 ? [] : worldClusters(items, { countries: country, continentName: contName, project, veiled: env.veiled(), ...opts }));
 
-  return { mode: 'world', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, hit, labels, pois, camera, exact,
+  return { mode: 'world', spot, st, load, loadExtras, filter, filters, setFilter, resetFilters, filterCount, groups, card, mount, unmount, update, horizon, hit, labels, pois, camera, exact, clusters,
     home: { center: [22, 18], zoom: 1.2 }, minZoom: 0, terrain: true, searchHint: '도시·명소·국가 검색 (예: 뉴욕, 에펠탑)', homeLabel: '🌍 전체',
     resolve: req => resolveWorld(req, D.items), ids: () => D.items.map(c => c.id), order: () => items.map(c => c.id),
     count: () => `${nations(new Set(items.map(c => c.c)))} · ${items.length}곳`, urlState: () => ({}), applyReq () {}, legendHTML: () => '' };

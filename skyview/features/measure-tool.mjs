@@ -5,7 +5,7 @@ import { measureResult } from '../core/measure.mjs';
 const SRC_LINE = 'measure-line', SRC_AREA = 'measure-area', SRC_PTS = 'measure-pts';
 const LAYERS = ['measure-area-fill', 'measure-line-casing', 'measure-line', 'measure-pts'];
 
-export function createMeasureTool ({ bar, modeEl, valueEl, undoBtn, clearBtn, stopBtn, getMap, onChange = () => {}, toast = () => {} }) {
+export function createMeasureTool ({ bar, modeEl, valueEl, undoBtn, clearBtn, stopBtn, getMap, onChange = () => {}, toast = () => {}, beforeStart = null }) {
   let active = false, shape = null, points = [];
   const empty = { type: 'FeatureCollection', features: [] };
   const map = () => { try { return getMap(); } catch { return null; } };
@@ -53,6 +53,8 @@ export function createMeasureTool ({ bar, modeEl, valueEl, undoBtn, clearBtn, st
     clearBtn.disabled = points.length === 0;
   }
   function start (kind) {
+    /* 측정 전에 화면 쪽이 투영을 평면으로 되돌릴 수 있게 알린다(지구본 자동 해제) */
+    if (typeof beforeStart === 'function') { try { beforeStart(); } catch { /* 무시 */ } }
     shape = kind === 'polygon' ? 'polygon' : 'line';
     active = true;
     draw(); render(); onChange();   /* 거리 ↔ 면적을 바꾸면 찍어 둔 점을 새 모양으로 바로 다시 그린다 */
