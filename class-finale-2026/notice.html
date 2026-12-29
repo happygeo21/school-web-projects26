@@ -652,8 +652,18 @@
       if (!player || typeof player.getPlayerState !== 'function') { showError(); return; }
       var st = player.getPlayerState();
       var t = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
-      // 재생 중(1)이거나 버퍼링(3)이더라도 본곡 위치(START_SEC)까지 넘어왔어야 정상이다.
-      if ((st === 1 || st === 3) && t >= START_SEC - 0.75) return;
+      if (st === 3) {                       // 버퍼링: 본곡 위치(START_SEC)까지 넘어왔을 때만 정상
+        if (t >= START_SEC - 0.75) return;
+        showError();
+        return;
+      }
+      if (st === 1 || st === -1) {          // 재생 중(1) 또는 광고 재생 중(-1로 보고됨)
+        if (t >= START_SEC - 0.75) return;  // 본곡 재생 확인 → 정상
+        if (t > 0.2) {                      // 광고 등이 흐르는 중 → 끝날 때까지 다시 확인
+          failTimer = setTimeout(playbackStuck, 15000);
+          return;
+        }
+      }
       showError();
     } catch (e) { showError(); }
   }
