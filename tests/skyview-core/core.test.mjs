@@ -152,3 +152,9 @@ test('비교: 정의가 다르면 숫자를 견주지 않는다', () => {
   assert.equal(ok.length, 4);
 });
 test('검사한 기존 주소 수', () => { console.log('기존 앱과 대조한 주소', compared); assert(compared > 3000); });
+
+test('교실 리그는 해시의 league=1만 인식한다', () => {
+  assert.equal(route('#league=1').league, true);
+  assert.equal(route('#mode=korea&league=1').mode, 'korea');
+  for (const hash of ['#mode=world', '#league=0', '#league=abc']) assert.equal(route(hash).league, false);
+});

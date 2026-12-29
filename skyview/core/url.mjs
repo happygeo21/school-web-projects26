@@ -8,7 +8,7 @@ const POI_CATS = ['tour', 'food', 'film', 'ind', 'transit'];
 const STATS = ['pop', 'aged', 'chg'];
 const REGIONS = ['sudogwon', 'gangwon', 'chungcheong', 'honam', 'yeongnam'];
 const KOREA_KEYS = ['r', 'rg', 'cat', 'st'];
-export const KNOWN_KEYS = ['q', 'mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st', 'pin', 'memo', 'tag'];
+export const KNOWN_KEYS = ['q', 'mode', 'city', 'r', 'poi', 'rg', 'cat', 'base', 'view', 'wb', 'st', 'pin', 'memo', 'tag', 'league'];
 
 const isMode = m => m === 'world' || m === 'korea';
 const oneOf = (list, v) => (list.includes(v) ? v : '');
@@ -74,6 +74,7 @@ export function route (hash, search = '') {
   const raw = safeDecode(rawHash);
   const query = new URLSearchParams(search);
   let p = new URLSearchParams(rawHash.includes('=') ? rawHash : '');
+  const league = p.get('league') === '1';
   let source = 'default', bare = '', mode = modeFromKeys(p);
   if (mode) source = 'hash';
   else if (raw && !rawHash.includes('=') && (mode = modeFromBare(raw.trim()))) { bare = raw.trim(); source = 'bare'; }
@@ -87,7 +88,7 @@ export function route (hash, search = '') {
       p = merged; mode = qMode; source = 'query';
     } else mode = DEFAULTS.mode;
   }
-  const out = { mode, source, ...(p.has('q') ? readQ(p) : { q: '' }), ...common(p), ...pinState(p) };
+  const out = { mode, source, league, ...(p.has('q') ? readQ(p) : { q: '' }), ...common(p), ...pinState(p) };
   /* 숨기기 주소에 도시 이름이 섞여 있어도 코드만 따르고, 학생 핀 메모도 싣지 않는다 */
   if (out.q) return { ...out, key: '', poi: '', wb: null, pin: null, memo: '', tag: '', ...(mode === 'korea' ? { rg: '', cat: '', st: '' } : {}) };
   if (mode === 'world') out.key = bare || p.get('city') || '';
