@@ -76,7 +76,7 @@ test('hub groups list the expected groups in order and record update or check da
  const window={};
  new Function('window',await readFile(new URL('hub/links.js',root),'utf8'))(window);
  const {자료:items,허브소식:news}=window.HAPPYGEO,date=/^\d{4}-\d{2}-\d{2}$/;
- const groups={AI:['AI 바로가기'],교과:['재미','세계시민과 지리','통합사회','한국지리탐구(도시의 미래 탐구)','지리 관련'],담임:['학급경영','입시 관련','참고 도구'],업무:['문서 관련','협업 관련'],트렌드:['뉴스 읽기','흐름 살펴보기']};
+ const groups={AI:['AI 바로가기'],교과:['재미','세계시민과 지리','한국지리탐구(도시의 미래 탐구)','통합사회','지리 관련'],담임:['학급경영','입시 관련','참고 도구'],업무:['문서 관련','협업 관련'],트렌드:['뉴스 읽기','흐름 살펴보기']};
  for(const [tab,names] of Object.entries(groups)){
   assert.deepEqual([...new Set(items.filter(x=>x['탭']===tab).map(x=>x['묶음']))],names,`${tab}: 묶음 이름과 순서`);
   for(const name of names) assert(items.some(x=>x['탭']===tab&&x['묶음']===name),`${name}: 카드가 없음`);
