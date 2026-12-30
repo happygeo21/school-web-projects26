@@ -293,6 +293,7 @@ svg.map.crop{border-radius:18px}
 .tall #script,.tall #hgnote{left:0;right:0;top:var(--pic);bottom:var(--bar);width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;padding:14px 20px 20px}
 .tall #script dd{font-size:18px}.tall #script dt{font-size:16px;margin-top:10px}
 .tall:has(#script:not([hidden]),#hgnote:not([hidden])) #read{visibility:hidden}
+.tall #read{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -662,7 +663,7 @@ mirror=function(){base();
 /* 단축키는 글자(e.key)가 아니라 자판 자리(e.code)로 읽어 한글 입력 상태에서도 듣는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
 const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.code==='Escape'||e.key==='Escape'){if(!box.hidden)drawer(false);else if(pane.hidden&&tool)pick(tool);return}
+ if(e.code==='Escape'||e.key==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if(!pane.hidden){show(false);e.stopPropagation()}else if(tool)pick(tool);return}
  const f=KEY[e.code];if(f){f();e.preventDefault()}},true);
 $('#labhere').replaceWith(panel());load(0);mirror();
 })();

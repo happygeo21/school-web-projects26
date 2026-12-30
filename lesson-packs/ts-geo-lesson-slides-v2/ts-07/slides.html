@@ -293,6 +293,7 @@ svg.map.crop{border-radius:18px}
 .tall #script,.tall #hgnote{left:0;right:0;top:var(--pic);bottom:var(--bar);width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;padding:14px 20px 20px}
 .tall #script dd{font-size:18px}.tall #script dt{font-size:16px;margin-top:10px}
 .tall:has(#script:not([hidden]),#hgnote:not([hidden])) #read{visibility:hidden}
+.tall #read{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -562,8 +563,9 @@ calc({y,b,m},c){const stay=[...Array(10).fill(.99),.98,.98,.96,.94,.9,.83,.7,.45
   for(let j=1;j<18;j++)n[j]=a[j-1]*stay[j-1];n[17]+=a[17]*stay[17];
   move.forEach((w,j)=>n[j]=Math.max(0,n[j]+all*m/1000*5*w));a=n}
  const s=share(a),young=sum(s.slice(0,3)),old=sum(s.slice(13));
- return{s,first,out:[Math.round(sum(a))+'',Math.round(young)+'%',Math.round(old)+'%'],
- say:!y?'시간을 움직이기 전에 모양이 어떻게 바뀔지 먼저 그려 봐요.':old>=40?'열 명 가운데 네 명 넘게 어르신이에요. 버스와 병원은 지금 그대로 괜찮을까요?':old>=30?'셋 중 한 사람쯤이 어르신이에요. 버스와 병원은 지금 그대로 괜찮을까요?':young>=30?'아이와 청소년이 많아요. 이 도시에는 무엇이 가장 급할까요?':m>=5?'옮겨 오는 사람이 많은 도시예요. 새 이웃과 무엇을 함께 준비할까요?':m<=-5?'떠나는 사람이 많은 도시예요. 남은 사람에게는 무엇이 먼저 필요할까요?':'모양이 천천히 바뀌어요. 지금 준비하면 늦지 않을 일은 무엇일까요?'}},
+ const oldR=Math.round(old),youngR=Math.round(young);
+ return{s,first,out:[Math.round(sum(a))+'',youngR+'%',oldR+'%'],
+ say:!y?'시간을 움직이기 전에 모양이 어떻게 바뀔지 먼저 그려 봐요.':oldR>=40?'열 명 가운데 네 명 이상이 어르신이에요. 버스와 병원은 지금 그대로 괜찮을까요?':oldR>=30?'셋 중 한 사람쯤이 어르신이에요. 버스와 병원은 지금 그대로 괜찮을까요?':youngR>=30?'아이와 청소년이 많아요. 이 도시에는 무엇이 가장 급할까요?':m>=5?'옮겨 오는 사람이 많은 도시예요. 새 이웃과 무엇을 함께 준비할까요?':m<=-5?'떠나는 사람이 많은 도시예요. 남은 사람에게는 무엇이 먼저 필요할까요?':'모양이 천천히 바뀌어요. 지금 준비하면 늦지 않을 일은 무엇일까요?'}},
 fig(v,{s,first}){const col=i=>i<3?'#e0913f':i<13?'#0b4f5c':'#8d6bb0',k=Math.min(16.5,205/Math.max(...s,...first)),Y=i=>250-(i+1)*13.2;let t='',o='';
  s.forEach((p,i)=>t+=`<rect x="${(350-p*k).toFixed(1)}" y="${Y(i).toFixed(1)}" width="${(2*p*k).toFixed(1)}" height="11.4" fill="${col(i)}"/>`);
  for(let i=0;i<18;i++)o+=`${i?'L':'M'}${(350+first[i]*k).toFixed(1)} ${(Y(i)+11.4).toFixed(1)}V${Y(i).toFixed(1)}`;
@@ -671,7 +673,7 @@ mirror=function(){base();
 /* 단축키는 글자(e.key)가 아니라 자판 자리(e.code)로 읽어 한글 입력 상태에서도 듣는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
 const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.code==='Escape'||e.key==='Escape'){if(!box.hidden)drawer(false);else if(pane.hidden&&tool)pick(tool);return}
+ if(e.code==='Escape'||e.key==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if(!pane.hidden){show(false);e.stopPropagation()}else if(tool)pick(tool);return}
  const f=KEY[e.code];if(f){f();e.preventDefault()}},true);
 $('#labhere').replaceWith(panel());load(0);mirror();
 })();
