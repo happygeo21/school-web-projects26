@@ -99,6 +99,10 @@
     return '';
   }
 
+  function offMonth(text, month) {
+    return CUR.quoteMonths.some(function (q) { return text.indexOf(q.has) >= 0 && q.months.indexOf(month) < 0; });
+  }
+
   // 천체 이름에 들어 있는 낱말만 우리말로 풀어 준다. 이름에 없는 분류는 만들지 않는다.
   var SKY_WORDS = [
     [/supernova remnant/i, '초신성 잔해'], [/planetary nebula/i, '행성상 성운'], [/globular cluster/i, '구상 성단'],
@@ -153,7 +157,7 @@
         add({
           badge: made ? '창작' : (q.kind === '번역' ? '번역' : q.kind),
           main: q.text, credit: creditOf(q), made: made, translated: q.kind === '번역',
-          caution: cautionOf(q.text)
+          caution: cautionOf(q.text), offMonth: offMonth(q.text, r.month)
         });
       });
       var pair = (c.literaryMonths[r.month - 1] || []).slice();
@@ -165,7 +169,7 @@
       var off = (r.month * 31 + r.day) % c.authorCards.length;
       for (var i = 0; i < c.authorCards.length; i++) {
         var ac = c.authorCards[(off + i) % c.authorCards.length];
-        add({ badge: /번역/.test(ac.kind) ? '번역' : '한국 시', main: ac.line.replace(/ \/ /g, '\n'), credit: ac.title.replace(' · ', ', '), translated: /번역/.test(ac.kind), sources: ac.sources });
+        add({ badge: /번역/.test(ac.kind) ? '번역' : '한국 시', main: ac.line.replace(/ \/ /g, '\n'), credit: ac.title.replace(' · ', ', '), translated: /번역/.test(ac.kind), sources: ac.sources, offMonth: offMonth(ac.line, r.month) });
       }
     } else if (r.mode === 'flower') {
       var fl = flowersOf(key);
@@ -229,15 +233,25 @@
       add({ badge: '직접 쓰기', title: '선생님이 직접 쓴 문장', main: r.dailyCustom || '', credit: '', custom: true, subtitle: '링크와 QR에는 담기지 않습니다.' });
     }
 
-    // 확인되지 않아 뺀 문장은 숨기고, 생일에 조심스러운 문장은 뒤로 보낸다. id는 그대로 둔다.
+    // 확인되지 않아 뺀 문장은 숨기고, 달이 맞지 않는 문장과 생일에 조심스러운 문장은 뒤로 보낸다. id는 그대로 둔다.
+    function late(x) { return x.caution ? 2 : x.offMonth ? 1 : 0; }
     var ok = out.filter(function (x) { return !x.withdrawn; });
-    return ok.filter(function (x) { return !x.caution; }).concat(ok.filter(function (x) { return x.caution; }));
+    return [0, 1, 2].reduce(function (list, n) { return list.concat(ok.filter(function (x) { return late(x) === n; })); }, []);
   }
 
   function pick(r, choices) {
     choices = choices || buildChoices(r);
     for (var i = 0; i < choices.length; i++) if (choices[i].id === r.choice) return choices[i];
     return choices[0];
+  }
+
+  // 반 전체를 담을 때 쓴다. 그날의 문장 가운데 아직 덜 쓰인 것을 고른다(used: 문장 → 쓴 횟수).
+  // 탄생화·허블은 그날의 꽃과 관측 기록이 주인공이므로 바꾸지 않는다.
+  function pickFresh(r, used) {
+    var list = buildChoices(r);
+    if (r.mode === 'flower' || r.mode === 'hubble') return list[0];
+    return list.filter(function (x) { return !x.custom && !x.caution && !x.offMonth; })
+      .reduce(function (best, x) { return (used[x.main] || 0) < (used[best.main] || 0) ? x : best; }, list[0]);
   }
 
   // ---------------------------------------------------------------- 그림
@@ -476,7 +490,7 @@
 
   global.BBS_MODEL = {
     DAYS: DAYS, MODES: MODES, STYLES: STYLES, LIMITS: LIMITS, DEFAULTS: DEFAULTS,
-    buildChoices: buildChoices, pick: pick, rewritten: rewritten, artOf: artOf, resolve: resolve,
+    buildChoices: buildChoices, pick: pick, pickFresh: pickFresh, rewritten: rewritten, artOf: artOf, resolve: resolve,
     flowersOf: flowersOf, flowerNote: flowerNote, historyOf: historyOf, factOf: factOf, season: season, dayKey: dayKey,
     meaningHold: function (k) { return MEANING_HOLD[k] || ''; },
     shareQuery: shareQuery, publicBase: publicBase, parseQuery: parseQuery,

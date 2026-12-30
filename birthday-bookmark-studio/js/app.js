@@ -10,10 +10,13 @@
   var S = {
     recipe: Object.assign({}, M.DEFAULTS),
     side: 'front',
+    linkSide: 'front',    // 링크가 열 면. 화면이 저절로 넘긴 면은 여기에 넣지 않는다
     styleTouched: false,
-    queue: [],            // [{ id, recipe }]
+    queue: [],            // [{ id, recipe, roster: 명단으로 담음, edited: 따로 고침 }]
     nextId: 1,
     editing: null,        // 고치고 있는 목록 항목의 id
+    before: null,         // 고치기 전에 만들던 책갈피. 고치기가 끝나면 되돌린다
+    handed: '',           // 마지막으로 담거나 저장·인쇄한 '날짜|이름'
     dirty: false,         // 파일로 저장하지 않은 목록이 있는가
     photos: {},           // 내 사진. 메모리에만 있다.
     print: { mode: 'duplex-long', count: 9, marks: true, dx: 0, dy: 0 },
@@ -97,6 +100,8 @@
   function render() {
     var t = ++seq, r = Object.assign({}, S.recipe);
     clearSheet();
+    syncNow();
+    syncApply();
     return R.prepare(r, env(r)).then(function (job) {
       if (t !== seq) return;
       var drop = '';
@@ -118,6 +123,10 @@
       $('previewStatus').textContent = note;
     });
   }
+  function showSide(side) { S.side = side; $('stage').dataset.side = side; check('side', side); }
+  // 고치는 면이 보이게 한다. ‘앞뒤’를 함께 보고 있으면 그대로 둔다.
+  function followSide(side) { if (S.side !== 'both' && S.side !== side) showSide(side); }
+
   var renderTimer;
   function renderSoon() { clearTimeout(renderTimer); renderTimer = setTimeout(render, 90); clearSheet(); }
 
@@ -186,7 +195,7 @@
         c.main ? el('span', { class: 'say', text: c.main }) : null,
         c.subtitle ? el('small', { text: c.subtitle }) : null,
         c.note ? el('small', { text: c.note }) : null,
-        c.meaningHold && !c.meaningShown ? el('small', { class: 'warn', text: '꽃말을 뺐습니다: ' + c.meaningHold + '. 4번 ‘뒷면’에서 켤 수 있습니다.' }) : null,
+        c.meaningHold && !c.meaningShown ? el('small', { class: 'warn', text: '꽃말을 뺐습니다: ' + c.meaningHold + '. ‘뒷면 꾸미기’에서 켤 수 있습니다.' }) : null,
         c.caution ? el('small', { class: 'warn', text: '생일 카드에는 신중히: ' + c.caution }) : null
       ]));
     }));
@@ -201,6 +210,7 @@
   function syncQuote(cur) {
     var r = S.recipe, v = cur.custom ? r.dailyCustom : r.quoteOverride != null ? r.quoteOverride : cur.main;
     if ($('quoteEdit').value !== v) $('quoteEdit').value = v;
+    if (cur.custom || r.quoteOverride != null) $('quoteBox').open = true;
     noteQuote(cur);
   }
   function noteQuote(cur) {
@@ -211,16 +221,22 @@
 
   function syncArt(cur) {
     var r = S.recipe, hasPhoto = Boolean(cur.photo);
-    check('art', r.art);
+    var used = M.artOf(r, cur), clear = r.style === 'clear';
+    // 투명 용지에는 선 그림만 찍힌다. 골라도 달라지지 않는 그림은 감춘다.
+    A.ART_CHOICES.forEach(function (a) {
+      document.querySelector('input[name="art"][value="' + a.id + '"]').parentElement.hidden = clear && a.group !== '선 그림' && a.id !== 'none';
+    });
+    var line = A.ART_MAP[used].group === '선 그림';
+    check('art', clear && !line ? 'none' : r.art === 'auto' && clear ? used : r.art);
     var real = document.querySelector('input[name="art"][value="real-photo"]');
     real.disabled = !hasPhoto;
     real.parentElement.style.opacity = hasPhoto ? '' : '.5';
-    var used = M.artOf(r, cur);
     var note = r.art === 'auto' ? '지금은 ‘' + A.ART_MAP[used].label + '’을 씁니다.' : '';
     if (r.art === 'real-photo' && hasPhoto) note = cur.photo.origin + '에 접속해 사진만 내려받습니다. 입력한 글은 보내지 않습니다. 안 열리면 원본을 저장해 ‘내 사진’으로 넣으세요.';
     if (r.art === 'own') note = '사진은 이 화면 안에서만 쓰며 목록 파일에도 저장되지 않습니다.';
+    if (clear) note = '투명 용지에는 선으로 그린 그림만 들어갑니다.';
     $('artNote').textContent = note;
-    $('ownPhoto').hidden = r.art !== 'own';
+    $('ownPhoto').hidden = r.art !== 'own' || clear;
     $('fitField').hidden = r.art !== 'own' && r.art !== 'real-photo';
     $('photoOpts').hidden = used === 'none' || r.style === 'postcard' || r.style === 'clear';
     if (r.style === 'postcard' && !$('fitField').hidden) $('photoOpts').hidden = false;
@@ -252,6 +268,15 @@
     $('meaningShow').checked = r.meaning === 'show';
   }
 
+  // 접어 둔 칸 옆에 지금 값을 한 줄로 보여 준다
+  function syncNow() {
+    var r = S.recipe, enc = $('encSelect').querySelector('option[value="' + r.encKey + '"]');
+    var art = document.querySelector('input[name="art"]:checked');
+    $('frontNow').textContent = [M.STYLES[r.style], R.FORMATS[r.size].label.split(' ')[0],
+      r.color === 'auto' ? '자동 색' : R.PALETTES[r.color].label, !art ? '' : art.value === 'auto' ? '자동 그림' : A.ART_MAP[art.value].label].filter(Boolean).join(' · ');
+    $('backNow').textContent = [r.encKey === 'none' ? '격려 문구 없음' : enc.textContent, r.signature.trim(), r.qr ? 'QR' : ''].filter(Boolean).join(' · ');
+  }
+
   function syncAll() { syncDate(); syncChoices(); syncDesign(); syncBack(); render(); }
 
   // ---------------------------------------------------------------- 목록
@@ -259,11 +284,20 @@
 
   function syncQueue() {
     var n = S.queue.length;
+    var ed = S.queue.find(function (q) { return q.id === S.editing; });
+    if (!ed) {
+      S.editing = null;
+      if (S.before) {   // 고치기가 끝났다: 그 학생의 이름과 디자인이 화면에 남지 않게 한다
+        S.recipe = S.before.recipe; S.styleTouched = S.before.styleTouched; S.before = null;
+        syncAll();
+      }
+    }
     $('queueCount').textContent = n + '장 담음';
     $('queueEmpty').hidden = n > 0;
     $('clearList').hidden = n === 0;
-    $('saveList').disabled = n === 0;
-    $('dockAdd').textContent = n ? '담기 (' + n + ')' : '담기';
+    $('saveList').hidden = n === 0;
+    $('listHint').hidden = n === 0;
+    $('dockAdd').textContent = ed ? '수정 저장' : (n ? '담기 (' + n + ')' : '담기');
     fill($('queueList'), S.queue.map(function (q) {
       var r = q.recipe;
       return el('li', { class: S.editing === q.id ? 'is-editing' : null }, [
@@ -272,26 +306,29 @@
         el('button', { type: 'button', class: 'btn quiet danger', 'data-del': q.id, 'aria-label': title(r) + ' 빼기', text: '빼기' })
       ]);
     }));
-    var ed = S.queue.find(function (q) { return q.id === S.editing; });
-    if (!ed) S.editing = null;
     $('editBanner').hidden = !ed;
     $('addBtn').hidden = Boolean(ed);
     if (ed) $('editText').textContent = '목록의 ' + title(ed.recipe) + ' 고치는 중';
     syncPlan();
+    syncApply();
     clearSheet();
   }
 
-  function push(recipe) {
+  function push(recipe, roster) {
     if (S.queue.length >= QUEUE_MAX) return false;
-    S.queue.push({ id: S.nextId++, recipe: Object.assign({}, recipe) });
+    S.queue.push({ id: S.nextId++, recipe: Object.assign({}, recipe), roster: Boolean(roster), edited: false });
     S.dirty = true;
     return true;
   }
+
+  function handKey(r) { return M.dayKey(r) + '|' + r.name; }
+  function handedOver() { S.handed = handKey(S.recipe); }
 
   function addCurrent() {
     if (S.editing != null) { saveEdit(); return; }
     // 조합 자체를 담으므로 화면이 아직 그려지는 중이어도 담긴 내용은 정확하다
     if (!push(S.recipe)) { toast('목록에는 ' + QUEUE_MAX + '장까지 담을 수 있습니다. 인쇄한 뒤 비워 주세요.'); return; }
+    handedOver();
     syncQueue();
     toast(title(S.recipe) + ' 책갈피를 담았습니다 (' + S.queue.length + '장)');
   }
@@ -299,6 +336,7 @@
   function startEdit(id) {
     var q = S.queue.find(function (x) { return x.id === id; });
     if (!q) return;
+    if (!S.before) S.before = { recipe: S.recipe, styleTouched: S.styleTouched };
     S.editing = id;
     S.recipe = Object.assign({}, q.recipe);
     S.styleTouched = true;
@@ -307,7 +345,7 @@
   }
   function saveEdit() {
     var q = S.queue.find(function (x) { return x.id === S.editing; });
-    if (q) { q.recipe = Object.assign({}, S.recipe); S.dirty = true; toast(title(q.recipe) + ' 책갈피를 고쳤습니다'); }
+    if (q) { q.recipe = Object.assign({}, S.recipe); q.edited = true; S.dirty = true; toast(title(q.recipe) + ' 책갈피를 고쳤습니다'); }
     S.editing = null;
     syncQueue();
   }
@@ -340,22 +378,72 @@
     }).catch(function () { toast('이 도구에서 저장한 목록 파일이 아닙니다.'); });
   }
 
+  // 날짜와 이름만 학생 것으로, 나머지는 지금 화면의 디자인으로. 문장은 되도록 겹치지 않게 고른다.
+  function forStudent(who, used) {
+    var cur = M.pick(S.recipe);
+    var r = Object.assign({}, S.recipe, { month: who.month, day: who.day, name: who.name, choice: null, quoteOverride: null, meaning: 'auto' });
+    if (r.mode === 'daily' && (cur.custom || S.recipe.quoteOverride != null)) {   // 직접 쓴 응원 문장은 모두에게 같은 글을 쓴다
+      if (cur.custom) r.choice = cur.id; else r.quoteOverride = S.recipe.quoteOverride;
+      return r;
+    }
+    var list = M.buildChoices(r), c = M.pickFresh(r, used);
+    if (c.id !== list[0].id) r.choice = c.id;
+    used[c.main] = (used[c.main] || 0) + 1;
+    return r;
+  }
+  function usedLines(items) {
+    var used = Object.create(null);
+    items.forEach(function (q) { var t = M.resolve(q.recipe).main; used[t] = (used[t] || 0) + 1; });
+    return used;
+  }
+
+  // 문장이 적은 주제에서는 겹칠 수밖에 없다. 몇 명인지 알려 준다. 꽃·천체는 이름이 다르므로 세지 않는다.
+  function sameNote() {
+    var r = S.recipe;
+    if (r.mode === 'flower' || r.mode === 'hubble' || (r.mode === 'daily' && (r.quoteOverride != null || M.pick(r).custom))) return '';
+    var used = usedLines(S.queue.filter(function (q) { return q.recipe.mode === r.mode; }));
+    var n = Object.keys(used).reduce(function (a, k) { return used[k] > 1 ? a + used[k] : a; }, 0);
+    return n ? ' 이 주제는 문장 수가 적어 ' + n + '명은 다른 학생과 문장이 겹칩니다.' : '';
+  }
+
+  var DESIGN = ['mode', 'size', 'style', 'color', 'art', 'photoFit', 'photoSize', 'photoId', 'photoCredit', 'call', 'tag1', 'tag2',
+    'encKey', 'encCustom', 'signature', 'fact', 'flowerBack', 'writeLines', 'qr'];
+  function designKey(r) {
+    var own = r.mode === 'daily' && M.pick(r).custom;
+    return JSON.stringify(DESIGN.map(function (k) { return r[k]; }).concat(own ? [r.dailyCustom] : r.mode === 'daily' ? [r.quoteOverride] : []));
+  }
+  // 명단으로 담은 것 가운데 지금 화면과 디자인이 다른 것. 한 장씩 담았거나 따로 고친 것은 건드리지 않는다.
+  function stale() {
+    var now = designKey(S.recipe);
+    return S.editing != null ? [] : S.queue.filter(function (q) { return q.roster && !q.edited && designKey(q.recipe) !== now; });
+  }
+  function syncApply() {
+    var n = stale().length;
+    $('applyBox').hidden = n === 0;
+    $('applyText').textContent = '명단으로 담은 ' + n + '장은 담을 때의 디자인 그대로입니다.';
+  }
+  function applyAll() {
+    var old = stale(), used = usedLines(S.queue.filter(function (q) { return old.indexOf(q) < 0; }));
+    old.forEach(function (q) { q.recipe = forStudent(q.recipe, used); });
+    S.dirty = true;
+    syncQueue();
+    var kept = S.queue.filter(function (q) { return q.roster && q.edited; }).length;
+    toast(old.length + '장을 지금 디자인으로 바꿨습니다' + (kept ? '. 따로 고친 ' + kept + '장은 그대로 두었습니다' : '') + '.' + sameNote());
+    $('printBtn').focus({ preventScroll: true });
+  }
+
   function addRoster() {
     var p = M.parseRoster($('rosterText').value), over = 0, added = 0;
     if (!p.rows.length && !p.bad.length) { $('rosterStatus').textContent = '붙여 넣은 명단이 없습니다.'; return; }
-    var cur = M.pick(S.recipe);
-    var same = S.recipe.mode === 'daily';   // 응원 문장은 모두에게 같은 글을 쓴다
-    p.rows.forEach(function (row) {
-      var r = Object.assign({}, S.recipe, { month: row.month, day: row.day, name: row.name, choice: null, quoteOverride: null, meaning: 'auto' });
-      if (same) r.choice = cur.custom ? cur.id : null;
-      if (same && !cur.custom) r.quoteOverride = S.recipe.quoteOverride;
-      if (push(r)) added++; else over++;
-    });
+    var used = usedLines(S.queue);
+    p.rows.forEach(function (row) { if (push(forStudent(row, used), true)) added++; else over++; });
     syncQueue();
     var msg = added + '명을 담았습니다.';
+    if (added) msg += sameNote();
     if (over) msg += ' ' + over + '명은 ' + QUEUE_MAX + '장을 넘어 담지 못했습니다.';
     if (p.bad.length) msg += ' 날짜를 읽지 못한 줄: ' + p.bad.map(function (b) { return b.line + '번째 “' + b.text + '”'; }).join(', ');
     $('rosterStatus').textContent = msg;
+    $('rosterGo').hidden = added === 0;
     if (added) $('rosterText').value = p.bad.map(function (b) { return b.text; }).join('\n');
   }
 
@@ -379,7 +467,7 @@
     var pages = pagesFor(list), duplex = S.print.mode.indexOf('duplex') === 0;
     var sheets = duplex ? pages.length / 2 : pages.length;
     var mixed = sizes.indexOf('pocket') >= 0 && sizes.indexOf('bookmark') >= 0;
-    $('printPlan').textContent = '책갈피 ' + list.length + '장 → A4 ' + sheets + '장' + (duplex ? ' (양면 ' + pages.length + '쪽)' : '') +
+    $('printPlan').textContent = '책갈피 ' + list.length + '장 → A4 ' + sheets + '장, ' + P.MODES[S.print.mode] +
       (mixed ? '. 크기가 다른 책갈피는 종이를 나누어 찍습니다.' : '.');
   }
 
@@ -434,6 +522,7 @@
   }
 
   function doPrint() {
+    if (!S.queue.length) handedOver();
     withBusy(function () {
       var list = cards(), pages = pagesFor(list);
       return rasterize(list, pages).then(function (r) {
@@ -449,6 +538,7 @@
   }
 
   function doPdf() {
+    if (!S.queue.length) handedOver();
     withBusy(function () {
       var list = cards(), pages = pagesFor(list);
       return rasterize(list, pages).then(function (r) {
@@ -480,6 +570,7 @@
   }
   function cardPng(side) {
     var r = Object.assign({}, S.recipe);
+    handedOver();
     return R.prepare(r, env(r)).then(function (job) { return toBlob(R.render(job, side, {}), 'image/png'); }).then(withDpi)
       .then(function (b) { return { blob: b, name: '책갈피_' + M.pad2(r.month) + M.pad2(r.day) + (side === 'front' ? '_앞면' : '_뒷면') + '.png' }; });
   }
@@ -503,7 +594,7 @@
     $('baseInput').value = S.base;
     $('baseStatus').textContent = '';
     if (base) {
-      var url = base + M.shareQuery(S.recipe, S.side);
+      var url = base + M.shareQuery(S.recipe, S.linkSide);
       $('linkUrl').textContent = url;
       try { $('qrBox').innerHTML = window.BBS_QR.toSvg(window.BBS_QR.build(url, 'M'), { quiet: 4, px: 6, fg: '#111111' }); }
       catch (e) { $('qrBox').textContent = '주소가 너무 길어 QR로 만들 수 없습니다. 링크를 복사해 쓰세요.'; }
@@ -539,13 +630,24 @@
       .then(function () { URL.revokeObjectURL(url); });
   }
 
+  function openZoom() {
+    var r = Object.assign({}, S.recipe);
+    R.prepare(r, env(r)).then(function (job) {
+      fill($('zoomBody'), (S.side === 'both' ? ['front', 'back'] : [S.side]).map(function (s) { return R.render(job, s, {}); }));
+      if (!$('zoomDialog').open) $('zoomDialog').showModal();
+    });
+  }
+
   // ---------------------------------------------------------------- 움직임
   function setDate(m, d) {
-    var r = S.recipe, had = r.quoteOverride != null;
+    var r = S.recipe, lost = [];
+    // 이미 담거나 인쇄한 학생의 이름이 다음 생일로 따라가지 않게 한다. 이름만 적고 날짜를 바로잡는 중이면 그대로 둔다.
+    if (S.editing == null && r.name && S.handed === handKey(r)) { r.name = ''; $('nameInput').value = ''; lost.push('이름'); }
     r.month = m;
     r.day = Math.min(d, M.DAYS[m - 1]);
     r.meaning = 'auto';
-    if (r.mode !== 'daily') { r.choice = null; r.quoteOverride = null; if (had) toast('날짜가 바뀌어 고친 문장을 비웠습니다'); }
+    if (r.mode !== 'daily') { if (r.quoteOverride != null) lost.push('고친 문장'); r.choice = null; r.quoteOverride = null; }
+    if (lost.length) toast('날짜가 바뀌어 비웠습니다: ' + lost.join(', '));
     syncDate(); syncChoices(); syncBack(); render();
   }
   function shiftDay(n) {
@@ -607,17 +709,18 @@
     on('meaningShow', 'change', function () { S.recipe.meaning = this.checked ? 'show' : 'auto'; syncChoices(); render(); });
     on('qrCheck', 'change', function () { S.recipe.qr = this.checked; render(); if (this.checked && !shareBase()) openLink(); });
 
-    document.querySelector('.seg').addEventListener('change', function (e) { S.side = e.target.value; $('stage').dataset.side = S.side; });
-    on('zoomBtn', 'click', function () {
-      var r = Object.assign({}, S.recipe);
-      R.prepare(r, env(r)).then(function (job) {
-        fill($('zoomBody'), (S.side === 'both' ? ['front', 'back'] : [S.side]).map(function (s) { return R.render(job, s, {}); }));
-        $('zoomDialog').showModal();
-      });
+    document.querySelector('.seg').addEventListener('change', function (e) { showSide(e.target.value); S.linkSide = S.side; });
+    [['step2', 'front'], ['frontBox', 'front'], ['backBox', 'back']].forEach(function (x) {
+      ['input', 'change'].forEach(function (ev) { on(x[0], ev, function () { followSide(x[1]); }); });
     });
+    ['frontBox', 'backBox'].forEach(function (id) {
+      on(id, 'toggle', function () { if (this.open) followSide(id === 'backBox' ? 'back' : 'front'); });
+    });
+    on('zoomBtn', 'click', openZoom);
     on('addBtn', 'click', addCurrent); on('dockAdd', 'click', addCurrent);
     on('editSave', 'click', saveEdit);
     on('editCancel', 'click', function () { S.editing = null; syncQueue(); });
+    on('applyBtn', 'click', applyAll);
     on('saveFront', 'click', function () { savePng('front'); });
     on('saveBack', 'click', function () { savePng('back'); });
     on('shareBtn', 'click', sharePng);
@@ -662,7 +765,7 @@
     on('pdfBtn', 'click', doPdf);
     on('testBtn', 'click', function () { withBusy(function () { return showSheet(P.testHtml(S.print.mode)); }); });
 
-    on('dockPreview', 'click', function () { $('preview').scrollIntoView({ block: 'start' }); });
+    on('dockPreview', 'click', openZoom);   // 고르던 자리를 잃지 않게 창으로 띄운다
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (en) { $('dock').hidden = en[0].isIntersecting; }, { threshold: 0.25 }).observe($('preview'));
     }
@@ -677,7 +780,7 @@
   function readUrl() {
     var q = M.parseQuery(location.search, R.PALETTES, A.ART_MAP);
     Object.assign(S.recipe, q.recipe);
-    if (q.recipe.side) { S.side = q.recipe.side; delete S.recipe.side; $('stage').dataset.side = S.side; check('side', S.side); }
+    if (q.recipe.side) { showSide(q.recipe.side); S.linkSide = S.side; delete S.recipe.side; }
     if (q.recipe.style) S.styleTouched = true;
     if (Object.keys(q.priv).length) {
       // 옛 링크에 이름이 들어 있으면 입력칸에만 옮기고 주소에서는 바로 지운다

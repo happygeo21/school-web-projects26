@@ -604,7 +604,7 @@ window.HAPPYGEO = {
       제작일: "2026-12-24",
       제작도구: "Claude Code",
       제작근거: "PR #194 본문 'Antigravity v1 → Claude Code v2', 커밋 0c8c157",
-      업데이트: "2026-12-28",
+      업데이트: "2026-12-30",
       주소: "birthday-bookmark-studio/"
     },
     {

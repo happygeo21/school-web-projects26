@@ -41,7 +41,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 
 <main class="bench">
   <section class="step step-date" id="step1" aria-labelledby="h1t">
-    <h2 id="h1t"><span class="num">1</span>생일</h2>
+    <h2 id="h1t"><span class="num">1</span>생일과 이름</h2>
     <div class="date-row">
       <label class="field">월<select id="monthSelect"></select></label>
       <label class="field">일<select id="daySelect"></select></label>
@@ -52,6 +52,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
       </div>
     </div>
     <dl class="day-facts" id="dayFacts"></dl>
+    <label class="field">받는 사람<input id="nameInput" type="text" maxlength="14" autocomplete="off" placeholder="예: 김하늘"></label>
+    <details class="fold" id="rosterBox">
+      <summary>우리 반 명단으로 한 번에 담기</summary>
+      <label class="field" for="rosterText">생일과 이름을 한 줄에 한 명씩 붙여 넣으세요</label>
+      <textarea id="rosterText" rows="6" spellcheck="false" placeholder="3/14 김하늘&#10;0922 이도윤&#10;박서연 12월 3일"></textarea>
+      <p class="hint">문장은 생일마다 다르게, 되도록 겹치지 않게 들어갑니다. 주제와 디자인은 담은 뒤에도 한 번에 바꿀 수 있습니다. 태어난 해는 저장하지 않습니다.</p>
+      <button type="button" class="btn" id="rosterAdd">명단 담기</button>
+      <p class="status" id="rosterStatus" role="status"></p>
+      <p id="rosterGo" hidden><a class="go" href="#step3">인쇄로 가기</a></p>
+    </details>
   </section>
 
   <section class="preview" id="preview" aria-label="미리보기">
@@ -75,35 +85,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     </div>
     <div class="actions">
       <button type="button" class="btn primary" id="addBtn">인쇄 목록에 담기</button>
-      <button type="button" class="btn" id="saveFront">앞면 저장</button>
-      <button type="button" class="btn" id="saveBack">뒷면 저장</button>
-      <button type="button" class="btn" id="linkBtn">링크·QR</button>
       <button type="button" class="btn" id="shareBtn" hidden>사진 보내기</button>
+      <details class="export" id="exportBox">
+        <summary>그림 파일·링크로 저장</summary>
+        <div class="export-row">
+          <button type="button" class="btn" id="saveFront">앞면 저장</button>
+          <button type="button" class="btn" id="saveBack">뒷면 저장</button>
+          <button type="button" class="btn" id="linkBtn">링크·QR</button>
+        </div>
+      </details>
     </div>
   </section>
 
   <section class="step" id="step2" aria-labelledby="h2t">
-    <h2 id="h2t"><span class="num">2</span>이야기</h2>
+    <h2 id="h2t"><span class="num">2</span>주제와 문장</h2>
     <div class="modes" id="modeGroup" role="radiogroup" aria-label="주제"></div>
     <p class="hint" id="modeNote"></p>
     <div class="choices" id="choiceList" role="radiogroup" aria-labelledby="h2t"></div>
     <div class="sources" id="sources"></div>
-    <label class="field" for="quoteEdit">앞면 문장 고치기</label>
-    <textarea id="quoteEdit" rows="3" maxlength="160" spellcheck="false"></textarea>
-    <p class="hint" id="quoteNote" role="status"></p>
-    <button type="button" class="btn quiet" id="quoteReset" hidden>원래 문장으로 되돌리기</button>
+    <details class="fold" id="quoteBox">
+      <summary>문장 직접 고치기</summary>
+      <label class="field" for="quoteEdit">앞면에 실릴 문장</label>
+      <textarea id="quoteEdit" rows="3" maxlength="160" spellcheck="false"></textarea>
+      <p class="hint" id="quoteNote" role="status"></p>
+      <button type="button" class="btn quiet" id="quoteReset" hidden>원래 문장으로 되돌리기</button>
+    </details>
   </section>
 
-  <section class="step" id="step3" aria-labelledby="h3t">
-    <h2 id="h3t"><span class="num">3</span>앞면 디자인</h2>
-    <div class="grid2">
-      <label class="field">받는 사람<input id="nameInput" type="text" maxlength="14" autocomplete="off" placeholder="예: 김하늘"></label>
-      <label class="field">부르는 말
-        <select id="callSelect"><option value="에게">에게</option><option value=" 님께">님께</option><option value="">이름만</option></select>
-      </label>
-      <label class="field">해시태그 1<input id="tag1Input" type="text" maxlength="14" autocomplete="off"></label>
-      <label class="field">해시태그 2<input id="tag2Input" type="text" maxlength="14" autocomplete="off"></label>
-    </div>
+  <details class="step more" id="frontBox">
+    <summary><h2>앞면 꾸미기</h2><span class="now" id="frontNow"></span></summary>
     <h3>모양</h3>
     <div class="chips" id="styleGroup" role="radiogroup" aria-label="모양"></div>
     <h3>크기</h3>
@@ -125,10 +135,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
         <select id="photoFit"><option value="cover">꽉 채우기</option><option value="contain">사진 전체 보이기</option></select>
       </label>
     </div>
-  </section>
+    <h3>이름 줄</h3>
+    <div class="grid2">
+      <label class="field">부르는 말
+        <select id="callSelect"><option value="에게">에게</option><option value=" 님께">님께</option><option value="">이름만</option></select>
+      </label>
+      <label class="field">해시태그 1<input id="tag1Input" type="text" maxlength="14" autocomplete="off"></label>
+      <label class="field">해시태그 2<input id="tag2Input" type="text" maxlength="14" autocomplete="off"></label>
+    </div>
+  </details>
 
-  <section class="step" id="step4" aria-labelledby="h4t">
-    <h2 id="h4t"><span class="num">4</span>뒷면</h2>
+  <details class="step more" id="backBox">
+    <summary><h2>뒷면 꾸미기</h2><span class="now" id="backNow"></span></summary>
     <div class="grid2">
       <label class="field">격려 문구
         <select id="encSelect">
@@ -160,40 +178,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
     <label class="check" id="meaningRow" hidden><input type="checkbox" id="meaningShow"><span id="meaningText"></span></label>
     <label class="check"><input type="checkbox" id="writeLines"><span>손글씨를 쓸 줄 넣기</span></label>
     <label class="check"><input type="checkbox" id="qrCheck"><span>QR 넣기 (이름과 직접 쓴 글은 빠집니다)</span></label>
-  </section>
+  </details>
 
-  <section class="step" id="step5" aria-labelledby="h5t">
-    <h2 id="h5t"><span class="num">5</span>인쇄 <span class="count" id="queueCount">0장 담음</span></h2>
+  <section class="step" id="step3" aria-labelledby="h3t">
+    <h2 id="h3t"><span class="num">3</span>인쇄 <span class="count" id="queueCount">0장 담음</span></h2>
     <p class="hint" id="queueEmpty">담은 책갈피가 없으면 지금 보이는 한 장을 인쇄합니다.</p>
     <ol class="queue" id="queueList" aria-label="인쇄 목록"></ol>
-    <div class="row">
-      <button type="button" class="btn" id="saveList">목록 파일로 저장</button>
-      <button type="button" class="btn" id="loadList">목록 불러오기</button>
-      <button type="button" class="btn quiet danger" id="clearList" hidden>목록 비우기</button>
-      <input type="file" id="listFile" accept="application/json,.json" hidden>
+    <div class="apply-all" id="applyBox" hidden>
+      <span id="applyText"></span>
+      <button type="button" class="btn" id="applyBtn">지금 디자인으로 모두 바꾸기</button>
     </div>
-    <p class="hint">창을 닫으면 목록이 사라집니다. 저장한 파일에는 이름이 들어 있으니 학교에서 정한 곳에 보관하세요.</p>
-
-    <details class="fold" id="rosterBox">
-      <summary>학급 명단으로 한 번에 담기</summary>
-      <label class="field" for="rosterText">생일과 이름을 한 줄에 한 명씩 붙여 넣으세요</label>
-      <textarea id="rosterText" rows="6" spellcheck="false" placeholder="3/14 김하늘&#10;0922 이도윤&#10;박서연 12월 3일"></textarea>
-      <p class="hint">지금 고른 주제와 디자인을 모두에게 쓰고, 문장은 생일마다 추천 문장이 들어갑니다. 태어난 해는 저장하지 않습니다.</p>
-      <button type="button" class="btn" id="rosterAdd">명단 담기</button>
-      <p class="status" id="rosterStatus" role="status"></p>
-    </details>
-
-    <div class="grid2">
-      <label class="field">인쇄 방식<select id="printMode"></select></label>
-      <label class="field">A4 한 장에<select id="printCount"></select></label>
-    </div>
-    <label class="check"><input type="checkbox" id="printMarks"><span>자를 자리 표시</span></label>
     <p class="hint" id="printPlan"></p>
     <div class="row">
       <button type="button" class="btn primary" id="printBtn">인쇄하기</button>
       <button type="button" class="btn" id="pdfBtn">PDF 파일로 저장</button>
     </div>
     <p class="status" id="printStatus" role="status"></p>
+    <div class="row">
+      <button type="button" class="btn" id="saveList" hidden>목록 파일로 저장</button>
+      <button type="button" class="btn" id="loadList">저장한 목록 불러오기</button>
+      <button type="button" class="btn quiet danger" id="clearList" hidden>목록 비우기</button>
+      <input type="file" id="listFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="hint" id="listHint" hidden>창을 닫으면 목록이 사라집니다. 저장한 파일에는 이름이 들어 있으니 학교에서 정한 곳에 보관하세요.</p>
+
+    <details class="fold" id="printBox">
+      <summary>인쇄 설정 (양면·장수·자를 자리)</summary>
+      <div class="grid2">
+        <label class="field">인쇄 방식<select id="printMode"></select></label>
+        <label class="field">A4 한 장에<select id="printCount"></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="printMarks"><span>자를 자리 표시</span></label>
+    </details>
 
     <details class="fold">
       <summary>앞뒤가 밀릴 때 맞추기</summary>
