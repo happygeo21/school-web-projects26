@@ -1728,6 +1728,9 @@ dialog { overflow: auto; }
 .intro-layout{background:radial-gradient(ellipse at 85% 20%,#bee4db7a,transparent 55%),linear-gradient(126deg,#fffdf6c9,#ffe4b457);border-radius:26px;padding:clamp(15px,2.2vw,36px)}
 .intro-copy h1{color:#1a3446;letter-spacing:-.05em}
 .intro-copy .title-tag{background:linear-gradient(transparent 52%,#ffdc8a 52%,#ffdc8a 93%,transparent 93%)}
+html[data-theme="dark"] .intro-layout{background:radial-gradient(ellipse at 85% 20%,rgba(78,138,128,.22),transparent 55%),linear-gradient(126deg,#1f2736,#252c3b)}
+html[data-theme="dark"] .intro-copy h1{color:#f7efe0}
+html[data-theme="dark"] .intro-copy .title-tag{background:linear-gradient(transparent 52%,#7e5a1e 52%,#7e5a1e 93%,transparent 93%)}
 .intro-layout .intro-copy p{line-height:1.7}
 .site-header .brand-year{border-radius:10px}
 .journey .route-stop.is-current{box-shadow:0 3px 12px #6a422c1a}
@@ -1737,7 +1740,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 
 /* ---- */
 
-/* ---------- 2026-12-30 09:00 예고장 봉인 카운트다운 ---------- */
+/* ---------- 2026-12-31 11:10 예고장 봉인 카운트다운 ---------- */
 .countdown-lock { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: max(3.1rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom)); overflow: auto; background: radial-gradient(circle at 50% 16%, #33477d 0%, #1a2647 48%, #0c1327 100%); color: #1f2a5c; opacity: 1; transition: opacity .45s var(--ease); }
 .countdown-lock[hidden] { display: none; }
 .countdown-lock.is-unlocking { opacity: 0; pointer-events: none; }
@@ -1748,13 +1751,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .lock-seal { position: absolute; top: -44px; left: 50%; width: 88px; height: 88px; transform: translateX(-50%) rotate(-6deg); display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #d24b40 0%, #a8271f 46%, #7c1614 100%); border: 3px solid #f1d79b; box-shadow: 0 8px 18px rgba(60, 10, 8, .45), inset 0 0 0 5px rgba(255, 255, 255, .12), inset 0 0 0 8px rgba(101, 15, 12, .55); color: #fff6df; font-family: var(--font-display); font-weight: 700; font-size: 1.18rem; letter-spacing: .04em; }
 .lock-seal::before { content: ""; position: absolute; inset: 13px; border: 1.5px dashed rgba(255, 246, 223, .55); border-radius: 50%; }
 .lock-seal span { position: relative; z-index: 1; }
-.lock-kicker { margin: 0 0 .45rem; font-size: .8rem; font-weight: 700; letter-spacing: .16em; color: #a9781f; }
+.lock-kicker { margin: 0 0 .45rem; font-size: .8rem; font-weight: 700; letter-spacing: .16em; color: #825d18; }
 .lock-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 5.6vw, 2.6rem); line-height: 1.25; letter-spacing: -.03em; color: #1f2a5c; }
 .lock-sub { margin: .85rem auto .95rem; max-width: 17.5rem; font-size: clamp(.9rem, 2.6vw, 1.02rem); line-height: 1.65; color: #465064; word-break: keep-all; }
 .lock-count { display: flex; align-items: flex-end; justify-content: center; gap: .18rem; margin: 1.1rem 0 .85rem; color: #1f2a5c; }
 .lock-unit { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.15rem; padding: .5rem .3rem .45rem; background: rgba(31, 42, 92, .06); border: 1.5px solid rgba(31, 42, 92, .16); border-radius: 12px; }
 .lock-unit b { font-size: clamp(1.7rem, 7.2vw, 2.55rem); line-height: 1.08; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-.lock-unit small { margin-top: .2rem; font-size: .68rem; font-weight: 600; letter-spacing: .08em; color: #6a6f7e; }
+.lock-unit small { margin-top: .2rem; font-size: .68rem; font-weight: 600; letter-spacing: .08em; color: #545a68; }
 .lock-colon { padding-bottom: 1.35rem; font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 800; color: #c9932f; }
 .lock-days { display: inline-flex; flex-direction: column; align-items: center; min-width: 3.15rem; padding: .5rem .35rem .45rem; margin-right: .25rem; background: #1f2a5c; border-radius: 12px; color: #f6dfa0; }
 .lock-days[hidden] { display: none; }
@@ -2249,17 +2252,17 @@ const JJG = [
     no: 1, title: '알고 보면 힙한 집돌이 쌤', mode: 'one-lie',
     statements: [
       { text: '음악은 두루두루 좋아하고, 의외로 힙합을 좋아한다.', lie: false },
-      { text: '구독하는 OTT가 7개가 넘고, 시간 날 때마다 내 지도 사이트로 세계를 구경한다.', lie: false },
-      { text: '쉬는 날엔 집에 거의 안 있고, 밖에서 사람들 만나며 에너지를 채운다.', lie: true }
+      { text: '쉬는 날엔 집에 거의 안 있고, 밖에서 사람들 만나며 에너지를 채운다.', lie: true },
+      { text: '구독하는 OTT가 7개가 넘고, 시간 날 때마다 내 지도 사이트로 세계를 구경한다.', lie: false }
     ],
     reveal: '은근 집돌이! OTT 7개 깔아 두고 집에서 힙합 틀어 놓고 세계 구경하는 게 최고예요.'
   },
   {
     no: 2, title: '감성파 영화·애니 덕후 쌤', mode: 'one-lie',
     statements: [
+      { text: '사실 운전하는 걸 너무나 좋아해서 드라이브가 취미다.', lie: true },
       { text: '제일 좋아하는 영화는 《라라랜드》이고, 《모자무싸》를 보며 운 적이 있다.', lie: false },
-      { text: '《진격의 거인》과 《명탐정 코난》만큼은 조금 챙겨 보는 편이다.', lie: false },
-      { text: '사실 운전하는 걸 너무나 좋아해서 드라이브가 취미다.', lie: true }
+      { text: '《진격의 거인》과 《명탐정 코난》만큼은 조금 챙겨 보는 편이다.', lie: false }
     ],
     reveal: '《라라랜드》·《모자무싸》 감성에 진격거·코난까지 진짜! 근데 운전은 안 좋아해요.'
   },
@@ -2267,17 +2270,17 @@ const JJG = [
     no: 3, title: '국밥파인데 도시락도 싸 오는 셰프 쌤', mode: 'one-truth',
     statements: [
       { text: '아침을 여는 필수 음료는 아이스 아메리카노다.', lie: true },
-      { text: '평소 과자를 워낙 좋아해서 매주 신상 과자를 하나씩 챙겨 먹는다.', lie: true },
-      { text: '도시락을 싸 다니는 이유는 내 요리가 맛있어서이고, 파스타 같은 양식을 곧잘 만든다.', lie: false }
+      { text: '도시락을 싸 다니는 이유는 내 요리가 맛있어서이고, 파스타 같은 양식을 곧잘 만든다.', lie: false },
+      { text: '평소 과자를 워낙 좋아해서 매주 신상 과자를 하나씩 챙겨 먹는다.', lie: true }
     ],
-    reveal: '진실은 ③번 하나! 최애는 국밥·제육이지만 직접 만들 땐 양식파랍니다. 과자는 감자·초콜릿만 살짝!'
+    reveal: '진실은 ②번 하나! 최애는 국밥·제육이지만 직접 만들 땐 양식파랍니다. 과자는 감자·초콜릿만 살짝!'
   },
   {
     no: 4, title: '집에서는 큰딸(?) + 현실 형제 쌤', mode: 'one-lie',
     statements: [
+      { text: '동생이랑 매일 전화로 안부를 묻는 다정한 절친 사이다.', lie: true },
       { text: "청소와 설거지를 너무나 좋아해서, 별명 '엉깃남'에 큰딸 역할까지 맡고 있다.", lie: false },
-      { text: "5살 차이 나는 동생이랑 성격이 정반대고, '무소식이 희소식'인 현실 사이다.", lie: false },
-      { text: '동생이랑 매일 전화로 안부를 묻는 다정한 절친 사이다.', lie: true }
+      { text: "5살 차이 나는 동생이랑 성격이 정반대고, '무소식이 희소식'인 현실 사이다.", lie: false }
     ],
     reveal: "우리 집 남자만 둘인데 큰딸 역할 맞아요! 별명 엉깃남에 청소·설거지 진심, 동생이랑은 무소식이 희소식!"
   },
