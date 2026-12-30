@@ -584,6 +584,9 @@ html.pen-on #scriptnote,html.pen-on #hgnote,html.pen-on #read{touch-action:pan-y
 .tall #penbar button{font-size:16px;min-height:44px;padding:0 10px}
 .tall #inknote{left:50%;right:auto;transform:translateX(-50%);bottom:166px;white-space:nowrap}
 .tall #scriptnote{left:0;right:0;top:auto;bottom:104px;width:auto;max-height:56vh;border-radius:20px 20px 0 0;padding:18px 18px 22px;box-shadow:0 -10px 34px rgba(20,30,60,.18);border-right:0}
+/* 2026-12-30 보정: 펜 막대나 도구 안내가 떠 있으면 대본을 그 위로 띄우고, 위쪽 그림은 가리지 않는다 */
+.tall #penbar:not([hidden])~#scriptnote{bottom:176px;max-height:min(56vh,calc(100vh - 176px - 51.25vw))}
+.tall #inknote:not([hidden])~#scriptnote{bottom:208px;max-height:min(56vh,calc(100vh - 208px - 51.25vw))}
 .tall #scBody p{font-size:18px}
 .tall #scBody p.q{padding:9px 12px}
 .tall #read{padding-bottom:84px}
