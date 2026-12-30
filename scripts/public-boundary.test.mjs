@@ -44,7 +44,7 @@ test('hub links are complete and internal ones are published',async()=>{
  };
  for(const x of items){
   for(const key of ['탭','묶음','이름','설명','주소','그림']) assert(x[key],`${x['이름']}: ${key} 없음`);
-  assert(['교과','담임','업무','AI','트렌드'].includes(x['탭']),`${x['이름']}: 탭 이름 확인`);
+  assert(['교과','담임','업무','AI','트렌드','보관'].includes(x['탭']),`${x['이름']}: 탭 이름 확인`);
   check(x['주소'],x['이름']);
   if(/^https:/.test(x['주소'])&&!ownElsewhere.test(x['주소'])) assert(x['원작자'],`${x['이름']}: 원작자 없음`);
   for(const s of x['더보기']||[]) check(s['주소'],s['이름']);

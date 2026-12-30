@@ -1,14 +1,18 @@
 /* 허브 첫 화면. 자료 내용은 links.js에서만 고칩니다. */
 (() => {
   const data = window.HAPPYGEO;
+  // 상단 분류 탭 순서: 전체 | 트렌드 | AI | 교과 | 담임 | 업무 | 보관
   const TABS = [
     { 탭: "전체", id: "all", css: "" },
     { 탭: "트렌드", id: "trend", css: "trend" },
+    { 탭: "AI", id: "ai", css: "ai" },
     { 탭: "교과", id: "subject", css: "subject" },
     { 탭: "담임", id: "homeroom", css: "homeroom" },
     { 탭: "업무", id: "work", css: "work" },
-    { 탭: "AI", id: "ai", css: "ai" }
+    { 탭: "보관", id: "archive", css: "archive" }
   ];
+  // 자료를 옮겨 다니는 다섯 탭(전체·보관은 뺀다). 편집 모드의 묶음·옮기기 목록에도 이 다섯 탭만 쓴다.
+  const REGULAR_TABS = TABS.filter(t => t.id !== "all" && t.id !== "archive");
   const TIMELINE = { 탭: "제작 연대기", id: "timeline", css: "made" };
   // 교과 탭 안의 다섯 가지 세부분류. 이름은 links.js의 교과 카드 묶음(묶음)과 글자까지 같아야 한다.
   const SUBJECT_TAB = "교과";
@@ -26,7 +30,24 @@
   const EDITING = new URLSearchParams(location.search).get("edit") === "1";
   let edit = null;
   const cssOf = tab => TABS.find(t => t.탭 === tab).css;
-  const subjectSubs = () => SUBJECT_SUBS.filter(s => data.자료.some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
+  // ⭐ 즐겨찾기와 📦 보관함은 이 브라우저(localStorage)에만 저장한다. 열쇠는 카드의 주소.
+  const FAV_KEY = "hg_hub_favorites_v1";
+  const ARCHIVE_KEY = "hg_hub_archived_v1";
+  const readSet = key => {
+    try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return new Set(Array.isArray(v) ? v.filter(u => typeof u === "string") : []); }
+    catch { return new Set(); }
+  };
+  const writeSet = (key, set) => { try { localStorage.setItem(key, JSON.stringify([...set])); } catch {} };
+  let favorites = readSet(FAV_KEY);
+  let localArchived = readSet(ARCHIVE_KEY);
+  // links.js에 숨김: true · 보관: true · 탭: "보관" 중 하나로 적은 자료도 보관함에 들어간다.
+  const isStaticArchived = item => item.숨김 === true || item.보관 === true || item.탭 === "보관";
+  const isArchived = item => isStaticArchived(item) || localArchived.has(item.주소);
+  const isFav = item => favorites.has(item.주소);
+  const activeItems = () => data.자료.filter(x => !isArchived(x));
+  const archivedItems = () => data.자료.filter(isArchived);
+  // 세부분류 칩은 보관하지 않은 카드가 있는 묶음만 보여 준다(편집 모드에서는 묶음 구조가 그대로 보이도록 전체 자료를 본다).
+  const subjectSubs = () => SUBJECT_SUBS.filter(s => (EDITING ? data.자료 : activeItems()).some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
   const subFromHash = () => {
     const m = /^#subject-([a-z]+)$/.exec(location.hash);
     return m ? SUBJECT_SUBS.find(s => s.id === m[1]) : null;
@@ -64,6 +85,49 @@
     ...kids, isOut(item.주소) && el("span", { class: "sr" }, " (새 창)"));
   const maker = item => item.탭 === "AI" ? item.원작자 : "원작자 " + item.원작자;
 
+  // 화면 아래 잠깐 뜨는 안내 줄. 별·보관을 누른 결과를 알려 준다.
+  let toastTimer = 0;
+  const toast = text => {
+    let node = $("hg-toast");
+    if (!node) { node = el("div", { id: "hg-toast", class: "hg-toast", role: "status", "aria-live": "polite" }); document.body.append(node); }
+    node.textContent = text; node.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove("on"), 3400);
+  };
+  const toggleFav = item => {
+    if (favorites.has(item.주소)) { favorites.delete(item.주소); toast("☆ " + item.이름 + " 즐겨찾기에서 뺐어요"); }
+    else { favorites.add(item.주소); toast("★ " + item.이름 + " 즐겨찾기에 추가했어요"); }
+    writeSet(FAV_KEY, favorites); render();
+  };
+  const archiveItem = item => {
+    localArchived.add(item.주소); writeSet(ARCHIVE_KEY, localArchived);
+    toast("📦 " + item.이름 + " 보관함으로 숨겼어요 · 보관 탭에서 되돌릴 수 있어요"); render();
+  };
+  const restoreItem = item => {
+    localArchived.delete(item.주소); writeSet(ARCHIVE_KEY, localArchived);
+    toast("↩ " + item.이름 + " 원래 자리로 꺼냈어요"); render();
+  };
+  const stop = fn => e => { e.preventDefault(); e.stopPropagation(); fn(); };
+  // ☆/★ 즐겨찾기 단추. 카드의 링크를 따라가지 않도록 클릭을 멈춘다.
+  const starBtn = item => {
+    const on = isFav(item);
+    const b = el("button", { type: "button", class: "ic hg-star", "aria-pressed": String(on), "aria-label": item.이름 + " 즐겨찾기", title: on ? "즐겨찾기에서 빼기" : "즐겨찾기에 추가" },
+      el("span", { "aria-hidden": "true" }, on ? "★" : "☆"));
+    b.addEventListener("click", stop(() => toggleFav(item)));
+    return b;
+  };
+  // 📦 보관 단추. 편집 모드에서는 ‘보관’ 글자가 함께 보인다.
+  const archBtn = item => {
+    const b = el("button", { type: "button", class: "ic hg-arch", "aria-label": item.이름 + " 보관함으로 숨기기", title: "보관함으로 숨기기" },
+      el("span", { "aria-hidden": "true" }, "📦"), el("span", { class: "lbl", "aria-hidden": "true" }, "보관"));
+    b.addEventListener("click", stop(() => archiveItem(item)));
+    return b;
+  };
+  const restoreBtn = item => {
+    const b = el("button", { type: "button", class: "restore", "aria-label": item.이름 + " 보관함에서 꺼내기", title: "원래 자리로 꺼내기" }, "↩ 복원");
+    b.addEventListener("click", stop(() => restoreItem(item)));
+    return b;
+  };
+
   // 제작일·제작도구는 links.js에 기록만 남기고 화면 배지로는 보여 주지 않는다. 화면에는 업데이트 날짜만 쓴다.
   const hasOrigin = item => Boolean(item.제작일 || item.제작도구);
   const isDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -88,6 +152,7 @@
   const events = () => {
     const out = hubNews.map(x => ({ date: x.날짜, kind: "허브", item: x }));
     for (const x of data.자료) {
+      if (isArchived(x)) continue; // 보관한 자료는 보관 탭에만 보인다.
       if (hasOrigin(x)) out.push({ date: dayOf(x), kind: "제작", item: x });
       if (isDate(x.업데이트) && x.업데이트 !== x.제작일) out.push({ date: x.업데이트, kind: "업데이트", item: x });
     }
@@ -100,11 +165,16 @@
     return [...m].sort((a, b) => (a[0] === "미확인") - (b[0] === "미확인") || b[0].localeCompare(a[0]));
   };
 
-  const row = (item, n) => el("li", EDITING ? { "data-hg-url": item.주소 } : {}, link(item, picture(item, n),
-    el("span", {}, el("span", { class: "t" }, item.이름, isFresh(item) && freshTag()),
-      item.원작자 ? el("small", { class: "maker" }, maker(item)) : updated(item) && el("small", {}, ...updated(item)))));
+  // 한 줄 목록의 카드. 오른쪽에 ☆/★ 즐겨찾기와 📦 보관 단추를 붙인다.
+  // opts.noEdit: 즐겨찾기 줄처럼 편집 모드에서도 끌기·옮기기 손잡이를 붙이지 않을 곳.
+  const row = (item, n, opts = {}) => el("li", { class: "row " + cssOf(item.탭), ...(EDITING && !opts.noEdit ? { "data-hg-url": item.주소 } : {}) },
+    link(item, picture(item, n),
+      el("span", {}, el("span", { class: "t" }, item.이름, isFresh(item) && freshTag()),
+        item.원작자 ? el("small", { class: "maker" }, maker(item)) : updated(item) && el("small", {}, ...updated(item)))),
+    el("span", { class: "rt" }, starBtn(item), archBtn(item)));
 
-  const card = (item, n, words) => {
+  // mode === "archive"면 보관 탭의 카드: ☆ 대신 원래 자리 안내와 [복원] 단추를 붙이고, 편집 손잡이는 달지 않는다.
+  const card = (item, n, words, mode) => {
     let subs = item.더보기 || [], open = false;
     if (words && item.펼침제목) {
       const hit = subs.filter(s => words.every(w => s.이름.toLowerCase().includes(w)));
@@ -114,15 +184,22 @@
       ? el("details", { class: "more", open }, el("summary", {}, open ? `찾은 자료 ${subs.length}개` : item.펼침제목),
           el("ol", {}, ...subs.map(s => el("li", {}, link(s, s.이름)))))
       : el("div", { class: "more" }, ...subs.map(s => link(s, s.이름)));
-    return el("article", { class: "card " + cssOf(item.탭), ...(EDITING ? { "data-hg-url": item.주소 } : {}) }, picture(item, n, true),
+    const inArchive = mode === "archive";
+    const tools = el("div", { class: "tools" }, ...(inArchive
+      ? [isStaticArchived(item) ? el("span", { class: "arch-fixed" }, "파일에서 숨김") : restoreBtn(item)]
+      : [starBtn(item), archBtn(item)]));
+    const origin = inArchive && el("span", { class: "when" },
+      "원래 자리 · " + (item.탭 === "보관" ? item.묶음 : item.탭 + " › " + item.묶음));
+    return el("article", { class: "card " + cssOf(item.탭), ...(EDITING && !inArchive ? { "data-hg-url": item.주소 } : {}) }, picture(item, n, true),
       el("div", {},
         el("h3", {}, link(item, item.이름, isFresh(item) && freshTag(), isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
         el("p", {}, item.설명),
         el("p", { class: "by" },
           item.원작자 ? el("span", { class: "maker" }, maker(item)) : el("b", {}, "직접 만든 자료"),
           updated(item) && el("span", { class: "when" }, ...updated(item)),
-          item.원작자 && isDate(item.확인일) && el("span", { class: "when" }, "주소 확인 ", time(item.확인일)))),
-      more);
+          item.원작자 && isDate(item.확인일) && el("span", { class: "when" }, "주소 확인 ", time(item.확인일)),
+          origin)),
+      more, tools);
   };
 
   // 전체 화면에서는 탭마다 묶음 제목과 자료를 함께 표시한다. 묶음이 하나뿐이면 제목을 줄인다.
@@ -147,7 +224,7 @@
   };
 
   // 최근 업데이트: 직접 만든 자료 5건과 허브 소식 3건. 같은 날이면 바꾼 내용이 적힌 자료를 먼저 보여 준다.
-  const recent = () => data.자료.filter(x => !x.원작자 && isDate(x.업데이트))
+  const recent = () => activeItems().filter(x => !x.원작자 && isDate(x.업데이트))
     .sort((a, b) => b.업데이트.localeCompare(a.업데이트) || Boolean(b.업데이트메모) - Boolean(a.업데이트메모)).slice(0, 5);
   const newsBody = () => {
     const days = byDay(recent().map(x => ({ date: x.업데이트, item: x })));
@@ -203,15 +280,35 @@
         all.filter(x => x.묶음 === s.이름).length, activeId === s.id)));
   };
 
+  // ⭐ 즐겨찾기 줄: 이 화면(전체 또는 각 탭)에서 별을 누른, 보관하지 않은 자료만 모은다. 없으면 아예 그리지 않는다.
+  const favSection = items => !items.length ? null : el("section", { class: "favsec", "aria-label": "즐겨찾기" },
+    el("h2", {}, "⭐ 즐겨찾기", el("small", {}, items.length + "개")),
+    el("ul", { class: "rows favrows" }, ...items.map(x => row(x, data.자료.indexOf(x), { noEdit: true }))));
+
+  // 📦 보관 탭: 보관한 자료만 보여 주고, 카드마다 [복원] 단추를 단다.
+  const archiveView = () => {
+    const items = archivedItems();
+    if (!items.length) return el("div", { class: "archive-view empty" },
+      el("h2", {}, "📦 보관"),
+      el("p", { class: "archive-lead" }, "보관한 자료가 없어요"),
+      el("p", {}, "카드의 📦 보관 단추를 누르면 이곳에 모입니다. 보관한 자료는 전체·다른 메뉴·검색에서 숨겨지고, 여기서 언제든 꺼낼 수 있어요."));
+    return el("div", { class: "archive-view" },
+      el("h2", { class: "archive-title" }, "📦 보관한 자료", el("small", {}, items.length + "개")),
+      el("p", { class: "archive-note" }, "보관한 자료는 전체·다른 메뉴·검색에 나오지 않아요. 복원을 누르면 원래 자리로 돌아갑니다."),
+      el("div", { class: "cards" }, ...items.map(x => card(x, data.자료.indexOf(x), null, "archive"))));
+  };
+
   const overview = () => el("div", { class: "home" },
     newsSheet(),
-    el("div", { class: "regions" }, ...TABS.slice(1).map(t => {
-      const items = EDITING ? edit.itemsForTab(t.탭) : data.자료.filter(x => x.탭 === t.탭);
-      if (!EDITING && !items.length) return null;
-      return el("section", { class: "region " + t.css },
-        el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
-        groupRows(items, t.탭));
-    })),
+    el("div", { class: "regions" },
+      favSection(activeItems().filter(isFav)),
+      ...REGULAR_TABS.map(t => {
+        const items = EDITING ? edit.itemsForTab(t.탭) : activeItems().filter(x => x.탭 === t.탭);
+        if (!EDITING && !items.length) return null;
+        return el("section", { class: "region " + t.css },
+          el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
+          groupRows(items, t.탭));
+      })),
     newsPanel());
 
   const timelineView = () => {
@@ -238,10 +335,12 @@
 
   const detail = t => {
     if (t === TIMELINE) return [timelineView()];
-    const all = EDITING ? edit.itemsForTab(t.탭) : data.자료.filter(x => x.탭 === t.탭);
+    if (t.id === "archive") return [archiveView()];
+    const all = EDITING ? edit.itemsForTab(t.탭) : activeItems().filter(x => x.탭 === t.탭);
     const isSubject = t.탭 === SUBJECT_TAB, sub = t.sub;
     const groups = sub ? [sub.이름] : (EDITING ? edit.groups(t.탭) : [...new Set(all.map(x => x.묶음))]);
-    return [
+    const shown = groups.reduce((n, g) => n + all.filter(x => x.묶음 === g).length, 0);
+    const body = [
       isSubject && subnav(all, sub ? sub.id : ""),
       ...groups.map(g => {
         const gItems = all.filter(x => x.묶음 === g);
@@ -251,11 +350,17 @@
             : el("p", { class: "hg-empty" }, "아직 카드가 없습니다. 카드의 옮기기 목록에서 이 묶음을 고르면 여기로 옮겨집니다."));
       })
     ].filter(Boolean);
+    // 보여 줄 카드가 하나도 없으면(모두 보관함에 있으면) 세부분류 칩이 있어도 빈 상태 안내를 보여 준다.
+    if (!shown) body.push(el("div", { class: "none" },
+      el("p", { role: "status" }, "이 메뉴의 자료가 모두 보관함에 있어요."),
+      el("a", { class: "arch-link", href: "#archive" }, "📦 보관함 보기")));
+    // ⭐ 즐겨찾기 줄을 맨 위에 둔다(보관하지 않은 이 탭의 별표 자료만, 없으면 숨김).
+    return [favSection(activeItems().filter(x => x.탭 === t.탭 && isFav(x))), ...body].filter(Boolean);
   };
 
   const search = text => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    const source = EDITING ? edit.items() : data.자료;
+    const source = EDITING ? edit.items() : activeItems(); // 보관한 자료는 검색에도 나오지 않는다.
     const hits = source.flatMap((x, i) => {
       const own = [x.탭, x.묶음, x.이름, x.설명, x.검색어 || "", x.원작자 || "직접 만든 자료"].join(" ").toLowerCase();
       // 제목과 하위 링크를 함께 검색하되 서로 다른 하위 링크의 단어는 섞지 않는다.
@@ -277,6 +382,15 @@
     if (s) return { 탭: SUBJECT_TAB, id: "subject-" + s.id, css: "subject", sub: s };
     return [...TABS, TIMELINE].find(t => "#" + t.id === location.hash) || TABS[0];
   };
+  // 분류 칩(#peaks)의 숫자: 보관한 자료는 빼고 센다. 보관 탭만 보관한 자료 수를 센다.
+  const peakCount = tab => tab.id === "archive" ? archivedItems().length
+    : EDITING ? edit.itemsForTab(tab.탭).length : activeItems().filter(x => x.탭 === tab.탭).length;
+  const updatePeaks = () => {
+    for (const a of $("peaks").children) {
+      const tab = TABS.find(t => "#" + t.id === a.getAttribute("href")), small = a.querySelector("small");
+      if (tab && small) small.textContent = peakCount(tab) + "개";
+    }
+  };
   function render() {
     const text = q.value.trim(), t = current();
     const tabId = t.sub ? "subject" : t.id;
@@ -284,15 +398,22 @@
     document.title = text ? `${t.탭} · ${data.이름}` : t.sub ? `${t.sub.이름} · ${data.이름}` : t.id === "all" ? data.이름 : `${t.탭} · ${data.이름}`;
     for (const a of $("tabs").children) a.toggleAttribute("aria-current", !text && a.hash === "#" + tabId);
     for (const a of $("tabs").children) if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "page");
+    // 좁은 화면: 지금 고른 탭(예: 맨 끝의 보관)이 가로 스크롤 안에 다 보이도록 살짝 밀어 준다.
+    const tabsEl = $("tabs"), curTab = tabsEl.querySelector('a[aria-current="page"]');
+    if (!text && curTab && tabsEl.scrollWidth > tabsEl.clientWidth) {
+      const tBox = tabsEl.getBoundingClientRect(), aBox = curTab.getBoundingClientRect();
+      if (aBox.left < tBox.left) tabsEl.scrollLeft += aBox.left - tBox.left - 8;
+      else if (aBox.right > tBox.right) tabsEl.scrollLeft += aBox.right - tBox.right + 8;
+    }
     list.replaceChildren(...(text ? search(text) : t.id === "all" ? [overview()] : detail(t)));
+    updatePeaks();
     if (EDITING) edit.afterRender();
   }
 
   // 제목 글자별 풍경(span)을 유지하기 위해 site-name 텍스트는 index.html의 것을 쓴다.
   $("site-intro").textContent = data.소개;
   $("tabs").append(...TABS.map(t => el("a", { href: "#" + t.id, class: t.css }, t.탭)));
-  $("peaks").append(...TABS.slice(1).map(t => el("a", { href: "#" + t.id, class: t.css }, t.탭,
-    el("small", {}, data.자료.filter(x => x.탭 === t.탭).length + "개"))));
+  $("peaks").append(...TABS.slice(1).map(t => el("a", { href: "#" + t.id, class: t.css }, t.탭, el("small", {}, ""))));
 
   // 바깥 사이트 주소를 마지막으로 모두 확인한 날(가장 오래된 확인일)을 바닥글에 적는다.
   const checks = data.자료.filter(x => isOut(x.주소) && x.원작자).map(x => x.확인일);
@@ -374,7 +495,7 @@
      아래 [변경안 복사]·[JSON 저장]으로 내보낸 JSON을 채팅에 붙여 넣어 반영한다. */
   function createEditMode() {
     const DRAFT_KEY = "hg_hub_edit_draft_v1";
-    const TAB_ORDER = TABS.slice(1).map(t => t.탭);
+    const TAB_ORDER = REGULAR_TABS.map(t => t.탭);
     const base = data.자료;
     const byUrl = new Map(base.map(x => [x.주소, x]));
     const baseGroupsOf = {};
@@ -433,8 +554,11 @@
       const saved = Array.isArray(draft.order[keyOf(tab, group)]) ? draft.order[keyOf(tab, group)].filter(u => members.includes(u)) : [];
       return [...new Set([...saved, ...members])];
     };
-    const itemsForTab = tab => groups(tab).flatMap(g => urlsOf(tab, g).map(u => { const p = placeOf(u); return { ...byUrl.get(u), 탭: p.tab, 묶음: p.group, 그림: iconOf(u) }; }));
+    // 화면·검색에는 보관하지 않은 자료만 보인다. 내보내기(items)는 urlsOf를 그대로 써서 전체 자료가 남는다.
+    const itemsForTab = tab => groups(tab).flatMap(g => urlsOf(tab, g).map(u => { const p = placeOf(u); return { ...byUrl.get(u), 탭: p.tab, 묶음: p.group, 그림: iconOf(u) }; })).filter(x => !isArchived(x));
     const items = () => TAB_ORDER.flatMap(itemsForTab);
+    // 화면에 보이는(보관하지 않은) 카드만의 순서. ▲▼ 사용 가능 여부와 자리 바꾸기는 이 목록을 기준으로 한다.
+    const visibleUrlsOf = (tab, group) => urlsOf(tab, group).filter(u => !isArchived(byUrl.get(u)));
 
     const setIcon = (url, value) => {
       const v = [...String(value || "").trim()].slice(0, 12).join("");
@@ -443,10 +567,13 @@
       save(); render();
     };
     const reorderItem = (url, dir) => {
-      const p = placeOf(url), urls = urlsOf(p.tab, p.group), i = urls.indexOf(url), j = i + dir;
-      if (i < 0 || j < 0 || j >= urls.length) return;
-      urls[i] = urls[j]; urls[j] = url;
-      draft.order[keyOf(p.tab, p.group)] = urls; save(); render();
+      const p = placeOf(url), visible = visibleUrlsOf(p.tab, p.group), i = visible.indexOf(url), j = i + dir;
+      if (i < 0 || j < 0 || j >= visible.length) return;
+      // 보관한 카드는 건너뛰고, 화면에서 바로 이웃한 카드와 자리를 맞바꾼다.
+      const all = urlsOf(p.tab, p.group), a = all.indexOf(url), b = all.indexOf(visible[j]);
+      if (a < 0 || b < 0) return;
+      all[a] = visible[j]; all[b] = url;
+      draft.order[keyOf(p.tab, p.group)] = all; save(); render();
     };
     const reorderGroup = (tab, group, dir) => {
       const names = groups(tab), i = names.indexOf(group), j = i + dir;
@@ -488,7 +615,7 @@
 
     // 카드마다 붙는 편집 줄: ⋮⋮ 끌기 손잡이 · ▲ ▼ · 아이콘 입력 · 다른 묶음으로 옮기기 목록
     const buildCtl = url => {
-      const p = placeOf(url), urls = urlsOf(p.tab, p.group), i = urls.indexOf(url);
+      const p = placeOf(url), urls = visibleUrlsOf(p.tab, p.group), i = urls.indexOf(url);
       const handle = el("button", { type: "button", class: "hg-handle", "aria-label": "끌어서 옮기기", title: "꾹 누르거나 끌어서 옮기기" }, "⋮⋮");
       const up = el("button", { type: "button", class: "hg-btn hg-up", "aria-label": "이 카드 위로 옮기기", title: "위로" }, "▲");
       const down = el("button", { type: "button", class: "hg-btn hg-down", "aria-label": "이 카드 아래로 옮기기", title: "아래로" }, "▼");
@@ -624,7 +751,10 @@
       const items = TAB_ORDER.flatMap(t => groups(t).flatMap(g => urlsOf(t, g).map((u, i) => ({ tab: t, group: g, order: i + 1, icon: iconOf(u), name: byUrl.get(u).이름, url: u }))));
       const customOf = t => draft.customGroups.filter(g => g.tab === t).map(g => g.name);
       const groupOrderChangedTabs = TAB_ORDER.filter(t => groups(t).join("\n") !== [...baseGroupsOf[t], ...customOf(t)].join("\n"));
-      const changeCount = customGroups.length + iconChanges.length + moves.length + orderChanges.length + groupOrderChangedTabs.length;
+      // 📦 보관함으로 숨긴 카드 주소. links.js에 숨김: true로 영구 반영할 때 쓴다.
+      // links.js에 이미 숨김: true · 보관: true · 탭: "보관"으로 적힌 정적 보관 항목은 바꾼 것이 아니므로 뺀다.
+      const archived = data.자료.filter(x => localArchived.has(x.주소) && !isStaticArchived(x)).map(x => x.주소);
+      const changeCount = customGroups.length + iconChanges.length + moves.length + orderChanges.length + groupOrderChangedTabs.length + archived.length;
       return {
         generator: "행복해지리 허브 ?edit=1 편집 모드",
         exportedAt: new Date().toISOString(),
@@ -636,6 +766,7 @@
         iconChanges,
         moves,
         orderChanges,
+        archived,
         items
       };
     };
@@ -721,7 +852,11 @@
       resetBtn.textContent = "↩ 되돌리기"; resetBtn.classList.remove("hg-armed");
       try { localStorage.removeItem(DRAFT_KEY); } catch {}
       draft = emptyDraft();
-      addMsg.textContent = ""; barMsg.textContent = "임시 저장을 지우고 처음 상태로 되돌렸습니다.";
+      // 보관함에 숨긴 카드도 함께 비운다. 그래야 ‘처음 상태로 되돌렸습니다’ 뒤 변경 수가 0건이 된다.
+      const hadArchived = localArchived.size > 0;
+      if (hadArchived) { localArchived = new Set(); writeSet(ARCHIVE_KEY, localArchived); }
+      addMsg.textContent = "";
+      barMsg.textContent = hadArchived ? "임시 저장과 보관함을 지우고 처음 상태로 되돌렸습니다." : "임시 저장을 지우고 처음 상태로 되돌렸습니다.";
       render();
     });
 
@@ -751,12 +886,8 @@
         const tab = s.dataset.hgTab, group = s.dataset.hgGroup;
         decorateGroup(s, tab, group, canReorderAll && shown[tab] === groups(tab).length);
       }
-      // 상단 분류 칩(#peaks)의 자료 수를 지금 편집 중인 탭별 카드 수로 맞춘다.
-      for (const a of $("peaks").children) {
-        const tab = TABS.find(t => "#" + t.id === a.getAttribute("href"));
-        const small = tab && a.querySelector("small");
-        if (small) small.textContent = itemsForTab(tab.탭).length + "개";
-      }
+      // 상단 분류 칩(#peaks)의 자료 수를 지금 편집 중인 탭별 카드 수로 맞춘다(보관한 자료는 빼고).
+      updatePeaks();
       updateBar();
     };
 

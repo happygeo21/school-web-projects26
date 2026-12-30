@@ -42,8 +42,11 @@
     const close = el("button", "닫기", { type: "button", class: "close" });
     head.append(el("a", data.이름, { href: root.href }), close);
     const here = location.pathname.replace(/index\.html$/, "");
-    for (const tab of [...new Set(data.자료.map(x => x.탭))]) {
-      const items = data.자료.filter(x => x.탭 === tab && x.메뉴);
+    // links.js에 숨김: true · 보관: true · 탭: "보관"으로 적어 보관함에 넣은 자료는 메뉴에 나오지 않는다.
+    const isStaticArchived = x => x.숨김 === true || x.보관 === true || x.탭 === "보관";
+    const pool = data.자료.filter(x => !isStaticArchived(x));
+    for (const tab of [...new Set(pool.map(x => x.탭))]) {
+      const items = pool.filter(x => x.탭 === tab && x.메뉴);
       if (!items.length) continue;
       const ul = el("ul");
       for (const x of items) {
