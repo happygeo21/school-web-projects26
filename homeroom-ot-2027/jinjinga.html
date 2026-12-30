@@ -407,7 +407,7 @@
       <p class="kicker">진진가 동굴벽화 · 선생님 편</p>
       <h1>담임 선생님 진진가 <span class="title-tag">동굴벽화</span></h1>
       <p class="lead">선생님에 대한 세 가지 이야기 중 <b>진짜 둘, 가짜 하나</b>.<br>라운드마다 '지어낸 이야기' 하나를 골라 보세요.</p>
-      <p class="teacher-note" id="teacherEditNote" hidden>[선생님이 실제 사실로 수정 가능] 스크립트 맨 위 <code>TEACHER_JINJINGA</code> 배열에서 문장만 바꾸면 이 페이지와 OT 본편에 함께 반영됩니다.</p>
+      <p class="teacher-note" id="teacherEditNote" hidden>[선생님이 실제 사실로 수정 가능] 공용 파일 <code>jinjinga-data.js</code>의 <code>TEACHER_JINJINGA</code> 배열에서 문장만 바꾸면 이 페이지와 OT 본편에 함께 반영됩니다.</p>
 
       <div class="jj-game" id="jjGame">
         <div class="jj-top">
@@ -433,44 +433,7 @@
   </footer>
 </div>
 
-<script>
-'use strict';
-/* =====================================================================
-   담임 선생님 진진가 3라운드 데이터
-   - 각 라운드 cards 3개 중 lie: true 는 정확히 하나(진짜 2개 + 가짜 1개).
-   - 문장(text)만 바꾸면 이 페이지와 OT 본편(../index.html Scene 4)에 함께 반영됩니다.
-   - [선생님이 실제 사실로 수정 가능] 실제 사실에 맞게 문장을 다듬어 주세요.
-   ===================================================================== */
-const TEACHER_JINJINGA = [
-  {
-    label: '교과 · 수업',
-    cards: [
-      { icon: 'compass', text: '지리와 통합사회를 가르칩니다.', lie: false },
-      { icon: 'globe', text: '지도와 수업에 쓰는 웹앱을 직접 만듭니다.', lie: false },
-      { icon: 'pencil', text: '매일 아침 5시에 학교에 와서 지도를 손으로 그립니다.', lie: true }
-    ],
-    reveal: '지도는 컴퓨터로 그려요. 수업에 쓰는 지리 웹앱을 직접 만들지요.'
-  },
-  {
-    label: '일상 · 취미',
-    cards: [
-      { icon: 'pin', text: '여행을 가면 지도와 일정부터 차곡차곡 정리합니다.', lie: false },
-      { icon: 'mountain', text: '주말마다 전국 100대 산을 빠짐없이 등반합니다.', lie: true },
-      { icon: 'note', text: '수업에 쓸 노래와 영상을 찾아 추천하길 좋아합니다.', lie: false }
-    ],
-    reveal: '산은 좋아해도 주말마다 100대 산을 오르지는 않아요.'
-  },
-  {
-    label: '교실 약속',
-    cards: [
-      { icon: 'mask', text: '실수는 아무도 모르게 끝까지 숨겨야 한다고 생각합니다.', lie: true },
-      { icon: 'check', text: '기준을 미리 설명하고 모두에게 똑같이 적용하겠습니다.', lie: false },
-      { icon: 'heart', text: '사람을 판단하기보다 문제를 함께 해결하겠습니다.', lie: false }
-    ],
-    reveal: '실수는 숨기지 않고 바로잡는 게 훨씬 중요합니다.'
-  }
-];
-</script>
+<script src="jinjinga-data.js"></script>
 <script>
 /* 진진가 게임 · 봉인 해제 확인 · 배경음악(외부 파일·광고 없음) */
 (function () {
@@ -500,7 +463,7 @@ const TEACHER_JINJINGA = [
     if (!e.dots) return;
     var html = '';
     for (var i = 0; i < TEACHER_JINJINGA.length; i++) {
-      var cls = 'jj-dot' + (i < jjState.round ? ' is-done' : i === jjState.round ? ' is-current' : '');
+      var cls = 'jj-dot' + ((i < jjState.round || jjState.done) ? ' is-done' : i === jjState.round ? ' is-current' : '');
       html += '<span class="' + cls + '"></span>';
     }
     e.dots.innerHTML = html;
@@ -591,7 +554,7 @@ const TEACHER_JINJINGA = [
         '<p>맞힌 개수보다, 서로 더 알고 싶어지는 마음이 중요해요.<br>오늘부터 한 해 동안 천천히 알아 가요.</p>' +
         '<div class="jj-summary-actions">' +
           '<button class="dt-btn dt-btn--primary" id="jjRestart" type="button">다시 하기</button>' +
-          '<a class="dt-btn dt-btn--neutral" href="./">OT 본편으로 돌아가기 →</a>' +
+          '<a class="dt-btn dt-btn--neutral" href="' + teacherHref('./') + '">OT 본편으로 돌아가기 →</a>' +
         '</div>' +
       '</div>';
     var restart = $('jjRestart');
@@ -612,6 +575,20 @@ const TEACHER_JINJINGA = [
   /* ---------- 오픈 시간 · 선생님 미리보기 ---------- */
   var OPEN_AT = Date.parse('2027-03-02T11:00:00+09:00');
   var TEACHER = new URLSearchParams(location.search).get('open') === 'teacher';
+  function teacherHref(href) {
+    if (!TEACHER) return href;
+    return href + (href.indexOf('?') === -1 ? '?' : '&') + 'open=teacher';
+  }
+  function applyTeacherLinks(root) {
+    if (!TEACHER) return;
+    var links = (root || document).querySelectorAll('a[href]');
+    Array.prototype.forEach.call(links, function (a) {
+      var h = a.getAttribute('href');
+      if (h === 'jinjinga.html' || h === './' || h === 'index.html' || h === './index.html') {
+        a.setAttribute('href', teacherHref(h));
+      }
+    });
+  }
   var lock = $('countdownLock'), app = $('app'), lockTimer = null, started = false;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -641,6 +618,7 @@ const TEACHER_JINJINGA = [
   if (TEACHER) {
     var note = $('teacherEditNote');
     if (note) note.hidden = false;
+    applyTeacherLinks();
   }
   if (TEACHER || Date.now() >= OPEN_AT) {
     showApp();
