@@ -515,6 +515,78 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #nowdata .rm-vid .rm-see{font-size:25px;font-weight:600;line-height:1.4;letter-spacing:-.025em;margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 #nowdata .rm-vid .btn{margin:auto 0 0;width:100%;min-height:60px;font-size:28px}
 </style>
+<style id="lab-tools">
+/* 2026-12-30 확장: 실험기(#lab)·간이 판서·수업 대본. 07·10차시에서 검증한 방식을 옮긴 이 저장소 자체 코드이며 저장·전송이 없다. */
+/* 실험기 */
+#lab>h2{font-size:46px;margin-top:4px}
+.lx{flex:1;min-height:0;display:grid;grid-template-columns:480px 1fr;gap:28px;margin-top:12px}
+.lx-l,.lx-o{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.lx-c{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:10px}
+.lx-c button{border:0;border-radius:14px;background:var(--tint);color:var(--ink);min-height:58px;padding:4px 6px;font-size:24px;font-weight:600;line-height:1.15;letter-spacing:-.03em}
+.lx-c button small{display:block;font-size:18px;font-weight:500}
+.lx-c button[aria-pressed=true]{background:var(--c);color:#fff}
+.lx-p{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between}
+.lx-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:24px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.lx-h b{font-family:var(--hd);font-weight:400;font-size:38px;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lx-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+.lx-r::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r::-moz-range-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r:focus-visible{outline:4px solid var(--stamp);outline-offset:-2px;border-radius:12px}
+.lx-t{display:flex;justify-content:space-between;padding:0 19px;margin-top:-1px;font-size:18px;font-weight:500;line-height:1.2}
+.lx-t span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.lx-n{display:grid}
+.lx-n div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 0;border-top:1.5px solid var(--line)}
+.lx-n dt{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.025em}
+.lx-n small{font-size:18px;font-weight:500;margin-left:6px}
+.lx-n dd{font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--c);text-align:right}
+.lx .lx-m,#read .lx-m{font-size:18px;font-weight:500;line-height:1.4;letter-spacing:-.025em;margin:0}
+.lx-o>svg,.lx-o>canvas{flex:1;width:100%;height:0;min-height:0;display:block}
+.lx-k{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:10px}
+.lx-k div{background:var(--tint);border-radius:14px;padding:9px 14px 11px;min-width:0}
+.lx-k b{display:block;font-size:23px;font-weight:600;line-height:1.25;letter-spacing:-.025em}
+.lx-k span{display:block;font-size:19px;font-weight:500;line-height:1.35;letter-spacing:-.025em}
+.lx-k div[data-lit].on{background:var(--c);color:#fff}
+#read .lx-c{gap:8px;margin-top:10px}#read .lx-c button{margin:0;padding:6px 2px;text-align:center;font-size:16px;letter-spacing:-.03em}
+#read .lx-p{margin:14px 0;gap:10px}
+#read .lx-h{font-size:18px;margin:0}#read .lx-h b{font-size:28px}
+#read .lx-r{touch-action:pan-y}
+#read .lx-t{font-size:15px}#read .lx-n dt{font-size:17px}#read .lx-n small{font-size:15px}#read .lx-n dd{font-size:18px}#read .lx-m{font-size:16px}
+#read .lx-k{gap:8px;margin:12px 0;grid-template-columns:repeat(2,1fr)}#read .lx-k b{font-size:18px}#read .lx-k span{font-size:16px}
+/* 간이 판서: 그림판은 무대 안에 있어 전체 화면·창 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;inset:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking[data-tool=laser] #stage{cursor:none}
+/* 펜을 켜도 글 칸·대본·설명은 위아래로 밀어 읽는다 */
+.inking :is(#read,#script,#hgnote){touch-action:pan-y}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.7;margin-left:4px}
+#penbar p{min-width:0;overflow:hidden;font-size:calc(17px*var(--dk));font-weight:500;line-height:1.25}
+@media (max-width:1000px){#penbar p{display:none}}
+#penbar button[aria-pressed=true],#penbtn[aria-pressed=true],#scbtn[aria-expanded=true]{background:var(--c)!important;color:#fff!important}
+.inking:not(.tall) #seam{display:none}
+#scbtn,#penbtn{padding:0 calc(14px*var(--dk));white-space:nowrap}
+.tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
+.tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
+.tall.inking #read{padding-bottom:80px}
+/* 수업 대본 서랍 */
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c)}
+#script button{width:48px;height:48px;border:0;border-radius:12px;background:var(--tint);color:var(--c);font-size:22px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;margin:2px 0 6px}
+#script dt{font-size:18px;font-weight:600;color:var(--c);margin-top:16px}
+#script dd{font-size:23px;font-weight:500;line-height:1.55;letter-spacing:-.015em}
+.sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
+.tall #script dd{font-size:18px}
+/* 세로 화면에서 펜이 켜져 있으면 대본·설명을 펜 막대(아래 112~168px) 위로 띄우고, 위쪽 그림은 가리지 않는다 */
+.tall.inking :is(#script,#hgnote){bottom:176px;max-height:calc(100vh - 176px - 51.25vw);box-shadow:0 8px 0 #fff,0 -10px 34px rgba(20,30,60,.18)}
+.tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="um" viewBox="0 0 160 170"><path d="M8 84a72 72 0 0 1 144 0q-18-16-36 0-18-16-36 0-18-16-36 0-18-16-36 0z" fill="#ff8f6b" stroke="#04281e" stroke-width="6" stroke-linejoin="round"/><path d="M80 12v-8M80 80v64q0 18 18 18t18-16" fill="none" stroke="#04281e" stroke-width="8" stroke-linecap="round"/></symbol><symbol id="palm" viewBox="0 0 160 240"><path d="M74 240q10-90 2-160" fill="none" stroke="#8a5a2c" stroke-width="16"/><g fill="#2f9b63" stroke="#04281e" stroke-width="4" stroke-linejoin="round"><path d="M76 80Q30 40 4 86q34-14 72-6zM76 80Q120 36 156 80q-40-10-80 0zM76 80Q50 20 14 26q30 14 62 54zM76 80Q104 18 142 24q-36 18-66 56zM76 80Q40 90 30 134q18-30 46-54zM76 80Q116 90 128 132q-20-28-52-52z"/></g></symbol><symbol id="stilt" viewBox="0 0 300 200"><path d="M0 176q75-12 150 0t150 0v24H0z" fill="#6fae6a"/><path d="M80 116v66M130 116v66M180 116v66M226 116v66" stroke="#8a5a2c" stroke-width="10"/><path d="M66 84h174v38H66z" fill="#e9c98f" stroke="#04281e" stroke-width="5"/><path d="M36 90L153 6l117 84z" fill="#a8702f" stroke="#04281e" stroke-width="5" stroke-linejoin="round"/><path d="M84 72l69-50 69 50" fill="none" stroke="#7b4d1c" stroke-width="5"/><path d="M134 122V96h38v26" fill="#04281e"/><path d="M240 122l30 60M228 142h26M238 160h26" stroke="#8a5a2c" stroke-width="6"/></symbol><symbol id="rice" viewBox="0 0 300 200"><rect width="300" height="200" fill="#bfe3f3"/><path d="M0 70q80-40 150-10t150-14v154H0z" fill="#4f9b63"/><path d="M0 100h300v100H0z" fill="#8fc7dc"/><path d="M0 130h300M0 164h300" stroke="#7b5a2c" stroke-width="7"/><path d="M20 126v-20M20 126l-9-15M20 126l9-15M52 126v-20M52 126l-9-15M52 126l9-15M84 126v-20M84 126l-9-15M84 126l9-15M116 126v-20M116 126l-9-15M116 126l9-15M148 126v-20M148 126l-9-15M148 126l9-15M180 126v-20M180 126l-9-15M180 126l9-15M212 126v-20M212 126l-9-15M212 126l9-15M244 126v-20M244 126l-9-15M244 126l9-15M276 126v-20M276 126l-9-15M276 126l9-15M20 160v-20M20 160l-9-15M20 160l9-15M52 160v-20M52 160l-9-15M52 160l9-15M84 160v-20M84 160l-9-15M84 160l9-15M116 160v-20M116 160l-9-15M116 160l9-15M148 160v-20M148 160l-9-15M148 160l9-15M180 160v-20M180 160l-9-15M180 160l9-15M212 160v-20M212 160l-9-15M212 160l9-15M244 160v-20M244 160l-9-15M244 160l9-15M276 160v-20M276 160l-9-15M276 160l9-15M20 196v-20M20 196l-9-15M20 196l9-15M52 196v-20M52 196l-9-15M52 196l9-15M84 196v-20M84 196l-9-15M84 196l9-15M116 196v-20M116 196l-9-15M116 196l9-15M148 196v-20M148 196l-9-15M148 196l9-15M180 196v-20M180 196l-9-15M180 196l9-15M212 196v-20M212 196l-9-15M212 196l9-15M244 196v-20M244 196l-9-15M244 196l9-15M276 196v-20M276 196l-9-15M276 196l9-15" stroke="#1f7a3d" stroke-width="5" stroke-linecap="round"/></symbol><symbol id="sav" viewBox="0 0 300 200"><rect width="300" height="200" fill="#ffe1a3"/><circle cx="226" cy="58" r="30" fill="#ff8f6b"/><path d="M0 140h300v60H0z" fill="#d9a441"/><path d="M76 142V84" stroke="#7b4d1c" stroke-width="10"/><path d="M14 84q20-36 62-32t64 32z" fill="#5f8f3c" stroke="#04281e" stroke-width="4"/><g stroke="#04281e" stroke-width="5" stroke-linejoin="round"><path d="M150 164v-34h96l26 20v14z" fill="#0b7350"/><path d="M160 130v-20h70v20" fill="none"/><circle cx="176" cy="168" r="14" fill="#fff"/><circle cx="246" cy="168" r="14" fill="#fff"/></g></symbol></defs></svg>
@@ -573,6 +645,29 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <div class="top"><span class="badge">STEP 5 · 생활 달력</span><span data-more class="chip" data-r>집 · 농사 · 이동</span></div>
 <h2 data-r="h">비의 때가 생활 달력에 어떻게 적힐까요?</h2><table><tr><th data-r style="width:170px"></th><th data-r>🌧️ 우기</th><th data-r>☀️ 건기</th></tr><tr><td data-r>🏠 집</td><td data-r>빗물과 습기를 막아요</td><td data-r>지붕을 손보기 좋아요</td></tr><tr class="st" data-s="1"><td data-r>🌾 농사</td><td data-r>빗물로 작물을 길러요</td><td data-r>모아 둔 물이나 관개를 써요</td></tr><tr class="st" data-s="2"><td data-r>🚙 이동</td><td data-r>길이 잠길 때를 살펴요</td><td data-r>먼 길을 나서기 좋아요</td></tr></table><p class="note" data-r style="margin-top:12px">일부 지역에서 볼 수 있는 예예요. 모든 열대가 똑같지는 않아요.</p><p class="key st" data-s="3" data-r style="font-size:38px;">강수 시기와 강수량이 생활 달력에 큰 영향을 준다</p>
 </section>
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험 · 비의 때 실험기">
+<div class="top"><span class="badge">실험 · 비의 때 실험기</span><span class="chip" data-r>(모형 · 실제 관측값 아님) 기온은 늘 높다고 보고 비만 바꿔요</span></div>
+<h2 data-r="h">비의 때를 바꾸면 무엇이 달라질까요?</h2>
+<div class="lx">
+<div class="lx-l">
+<div class="lx-c" role="group" aria-label="비가 오는 모습 고르기"><button type="button" data-set='{"d":0,"p":2400}'>늘 고르게</button><button type="button" data-set='{"d":3,"p":2600}'>짧은 건기</button><button type="button" data-set='{"d":6,"p":1200}'>긴 건기</button></div>
+<div class="lx-p" data-tall>
+<div><p class="lx-h"><span>비가 적은 때의 길이</span><b data-v="d">0개월</b></p>
+<input class="lx-r" data-k="d" type="range" min="0" max="6" step="1" value="0" aria-label="비가 적은 때의 길이">
+<div class="lx-t" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div></div>
+<div><p class="lx-h"><span>한 해에 오는 비</span><b data-v="p">2,400mm</b></p>
+<input class="lx-r" data-k="p" type="range" min="1200" max="3000" step="100" value="2400" aria-label="한 해에 오는 비의 양"></div>
+<dl class="lx-n"><div><dt>가장 비가 적은 달</dt><dd data-v="low">200mm</dd></div><div><dt>가까운 기후</dt><dd data-v="type">열대 우림 기후</dd></div></dl>
+<p class="lx-m">모형에서는 기온이 늘 높다고 보고 비만 바꿔요.</p>
+</div>
+</div>
+<div class="lx-o"><svg id="labpic" viewBox="0 0 640 310" role="img"><rect width="640" height="310" rx="18" style="fill:var(--tint)"/><g stroke="#fff" stroke-width="2"><path d="M74 24H624M74 104H624M74 184H624"/></g><g class="t" font-size="18" text-anchor="end"><text x="66" y="30">600</text><text x="66" y="110">400</text><text x="66" y="190">200</text><text x="66" y="270">0mm</text></g><g data-bars fill="#2f7fb8"></g><path d="M74 264H624" stroke="#26313c" stroke-width="3"/><path d="M74 240H624" style="stroke:var(--stamp)" stroke-width="3" stroke-dasharray="9 7"/><text x="620" y="16" font-size="18" text-anchor="end" style="fill:var(--stamp)">점선 60mm</text><g data-names font-size="18" text-anchor="middle"></g></svg>
+<div class="lx-k" data-tall><div data-lit="wet"><b data-v="wet">비가 많은 달 12개월</b><span>빗물로 작물을 길러요</span></div><div data-lit="dry"><b data-v="dry">비가 적은 달 0개월</b><span data-v="use">비가 적은 때가 따로 없어요</span></div></div></div>
+</div>
+<p class="key st" data-s="1" data-r style="font-size:32px;padding:9px 24px 11px">한 해에 오는 비가 같아도, 비의 때가 바뀌면 생활 달력이 바뀌어요</p>
+<p data-more data-r>열두 달의 비를 더하면 언제나 ‘한 해에 오는 비’와 같습니다. 비가 적은 때는 북반구 기준으로 1월 앞뒤에 놓았습니다. 아래 두 칸은 한 달 60mm를 기준으로 비가 많은 달과 적은 달을 셉니다.</p>
+<p data-more data-r>기후 이름은 쾨펜의 기준을 따랐습니다. 가장 비가 적은 달이 60mm 이상이면 열대 우림 기후, 60mm보다 적으면 한 해 강수량에 따라 열대 몬순 기후나 사바나 기후로 나눕니다(경계는 100 - 연 강수량 ÷ 25). 실제 지역의 비는 해마다 다르고, 생활 모습도 비만으로 정해지지 않습니다.</p>
+</section>
 <section class="slide" id="nowdata" data-steps="0" data-act="1" aria-label="최신 자료 · 2026년 12월">
 <div class="top"><span class="badge">최신 자료 · 2026년 12월</span></div>
 <h2 data-r="h">‘비의 때’가 흔들리면 어떤 일이 생길까요?</h2>
@@ -621,12 +716,15 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <h2 data-r="h">열대의 숲은 누구를 위해 자리를 내어줄까요?</h2><div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><path d="M142 160h16v42h-16z" fill="#8a5a2c" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 88q30 0 34 26 20 8 14 30-6 20-30 18h-36q-24 2-30-18-6-22 14-30 4-26 34-26z" fill="#3f9a58" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></g></svg><div><span data-r>최유리</span><strong data-r>숲</strong><a class="btn" style="margin-top:20px" href="https://www.youtube.com/watch?v=7ihLv8_Vd-4" target="_blank" rel="noopener noreferrer">유튜브에서 듣기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a><p data-more data-r style="margin-top:14px;font-size:28px;font-weight:700;letter-spacing:-.02em">누군가를 위해 숲이 되어 주고 싶은 마음을 노래해요.</p></div></div>
 <div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 12차시 온대 기후, 같은 온대 다른 생활</small> <b>우리 여름은 장마철인데,<br>지중해의 여름은 왜 바짝 마를까?</b></p></div>
 </section>
+<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button><p>단추와 슬라이더는<br>그대로 눌러요</p></div>
+<div id="nav"><output id="num">1 / 20</output><button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
 <aside id="hgnote" aria-label="설명" hidden></aside>
+<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 전자칠판에 띄우면 학생에게도 보이니 정답은 적지 않았어요.</p></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <script>
@@ -751,6 +849,117 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
  addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+</script>
+<script>
+'use strict';
+/* 2026-12-30 확장. 앞 스크립트의 slides·cur·LESSON을 그대로 쓰며, 값과 필기는 화면 메모리에만 있다(저장·전송 없음). */
+(()=>{
+/* 비의 때 실험기: 한 해 강수량(p)을 열두 달에 나눈다. 비가 적은 때(d개월)는 1월 앞뒤에 놓는다 */
+const DRY=[0,1,11,2,10,3];
+function rain(d,p){const off=DRY.slice(0,d),w=[...Array(12)].map((_,m)=>off.includes(m)?.2-.02*d:1+.06*d*Math.cos(Math.PI*(m-7)/6)),sum=w.reduce((a,b)=>a+b);return w.map(x=>x/sum*p)}
+const NS='http://www.w3.org/2000/svg',mk=(p,n,a)=>{const e=document.createElementNS(NS,n);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));p.append(e);return e};
+const bars=[...Array(12)].map((_,m)=>mk($('#labpic [data-bars]'),'rect',{x:81+m*45.8,width:32}));
+const names=[...Array(12)].map((_,m)=>{const t=mk($('#labpic [data-names]'),'text',{x:97+m*45.8,y:290,class:'t'});t.textContent=m+1+(m?'':'월');return t});
+const LAB={start:{d:0,p:2400},pic:'열두 달 강수량 막대그래프 모형.',draw({d,p}){const r=rain(d,p),low=Math.min(...r),dry=r.filter(x=>x<60).length;
+ r.forEach((x,m)=>{bars[m].setAttribute('height',(x*.4).toFixed(1));bars[m].setAttribute('y',(264-x*.4).toFixed(1));bars[m].setAttribute('fill',x<60?'#c98a2b':'#2f7fb8')});
+ const type=low>=60?'열대 우림 기후':low>=100-p/25?'열대 몬순 기후':'사바나 기후',mm=Math.round(low);
+ return{text:{d:d+'개월',p:p.toLocaleString('ko-KR')+'mm',low:mm+'mm',type,wet:`비가 많은 달 ${12-dry}개월`,dry:`비가 적은 달 ${dry}개월`,use:dry?'모아 둔 물이나 관개를 써요':'비가 적은 때가 따로 없어요'},lit:{wet:true,dry:dry>0},
+  say:`가장 비가 적은 달 ${mm}밀리미터, 비가 적은 달 ${dry}개월, ${type}에 가까움`}}};
+
+/* 수업 대본: 장마다 [질문, 비유, 넘어가기] */
+const SAY={
+cover:['열대라고 하면 어떤 장면이 떠올라요? 한 단어로 말해 봐요.','매일 점심을 먹는 건 같아도 메뉴는 날마다 다르잖아요. 열대도 늘 더운 건 같은데 다른 게 하나 있어요.','그 하나가 뭔지 찾는 게 오늘 할 일이에요.'],
+goal:['비가 많이 오는 달과 적게 오는 달, 우리나라는 언제예요?','용돈을 매주 나눠 받는 집과 한 번에 몰아 받는 집은 쓰는 방법이 다르죠. 비도 그래요.','먼저 여행 가방부터 싸 볼게요.'],
+vote:['우산, 넣을래요 뺄래요? 손 들어 볼게요.','친구 말만 듣고 숙제를 했는데 알고 보니 다른 반 숙제였던 것과 비슷해요. 들은 말이 내가 가는 때와 안 맞을 수 있죠.','여행자는 왜 한 번도 못 펼쳤을까요? 날씨 앱을 열어 볼게요.'],
+meme:['열두 칸 가운데 비 표시는 몇 칸일까요? 누르기 전에 맞혀 봐요.','우산한테도 방학이 있는 셈이에요. 대신 개학하면 정신없이 바빠요.','이번에는 그래프로 두 도시를 견줘 볼게요.'],
+two:['두 도시의 빨간 선을 먼저 봐요. 뭐가 같아요?','한 사람은 물을 조금씩 자주 마시고, 한 사람은 몰아서 벌컥벌컥 마셔요. 언제 마시느냐가 다르죠.','몰아서 오는 쪽 그래프를 더 크게 볼게요.'],
+find:['막대가 가장 높은 달을 손가락으로 짚어 봐요. 가장 낮은 달은요?','놀이공원에도 붐비는 때와 한가한 때가 있잖아요. 비에도 그런 때가 있어요.','이름을 붙였으니 처음에 떠올린 장면을 다시 꺼내 볼게요.'],
+myth:['이 말, 맞으면 동그라미, 틀리면 엑스. 하나 둘 셋!','“한국 사람은 다 매운 걸 잘 먹는다”는 말이랑 비슷해요. 그런 사람도 있지만 다 그렇지는 않죠.','정말 모습이 다른지 사진으로 확인해 볼게요.'],
+realphoto:['두 사진 모두 늘 더운 곳이에요. 그런데 뭐가 다르게 보여요?','썰물 때만 본 사람은 바닷가 말뚝이 왜 그렇게 긴지 모르죠. 오른쪽 집도 1월 모습만 보면 안 돼요.','집만 그럴까요? 농사와 여행에서도 비의 흔적을 찾아볼게요.'],
+life:['세 장면 가운데 비를 막는 건 뭐고, 비를 써먹는 건 뭘까요?','비 오는 날 누구는 우산을 쓰고, 누구는 화분을 밖에 내놓잖아요.','세 장면을 달력 한 장에 모아 볼게요.'],
+cal:['내가 이 마을 이장님이라면 지붕은 언제 고칠래요?','시험 기간과 방학에 하는 일이 다르듯이, 마을 달력도 비의 때에 맞춰 짜여 있어요.','그럼 비의 때를 우리 손으로 바꿔 볼까요?'],
+lab:['비가 적은 때를 한 달씩 늘려 볼게요. 남은 달의 막대는 어떻게 될까요?','한 해 비를 물통 하나라고 생각해 봐요. 매달 똑같이 따를 수도 있고, 몇 달에 몰아서 쏟을 수도 있어요.','우리는 슬라이더로 바꿨지만 진짜 지구에서도 비의 때가 흔들려요. 최근 소식을 볼게요.'],
+nowdata:['우기에 맞춰 씨를 뿌렸는데 비가 안 오면 어떻게 될까요?','버스 시간표를 믿고 나갔는데 버스가 안 오는 거예요. 그날 계획이 다 틀어지죠.','비의 때가 이렇게 중요하면, 우기가 있는 곳은 다 똑같이 살까요?'],
+but:['비가 많이 오는 때가 있으면 무조건 벼를 심을까요?','부엌에 냄비가 있다고 누구나 라면을 끓이지는 않죠. 재료도 있어야 하고 입맛도 달라요.','이제 여러분이 여행 카드를 만들어 볼 차례예요.'],
+act:['내가 받은 그래프라면 몇 월에 가고 싶어요?','친구에게 놀이공원에 언제 가면 좋은지 알려 주는 것과 같아요. 까닭까지 말해 줘야 믿죠.','그래프 받았죠? 타이머 켤게요. 첫 4분은 읽기만 해요.'],
+timer:['그 달을 고른 까닭이 그래프 어디에 있어요?','여행사 직원이라고 생각해 봐요. 손님이 “왜요?” 하고 물으면 그래프를 짚어 줘야 해요.','시간 다 됐어요. 처음에 했던 우산 질문으로 돌아가 볼게요.'],
+revote:['아까랑 답이 바뀐 사람 있어요? 뭐 때문에 바뀌었어요?','아침마다 날씨 앱을 보고 옷을 고르잖아요. 고르기 전에 먼저 볼 게 있는 거죠.','그 먼저 볼 것을 낱말로 채워 볼게요.'],
+memo:['빈칸에 들어갈 말, 짝에게 먼저 말해 볼까요?','물을 조금씩 마시는 사람과 몰아 마시는 사람을 떠올려 봐요. 둘은 뭐가 달랐죠?','말로 채웠으니 문제로 확인할게요.'],
+quiz:['보기를 읽기 전에 그래프부터 봐요. 막대가 몰린 달이 보여요?','헷갈리면 보기마다 그래프에서 증거를 찾아봐요. 증거가 없는 보기는 지워요.','정답은 까닭을 들은 다음에 열게요. 그러고 나서 세 줄로 묶어 볼게요.'],
+board:['처음에 떠올린 열대와 지금 떠오르는 열대, 뭐가 달라졌어요?','사진첩에 한 장만 있던 열대 사진이 여러 장으로 늘어난 셈이에요.','다 적은 사람은 연필 내려놓고 노래 들을게요.'],
+song:['숲이 사람이라면 누구에게 자리를 내줬을까요?','큰 나무 그늘에 새도 쉬고 사람도 쉬잖아요. 열대의 숲에도 아주 많은 생물이 기대어 살아요.','다음 시간에는 우리가 사는 온대로 와요. 우리 여름은 장마철인데 지중해의 여름은 왜 바짝 마를까요?']};
+
+/* 실험기 공통: 값 하나(V)를 무대와 세로 화면의 슬라이더·숫자·단추·칸에 함께 보여 준다 */
+const V={};
+function setLab(p){Object.assign(V,p);if(LAB.keep)LAB.keep(V,p);const {text,lit={},say}=LAB.draw(V);
+ Object.entries(text).forEach(([k,t])=>$$(`[data-v="${k}"]`).forEach(e=>e.textContent=t));
+ Object.entries(lit).forEach(([k,o])=>$$(`[data-lit="${k}"]`).forEach(e=>e.classList.toggle('on',o)));
+ $$('.lx-r').forEach(e=>{e.value=V[e.dataset.k];e.setAttribute('aria-valuetext',text[e.dataset.k]+'. '+say)});
+ $('#labpic').setAttribute('aria-label',LAB.pic+' '+say);
+ $$('[data-set]').forEach(b=>{const s=JSON.parse(b.dataset.set);b.setAttribute('aria-pressed',Object.keys(s).every(k=>s[k]===V[k]))})}
+$$('#lab [data-set]').forEach(b=>b.onclick=()=>setLab(JSON.parse(b.dataset.set)));
+const isBar=e=>e.target instanceof Element&&e.target.matches('.lx-r');
+document.addEventListener('input',e=>{if(isBar(e))setLab({[e.target.dataset.k]:+e.target.value})});
+/* 슬라이더에 초점이 있으면 방향키는 값을 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(isBar(e)&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;
+document.addEventListener('pointerdown',e=>{held=isBar(e)?e.target:null});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+/* 세로 화면: 큰 글자 칸의 제목 바로 아래에 단추 한 줄과 같은 슬라이더·숫자를 놓는다 */
+const plain=mirror;
+mirror=()=>{const box=$('#read'),top=box.scrollTop,same=box.dataset.at==cur;plain();
+ if(!root.classList.contains('tall')||slides[cur].id!=='lab')return;
+ const row=document.createElement('div'),chips=$$('#lab [data-set]');row.className='lx-c';row.style.cssText=$('#lab .lx-c').style.cssText;
+ [...box.querySelectorAll('button')].forEach((b,i)=>{b.dataset.set=chips[i].dataset.set;row.append(b)});
+ const more=$$('#lab [data-tall]').map(e=>e.cloneNode(true));more.forEach(e=>e.querySelectorAll('input').forEach(i=>i.tabIndex=-1));
+ box.querySelector('strong').after(row,...more);setLab({});if(same)box.scrollTop=top};
+
+/* 간이 판서: 단추·링크·슬라이더 같은 조작 칸(UI_SEL)에서 시작한 누름은 그대로 넘기고, 무대의 빈 곳에서만 그린다 */
+const UI_SEL='button,a,input,select,textarea,label,[role=slider],#dock,#penbar,#script,#hgnote,#read';
+const stage=$('#stage'),ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
+const blankAt=e=>tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest(UI_SEL);
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);$$('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ if(tool||was)$('#live').textContent=tool?NAME[tool]+' 켬':NAME[was]+' 끔'}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+stage.addEventListener('pointerdown',e=>{if(!blankAt(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ e.preventDefault();stage.setPointerCapture(e.pointerId);const {x,y,k}=spot(e),dark=slides[cur].classList.contains('dark'),big=Math.max(1,.6/k);
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[{x,y}]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>beam.hidden=true);
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(isBar(e)||blankAt(e))e.stopPropagation()},{passive:true});
+/* 빠르게 그은 손짓이 '화면 밀기'로 남으면 곧바로 누른 단추가 무시되므로, 그릴 때는 밀기를 시작하지 않는다 */
+stage.addEventListener('touchstart',e=>{if(blankAt(e))e.preventDefault()},{passive:false});
+$('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* 수업 대본 서랍: 기본은 닫힘, 설명 창과 함께 열리지 않는다 */
+const box=$('#script'),sb=$('#scbody');
+function say(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){say();box.scrollTop=0;$('#hgnote').hidden=true;$('#hginfo').setAttribute('aria-expanded',false)}}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* 장이 바뀌면 그 장의 필기와 대본으로 바꾸고, 실험기는 처음 값으로 돌린다 */
+const reset=LESSON.reset;LESSON.reset=()=>{if(reset)reset();setLab({...LAB.start})};
+let shown=-1;LESSON.draw=()=>{if(shown===cur)return;shown=cur;line=null;beam.hidden=true;redraw();if(!box.hidden){say();box.scrollTop=0}};
+/* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape'){if(!box.hidden)drawer(false);else if($('#hgnote').hidden&&tool)pick(tool);return}
+ const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
+setLab({...LAB.start});if(root.classList.contains('tall'))mirror();
+})();
 </script>
 </body>
 </html>
