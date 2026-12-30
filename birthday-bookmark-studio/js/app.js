@@ -19,7 +19,7 @@
     handed: '',           // 마지막으로 담거나 저장·인쇄한 '날짜|이름'
     dirty: false,         // 파일로 저장하지 않은 목록이 있는가
     photos: {},           // 내 사진. 메모리에만 있다.
-    print: { mode: 'duplex-long', count: 9, marks: true, dx: 0, dy: 0 },
+    print: { mode: 'duplex-long', count: 9, marks: true, wide: false, dx: 0, dy: 0 },
     base: '',
     busy: false,
     urls: []
@@ -77,6 +77,7 @@
       if (P.MODES[p.mode]) S.print.mode = p.mode;
       if ([1, 2, 3, 4, 6, 8, 9].indexOf(p.count) >= 0) S.print.count = p.count;
       if (typeof p.marks === 'boolean') S.print.marks = p.marks;
+      if (typeof p.wide === 'boolean') S.print.wide = p.wide;
       ['dx', 'dy'].forEach(function (k) { if (typeof p[k] === 'number' && Math.abs(p[k]) <= 5) S.print[k] = p[k]; });
       S.base = M.publicBase(x.base);
     } catch (e) { /* 읽을 수 없으면 기본값 */ }
@@ -450,12 +451,12 @@
   // ---------------------------------------------------------------- 인쇄·PDF
   function cards() { return S.queue.length ? S.queue.map(function (q) { return q.recipe; }) : [Object.assign({}, S.recipe)]; }
   function pagesFor(list) {
-    return P.layout(list, { mode: S.print.mode, count: S.print.count, marks: S.print.marks, dx: S.print.dx, dy: S.print.dy });
+    return P.layout(list, { mode: S.print.mode, count: S.print.count, marks: S.print.marks, wide: S.print.wide, dx: S.print.dx, dy: S.print.dy });
   }
 
   function syncPlan() {
     var list = cards(), sizes = list.map(function (r) { return r.size; });
-    var max = Math.max.apply(null, sizes.map(function (s) { return P.maxPerPage(s, S.print.mode); }));
+    var max = Math.max.apply(null, sizes.map(function (s) { return P.maxPerPage(s, S.print.mode, S.print.wide); }));
     fill($('printCount'), [1, 2, 3, 4, 6, 8, 9].filter(function (n) { return n <= max; }).map(function (n) {
       return el('option', { value: n, text: n + (S.print.mode === 'fold' ? '쌍' : '개') + (n === max ? ' (가득)' : '') });
     }));
@@ -463,12 +464,13 @@
     if ($('printCount').selectedIndex < 0) $('printCount').selectedIndex = $('printCount').options.length - 1;
     $('printMode').value = S.print.mode;
     $('printMarks').checked = S.print.marks;
+    $('printWide').checked = S.print.wide;
     $('offX').value = S.print.dx; $('offY').value = S.print.dy;
     var pages = pagesFor(list), duplex = S.print.mode.indexOf('duplex') === 0;
     var sheets = duplex ? pages.length / 2 : pages.length;
     var mixed = sizes.indexOf('pocket') >= 0 && sizes.indexOf('bookmark') >= 0;
     $('printPlan').textContent = '책갈피 ' + list.length + '장 → A4 ' + sheets + '장, ' + P.MODES[S.print.mode] +
-      (mixed ? '. 크기가 다른 책갈피는 종이를 나누어 찍습니다.' : '.');
+      (S.print.wide ? ', 간격 ' + P.WIDE.gap + ' mm' : '') + (mixed ? '. 크기가 다른 책갈피는 종이를 나누어 찍습니다.' : '.');
   }
 
   function clearSheet() {
@@ -492,7 +494,7 @@
         out[idx] = {};
         return Object.keys(need[idx] || {}).reduce(function (chain, side) {
           return chain.then(function () {
-            var cv = R.render(job, side, { bleed: P.BLEED, white: true });
+            var cv = R.render(job, side, { bleed: pages[0].bleed, white: true });
             if (cv.dropped.length) notes['일부 뒷면은 자리가 모자라 기록 한두 줄을 뺐습니다.'] = true;
             return toBlob(cv, 'image/jpeg', 0.94).then(function (b) { out[idx][side] = { blob: b, w: cv.width, h: cv.height }; cv.width = cv.height = 0; });
           });
@@ -758,6 +760,7 @@
     on('printMode', 'change', function () { S.print.mode = this.value; printOpt(); });
     on('printCount', 'change', function () { S.print.count = +this.value; printOpt(); });
     on('printMarks', 'change', function () { S.print.marks = this.checked; printOpt(); });
+    on('printWide', 'change', function () { S.print.wide = this.checked; printOpt(); });
     [['offX', 'dx'], ['offY', 'dy']].forEach(function (x) {
       on(x[0], 'change', function () { S.print[x[1]] = Math.max(-5, Math.min(5, parseFloat(this.value) || 0)); printOpt(); });
     });
