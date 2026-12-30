@@ -520,6 +520,80 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #nowdata .rm-vid .rm-see{font-size:25px;font-weight:600;line-height:1.4;letter-spacing:-.025em;margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 #nowdata .rm-vid .btn{margin:auto 0 0;width:100%;min-height:60px;font-size:28px}
 </style>
+<style id="hj-tools">
+/* 2026-12-30: 실험 모형(#lab)·간이 판서·수업 대본. wc-07·wc-10에서 검증한 이 저장소의 코드를 그대로 이어 쓰며, 저장·전송이 없다. */
+#lab>h2{font-size:46px;margin-top:4px}
+#lab .chip{opacity:1;font-weight:600}
+#lab .lx{flex:1;min-height:0;display:grid;grid-template-columns:440px 1fr;gap:28px;margin-top:12px}
+.lx-l,.lx-f{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;min-height:0}
+.lx-c{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.lx-c button,.lx-g button{border:0;border-radius:14px;background:var(--tint);color:var(--ink);min-height:62px;padding:4px 6px;font-size:23px;font-weight:600;line-height:1.2;letter-spacing:-.04em}
+.lx-c button small{display:block;font-size:19px;font-weight:500}
+.lx-g{display:grid;gap:8px}
+.lx-g button{display:flex;align-items:center;gap:12px;min-height:54px;padding:4px 16px;font-size:25px;text-align:left}
+.lx-g button::after{content:"꺼짐";margin-left:auto;font-size:20px;font-weight:500}
+.lx-g button[aria-pressed=true]::after{content:"켜짐"}
+.lx-c button[aria-pressed=true],.lx-g button[aria-pressed=true]{background:var(--c);color:#fff}
+.lx-p{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-evenly}
+.lx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:25px;font-weight:600;line-height:1;letter-spacing:-.03em}
+.lx-h b{font-family:var(--hd);font-weight:400;font-size:36px;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lx-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;background:none;cursor:pointer;touch-action:none}
+.lx-r::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r::-moz-range-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r:focus-visible{outline:4px solid var(--stamp);outline-offset:-2px;border-radius:12px}
+.lx-p.many{gap:0}.lx-p.many .lx-h{font-size:23px}.lx-p.many .lx-h b{font-size:30px}.lx-p.many .lx-r{height:36px}
+#lab .lx-m,#read .lx-m{font-size:18px;font-weight:500;line-height:1.4;letter-spacing:-.02em;margin:0}
+.lx-n{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lx-n div{background:var(--tint);border-radius:14px;padding:9px 14px 10px;min-width:0}
+.lx-n dt{font-size:20px;font-weight:500;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
+.lx-n dd{font-family:var(--hd);font-size:32px;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--c);white-space:nowrap}
+.lx-f>svg{flex:1;width:100%;min-height:0;display:block}
+.lx-f>svg text{font-weight:600;fill:var(--ink)}
+#labfig .c{fill:var(--c)}#labfig .a{fill:var(--stamp)}#labfig .d{fill:#eb6834}#labfig .e{fill:#1baf7a}#labfig .lt{fill:#fff}#labfig .off{fill:#fff;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}#labfig .halo text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}#labfig .y{fill:var(--thread)}#labfig .b{fill:var(--sky)}#labfig .g{fill:var(--tint)}#labfig .n{fill:var(--line)}#labfig .w{fill:#fff}
+#labfig :is(.cs,.as,.is,.ns,.ws){fill:none;stroke-linecap:round;stroke-linejoin:round}#labfig .cs{stroke:var(--c)}#labfig .as{stroke:var(--stamp)}#labfig .is{stroke:var(--ink)}#labfig .ns{stroke:var(--line)}#labfig .ws{stroke:#fff}
+#lab>.key{font-size:32px;padding:9px 24px 11px}
+.tall #lab>:is(h2,.key){position:absolute;opacity:0;pointer-events:none}
+.tall #lab .lx{grid-template-columns:1fr}.tall #lab :is(.lx-l,.lx-n){display:none}
+#read .lx-c{gap:8px;margin:4px 0}#read .lx-c button{margin:0;padding:6px 2px;text-align:center;font-size:16px;letter-spacing:-.04em}
+#read .lx-c small{font-size:14px}
+#read .lx-g{margin:10px 0}#read .lx-g button{display:flex;margin:0;padding:6px 14px;font-size:17px}#read .lx-g button::after{font-size:15px}
+#read .lx-p{margin:8px 0;gap:2px}#read .lx-r{touch-action:pan-y}
+#read .lx-h{font-size:17px;margin:4px 0 0}#read .lx-h b{font-size:26px}#read .lx-r{height:40px}
+#read .lx-n{gap:8px;margin:10px 0}#read .lx-n div{padding:8px 8px 9px}#read .lx-n dt{font-size:14px;white-space:normal}#read .lx-n dd{font-size:20px;letter-spacing:-.03em}
+#read .lx-m{font-size:16px}
+/* 간이 판서: 그림판은 무대 안에 있어 전체 화면·창 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;inset:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking #read{touch-action:pan-y}
+.inking[data-tool=laser] #stage{cursor:none}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.7;margin-left:4px}
+#penbar p{min-width:0;overflow:hidden;font-size:calc(17px*var(--dk));font-weight:500;line-height:1.25}
+@media (max-width:1000px){#penbar p{display:none}}
+#penbar button[aria-pressed=true],#penbtn[aria-pressed=true],#scbtn[aria-expanded=true]{background:var(--c)!important;color:#fff!important}
+.inking:not(.tall) #seam{display:none}
+#scbtn,#penbtn{padding:0 calc(14px*var(--dk));white-space:nowrap}
+.tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
+.tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
+.tall.inking #read{padding-bottom:80px}
+.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 176px - 51.25vw))}
+.tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
+/* 수업 대본 서랍 */
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c)}
+#script button{width:48px;height:48px;border:0;border-radius:12px;background:var(--tint);color:var(--c);font-size:22px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;margin:2px 0 6px}
+#script dt{font-size:18px;font-weight:600;color:var(--c);margin-top:16px}
+#script dd{font-size:23px;font-weight:500;line-height:1.55;letter-spacing:-.015em}
+.sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
+.tall #script dd{font-size:18px}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -579,6 +653,35 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <h2 data-r="h">개발 뒤에 무엇이 달라졌을까요?</h2>
 <div class="g c3 grow"><div class="" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 산 두 개와 굽이치는 하천" data-r data-rt="그림: [가상 도식] 산 두 개와 굽이치는 하천"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#dff0ee"/><path d="M0 190L90 60 170 190z" class="k" style="fill:#5f9a62"/><path d="M120 190L230 40 364 190z" class="k" style="fill:#4f8a5b"/><rect x="0" y="186" width="364" height="46" rx="0" style="fill:#a9c98a"/><path d="M150 232Q210 214 190 200T240 176" fill="none" style="stroke:#6bb8d6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(40 206) scale(0.6)"><rect x="-6" y="-24" width="12" height="24" rx="0" class="k" style="fill:#7a4a24"/><path d="M-30-20L0-84 30-20z" class="k" style="fill:#3f8f4e"/></g><g transform="translate(320 210) scale(0.6)"><rect x="-6" y="-24" width="12" height="24" rx="0" class="k" style="fill:#7a4a24"/><path d="M-30-20L0-84 30-20z" class="k" style="fill:#3f8f4e"/></g></svg><p data-more class="tw" data-r style="text-align:center">개발 전</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">이어진 산지, 굽은 하천</p></div><div class="st" data-s="1" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 깎인 산지와 곧게 편 하천, 들어선 건물" data-r data-rt="그림: [가상 도식] 깎인 산지와 곧게 편 하천, 들어선 건물"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#dff0ee"/><path d="M0 190L60 110 120 190z" class="k" style="fill:#5f9a62"/><rect x="0" y="186" width="364" height="46" rx="0" style="fill:#cfc4b2"/><path d="M10 218H354" fill="none" style="stroke:#6bb8d6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(160 190) scale(1)"><rect x="-23.0" y="-90" width="46" height="90" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-17.5" y="-78" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-78" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-52" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(220 190) scale(1)"><rect x="-26.0" y="-124" width="52" height="124" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-19.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="-19.0" y="-60" width="12" height="14" style="fill:#ffe08a"/><rect x="-19.0" y="-34" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-112" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-86" width="12" height="14" style="fill:#ffe08a"/><rect x="7.0" y="-34" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(282 190) scale(1)"><rect x="-23.0" y="-80" width="46" height="80" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-17.5" y="-68" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-68" width="12" height="14" style="fill:#ffe08a"/><rect x="5.5" y="-42" width="12" height="14" style="fill:#ffe08a"/></g><g transform="translate(334 190) scale(1)"><rect x="-20.0" y="-104" width="40" height="104" rx="0" class="k" style="fill:#0f6a6c"/><rect x="-16.0" y="-92" width="12" height="14" style="fill:#ffe08a"/><rect x="-16.0" y="-40" width="12" height="14" style="fill:#ffe08a"/><rect x="4.0" y="-92" width="12" height="14" style="fill:#ffe08a"/><rect x="4.0" y="-66" width="12" height="14" style="fill:#ffe08a"/></g></svg><p data-more class="tw" data-r style="text-align:center">개발 후</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">깎인 산지, 곧아진 하천</p></div><div class="st" data-s="2" style="display:flex;flex-direction:column;gap:10px"><svg class="fig" viewBox="0 34 364 198" width="364" height="198" role="img" aria-label="[가상 도식] 둑을 열어 바닷물이 다시 드나드는 해안과 새" data-r data-rt="그림: [가상 도식] 둑을 열어 바닷물이 다시 드나드는 해안과 새"><rect x="0" y="0" width="364" height="198" rx="0" style="fill:#bfe3e0"/><path d="M0 150Q120 126 200 150T364 140V232H0z" style="fill:#b08a63"/><path d="M60 232Q110 190 90 170T140 140" fill="none" style="stroke:#8cc9c4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 226V130M230 226V130" fill="none" style="stroke:#8a5a34" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M214 186L280 186" fill="none" style="stroke:#a03d10" stroke-width="9" stroke-linecap="round"/><path d="M300 186L280 201 280 171z" style="fill:#a03d10"/><g transform="translate(320 150) scale(0.62)"><path d="M-6-30V0M8-30V0" fill="none" style="stroke:var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-44" rx="30" ry="17" class="k" style="fill:#fff"/><path d="M-30-46l-20 8 18 8z" class="k" style="fill:#222"/><path d="M24-54Q44-66 34-96" fill="none" style="stroke:#222" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M26-54Q42-68 33-92" fill="none" style="stroke:#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="-98" r="9" class="k" style="fill:#fff"/><path d="M41-100l24 4-24 4z" class="k" style="fill:#d99a1f"/><path d="M27-105a8 8 0 0 1 12 0z" class="k" style="fill:#d8315b"/></g><g transform="translate(60 120) scale(0.5)"><path d="M0 0Q-26-34-62-26-36-14-14 8L-34 22-6 18Q22 22 46 0L30-8Q14-14 0 0z" class="k" style="fill:#fff"/><circle cx="34" cy="-1" r="2.5" style="fill:#222"/></g></svg><p data-more class="tw" data-r style="text-align:center">해안 복원</p><p data-r style="font-size:27px;font-weight:700;line-height:1.34;letter-spacing:-.03em;text-align:center">막힌 물길을 다시 열어요</p></div></div><p data-more class="gloss" data-r><b>복원</b> = 망가진 곳을 본래 모습과 기능에 가깝게 되돌리는 일</p><p class="key st" data-s="3" data-r style="font-size:34px">달라진 것과 되돌리는 데 드는 노력까지 함께 봐요</p>
 </section>
+<!-- 실험 모형(2026-12-30 추가) -->
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험 · 갯벌 메우기 실험기">
+<div class="top"><span class="badge">실험 · 갯벌 메우기 실험기</span><span class="chip" data-r>(모형 · 실제 관측값 아님)</span></div>
+<h2 data-r="h">갯벌을 메우면 무엇이 늘고 무엇이 줄까요?</h2>
+<div class="lx">
+<div class="lx-l">
+<div class="lx-c" role="group" aria-label="메우는 넓이"><button type="button" data-set='{"f":0}'>그대로 둬요<small>0%</small></button><button type="button" data-set='{"f":50}'>절반 메워요<small>50%</small></button><button type="button" data-set='{"f":100}'>모두 메워요<small>100%</small></button></div>
+<div class="lx-p">
+<p class="lx-h"><span>메우는 갯벌</span><b data-v="f"></b></p>
+<input class="lx-r" type="range" data-k="f" min="0" max="100" step="5" aria-label="메우는 갯벌">
+<p class="lx-h"><span>남은 갯벌에서 출입을 막는 곳</span><b data-v="r"></b></p>
+<input class="lx-r" type="range" data-k="r" min="0" max="100" step="10" aria-label="남은 갯벌에서 출입을 막는 곳">
+</div>
+<p class="lx-m">넓이 10㎢, 폭 2km인 [가상 갯벌]이에요. 먼바다에서는 높이 1m인 파도가 들어온다고 정했어요.</p>
+</div>
+<div class="lx-f">
+<svg id="labfig" viewBox="0 0 684 304" role="img"><rect class="g" width="684" height="250" rx="16"/><path id="sea" class="b"/><path id="surf" class="cs" stroke-width="4"/>
+<path d="M0 226H150L574 176H684V234a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z" fill="#a98f78"/><path id="keep" fill="none" stroke-width="10" class="cs"/>
+<path id="fill" class="y"/><g id="town"></g><g class="k" stroke-width="3"><path class="w" d="M606 176v-34h52v34z"/><path class="d" d="M596 144l36-26 36 26z"/></g>
+<g id="birds"></g>
+<g font-size="21"><text x="16" y="282">바다</text><text x="300" y="282" text-anchor="middle" id="mud"></text><text x="632" y="282" text-anchor="middle">마을</text><text id="new" y="282" text-anchor="middle"></text></g></svg>
+<dl class="lx-n" style="grid-template-columns:repeat(4,1fr)"><div><dt>새로 생긴 땅</dt><dd data-v="land"></dd></div><div><dt>새가 쉴 자리</dt><dd data-v="bird"></dd></div><div><dt>드나드는 갯벌</dt><dd data-v="walk"></dd></div><div><dt>바닷가 파도</dt><dd data-v="wave"></dd></div></dl>
+</div>
+</div>
+<p class="key st" data-s="1" data-r>땅이 늘면 갯벌이 하던 일은 줄어요. 얻는 것과 잃는 것을 함께 봐요</p>
+<p data-more data-r>수업용 모형입니다. 가상의 갯벌이며, 활동과 확인 문항의 청온 갯벌이나 실제 갯벌과는 별개입니다. 어느 만큼 메우는 것이 옳은지를 알려 주는 모형이 아닙니다.</p>
+<p data-more data-r>새로 생긴 땅 = 10㎢ × 메우는 비율, 남은 갯벌 = 10㎢ − 새로 생긴 땅으로 셈합니다. 새가 쉴 자리는 출입을 막은 곳은 모두, 사람이 드나드는 곳은 40%만 쉴 수 있다고 정했습니다. 드나드는 갯벌은 어민과 관광객이 들어갈 수 있는 곳입니다.</p>
+<p data-more data-r>파도는 갯벌을 지나는 동안 힘을 잃는다고 보고, 갯벌이 2km일 때 1m 파도가 0.3m로 낮아지도록 정했습니다. 그림의 가장 굵은 선은 출입을 막은 곳입니다. 실제로는 바다를 막는 둑을 먼저 쌓고, 파도와 새의 수는 바닷속 모양, 먹이, 계절에 따라 달라집니다.</p>
+</section>
 <section class="slide" id="realphoto" data-steps="0" data-act="1" aria-label="실제 사진 · 갯벌의 두 길">
 <div class="top"><span class="badge">실제 사진 · 갯벌의 두 길</span></div>
 <h2 data-r="h">갯벌을 그대로 둘까요, 땅으로 만들까요?</h2>
@@ -635,12 +738,15 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
 <div class="nx grow"><div><span data-r>33차시</span><strong data-r>비가 많이 오면<br>반드시 재해일까?</strong><p class="bub" data-r style="font-size:34px!important">“같은 비에도 피해가 다른 이유는?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:#c6d9e8"/><rect x="0" y="260" width="470" height="60" rx="0" style="fill:#8fae7a"/><g transform="translate(130 110) scale(1.2)"><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(340 110) scale(1.2)"><path d="M-60 0a26 26 0 0 1 4-52a40 40 0 0 1 74-10a30 30 0 0 1 40 62z" class="k" style="fill:#8fa3b5"/></g><g transform="translate(130 120) scale(1.2)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(340 120) scale(1.2)"><path d="M-50 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-28 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 14l-10 34" fill="none" style="stroke:#1f5fa8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(340 270) scale(1.3)"><path d="M-34 0V-38H34V0z" class="k" style="fill:#fff"/><path d="M-46-36L0-74 46-36z" class="k" style="fill:var(--main)"/><rect x="-9" y="-22" width="18" height="22" rx="0" class="k" style="fill:var(--stamp)"/></g></svg></div><p class="key" data-r>갯벌에서 빗속 마을로, 다음 질문을 만나러 가요</p>
 </section>
+<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button><p>단추와 슬라이더는<br>그대로 눌러요</p></div>
+<div id="nav"><output id="num">1 / 17</output><button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
 <aside id="hgnote" aria-label="설명" hidden></aside>
+<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 전자칠판에 띄우면 학생에게도 보이니 정답은 적지 않았어요.</p></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
 'use strict';
@@ -765,6 +871,119 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
  addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+</script>
+<script>
+'use strict';
+(()=>{
+const stage=$('#stage'),lab=$('#lab'),fig=$('#labfig');
+const each=(q,f)=>$$(q).forEach(f),on=(t,q)=>t instanceof Element&&t.matches(q);
+const set=(q,o)=>{const e=typeof q==='string'?$(q):q;Object.entries(o).forEach(([k,v])=>e.setAttribute(k,v));return e};
+const make=(tag,o,to)=>to.appendChild(set(document.createElementNS('http://www.w3.org/2000/svg',tag),o));
+const num=n=>Math.round(n).toLocaleString('ko-KR'),r1=n=>Math.round(n*10)/10;
+
+/* 실험 모형 ‘갯벌 메우기 실험기’: 수업용으로 정한 식이며 실제 관측값이 아니다 */
+const G=x=>226-Math.max(0,x-150)*50/424,birds=[...Array(10)].map(()=>make('path',{class:'is','stroke-width':3,d:'M-15-9q7-9 15 0q8-9 15 0'},$('#birds')));
+const town=[0,1,2,3].map(()=>make('path',{class:'c',d:'M-15 0V-40H15V0zM-8-32h6v7h-6zM3-32h6v7H3zM-8-18h6v7h-6zM3-18h6v7H3z','fill-rule':'evenodd'},$('#town')));
+const LAB={start:{f:0,r:0},draw({f,r}){
+ const edge=574-4.24*f,wide=edge-150,land=f/10,left=10-land,bird=left*(.4+.6*r/100),walk=left*(1-r/100),amp=x=>Math.exp(-1.2*Math.max(0,x-150)/424),wave=amp(edge);
+ let d='M0 160';for(let x=6;x<=edge;x+=6)d+=`L${x} ${(160+20*amp(x)*Math.sin(x/14)).toFixed(1)}`;
+ set('#surf',{d});set('#sea',{d:d+`V${G(edge)}L150 226H0Z`});
+ set('#fill',{d:f?`M${edge} ${G(edge)+2}V138H574V178Z`:''});set('#keep',{d:r&&wide?`M152 ${G(152)}L${150+wide*r/100} ${G(150+wide*r/100)}`:''});
+ town.forEach((e,i)=>{const x=edge+30+i*46;e.style.display=f&&x<560?'':'none';e.setAttribute('transform',`translate(${x} 138)`)});
+ birds.forEach((e,i)=>{const on=i<Math.round(bird);e.style.display=on?'':'none';e.setAttribute('transform',`translate(${150+wide*(i+.5)/Math.max(1,Math.round(bird))} ${70+i%3*24})`)});
+ $('#mud').textContent=wide>70?'남은 갯벌':'';$('#mud').setAttribute('x',150+wide/2);$('#new').textContent=f>=20?'새 땅':'';$('#new').setAttribute('x',(edge+574)/2);
+ const k=n=>r1(n)+'km²';return {out:{f:f+'%',r:r+'%',land:k(land),bird:k(bird),walk:k(walk),wave:wave.toFixed(1)+'m'},
+  tell:`갯벌을 ${f}% 메우고 남은 곳의 ${r}%에 출입을 막으면 새 땅 ${k(land)}, 새가 쉴 자리 ${k(bird)}, 사람이 드나드는 갯벌 ${k(walk)}, 바닷가 파도 ${wave.toFixed(1)}m`}}};
+
+/* 실험 모형: 값(S)이 바뀌면 숫자·그림·단추 상태를 한꺼번에 맞춘다. 세로 화면의 복사본도 같은 이름(data-v, data-k)이라 함께 바뀐다 */
+let S={...LAB.start};
+function draw(){const {out,tell}=LAB.draw(S);
+ Object.entries(out).forEach(([k,t])=>each(`[data-v="${k}"]`,e=>{if(e.textContent!==t)e.textContent=t}));
+ each('.lx-r',e=>{e.value=S[e.dataset.k];e.setAttribute('aria-valuetext',out[e.dataset.k])});
+ each('[data-set]',b=>b.setAttribute('aria-pressed',Object.entries(JSON.parse(b.dataset.set)).every(([k,v])=>S[k]===v)));
+ each('[data-tog]',b=>b.setAttribute('aria-pressed',!!S[b.dataset.tog]));
+ fig.dataset.rt='[모형] '+tell;fig.setAttribute('aria-label',fig.dataset.rt)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-set],[data-tog]');if(!b)return;
+ if(b.dataset.set)Object.assign(S,JSON.parse(b.dataset.set));else S[b.dataset.tog]=S[b.dataset.tog]?0:1;draw()});
+document.addEventListener('input',e=>{if(on(e.target,'.lx-r')){S[e.target.dataset.k]=+e.target.value;draw()}});
+/* 슬라이더에 초점이 있으면 방향키는 값을 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(on(e.target,'.lx-r')&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;
+document.addEventListener('pointerdown',e=>{held=on(e.target,'.lx-r')?e.target:null});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+
+/* 간이 판서: 단추·링크·슬라이더에서 시작한 누름은 그대로 넘기고, 무대의 빈 곳에서만 그린다. 아래 큰 글자 칸(#read)은 스크롤용이라 그리지 않는다 */
+const UI_SEL='button,a,input,#read,#dock,#script,#hgnote';
+const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
+const blankAt=e=>tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest(UI_SEL);
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);each('[data-pen]',b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ $('#live').textContent=tool?NAME[tool]+' 켬':NAME[was]+' 끔'}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+stage.addEventListener('pointerdown',e=>{if(!blankAt(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ e.preventDefault();stage.setPointerCapture(e.pointerId);const {x,y,k}=spot(e),dark=slides[cur].classList.contains('dark'),big=Math.max(1,.6/k);
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[{x,y}]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>beam.hidden=true);
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(on(e.target,'.lx-r')||blankAt(e))e.stopPropagation()},{passive:true});
+$('#penbtn').onclick=()=>pick(tool||'pen');each('[data-pen]',b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* 수업 대본: 장마다 [질문, 비유, 넘어가기] */
+const SAY={
+ cover:["갯벌에 가 본 적이 있나요? 발밑에서 무엇이 움직이던가요?","공책의 빈 쪽도 누군가에게는 낙서장이고 누군가에게는 필기할 자리죠. 땅도 보는 사람마다 달라요.","오늘은 지킬 땅과 쓸 땅을 어떻게 정할지 이야기해요. 먼저 두 가지 목표를 볼게요."],
+ goal:["어떤 풍경을 세계에 추천한다면, 예쁘다는 말만으로 충분할까요?","친구를 반장으로 추천할 때도 착하다는 말보다 한 일을 말해야 힘이 있잖아요.","증거로 추천하고 조건을 붙여 판단하는 연습을 할 거예요. 바다를 메우는 그림부터 볼게요."],
+ ask:["바다를 메우면 생기는 것 하나, 사라지는 것 하나를 각각 골라 볼까요?","방에 큰 침대를 들이면 편하지만 뛰어놀 자리는 줄어들죠.","양쪽을 하나씩 고른 게 중요해요. 이 두 칸을 오늘 계속 채워 갈게요."],
+ app:["진흙땅과 하천 가운데 여러분은 어느 이야기가 더 궁금한가요?","병이 나아 열이 내렸다고 바로 달리기를 할 수는 없죠. 자연이 회복하는 일도 그래요.","앱에서 새로 안 사실을 하나 적어 두세요. 이제 갯벌이 직접 자기를 소개한대요."],
+ meme:["갯벌의 자기소개에서 가장 뜻밖인 일은 무엇인가요?","겉으로 조용한 편의점 창고도 안에서는 바쁘게 일하고 있죠. 갯벌도 그래요.","하는 일 세 가지를 손가락으로 꼽아 봤나요? 이런 가치를 세계는 어떻게 따지는지 볼게요."],
+ c1:["세계에 하나뿐이면 무조건 세계유산이 될 수 있을까요?","우리 집 가족사진은 하나뿐이지만, 온 인류가 함께 지켜야 할 유산이라고 하지는 않죠.","질문을 바꾸면 기준이 보여요. 그 기준으로 우리나라의 두 곳을 살펴볼게요."],
+ c2:["제주와 갯벌이 인정받은 까닭은 같을까요, 다를까요?","상장에도 그림상과 달리기상이 있듯, 세계유산에도 서로 다른 기준이 있어요.","두 곳의 기준을 짝과 하나씩 말해 보고, 갯벌이 얼마나 넓게 지켜지는지 볼게요."],
+ nowdata:["5년 사이에 넓이가 늘었어요. 갯벌이 새로 생겨난 걸까요?","도서관 회원이 늘었다고 사람이 새로 태어난 건 아니죠. 명단에 더 들어온 거예요.","숫자가 무엇을 센 것인지 확인하는 버릇, 잊지 말고 추천하는 방법으로 가 봐요."],
+ c3:["여러분이 추천하고 싶은 풍경이 있나요? 그 증거를 하나 댈 수 있나요?","탐정이 단서를 차례로 놓듯, 화살표를 따라가면 추천하는 글이 완성돼요.","네 칸의 순서를 소리 내어 읽었으면, 땅이 바뀐 뒤의 모습도 견주어 볼게요."],
+ c4:["개발하기 전과 후에서 달라진 점을 세 개 찾아볼까요?","종이를 접었다 펴도 접은 자국이 남듯, 되돌려도 처음과 똑같지는 않을 수 있어요.","되돌리는 데 드는 힘까지 생각했죠? 이제 갯벌을 직접 메워 보는 실험을 할게요."],
+ lab:["갯벌을 절반만 메우면 새가 쉴 자리도 딱 절반일까요? 다른 숫자도 함께 예상해 보세요.","이불을 반으로 접으면 침대는 넓어지지만 덮을 곳은 줄어들죠. 하나가 늘면 하나가 줄어요.","가상의 갯벌로 만든 수업용 모형이에요. 네 숫자 가운데 여러분은 무엇을 가장 중요하게 볼지 말해 봐요."],
+ realphoto:["왼쪽과 오른쪽, 각각 누구에게 고마운 곳일까요?","같은 공터를 두고 놀이터를 바라는 사람과 주차장을 바라는 사람이 있는 것과 비슷해요.","두 곳의 좋은 점과 아쉬운 점을 같은 수로 찾았나요? 이제 비슷해 보이는 두 절차를 구분해 볼게요."],
+ c5:["가치가 있다고 인정받으면 그 땅의 개발도 바로 정해질까요?","운전면허를 땄다고 아무 차나 몰아도 되는 건 아니죠. 묻는 내용이 서로 달라요.","두 절차가 무엇을 보는지 나눴으니, 이제 모둠이 갯벌 회의를 열어 볼게요."],
+ act:["주민, 어민, 관광업자, 연구자 가운데 여러분은 누구의 말을 대신할 건가요?","가족 여행지를 정할 때처럼, 모두의 바람을 듣고 조건을 붙여야 싸우지 않아요.","청온 갯벌은 지어낸 곳이라는 점을 기억하고, 역할을 정했으면 시작할게요."],
+ timer:["지금 말한 근거는 느낌인가요, 자료에 있는 사실인가요?","재판에서는 큰 목소리보다 증거가 힘이 세죠. 회의도 그래요.","조건을 붙인 문장을 완성했나요? 모둠끼리 한 문장씩 나누고 정리해 볼게요."],
+ memo:["세계유산을 정할 때 쓰는 긴 말, 기억나나요? 천천히 세 토막으로 떠올려 보세요.","긴 전화번호도 나누어 외우면 쉽죠. 이 말도 나누면 어렵지 않아요.","짝과 한 토막씩 말해 봤으면 함께 열어 볼게요. 이제 회의 자료로 문제를 풀어요."],
+ quiz:["표에서 세 안의 숫자를 견주기 전에, 이곳은 이미 등재된 곳인가요?","물건을 살 때 가격표만 보지 않고 설명서도 읽듯이, 표와 조건을 함께 읽어 보세요.","보기에서 너무 단정하는 말을 찾아 표시해 봐요. 그다음 답을 확인할게요."],
+ board:["셋째 줄의 기호 두 개를 말로 풀어 볼 수 있나요?","오늘 회의의 기록을 세 줄로 남긴다고 생각하고 옮겨 적어 보세요.","처음에 고른 생기는 것과 사라지는 것에 조건을 하나 붙여 보고, 노래로 쉬어 가요."],
+ song:["노래를 들으니 제주의 어떤 모습이 떠오르나요?","좋은 자리일수록 모두가 앉고 싶어 하죠. 아끼면서 함께 쓰는 방법이 필요해요.","모두가 떠나면 푸른 밤은 어떻게 될지 한마디씩 나누고, 다음 시간을 볼게요."],
+ nextup:["똑같이 비가 내렸는데 한 마을만 잠겼다면, 까닭은 무엇일까요?","같은 비를 맞아도 우산이 있는 사람과 없는 사람은 다르죠.","다음 시간에는 비와 피해 사이에 무엇이 있는지 찾아볼게요. 오늘도 수고했어요!"]
+};
+const box=$('#script'),sb=$('#scbody');
+function script(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){script();box.scrollTop=0;$('#hgnote').hidden=true;$('#hginfo').setAttribute('aria-expanded',false)}}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* 앞 스크립트의 render·mirror 뒤에 이어 붙인다: 장이 바뀌면 필기·대본을 그 장 것으로 바꾸고 모형은 처음 값으로 돌린다 */
+const render0=render,mirror0=mirror;let shown=-1;
+render=()=>{const moved=shown!==cur;if(moved){S={...LAB.start};draw()}render0();
+ if(moved){shown=cur;line=null;beam.hidden=true;redraw();if(!box.hidden){script();box.scrollTop=0}}};
+/* 세로 화면: 큰 글자 칸의 제목 아래에 같은 단추·슬라이더·숫자를 놓는다 */
+mirror=()=>{const to=$('#read'),top=to.scrollTop,same=to.dataset.at==cur;mirror0();
+ if(slides[cur]!==lab||!root.classList.contains('tall'))return;
+ const parts=[...$$('#lab .lx-l>:not(.lx-m)'),$('#lab .lx-n'),...$$('#lab .lx-m')].map(e=>e.cloneNode(true));
+ parts.forEach(p=>p.querySelectorAll('button,input').forEach(e=>e.tabIndex=-1));to.querySelector('strong').after(...parts);draw();to.scrollTop=same?top:0};
+/* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape'){if(!box.hidden)drawer(false);else if($('#hgnote').hidden&&tool)pick(tool);return}
+ const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
+pick('');$('#live').textContent='';render();
+})();
 </script>
 </body>
 </html>
