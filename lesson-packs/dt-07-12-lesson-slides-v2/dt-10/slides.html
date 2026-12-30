@@ -530,10 +530,13 @@ $('#next').onclick=next;$('#prev').onclick=prev;
 function full(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
  else{const r=root.requestFullscreen||root.webkitRequestFullscreen,p=r&&r.call(root);p&&p.catch&&p.catch(()=>{})}}
 $('#full').onclick=full;if(!root.requestFullscreen&&!root.webkitRequestFullscreen)$('#full').hidden=true;
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
+ /* 한글 입력 중에는 e.key가 'Process'로 오므로 그때는 자판 자리(e.code)를 읽는다. 눈금(range)에 초점이 있으면 전역 단축키를 쓰지 않는다 */
+ if(e.target instanceof Element&&e.target.matches('input'))return;
+ const k=!e.key||e.key==='Process'||e.key==='Unidentified'?(e.code==='Space'?' ':e.code):e.key;
  if((k===' '||k==='Enter')&&e.target.closest&&e.target.closest('button,a'))return;
  if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey))next();else if(k==='ArrowLeft'||k==='PageUp'||k===' ')prev();
- else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'||k==='f'||k==='F'){if(!e.repeat)full()}else return;e.preventDefault()});
+ else if(k==='Home')go(0,0);else if(k==='End')go(slides.length-1,0);else if(e.code==='KeyF'){if(!e.repeat)full()}else return;e.preventDefault()});
 /* 누른 단추에 초점이 남으면 Space가 넘김 대신 단추를 다시 누르므로 초점을 뺀다 */
 addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&e.detail>0)b.blur();if(b&&!b.closest('#read,#dock,#hgnote'))mirror()});
 let tx=null,ty=0;
@@ -583,7 +586,6 @@ function show(o){pane.hidden=!o;info.setAttribute('aria-expanded',o)}
 function sync(){const l=[...slides[cur].querySelectorAll('[data-more]')];info.disabled=!l.length;show(false);pane.textContent='';
  const t=document.createElement('h3');t.textContent='설명';pane.append(t);l.forEach(e=>{const p=document.createElement('p');e.childNodes.forEach(n=>p.append(n.cloneNode(true)));pane.append(p)})}
 info.onclick=()=>show(pane.hidden);
-addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
 let at=-1;new MutationObserver(()=>{if(at!==cur){at=cur;sync()}}).observe($('#num'),{childList:true,characterData:true,subtree:true});
 hideAnswers();render();fit();sync();addEventListener('resize',fit);
 </script>
@@ -682,7 +684,7 @@ stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);
 ['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{wait=null;if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
 stage.addEventListener('pointerleave',()=>beam.hidden=true);
 stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
-addEventListener('click',e=>{if(drew){drew=false;e.preventDefault();e.stopPropagation()}},true);
+addEventListener('click',e=>{if(!drew)return;drew=false;if(stage.contains(e.target)&&e.detail>0){e.preventDefault();e.stopPropagation()}},true);
 /* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
 document.addEventListener('touchstart',e=>{if(isBar(e)||inStage(e))e.stopPropagation()},{passive:true});
 $('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
@@ -706,6 +708,7 @@ mirror=function(){base();
 /* 단축키는 글자(e.key)가 아니라 자판 자리(e.code)로 읽어 한글 입력 상태에서도 듣는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
 const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.target instanceof Element&&e.target.matches('input')&&e.code!=='Escape'&&e.key!=='Escape')return;
  if(e.code==='Escape'||e.key==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if(!pane.hidden){show(false);e.stopPropagation()}else if(tool)pick(tool);return}
  const f=KEY[e.code];if(f){f();e.preventDefault()}},true);
 $('#labhere').replaceWith(panel());load(0);mirror();
