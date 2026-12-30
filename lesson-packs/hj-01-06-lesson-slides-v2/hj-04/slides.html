@@ -585,7 +585,7 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 .sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
 .tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
 .tall #script dd{font-size:18px}
-.tall.inking :is(#script,#hgnote){bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
+.tall.inking :is(#script,#hgnote){bottom:176px;max-height:min(62vh,calc(100vh - 176px - 51.25vw))}
 /* 인쇄: 덱의 색 이름표가 화면 전용이라 실험 장에서 쓰는 것만 다시 정한다 */
 @media print{#lab{--c:#3b4a6b;--tint:#eef0f4;--sky:#cfe3f2;--line:#9aa3b2;--stamp:#a03c12}#lab .lb-b button:not([aria-pressed=true]),#lab .lb-a{color:#222}}
 </style>
@@ -867,11 +867,11 @@ const zones=u=>AREA[u].map(z=>{let all=0,old=0;for(let y=z[2];y<z[3];y++)for(let
  const p=ring(z);return{old,rate:old/all*100,d:'M'+p.map(q=>q.join(' ')).join('L')+'z',x:p.reduce((s,q)=>s+q[0],0)/p.length,y:p.reduce((s,q)=>s+q[1],0)/p.length}});
 const level=(r,c)=>r>=c?2:r>=c-10?1:0,TONE=['color-mix(in srgb,var(--c) 14%,#fff)','color-mix(in srgb,var(--c) 45%,#fff)','var(--c)'];
 const LAB={init:{unit:'fine',cut:30},
- text:s=>{const z=zones(s.unit),all=CELL.reduce((a,c)=>a+c[0],0),old=CELL.reduce((a,c)=>a+c[1],0);return{cut:s.cut+'%',old:old.toLocaleString()+'명',rate:(old/all*100).toFixed(1)+'%',dark:`${z.length}칸 중 ${z.filter(q=>q.rate>=s.cut).length}칸`}},
+ text:s=>{const z=zones(s.unit),all=CELL.reduce((a,c)=>a+c[0],0),old=CELL.reduce((a,c)=>a+c[1],0);return{cut:s.cut+'%',old:old.toLocaleString()+'명',rate:(old/all*100).toFixed(1)+'%',dark:`${z.length}칸 중 ${z.filter(q=>Math.round(q.rate)>=s.cut).length}칸`}},
  sum:s=>{const t=LAB.text(s);return `모형. ${s.unit==='big'?'크게 3칸':'잘게 12칸'}으로 나누고 ${t.cut}부터 가장 진하게 칠한 지도. 가장 진한 칸은 ${t.dark}. 전체 고령인구 ${t.old}과 고령화율 ${t.rate}는 그대로`},
  draw:s=>{const z=zones(s.unit),line='stroke="#fff" stroke-width="4" stroke-linejoin="round"',f=s.unit==='big'?26:19;
   fig.querySelector('.m1').innerHTML=z.map(q=>`<path d="${q.d}" ${line} style="fill:var(--tint)"/>`).join('')+z.map(q=>`<circle cx="${q.x}" cy="${q.y}" r="${(.297*Math.sqrt(q.old)).toFixed(1)}" fill-opacity=".85" style="fill:var(--stamp)"/>`).join('');
-  fig.querySelector('.m2').innerHTML=z.map(q=>{const l=level(q.rate,s.cut);return `<path d="${q.d}" ${line} style="fill:${TONE[l]}"/><text x="${q.x}" y="${q.y+f*.36}" font-size="${f}" text-anchor="middle"${l===2?' style="fill:#fff"':''}>${Math.round(q.rate)}%</text>`}).join('');
+  fig.querySelector('.m2').innerHTML=z.map(q=>{const l=level(Math.round(q.rate),s.cut);return `<path d="${q.d}" ${line} style="fill:${TONE[l]}"/><text x="${q.x}" y="${q.y+f*.36}" font-size="${f}" text-anchor="middle"${l===2?' style="fill:#fff"':''}>${Math.round(q.rate)}%</text>`}).join('');
   fig.querySelector('.key2').innerHTML=[`${s.cut-10}% 미만`,`${s.cut-10}~${s.cut}%`,`${s.cut}% 이상`].map((t,i)=>`<g transform="translate(${i*114} 0)"><rect width="18" height="18" rx="4" style="fill:${TONE[i]};stroke:var(--line)"/><text x="25" y="14">${t}</text></g>`).join('')}};
 const SAY={
 cover:['“가장 많다”와 “가장 높다”는 같은 말일까요?','같은 사람도 앞에서 찍은 사진과 옆에서 찍은 사진이 달라 보이죠. 지도도 그래요.','오늘은 같은 숫자로 지도 두 장을 만들어 볼게요.'],
