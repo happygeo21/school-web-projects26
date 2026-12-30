@@ -220,6 +220,80 @@ svg.map.crop{border-radius:18px}
 .tall #hgnote{bottom:116px;max-height:calc(100vh - 140px)}.tall #hgnote p{font-size:17px}
 @media (prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
+<style id="ts-tools">
+/* 2026-12-30 추가: 간이 판서(펜·형광펜·레이저), 수업 대본, 모형 실험(#lab). 이 저장소에서 직접 쓴 코드이며 저장·전송이 없다. */
+/* 모형 실험 */
+#lab>h2{font-size:46px;margin-top:4px}
+#lab>.key{font-size:29px;padding:10px 24px 12px;margin-top:12px}
+.lab{flex:1;min-height:0;display:grid;grid-template-columns:432px 1fr;gap:28px;margin-top:12px}
+.lab-ctl,.lab-out{display:flex;flex-direction:column;min-width:0;min-height:0}
+.lab-ctl{gap:10px}
+.lab-out{gap:10px}
+.lab-chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.lab-chips button{border:0;border-radius:12px;background:var(--tint);color:var(--teal);min-height:56px;padding:6px 6px 8px;font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.04em}
+.lab-chips button[aria-pressed=true]{background:var(--teal);color:#fff}
+.lab-s{display:block}
+.lab-s span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:23px;font-weight:600;line-height:1.2;letter-spacing:-.03em}
+.lab-s b{font-family:var(--hd);font-weight:400;font-size:31px;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lab-s input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;background:none;cursor:pointer;touch-action:pan-y}
+.lab-s input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--line)}
+.lab-s input::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;border:4px solid #fff;background:var(--mid);box-shadow:0 0 0 2px var(--mid)}
+.lab-s input::-moz-range-track{height:12px;border-radius:6px;background:var(--line)}
+.lab-s input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:4px solid #fff;background:var(--mid);box-shadow:0 0 0 2px var(--mid)}
+.lab-s input:focus-visible{outline:4px solid var(--mid);outline-offset:-2px;border-radius:12px}
+.lab-say{margin-top:auto;background:var(--sand);border-radius:12px;padding:10px 16px 12px;font-size:23px;font-weight:500;line-height:1.36;letter-spacing:-.03em;min-height:86px;display:flex;align-items:center}
+.lab-fig{flex:1;min-height:0}
+.lab-fig svg{display:block;width:100%;height:100%;border-radius:16px;background:var(--paper)}
+.lab-fig text{font-size:22px;fill:var(--ink)}
+.lab-fig text.w{fill:#fff}
+.lab-leg{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:20px;line-height:1.3;letter-spacing:-.03em}
+.lab-leg i{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.lab-num{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.lab-num div{background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);border-radius:14px;padding:8px 14px 9px;min-width:0}
+.lab-num dt{font-size:20px;font-weight:500;line-height:1.25;color:var(--sub);letter-spacing:-.03em}
+.lab-num dd{font-family:var(--hd);font-size:33px;line-height:1.15;color:var(--teal);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#read .lab-out,#read .lab-ctl{gap:8px;margin-top:8px}
+#read .lab-fig svg{margin:4px 0;height:auto;border:1px solid var(--line)}
+#read .lab-fig text{font-size:29px}
+#read .lab-leg{font-size:15px}
+#read .lab-num{gap:6px}#read .lab-num div{padding:7px 9px 8px}
+#read .lab-num dt{font-size:15px}#read .lab-num dd{font-size:22px}
+#read .lab-s span{font-size:17px}#read .lab-s b{font-size:23px}
+#read .lab-chips{gap:6px}#read .lab-chips button{margin:0;padding:6px 4px;text-align:center;font-size:16px;letter-spacing:-.04em}
+#read .lab-say{font-size:17px;min-height:0;margin-top:4px}
+/* 간이 판서: 그림판은 무대 안에 있어 화면 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;inset:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking #stage :is(button,a){touch-action:none}
+.inking[data-tool=laser] #stage,.inking[data-tool=laser] #stage :is(button,a){cursor:none}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;border-radius:10px;background:var(--tint);color:var(--teal);font-size:calc(20px*var(--dk));font-weight:600;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.75;margin-left:5px}
+#penbar button[aria-pressed=true],#nav #penbtn[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.inking:not(.tall) #seam{display:none}
+@media (max-width:820px){#penbar kbd{display:none}#penbar{gap:5px}#penbar button{padding:0 8px}}
+/* 수업 대본: 가로 화면에서는 슬라이드가 오른쪽으로 줄어 비켜서고, 세로 화면에서는 글 칸 자리에 열린다. 어느 쪽도 그림을 덮지 않는다 */
+#view{transform-origin:0 0}
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(430px,36vw);overflow-y:auto;background:var(--paper);color:var(--ink);padding:20px 26px 26px;border-right:2px solid var(--line)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-size:28px;color:var(--teal)}
+#script button{width:46px;height:46px;border:0;border-radius:12px;background:var(--tint);color:var(--teal);font-size:21px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;color:var(--sub);margin:2px 0 4px}
+#script dt{font-size:17px;font-weight:600;color:var(--mid);margin-top:15px}
+#script dd{font-size:22px;font-weight:500;line-height:1.55;letter-spacing:-.02em}
+.sc-t{font-size:15px;line-height:1.45;color:var(--sub);margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+/* 세로 화면: 그림(위) · 글 칸(가운데) · 조작 막대(아래)가 서로 겹치지 않는다. 판서 단추는 조작 막대 안에 한 줄로 들어간다 */
+.tall{--pic:51.25vw;--bar:104px}
+.tall.inking{--bar:158px}
+.tall.inking #dock{height:158px}.tall.inking #read{bottom:158px!important}
+.tall #penbar{flex:none;order:-1;gap:6px}.tall #penbar button{flex:1;height:44px;padding:0 2px;font-size:16px}.tall #penbar kbd{display:none}
+.tall #nav{gap:5px}.tall #nav button{padding:0;font-size:16px}.tall #nav output{min-width:54px;font-size:16px}
+@media (max-width:380px){.tall #nav{gap:3px}.tall #nav output{min-width:46px;font-size:15px}}
+.tall #script,.tall #hgnote{left:0;right:0;top:var(--pic);bottom:var(--bar);width:auto;max-height:none;border:0;border-radius:0;box-shadow:none;padding:14px 20px 20px}
+.tall #script dd{font-size:18px}.tall #script dt{font-size:16px;margin-top:10px}
+.tall:has(#script:not([hidden]),#hgnote:not([hidden])) #read{visibility:hidden}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -301,6 +375,16 @@ svg.map.crop{border-radius:18px}
 <h2 data-r="h">이 말은 어느 눈에서 나왔을까요?</h2>
 <div class="grid c3"><button class="flip" aria-pressed="false"><span class="f"><i aria-hidden="true">🌳</i>“미래의 우리를 위해<br>숲을 아끼자”<small></small></span><span class="b" hidden>인간 중심주의예요.<br><br>지키는 까닭이 ‘사람’에게 있어요.</span></button><button class="flip" aria-pressed="false"><span class="f"><i aria-hidden="true">🦌</i>“사슴도 이 숲의<br>주인이다”<small></small></span><span class="b" hidden>생태 중심주의예요.<br><br>사람의 쓸모와 상관없이 동물의 자리를 인정해요.</span></button><button class="flip" aria-pressed="false"><span class="f"><i aria-hidden="true">🌉</i>“길은 내되<br>동물 다리도 놓자”<small></small></span><span class="b" hidden>둘을 잇는 제안이에요.<br><br>사람의 필요와 생태계를 함께 살펴요.</span></button></div>
 <p data-more>말의 결론이 아니라 까닭을 보고 관점을 구별하게 해 주세요. 결론이 같아도 까닭은 다를 수 있습니다.</p>
+</section>
+
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="모형 실험, 가람마을 강 실험">
+<div class="top"><span class="badge">모형 실험 · 가람마을 강 실험</span><span class="chip" data-r>(모형 · 실제 관측값 아님)</span></div>
+<h2 data-r="h">논도 물고기도 살리는 길이 있을까요?</h2>
+<div id="labhere"></div>
+<p class="key st" data-s="1" data-r>무엇을 먼저 보느냐에 따라 좋은 답이 달라져요</p>
+<p data-more><b>이 화면은 수업용 모형이며 실제 관측값이 아닙니다.</b> 가람마을은 다음 활동에 나오는 지어낸 마을입니다. 수업에서는 “실제 값이 얼마냐”보다 “무엇을 움직이면 무엇이 달라지느냐”를 묻습니다.</p>
+<p data-more>계산: 보가 높을수록 논에 댈 물이 늘고 물고기 길은 끊긴다고 정했습니다. 물고기 길은 끊긴 몫의 일부만 되돌리고, 물을 아끼면 필요한 물이 줄어듭니다. 비율은 모두 지어낸 값입니다.</p>
+<p data-more>두 숫자가 함께 높다고 정답인 것은 아닙니다. 비용, 고인 물, 강의 권리처럼 숫자에 담기지 않은 것도 함께 묻습니다. 실제 지역의 사업과 연결해 찬반을 묻지 않습니다.</p>
 </section>
 
 <section class="slide" id="act" data-steps="0" data-act="2" aria-label="활동 안내">
@@ -461,6 +545,130 @@ info.onclick=()=>show(pane.hidden);
 addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
 let at=-1;new MutationObserver(()=>{if(at!==cur){at=cur;sync()}}).observe($('#num'),{childList:true,characterData:true,subtree:true});
 hideAnswers();render();fit();sync();addEventListener('resize',fit);
+</script>
+<script>
+const LAB={name:'가람마을 강 실험',out:['논에 댈 물','물고기가 오르내림','고인 물 걱정'],
+chips:[{t:'보가 없는 강',v:{h:0,f:0,s:0}},{t:'높은 보만 놓은 강',v:{h:100,f:0,s:0}}],
+sliders:[{k:'h',n:'보의 높이',t:'🧱 보의 높이',min:0,max:100,step:5,f:v=>v?v+'%':'없음'},
+{k:'f',n:'물고기 길',t:'🐟 물고기 길',min:0,max:100,step:10,f:v=>v?v+'%':'없음'},
+{k:'s',n:'물 아껴 쓰기',t:'💧 물 아껴 쓰기',min:0,max:40,step:5,f:v=>v+'%'}],
+/* 보가 높을수록 물은 모이고 물고기 길은 끊긴다고 본 모형. 가람마을은 지어낸 곳이다 */
+calc({h,f,s}){const w=Math.min(1,(45+55*h/100)/(100-s)),p=1-h/100*(1-.75*f/100);
+ return{w,p,out:[Math.round(w*100)+'%',Math.round(p*100)+'%',h>=70?'커요':h>=35?'조금 있어요':'작아요'],
+ say:w>=.9&&p>=.7?'두 숫자가 함께 높아졌어요. 여기에 드는 비용과 수고는 누가 맡을까요?':p<.4?'논물은 늘었는데 물고기 길이 끊겼어요. 강의 대변인은 뭐라고 할까요?':w<.7?'물고기는 자유로운데 논물이 모자라요. 농민은 뭐라고 할까요?':'조금씩 양보한 모습이에요. 누구의 눈으로 보면 아쉬울까요?'}},
+fig({h,f},{w,p}){const H=60+h*.86,up=182-h*.8,n=Math.round(p*5),m=Math.round(w*5);
+ return `<rect width="700" height="270" fill="#e9f3f0"/><rect x="10" y="${up-50}" width="306" height="60" rx="10" fill="#d3e3b0"/><path d="M0 ${up}H352V240H0z" fill="#6fb3bd"/><path d="M340 196H700V240H340z" fill="#8cc6cc"/><rect y="238" width="700" height="32" fill="#b99b63"/>
+ ${f&&h?[0,1,2,3,4].map(i=>`<rect x="${386+i*26}" y="${(238-H*(1-i/5)*.95).toFixed(1)}" width="26" height="${(H*(1-i/5)*.95).toFixed(1)}" fill="#ffc43d" stroke="#8a6a35" stroke-width="2" opacity="${.3+.7*f/100}"/>`).join(''):''}
+ ${h?`<path d="M340 ${238-H}h34l14 ${H}h-48z" fill="#6b777b" stroke="#17292d" stroke-width="3"/>`:''}
+ ${[0,1,2,3,4].map(i=>`<text x="${24+i*58}" y="228" style="font-size:36px" opacity="${i<n?1:.14}">🐟</text>`).join('')}
+ ${[0,1,2,3,4].map(i=>`<text x="${24+i*58}" y="${up-12}" style="font-size:38px" opacity="${i<m?1:.16}">🌾</text>`).join('')}
+ <text x="20" y="34">위쪽 논과 강</text><text x="680" y="34" text-anchor="end">아래쪽 강</text>${h?`<text x="362" y="${226-H}" text-anchor="middle">보</text>`:''}`}};
+const SAY={
+cover:['학교 앞에 강이 흐른다면 그 강의 주인은 누구일까요?','길에서 고양이를 만났을 때 누구는 피하고, 누구는 인사를 해요. 자연 앞에서도 사람마다 달라요.','그 차이에 이름을 붙이는 것이 오늘 할 일이에요.'],
+goal:['‘중심’이라는 말이 들어가 있죠? 무엇을 가운데에 놓느냐가 왜 중요할까요?','반 사진을 찍을 때 누가 가운데 서느냐에 따라 사진 느낌이 달라지잖아요.','어떤 나라는 강을 가운데에 세워 봤대요. 가 볼까요?'],
+hook:['강이 권리를 가진다면 강 대신 누가 말해 줘야 할까요?','회사는 사람이 아닌데도 이름을 걸고 계약을 하죠. 사람이 아닌 것도 법에서 자리를 얻을 때가 있어요.','어느 쪽을 골라도 괜찮아요. 노래를 들으면서 생각이 바뀌는지 볼게요.'],
+song:['노래에 나오는 고래를 나는 어떤 눈으로 보고 있나요?','같은 동물도 메뉴판에서 볼 때와 다큐멘터리에서 볼 때 마음이 다르죠.','그 두 마음에 이름이 있어요. 나란히 놓아 볼게요.'],
+c1:['둘 다 “아끼자, 지키자”라고 말해요. 그럼 무엇이 다른 걸까요?','생일 선물을 “나한테 잘해 줘서” 주는 것과 “그냥 네가 소중해서” 주는 것은 선물이 같아도 까닭이 달라요.','둘 다 그럴듯하죠? 그래서 좋은 점과 걱정되는 점을 같이 봐야 해요.'],
+c2:['넘기기 전에 물어볼게요. 이 장점은 누구에게 좋은 걸까요?','약에는 효과도 있고 부작용도 있죠. 설명서를 끝까지 읽어야 제대로 쓸 수 있어요.','실제로는 어떻게 했는지 세 나라를 지도에서 찾아볼게요.'],
+map:['이용, 공존, 존중 가운데 가장 놀라운 곳은 어디였나요?','한 사람도 집에서와 학교에서 모습이 다르잖아요. 한 나라를 한 단어로 정해 버리면 안 돼요.','두 곳은 사진으로 가까이 가 볼게요.'],
+realphoto:['막은 둑과 이어 준 다리, 각각 누구를 위해 만들었을까요?','문을 닫는 것도 가족을 지키는 일이고, 문을 여는 것도 이웃을 위한 일일 수 있어요.','그런데 숲은 지금 어떻게 되고 있을까요? 속도를 확인해 봐요.'],
+nowdata:['숲이 사라지는 속도가 줄었다는 말은 숲이 늘었다는 말일까요?','물통에 난 구멍이 작아졌다고 물이 늘지는 않죠. 새는 속도가 느려진 거예요.','이제 말만 듣고 어떤 눈인지 알아맞혀 볼 차례예요.'],
+flip:['“아끼자”라는 말 뒤에 숨은 까닭은 누구를 향하고 있나요?','말의 끝이 아니라 ‘왜냐하면’ 뒤를 들어야 해요. 거기에 마음이 들어 있거든요.','두 눈을 다 챙기는 길이 정말 있을까요? 강에서 실험해 볼게요.'],
+lab:['높은 보만 놓으면 어떤 숫자가 오르고 어떤 숫자가 내려갈까요? 먼저 말해 봐요.','시소 같죠? 그런데 물을 아껴 쓰는 눈금은 시소 받침을 옮기는 일이에요. 양쪽이 같이 달라져요.','숫자가 좋아졌다고 끝난 건 아니에요. 비용은 누가 낼지, 강은 뭐라고 할지 회의에서 정해 봐요.'],
+act:['내 생각과 다른 역할을 맡으면 무엇이 보일까요?','연극에서 악역을 맡았다고 그 사람이 나쁜 건 아니죠. 역할은 옷처럼 입었다 벗는 거예요.','어떤 역할이 있는지 카드로 볼게요.'],
+cards:['이 역할이 꼭 지키고 싶은 것 하나는 무엇일까요?','카드에는 바라는 점과 걱정이 같이 적혀 있어요. 진짜 사람도 마음이 하나만 있지는 않죠.','역할을 정했으면 가람마을 회의를 시작할게요.'],
+timer:['방금 들은 말을 내 말로 되풀이할 수 있나요? 그래야 들은 거예요.','양보는 반씩 자르는 게 아니에요. 서로 꼭 지켜야 할 것 하나를 남기고 나머지를 움직이는 거예요.','약속 문장이 나왔나요? 모두가 조금씩 고개를 끄덕일 수 있는지 읽어 볼게요.'],
+memo:['빈칸에 넣을 말을 까닭과 함께 짝에게 말해 봐요.','선물 이야기를 떠올려요. 쓸모 때문인지, 그 자체로 소중해서인지.','이름을 붙였으니 새로운 문장에서도 찾아낼 수 있는지 볼게요.'],
+quiz:['네 문장마다 ‘왜냐하면’을 붙여 읽어 봐요. 까닭이 다른 하나가 보이나요?','결론이 착해 보인다고 고르면 함정에 빠져요. 까닭이 누구를 향하는지 봐야 해요.','짝과 까닭을 맞춰 본 다음 같이 열어 볼게요.'],
+board:['세 줄을 읽고 나니 처음 고른 답이 바뀌었나요, 그대로인가요?','안경을 두 개 가지고 다니는 사람은 필요할 때 바꿔 쓸 수 있어요.','옮겨 적었으면 마지막 질문으로 갈게요.'],
+life:['이름을 붙여 주고 싶은 나무나 물길, 동물이 있나요?','이름을 부르기 시작하면 그냥 풍경이던 것이 이웃이 돼요.','다음 시간에는 밥상으로 가 볼게요. 오늘 저녁 밥상에 무엇이 올라오는지 살펴보고 오세요.']};
+</script>
+<script>
+'use strict';
+/* 2026-12-30 추가. 앞 스크립트의 slides·cur·mirror를 그대로 쓰며, 값과 필기는 화면 메모리에만 있다(저장·전송 없음). */
+(()=>{
+const stage=$('#stage'),nav=$('#nav'),make=(p,where,h)=>{p.insertAdjacentHTML(where,h)};
+make(stage,'beforeend','<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>');
+make($('#hginfo'),'beforebegin','<button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button>');
+make($('#hginfo'),'afterend','<button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button>');
+make(nav,'beforebegin','<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button></div>');
+make($('#hgnote'),'afterend','<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 화면에 띄우면 학생에게도 보이므로 빈칸과 문항의 답은 적지 않았어요.</p></aside>');
+
+/* 모형 실험: LAB의 값·계산·그림을 무대와 세로 화면 글 칸에 똑같이 그린다 */
+const val={},onLab=()=>slides[cur].id==='lab';let city=0;
+function panel(){const w=document.createElement('div');w.className='lab';
+ w.innerHTML=`<div class="lab-ctl"><div class="lab-chips" role="group" aria-label="장면 고르기">${LAB.chips.map((c,i)=>`<button type="button" data-chip="${i}" aria-pressed="false">${c.t}</button>`).join('')}</div>${LAB.sliders.map(s=>`<label class="lab-s"><span>${s.t}<b data-v="${s.k}"></b></span><input type="range" data-s="${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" aria-label="${s.n}"></label>`).join('')}<p class="lab-say"></p></div><div class="lab-out"><div class="lab-fig"></div>${LAB.leg?`<p class="lab-leg">${LAB.leg.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</p>`:''}<dl class="lab-num">${LAB.out.map((t,i)=>`<div><dt>${t}</dt><dd data-o="${i}"></dd></div>`).join('')}</dl></div>`;
+ return w}
+function paint(){const m=LAB.calc(val,city),svg=`<svg viewBox="0 0 700 270" role="img" aria-label="${LAB.name}. 모형, 실제 관측값 아님. ${LAB.out.map((t,i)=>t+' '+m.out[i]).join(', ')}">${LAB.fig(val,m)}</svg>`;
+ $$('.lab-fig').forEach(e=>e.innerHTML=svg);$$('.lab-say').forEach(e=>e.textContent=m.say);
+ $$('[data-o]').forEach(e=>e.textContent=m.out[e.dataset.o]);
+ LAB.sliders.forEach(s=>{const t=s.f(val[s.k]);$$(`[data-v=${s.k}]`).forEach(e=>e.textContent=t);
+  $$(`input[data-s=${s.k}]`).forEach(e=>{if(+e.value!==val[s.k])e.value=val[s.k];e.setAttribute('aria-valuetext',t)})});
+ $$('[data-chip]').forEach(b=>{const i=+b.dataset.chip,v=LAB.chips[i].v;b.setAttribute('aria-pressed',LAB.keep?i===city:Object.keys(v).every(k=>v[k]===val[k]))});return m}
+function load(i){city=i;Object.assign(val,LAB.chips[i].v);paint()}
+const isBar=e=>e.target instanceof Element&&e.target.matches('.lab-s input');
+document.addEventListener('input',e=>{if(isBar(e)){val[e.target.dataset.s]=+e.target.value;paint()}});
+document.addEventListener('change',e=>{if(isBar(e)){const m=paint();$('#live').textContent=LAB.out.map((t,i)=>t+' '+m.out[i]).join(', ')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-chip]');if(b)load(+b.dataset.chip)});
+/* 슬라이더에 초점이 있으면 방향키는 값을 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(isBar(e)&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;document.addEventListener('pointerdown',e=>{held=isBar(e)?e.target:null});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+
+/* 간이 판서: 누르면 단추가 눌리고, 끌면 단추 위에서도 그어진다. 슬라이더는 늘 그대로 움직인다 */
+const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null,wait=null,drew=false;g.scale(2,2);
+const inStage=e=>tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest('input');
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=wait=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=wait=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);$$('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ $('#live').textContent=tool?NAME[tool]+' 켬':was?NAME[was]+' 끔':''}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+function begin(e,p0){stage.setPointerCapture(e.pointerId);const dark=slides[cur].classList.contains('dark'),big=Math.max(1,.6/p0.k);
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[p0]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()}
+addEventListener('pointerdown',()=>drew=false,true);
+stage.addEventListener('pointerdown',e=>{if(!inStage(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ if(e.target.closest('button,a'))wait={id:e.pointerId,p:spot(e),x:e.clientX,y:e.clientY};else{e.preventDefault();begin(e,spot(e))}});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);
+ if(wait&&wait.id===e.pointerId&&Math.hypot(e.clientX-wait.x,e.clientY-wait.y)>8){const w=wait;wait=null;drew=true;begin(e,w.p)}
+ if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{wait=null;if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>beam.hidden=true);
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+addEventListener('click',e=>{if(drew){drew=false;e.preventDefault();e.stopPropagation()}},true);
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(isBar(e)||inStage(e))e.stopPropagation()},{passive:true});
+$('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* 수업 대본: 장마다 [질문, 비유, 넘어가기] */
+const box=$('#script'),sb=$('#scbody'),view=$('#view');
+function say(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function aside(){if(box.hidden||root.classList.contains('tall')){view.style.transform='';return}
+ const w=box.offsetWidth,k=(innerWidth-w)/innerWidth;view.style.transform=`translate(${w}px,${box.offsetHeight*(1-k)/2}px) scale(${k})`}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){show(false);say();box.scrollTop=0}aside()}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* 장이 바뀌거나 창 크기가 바뀔 때마다 앞 스크립트가 부르는 mirror에 이어서 맞춘다 */
+const base=mirror;let shown=-1;
+mirror=function(){base();
+ if(shown!==cur){shown=cur;line=wait=null;beam.hidden=true;redraw();if(onLab())load(0);if(!box.hidden){say();box.scrollTop=0}}
+ if(onLab()&&root.classList.contains('tall')){const r=$('#read'),top=r.scrollTop;r.querySelectorAll('button').forEach(b=>b.remove());
+  const w=panel();w.querySelectorAll('button,input').forEach(e=>e.tabIndex=-1);const [c,o]=w.children;r.querySelector('strong').after(o,c);paint();r.scrollTop=top}
+ aside()};
+/* 단축키는 글자(e.key)가 아니라 자판 자리(e.code)로 읽어 한글 입력 상태에서도 듣는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.code==='Escape'||e.key==='Escape'){if(!box.hidden)drawer(false);else if(pane.hidden&&tool)pick(tool);return}
+ const f=KEY[e.code];if(f){f();e.preventDefault()}},true);
+$('#labhere').replaceWith(panel());load(0);mirror();
+})();
 </script>
 </body>
 </html>
