@@ -1213,7 +1213,8 @@ window.addEventListener('keydown',e=>{
   if(t.matches('input[type=range]'))e.stopImmediatePropagation();
   return;
  }
- const k=(e.key||'').toLowerCase();
+ /* 한글 입력 상태에서는 e.key가 'ㅜ'처럼 오므로 자판 자리(e.code)를 먼저 읽는다 */
+ const k=/^Key[A-Z]$/.test(e.code)?e.code[3].toLowerCase():(e.key||'').toLowerCase();
  if(k==='n'){toggleScript();e.preventDefault();}
  else if(k==='p'){openPen('pen');e.preventDefault();}
  else if(k==='h'){openPen('marker');e.preventDefault();}
