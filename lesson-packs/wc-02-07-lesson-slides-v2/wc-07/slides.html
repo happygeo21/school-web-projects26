@@ -577,10 +577,11 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 @media print{
 @page{size:A4 landscape;margin:0}
 html,body{background:#fff!important}
-#lab,#ink{--c:var(--main);--tint:#eef2f7;--line:#d5dce6;--soft:#fff;--hd:inherit}
-#stage{left:0!important;top:0!important;transform:scale(.877)!important}
-#dock,#penbar,#script,#hgnote,#beam,#live,.tall #read,#lab [data-more]{display:none!important}
+:root{--c:#0f6b72;--tint:#eef2f7;--line:#d5dce6;--soft:#fff;--hd:inherit}
+#stage{left:0!important;top:0!important;transform:scale(.876)!important}
+#dock,#penbar,#script,#hgnote,#beam,#live,.tall #read,[data-more]{display:none!important}
 #lab{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fbfcfd}
+#lab .lx{margin-bottom:14px}
 #lab .lx-c button{box-shadow:inset 0 0 0 1.5px var(--line)}
 }
 </style>
@@ -940,9 +941,10 @@ stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
 document.addEventListener('touchstart',e=>{if(isLat(e)||tool&&stage.contains(e.target))e.stopPropagation()},{passive:true});
 /* 빠르게 그은 손짓이 '화면 밀기'로 남으면 곧바로 누른 단추가 무시되므로, 그릴 때는 밀기를 시작하지 않는다 */
 let from=null;
-stage.addEventListener('touchstart',e=>{from=e.touches[0];if(blankAt(e))e.preventDefault()},{passive:false});
+stage.addEventListener('touchstart',e=>{if(e.touches.length!==1){from=null;return}from=e.touches[0];if(blankAt(e))e.preventDefault()},{passive:false});
+['touchend','touchcancel'].forEach(t=>stage.addEventListener(t,()=>{from=null},{passive:true}));
 /* 획이 단추 위에서 시작하면 누름은 살려 두고, 손가락이 10px 넘게 움직였을 때만 밀기를 막는다 */
-stage.addEventListener('touchmove',e=>{const t=e.touches[0];if(tool&&from&&!isLat(e)&&e.cancelable&&Math.hypot(t.clientX-from.clientX,t.clientY-from.clientY)>10)e.preventDefault()},{passive:false});
+stage.addEventListener('touchmove',e=>{const t=e.touches[0];if(tool&&from&&t&&!isLat(e)&&e.cancelable&&Math.hypot(t.clientX-from.clientX,t.clientY-from.clientY)>10)e.preventDefault()},{passive:false});
 $('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
 
 /* 수업 대본: 장마다 [질문, 비유, 넘어가기] */
