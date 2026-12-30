@@ -3,11 +3,11 @@
   const data = window.HAPPYGEO;
   const TABS = [
     { 탭: "전체", id: "all", css: "" },
-    { 탭: "AI", id: "ai", css: "ai" },
+    { 탭: "트렌드", id: "trend", css: "trend" },
     { 탭: "교과", id: "subject", css: "subject" },
     { 탭: "담임", id: "homeroom", css: "homeroom" },
     { 탭: "업무", id: "work", css: "work" },
-    { 탭: "트렌드", id: "trend", css: "trend" }
+    { 탭: "AI", id: "ai", css: "ai" }
   ];
   const TIMELINE = { 탭: "제작 연대기", id: "timeline", css: "made" };
   // 교과 탭 안의 네 가지 세부분류. 이름은 links.js의 교과 카드 묶음(묶음)과 글자까지 같아야 한다.
@@ -305,13 +305,61 @@
     e.preventDefault();
     q.value = ""; render(); scrollTo(0, 0);
   });
+  // 뒤로가기: 허브 안에서 오간 화면만 되돌아간다. 뒤로 갈 기록이 없으면
+  // 벽지·바깥 페이지로 나가지 않고 제자리(맨 위)로 돌아간다.
+  let hubStep = 0;
+  const stepInState = () => {
+    try { const s = history.state; return s && s.hgHub === true && Number.isInteger(s.hgStep) ? s.hgStep : null; }
+    catch { return null; }
+  };
+  const markStep = n => {
+    hubStep = n;
+    try {
+      const prev = history.state && typeof history.state === "object" ? history.state : {};
+      history.replaceState({ ...prev, hgHub: true, hgStep: n }, "");
+    } catch {}
+  };
+  const backBtn = $("back");
+  if (backBtn) backBtn.addEventListener("click", () => {
+    if (hubStep > 0) { history.back(); return; }
+    const home = "#" + TABS[0].id;
+    // 전체 첫 화면에서 검색 중이면 뒤로가기로 검색어를 지운다.
+    if ((!location.hash || location.hash === home || location.hash === "#list") && q.value.trim()) {
+      q.value = ""; render(); scrollTo(0, 0);
+      return;
+    }
+    if (location.hash && location.hash !== home && location.hash !== "#list") {
+      // 첫 화면이 아닌 주소로 바로 들어온 경우: 기록을 새로 쌓지 않고 첫 화면으로 돌아간다.
+      try {
+        const prev = history.state && typeof history.state === "object" ? history.state : {};
+        history.replaceState({ ...prev, hgHub: true, hgStep: 0 }, "", home);
+        hubStep = 0; q.value = ""; render(); scrollTo(0, 0);
+        return;
+      } catch {}
+    }
+    scrollTo({ top: 0, behavior: "smooth" });
+  });
+  if (stepInState() == null) markStep(0); else hubStep = stepInState();
+
+  // 탭줄이 가로로 넘칠 때만 오른쪽 가장자리 흐림 단서를 보여 준다 (넘치지 않으면 그대로).
+  const tabsEl = $("tabs");
+  const syncTabFade = () => {
+    tabsEl.classList.toggle("fade-right", tabsEl.scrollWidth - tabsEl.clientWidth - tabsEl.scrollLeft > 1);
+  };
+  tabsEl.addEventListener("scroll", syncTabFade, { passive: true });
+  addEventListener("resize", syncTabFade);
+  if (typeof ResizeObserver === "function") new ResizeObserver(syncTabFade).observe(tabsEl);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTabFade).catch(() => {});
+
   addEventListener("hashchange", () => {
     if (location.hash === "#list") return;
+    const s = stepInState();
+    if (s == null) markStep(hubStep + 1); else hubStep = s;
     q.value = ""; render(); scrollTo(0, 0);
   });
   q.addEventListener("input", render);
   if (EDITING) edit = createEditMode();
-  render();
+  render(); syncTabFade();
 
   // 그림 모음에 없는 이모지는 기기의 이모지로 보여 준다.
   fetch("hub/icons.svg").then(r => r.ok ? r.text() : "").then(s => {

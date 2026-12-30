@@ -33,8 +33,14 @@ body:not([data-view=all]) .name h1 .br{display:inline}
 /* 분류 막대 */
 .bar{position:sticky;top:-52px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar .w{display:grid;gap:8px;padding-block:8px}
-.tabs{display:grid;grid-template-columns:repeat(6,auto);gap:4px}
-.tabs a{display:grid;place-items:center;min-height:44px;white-space:nowrap;border-radius:10px;text-decoration:none;font:400 20px/1 "Do Hyeon","Malgun Gothic",sans-serif}
+.tabrow{display:flex;align-items:center;gap:4px;min-width:0}
+.back{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--sub);font:600 14px/1 var(--text);white-space:nowrap;cursor:pointer}
+.back:hover{border-color:var(--c);color:var(--ink)}
+.back:active{background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.tabs{display:flex;flex:1 1 auto;gap:4px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:5px;margin:-5px}
+.tabs.fade-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;display:grid;place-items:center;min-height:44px;padding:0 12px;white-space:nowrap;border-radius:10px;text-decoration:none;font:400 20px/1 "Do Hyeon","Malgun Gothic",sans-serif}
 .tabs a:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}
 .tabs a[aria-current]{background:var(--c);color:var(--bg)}
 .find{order:-1}
@@ -150,8 +156,8 @@ details.more{display:block}
 @media (min-width:760px){
   .name h1{font-size:clamp(92px,11.5vw,158px)}
   .name h1 .br{display:inline}
-  .bar{top:0}.find{order:0}
-  .bar .w{grid-template-columns:auto minmax(220px,340px);justify-content:space-between}
+  .bar{top:0}.find{order:0;width:100%;max-width:340px;justify-self:end}
+  .bar .w{grid-template-columns:auto minmax(220px,1fr);justify-content:space-between}
   .tabs{justify-content:start}.tabs a{padding:0 clamp(10px,1.6vw,20px);font-size:22px}
   .cards{grid-template-columns:repeat(2,1fr);gap:32px 24px}
   .card{grid-template-columns:1fr;gap:12px}
