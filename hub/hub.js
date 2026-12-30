@@ -33,6 +33,8 @@
   // ⭐ 즐겨찾기와 📦 보관함은 이 브라우저(localStorage)에만 저장한다. 열쇠는 카드의 주소.
   const FAV_KEY = "hg_hub_favorites_v1";
   const ARCHIVE_KEY = "hg_hub_archived_v1";
+  const DRAFT_KEY = "hg_hub_edit_draft_v1";
+  const REGULAR_TAB_NAMES = REGULAR_TABS.map(t => t.탭);
   const readSet = key => {
     try { const v = JSON.parse(localStorage.getItem(key) || "[]"); return new Set(Array.isArray(v) ? v.filter(u => typeof u === "string") : []); }
     catch { return new Set(); }
@@ -40,14 +42,77 @@
   const writeSet = (key, set) => { try { localStorage.setItem(key, JSON.stringify([...set])); } catch {} };
   let favorites = readSet(FAV_KEY);
   let localArchived = readSet(ARCHIVE_KEY);
+
+  /* ---------- ‘+ 카드 추가’(2026-12-30) 공통 규칙 ----------
+     ?edit=1에서 추가한 카드는 편집 초안(hg_hub_edit_draft_v1)의 customItems에 이 브라우저에만 저장되고,
+     편집 모드가 아닐 때도 이 브라우저에서는 평소 허브에 함께 보인다. 아래 검사는 저장된 값을 다시 읽을 때도 똑같이 거친다. */
+  const CARD_LIMITS = { name: 60, desc: 200, url: 500, icon: 12, items: 200 };
+  const cleanText = (v, max) => [...String(v == null ? "" : v).replace(/\s+/g, " ").trim()].slice(0, max).join("");
+  const cleanIcon = v => [...String(v == null ? "" : v).trim()].slice(0, CARD_LIMITS.icon).join("") || "🧭";
+  // 카드 주소는 https:// · http:// 또는 저장소 안 상대주소만 허용한다. javascript: · data: 같은 주소는 막는다.
+  const checkCardUrl = raw => {
+    const url = String(raw == null ? "" : raw).trim();
+    if (!url) return { ok: false, msg: "주소를 적어 주세요." };
+    if (url.length > CARD_LIMITS.url) return { ok: false, msg: `주소가 너무 길어요(${CARD_LIMITS.url}자 이내).` };
+    if (/[\u0000-\u001f\u007f]/.test(url)) return { ok: false, msg: "주소에 줄바꿈이나 제어 문자를 넣을 수 없어요." };
+    if (url.includes("\\")) return { ok: false, msg: "주소에 역슬래시(\\)는 쓸 수 없어요." };
+    if (/\s/.test(url)) return { ok: false, msg: "주소에는 공백을 넣을 수 없어요." };
+    if (/[<>"'`]/.test(url)) return { ok: false, msg: "주소에 쓸 수 없는 글자가 들어 있어요." };
+    if (/^https?:\/\//i.test(url)) {
+      try {
+        const u = new URL(url);
+        if ((u.protocol === "http:" || u.protocol === "https:") && u.hostname) return { ok: true, url };
+      } catch {}
+      return { ok: false, msg: "http:// 또는 https:// 주소를 다시 확인해 주세요." };
+    }
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url)) return { ok: false, msg: "http:// · https:// 또는 저장소 안 상대주소만 넣을 수 있어요. (javascript:·data: 등은 안 됩니다)" };
+    if (url.startsWith("//")) return { ok: false, msg: "‘//’로 시작하는 다른 사이트 주소는 넣을 수 없어요. https://를 붙여 주세요." };
+    if (url.startsWith("/")) return { ok: false, msg: "‘/’로 시작하는 대신 저장소 안 상대주소(예: 새-폴더/)로 적어 주세요." };
+    if (url.startsWith("#") || url.startsWith("?")) return { ok: false, msg: "이동할 페이지 주소(예: 새-폴더/ 또는 파일.html)를 적어 주세요." };
+    let decoded;
+    try { decoded = decodeURIComponent(url); } catch { return { ok: false, msg: "주소를 해석할 수 없어요. 주소를 다시 확인해 주세요." }; }
+    if (/[\u0000-\u001f\u007f]/.test(decoded)) return { ok: false, msg: "주소에 줄바꿈이나 제어 문자를 넣을 수 없어요." };
+    const path = decoded.split(/[?#]/)[0];
+    if (path.split("/").some(seg => seg === "..")) return { ok: false, msg: "‘..’로 저장소 밖을 가리키는 주소는 넣을 수 없어요." };
+    if (!path.replace(/^\.\//, "").trim()) return { ok: false, msg: "이동할 페이지 주소를 적어 주세요." };
+    return { ok: true, url };
+  };
+  // 저장된 ‘내가 추가한 카드’ 목록에서 안전한 값만 남긴다. 망가진 값·중복 주소·허브에 이미 있는 주소는 버린다.
+  const cleanCustomCards = (rawList, baseUrls) => {
+    if (!Array.isArray(rawList)) return [];
+    const out = [], seen = new Set();
+    for (const raw of rawList.slice(0, CARD_LIMITS.items)) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+      const 탭 = typeof raw.탭 === "string" ? raw.탭 : "";
+      const 묶음 = typeof raw.묶음 === "string" ? [...raw.묶음.replace(/\s+/g, " ").trim()].slice(0, 30).join("") : "";
+      const 이름 = cleanText(raw.이름, CARD_LIMITS.name);
+      const 설명 = cleanText(raw.설명, CARD_LIMITS.desc);
+      const check = checkCardUrl(raw.주소);
+      if (!이름 || !설명 || !묶음 || !REGULAR_TAB_NAMES.includes(탭) || !check.ok) continue;
+      if (seen.has(check.url) || baseUrls.has(check.url)) continue;
+      seen.add(check.url);
+      out.push({ 주소: check.url, 이름, 설명, 그림: cleanIcon(raw.그림), 탭, 묶음 });
+    }
+    return out;
+  };
+  const readStoredCustomCards = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+      return raw && typeof raw === "object" && !Array.isArray(raw)
+        ? cleanCustomCards(raw.customItems, new Set(data.자료.map(x => x.주소))) : [];
+    } catch { return []; }
+  };
+  // 편집 모드면 createEditMode가 초안에 맞춰 갱신하고, 평소 허브는 저장된 값만 읽는다.
+  let customCards = readStoredCustomCards().map(c => ({ ...c, 내카드: true }));
+  const allItems = () => data.자료.concat(customCards);
   // links.js에 숨김: true · 보관: true · 탭: "보관" 중 하나로 적은 자료도 보관함에 들어간다.
   const isStaticArchived = item => item.숨김 === true || item.보관 === true || item.탭 === "보관";
   const isArchived = item => isStaticArchived(item) || localArchived.has(item.주소);
   const isFav = item => favorites.has(item.주소);
-  const activeItems = () => data.자료.filter(x => !isArchived(x));
-  const archivedItems = () => data.자료.filter(isArchived);
+  const activeItems = () => allItems().filter(x => !isArchived(x));
+  const archivedItems = () => allItems().filter(isArchived);
   // 세부분류 칩은 보관하지 않은 카드가 있는 묶음만 보여 준다(편집 모드에서는 묶음 구조가 그대로 보이도록 전체 자료를 본다).
-  const subjectSubs = () => SUBJECT_SUBS.filter(s => (EDITING ? data.자료 : activeItems()).some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
+  const subjectSubs = () => SUBJECT_SUBS.filter(s => (EDITING ? allItems() : activeItems()).some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
   const subFromHash = () => {
     const m = /^#subject-([a-z]+)$/.exec(location.hash);
     return m ? SUBJECT_SUBS.find(s => s.id === m[1]) : null;
@@ -151,7 +216,7 @@
   const hubNews = data.허브소식 || [];
   const events = () => {
     const out = hubNews.map(x => ({ date: x.날짜, kind: "허브", item: x }));
-    for (const x of data.자료) {
+    for (const x of allItems()) {
       if (isArchived(x)) continue; // 보관한 자료는 보관 탭에만 보인다.
       if (hasOrigin(x)) out.push({ date: dayOf(x), kind: "제작", item: x });
       if (isDate(x.업데이트) && x.업데이트 !== x.제작일) out.push({ date: x.업데이트, kind: "업데이트", item: x });
@@ -170,7 +235,7 @@
   const row = (item, n, opts = {}) => el("li", { class: "row " + cssOf(item.탭), ...(EDITING && !opts.noEdit ? { "data-hg-url": item.주소 } : {}) },
     link(item, picture(item, n),
       el("span", {}, el("span", { class: "t" }, item.이름, isFresh(item) && freshTag()),
-        item.원작자 ? el("small", { class: "maker" }, maker(item)) : updated(item) && el("small", {}, ...updated(item)))),
+        item.원작자 ? el("small", { class: "maker" }, maker(item)) : item.내카드 ? el("small", { class: "mine" }, "내가 추가한 카드") : updated(item) && el("small", {}, ...updated(item)))),
     el("span", { class: "rt" }, starBtn(item), archBtn(item)));
 
   // mode === "archive"면 보관 탭의 카드: ☆ 대신 원래 자리 안내와 [복원] 단추를 붙이고, 편집 손잡이는 달지 않는다.
@@ -195,7 +260,7 @@
         el("h3", {}, link(item, item.이름, isFresh(item) && freshTag(), isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
         el("p", {}, item.설명),
         el("p", { class: "by" },
-          item.원작자 ? el("span", { class: "maker" }, maker(item)) : el("b", {}, "직접 만든 자료"),
+          item.원작자 ? el("span", { class: "maker" }, maker(item)) : item.내카드 ? el("b", {}, "내가 추가한 카드") : el("b", {}, "직접 만든 자료"),
           updated(item) && el("span", { class: "when" }, ...updated(item)),
           item.원작자 && isDate(item.확인일) && el("span", { class: "when" }, "주소 확인 ", time(item.확인일)),
           origin)),
@@ -283,7 +348,7 @@
   // ⭐ 즐겨찾기 줄: 이 화면(전체 또는 각 탭)에서 별을 누른, 보관하지 않은 자료만 모은다. 없으면 아예 그리지 않는다.
   const favSection = items => !items.length ? null : el("section", { class: "favsec", "aria-label": "즐겨찾기" },
     el("h2", {}, "⭐ 즐겨찾기", el("small", {}, items.length + "개")),
-    el("ul", { class: "rows favrows" }, ...items.map(x => row(x, data.자료.indexOf(x), { noEdit: true }))));
+    el("ul", { class: "rows favrows" }, ...items.map(x => row(x, allItems().indexOf(x), { noEdit: true }))));
 
   // 📦 보관 탭: 보관한 자료만 보여 주고, 카드마다 [복원] 단추를 단다.
   const archiveView = () => {
@@ -295,7 +360,7 @@
     return el("div", { class: "archive-view" },
       el("h2", { class: "archive-title" }, "📦 보관한 자료", el("small", {}, items.length + "개")),
       el("p", { class: "archive-note" }, "보관한 자료는 전체·다른 메뉴·검색에 나오지 않아요. 복원을 누르면 원래 자리로 돌아갑니다."),
-      el("div", { class: "cards" }, ...items.map(x => card(x, data.자료.indexOf(x), null, "archive"))));
+      el("div", { class: "cards" }, ...items.map(x => card(x, allItems().indexOf(x), null, "archive"))));
   };
 
   const overview = () => el("div", { class: "home" },
@@ -329,7 +394,7 @@
           (news.length || updates.length) ? el("ul", { class: "tl-ups" },
             ...news.map(e => el("li", {}, el("b", {}, "허브"), " " + e.item.내용)),
             ...updates.map(e => el("li", {}, link(e.item, e.item.이름), e.item.업데이트메모 && el("small", {}, e.item.업데이트메모)))) : null,
-          cards.length ? el("div", { class: "cards" }, ...cards.map(x => card(x, data.자료.indexOf(x)))) : null);
+          cards.length ? el("div", { class: "cards" }, ...cards.map(x => card(x, allItems().indexOf(x)))) : null);
       }));
   };
 
@@ -486,24 +551,22 @@
   // 그림 모음에 없는 이모지는 기기의 이모지로 보여 준다.
   fetch("hub/icons.svg").then(r => r.ok ? r.text() : "").then(s => {
     known = new Set([...s.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]));
-    if (data.자료.some(x => !known.has(iconId(x.그림 || "🧭")))) render();
+    if (allItems().some(x => !known.has(iconId(x.그림 || "🧭")))) render();
   }).catch(() => {});
 
   /* ---------- ?edit=1 편집 모드 ----------
      edit 파라미터가 없으면 이 함수는 불리지 않아 평소 허브의 화면·높이·동작이 하나도 달라지지 않는다.
-     바꾼 내용은 이 브라우저의 localStorage(hg_hub_edit_draft_v1)에만 저장하고, 네트워크 저장이나 로그인은 하지 않는다.
+     편집 초안은 이 브라우저의 localStorage(hg_hub_edit_draft_v1)에만 저장하고, 네트워크 저장이나 로그인은 하지 않는다.
      아래 [변경안 복사]·[JSON 저장]으로 내보낸 JSON을 채팅에 붙여 넣어 반영한다. */
   function createEditMode() {
-    const DRAFT_KEY = "hg_hub_edit_draft_v1";
-    const TAB_ORDER = REGULAR_TABS.map(t => t.탭);
+    const TAB_ORDER = REGULAR_TAB_NAMES;
     const base = data.자료;
     const byUrl = new Map(base.map(x => [x.주소, x]));
+    const baseUrls = new Set(byUrl.keys());
     const baseGroupsOf = {};
     for (const tab of TAB_ORDER) baseGroupsOf[tab] = [...new Set(base.filter(x => x.탭 === tab).map(x => x.묶음))];
     const keyOf = (tab, group) => tab + "||" + group;
-    const basePlace = url => ({ tab: byUrl.get(url).탭, group: byUrl.get(url).묶음 });
-    const baseIcon = url => byUrl.get(url).그림 || "🧭";
-    const emptyDraft = () => ({ v: 1, customGroups: [], groupOrder: {}, iconChanges: {}, moves: {}, order: {} });
+    const emptyDraft = () => ({ v: 1, customItems: [], customGroups: [], groupOrder: {}, iconChanges: {}, moves: {}, order: {} });
     const loadDraft = () => {
       try {
         const raw = localStorage.getItem(DRAFT_KEY);
@@ -512,6 +575,7 @@
         if (!d || typeof d !== "object" || Array.isArray(d)) return emptyDraft();
         return {
           v: 1,
+          customItems: cleanCustomCards(d.customItems, baseUrls),
           customGroups: Array.isArray(d.customGroups)
             ? d.customGroups.filter(g => g && TAB_ORDER.includes(g.tab) && typeof g.name === "string" && g.name.trim()).map(g => ({ tab: g.tab, name: g.name.trim() })) : [],
           groupOrder: d.groupOrder && typeof d.groupOrder === "object" && !Array.isArray(d.groupOrder) ? d.groupOrder : {},
@@ -524,30 +588,46 @@
       } catch { return emptyDraft(); }
     };
     let draft = loadDraft();
-    const save = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {} };
+    // 주소로 카드를 찾는다. byUrl은 links.js의 기본 카드, customOf는 내가 추가한 카드다.
+    const customOf = url => draft.customItems.find(c => c.주소 === url);
+    const findOf = url => byUrl.get(url) || customOf(url);
+    // 주소를 객체의 열쇠로 쓸 때 __proto__ 같은 이름이 프로토타입을 찾지 않도록 직접 가진 열쇠만 본다.
+    const ownOf = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
+    // 편집 초안의 내 카드를 화면 밖(favSection·보관함 등)에서도 함께 보이게 맞춘다.
+    const publishCustom = () => { customCards = draft.customItems.map(c => ({ ...c, 내카드: true })); };
+    const save = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {} publishCustom(); };
+    publishCustom();
+    const basePlace = url => { const b = byUrl.get(url); if (b) return { tab: b.탭, group: b.묶음 }; const c = customOf(url); return c ? { tab: c.탭, group: c.묶음 } : { tab: TAB_ORDER[0], group: "" }; };
+    const baseIcon = url => { const b = byUrl.get(url); if (b) return b.그림 || "🧭"; const c = customOf(url); return c ? c.그림 : "🧭"; };
 
     const placeOf = url => {
-      const mv = draft.moves[url];
+      const mv = ownOf(draft.moves, url);
       return mv ? { tab: mv.tab, group: mv.group } : basePlace(url);
     };
-    const iconOf = url => draft.iconChanges[url] || baseIcon(url);
+    const iconOf = url => ownOf(draft.iconChanges, url) || baseIcon(url);
 
     // 탭 안의 묶음 순서: 저장한 순서 → 기본 묶음 → 새 묶음 → 옮겨 온 카드가 있는 묶음.
     const groups = tab => {
       const names = new Set();
       for (const x of base) if (x.탭 === tab) names.add(x.묶음);
+      for (const c of draft.customItems) if (c.탭 === tab) names.add(c.묶음);
       for (const g of draft.customGroups) if (g.tab === tab) names.add(g.name);
       for (const url of Object.keys(draft.moves)) if (byUrl.has(url) && placeOf(url).tab === tab) names.add(placeOf(url).group);
       const saved = Array.isArray(draft.groupOrder[tab]) ? draft.groupOrder[tab] : [];
       const out = [];
       for (const n of saved) if (names.has(n) && !out.includes(n)) out.push(n);
       for (const n of baseGroupsOf[tab]) if (!out.includes(n)) out.push(n);
+      for (const c of draft.customItems) if (c.탭 === tab && !out.includes(c.묶음)) out.push(c.묶음);
       for (const g of draft.customGroups) if (g.tab === tab && !out.includes(g.name)) out.push(g.name);
       for (const url of Object.keys(draft.moves)) if (byUrl.has(url) && placeOf(url).tab === tab && !out.includes(placeOf(url).group)) out.push(placeOf(url).group);
       return out;
     };
-    // 지금 (탭, 묶음)에 있는 카드들의 기본 순서(links.js 순서).
-    const membersOf = (tab, group) => base.filter(x => { const p = placeOf(x.주소); return p.tab === tab && p.group === group; }).map(x => x.주소);
+    // 지금 (탭, 묶음)에 있는 카드들의 기본 순서: links.js 순서 뒤에 그 묶음에 넣은 내 카드가 온다.
+    const membersOf = (tab, group) => {
+      const out = base.filter(x => { const p = placeOf(x.주소); return p.tab === tab && p.group === group; }).map(x => x.주소);
+      for (const c of draft.customItems) { const p = placeOf(c.주소); if (p.tab === tab && p.group === group) out.push(c.주소); }
+      return out;
+    };
     // 편집으로 정한 순서. 저장된 순서에 없는 카드(새로 옮겨 온 카드)는 뒤에 붙인다.
     const urlsOf = (tab, group) => {
       const members = membersOf(tab, group);
@@ -555,14 +635,19 @@
       return [...new Set([...saved, ...members])];
     };
     // 화면·검색에는 보관하지 않은 자료만 보인다. 내보내기(items)는 urlsOf를 그대로 써서 전체 자료가 남는다.
-    const itemsForTab = tab => groups(tab).flatMap(g => urlsOf(tab, g).map(u => { const p = placeOf(u); return { ...byUrl.get(u), 탭: p.tab, 묶음: p.group, 그림: iconOf(u) }; })).filter(x => !isArchived(x));
+    const itemsForTab = tab => groups(tab).flatMap(g => urlsOf(tab, g).map(u => {
+      const p = placeOf(u), src = findOf(u);
+      return { ...src, 탭: p.tab, 묶음: p.group, 그림: iconOf(u), ...(byUrl.has(u) ? {} : { 내카드: true }) };
+    })).filter(x => !isArchived(x));
     const items = () => TAB_ORDER.flatMap(itemsForTab);
     // 화면에 보이는(보관하지 않은) 카드만의 순서. ▲▼ 사용 가능 여부와 자리 바꾸기는 이 목록을 기준으로 한다.
-    const visibleUrlsOf = (tab, group) => urlsOf(tab, group).filter(u => !isArchived(byUrl.get(u)));
+    const visibleUrlsOf = (tab, group) => urlsOf(tab, group).filter(u => !isArchived(findOf(u)));
 
     const setIcon = (url, value) => {
       const v = [...String(value || "").trim()].slice(0, 12).join("");
       if (!v) { render(); return; }
+      const c = customOf(url);
+      if (c) { c.그림 = v; save(); render(); return; }
       if (v === baseIcon(url)) delete draft.iconChanges[url]; else draft.iconChanges[url] = v;
       save(); render();
     };
@@ -585,8 +670,13 @@
     const placeItem = (url, tab, group, beforeUrl, after) => {
       const from = placeOf(url);
       draft.order[keyOf(from.tab, from.group)] = urlsOf(from.tab, from.group).filter(u => u !== url);
-      const b = basePlace(url);
-      if (b.tab === tab && b.group === group) delete draft.moves[url]; else draft.moves[url] = { tab, group };
+      const cust = customOf(url);
+      // 내가 추가한 카드는 옮긴 자리가 곧 기본 자리가 된다(평소 허브에서도 그 묶음에 보이도록).
+      if (cust) { cust.탭 = tab; cust.묶음 = group; }
+      else {
+        const b = basePlace(url);
+        if (b.tab === tab && b.group === group) delete draft.moves[url]; else draft.moves[url] = { tab, group };
+      }
       const next = urlsOf(tab, group).filter(u => u !== url);
       const i = beforeUrl ? next.indexOf(beforeUrl) : -1;
       if (i >= 0) next.splice(after ? i + 1 : i, 0, url); else next.push(url);
@@ -613,23 +703,44 @@
       ...groups(tab).map(g => el("option", { value: keyOf(tab, g), ...(tab === selTab && g === selGroup ? { selected: true } : {}) }, g))));
     const focusIcon = box => { const inp = box.querySelector(".hg-icon"); if (inp) { inp.focus(); inp.select(); } };
 
-    // 카드마다 붙는 편집 줄: ⋮⋮ 끌기 손잡이 · ▲ ▼ · 아이콘 입력 · 다른 묶음으로 옮기기 목록
+    // 카드마다 붙는 편집 줄: ⋮⋮ 끌기 손잡이 · ▲ ▼ · 아이콘 입력 · 다른 묶음으로 옮기기 목록 (+ 내가 추가한 카드는 ✎ 수정 · 🗑 삭제)
     const buildCtl = url => {
-      const p = placeOf(url), urls = visibleUrlsOf(p.tab, p.group), i = urls.indexOf(url);
+      const p = placeOf(url), urls = visibleUrlsOf(p.tab, p.group), i = urls.indexOf(url), src = findOf(url);
       const handle = el("button", { type: "button", class: "hg-handle", "aria-label": "끌어서 옮기기", title: "꾹 누르거나 끌어서 옮기기" }, "⋮⋮");
       const up = el("button", { type: "button", class: "hg-btn hg-up", "aria-label": "이 카드 위로 옮기기", title: "위로" }, "▲");
       const down = el("button", { type: "button", class: "hg-btn hg-down", "aria-label": "이 카드 아래로 옮기기", title: "아래로" }, "▼");
       up.disabled = i <= 0; down.disabled = i >= urls.length - 1;
       up.addEventListener("click", () => reorderItem(url, -1));
       down.addEventListener("click", () => reorderItem(url, 1));
-      const icon = el("input", { type: "text", class: "hg-icon", value: iconOf(url), "aria-label": byUrl.get(url).이름 + " 아이콘 바꾸기", title: "아이콘(이모지) 바꾸기", autocomplete: "off", spellcheck: "false" });
+      const icon = el("input", { type: "text", class: "hg-icon", value: iconOf(url), "aria-label": src.이름 + " 아이콘 바꾸기", title: "아이콘(이모지) 바꾸기", autocomplete: "off", spellcheck: "false" });
       icon.addEventListener("change", () => setIcon(url, icon.value));
       icon.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); icon.blur(); } });
-      const sel = el("select", { class: "hg-move", "aria-label": byUrl.get(url).이름 + " 다른 묶음으로 옮기기", title: "다른 묶음으로 옮기기" }, ...optionGroups(p.tab, p.group));
+      const sel = el("select", { class: "hg-move", "aria-label": src.이름 + " 다른 묶음으로 옮기기", title: "다른 묶음으로 옮기기" }, ...optionGroups(p.tab, p.group));
       sel.value = keyOf(p.tab, p.group);
       sel.addEventListener("change", () => moveItem(url, sel.value));
       handle.addEventListener("pointerdown", e => startDrag(e, url));
-      return el("div", { class: "hg-ctl" }, handle, up, down, el("label", { class: "hg-iconwrap" }, "아이콘", icon), sel);
+      const ctl = el("div", { class: "hg-ctl" }, handle, up, down, el("label", { class: "hg-iconwrap" }, "아이콘", icon), sel);
+      if (customOf(url)) {
+        ctl.prepend(el("span", { class: "hg-tag" }, "내가 추가"));
+        const editBtn = el("button", { type: "button", class: "hg-btn hg-cedit", "aria-label": src.이름 + " 카드 고치기", title: "이 카드 고치기" }, "✎ 수정");
+        editBtn.addEventListener("click", () => openCardForm(url));
+        const delBtn = el("button", { type: "button", class: "hg-btn hg-cdel", "aria-label": src.이름 + " 카드 지우기", title: "이 카드 지우기" }, "🗑 삭제");
+        let armTimer = 0;
+        delBtn.addEventListener("click", () => {
+          if (!armTimer) {
+            delBtn.textContent = "⚠️ 정말 삭제?"; delBtn.classList.add("hg-armed");
+            armTimer = setTimeout(() => { armTimer = 0; delBtn.textContent = "🗑 삭제"; delBtn.classList.remove("hg-armed"); }, 4000);
+            return;
+          }
+          clearTimeout(armTimer); armTimer = 0;
+          const nm = src.이름;
+          deleteCustom(url);
+          toast("🗑 ‘" + nm + "’ 삭제했어요");
+          render();
+        });
+        ctl.append(editBtn, delBtn);
+      }
+      return ctl;
     };
     const decorateItem = (box, url) => {
       const ctl = buildCtl(url);
@@ -731,7 +842,7 @@
       addEventListener("pointercancel", cancel);
     };
 
-    // 내보낼 변경안 JSON. 지금 화면 상태 전체(customGroups · groupOrder · iconChanges · moves · orderChanges · items)를 담는다.
+    // 내보낼 변경안 JSON. 지금 화면 상태 전체(customItems · customGroups · groupOrder · iconChanges · moves · orderChanges · items)를 담는다.
     const payload = () => {
       const customGroups = draft.customGroups.map(g => ({ tab: g.tab, name: g.name }));
       const groupOrder = {}; for (const t of TAB_ORDER) groupOrder[t] = groups(t);
@@ -742,24 +853,27 @@
         .filter(m => m.from.tab !== m.to.tab || m.from.group !== m.to.group);
       const orderChanges = [];
       for (const t of TAB_ORDER) for (const g of groups(t)) {
-        // 이 묶음에 원래 있던 카드들만 비교한다. 다른 묶음에서 새로 옮겨 온 카드는 도착 묶음의 순서 변경으로 세지 않는다.
+        // 이 묶음에 원래 있던 기본 카드들만 비교한다. 다른 묶음에서 새로 옮긴 카드·내가 추가한 카드는 도착 묶음의 순서 변경으로 세지 않는다.
         const now = urlsOf(t, g);
-        const isBaseResident = u => { const b = basePlace(u); return b.tab === t && b.group === g; };
-        const nowResidents = now.filter(isBaseResident), wasResidents = membersOf(t, g).filter(isBaseResident);
-        if (nowResidents.join("\n") !== wasResidents.join("\n")) orderChanges.push({ tab: t, group: g, order: now.map(u => ({ name: byUrl.get(u).이름, url: u })) });
+        const isBaseResident = u => { const b = byUrl.get(u); return Boolean(b) && b.탭 === t && b.묶음 === g; };
+        const nowResidents = now.filter(isBaseResident), wasResidents = base.filter(x => x.탭 === t && x.묶음 === g).map(x => x.주소);
+        if (nowResidents.join("\n") !== wasResidents.join("\n")) orderChanges.push({ tab: t, group: g, order: now.map(u => ({ name: findOf(u).이름, url: u })) });
       }
-      const items = TAB_ORDER.flatMap(t => groups(t).flatMap(g => urlsOf(t, g).map((u, i) => ({ tab: t, group: g, order: i + 1, icon: iconOf(u), name: byUrl.get(u).이름, url: u }))));
+      const items = TAB_ORDER.flatMap(t => groups(t).flatMap(g => urlsOf(t, g).map((u, i) => ({ tab: t, group: g, order: i + 1, icon: iconOf(u), name: findOf(u).이름, url: u, ...(byUrl.has(u) ? {} : { custom: true }) }))));
+      // 내가 추가한 카드: links.js에 옮겨 적을 때 쓰는 최종 값(지금 넣어 둔 탭·묶음·이름·설명·아이콘·주소).
+      const customItems = draft.customItems.map(c => { const p = placeOf(c.주소); return { tab: p.tab, group: p.group, name: c.이름, desc: c.설명, icon: iconOf(c.주소), url: c.주소 }; });
       const customOf = t => draft.customGroups.filter(g => g.tab === t).map(g => g.name);
       const groupOrderChangedTabs = TAB_ORDER.filter(t => groups(t).join("\n") !== [...baseGroupsOf[t], ...customOf(t)].join("\n"));
       // 📦 보관함으로 숨긴 카드 주소. links.js에 숨김: true로 영구 반영할 때 쓴다.
       // links.js에 이미 숨김: true · 보관: true · 탭: "보관"으로 적힌 정적 보관 항목은 바꾼 것이 아니므로 뺀다.
-      const archived = data.자료.filter(x => localArchived.has(x.주소) && !isStaticArchived(x)).map(x => x.주소);
-      const changeCount = customGroups.length + iconChanges.length + moves.length + orderChanges.length + groupOrderChangedTabs.length + archived.length;
+      const archived = base.filter(x => localArchived.has(x.주소) && !isStaticArchived(x)).map(x => x.주소);
+      const changeCount = customItems.length + customGroups.length + iconChanges.length + moves.length + orderChanges.length + groupOrderChangedTabs.length + archived.length;
       return {
         generator: "행복해지리 허브 ?edit=1 편집 모드",
         exportedAt: new Date().toISOString(),
         draftKey: DRAFT_KEY,
         changeCount,
+        customItems,
         customGroups,
         groupOrder,
         groupOrderChangedTabs,
@@ -773,23 +887,187 @@
 
     document.body.classList.add("hg-edit");
 
-    // 위쪽: 새 묶음 추가 막대
+    // 위쪽: 새 묶음 추가 막대 + ‘+ 카드 추가’(방법 A: 이 브라우저의 편집 초안에 바로 저장)
     const addTab = el("select", { class: "hg-addtab", "aria-label": "새 묶음을 만들 탭" }, ...TAB_ORDER.map(t => el("option", { value: t }, t)));
     const addName = el("input", { type: "text", class: "hg-addname", placeholder: "새 묶음 이름 (예: 2027 프로젝트)", "aria-label": "새 묶음 이름", autocomplete: "off" });
     const addBtn = el("button", { type: "button", class: "hg-addbtn" }, "+ 새 묶음 추가");
     const addMsg = el("p", { class: "hg-msg", role: "status", "aria-live": "polite" });
-    const addBar = el("section", { class: "hg-addgroup w", "aria-label": "새 묶음 추가" },
+
+    // ‘+ 카드 추가’ 단추와 펼침 폼(편집 모드에서만 보인다)
+    const cardToggle = el("button", { type: "button", class: "hg-addcardbtn", "aria-expanded": "false", "aria-controls": "hg-cardform" }, "+ 카드 추가");
+    const cardName = el("input", { type: "text", class: "hg-cardname", id: "hg-cardname", maxlength: String(CARD_LIMITS.name), placeholder: "카드 이름 (예: 2027 프로젝트)", autocomplete: "off" });
+    const cardUrl = el("input", { type: "text", class: "hg-cardurl", id: "hg-cardurl", inputmode: "url", maxlength: String(CARD_LIMITS.url), placeholder: "https://… 또는 새-폴더/", autocomplete: "off", spellcheck: "false" });
+    const cardDesc = el("input", { type: "text", class: "hg-carddesc", id: "hg-carddesc", maxlength: String(CARD_LIMITS.desc), placeholder: "무엇을 하는 자료인지 한 줄", autocomplete: "off" });
+    const cardIcon = el("input", { type: "text", class: "hg-cardicon", id: "hg-cardicon", maxlength: "12", placeholder: "🧭", autocomplete: "off", "aria-label": "아이콘(이모지, 선택)" });
+    const cardGroup = el("select", { class: "hg-cardgroup", id: "hg-cardgroup", "aria-label": "넣을 묶음" });
+    const cardFormTitle = el("h3", { class: "hg-cardform-title", id: "hg-cardform-title" }, "새 카드 추가");
+    const cardSubmit = el("button", { type: "submit", class: "hg-addbtn hg-cardsubmit" }, "추가");
+    const cardCancel = el("button", { type: "button", class: "hg-cardcancel" }, "닫기");
+    const cardMsg = el("p", { class: "hg-msg hg-cardmsg", role: "status", "aria-live": "polite" });
+    const cardForm = el("form", { class: "hg-cardform", id: "hg-cardform", "aria-labelledby": "hg-cardform-title" },
+      cardFormTitle,
+      el("div", { class: "hg-fields" },
+        el("label", { class: "hg-field" }, el("span", {}, "이름 *"), cardName),
+        el("label", { class: "hg-field" }, el("span", {}, "주소 *"), cardUrl),
+        el("label", { class: "hg-field hg-field-wide" }, el("span", {}, "설명 *"), cardDesc),
+        el("label", { class: "hg-field hg-field-icon" }, el("span", {}, "아이콘 (선택)"), cardIcon),
+        el("label", { class: "hg-field hg-field-group" }, el("span", {}, "넣을 묶음 *"), cardGroup)),
+      cardMsg,
+      el("div", { class: "hg-cardactions" }, cardSubmit, cardCancel));
+    cardForm.hidden = true;
+
+    const addBar = el("section", { class: "hg-addgroup w", "aria-label": "편집 도구" },
       el("p", { class: "hg-banner" }, "✏️ ", el("b", {}, "편집 모드"), " — 아이콘·순서·묶음을 실제 허브 화면에서 바꿉니다. 바뀐 내용은 이 브라우저에만 임시 저장되고, 아래 ", el("b", {}, "📋 변경안 복사"), "로 보낸 JSON을 채팅에 붙여 주세요."),
-      el("div", { class: "hg-addrow" }, addTab, addName, addBtn), addMsg);
+      el("div", { class: "hg-addrow" }, addTab, addName, addBtn), addMsg,
+      el("div", { class: "hg-cardrow" }, cardToggle,
+        el("span", { class: "hg-cardlead" }, "새 카드를 골라 이 브라우저에 바로 저장합니다. 주소는 https:// · http:// 또는 저장소 안 상대주소만.")),
+      cardForm);
     document.querySelector(".bar").after(addBar);
     const submitAdd = () => {
       const r = addCustomGroup(addTab.value, addName.value);
       addMsg.textContent = r.msg;
       addMsg.classList.toggle("hg-ok", r.ok); addMsg.classList.toggle("hg-err", !r.ok);
-      if (r.ok) addName.value = "";
+      if (r.ok) {
+        addName.value = "";
+        // 카드 추가 폼을 펼쳐 둔 채 새 묶음을 만들었으면 그 묶음도 바로 고를 수 있게 목록을 다시 채운다.
+        if (!cardForm.hidden) { const keep = cardGroup.value; fillCardGroups(); if ([...cardGroup.options].some(o => o.value === keep)) cardGroup.value = keep; }
+      }
     };
     addBtn.addEventListener("click", submitAdd);
     addName.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAdd(); } });
+
+    // --- ‘+ 카드 추가’: 추가·수정·삭제 (localStorage의 편집 초안에 바로 저장) ---
+    let editingCardUrl = null;
+    let lastCardGroup = "";
+    const setCardMsg = (text, ok) => {
+      cardMsg.textContent = text || "";
+      cardMsg.classList.toggle("hg-ok", Boolean(text) && ok === true);
+      cardMsg.classList.toggle("hg-err", Boolean(text) && ok === false);
+    };
+    const fillCardGroups = (selTab, selGroup) => {
+      cardGroup.replaceChildren(...TAB_ORDER.map(tab => el("optgroup", { label: tab },
+        ...groups(tab).map(g => el("option", { value: keyOf(tab, g) }, g)))));
+      const gs = selTab ? groups(selTab) : [];
+      if (selTab && selGroup && gs.includes(selGroup)) { cardGroup.value = keyOf(selTab, selGroup); return; }
+      const cur = current();
+      if (cur && TAB_ORDER.includes(cur.탭)) {
+        const g = cur.sub && groups(cur.탭).includes(cur.sub.이름) ? cur.sub.이름 : groups(cur.탭)[0];
+        if (g) { cardGroup.value = keyOf(cur.탭, g); return; }
+      }
+      // 전체 화면처럼 고른 탭이 없을 때는 직전에 고른 묶음을 기억한다.
+      const cut = lastCardGroup.indexOf("||");
+      if (cut > 0) {
+        const lt = lastCardGroup.slice(0, cut), lg = lastCardGroup.slice(cut + 2);
+        if (groups(lt).includes(lg)) { cardGroup.value = lastCardGroup; return; }
+      }
+      for (const tab of TAB_ORDER) { const g = groups(tab)[0]; if (g) { cardGroup.value = keyOf(tab, g); return; } }
+    };
+    const closeCardForm = () => {
+      if (cardGroup.value) lastCardGroup = cardGroup.value;
+      cardForm.hidden = true;
+      cardToggle.setAttribute("aria-expanded", "false");
+      editingCardUrl = null;
+      setCardMsg("");
+    };
+    const openCardForm = url => {
+      const c = url ? customOf(url) : null;
+      if (url && !c) return;
+      editingCardUrl = c ? url : null;
+      if (c) {
+        const p = placeOf(url);
+        cardFormTitle.textContent = "카드 수정";
+        cardSubmit.textContent = "수정 저장";
+        cardName.value = c.이름; cardUrl.value = c.주소; cardDesc.value = c.설명; cardIcon.value = c.그림;
+        fillCardGroups(p.tab, p.group);
+      } else {
+        cardFormTitle.textContent = "새 카드 추가";
+        cardSubmit.textContent = "추가";
+        cardName.value = ""; cardUrl.value = ""; cardDesc.value = ""; cardIcon.value = "";
+        fillCardGroups();
+      }
+      setCardMsg("");
+      cardForm.hidden = false;
+      cardToggle.setAttribute("aria-expanded", "true");
+      cardForm.scrollIntoView({ block: "nearest" });
+      cardName.focus();
+    };
+    const deleteCustom = url => {
+      const i = draft.customItems.findIndex(c => c.주소 === url);
+      if (i < 0) return false;
+      draft.customItems.splice(i, 1);
+      delete draft.moves[url]; delete draft.iconChanges[url];
+      for (const k of Object.keys(draft.order)) if (Array.isArray(draft.order[k])) draft.order[k] = draft.order[k].filter(u => u !== url);
+      if (favorites.delete(url)) writeSet(FAV_KEY, favorites);
+      if (localArchived.delete(url)) writeSet(ARCHIVE_KEY, localArchived);
+      if (editingCardUrl === url) closeCardForm();
+      save();
+      return true;
+    };
+    const updateCustom = (oldUrl, next) => {
+      const c = customOf(oldUrl);
+      if (!c) return { ok: false, msg: "고칠 카드를 찾지 못했어요." };
+      const name = cleanText(next.이름, CARD_LIMITS.name), desc = cleanText(next.설명, CARD_LIMITS.desc);
+      if (!name) return { ok: false, msg: "카드 이름을 적어 주세요." };
+      const check = checkCardUrl(next.주소);
+      if (!check.ok) return { ok: false, msg: check.msg };
+      if (!desc) return { ok: false, msg: "카드를 설명하는 한 줄을 적어 주세요." };
+      const cut = String(next.groupKey || "").indexOf("||");
+      const tab = cut < 0 ? "" : next.groupKey.slice(0, cut), group = cut < 0 ? "" : next.groupKey.slice(cut + 2);
+      if (!TAB_ORDER.includes(tab) || !group || !groups(tab).includes(group)) return { ok: false, msg: "카드를 넣을 탭과 묶음을 골라 주세요." };
+      const newUrl = check.url;
+      if (newUrl !== oldUrl) {
+        if (byUrl.has(newUrl) || draft.customItems.some(x => x !== c && x.주소 === newUrl)) return { ok: false, msg: "같은 주소의 카드가 이미 있어요." };
+        for (const k of Object.keys(draft.order)) if (Array.isArray(draft.order[k])) draft.order[k] = draft.order[k].map(u => u === oldUrl ? newUrl : u);
+        const oldIcon = ownOf(draft.iconChanges, oldUrl);
+        if (oldIcon) { draft.iconChanges[newUrl] = oldIcon; delete draft.iconChanges[oldUrl]; }
+        delete draft.moves[oldUrl];
+        if (favorites.has(oldUrl)) { favorites.delete(oldUrl); favorites.add(newUrl); writeSet(FAV_KEY, favorites); }
+        if (localArchived.has(oldUrl)) { localArchived.delete(oldUrl); localArchived.add(newUrl); writeSet(ARCHIVE_KEY, localArchived); }
+        if (editingCardUrl === oldUrl) editingCardUrl = newUrl;
+        c.주소 = newUrl;
+      }
+      c.이름 = name; c.설명 = desc; c.그림 = cleanIcon(next.그림);
+      if (c.탭 !== tab || c.묶음 !== group) placeItem(c.주소, tab, group, null, true);
+      save();
+      return { ok: true };
+    };
+    const submitCard = e => {
+      if (e) e.preventDefault();
+      const name = cleanText(cardName.value, CARD_LIMITS.name), desc = cleanText(cardDesc.value, CARD_LIMITS.desc);
+      if (!name) { setCardMsg("카드 이름을 적어 주세요.", false); cardName.focus(); return; }
+      const check = checkCardUrl(cardUrl.value);
+      if (!check.ok) { setCardMsg(check.msg, false); cardUrl.focus(); return; }
+      if (!desc) { setCardMsg("카드를 설명하는 한 줄을 적어 주세요.", false); cardDesc.focus(); return; }
+      const val = String(cardGroup.value || ""), cut = val.indexOf("||");
+      const tab = cut < 0 ? "" : val.slice(0, cut), group = cut < 0 ? "" : val.slice(cut + 2);
+      if (!TAB_ORDER.includes(tab) || !group || !groups(tab).includes(group)) { setCardMsg("카드를 넣을 탭과 묶음을 골라 주세요.", false); cardGroup.focus(); return; }
+      const icon = cleanIcon(cardIcon.value);
+      if (editingCardUrl) {
+        const r = updateCustom(editingCardUrl, { 이름: name, 설명: desc, 주소: check.url, 그림: icon, groupKey: val });
+        if (!r.ok) { setCardMsg(r.msg, false); return; }
+        closeCardForm();
+        toast("✎ ‘" + name + "’ 수정했어요");
+        render();
+        return;
+      }
+      const url = check.url;
+      if (findOf(url)) {
+        setCardMsg((byUrl.has(url) ? "이미 허브에 있는 자료" : "이미 내가 추가한 카드") + "와 주소가 같아요. 다른 주소면 추가할 수 있어요.", false);
+        cardUrl.focus(); return;
+      }
+      draft.customItems.push({ 주소: url, 이름: name, 설명: desc, 그림: icon, 탭: tab, 묶음: group });
+      draft.order[keyOf(tab, group)] = urlsOf(tab, group);
+      save();
+      cardName.value = ""; cardUrl.value = ""; cardDesc.value = ""; cardIcon.value = "";
+      fillCardGroups(tab, group);
+      setCardMsg(`‘${name}’ 카드를 ‘${tab} › ${group}’에 추가했어요. 이 브라우저에 바로 저장됐어요.`, true);
+      toast("➕ ‘" + name + "’ 추가했어요");
+      render();
+      cardName.focus();
+    };
+    cardToggle.addEventListener("click", () => { if (cardForm.hidden) openCardForm(null); else { closeCardForm(); cardToggle.focus(); } });
+    cardCancel.addEventListener("click", () => { closeCardForm(); cardToggle.focus(); });
+    cardForm.addEventListener("submit", submitCard);
 
     // 아래쪽: 고정 막대 (변경 수 · 변경안 복사 · JSON 저장 · 되돌리기)
     const countEl = el("span", { class: "hg-count" });
@@ -850,11 +1128,17 @@
       }
       clearTimeout(resetTimer); resetTimer = 0;
       resetBtn.textContent = "↩ 되돌리기"; resetBtn.classList.remove("hg-armed");
+      const customUrls = draft.customItems.map(c => c.주소);
       try { localStorage.removeItem(DRAFT_KEY); } catch {}
       draft = emptyDraft();
-      // 보관함에 숨긴 카드도 함께 비운다. 그래야 ‘처음 상태로 되돌렸습니다’ 뒤 변경 수가 0건이 된다.
+      // 보관함에 숨긴 카드·내가 추가한 카드의 즐겨찾기도 함께 비운다. 그래야 ‘처음 상태로 되돌렸습니다’ 뒤 변경 수가 0건이 된다.
       const hadArchived = localArchived.size > 0;
       if (hadArchived) { localArchived = new Set(); writeSet(ARCHIVE_KEY, localArchived); }
+      let hadCustomFav = false;
+      for (const u of customUrls) if (favorites.delete(u)) hadCustomFav = true;
+      if (hadCustomFav) writeSet(FAV_KEY, favorites);
+      closeCardForm();
+      publishCustom();
       addMsg.textContent = "";
       barMsg.textContent = hadArchived ? "임시 저장과 보관함을 지우고 처음 상태로 되돌렸습니다." : "임시 저장을 지우고 처음 상태로 되돌렸습니다.";
       render();
