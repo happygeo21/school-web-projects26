@@ -27,6 +27,7 @@ window.HAPPYGEO = {
 
   // 허브 화면 자체를 고친 기록. 최신순으로 위에 한 줄씩 더합니다. 「최근 업데이트」 패널에는 위에서 3건만 나옵니다.
   허브소식: [
+    { 날짜: "2026-12-30", 내용: "통합사회 수업 슬라이드(8차시 · 판서·대본·모형)를 통합사회 메뉴에 연결" },
     { 날짜: "2026-12-30", 내용: "우리 반 추억 도감 공용 예고장을 첫 화면 단독 카드로 추가" },
     { 날짜: "2026-12-30", 내용: "우리 반 추억 도감 오픈 시간을 오전 9:00로 연장 · 잔잔한 배경음악 추가" },
     { 날짜: "2026-12-29", 내용: "우리 반 추억 도감에 공용 예고장(12/30 오전 8:30 오픈) 연결" },
@@ -164,6 +165,28 @@ window.HAPPYGEO = {
       제작근거: "claude.ai/artifact 주소 · 허브 등재 PR #189(12.24), 만든 날짜 근거 없음",
       업데이트: "2026-12-24",
       주소: "https://claude.ai/artifact/X3sqnwUmm11MxE9Az6R5DW"
+    },
+    {
+      탭: "교과", 묶음: "통합사회", 그림: "📘",
+      이름: "통합사회 수업 슬라이드",
+      설명: "통합사회1·2 지리 핵심 8차시(판서·교사용 대본·모형 실험)를 차시별로 엽니다.",
+      제작일: "2026-12-29",
+      제작도구: "Claude Code",
+      제작근거: "PR #318(지리지 공개 등록) · PR #320(Claude Code, 판서·대본·모형), 12.30 병합",
+      업데이트: "2026-12-30",
+      업데이트메모: "판서·대본·차시별 모형 8종 추가",
+      주소: "lesson-roadmap/#ts",
+      펼침제목: "8차시 모두 보기",
+      더보기: [
+        { 이름: "01 배는 왜 사막에 있을까?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-01/slides.html" },
+        { 이름: "02 기후가 집을 지었다고?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-02/slides.html" },
+        { 이름: "03 강도 사람처럼 권리를 가질까?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-03/slides.html" },
+        { 이름: "04 밥상은 왜 나라마다 다를까?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-04/slides.html" },
+        { 이름: "05 도시는 우리를 어떻게 바꿨을까?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-05/slides.html" },
+        { 이름: "06 세계적 카페는 왜 한글 간판을 달까?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-06/slides.html" },
+        { 이름: "07 사람이 늘어도 걱정, 줄어도 걱정?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-07/slides.html" },
+        { 이름: "08 바람이 부는데 발전기를 끈다고?", 주소: "lesson-packs/ts-geo-lesson-slides-v2/ts-08/slides.html" }
+      ]
     },
     {
       탭: "교과", 묶음: "통합사회", 그림: "🎵", 메뉴: true,
