@@ -112,7 +112,8 @@ try{
    await page.locator('[data-go="5"]').click();assert.equal(await page.locator('#time').textContent(),'02:00');assert.equal(await page.locator('#toggle').textContent(),'시작');
    const text=await page.locator('.pr').evaluate(el=>el.textContent);
    for(const need of [/2차시가 기본/,/최대 6차시/,/학번_이름_E-GIS\.pdf/,/번호만/,/발표 3분 전까지/,/15자 이내/])assert.match(text,need,course);
-   assert.equal(/2028년 개설을 준비하며 만든 자료/.test(text),course==='urban');
+   assert.equal(/2027년 개설을 준비하며 만든 자료/.test(text),course==='urban');
+   assert.doesNotMatch(text,/2028년 개설/);
    assert.match(text,course==='urban'?/제출할 통합 PDF는 4쪽 안팎입니다/:/제출할 통합 PDF는 4쪽입니다/);
    for(const [width,height] of [[1280,720],[390,844],[320,640]]){await page.setViewportSize({width,height});await page.locator('[data-go="0"]').click();
     for(let i=0;i<12;i++){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),course+' '+width+' '+i);if(i<11)await page.locator('#next').click();}
