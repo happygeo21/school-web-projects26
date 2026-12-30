@@ -589,6 +589,71 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #nowdata .rm-vid .rm-see{font-size:25px;font-weight:600;line-height:1.4;letter-spacing:-.025em;margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 #nowdata .rm-vid .btn{margin:auto 0 0;width:100%;min-height:60px;font-size:28px}
 </style>
+<style id="tools">
+/* 2026-12-30 실험기(#lab)·간이 판서·수업 대본. wc-07·wc-10 시범에서 검증한 방식을 이어 쓴 이 저장소의 자체 코드이며 저장·전송이 없다. */
+/* 실험기 */
+#lab>h2{font-size:44px;margin-top:4px}
+.lx{flex:1;min-height:0;display:grid;grid-template-columns:480px 1fr;gap:28px;margin:12px 0 14px}
+.lx-l{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.lx-c{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.lx-c button{border:0;border-radius:14px;background:var(--tint);color:var(--ink);min-height:52px;padding:4px 6px;font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.03em}
+.lx-c button[aria-pressed=true]{background:var(--c);color:#fff}
+.lx-p{display:flex;flex-direction:column;gap:4px}
+.lx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:24px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.lx-h b{font-family:var(--hd);font-weight:400;font-size:36px;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lx-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+.lx-r::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r::-moz-range-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-moz-range-thumb{width:32px;height:32px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r:focus-visible{outline:4px solid var(--stamp);outline-offset:2px;border-radius:12px}
+.lx-n{display:grid}
+.lx-n div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 0;border-top:1.5px solid var(--line)}
+.lx-n dt{font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.lx-n dd{margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--c);text-align:right}
+.lx-n .hot dd{color:var(--stamp)}
+.lx .lx-m,#read .lx-m{margin:0;padding:9px 16px 10px;border-radius:14px;background:var(--tint);font-size:21px;font-weight:600;line-height:1.35;letter-spacing:-.025em;word-break:keep-all}
+.lx .lx-m{min-height:76px;display:flex;align-items:center}
+.lx>svg{width:100%;height:100%;min-height:0;display:block;border-radius:18px}
+.lx>svg text{font-weight:600;letter-spacing:-.02em;fill:var(--ink)}
+.lx>svg .w{fill:#fff}.lx>svg .m{text-anchor:middle}.lx>svg .e{text-anchor:end}
+#lab .key{font-size:31px!important;padding:9px 24px 11px!important;margin-top:0!important}
+#read .lx-l{gap:14px;margin:12px 0}
+#read .lx-c{gap:8px}#read .lx-c button{margin:0;padding:6px 4px;min-height:48px;text-align:center;font-size:17px}
+#read .lx-h{font-size:18px}#read .lx-h b{font-size:28px}
+#read .lx-n dt{font-size:18px}#read .lx-n dd{font-size:24px}#read .lx-m{font-size:18px;padding:10px 14px}
+/* 간이 판서: 그림판은 무대 안에 있어 전체 화면·창 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;inset:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking[data-tool=laser] #stage{cursor:none}
+/* 펜을 켠 채로도 큰 글자 칸과 서랍은 위아래로 밀어 읽는다 */
+.inking #read,.inking #script,.inking #hgnote{touch-action:pan-y}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.7;margin-left:4px}
+#penbar p{min-width:0;overflow:hidden;font-size:calc(17px*var(--dk));font-weight:500;line-height:1.25}
+@media (max-width:1000px){#penbar p{display:none}}
+#penbar button[aria-pressed=true],#penbtn[aria-pressed=true],#scbtn[aria-expanded=true]{background:var(--c)!important;color:#fff!important}
+.inking:not(.tall) #seam{display:none}
+#scbtn,#penbtn{padding:0 calc(14px*var(--dk));white-space:nowrap}
+.tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
+.tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
+.tall.inking #read{padding-bottom:80px}
+.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
+.tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
+/* 수업 대본 서랍 */
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c)}
+#script button{width:48px;height:48px;border:0;border-radius:12px;background:var(--tint);color:var(--c);font-size:22px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;margin:2px 0 6px}
+#script dt{font-size:18px;font-weight:600;color:var(--c);margin-top:16px}
+#script dd{margin:0;font-size:23px;font-weight:500;line-height:1.55;letter-spacing:-.015em}
+.sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
+.tall #script dd{font-size:18px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 156)"><g transform="translate(0 0) scale(1.25)"><rect x="-46" y="-60" width="26" height="42" rx="9" class="k" style="fill:var(--thread)"/><path d="M-30 0V-34Q-30-62 0-62T30-34V0z" class="k" style="fill:var(--main)"/><circle cy="-88" r="24" class="k" style="fill:#f3d3ae"/><path d="M-9-91v3M9-91v3M-8-79q8 7 16 0" class="k nf" style="stroke-width:3.5"/></g></g></symbol></defs></svg>
@@ -644,6 +709,24 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <div class="top"><span class="badge">핵심 6 · 받아들이는 지역</span><span data-more class="chip" data-r>단추를 눌러 하나씩 살펴봐요</span></div>
 <h2 data-r="h" style="font-size:52px">받아들이는 지역에는 무엇이 필요할까요?</h2><div class="pick" data-out="hso" data-def="도착한 사람도, 살고 있던 사람도 함께 살아갈 곳이에요." style="grid-template-columns:repeat(4,1fr);"><button data-t="교실과 선생님, 말을 배우는 수업이 더 필요해질 수 있어요."><i>🏫</i>학교</button><button data-t="진료받을 사람이 늘고, 통역도 필요해질 수 있어요."><i>🏥</i>병원</button><button data-t="일을 구하는 사람이 늘어요. 일할 기회와 규칙을 함께 살펴야 해요."><i>💼</i>일자리</button><button data-t="머물 집이 모자랄 수 있어요. 어디에, 얼마 동안 마련할지 정해야 해요."><i>🏠</i>주거</button></div><p class="hint" id="hso" aria-live="polite" data-r></p><p class="plan" data-r style="margin-top:auto;font-size:30px">부담은 누구의 탓이 아니라, 함께 나눠 준비할 일이에요</p><p class="key st" data-s=1 data-r style="font-size:34px;margin-top:16px">동정은 첫 줄을 적게 하지만, 권리는 다음 줄까지 적게 해요</p>
 </section>
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험, 함께 준비하기 실험기">
+<div class="top"><span class="badge">실험 · 함께 준비하기 실험기</span><span class="chip" data-r>(모형 · 실제 관측값 아님) 가상의 지역과 가상의 자리 수</span></div>
+<h2 data-r="h">같은 수의 가족, 어떻게 준비하면 자리가 모자라지 않을까요?</h2>
+<div class="lx">
+<div class="lx-l">
+<div class="lx-p"><p class="lx-h"><span>도착한 가족</span><b data-o="n"></b></p><input class="lx-r" type="range" data-k="n" min="10" max="90" step="10" aria-label="도착한 가족"></div>
+<div class="lx-p"><p class="lx-h"><span>함께 맡는 지역</span><b data-o="k"></b></p><input class="lx-r" type="range" data-k="k" min="1" max="5" step="1" aria-label="함께 맡는 지역"></div>
+<div class="lx-c" style="--n:1" role="group" aria-label="준비 방법"><button type="button" data-tog="p">미리 알려 준비할 시간 주기</button></div>
+<dl class="lx-n"><div><dt>한 지역이 맞이하는 가족</dt><dd data-o="each"></dd></div><div class="hot"><dt>자리가 모자란 곳</dt><dd data-o="lack"></dd></div></dl>
+<p class="lx-m" data-o="msg" aria-live="polite"></p>
+</div>
+<svg id="labfig" viewBox="0 0 640 420" role="img"><rect width="640" height="420" rx="18" style="fill:var(--tint)"/><g id="labg"></g></svg>
+</div>
+<p class="key st" data-s="1" data-r>몇 가족이 오느냐만큼, 어떻게 나눠 준비하느냐도 중요해요</p>
+<p data-more data-r>지역마다 집은 16가족, 교실은 22가족, 진료는 28가족을 맞이할 자리가 있다고 꾸민 모형입니다. 미리 알려 주면 준비할 시간이 생겨 자리가 1.5배가 된다고 정했습니다. 실제 지역의 수용 능력이 아닙니다.</p>
+<p data-more data-r>사람을 ‘짐’이나 ‘숫자’로만 말하지 않게 해 주세요. 함께 맡는 지역을 늘리는 일은 앞에서 본 세 주체 가운데 누가 할 수 있을지, 가족의 뜻은 어떻게 물어볼지도 이야기해 보세요.</p>
+</section>
+
 <section class="slide" id="realphoto" data-steps="0" data-act="1" aria-label="실제 사진 · 난민촌의 하루">
 <div class="top"><span class="badge">실제 사진 · 난민촌의 하루</span></div>
 <h2 data-r="h">난민촌에는 천막만 있을까요?</h2>
@@ -690,12 +773,15 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <div class="top"><span class="badge">다음 시간</span><span data-more class="chip" data-r>33차시 예고</span></div>
 <h2 data-r="h" style="font-size:52px">다음 시간, 발표자는 바로 우리!</h2><div class="fl" style="grid-template-columns:1fr 50px 1fr 50px 1fr 50px 1fr;margin-top:44px"><div style="padding:34px 8px"><b data-r>질문</b><span data-r>무엇이<br>궁금했나요?</span></div><i>→</i><div style="padding:34px 8px"><b data-r>근거</b><span data-r>무엇을 보고<br>알았나요?</span></div><i>→</i><div style="padding:34px 8px"><b data-r>결론</b><span data-r>무엇을<br>알게 됐나요?</span></div><i>→</i><div style="padding:34px 8px"><b data-r>한계</b><span data-r>무엇을 아직<br>모르나요?</span></div></div><div class="nextup"><p data-r><small>33차시 · 글로벌 지리 탐구 발표 1/4</small> <b>다음 시간부터는 우리가 직접 탐구한 발표를 시작해요.<br>발표는 질문 → 근거 → 결론 → 한계 순서로!</b></p></div>
 </section>
+<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button><p>단추와 슬라이더는<br>그대로 눌러요</p></div>
+<div id="nav"><output id="num">1 / 17</output><button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
 <aside id="hgnote" aria-label="설명" hidden></aside>
+<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 전자칠판에 띄우면 학생에게도 보이니 정답은 적지 않았어요.</p></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <script>
@@ -823,7 +909,120 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  btn.onclick=()=>show(box.hidden);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
- addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+ addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='Escape')show(false)});sync()})();
+</script>
+<script>
+'use strict';
+/* 2026-12-30 실험기·간이 판서·수업 대본. 앞 스크립트의 slides·cur·render·hideAnswers·mirror를 감싸 쓰며, 값과 필기는 화면 메모리에만 있다(저장·전송 없음). */
+(()=>{
+/* 그림 조각 */
+const F=c=>`style="fill:${c[0]==='#'||c==='none'?c:`var(--${c})`}"`,K=(c,w=4)=>`style="fill:none;stroke:${c[0]==='#'?c:`var(--${c})`};stroke-width:${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const tx=(x,y,s,n=22,c='m',o='')=>`<text x="${x}" y="${y}" font-size="${n}" class="${c}" ${o}>${s}</text>`;
+const rc=(x,y,w,h,c,r=8,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" ${F(c)} ${o}/>`;
+const ci=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" ${F(c)} ${o}/>`;
+const pa=(d,c,o='')=>`<path d="${d}" ${F(c)} ${o}/>`,ln=(d,c='ink',w=4,o='')=>`<path d="${d}" ${K(c,w)} ${o}/>`;
+const ar=(x1,y1,x2,y2,c='ink',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.6,q=s=>`${(x2-h*Math.cos(a+s*.5)).toFixed(1)} ${(y2-h*Math.sin(a+s*.5)).toFixed(1)}`;return ln(`M${x1} ${y1}L${x2} ${y2}M${q(1)}L${x2} ${y2}L${q(-1)}`,c,w)};
+const lim=(v,a,b)=>Math.min(b,Math.max(a,v)),seq=n=>[...Array(n).keys()];
+
+/* 함께 준비하기 실험기: 한 지역이 맞이하는 가족 = 도착한 가족 ÷ 함께 맡는 지역. 미리 알려 주면 준비된 자리가 1.5배 */
+const LAB={init:{n:60,k:1,p:0},draw(v){const e=Math.ceil(v.n/v.k),C=[['집',16],['교실',22],['진료',28]].map(([t,c])=>[t,Math.round(c*(v.p?1.5:1))]),L=C.filter(c=>e>c[1]).map(c=>c[0]),u=200/90;
+ let s=tx(320,34,v.k===1?'한 지역이 모두 맡아요':v.k+'개 지역이 나눠 맡아요',24);
+ seq(5).forEach(i=>{const x=92+i*98,o=i<v.k;s+=pa(`M${x} 80L${x+32} 52L${x+64} 80V112H${x}z`,o?'c':'sky',o?'':'opacity=".6"')+(o?tx(x+32,104,e,22,'m w'):'')});
+ C.forEach(([t,c],i)=>{const x=80+i*184,h=e*u,H=c*u;s+=rc(x,350-H,110,H,'#ffffff',6)+rc(x,350-Math.min(h,H),110,Math.min(h,H),'c',6)+(h>H?rc(x,350-h,110,h-H-2,'stamp',6):'')+ln(`M${x-10} ${350-H}H${x+120}`,'ink',4)+tx(x+128,350-H+7,c,20,'')+tx(x+55,380,t,24)});
+ s+=ln('M50 352H600','line',4)+tx(320,408,'검은 선은 준비된 자리, 붉은 부분은 모자란 자리',19);
+ return{out:{n:v.n+'가족',k:v.k+'곳',each:e+'가족',lack:L.length?L.join('·'):'없어요',msg:!L.length?'모든 자리가 넉넉해요. 이렇게 하려면 누가 움직여야 할까요?':v.k===1?'한 곳에서 다 맡으니 벅차요. 무엇을 먼저 바꿔 볼까요?':v.p?'조금 남았어요. 지역을 하나 더 모을 수 있을까요?':'나눠도 모자란 곳이 있어요. 미리 알려 주면 어떨까요?'},alt:`한 지역이 ${e}가족을 맞이하고, 자리가 모자란 곳은 ${L.length?L.join(', '):'없다'}`,svg:s}}};
+
+/* 수업 대본: 장마다 [질문, 비유, 넘어가기]. 정답은 적지 않는다 */
+const SAY={
+cover:['낯선 도시에 막 도착했는데 전화도 안 되고 말도 안 통한다면 뭐부터 찾을까요?','여행지에서 길을 잃어도 돌아갈 숙소가 있으면 견딜 만하죠. 숙소가 없다면 이야기가 달라져요.','오늘은 한 가족의 첫 주를 우리가 함께 설계해 볼게요.'],
+goal:['‘신청’과 ‘인정’은 같은 말일까요, 다른 말일까요?','도서관 회원 신청서를 낸 날과 회원증을 받은 날이 다른 것과 비슷해요.','설계의 첫걸음은 수첩이에요. 빈 첫 줄을 채워 볼게요.'],
+note:['첫 줄에 딱 하나만 쓸 수 있다면 뭘 쓸래요? 까닭도 같이요.','짐을 쌀 때 제일 먼저 넣는 물건을 보면 그 사람이 뭘 걱정하는지 보여요.','지금 고른 답은 수업 끝에 다시 열어 볼 거예요.'],
+meme:['두 안내도 중에 불이 났을 때 쓸 수 있는 건 어느 거예요?','“힘내!”라는 말도 고맙지만 “3번 출구로 나와”가 더 필요한 순간이 있죠.','움직일 수 있는 보호를 만들려면 사람들이 왜 왔는지부터 알아야 해요.'],
+move:['A, B, C가 국경을 넘은 까닭을 한 단어씩 말해 볼까요?','같은 정류장에서 내린 세 사람도 가는 곳과 까닭은 다 달라요.','까닭이 다르면 부르는 말도 달라질까요?'],
+diff:['일자리를 찾아온 사람도 난민이라고 불러도 될까요?','감기와 골절은 둘 다 병원에 가지만 가는 과가 다르죠. 필요한 도움이 달라서예요.','그럼 어떤 까닭일 때 난민이라고 하는지 협약을 열어 볼게요.'],
+five:['다섯 가지 까닭의 공통점은 뭘까요? 내가 쉽게 바꿀 수 있는 것들일까요?','누군가 내 이름이나 믿음을 까닭으로 나를 괴롭힌다면, 그건 내 잘못이 아니죠.','이 까닭에 맞으면 바로 인정될까요? 다음 단계를 볼게요.'],
+apply:['신청서를 내는 순간 모든 게 끝날까요, 시작될까요?','대회 참가 신청을 했다고 상을 받은 건 아니잖아요. 사이에 확인하는 시간이 있어요.','우리나라에서는 그 시간이 얼마나 걸리고 몇 명이 인정받을까요?'],
+nowdata:['신청한 수와 인정된 수를 나란히 보면 어떤 질문이 떠올라요?','신청한 해와 결과가 나온 해가 달라서 바로 나누면 안 돼요. 작년 모의고사와 올해 성적을 섞는 셈이거든요.','기다리는 동안 이 사람들을 돕는 건 누구일까요?'],
+three:['셋 중에 뉴스에서 이름을 들어 본 곳이 있어요?','이사할 때도 이삿짐센터, 주민 센터, 옆집 이웃이 하는 일이 다 다르죠.','돕는 쪽을 봤으니 맞이하는 동네의 이야기도 들어 볼게요.'],
+host:['한 동네에 새 이웃이 많이 오면 어디가 먼저 붐빌까요?','급식실에 갑자기 두 반이 더 오면 식판부터 모자라잖아요. 누구 잘못은 아니에요.','그럼 어떻게 준비하면 덜 붐빌지 직접 바꿔 볼게요.'],
+lab:['한 동네가 다 맡을 때와 세 동네가 나눌 때, 뭐가 제일 많이 달라질까요?','무거운 책상도 네 명이 한 귀퉁이씩 들면 번쩍 들려요. 미리 “하나, 둘, 셋” 하면 더 쉽고요.','실제로 많은 사람이 모인 곳은 어떤 모습인지 사진으로 볼게요.'],
+realphoto:['천막 말고 또 뭐가 보여요? 사람들은 하루를 어떻게 보낼까요?','가게가 있다는 건 오늘 저녁을 고르고 내일을 생각한다는 뜻이에요.','이제 우리가 한 가족의 첫 주를 설계할 차례예요.'],
+act:['카드에서 제일 급해 보이는 줄에 손가락을 올려 볼까요?','응급실에서는 온 순서가 아니라 급한 순서로 보잖아요. 까닭이 있어야 순서를 정할 수 있어요.','내 이야기는 안 해도 돼요. 카드 속 가족만 생각하면서 시작할게요.'],
+timer:['그 일은 내일 아침에 누가 전화를 받아서 시작해요?','‘누군가 하겠지’라고 적으면 아무도 안 하게 돼요. 이름표를 꼭 붙여 줘요.','시간 됐어요. 1순위와 그 까닭을 한 줄로 들어 볼게요.'],
+memo:['“불쌍해서”가 아니라면 우리는 왜 지켜야 할까요?','안내도 두 장을 떠올려 봐요. 움직이게 만든 안내도에는 뭐가 더 적혀 있었죠?','빈칸을 채운 사람은 세 사람 이야기 문제로 돌아가 볼게요.'],
+quiz:['‘바로’, ‘같다’, ‘해당한다’가 들어간 보기를 다시 읽어 볼까요?','아까 신청서와 회원증 이야기를 떠올리면 함정 하나가 바로 보여요.','까닭을 말한 다음에 답을 열게요.'],
+board:['수첩 첫 줄에 적었던 것, 지금도 그대로예요?','처음 생각이 바뀌어도 좋고 안 바뀌어도 좋아요. 까닭이 늘었으면 된 거예요.','세 줄을 적었으면 위로하는 노래를 들을게요.'],
+song:['힘들 때 옆에 있어 준 사람은 어떤 말을 해 줬나요? 마음속으로만 떠올려 봐요.','멋진 말보다 “같이 가자” 한마디가 더 힘이 될 때가 있어요.','다음 시간 이야기를 하고 마칠게요. 이번에는 여러분이 주인공이에요.'],
+nextup:['네 칸 중에 내 발표에서 아직 비어 있는 칸은 어디예요?','김밥처럼 재료를 순서대로 놓아야 말았을 때 안 터져요.','다음 시간에는 발표를 들을 준비, 할 준비를 같이 해 올게요.']};
+
+const stage=$('#stage'),UI_SEL='button,a,input,select,textarea,label,[role=slider],#dock,#penbar,#script,#hgnote,#read';
+const isEl=x=>x instanceof Element,isR=e=>isEl(e.target)&&e.target.matches('.lx-r');
+
+/* 실험기: 값(V)이 바뀔 때마다 LAB.draw가 그림(svg)·숫자(out)를 새로 만든다 */
+let V={...LAB.init};
+function paint(){const r=LAB.draw(V);$('#labg').innerHTML=r.svg;$('#labfig').setAttribute('aria-label',r.alt);
+ Object.entries(r.out).forEach(([k,t])=>$$(`[data-o=${k}]`).forEach(e=>{if(e.textContent!==t)e.textContent=t}));
+ $$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set.split(',').every(p=>{const [k,v]=p.split(':');return String(V[k])===v})));
+ $$('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',!!V[b.dataset.tog]));
+ $$('.lx-r').forEach(e=>{const k=e.dataset.k;e.value=V[k];e.setAttribute('aria-valuetext',r.out[k]||String(V[k]))})}
+document.addEventListener('click',e=>{const b=isEl(e.target)&&e.target.closest('[data-set],[data-tog]');if(!b)return;
+ if(b.dataset.tog)V[b.dataset.tog]=V[b.dataset.tog]?0:1;else b.dataset.set.split(',').forEach(p=>{const [k,v]=p.split(':');V[k]=isNaN(v)?v:+v});paint()});
+document.addEventListener('input',e=>{if(isR(e)){V[e.target.dataset.k]=+e.target.value;paint()}});
+/* 슬라이더에 초점이 있으면 방향키는 값을 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(isR(e)&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;
+document.addEventListener('pointerdown',e=>{held=isR(e)?e.target:null});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+/* 세로 화면: 큰 글자 칸의 제목 바로 아래에 같은 조작 칸을 그대로 옮겨 놓는다 */
+const mirror0=mirror;mirror=function(){const box=$('#read'),top=box.scrollTop,same=box.dataset.at==cur;mirror0();
+ if(slides[cur].id!=='lab'||!root.classList.contains('tall'))return;
+ box.querySelectorAll('button').forEach(b=>b.remove());const c=$('#lab .lx-l').cloneNode(true);
+ c.querySelectorAll('button,input').forEach(e=>e.tabIndex=-1);c.querySelectorAll('[aria-live]').forEach(e=>e.removeAttribute('aria-live'));
+ box.querySelector('strong').after(c);paint();box.scrollTop=same?top:0};
+
+/* 간이 판서: 단추·링크·슬라이더·서랍(UI_SEL)에서 시작한 누름은 그대로 넘기고, 빈 곳에서만 그린다 */
+const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
+const blankAt=e=>tool&&isEl(e.target)&&stage.contains(e.target)&&!e.target.closest(UI_SEL);
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);$$('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ $('#live').textContent=tool?NAME[tool]+' 켬':NAME[was]+' 끔'}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+stage.addEventListener('pointerdown',e=>{if(!blankAt(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ e.preventDefault();stage.setPointerCapture(e.pointerId);const {x,y,k}=spot(e),dark=slides[cur].classList.contains('dark'),big=Math.max(1,.6/k);
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[{x,y}]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>beam.hidden=true);
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(isR(e)||blankAt(e))e.stopPropagation()},{passive:true});
+$('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* 수업 대본 서랍 */
+const box=$('#script'),sb=$('#scbody');
+function say(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';box.scrollTop=0;
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){say();$('#hgnote').hidden=true;$('#hginfo').setAttribute('aria-expanded',false)}}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* 장이 바뀌면 그 장의 필기와 대본으로 바꾸고, 실험기는 처음 값으로 돌린다 */
+const hide0=hideAnswers;hideAnswers=function(){hide0();V={...LAB.init};paint()};
+let shown=cur;const render0=render;render=function(...a){render0(...a);if(shown===cur)return;shown=cur;line=null;beam.hidden=true;redraw();if(!box.hidden)say()};
+/* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape'||e.code==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if($('#hgnote').hidden&&tool)pick(tool);return}
+ const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
+paint();if(root.classList.contains('tall'))mirror();
+})();
 </script>
 </body>
 </html>

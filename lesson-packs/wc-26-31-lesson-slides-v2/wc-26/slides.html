@@ -544,6 +544,71 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #nowdata .rm-vid .rm-see{font-size:25px;font-weight:600;line-height:1.4;letter-spacing:-.025em;margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 #nowdata .rm-vid .btn{margin:auto 0 0;width:100%;min-height:60px;font-size:28px}
 </style>
+<style id="tools">
+/* 2026-12-30 실험기(#lab)·간이 판서·수업 대본. wc-07·wc-10 시범에서 검증한 방식을 이어 쓴 이 저장소의 자체 코드이며 저장·전송이 없다. */
+/* 실험기 */
+#lab>h2{font-size:44px;margin-top:4px}
+.lx{flex:1;min-height:0;display:grid;grid-template-columns:480px 1fr;gap:28px;margin:12px 0 14px}
+.lx-l{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.lx-c{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px}
+.lx-c button{border:0;border-radius:14px;background:var(--tint);color:var(--ink);min-height:52px;padding:4px 6px;font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.03em}
+.lx-c button[aria-pressed=true]{background:var(--c);color:#fff}
+.lx-p{display:flex;flex-direction:column;gap:4px}
+.lx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:24px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+.lx-h b{font-family:var(--hd);font-weight:400;font-size:36px;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lx-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+.lx-r::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r::-moz-range-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-moz-range-thumb{width:32px;height:32px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r:focus-visible{outline:4px solid var(--stamp);outline-offset:2px;border-radius:12px}
+.lx-n{display:grid}
+.lx-n div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 0;border-top:1.5px solid var(--line)}
+.lx-n dt{font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.lx-n dd{margin:0;font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--c);text-align:right}
+.lx-n .hot dd{color:var(--stamp)}
+.lx .lx-m,#read .lx-m{margin:0;padding:9px 16px 10px;border-radius:14px;background:var(--tint);font-size:21px;font-weight:600;line-height:1.35;letter-spacing:-.025em;word-break:keep-all}
+.lx .lx-m{min-height:76px;display:flex;align-items:center}
+.lx>svg{width:100%;height:100%;min-height:0;display:block;border-radius:18px}
+.lx>svg text{font-weight:600;letter-spacing:-.02em;fill:var(--ink)}
+.lx>svg .w{fill:#fff}.lx>svg .m{text-anchor:middle}.lx>svg .e{text-anchor:end}
+#lab .key{font-size:31px!important;padding:9px 24px 11px!important;margin-top:0!important}
+#read .lx-l{gap:14px;margin:12px 0}
+#read .lx-c{gap:8px}#read .lx-c button{margin:0;padding:6px 4px;min-height:48px;text-align:center;font-size:17px}
+#read .lx-h{font-size:18px}#read .lx-h b{font-size:28px}
+#read .lx-n dt{font-size:18px}#read .lx-n dd{font-size:24px}#read .lx-m{font-size:18px;padding:10px 14px}
+/* 간이 판서: 그림판은 무대 안에 있어 전체 화면·창 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;inset:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking[data-tool=laser] #stage{cursor:none}
+/* 펜을 켠 채로도 큰 글자 칸과 서랍은 위아래로 밀어 읽는다 */
+.inking #read,.inking #script,.inking #hgnote{touch-action:pan-y}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.7;margin-left:4px}
+#penbar p{min-width:0;overflow:hidden;font-size:calc(17px*var(--dk));font-weight:500;line-height:1.25}
+@media (max-width:1000px){#penbar p{display:none}}
+#penbar button[aria-pressed=true],#penbtn[aria-pressed=true],#scbtn[aria-expanded=true]{background:var(--c)!important;color:#fff!important}
+.inking:not(.tall) #seam{display:none}
+#scbtn,#penbtn{padding:0 calc(14px*var(--dk));white-space:nowrap}
+.tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
+.tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
+.tall.inking #read{padding-bottom:80px}
+.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
+.tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
+/* 수업 대본 서랍 */
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c)}
+#script button{width:48px;height:48px;border:0;border-radius:12px;background:var(--tint);color:var(--c);font-size:22px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;margin:2px 0 6px}
+#script dt{font-size:18px;font-weight:600;color:var(--c);margin-top:16px}
+#script dd{margin:0;font-size:23px;font-weight:500;line-height:1.55;letter-spacing:-.015em}
+.sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
+.tall #script dd{font-size:18px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="runner" viewBox="0 0 200 160"><g transform="translate(100 130) scale(1.05)"><path d="M-34-104L-70-82-54-54-40-62V0H40V-62L54-54 70-82 34-104Q0-82-34-104z" fill="#7fd8cc" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></symbol></defs></svg>
@@ -581,6 +646,23 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <div class="top"><span class="badge">STEP 2 · 몫 ≠ 이윤 ≠ 임금</span><span data-more class="chip" data-r>카드를 눌러 뒤집어 봐요</span></div>
 <h2 data-r="h" style="font-size:54px">몫이 크면 모두 내 돈일까요?</h2><table><tr><th data-r>몫</th><th data-r>이윤</th><th data-r>임금</th></tr><tr><td data-r>가격에서 한 단계가<br>차지하는 부분</td><td data-r>들어온 돈에서 비용을<br>빼고 남은 돈</td><td data-r>일한 사람이 일한<br>대가로 받는 돈</td></tr></table><div class="grid c2"><button class="flip" style="font-size:36px"><span class="f"><i>🏭</i>가공 몫 20점 = 임금?<small>정말 그럴까요?</small></span><span class="b" hidden><b>여러 비용이 섞여 있어요</b>임금 말고 설비비 등도 들어가요. 몫만 보고 임금 수준은 알 수 없어요.</span></button><button class="flip" style="font-size:36px"><span class="f"><i>🏷️</i>브랜드 몫 30점 = 이윤?<small>정말 그럴까요?</small></span><span class="b" hidden><b>비용을 빼야 이윤이에요</b>디자인·광고 같은 비용을 쓰고 남은 돈이 이윤이에요.</span></button></div>
 </section>
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험, 몫 속 들여다보기 실험기">
+<div class="top"><span class="badge">실험 · 몫 속 들여다보기 실험기</span><span class="chip" data-r>(모형 · 실제 관측값 아님) 가공 몫 20점은 그대로예요</span></div>
+<h2 data-r="h">같은 20점인데 속은 얼마나 다를 수 있을까요?</h2>
+<div class="lx">
+<div class="lx-l">
+<div class="lx-p"><p class="lx-h"><span>일한 사람에게 주는 임금</span><b data-o="w"></b></p><input class="lx-r" type="range" data-k="w" min="1" max="15" step="1" aria-label="일한 사람에게 주는 임금"></div>
+<div class="lx-p"><p class="lx-h"><span>기계·전기 같은 설비비 등</span><b data-o="e"></b></p><input class="lx-r" type="range" data-k="e" min="1" max="15" step="1" aria-label="기계·전기 같은 설비비 등"></div>
+<dl class="lx-n"><div><dt>가격표에 보이는 몫</dt><dd data-o="sh"></dd></div><div class="hot"><dt>비용을 빼고 남는 이윤</dt><dd data-o="pr"></dd></div></dl>
+<p class="lx-m" data-o="msg" aria-live="polite"></p>
+</div>
+<svg id="labfig" viewBox="0 0 640 420" role="img"><rect width="640" height="420" rx="18" style="fill:var(--tint)"/><g id="labg"></g></svg>
+</div>
+<p class="key st" data-s="1" data-r>가격표는 겉만 보여 줘요. 속을 알려면 자료가 더 필요해요</p>
+<p data-more data-r>가공 단계의 몫 20점은 바뀌지 않게 해 두고, 그 안에서 임금과 설비비 등만 바꾸는 모형입니다. 왼쪽 상자는 무엇을 움직여도 늘 20점입니다. 가격표만 본 사람에게는 속이 보이지 않는다는 뜻입니다.</p>
+<p data-more data-r>임금이 낮은 공장과 높은 공장이 똑같이 20점일 수 있습니다. 그러면 무엇을 더 알아봐야 하는지, 필요한 자료의 이름을 하나씩 말하게 해 보세요.</p>
+</section>
+
 <section class="slide" id="nowdata" data-steps="0" data-act="1" aria-label="최신 자료 · 2025년">
 <div class="top"><span class="badge">최신 자료 · 2025년</span></div>
 <h2 data-r="h">진짜 가격은 어떻게 나뉠까요?</h2>
@@ -647,12 +729,15 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <h2 data-r="h" style="font-size:54px">하나 팔릴 때 만든 사람에게 얼마가 남을까요?</h2><div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><g transform="translate(150 204) scale(0.95)"><path d="M-34-104L-70-82-54-54-40-62V0H40V-62L54-54 70-82 34-104Q0-82-34-104z" fill="#7fd8cc" stroke="#170d38" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="150" cy="150" r="9" style="fill:var(--stamp)"/></g></svg><div><span data-r>스텔라장</span><strong data-r>월급은 통장을<br>스칠 뿐</strong><a class="btn" style="margin-top:12px" href="https://www.youtube.com/watch?v=s0nDrOM0BDU" target="_blank" rel="noopener">유튜브에서 듣기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a><p data-more data-r style="margin-top:14px;font-size:28px;font-weight:700;letter-spacing:-.02em">들어오자마자 사라지는 월급을 노래해요.</p></div></div>
 <div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 27차시 윤리적 소비와 국제 협력</small> <b>초콜릿 하나를 고르는 일로 불균등이 줄까?</b></p></div>
 </section>
+<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button><p>단추와 슬라이더는<br>그대로 눌러요</p></div>
+<div id="nav"><output id="num">1 / 17</output><button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
 <aside id="hgnote" aria-label="설명" hidden></aside>
+<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 전자칠판에 띄우면 학생에게도 보이니 정답은 적지 않았어요.</p></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <script>
@@ -773,7 +858,119 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  btn.onclick=()=>show(box.hidden);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
- addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+ addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='Escape')show(false)});sync()})();
+</script>
+<script>
+'use strict';
+/* 2026-12-30 실험기·간이 판서·수업 대본. 앞 스크립트의 slides·cur·render·hideAnswers·mirror를 감싸 쓰며, 값과 필기는 화면 메모리에만 있다(저장·전송 없음). */
+(()=>{
+/* 그림 조각 */
+const F=c=>`style="fill:${c[0]==='#'||c==='none'?c:`var(--${c})`}"`,K=(c,w=4)=>`style="fill:none;stroke:${c[0]==='#'?c:`var(--${c})`};stroke-width:${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const tx=(x,y,s,n=22,c='m',o='')=>`<text x="${x}" y="${y}" font-size="${n}" class="${c}" ${o}>${s}</text>`;
+const rc=(x,y,w,h,c,r=8,o='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" ${F(c)} ${o}/>`;
+const ci=(x,y,r,c,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" ${F(c)} ${o}/>`;
+const pa=(d,c,o='')=>`<path d="${d}" ${F(c)} ${o}/>`,ln=(d,c='ink',w=4,o='')=>`<path d="${d}" ${K(c,w)} ${o}/>`;
+const ar=(x1,y1,x2,y2,c='ink',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.6,q=s=>`${(x2-h*Math.cos(a+s*.5)).toFixed(1)} ${(y2-h*Math.sin(a+s*.5)).toFixed(1)}`;return ln(`M${x1} ${y1}L${x2} ${y2}M${q(1)}L${x2} ${y2}L${q(-1)}`,c,w)};
+const lim=(v,a,b)=>Math.min(b,Math.max(a,v)),seq=n=>[...Array(n).keys()];
+
+/* 몫 속 들여다보기 실험기: 남는 이윤 = 가공 몫 20점 − 일한 대가 − 설비비 등 */
+const LAB={init:{w:6,e:8},draw(v){const p=20-v.w-v.e,u=300/20,Y=350,S=Math.max(20,v.w+v.e),k=S>20?300/S:u;
+ let s=rc(60,Y-300,170,300,'c',12)+tx(145,170,'가공 몫',26,'m w')+tx(145,226,'20점',46,'m w')+tx(145,388,'가격표에 보이는 것',21)+ar(250,200,320,200,'ink',6);
+ let y=Y,L=999;[['임금',v.w,'thread'],['설비비 등',v.e,'sky'],['이윤',Math.max(0,p),'leaf']].forEach(([t,n,c])=>{if(!n)return;const h=n*k;y-=h;s+=rc(350,y,170,h-2,c,6);if(h>=26)s+=tx(435,y+h/2+8,`${t} ${n}`,22,c==='leaf'?'m w':'m');else{L=Math.min(L-25,y+h/2+8);s+=tx(532,L,`${t} ${n}`,20,'')}});
+ if(p<0){const Y20=Y-20*k;s+=ln(`M336 ${Y20}H536`,'stamp',5,'stroke-dasharray="10 8"')+tx(544,Y20+7,'20점 선',20,'')}
+ return{out:{w:v.w+'점',e:v.e+'점',sh:'20점',pr:p<0?-p+'점 손해':p+'점',msg:p<0?'비용이 몫보다 커요. 이 공장은 어떻게 될까요?':v.w<=3?'임금이 아주 적은데 가격표는 그대로 20점이에요. 어떻게 알아챌까요?':p===0?'번 돈을 비용으로 다 썼어요. 몫이 있어도 이윤은 0이에요.':'다른 숫자로 바꿔도 왼쪽 상자는 왜 그대로일까요?'},alt:`가공 몫 20점 속의 임금 ${v.w}점, 설비비 등 ${v.e}점, ${p<0?'손해 '+-p:'이윤 '+p}점`,svg:s+tx(435,388,'속에 들어 있는 것',21)}}};
+
+/* 수업 대본: 장마다 [질문, 비유, 넘어가기]. 정답은 적지 않는다 */
+const SAY={
+cover:['티셔츠 한 장 값에서 만든 사람은 얼마쯤 가져갈까요? 감으로 찍어 봐요.','피자를 시키면 가게, 배달, 앱이 나눠 가지죠. 티셔츠도 조각조각 나뉘어요.','가격표 뒤에 숨은 다섯 조각을 오늘 하나씩 꺼내 볼게요.'],
+goal:['몫, 이윤, 임금. 셋을 구별해 줄 수 있는 사람 있어요? 아직 몰라도 괜찮아요.','용돈, 쓴 돈, 남은 돈이 다 다른 말인 것처럼 이것도 다른 말이에요.','말로 배우기 전에 먼저 가격표를 채워 볼게요.'],
+tag:['100점을 다섯 칸에 나눠 봐요. 제일 많이 준 칸은 어디예요?','생일 케이크를 자르는 칼을 여러분이 쥔 거예요. 누구에게 큰 조각을 줄래요?','적은 숫자는 잘 둬요. 조금 있다가 진짜 가격표와 맞춰 볼게요.'],
+meme:['모둠 과제에서 내가 제일 많이 했는데 박수는 다른 친구가 받은 적 있어요?','영화가 끝나면 이름이 한참 올라가죠. 우리는 주인공 이름만 기억하고요.','티셔츠에도 끝에 올라가는 이름들이 있어요. 앱에서도 잠깐 만나 볼게요.'],
+app:['몫이 큰 단계와 일자리가 많은 단계, 같을까요 다를까요?','축구팀에서 연봉이 제일 높은 선수와 제일 많이 뛴 선수가 다를 수 있죠.','이제 아까 적은 숫자를 꺼내고 가격표를 열어 볼게요.'],
+share:['내 예상과 제일 많이 어긋난 칸은 어디예요?','시험 답안을 맞춰 보는 기분이죠. 틀린 데가 오늘 배울 데예요.','그런데 이 몫이 다 주머니에 들어가는 돈일까요?'],
+neq:['몫이 20점이면 일한 사람이 20점을 받는 걸까요?','분식집에서 떡볶이 한 그릇을 팔아도 떡값, 가스비를 빼야 남는 돈이죠.','상자 속이 얼마나 다를 수 있는지 직접 열어서 바꿔 볼게요.'],
+lab:['임금을 끝까지 내려도 가격표가 그대로일까요? 먼저 찍어 봐요.','포장 상자는 똑같은데 흔들어 보면 속 소리가 다른 선물 같아요.','상자 속 이야기는 티셔츠만의 일이 아니에요. 우리 농산물도 볼게요.'],
+nowdata:['천 원어치 농산물을 사면 절반 가까이는 어디로 갈까요?','농부의 손에서 우리 식탁까지 이어달리기를 하는데, 뛴 사람마다 물값이 들어요.','왜 어떤 단계는 더 많이 가져갈까요? 힘의 비밀을 볼게요.'],
+why:['셋 중에 우리 동네 유명한 빵집이 가진 힘은 뭐예요?','가위바위보에서 늘 이기는 패를 쥔 사람이 규칙도 정하려고 하죠.','힘이 다르면 지도 위에서도 모습이 다를 거예요.'],
+place:['나 지역에 사는 사람은 이 공장을 좋아할까요? 두 가지로 말해 봐요.','아르바이트 자리가 생긴 건 좋은데 시급이 아쉬운 상황과 비슷해요.','가상의 섬 말고 진짜 공장과 진짜 가게를 사진으로 볼게요.'],
+realphoto:['두 사진 속 사람들은 하루에 어떤 일을 할까요?','식당의 주방과 홀처럼 같은 옷을 두고 다른 일을 하는 거예요.','그럼 몫이 큰 곳은 무조건 잘살고 작은 곳은 무조건 힘들까요?'],
+more:['몫이 크다는 말만 듣고 “거기 부자네”라고 해도 될까요?','월급이 많아도 월세가 비싸면 통장이 비잖아요. 겉으로는 몰라요.','이제 네 사람이 되어 5점을 놓고 이야기해 볼게요.'],
+act:['원료, 공장, 유통, 브랜드. 누가 제일 양보하기 싫을까요?','피자 조각을 다시 자르는 자리예요. 한 조각이 커지면 다른 조각은 작아져요.','운송과 총가격은 못 바꿔요. 타이머 켤게요.'],
+timer:['5점을 내준 사람은 내일부터 무엇을 줄여야 할까요?','줄다리기보다는 저울 맞추기예요. 한쪽 접시에서 덜어 다른 쪽에 놓는 거죠.','시간 됐어요. 합의한 모둠, 못 한 모둠 둘 다 들어 볼게요.'],
+check:['합의가 막혔다면 어떤 말에서 멈췄어요?','안 풀린 매듭을 보여 주는 것도 훌륭한 발표예요.','매듭의 까닭까지 들었으니 한 문장으로 묶어 볼게요.'],
+memo:['힘의 비밀 세 가지 중에 거래할 때 쓰는 힘은 뭐였죠?','두 번째 칸은 일한 사람이 받는 돈의 이름이에요.','짝에게 말해 봤으면 문제로 넘어갈게요.'],
+quiz:['보기 중에 가격표만 보고는 알 수 없는 이야기가 섞여 있어요. 찾아볼까요?','‘같다’, ‘같은 비율로’ 같은 말에 돋보기를 대 봐요.','자료에서 알 수 있는 것만 남긴 다음 답을 열게요.'],
+board:['세 줄 중에 둘째 줄을 내 용돈 이야기로 바꿔 말해 볼 사람?','영수증 뒷면에 짧게 메모하듯이 적어요.','다 적었으면 월급 노래를 들으면서 마칠게요.'],
+song:['이 노래 속 주인공의 통장에는 왜 돈이 안 남을까요?','들어온 돈과 남은 돈은 다르다는 걸 이 노래가 제일 잘 알아요.','다음 시간에는 초콜릿을 고르면서 우리가 할 수 있는 일을 찾아볼게요.']};
+
+const stage=$('#stage'),UI_SEL='button,a,input,select,textarea,label,[role=slider],#dock,#penbar,#script,#hgnote,#read';
+const isEl=x=>x instanceof Element,isR=e=>isEl(e.target)&&e.target.matches('.lx-r');
+
+/* 실험기: 값(V)이 바뀔 때마다 LAB.draw가 그림(svg)·숫자(out)를 새로 만든다 */
+let V={...LAB.init};
+function paint(){const r=LAB.draw(V);$('#labg').innerHTML=r.svg;$('#labfig').setAttribute('aria-label',r.alt);
+ Object.entries(r.out).forEach(([k,t])=>$$(`[data-o=${k}]`).forEach(e=>{if(e.textContent!==t)e.textContent=t}));
+ $$('[data-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set.split(',').every(p=>{const [k,v]=p.split(':');return String(V[k])===v})));
+ $$('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',!!V[b.dataset.tog]));
+ $$('.lx-r').forEach(e=>{const k=e.dataset.k;e.value=V[k];e.setAttribute('aria-valuetext',r.out[k]||String(V[k]))})}
+document.addEventListener('click',e=>{const b=isEl(e.target)&&e.target.closest('[data-set],[data-tog]');if(!b)return;
+ if(b.dataset.tog)V[b.dataset.tog]=V[b.dataset.tog]?0:1;else b.dataset.set.split(',').forEach(p=>{const [k,v]=p.split(':');V[k]=isNaN(v)?v:+v});paint()});
+document.addEventListener('input',e=>{if(isR(e)){V[e.target.dataset.k]=+e.target.value;paint()}});
+/* 슬라이더에 초점이 있으면 방향키는 값을 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(isR(e)&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;
+document.addEventListener('pointerdown',e=>{held=isR(e)?e.target:null});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+/* 세로 화면: 큰 글자 칸의 제목 바로 아래에 같은 조작 칸을 그대로 옮겨 놓는다 */
+const mirror0=mirror;mirror=function(){const box=$('#read'),top=box.scrollTop,same=box.dataset.at==cur;mirror0();
+ if(slides[cur].id!=='lab'||!root.classList.contains('tall'))return;
+ box.querySelectorAll('button').forEach(b=>b.remove());const c=$('#lab .lx-l').cloneNode(true);
+ c.querySelectorAll('button,input').forEach(e=>e.tabIndex=-1);c.querySelectorAll('[aria-live]').forEach(e=>e.removeAttribute('aria-live'));
+ box.querySelector('strong').after(c);paint();box.scrollTop=same?top:0};
+
+/* 간이 판서: 단추·링크·슬라이더·서랍(UI_SEL)에서 시작한 누름은 그대로 넘기고, 빈 곳에서만 그린다 */
+const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
+const blankAt=e=>tool&&isEl(e.target)&&stage.contains(e.target)&&!e.target.closest(UI_SEL);
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);$$('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ $('#live').textContent=tool?NAME[tool]+' 켬':NAME[was]+' 끔'}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+stage.addEventListener('pointerdown',e=>{if(!blankAt(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ e.preventDefault();stage.setPointerCapture(e.pointerId);const {x,y,k}=spot(e),dark=slides[cur].classList.contains('dark'),big=Math.max(1,.6/k);
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[{x,y}]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>beam.hidden=true);
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(isR(e)||blankAt(e))e.stopPropagation()},{passive:true});
+$('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* 수업 대본 서랍 */
+const box=$('#script'),sb=$('#scbody');
+function say(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';box.scrollTop=0;
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){say();$('#hgnote').hidden=true;$('#hginfo').setAttribute('aria-expanded',false)}}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* 장이 바뀌면 그 장의 필기와 대본으로 바꾸고, 실험기는 처음 값으로 돌린다 */
+const hide0=hideAnswers;hideAnswers=function(){hide0();V={...LAB.init};paint()};
+let shown=cur;const render0=render;render=function(...a){render0(...a);if(shown===cur)return;shown=cur;line=null;beam.hidden=true;redraw();if(!box.hidden)say()};
+/* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape'||e.code==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if($('#hgnote').hidden&&tool)pick(tool);return}
+ const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
+paint();if(root.classList.contains('tall'))mirror();
+})();
 </script>
 </body>
 </html>
