@@ -849,7 +849,7 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  btn.onclick=()=>show(box.hidden);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
- addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+ addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='Escape')show(false)});sync()})();
 </script>
 <script>
 'use strict';
@@ -865,7 +865,7 @@ const ar=(x1,y1,x2,y2,c='ink',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.6,q=s
 const lim=(v,a,b)=>Math.min(b,Math.max(a,v)),seq=n=>[...Array(n).keys()];
 
 /* 두 지역 저울 실험기: 고향에 오는 돈 = 떠난 사람 × 한 사람이 보내는 돈. 두 마을 모두 일할 사람 100명에서 시작 */
-const LAB={init:{n:0,m:50},draw(v){const M=v.n*v.m,won=M?M>=1000?(M/1000)+'천만 원':(M/100)+'백만 원':'0원',g=(x,c,n,add)=>seq(20).map(i=>{const full=(i+1)*5<=n;return ci(x+(i%5)*38,150+(i/5|0)*38,13,full?c:'none',full?'':'stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 5"')}).join('');
+const LAB={init:{n:0,m:50},draw(v){const M=v.n*v.m,won=M?M.toLocaleString()+'만 원':'0원',g=(x,c,n,add)=>seq(20).map(i=>{const full=(i+1)*5<=n;return ci(x+(i%5)*38,150+(i/5|0)*38,13,full?c:'none',full?'':'stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 5"')}).join('');
  const ex=seq(v.n/5).map(i=>ci(438+(i%5)*38,302+(i/5|0)*36,13,'stamp')).join('');
  return{out:{n:v.n+'명',m:v.m+'만 원',won,home:100-v.n+'명',dest:v.n+'명',msg:!v.n?'아직 아무도 떠나지 않았어요. 한 칸 밀어 볼까요?':v.n>=30?'돈은 많이 와요. 그런데 고향 병원과 학교는 누가 지킬까요?':'이제 보내는 돈만 올려 봐요. 빈자리가 채워지나요?'},
  alt:`고향에는 일손 ${100-v.n}명이 남고 도착지에는 ${v.n}명이 새로 왔다. 한 달에 ${won}이 고향으로 온다`,
@@ -960,7 +960,7 @@ let shown=cur;const render0=render;render=function(...a){render0(...a);if(shown=
 /* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
 const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.key==='Escape'){if(!box.hidden)drawer(false);else if($('#hgnote').hidden&&tool)pick(tool);return}
+ if(e.key==='Escape'||e.code==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if($('#hgnote').hidden&&tool)pick(tool);return}
  const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
 paint();if(root.classList.contains('tall'))mirror();
 })();

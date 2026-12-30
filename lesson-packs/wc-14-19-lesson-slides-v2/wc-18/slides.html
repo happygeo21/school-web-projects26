@@ -640,8 +640,8 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <svg id="labfig" viewBox="0 0 640 420" role="img"><rect width="640" height="420" rx="18" style="fill:var(--tint)"/><g id="labg"></g></svg>
 </div>
 <p class="key st" data-s="1" data-r>재료는 자연이, 조리법과 이동은 사람이 더했어요</p>
-<p data-more data-r>재료를 처음 기른 곳은 밀은 서아시아, 쌀은 동아시아, 옥수수는 멕시코 일대로 알려져 있습니다. 음식은 조합마다 하나씩만 고른 예시이고, 한 나라 안에서도 지역과 집마다 다릅니다.</p>
-<p data-more data-r>옥수수는 아메리카에서 다른 대륙으로 전해진 작물입니다. 우갈리는 옥숫가루를 끓여 되직하게 만든 동아프리카의 음식이고, 타말레는 옥수수 반죽을 잎에 싸서 찐 음식입니다.</p>
+<p data-more data-r>재료를 처음 기른 곳은 밀은 서아시아, 쌀은 중국 양쯔강 일대, 옥수수는 멕시코 일대로 알려져 있습니다. 음식은 조합마다 하나씩만 고른 예시이고, 한 나라 안에서도 지역과 집마다 다릅니다.</p>
+<p data-more data-r>옥수수는 아메리카에서 다른 대륙으로 전해진 작물입니다. 우갈리는 옥수숫가루를 끓여 되직하게 만든 동아프리카의 음식이고, 타말레는 옥수수 반죽을 잎에 싸서 찐 음식입니다.</p>
 </section>
 
 <section class="slide" id="nowdata" data-steps="0" data-act="1" aria-label="최신 자료 · 2025년">
@@ -840,7 +840,7 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  btn.onclick=()=>show(box.hidden);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
- addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+ addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='Escape')show(false)});sync()})();
 </script>
 <script>
 'use strict';
@@ -856,7 +856,7 @@ const ar=(x1,y1,x2,y2,c='ink',w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*2.6,q=s
 const lim=(v,a,b)=>Math.min(b,Math.max(a,v)),seq=n=>[...Array(n).keys()];
 
 /* 식탁 조합 실험기: 재료 셋과 조리법 셋을 짝지은 실제 음식 예시. 재료가 처음 길러진 곳은 대략의 지역 */
-const HOME=['서아시아','동아시아','멕시코 일대'],DISH=[[['빵','유럽 등','바다와 땅을 건너'],['쿠스쿠스','북아프리카','사람들을 따라'],['파스타','이탈리아','사람들을 따라']],[['구운 주먹밥','일본','이웃 나라로'],['시루떡','우리나라','이웃 나라로'],['파에야','에스파냐','먼 길을 건너']],[['토르티야','멕시코','고향에서 그대로'],['타말레','멕시코','고향에서 그대로'],['우갈리','동아프리카','바다를 건너']]];
+const HOME=['서아시아','중국 양쯔강 일대','멕시코 일대'],DISH=[[['빵','유럽 등','바다와 땅을 건너'],['쿠스쿠스','북아프리카','사람들을 따라'],['파스타','이탈리아','사람들을 따라']],[['구운 주먹밥','일본','이웃 나라로'],['시루떡','우리나라','이웃 나라로'],['파에야','에스파냐','먼 길을 건너']],[['토르티야','멕시코','고향에서 그대로'],['타말레','멕시코','고향에서 그대로'],['우갈리','동아프리카','바다를 건너']]];
 const LAB={init:{i:0,c:0},draw(v){const [d,p,how]=DISH[v.i][v.c],I=['밀','쌀','옥수수'][v.i],C=['굽기','찌기','끓이기'][v.c],near=v.i===2&&v.c<2,josa=/[빵떡밥]$/.test(d)?'은':'는';
  const card=(x,y,w,t,b,c,k)=>rc(x,y,w,108,c,16)+tx(x+w/2,y+40,t,20,'m '+(k||''))+tx(x+w/2,y+82,b,30,'m '+(k||''));
  return{out:{home:HOME[v.i],place:p,msg:near?`${d}${josa} 옥수수의 고향에서 이어진 음식이에요. 다른 조리법은 어떨까요?`:`${I}의 고향은 ${HOME[v.i]}인데 ${d}${josa} ${p} 음식이에요. 누가 옮겼을까요?`},alt:`${I}에 ${C}를 더하면 ${p}의 ${d}`,
@@ -951,7 +951,7 @@ let shown=cur;const render0=render;render=function(...a){render0(...a);if(shown=
 /* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
 const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.key==='Escape'){if(!box.hidden)drawer(false);else if($('#hgnote').hidden&&tool)pick(tool);return}
+ if(e.key==='Escape'||e.code==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if($('#hgnote').hidden&&tool)pick(tool);return}
  const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
 paint();if(root.classList.contains('tall'))mirror();
 })();

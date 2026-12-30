@@ -992,7 +992,7 @@ hideAnswers();render(false);fit();addEventListener('resize',fit);
  btn.onclick=()=>show(box.hidden);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
- addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+ addEventListener('keydown',e=>{if(e.key==='Escape'||e.code==='Escape')show(false)});sync()})();
 </script>
 <script>
 'use strict';
@@ -1009,9 +1009,9 @@ const lim=(v,a,b)=>Math.min(b,Math.max(a,v)),seq=n=>[...Array(n).keys()];
 
 /* 거리와 시간 실험기: 시간 = 거리 ÷ 속력. 속력은 시대를 대표하는 어림값 */
 const LAB={init:{sp:16,d:40000},draw(v){const h=v.d/v.sp,q=16/v.sp*100,w={16:'돛단배로',58:'증기선으로',900:'제트기로'}[v.sp];
- const time='약 '+(h<72?Math.max(1,Math.round(h))+'시간':Math.round(h/24)+'일'),d=v.d===40000?'지구 한 바퀴(4만 km)':v.d%10000?(v.d/1000)+'천 km':(v.d/10000)+'만 km';
+ const time='약 '+(h<72?Math.max(1,Math.round(h))+'시간':Math.round(h/24)+'일'),d=v.d===40000?'4만 km':v.d.toLocaleString()+'km';
  const r=Math.max(5,118*q/100),x=8+v.d/40000*560;
- return{out:{d:(v.d/10000).toLocaleString()+'만 km',time,spd:'약 '+v.sp+'km',felt:q>=99?'100':'약 '+(q<10?q.toFixed(1):Math.round(q)),msg:`${w} ${v.d===40000?'지구 한 바퀴를':(v.d/10000).toLocaleString()+'만 km를'} 가면 ${time}. 다른 탈것과 견줘 볼까요?`},
+ return{out:{d,time,spd:'약 '+v.sp+'km',felt:q>=99?'100':'약 '+(q<10?q.toFixed(1):Math.round(q)),msg:`${w} ${v.d===40000?'지구 한 바퀴를':d+'를'} 가면 ${time}. 다른 탈것과 견줘 볼까요?`},
  alt:`${w} 가면 ${time}이 걸리고, 느껴지는 지구가 그만큼 작아진 그림`,
  svg:ci(168,170,118,'sky')+ci(168,170,118,'none','stroke-width="4" stroke-dasharray="12 9" stroke="currentColor"')+pa('M110 110q40-34 80-14 6 30-26 40-10 34-34 24-30-10-20-50zM190 190q44-12 60 22-14 48-46 50-26-30-14-72z','leaf')+tx(168,326,'실제 지구: 크기 그대로',24)
  +ci(470,170,r,'sky')+(r>40?pa(`M${470-r*.5} ${170-r*.5}q${r*.34}-${r*.29} ${r*.68}-${r*.12} ${r*.05} ${r*.25}-${r*.22} ${r*.34}-${r*.08} ${r*.29}-${r*.29} ${r*.2}-${r*.25}-${r*.08}-${r*.17}-${r*.42}z`,'leaf'):'')+tx(470,326,'느껴지는 지구',24)
@@ -1105,7 +1105,7 @@ let shown=cur;const render0=render;render=function(...a){render0(...a);if(shown=
 /* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
 const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
- if(e.key==='Escape'){if(!box.hidden)drawer(false);else if($('#hgnote').hidden&&tool)pick(tool);return}
+ if(e.key==='Escape'||e.code==='Escape'){if(!box.hidden){drawer(false);e.stopPropagation()}else if($('#hgnote').hidden&&tool)pick(tool);return}
  const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
 paint();if(root.classList.contains('tall'))mirror();
 })();
