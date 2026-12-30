@@ -548,6 +548,7 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
 .inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
 .inking[data-tool=laser] #stage{cursor:none}
+.inking :is(#read,#script,#hgnote){touch-action:pan-y}
 #penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
 #penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
 #penbar kbd{font:inherit;font-weight:500;opacity:.7;margin-left:4px}
@@ -572,6 +573,16 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 .sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
 .tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
 .tall #script dd{font-size:18px}
+/* 인쇄: 지금 장을 A4 가로 한 쪽에 맞추고, 판서 도구·대본·조작부는 뺀다. 실험기 그림의 색 변수는 화면용 스타일(@media screen)에만 있으므로 인쇄에서 다시 정한다 */
+@media print{
+@page{size:A4 landscape;margin:0}
+html,body{background:#fff!important}
+#lab,#ink{--c:var(--main);--tint:#eef2f7;--line:#d5dce6;--soft:#fff;--hd:inherit}
+#stage{left:0!important;top:0!important;transform:scale(.877)!important}
+#dock,#penbar,#script,#hgnote,#beam,#live,.tall #read,#lab [data-more]{display:none!important}
+#lab{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fbfcfd}
+#lab .lx-c button{box-shadow:inset 0 0 0 1.5px var(--line)}
+}
 </style>
 </head>
 <body>
@@ -902,9 +913,10 @@ document.addEventListener('pointerdown',e=>{held=isLat(e)?e.target:null});
 /* 세로 화면: 큰 글자 칸의 제목 바로 아래에 지역 단추 한 줄과 같은 슬라이더·숫자를 놓는다 */
 LESSON.tall=box=>{if(slides[cur].id!=='lab')return;const p=$('#lab .lx-p').cloneNode(true),row=document.createElement('div');row.className='lx-c';row.append(...box.querySelectorAll('button'));p.querySelector('input').tabIndex=-1;box.querySelector('strong').after(row,p);setLat(+$('#lab .lx-r').value)};
 
-/* 간이 판서: 단추·링크·슬라이더에서 시작한 누름은 그대로 넘기고, 빈 곳에서만 그린다 */
+/* 간이 판서: 단추·링크·슬라이더 같은 조작 칸(UI_SEL)에서 시작한 누름은 그대로 넘기고, 무대의 빈 곳에서만 그린다 */
+const UI_SEL='button,a,input,select,textarea,label,[role=slider],#dock,#penbar,#script,#hgnote,#read';
 const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
-const blankAt=e=>tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest('button,a,input');
+const blankAt=e=>tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest(UI_SEL);
 const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
 function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
  (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
@@ -924,8 +936,13 @@ stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(li
 ['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
 stage.addEventListener('pointerleave',()=>beam.hidden=true);
 stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
-/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
-document.addEventListener('touchstart',e=>{if(isLat(e)||blankAt(e))e.stopPropagation()},{passive:true});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다. 획이 무대 안 단추 위에서 시작해도 마찬가지다 */
+document.addEventListener('touchstart',e=>{if(isLat(e)||tool&&stage.contains(e.target))e.stopPropagation()},{passive:true});
+/* 빠르게 그은 손짓이 '화면 밀기'로 남으면 곧바로 누른 단추가 무시되므로, 그릴 때는 밀기를 시작하지 않는다 */
+let from=null;
+stage.addEventListener('touchstart',e=>{from=e.touches[0];if(blankAt(e))e.preventDefault()},{passive:false});
+/* 획이 단추 위에서 시작하면 누름은 살려 두고, 손가락이 10px 넘게 움직였을 때만 밀기를 막는다 */
+stage.addEventListener('touchmove',e=>{const t=e.touches[0];if(tool&&from&&!isLat(e)&&e.cancelable&&Math.hypot(t.clientX-from.clientX,t.clientY-from.clientY)>10)e.preventDefault()},{passive:false});
 $('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
 
 /* 수업 대본: 장마다 [질문, 비유, 넘어가기] */
