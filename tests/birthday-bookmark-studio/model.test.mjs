@@ -31,6 +31,15 @@ test('「청포도」는 7월 생일에만 첫 문장이 된다', () => {
   assert.ok(M.buildChoices(recipe('authors', 1, 6)).some(c => c.main.includes('칠월은')), '목록에서 고를 수는 있다');
 });
 
+test('「청포도」는 문학 문장(lit) 모드에서도 7월 외 생일에 추천·자동 선택되지 않는다', () => {
+  eachDay((m, d) => {
+    if (m === 7) return;
+    assert.ok(!M.pick(recipe('lit', m, d)).main.includes('칠월은'), `첫 추천 ${m}/${d}`);
+    assert.ok(!M.pickFresh(recipe('lit', m, d), {}).main.includes('칠월은'), `자동 선택 ${m}/${d}`);
+  });
+  assert.ok(M.buildChoices(recipe('lit', 6, 15)).some(c => c.main.includes('칠월은')), '목록에서 고를 수는 있다');
+});
+
 test('같은 날 생일이어도 문학 문장이 겹치지 않는다', () => {
   const lines = assign('lit', [[10, 2], [10, 2], [10, 2], [9, 22]]).map(c => c.main);
   assert.equal(new Set(lines).size, lines.length);

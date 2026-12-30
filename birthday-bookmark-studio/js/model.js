@@ -157,7 +157,7 @@
         add({
           badge: made ? '창작' : (q.kind === '번역' ? '번역' : q.kind),
           main: q.text, credit: creditOf(q), made: made, translated: q.kind === '번역',
-          caution: cautionOf(q.text)
+          caution: cautionOf(q.text), offMonth: offMonth(q.text, r.month)
         });
       });
       var pair = (c.literaryMonths[r.month - 1] || []).slice();

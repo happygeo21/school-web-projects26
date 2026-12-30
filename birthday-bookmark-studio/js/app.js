@@ -297,7 +297,7 @@
     $('clearList').hidden = n === 0;
     $('saveList').hidden = n === 0;
     $('listHint').hidden = n === 0;
-    $('dockAdd').textContent = n ? '담기 (' + n + ')' : '담기';
+    $('dockAdd').textContent = ed ? '수정 저장' : (n ? '담기 (' + n + ')' : '담기');
     fill($('queueList'), S.queue.map(function (q) {
       var r = q.recipe;
       return el('li', { class: S.editing === q.id ? 'is-editing' : null }, [
