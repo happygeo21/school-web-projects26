@@ -1,5 +1,5 @@
 import {lessons,standards} from './data/lessons.js'
-import {subjects,tools,quickLinks} from './data/tools.js'
+import {subjects,tools,quickLinks,tsSlides} from './data/tools.js'
 import {notion,route,validate} from './model.js'
 
 const $ = selector=>document.querySelector(selector)
@@ -26,6 +26,29 @@ function board(parent,links){
 }
 function latestCaseLink(parent,lesson){
   link(parent,'최신 사례 바로 열기','../'+lesson.slides+'#nowdata')
+}
+function tsSlideLink(parent,lesson){
+  link(parent,'통합사회 수업 슬라이드','../'+lesson.slides)
+}
+function tsSlideShelf(parent){
+  const shelf = add(parent,'section','','slide-shelf')
+  const head = add(shelf,'div','','row shelf-head')
+  add(head,'h2','통합사회 수업 슬라이드')
+  add(head,'span','통합사회1·2 · '+tsSlides.length+'차시','badge')
+  const grid = add(shelf,'div','','grid slides')
+  for(const slide of tsSlides){
+    const card = add(grid,'a','','slide-card')
+    card.href = '../'+slide.slides
+    card.target = '_blank'
+    card.rel = 'noopener noreferrer'
+    card.dataset.slide = slide.id
+    const top = add(card,'span','','row')
+    add(top,'b',slide.id.slice(3)+'차시')
+    add(top,'span',slide.standards.join(' · '),'badge')
+    add(card,'strong',slide.title)
+    add(card,'span',slide.unit,'code')
+  }
+  add(shelf,'p','9개 성취기준 밖 01차시(통합적 관점)·06차시(세계화와 평화)도 여기서 엽니다.','notice')
 }
 function theme(dark){
   document.documentElement.classList.toggle('dark',dark)
@@ -93,6 +116,7 @@ function render(){
   }
   const q = $('#search').value.trim().toLowerCase()
   const num = q.match(/^(\d+)\s*(차시)?$/)
+  if(subject==='ts' && !q && !$('#linked').checked) tsSlideShelf(list)
   let group, unit, count = 0
   rows.forEach((l,i)=>{
     const note = data.notes[l.id] || {}
@@ -118,7 +142,7 @@ function render(){
     add(card,'strong',l.title)
     add(card,'span',(l.standards.join(' · ') || '발표 · 개별 기준 미지정')+(note.url?' · 노션':''),'code')
     card.onclick = ()=>{ opener=l.id; show(i) }
-    if(l.latestCaseBadge) latestCaseLink(cardGroup,l)
+    if(l.latestCaseBadge) (subject==='ts' ? tsSlideLink : latestCaseLink)(cardGroup,l)
   })
   $('#count').textContent = count+' / '+rows.length+(subject==='ts'?'개 기준':'차시')
   if(!count) add(list,'p','일치하는 항목이 없습니다. 검색어나 필터를 바꿔 보세요.')
@@ -142,7 +166,7 @@ function show(i){
     field.oninput = ()=>{ note[key]=field.value; persist() }
   }
   board($('#links'),quickLinks(l))
-  if(l.latestCaseBadge) latestCaseLink($('#links'),l)
+  if(l.latestCaseBadge && subject!=='ts') latestCaseLink($('#links'),l)
   $('#status').textContent = '흐름과 체크는 자동 저장됩니다.'
   $('#url').value = note.url || ''
   function plan(){
