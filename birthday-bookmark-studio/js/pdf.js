@@ -27,7 +27,7 @@
 
     var kids = [];
     pages.forEach(function (pg) {
-      var c = P.CARD[pg.size], iw = c.w + P.BLEED * 2, ih = c.h + P.BLEED * 2, res = {}, s = '';
+      var c = P.CARD[pg.size], iw = c.w + pg.bleed * 2, ih = c.h + pg.bleed * 2, res = {}, s = '';
       pg.items.forEach(function (it) {
         var key = it.card + it.side, im = images[it.card][it.side];
         if (!ids[key]) {
