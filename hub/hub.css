@@ -254,3 +254,89 @@ body.hg-edit .subs h3{align-items:center}
 .hg-json p{margin:6px 0 10px;font-size:13.5px;color:var(--sub)}
 .hg-json textarea{width:100%;height:min(52dvh,420px);padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}
 .hg-dlgclose{min-height:42px;margin-top:10px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 14px/1 var(--text);cursor:pointer}
+
+/* ---------- ⭐ 즐겨찾기 · 📦 보관 (2026-12-30) ----------
+   맨 위 분류 탭에 ‘보관’(archive)을 더하고, 카드마다 ☆/★ 즐겨찾기와 📦 보관 단추를 붙인다.
+   상태는 이 브라우저의 localStorage(hg_hub_favorites_v1 · hg_hub_archived_v1)에만 저장한다. */
+:root{--star:light-dark(#8a5a00,#ffd86b)}
+.archive,.archive-view{--c:light-dark(#55606e,#a8b4c2)}
+
+/* 분류 막대: 탭이 일곱 개가 되어도 좁은 화면에서 찌그러지지 않게 가로로 스크롤한다. 문서 가로 넘침 없음. */
+.tabs{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;display:grid;place-items:center;min-height:44px;padding:0 12px;white-space:nowrap}
+@media (min-width:760px){.tabs a{padding:0 clamp(10px,1.6vw,20px)}}
+
+/* 별 · 보관 단추 공통 */
+.ic{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;color:var(--sub);font:400 20px/1 var(--text);cursor:pointer}
+.ic:hover{background:color-mix(in srgb,var(--c,var(--red)) 12%,var(--bg));color:var(--ink)}
+.ic.hg-star[aria-pressed="true"]{color:var(--star)}
+.ic.hg-arch{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
+.ic .lbl{display:none;font:600 13px/1 var(--text)}
+body.hg-edit .ic.hg-arch{width:auto;padding:0 10px;border:1px solid var(--line)}
+body.hg-edit .ic .lbl{display:inline}
+
+/* 한 줄 목록(전체·즐겨찾기 줄) */
+.rows>li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px}
+.rows>li>a{min-width:0}
+.rt{display:flex;align-items:center;gap:2px}
+.rows .rt .ic{width:36px;height:40px;font-size:18px}
+.rows .rt .ic.hg-arch{font-size:14px}
+@media (hover:hover) and (pointer:fine){
+  /* 마우스가 있는 넓은 화면: 보관 단추는 줄 오른쪽 끝에 숨어 있다가 마우스를 올리거나 초점이 가면 보인다. */
+  .rows>li>.rt .ic.hg-arch{position:absolute;right:38px;top:50%;transform:translateY(-50%);background:var(--bg);border:1px solid var(--line);opacity:0;pointer-events:none}
+  .rows>li:hover>.rt .ic.hg-arch,.rows>li:focus-within>.rt .ic.hg-arch{opacity:1;pointer-events:auto}
+  body.hg-edit .rows>li>.rt .ic.hg-arch{position:static;transform:none;width:auto;padding:0 10px;opacity:1;pointer-events:auto}
+}
+@media (min-width:1240px){
+  /* 별·보관 단추가 붙어도 AI 바로가기 7개가 한 줄에서 찌그러지지 않게 4칸으로 둔다. */
+  .region.ai .rows{grid-template-columns:repeat(4,minmax(0,1fr));justify-content:start;gap:4px 24px}
+  .region.ai .rows a{grid-template-columns:42px 1fr;gap:12px}
+  .region.ai .rows .pic{width:42px;height:42px}
+  .region.ai .rows .em{width:26px}
+}
+
+/* 자세히 카드: 좁은 화면은 카드 아래 오른쪽 줄, 넓은 화면은 그림 오른쪽 위 모서리 */
+.card .tools{position:relative;z-index:2;grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:2px}
+.card .tools .ic{width:38px;height:38px;border:1px solid transparent}
+.card .tools .ic.hg-star[aria-pressed="true"]{border-color:color-mix(in srgb,var(--star) 45%,var(--line));background:color-mix(in srgb,var(--star) 10%,var(--bg))}
+body.hg-edit .card .tools .ic{border-color:var(--line)}
+@media (min-width:760px){
+  .card .tools{position:absolute;top:8px;right:8px;margin:0}
+  .card .tools .ic{background:color-mix(in srgb,var(--bg) 88%,transparent);border-color:var(--line)}
+  .card .tools .ic.hg-star[aria-pressed="true"]{border-color:color-mix(in srgb,var(--star) 55%,var(--line));background:color-mix(in srgb,var(--star) 18%,var(--bg))}
+}
+@media (hover:hover) and (pointer:fine){
+  /* 마우스가 있는 넓은 화면: 카드의 보관 단추는 마우스를 올리거나 초점이 가면 보인다. */
+  .card .tools .ic.hg-arch{opacity:0;pointer-events:none}
+  .card:hover .tools .ic.hg-arch,.card:focus-within .tools .ic.hg-arch{opacity:1;pointer-events:auto}
+  body.hg-edit .card .tools .ic.hg-arch{opacity:1;pointer-events:auto}
+}
+.restore{min-height:40px;padding:0 14px;border:1px solid var(--c);border-radius:10px;background:var(--bg);color:var(--ink);font:600 14px/1 var(--text);cursor:pointer;white-space:nowrap}
+.restore:hover{background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.arch-fixed{font-size:13px;color:var(--sub)}
+
+/* ⭐ 즐겨찾기 줄 */
+.favsec{margin-top:20px;padding:12px 14px 8px;border:1px solid color-mix(in srgb,var(--star) 42%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--star) 7%,var(--bg))}
+.regions>.favsec{margin-top:0}
+.favsec>h2{display:flex;align-items:baseline;gap:8px;font-size:22px;color:var(--star)}
+.favsec>h2 small{font:500 13px/1.2 var(--text);color:var(--sub)}
+.favsec .rows{margin-top:6px}
+@media (max-width:520px){.favsec .rows{grid-template-columns:1fr}}
+
+/* 📦 보관 탭 */
+.archive-view{padding-top:24px}
+.archive-title{display:flex;align-items:baseline;gap:8px;font-size:25px;color:var(--c)}
+.archive-title small{font:500 14px/1.2 var(--text);color:var(--sub)}
+.archive-note{margin:6px 0 20px;font-size:14px;color:var(--sub)}
+.archive-view.empty{max-width:44em;padding-top:30px}
+.archive-view.empty h2{font-size:25px;color:var(--c)}
+.archive-view.empty p{margin:8px 0 0;font-size:15px;color:var(--sub)}
+.archive-view.empty .archive-lead{margin-top:14px;font:400 22px/1.3 "Do Hyeon","Malgun Gothic",sans-serif;color:var(--ink)}
+.none .arch-link{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:12px;border:1px solid var(--c);border-radius:10px;color:var(--c);font-weight:600;text-decoration:none}
+
+/* 아래쪽에 잠깐 뜨는 안내 */
+.hg-toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:18px;background:light-dark(#1f2328,#f1f2f3);color:light-dark(#fff,#15181c);font:500 14px/1.4 var(--text);text-align:center;box-shadow:0 6px 20px rgb(0 0 0/.22);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.hg-toast.on{opacity:1;transform:translate(-50%,0)}
+body.hg-edit .hg-toast{bottom:calc(116px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){.hg-toast{transition:none}}
