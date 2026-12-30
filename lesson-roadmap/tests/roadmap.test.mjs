@@ -86,19 +86,36 @@ test('도시의 미래 탐구 dt-01~12 match the guide and stay safe before slid
     if(l.slides) assert.ok(statSync(new URL(l.slides,root)).isFile() && pub.includes(l.slides),l.slides)
     assert.doesNotThrow(()=>validate({version:1,notes:{[l.id]:{ask:'메모',today:true}}}))
   })
-  // 1~6차시 영화·다큐 및 내부 앵커 대조 (PR #337 기준)
-  for(const [id,filmId,ytId] of [
-    ['dt-01','film-2','2OP0GukZwUE'],
-    ['dt-02','film-3','4lnkdzX5JwY'],
-    ['dt-03','film-11','T6mOpHWpKPs'],
-    ['dt-04','film-12','BZGrJdQ89z4'],
-    ['dt-05','film-13','2fMsLV72Voc'],
-    ['dt-06','film-14','acHV_KwFpNg']
+  // 1~12차시 노래·영화/다큐 유튜브 ID, 카드↔영화관 칩 양방향 대조 (1~6 PR #337, 7~12 PR #338 기준)
+  for(const [id,songId,filmId,filmYt] of [
+    ['dt-01','RMvS0j2rNAM','film-2','2OP0GukZwUE'],
+    ['dt-02','7_mNEE3Y96A','film-3','4lnkdzX5JwY'],
+    ['dt-03','sWXGbkM0tBI','film-11','T6mOpHWpKPs'],
+    ['dt-04','wCvUVhG45YU','film-12','BZGrJdQ89z4'],
+    ['dt-05','K2MFPTekyMM','film-13','2fMsLV72Voc'],
+    ['dt-06','NsY-9MCOIAQ','film-14','acHV_KwFpNg'],
+    ['dt-07','sYBgwD6nzyk','film-15','__YUUIa8HHU'],
+    ['dt-08','fBB4MaBybyg','film-6','li4jOV5j7SI'],
+    ['dt-09','VpaUh_BGqE0','film-16','hfmC3N4z4HA'],
+    ['dt-10','0-q1KafFCLU','film-9','E0yZEgWgAuM'],
+    ['dt-11','s-TAMPOGjng','film-7','3qTI_dNK_cE'],
+    ['dt-12','7vNf84RIQUU','film-17','ow55UmCsy0o']
   ]){
-    assert.ok(guide.includes('id="'+filmId+'"'),filmId)
+    const songRow = guide.match(new RegExp('<tr id="song-'+id.slice(3)+'"[\\s\\S]*?</tr>'))?.[0] || ''
+    assert.ok(songRow.includes('https://youtu.be/'+songId),id+' song '+songId)
     assert.ok(guide.includes('href="#'+filmId+'"'),id+'->'+filmId)
-    assert.ok(guide.includes('https://youtu.be/'+ytId),filmId+' '+ytId)
+    assert.ok(guide.includes('id="'+filmId+'"'),filmId)
+    assert.ok(guide.includes('https://youtu.be/'+filmYt),filmId+' '+filmYt)
   }
+  // 카드의 .more 영화 링크와 영화관의 .chip 차시 링크가 서로 맞는지
+  const cardFilms = new Map([...guide.matchAll(/<article class="card" id="(dt-\d\d)">([\s\S]*?)<\/article>/g)].map(m=>[m[1],[...m[2].matchAll(/href="#(film-\d+)"/g)].map(x=>x[1])]))
+  const filmCards = new Map([...guide.matchAll(/<article class="film" id="(film-\d+)">([\s\S]*?)<\/article>/g)].map(m=>[m[1],[...m[2].matchAll(/class="[^"]*chip"[^>]*href="#(dt-\d\d)"/g)].map(x=>x[1])]))
+  assert.equal(cardFilms.size,12)
+  assert.equal(filmCards.size,17)
+  for(const [id,films] of cardFilms) for(const filmId of films)
+    assert.ok((filmCards.get(filmId)||[]).includes(id),id+'->'+filmId+' chip 없음')
+  for(const [filmId,ids] of filmCards) for(const id of ids)
+    assert.ok((cardFilms.get(id)||[]).includes(filmId),filmId+'->'+id+' 카드 링크 없음')
   for(const [,target] of guide.matchAll(/href="#([a-z0-9-]+)"/g))
     assert.ok(guide.includes('id="'+target+'"'),'broken anchor #'+target)
 })

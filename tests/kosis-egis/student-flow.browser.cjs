@@ -53,6 +53,8 @@ try{
  await test('Assessment v5 course-aware examples and explanatory wording',async()=>{
   await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');
   await page.locator('#check1').waitFor({state:'attached'});
+  assert.doesNotMatch(await page.locator('body').innerText(),/2028년 개설/);
+  assert.match(await page.locator('#courseStatus').innerText(),/도시의 미래 탐구 · 해당 교과의 평가 관점을 표시합니다/);
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
   assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
   const reqText=await page.locator('#requirements').evaluate(el=>el.closest('section').textContent);
@@ -96,6 +98,7 @@ try{
   const index=fs.readFileSync(path.join(guideDir,'index.html'),'utf8');
   assert.match(index,/href="https:\/\/happygeo\.notion\.site\/78af2e679fa24dd6a5c2b7afb22a9537"/);
   await page.goto(origin+'/egis-student-guide/10-lessons.html');
+  assert.doesNotMatch(await page.locator('body').innerText(),/2028년 개설/);
   const hrefs=await page.locator('a[href*="notion"]').evaluateAll(list=>list.map(a=>a.href));
   assert.equal(hrefs.length,8);
   for(const href of hrefs)assert.match(href,/^https:\/\/(happygeo|ksoundmin)\.notion\.site\//,href);

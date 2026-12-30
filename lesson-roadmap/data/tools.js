@@ -18,7 +18,7 @@ export const tsSlides = [
 
 // 「도시의 미래 탐구」 12차시 초안. 차시 하나에 성취기준 하나입니다(교육부 고시 제2022-33호 [별책 7]).
 // lessons.js는 sync.mjs가 다시 쓰는 파일이라 도탐 자료는 여기에 둡니다. 질문·노래는 dt-media-guide/와 같습니다.
-// 1~6차시 제목·노래는 lesson-packs/dt-01-06-lesson-slides-v2(PR #337) 기준으로 맞췄습니다.
+// 1~6차시 제목·노래는 lesson-packs/dt-01-06-lesson-slides-v2(PR #337), 7~12차시는 lesson-packs/dt-07-12-lesson-slides-v2(PR #338) 기준으로 맞췄습니다.
 export const dtGuide = 'dt-media-guide/'
 // 슬라이드 PR이 main에 병합되고 scripts/public-files.json에 등록된 뒤에만 true로 바꿉니다.
 export const dtSlidePacks = {
@@ -46,12 +46,12 @@ export const dtLessons = [
   {id:'dt-04',unit:'Ⅱ. 변화하는 도시',title:'내 휴대폰은 몇 도시를 거쳤을까?',standards:['12도탐02-01'],ask:'중심이 하나인 도시와 여럿인 도시를 어떻게 가려낼까?',story:'파리와 서울에서 중심지 찾아 표시하기',song:'자이언티 · 양화대교'},
   {id:'dt-05',unit:'Ⅱ. 변화하는 도시',title:'건물 하나로 도시가 달라질까?',standards:['12도탐02-02'],ask:'대표 건축물은 누구에게 열려 있을까?',story:'빌바오 미술관과 시드니 공연장 둘레 살펴보기',song:'버스커 버스커 · 여수 밤바다'},
   {id:'dt-06',unit:'Ⅱ. 변화하는 도시',title:'터치 한 번에 거리가 바뀐다고?',standards:['12도탐02-03'],ask:'큰 상점과 골목 상점은 같은 자리를 원할까?',story:'홍콩의 큰 상점과 전주 한옥마을 골목 비교하기',song:'STAYC · ASAP'},
-  {id:'dt-07',unit:'Ⅱ. 변화하는 도시',title:'똑똑한 도시는 누구에게 편리할까?',standards:['12도탐02-04'],ask:'새 산업 단지에 도로를 더 놓으면 출퇴근이 편해질까?',story:'성남 판교와 싱가포르의 출퇴근 길 살펴보기',song:'Daft Punk · Technologic'},
-  {id:'dt-08',unit:'Ⅲ. 도시 문제와 공간 정의',title:'같은 비가 내려도 왜 피해는 다를까?',standards:['12도탐03-01'],ask:'물이 넘칠 때 먼저 지켜야 할 곳은 어디일까?',story:'방콕과 로테르담의 낮은 땅과 물길 찾아보기',song:'에픽하이 · 우산 (Feat. 윤하)'},
-  {id:'dt-09',unit:'Ⅲ. 도시 문제와 공간 정의',title:'집은 살아가는 곳일까, 사고파는 물건일까?',standards:['12도탐03-02'],ask:'집을 많이 지으면 누구나 직장 가까이 살 수 있을까?',story:'홍콩과 서울에서 집과 일터의 거리 비교하기',song:'정밀아 · 서울역에서 출발'},
-  {id:'dt-10',unit:'Ⅲ. 도시 문제와 공간 정의',title:'다른 문화가 이웃이 되면 도시는 어떻게 달라질까?',standards:['12도탐03-03'],ask:'이주민이 처음 찾아갈 공공기관은 어디에 있으면 좋을까?',story:'런던과 토론토에서 안내소 자리 골라 보기',song:'HUNTR/X (케이팝 데몬 헌터스) · What It Sounds Like'},
-  {id:'dt-11',unit:'Ⅳ. 도시의 미래',title:'재난이 지나간 뒤 도시는 어떻게 다시 일어설까?',standards:['12도탐04-01'],ask:'큰비가 온 뒤에도 길이 끊기지 않으려면 무엇을 남겨야 할까?',story:'암스테르담과 부산에서 길 하나가 끊겼을 때 돌아갈 길 찾기',song:'유아 · 숲의 아이'},
-  {id:'dt-12',unit:'Ⅳ. 도시의 미래',title:'도시의 주인은 누구일까?',standards:['12도탐04-02'],ask:'찻길과 철길이 공원이 되면 누가 혜택을 볼까?',story:'뉴욕 하이라인과 서울역 둘레의 걷는 길 비교하기',song:'처진 달팽이 (유재석·이적) · 말하는 대로'}
+  {id:'dt-07',unit:'Ⅱ. 변화하는 도시',title:'똑똑한 도시는 살기 좋을까?',standards:['12도탐02-04'],ask:'새 산업 단지에 도로를 더 놓으면 출퇴근이 편해질까?',story:'성남 판교와 싱가포르의 출퇴근 길 살펴보기',song:'이적 · 하늘을 달리다'},
+  {id:'dt-08',unit:'Ⅲ. 도시 문제와 공간 정의',title:'같은 비, 왜 피해는 다를까?',standards:['12도탐03-01'],ask:'물이 넘칠 때 먼저 지켜야 할 곳은 어디일까?',story:'방콕과 로테르담의 낮은 땅과 물길 찾아보기',song:'이클립스 · 소나기'},
+  {id:'dt-09',unit:'Ⅲ. 도시 문제와 공간 정의',title:'집은 사는 것? 사는 곳?',standards:['12도탐03-02'],ask:'집을 많이 지으면 누구나 직장 가까이 살 수 있을까?',story:'홍콩과 서울에서 집과 일터의 거리 비교하기',song:'엔플라잉 · 옥탑방'},
+  {id:'dt-10',unit:'Ⅲ. 도시 문제와 공간 정의',title:'이웃이 바뀌면 도시도 바뀔까?',standards:['12도탐03-03'],ask:'이주민이 처음 찾아갈 공공기관은 어디에 있으면 좋을까?',story:'런던과 토론토에서 안내소 자리 골라 보기',song:'아이유 · Celebrity'},
+  {id:'dt-11',unit:'Ⅳ. 도시의 미래',title:'다시 일어나는 도시의 비밀',standards:['12도탐04-01'],ask:'큰비가 온 뒤에도 길이 끊기지 않으려면 무엇을 남겨야 할까?',story:'암스테르담과 부산에서 길 하나가 끊겼을 때 돌아갈 길 찾기',song:'정인·윤종신 · 오르막길'},
+  {id:'dt-12',unit:'Ⅳ. 도시의 미래',title:'도시의 주인은 누구일까?',standards:['12도탐04-02'],ask:'찻길과 철길이 공원이 되면 누가 혜택을 볼까?',story:'뉴욕 하이라인과 서울역 둘레의 걷는 길 비교하기',song:'박재정 · 같이 걸을까'}
 ].map((lesson,i)=>{
   const pack = Object.keys(dtSlidePacks)[i<6 ? 0 : 1]
   return dtSlidePacks[pack] ? {...lesson,slides:'lesson-packs/'+pack+'/'+lesson.id+'/slides.html'} : lesson
