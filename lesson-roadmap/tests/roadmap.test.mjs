@@ -75,8 +75,8 @@ test('도시의 미래 탐구 dt-01~12 match the guide and stay safe before slid
   assert.deepEqual(dtLessons.flatMap(l=>l.standards),Object.keys(dtStandards))
   assert.equal(Object.keys(dtStandards).length,12)
   dtLessons.forEach((l,i)=>{
-    const [,song] = l.song.split(' · ')
-    for(const text of ['id="'+l.id+'"','id="song-'+l.id.slice(3)+'"','['+l.standards[0]+']',l.title,l.ask,song]) assert.ok(guide.includes(text),l.id+' '+text)
+    const [artist,song] = l.song.split(' · ')
+    for(const text of ['id="'+l.id+'"','id="song-'+l.id.slice(3)+'"','['+l.standards[0]+']',l.title,l.ask,artist,song]) assert.ok(guide.includes(text),l.id+' '+text)
     const pack = Object.keys(dtSlidePacks)[i<6 ? 0 : 1]
     const links = quickLinks(l)
     assert.equal(links['도시의 미래 탐구 학습실'],dtGuide+'#'+l.id)
@@ -86,6 +86,21 @@ test('도시의 미래 탐구 dt-01~12 match the guide and stay safe before slid
     if(l.slides) assert.ok(statSync(new URL(l.slides,root)).isFile() && pub.includes(l.slides),l.slides)
     assert.doesNotThrow(()=>validate({version:1,notes:{[l.id]:{ask:'메모',today:true}}}))
   })
+  // 1~6차시 영화·다큐 및 내부 앵커 대조 (PR #337 기준)
+  for(const [id,filmId,ytId] of [
+    ['dt-01','film-2','2OP0GukZwUE'],
+    ['dt-02','film-3','4lnkdzX5JwY'],
+    ['dt-03','film-11','T6mOpHWpKPs'],
+    ['dt-04','film-12','BZGrJdQ89z4'],
+    ['dt-05','film-13','2fMsLV72Voc'],
+    ['dt-06','film-14','acHV_KwFpNg']
+  ]){
+    assert.ok(guide.includes('id="'+filmId+'"'),filmId)
+    assert.ok(guide.includes('href="#'+filmId+'"'),id+'->'+filmId)
+    assert.ok(guide.includes('https://youtu.be/'+ytId),filmId+' '+ytId)
+  }
+  for(const [,target] of guide.matchAll(/href="#([a-z0-9-]+)"/g))
+    assert.ok(guide.includes('id="'+target+'"'),'broken anchor #'+target)
 })
 test('restore validates URLs, IDs and checkbox types',()=>{
   assert.equal(route('#constructor'),'ts')
