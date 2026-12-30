@@ -325,7 +325,7 @@
      아래 [변경안 복사]·[JSON 저장]으로 내보낸 JSON을 채팅에 붙여 넣어 반영한다. */
   function createEditMode() {
     const DRAFT_KEY = "hg_hub_edit_draft_v1";
-    const TAB_ORDER = ["교과", "담임", "업무", "AI", "트렌드"];
+    const TAB_ORDER = TABS.slice(1).map(t => t.탭);
     const base = data.자료;
     const byUrl = new Map(base.map(x => [x.주소, x]));
     const baseGroupsOf = {};
@@ -339,16 +339,17 @@
         const raw = localStorage.getItem(DRAFT_KEY);
         if (!raw) return emptyDraft();
         const d = JSON.parse(raw);
+        if (!d || typeof d !== "object" || Array.isArray(d)) return emptyDraft();
         return {
           v: 1,
           customGroups: Array.isArray(d.customGroups)
             ? d.customGroups.filter(g => g && TAB_ORDER.includes(g.tab) && typeof g.name === "string" && g.name.trim()).map(g => ({ tab: g.tab, name: g.name.trim() })) : [],
-          groupOrder: d.groupOrder && typeof d.groupOrder === "object" ? d.groupOrder : {},
-          iconChanges: d.iconChanges && typeof d.iconChanges === "object"
+          groupOrder: d.groupOrder && typeof d.groupOrder === "object" && !Array.isArray(d.groupOrder) ? d.groupOrder : {},
+          iconChanges: d.iconChanges && typeof d.iconChanges === "object" && !Array.isArray(d.iconChanges)
             ? Object.fromEntries(Object.entries(d.iconChanges).filter(([u, v]) => byUrl.has(u) && typeof v === "string" && v.trim())) : {},
-          moves: d.moves && typeof d.moves === "object"
+          moves: d.moves && typeof d.moves === "object" && !Array.isArray(d.moves)
             ? Object.fromEntries(Object.entries(d.moves).filter(([u, v]) => byUrl.has(u) && v && TAB_ORDER.includes(v.tab) && typeof v.group === "string" && v.group)) : {},
-          order: d.order && typeof d.order === "object" ? d.order : {}
+          order: d.order && typeof d.order === "object" && !Array.isArray(d.order) ? d.order : {}
         };
       } catch { return emptyDraft(); }
     };
@@ -565,11 +566,15 @@
         .filter(m => m.from.tab !== m.to.tab || m.from.group !== m.to.group);
       const orderChanges = [];
       for (const t of TAB_ORDER) for (const g of groups(t)) {
-        const now = urlsOf(t, g), was = membersOf(t, g);
-        if (now.join("\n") !== was.join("\n")) orderChanges.push({ tab: t, group: g, order: now.map(u => ({ name: byUrl.get(u).이름, url: u })) });
+        // 이 묶음에 원래 있던 카드들만 비교한다. 다른 묶음에서 새로 옮겨 온 카드는 도착 묶음의 순서 변경으로 세지 않는다.
+        const now = urlsOf(t, g);
+        const isBaseResident = u => { const b = basePlace(u); return b.tab === t && b.group === g; };
+        const nowResidents = now.filter(isBaseResident), wasResidents = membersOf(t, g).filter(isBaseResident);
+        if (nowResidents.join("\n") !== wasResidents.join("\n")) orderChanges.push({ tab: t, group: g, order: now.map(u => ({ name: byUrl.get(u).이름, url: u })) });
       }
       const items = TAB_ORDER.flatMap(t => groups(t).flatMap(g => urlsOf(t, g).map((u, i) => ({ tab: t, group: g, order: i + 1, icon: iconOf(u), name: byUrl.get(u).이름, url: u }))));
-      const groupOrderChangedTabs = TAB_ORDER.filter(t => groups(t).filter(g => baseGroupsOf[t].includes(g)).join("\n") !== baseGroupsOf[t].join("\n"));
+      const customOf = t => draft.customGroups.filter(g => g.tab === t).map(g => g.name);
+      const groupOrderChangedTabs = TAB_ORDER.filter(t => groups(t).join("\n") !== [...baseGroupsOf[t], ...customOf(t)].join("\n"));
       const changeCount = customGroups.length + iconChanges.length + moves.length + orderChanges.length + groupOrderChangedTabs.length;
       return {
         generator: "행복해지리 허브 ?edit=1 편집 모드",
@@ -671,24 +676,37 @@
       render();
     });
 
-    // 편집 중에는 카드·행의 원래 링크로 이동하지 않게 막는다(분류 탭·세부분류 칩은 그대로 동작).
+    // 편집 중에는 카드·행·최근 업데이트 링크로 이동하지 않게 막는다(분류 탭·세부분류 칩은 그대로 동작).
     $("list").addEventListener("click", e => {
       const a = e.target.closest("a");
       if (!a || a.closest(".hg-ctl")) return;
-      if (a.closest("article.card, ul.rows > li, .found .cards")) e.preventDefault();
+      if (a.closest("article.card, ul.rows > li, .found .cards, .news a, .sheet a")) {
+        e.preventDefault();
+        if (a.closest(".news, .sheet")) e.stopPropagation();
+      }
     }, true);
 
     const updateBar = () => countEl.replaceChildren("변경 ", el("b", {}, String(payload().changeCount)), "건");
     const afterRender = () => {
       const listEl = $("list");
-      for (const box of listEl.querySelectorAll("[data-hg-url]")) decorateItem(box, box.dataset.hgUrl);
+      const view = document.body.dataset.view;
+      // 제작 연대기(#timeline)는 날짜별 보기라 카드 편집 줄을 붙이지 않는다.
+      if (view !== "timeline") {
+        for (const box of listEl.querySelectorAll("[data-hg-url]")) decorateItem(box, box.dataset.hgUrl);
+      }
       const secs = [...listEl.querySelectorAll("section[data-hg-group]")];
       const shown = {};
       for (const s of secs) shown[s.dataset.hgTab] = (shown[s.dataset.hgTab] || 0) + 1;
-      const canReorderAll = document.body.dataset.view !== "search";
+      const canReorderAll = view !== "search";
       for (const s of secs) {
         const tab = s.dataset.hgTab, group = s.dataset.hgGroup;
         decorateGroup(s, tab, group, canReorderAll && shown[tab] === groups(tab).length);
+      }
+      // 상단 분류 칩(#peaks)의 자료 수를 지금 편집 중인 탭별 카드 수로 맞춘다.
+      for (const a of $("peaks").children) {
+        const tab = TABS.find(t => "#" + t.id === a.getAttribute("href"));
+        const small = tab && a.querySelector("small");
+        if (small) small.textContent = itemsForTab(tab.탭).length + "개";
       }
       updateBar();
     };
