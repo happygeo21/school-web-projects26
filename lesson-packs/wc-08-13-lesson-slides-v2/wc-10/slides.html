@@ -561,7 +561,7 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #ink{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 #lase{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 html.pen-on,html.pen-on body{cursor:crosshair;touch-action:none}
-html.pen-on #scriptnote,html.pen-on #hgnote{touch-action:pan-y}
+html.pen-on #scriptnote,html.pen-on #hgnote,html.pen-on #read{touch-action:pan-y}
 #penbar{position:fixed;z-index:7;right:14px;bottom:calc(64px*var(--dk) + 12px);display:flex;gap:6px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 8px 28px #0a244933,inset 0 0 0 1.5px var(--line,#d5dce6)}
 #penbar button{border:0;border-radius:10px;background:var(--tint,#eef2f7);color:var(--c,var(--main));font-size:19px;font-weight:700;line-height:1;min-height:46px;padding:0 13px;white-space:nowrap}
 #penbar button[aria-pressed=true]{background:var(--c,var(--main));color:#fff}
@@ -664,7 +664,7 @@ html.pen-on #scriptnote,html.pen-on #hgnote{touch-action:pan-y}
 <p class="lab-cap">대표 도시 장면 불러오기 <small>(칩을 누르면 그 장면으로 이동해요)</small></p>
 <div class="lab-chips" id="labChips" role="group" aria-label="대표 도시 비교 칩">
 <button type="button" data-city="manta" aria-pressed="true">🏖️ 만타<small>적도·해안 0m</small></button>
-<button type="button" data-city="ambato" aria-pressed="false">⛰️ 암바토<small>적도·고산 2,800m</small></button>
+<button type="button" data-city="ambato" aria-pressed="false">⛰️ 암바토<small>적도·고산 2,580m</small></button>
 <button type="button" data-city="vancouver" aria-pressed="false">🌧️ 밴쿠버<small>49°N·바다 곁</small></button>
 <button type="button" data-city="irkutsk" aria-pressed="false">❄️ 이르쿠츠크<small>52°N·내륙</small></button>
 </div>
@@ -684,13 +684,13 @@ html.pen-on #scriptnote,html.pen-on #hgnote{touch-action:pan-y}
 <div class="lab-ticks"><span>0km 바다 곁</span><span>500km</span><span>1,500km</span><span>2,500km 내륙</span></div>
 </div>
 <p class="lab-now" id="labNow">지금 설정: 위도 0° · 해발 0m · 바다에서 0km</p>
-<p class="lab-note">(모형) 해발 100m마다 약 0.65℃씩 낮아지는 기온감률로 계산해요. 실제 관측값과는 조금 달라요.</p>
+<p class="lab-note">(모형) 해발 100m마다 약 0.65℃씩 낮아지는 기온감률로 계산해요. 실제 관측값이 아닌 수업용 개념 모형이에요.</p>
 </div>
 <div class="lab-out">
 <div class="lab-stats">
 <div class="lab-stat main"><p class="lab-k">연평균 기온 <small>(모형)</small></p><p class="lab-big" id="labTemp">26.5℃</p></div>
 <div class="lab-stat"><p class="lab-k">연교차 <small>(모형)</small></p><p class="lab-mid" id="labRange">2℃</p></div>
-<div class="lab-stat"><p class="lab-k">기온으로 본 기후대</p><p class="lab-zone" id="labZone">열대</p><p class="lab-life" id="labLife">얇은 옷으로 충분해요</p></div>
+<div class="lab-stat"><p class="lab-k">기온으로 본 기후대 <small>(모형)</small></p><p class="lab-zone" id="labZone">열대</p><p class="lab-life" id="labLife">얇은 옷으로 충분해요</p></div>
 </div>
 <div class="lab-chart">
 <svg id="labSvg" viewBox="0 0 640 232" role="img" aria-label="기후 실험실 월별 기온 곡선">
@@ -703,7 +703,7 @@ html.pen-on #scriptnote,html.pen-on #hgnote{touch-action:pan-y}
 <g id="labDots" class="lab-dots"></g>
 <g class="lab-xlab"><text x="76" y="212" text-anchor="middle">1월</text><text x="218" y="212" text-anchor="middle">4월</text><text x="360" y="212" text-anchor="middle">7월</text><text x="502" y="212" text-anchor="middle">10월</text><text x="596" y="212" text-anchor="middle">12월</text></g>
 </svg>
-<p class="lab-leg"><span class="lab-sw cur"></span>지금 설정 <span class="lab-sw ref"></span>점선: 만타(적도 해안) 기준</p>
+<p class="lab-leg"><span class="lab-sw cur"></span>지금 설정 <span class="lab-sw ref"></span>점선: 만타(적도 해안) 기준 · 개념 모형(실제 관측값 아님)</p>
 </div>
 </div>
 </div>
@@ -913,7 +913,7 @@ const slideId=()=>slides[cur]?slides[cur].id:'';
 const LAPSE=6.5; /* ℃/km = 0.65℃/100m */
 const CITIES={
  manta:{lat:0,alt:0,dist:0},
- ambato:{lat:1,alt:2800,dist:100},
+ ambato:{lat:1,alt:2580,dist:100},
  vancouver:{lat:49,alt:20,dist:0},
  irkutsk:{lat:52,alt:450,dist:2300}
 };
@@ -927,7 +927,7 @@ function model(la,al,di){
  const latR=3+23*Math.pow(Math.min(70,Math.max(0,la))/70,1.15);
  const range=Math.max(1.5,latR*(0.6+1.15*Math.min(1,Math.max(0,di)/2200)));
  let zone,life;
- if(al>=2000&&t<15){zone='고산';life='언제 가도 겉옷이 필요해요';}
+ if(la<30&&al>=2000&&t<15){zone='고산';life='언제 가도 겉옷이 필요해요';}
  else if(t>=20){zone='열대';life='얇은 옷으로 충분해요';}
  else if(t>=10){zone='온대';life=range>=12?'계절마다 옷이 달라져요':'겹쳐 입기가 좋아요';}
  else if(t>=0){zone='냉대';life=range>=18?'겨울 패딩과 여름 반팔이 둘 다 필요해요':'두꺼운 겉옷이 필요해요';}
@@ -1037,7 +1037,7 @@ function syncTall(){
   lb.querySelector('output').textContent=k==='lat'?main.value+'°':k==='alt'?nf(main.value)+' m':nf(main.value)+' km';
  });
  const m=model(+lat.value,+alt.value,+dist.value);
- w.querySelector('.labt-v').textContent=`연평균 ${m.t.toFixed(1)}℃ · 연교차 ${Math.round(m.range)}℃ · ${m.zone} — ${m.life}`;
+ w.querySelector('.labt-v').textContent=`연평균 ${m.t.toFixed(1)}℃ · 연교차 ${Math.round(m.range)}℃ · ${m.zone} — ${m.life} (모형 · 실제 관측값 아님)`;
 }
 const baseMirror=mirror;
 mirror=function(){baseMirror();addLabTall();};
@@ -1072,7 +1072,7 @@ function drawAll(){
  const list=strokes[slideId()]||[];
  for(const s of list)drawStroke(s);
 }
-const UI_SEL='button,a,input,select,textarea,label,[role=slider],#dock,#penbar,#scriptnote,#hgnote';
+const UI_SEL='button,a,input,select,textarea,label,[role=slider],#dock,#penbar,#scriptnote,#hgnote,#read';
 function isUi(t){return !!(t&&t.closest&&t.closest(UI_SEL));}
 function setTool(t){
  tool=t;
