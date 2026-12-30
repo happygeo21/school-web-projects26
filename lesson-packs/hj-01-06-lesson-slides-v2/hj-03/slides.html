@@ -510,6 +510,85 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #nowdata .rm-vid .rm-see{font-size:25px;font-weight:600;line-height:1.4;letter-spacing:-.025em;margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 #nowdata .rm-vid .btn{margin:auto 0 0;width:100%;min-height:60px;font-size:28px}
 </style>
+<style id="tools">
+/* 2026-12-30: 실험 모형(#lab) · 간이 판서 · 교사용 대본. 이 저장소에서 직접 쓴 코드이며, 값과 필기는 화면 메모리에만 있고 저장·전송하지 않는다. */
+/* 실험 모형 */
+#lab{padding-top:30px;padding-bottom:26px}
+#lab>h2{font-size:46px;margin:4px 0 0}
+#lab .lb-tag{font-size:22px;font-weight:600;opacity:1;color:var(--stamp)}
+#lab>.key{font-size:29px;padding:9px 24px 11px;margin-top:0!important}
+.lb{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:424px minmax(0,1fr);gap:20px;margin-top:12px!important;margin-bottom:12px!important}
+.lb-c{background:var(--tint);border-radius:18px;padding:16px 20px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.lb-c p{font-weight:500;letter-spacing:-.02em}
+.lb-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:21px;font-weight:600!important;line-height:1.3}
+.lb-h b{font-size:27px;font-weight:700;color:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb-b{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:6px}
+.lb-b button,.lb-a{border:0;border-radius:12px;background:#fff;color:var(--ink);min-height:54px;padding:5px 6px 7px;font-size:21px;font-weight:600;line-height:1.2;letter-spacing:-.03em;box-shadow:inset 0 0 0 1.5px var(--line)}
+.lb-b small{display:block;font-size:16px;font-weight:500;letter-spacing:-.03em}
+.lb-b button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:none}
+.lb-a{width:100%;min-height:50px;color:var(--c)}
+.lb-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.lb-r::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 34%,#fff)}
+.lb-r::-moz-range-track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 34%,#fff)}
+.lb-r::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lb-r::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lb-r:focus-visible{outline:4px solid var(--stamp);outline-offset:1px;border-radius:12px}
+.lb-r:disabled{opacity:.32;cursor:default}
+.lb-t{display:flex;justify-content:space-between;font-size:16px;font-weight:500;line-height:1.2;margin-top:-4px}
+.lb-m{font-size:17px;line-height:1.4}
+.lb-o{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.lb-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lb-n div{background:var(--tint);border-radius:14px;padding:8px 14px 9px;min-width:0}
+.lb-n dt{font-size:18px;font-weight:500;line-height:1.3;letter-spacing:-.03em}
+.lb-n dd{font-size:30px;font-weight:700;line-height:1.25;letter-spacing:-.035em;color:var(--c);white-space:nowrap;font-variant-numeric:tabular-nums}
+.lb-o>svg{flex:1 1 0;min-height:0;width:100%;display:block}
+.lb-o svg text{font-weight:600;fill:var(--ink);letter-spacing:-.02em}
+.lb-p{font-size:19px;font-weight:500;line-height:1.35;letter-spacing:-.02em}
+/* 세로 화면: 큰 글자 칸 안에서 같은 조작판과 숫자를 쓴다 */
+#read .lb-w{display:grid;gap:12px;margin:10px 0 14px}
+#read .lb-n{gap:6px;order:-2}#read .lb-n div{padding:7px 9px}
+#read .lb-n dt{font-size:14px}#read .lb-n dd{font-size:19px;white-space:normal;line-height:1.3}
+#read .lb-c{padding:12px 14px;gap:12px}
+#read .lb-c p{margin:0}#read .lb-h{font-size:17px}#read .lb-h b{font-size:21px}
+#read .lb-b button,#read .lb-a{margin:0;min-height:50px;padding:5px 4px;text-align:center;font-size:16px;border:0}
+#read .lb-b button[aria-pressed=true]{background:var(--c)}
+#read .lb-b small{font-size:13px}#read .lb-t{font-size:13px}#read .lb-m{font-size:15px}
+#read .lb-p{font-size:16px;margin:0;order:-1}
+/* 간이 판서: 그림판이 무대 안에 있어 창 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;left:0;top:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking #read{touch-action:pan-y}
+.inking[data-tool=laser] #stage{cursor:none}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.75;margin-left:5px}
+#penbar p{min-width:0;overflow:hidden;font-size:calc(17px*var(--dk));font-weight:500;line-height:1.25}
+@media (max-width:1100px){#penbar p{display:none}}
+@media (max-width:900px){#penbar kbd{display:none}#penbar button{padding:0 9px}}
+#penbar button[aria-pressed=true],#penbtn[aria-pressed=true],#scbtn[aria-expanded=true]{background:var(--c)!important;color:#fff!important}
+.inking:not(.tall) #seam{display:none}
+#scbtn,#penbtn{padding:0 calc(16px*var(--dk));white-space:nowrap}
+/* 세로 화면의 도구 막대(높이 56px)는 조작 막대 바로 위에 두고, 글 칸과 서랍은 그 위에서 끝난다 */
+.tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;height:56px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(20,30,60,.2)}
+.tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
+.tall.inking #read{bottom:176px!important}
+.tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:58px;font-size:17px}
+/* 교사용 대본 서랍 */
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c)}
+#script button{width:48px;height:48px;border:0;border-radius:12px;background:var(--tint);color:var(--c);font-size:22px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;margin:2px 0 6px}
+#script dt{font-size:18px;font-weight:600;color:var(--c);margin-top:16px}
+#script dd{font-size:23px;font-weight:500;line-height:1.55;letter-spacing:-.015em}
+.sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
+.tall #script dd{font-size:18px}
+.tall.inking :is(#script,#hgnote){bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
+/* 인쇄: 덱의 색 이름표가 화면 전용이라 실험 장에서 쓰는 것만 다시 정한다 */
+@media print{#lab{--c:#3b4a6b;--tint:#eef0f4;--sky:#cfe3f2;--line:#9aa3b2;--stamp:#a03c12}#lab .lb-b button:not([aria-pressed=true]),#lab .lb-a{color:#222}}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -567,6 +646,23 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <div class="rm-now"><div class="rm-stat"><p class="rm-big" data-r>3,252만 명</p><p class="rm-lab" data-r>인구감소지역 89곳의 2026년 8월 생활인구</p><div class="rm-bars" style="--lw:100px"><div class="rm-r" data-r>등록인구<span><i style="width:calc((100% - 150px)*0.1763)"></i>488만 명</span></div><div class="rm-r rm-hi" data-r>체류인구<span><i style="width:calc((100% - 150px)*1.0000)"></i>2,765만 명</span></div></div><p class="rm-say" data-r>양양은 머문 사람이 등록인구의 25.7배였어요.</p><div class="rm-src"><p data-r>자료: 행정안전부·국가데이터처, 2026년 3/4분기 생활인구 산정 결과(2026.12.29. 게시)</p><a class="btn sub" href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795757" target="_blank" rel="noopener noreferrer">자료 원문 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a></div></div>
 <div class="rm-vid"><svg viewBox="0 0 88 62" aria-hidden="true"><rect width="88" height="62" rx="16" fill="var(--c)"/><path d="M36 18L60 31L36 44z" fill="#fff"/></svg><p class="rm-vt" data-r>인구 감소 89개 지자체에 ‘생활인구 등록제’ 도입</p><p class="rm-ch" data-r>KBS 뉴스 · 2025.08.25. · 02:11</p><p class="rm-see" data-r>👀 영상 속 숫자에는 어떤 이름표가 붙어 있나요?</p><a class="btn" href="https://www.youtube.com/watch?v=cb6BI1iQw2s" target="_blank" rel="noopener noreferrer">유튜브에서 보기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a></div></div>
 <p data-more data-r>등록인구는 주민등록과 외국인등록을 합친 수이고, 체류인구는 하루 3시간 이상 머문 날이 한 달에 하루 이상인 사람입니다. 둘을 더하면 생활인구입니다. 화면의 488만과 2,765만을 더하면 3,253만이 되는데, 원문의 천 명 단위 값(487만 5천 + 2,764만 7천 = 3,252만 2천)을 따로 반올림해 1만 명 차이가 난 것입니다. 휴가철인 8월 값이라 다른 달보다 큽니다. 원문에는 “국가승인통계가 아니다”라고 적혀 있으니, 앞 장의 이름표 네 칸(출처·시점·단위·정의)을 이 숫자에 직접 붙여 보게 해 주세요.</p><p data-more data-r>영상은 2025년 8월, 왼쪽 숫자는 2026년 8월 기준입니다. 영상의 ‘생활인구 등록제’는 새로 만들려는 제도이고, 왼쪽은 통신·카드 자료 등으로 셈한 통계라 서로 다릅니다. 영상은 공식 채널에 공개되어 있습니다. 학교 인터넷에서는 막힐 수 있으니, 수업 전에 한 번 재생해 내용까지 확인해 주세요.</p><p data-more data-r data-rt="자료 주소:">자료 주소:<a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795757" target="_blank" rel="noopener noreferrer"> https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795757 ↗</a></p>
+</section>
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험 · 이름표 실험실">
+<div class="top"><span class="badge">실험 · 이름표 실험실</span><span class="chip lb-tag" data-r>(모형 · 실제 관측값 아님)</span></div>
+<h2 data-r="h">이름표를 바꾸면 인구는 몇 명이 될까요?</h2>
+<div class="lb"><div class="lb-c">
+<div role="group" aria-label="정의"><p class="lb-h">정의 · 누구까지 셀까요?</p><div class="lb-b"><button type="button" data-ls="def:home">주소를<br>둔 사람만</button><button type="button" data-ls="def:stay">머문<br>사람까지</button></div></div>
+<div><p class="lb-h"><span>하루에 몇 시간 이상?</span><b data-lv="h"></b></p><input class="lb-r" type="range" data-lk="h" min="1" max="12" step="1" aria-label="머문 시간 기준"><div class="lb-t" aria-hidden="true"><span>1시간</span><span>12시간</span></div></div>
+<div role="group" aria-label="시점"><p class="lb-h">시점 · 언제 셀까요?</p><div class="lb-b"><button type="button" data-ls="when:aug">8월 휴가철</button><button type="button" data-ls="when:nov">11월</button></div></div>
+<p class="lb-m">‘가람군’은 지어낸 지역이에요.</p>
+</div><div class="lb-o">
+<dl class="lb-n"><div><dt>이렇게 센 가람군 인구</dt><dd data-lv="n"></dd></div><div><dt>주소를 둔 사람의</dt><dd data-lv="x"></dd></div><div><dt>세지 않은 방문객</dt><dd data-lv="out"></dd></div></dl>
+<svg viewBox="0 0 700 300" role="img"><rect x="0" y="0" width="196" height="300" rx="14" style="fill:var(--tint)"/><text x="98" y="30" font-size="19" text-anchor="middle">주소를 둔 사람</text><g class="homes"></g><text x="98" y="286" font-size="19" text-anchor="middle">2만 4천 명</text><text x="224" y="30" font-size="19">놀러 와서 머문 사람 (한 사람 그림 = 1천 명)</text><g class="cut"><path stroke-width="3" stroke-dasharray="8 6" style="stroke:var(--stamp)"/></g><g class="folk"></g><path d="M216 256H696" stroke-width="2" style="stroke:var(--line)"/><g class="hours" font-size="16" text-anchor="middle"></g><text x="696" y="298" font-size="16" text-anchor="end">하루에 머문 시간</text></svg>
+</div></div>
+<p class="lb-p" data-lv="tag"></p>
+<p class="key st" data-s="1" data-r>같은 지역도 정의와 시점을 바꾸면 인구가 달라져요</p>
+<p data-more data-r>진한 그림은 센 사람, 테두리만 있는 그림은 세지 않은 사람입니다. 생활인구는 한 달에 하루 이상, 하루 3시간 이상 머문 사람을 더해 셉니다. 슬라이더를 3시간에 두면 그 기준과 같습니다. 이 모형에서 머문 사람은 모두 한 달에 하루 이상 머물렀다고 보았고, 등록외국인은 따로 나누지 않았습니다.</p>
+<p data-more data-r>세 단추를 한 번에 하나씩만 바꿔 보게 하세요. 무엇을 바꿨을 때 숫자가 움직였는지 말로 설명하면 ‘정의’와 ‘시점’의 뜻이 또렷해집니다.</p>
 </section>
 
 <section class="slide" id="use" data-steps="2" data-act="1" aria-label="핵심 4 · 통계의 쓰임">
@@ -626,12 +722,15 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <h2 data-r="h">다음 시간에는 이 질문을 풀어요</h2>
 <div class="nx grow"><div><span data-r>04차시</span><strong data-r>같은 숫자, 다른 지도</strong><p class="bub" data-r style="font-size:34px!important">“고령인구가 가장 많은 지역은 고령화율도 가장 높을까?”</p></div><svg class="fig" viewBox="0 0 470 320" width="470" height="320" aria-hidden="true"><rect x="0" y="0" width="470" height="320" rx="0" style="fill:var(--sky)" /><path d="M30 60L190 30 230 160 120 290 30 240z" class=k style="fill:#fff" /><path d="M190 30L430 50 440 170 230 160z" class=k style="fill:#fff" /><path d="M230 160L440 170 410 290 120 290z" class=k style="fill:#fff" /><circle cx="120" cy="150" r="46" class=k style="fill:var(--stamp)" /><circle cx="330" cy="104" r="26" class=k style="fill:var(--stamp)" /><circle cx="300" cy="226" r="15" class=k style="fill:var(--stamp)" /></svg></div><p class="key" data-r>숫자를 읽었으니, 이제 지도에 옮겨 볼 차례예요</p>
 </section>
+<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button><p>단추와 슬라이더는<br>그대로 눌러요</p></div>
+<div id="nav"><output id="num">1 / 17</output><button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
 <aside id="hgnote" aria-label="설명" hidden></aside>
+<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 전자칠판에 띄우면 학생에게도 보이니 정답은 적지 않았어요.</p></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
 'use strict';
@@ -756,6 +855,112 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
  addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+</script>
+<script>
+'use strict';(()=>{
+/* 2026-12-30: 이 차시의 실험 모형과 교사용 대본 + 공통 도구. 이 저장소에서 직접 쓴 코드이며 저장·전송하지 않는다. */
+/* 이름표 실험실: 주소를 둔 24명(×1천)에, 기준 시간 이상 머문 사람을 더한다. 배열은 1시간~12시간 머문 사람 수(×1천) */
+const STAY={aug:[9,8,7,6,5,5,4,3,2,2,2,2],nov:[5,4,3,2,2,1,1,1,1,0,0,1]},HOME=24;
+const total=a=>a.reduce((x,y)=>x+y,0),manOf=k=>{const m=Math.floor(k/10),c=k%10;return (m?m+'만':'')+(c?(m?' ':'')+c+'천':'')+(k?' ':'0')+'명'};
+const extra=s=>s.def==='stay'?total(STAY[s.when].slice(s.h-1)):0;
+const LAB={init:{def:'home',h:3,when:'aug'},off:s=>({h:s.def==='home'}),
+ text:s=>{const e=extra(s),n=HOME+e;return{h:s.h+'시간',n:manOf(n),x:+(n/HOME).toFixed(2)+'배',out:manOf(total(STAY[s.when])-e),tag:`이름표 → 정의: ${s.def==='home'?'주소를 둔 사람':`주소를 둔 사람 + 하루 ${s.h}시간 이상 머문 사람`} · 시점: ${s.when==='aug'?'8월':'11월'} · 단위: 명 · 출처: 수업용 모형`}},
+ sum:s=>{const t=LAB.text(s);return `모형. ${t.tag}. 가람군 인구 ${t.n}, 세지 않은 방문객 ${t.out}`},
+ draw:s=>{const on='style="fill:var(--c);stroke:var(--c)"',no='fill="#fff" style="stroke:color-mix(in srgb,var(--c) 45%,#fff)"',man=(x,y,o)=>`<g transform="translate(${x} ${y})" stroke-width="2" ${o}><circle cy="-13" r="4.6"/><path d="M-7 3v-3q0-6 7-6t7 6v3z"/></g>`;
+  fig.querySelector('.homes').innerHTML=Array.from({length:HOME},(_,i)=>man(38+i%6*24,70+(i/6|0)*52,on)).join('');
+  fig.querySelector('.folk').innerHTML=STAY[s.when].map((n,i)=>Array.from({length:n},(_,j)=>man(236+i*40,248-j*23,s.def==='stay'&&i+1>=s.h?on:no)).join('')).join('');
+  fig.querySelector('.hours').innerHTML=STAY.aug.map((_,i)=>`<text x="${236+i*40}" y="276">${i+1}${i>10?'+':''}</text>`).join('');
+  const c=fig.querySelector('.cut');c.setAttribute('opacity',s.def==='stay'?1:0);c.firstChild.setAttribute('d',`M${216+(s.h-1)*40} 42V256`)}};
+const SAY={
+cover:['오늘 본 숫자 가운데 하나만 떠올려 보세요. 누가 센 숫자인지 알고 있나요?','출처를 모르는 숫자는 누가 보냈는지 모르는 택배예요. 열기 전에 확인해야죠.','오늘은 숫자를 보낸 사람을 확인하는 법을 배워요.'],
+goal:['직접 모은 자료와 이미 있던 자료, 여러분은 어느 쪽을 더 자주 쓰나요?','직접 키운 상추와 가게에서 산 상추예요. 둘 다 먹을 수 있지만 어디서 왔는지는 달라요.','먼저 우리 반 채팅방에 올라온 말을 볼게요.'],
+ask:['여러분이라면 뭐라고 되물을까요? 셋 가운데 골라 보세요.','소문은 눈덩이예요. 굴러갈수록 커지는데 처음에 누가 굴렸는지는 잊어버려요.','되묻는 말을 골랐으니 숫자에게 직접 물어볼게요.'],
+meme:['이 숫자를 발표에 써도 될까요? 안 된다면 무엇이 걸리나요?','“친구의 친구”를 따라가다 보면 주소 없는 집 앞에 서게 돼요.','자료를 누가 모았는지에 따라 부르는 이름이 달라요. 두 가지를 배울게요.'],
+two:['우리 모둠이 센 사람 수를 옆 반이 가져다 쓰면, 옆 반에게는 어느 쪽 자료일까요?','1차 데이터는 내가 찍은 사진, 2차 데이터는 남이 찍어 둔 사진이에요.','2차 데이터 가운데 인구 통계를 하나 꺼내 볼게요.'],
+pop:['주소는 다른 곳에 있지만 자주 와서 오래 머무는 사람은 어느 인구에 들어갈까요?','주민등록인구는 우리 반 명단이고, 생활인구는 우리 교실에 와서 머문 친구까지 센 수예요.','실제 동네 사진을 놓고 다시 물어볼게요.'],
+realphoto:['왼쪽 마을 사람과 오른쪽 해변 사람, 둘 다 세야 할까요? 어디에 쓸 숫자냐에 따라 달라질까요?','급식은 학생 명단이 아니라 오늘 먹을 사람 수로 준비하죠. 쓸 곳이 세는 법을 정해요.','누구를 셌는지 적어 두는 칸이 필요해요. 그게 이름표예요.'],
+label:['네 칸 가운데 어느 칸이 비어 있을 때 가장 곤란할까요?','옷 안쪽에 달린 꼬리표와 같아요. 크기와 옷감을 알아야 입을지 정하죠.','실제로 발표된 숫자의 이름표를 같이 읽어 볼게요.'],
+nowdata:['3,252만 명의 이름표를 읽어 볼까요? 출처, 시점, 단위, 정의를 차례로 찾아보세요.','등록인구는 그 집 식구, 체류인구는 다녀간 손님이에요. 잔칫날에는 손님이 훨씬 많기도 해요.','이름표를 바꾸면 숫자가 얼마나 움직이는지 직접 해 볼게요.'],
+lab:['‘주소를 둔 사람만’을 고른 채 8월을 11월로 바꾸면 인구가 달라질까요? 먼저 맞혀 보세요.','그물눈이 촘촘하면 작은 물고기까지 걸려요. 머문 시간 기준을 줄이는 것은 그물눈을 좁히는 일이에요.','숫자가 바뀐 까닭을 말할 수 있나요? 그럼 이 숫자를 어디에 쓸지 생각해 볼게요.'],
+use:['화장실 칸 수를 정하려면 인구 말고 무엇을 더 알아야 할까요?','손님 수만 알고 냄비 크기를 정할 수는 없어요. 얼마나 먹는지도 봐야죠.','이런 자료를 모으고 겹쳐 보는 도구가 있어요.'],
+tool:['원격 탐사와 GIS 가운데 모으는 쪽은 무엇이고, 분석하는 쪽은 무엇일까요?','원격 탐사는 높은 곳에서 찍는 사진기, GIS는 투명 종이에 그린 지도를 겹쳐 보는 책상이에요.','도구 이름은 여기까지예요. 이제 카드 세 장으로 직접 골라 볼게요.'],
+act:['세 카드 가운데 이름표 네 칸이 다 채워진 카드가 있나요?','음식을 만들기 전에 포장지 뒷면부터 보는 것과 같아요. 이름표를 읽고 나서 골라요.','모둠에서 카드를 한 장씩 맡고 시작할게요.'],
+timer:['고른 까닭보다 뺀 까닭이 더 어렵죠? 무엇이 부족해서 뺐나요?','심판이 호루라기를 불었으면 까닭을 말해야 해요. 카드를 뺄 때도 그래요.','다 쓴 모둠은 고른 카드를 서로 견줘 보세요. 곧 함께 확인할게요.'],
+check:['모둠마다 고른 카드가 같나요? 다르다면 근거부터 들어 볼까요?','도착했는지만큼 어느 길로 왔는지도 중요해요. 여러분이 온 길을 말해 주세요.','질문이 바뀌면 자료도 바뀐다는 것, 한 문장으로 정리할게요.'],
+memo:['이름표 네 칸을 손가락으로 하나씩 꼽아 볼까요?','처음 만난 사람과 이름부터 나누듯이, 숫자를 만나면 이름표부터 읽어요.','다 채웠으면 문제에서 이름표를 찾아볼게요.'],
+quiz:['두 자료의 이름표 칸이 지금 어떻게 되어 있나요?','두 친구가 잰 내 키가 서로 달라요. 여러분이라면 친구들에게 무엇부터 물어볼까요?','고른 번호를 손가락으로 들어 주세요. 그다음 정답을 열게요.'],
+board:['채팅방에 다시 “확 줄었대”가 올라오면 이제 뭐라고 되물을까요?','세 줄은 숫자를 만날 때 꺼내는 돋보기예요.','다 적었으면 숫자가 제목에 들어간 노래를 들어 볼게요.'],
+song:['나에게만 뜻이 있는 숫자가 있나요? 숫자는 말하지 말고 있는지만 떠올려 보세요.','뜻을 모르는 숫자는 잠긴 문이에요. 이름표가 그 문을 여는 열쇠예요.','숫자를 읽었으니 다음에는 지도에 옮겨 볼게요.'],
+nextup:['어르신이 많이 사는 곳과 어르신의 비율이 높은 곳은 같을까요?','같은 물도 어떤 그릇에 담느냐에 따라 달라 보여요.','답은 다음 시간에 지도 두 장으로 확인해요.']};
+/* ── 실험 모형: 값(now)이 바뀌면 글자·단추·그림을 한 번에 다시 그린다 ── */
+const stage=$('#stage'),lab=$('#lab'),fig=lab.querySelector('.lb-o svg');
+let now={...LAB.init};
+function paint(){const t=LAB.text(now),off=LAB.off?LAB.off(now):{};
+ $$('[data-lv]').forEach(e=>{const x=t[e.dataset.lv];if(e.textContent!==x)e.textContent=x});
+ $$('[data-lk]').forEach(e=>{const k=e.dataset.lk;e.value=now[k];e.disabled=!!off[k];e.setAttribute('aria-valuetext',t[k])});
+ $$('[data-ls]').forEach(b=>{const [k,v]=b.dataset.ls.split(':');b.setAttribute('aria-pressed',String(now[k])===v)});
+ LAB.draw(now);fig.dataset.rt=LAB.sum(now);fig.setAttribute('aria-label',fig.dataset.rt)}
+const hit=(e,s)=>e.target instanceof Element?e.target.closest(s):null;
+document.addEventListener('input',e=>{const r=hit(e,'[data-lk]');if(r){now[r.dataset.lk]=+r.value;paint()}});
+document.addEventListener('click',e=>{const b=hit(e,'[data-ls],[data-la]');if(!b)return;
+ if(b.dataset.ls){const [k,v]=b.dataset.ls.split(':');now[k]=v}else LAB.act[b.dataset.la](now);paint();say(LAB.sum(now))});
+/* 슬라이더에 초점이 있으면 방향키는 값을 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(hit(e,'[data-lk]')&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;
+document.addEventListener('pointerdown',e=>{held=hit(e,'[data-lk]')});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+
+/* ── 간이 판서: 단추·링크·슬라이더·서랍·글 칸에서 시작한 누름은 그대로 넘기고, 그림의 빈 곳에서만 그린다 ── */
+const UI_SEL='button,a,input,select,textarea,label,[role=slider],#dock,#penbar,#script,#hgnote,#read';
+const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
+const blankAt=e=>!!tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest(UI_SEL);
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);$$('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ if(tool||was)say(tool?NAME[tool]+' 켬':NAME[was]+' 끔')}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+stage.addEventListener('pointerdown',e=>{if(!blankAt(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ e.preventDefault();stage.setPointerCapture(e.pointerId);const {x,y,k}=spot(e),big=Math.max(1,.6/k),dark=slides[cur].matches('.dark');
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[{x,y}]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>{beam.hidden=true});
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(hit(e,'[data-lk]')||blankAt(e))e.stopPropagation()},{passive:true});
+$('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* ── 교사용 대본: 장마다 [질문, 비유, 넘어가기] ── */
+const box=$('#script'),sb=$('#scbody'),note=$('#hgnote');
+function tell(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';box.scrollTop=0;
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){tell();note.hidden=true;$('#hginfo').setAttribute('aria-expanded',false)}}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* ── 앞 스크립트에 이어 붙이기: 장이 바뀌면 그 장의 필기·대본으로 바꾸고 모형은 처음 값으로 돌린다 ── */
+const hide0=hideAnswers,render0=render,mirror0=mirror;let shown=cur;
+hideAnswers=()=>{hide0();now={...LAB.init};paint()};
+render=()=>{render0();if(shown===cur)return;shown=cur;line=null;beam.hidden=true;redraw();if(!box.hidden)tell()};
+/* 세로 화면의 실험 장: 옮겨 적은 단추 대신 숫자 칸과 조작판을 통째로 놓는다 */
+mirror=()=>{const rd=$('#read'),same=rd.dataset.at==cur,top=rd.scrollTop;mirror0();
+ if(!root.classList.contains('tall')||slides[cur]!==lab)return;
+ rd.querySelectorAll('button').forEach(b=>b.remove());const w=document.createElement('div');w.className='lb-w';
+ lab.querySelectorAll('.lb-n,.lb-p,.lb-c').forEach(e=>w.append(e.cloneNode(true)));w.querySelectorAll('button,input').forEach(e=>{e.tabIndex=-1});
+ rd.querySelector('strong').after(w);paint();rd.scrollTop=same?top:0};
+/* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape'){if(!box.hidden)drawer(false);else if(note.hidden&&tool)pick(tool);return}
+ const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
+paint();mirror();
+})();
 </script>
 </body>
 </html>
