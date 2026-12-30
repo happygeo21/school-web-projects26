@@ -580,7 +580,7 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 .tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
 .tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
 .tall.inking #read{padding-bottom:80px}
-.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
+.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 176px - 51.25vw))}
 .tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
 /* 수업 대본 서랍 */
 #script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
@@ -897,7 +897,7 @@ const LAB={start:{d:300,p:50},draw({d,p}){
  set('#nb',{d:`M684 34H${e+10}l-10 26 8 32-8 30 8 30-8 32H684z`});set('#nn',{x:e+Math.min(24,(684-e)/2-6)});
  const mid=(L+R)/2;$('#tx').textContent=R>L?`겹치는 바다 ${R-L}해리`:d>400?`공해 ${d-400}해리`:'';set('#tx',{x:R>L?Math.max(100,X(mid)):X(d/2)});
  set('#ship',{transform:`translate(${X(a)} 140)`});set('#mast',{d:`M${X(a)} 34V192`});
- const at=a<=12?'가의 영해':b<=12?'나의 영해':a<=200&&b<=200?'겹치는 바다':a<=200?'가의 EEZ':b<=200?'나의 EEZ':'공해';
+ const at=a<=12?'가의 영해':b<=12?'나의 영해':a<=200&&b<=200&&d<400?'겹치는 바다':a<=200?'가의 EEZ':b<=200?'나의 EEZ':'공해';
  return {out:{d:d+'해리',p:a+'해리',a:a+'해리',b:b+'해리',at},tell:`두 나라 기선 사이 ${d}해리. 배는 가에서 ${a}해리, 나에서 ${b}해리 떨어진 ${at}에 있음. ${R>L?'두 나라의 EEZ가 겹치는 너비 '+(R-L)+'해리':d>400?'가운데 공해 너비 '+(d-400)+'해리':'겹치는 바다 없음'}`}}};
 
 /* 실험 모형: 값(S)이 바뀌면 숫자·그림·단추 상태를 한꺼번에 맞춘다. 세로 화면의 복사본도 같은 이름(data-v, data-k)이라 함께 바뀐다 */
