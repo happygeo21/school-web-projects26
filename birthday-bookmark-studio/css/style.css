@@ -108,6 +108,11 @@ input[type="file"] { width: 100%; min-height: 46px; padding: 8px 0; font-size: 1
 .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .actions .primary, .actions #shareBtn { grid-column: 1 / -1; }
 .actions .btn { padding-inline: 8px; }
+.export { grid-column: 1 / -1; }
+.export > summary { min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--accent); cursor: pointer; }
+.export > summary::before { content: "＋"; margin-right: 6px; }
+.export[open] > summary::before { content: "－"; }
+.export-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .edit-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: #fff3d6; border: 1px solid #d9b25c; border-radius: var(--r); font-size: 15px; }
 .edit-banner span { flex: 1 1 160px; }
 
@@ -125,6 +130,19 @@ input[type="file"] { width: 100%; min-height: 46px; padding: 8px 0; font-size: 1
 .fold[open] { display: grid; gap: 12px; padding-bottom: 8px; }
 .fold > :not(summary) { margin-bottom: 10px; }
 .fold p, .fold li { font-size: 15px; }
+
+/* 안 골라도 되는 꾸미기는 접어 두고 지금 값만 보여 준다 */
+.more { display: block; }
+.more > :not(summary) { margin-top: 14px; }
+.more > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: -20px; padding: 16px 20px; min-height: 60px; cursor: pointer; border-radius: 12px; }
+.more > summary::-webkit-details-marker, .export > summary::-webkit-details-marker { display: none; }
+.more > summary::before { content: "＋"; width: 28px; text-align: center; font-weight: 700; color: var(--accent); }
+.more[open] > summary::before { content: "－"; }
+.more[open] > summary { margin-bottom: 0; }
+.now { font-size: 14.5px; color: var(--sub); }
+.go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.apply-all { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; background: var(--accent-soft); border-radius: var(--r); font-size: 15px; }
+.apply-all span { flex: 1 1 220px; }
 .fold ul { padding-left: 20px; display: grid; gap: 6px; }
 
 .site-foot { padding-block: 8px 48px; font-size: 14px; color: var(--sub); display: grid; gap: 6px; }
@@ -146,6 +164,8 @@ dialog::backdrop { background: rgba(20, 28, 23, .6); }
 .toast.is-on { opacity: 1; visibility: visible; }
 .dock { position: fixed; inset: auto 0 0 0; z-index: 30; display: none; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); border-top: 1px solid var(--line); }
 .dock .btn { flex: 1; }
+/* 왼쪽 아래 ‘다른 자료’ 단추(hub/menu.js) 자리를 비워 둔다 */
+body:has(happygeo-menu) .dock { padding-left: calc(112px + env(safe-area-inset-left)); }
 
 @media (max-width: 920px) {
   .bench { grid-template-columns: minmax(0, 1fr); }
@@ -158,6 +178,7 @@ dialog::backdrop { background: rgba(20, 28, 23, .6); }
 @media (max-width: 480px) {
   .head-inner, .bench, .site-foot { padding-inline: 14px; }
   .step { padding: 16px 14px; }
+  .more > summary { margin: -16px -14px; padding: 12px 14px; }
   .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stage { height: 440px; padding: 14px; gap: 10px; }
   .date-row .field { flex: 1 1 40%; width: auto; }
@@ -166,6 +187,9 @@ dialog::backdrop { background: rgba(20, 28, 23, .6); }
 }
 @media (max-height: 760px) and (min-width: 921px) {
   .stage { padding: 12px; height: calc(100vh - 290px); }
+}
+@media (min-width: 921px) {
+  .preview:has(.export[open]) .stage { height: min(548px, calc(100vh - 342px)); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
