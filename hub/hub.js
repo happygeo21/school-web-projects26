@@ -21,6 +21,9 @@
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
   const $ = id => document.getElementById(id);
   const list = $("list"), q = $("q");
+  // ?edit=1 일 때만 켜지는 편집 모드. 평소 허브(edit 파라미터 없음)는 아무것도 달라지지 않는다.
+  const EDITING = new URLSearchParams(location.search).get("edit") === "1";
+  let edit = null;
   const cssOf = tab => TABS.find(t => t.탭 === tab).css;
   const subjectSubs = () => SUBJECT_SUBS.filter(s => data.자료.some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
   const subFromHash = () => {
@@ -96,7 +99,7 @@
     return [...m].sort((a, b) => (a[0] === "미확인") - (b[0] === "미확인") || b[0].localeCompare(a[0]));
   };
 
-  const row = (item, n) => el("li", {}, link(item, picture(item, n),
+  const row = (item, n) => el("li", EDITING ? { "data-hg-url": item.주소 } : {}, link(item, picture(item, n),
     el("span", {}, el("span", { class: "t" }, item.이름, isFresh(item) && freshTag()),
       item.원작자 ? el("small", { class: "maker" }, maker(item)) : updated(item) && el("small", {}, ...updated(item)))));
 
@@ -110,7 +113,7 @@
       ? el("details", { class: "more", open }, el("summary", {}, open ? `찾은 자료 ${subs.length}개` : item.펼침제목),
           el("ol", {}, ...subs.map(s => el("li", {}, link(s, s.이름)))))
       : el("div", { class: "more" }, ...subs.map(s => link(s, s.이름)));
-    return el("article", { class: "card " + cssOf(item.탭) }, picture(item, n, true),
+    return el("article", { class: "card " + cssOf(item.탭), ...(EDITING ? { "data-hg-url": item.주소 } : {}) }, picture(item, n, true),
       el("div", {},
         el("h3", {}, link(item, item.이름, isFresh(item) && freshTag(), isOut(item.주소) && el("span", { class: "out", "aria-hidden": "true" }, "↗"))),
         el("p", {}, item.설명),
@@ -122,7 +125,15 @@
   };
 
   // 전체 화면에서는 탭마다 묶음 제목과 자료를 함께 표시한다. 묶음이 하나뿐이면 제목을 줄인다.
-  const groupRows = items => {
+  const groupRows = (items, tab) => {
+    // 편집 모드: 빈 새 묶음까지 모든 묶음을 제목과 함께 보여 주고, 묶음마다 data 속성을 붙인다.
+    if (EDITING) return el("div", { class: "subs" }, ...edit.groups(tab).map(name => {
+      const rows = items.filter(x => x.묶음 === name).map(x => row(x, items.indexOf(x)));
+      return el("section", { "data-hg-tab": tab, "data-hg-group": name },
+        el("h3", {}, name, el("small", {}, rows.length + "개")),
+        rows.length ? el("ul", { class: "rows" }, ...rows)
+          : el("p", { class: "hg-empty" }, "아직 카드가 없습니다. 카드의 옮기기 목록에서 이 묶음을 고르면 여기로 옮겨집니다."));
+    }));
     const groups = new Map();
     items.forEach((item, index) => {
       if (!groups.has(item.묶음)) groups.set(item.묶음, []);
@@ -194,11 +205,11 @@
   const overview = () => el("div", { class: "home" },
     newsSheet(),
     el("div", { class: "regions" }, ...TABS.slice(1).map(t => {
-      const items = data.자료.filter(x => x.탭 === t.탭);
-      if (!items.length) return null;
+      const items = EDITING ? edit.itemsForTab(t.탭) : data.자료.filter(x => x.탭 === t.탭);
+      if (!EDITING && !items.length) return null;
       return el("section", { class: "region " + t.css },
         el("h2", {}, el("a", { href: "#" + t.id }, t.탭), el("a", { class: "go", href: "#" + t.id, "aria-label": t.탭 + " 자세히 보기" }, "자세히 보기")),
-        groupRows(items));
+        groupRows(items, t.탭));
     })),
     newsPanel());
 
@@ -226,23 +237,25 @@
 
   const detail = t => {
     if (t === TIMELINE) return [timelineView()];
-    const all = data.자료.filter(x => x.탭 === t.탭);
+    const all = EDITING ? edit.itemsForTab(t.탭) : data.자료.filter(x => x.탭 === t.탭);
     const isSubject = t.탭 === SUBJECT_TAB, sub = t.sub;
-    const groups = sub ? [sub.이름] : [...new Set(all.map(x => x.묶음))];
+    const groups = sub ? [sub.이름] : (EDITING ? edit.groups(t.탭) : [...new Set(all.map(x => x.묶음))]);
     return [
       isSubject && subnav(all, sub ? sub.id : ""),
       ...groups.map(g => {
         const gItems = all.filter(x => x.묶음 === g);
-        if (!gItems.length) return null;
-        return el("section", { class: "group" }, el("h2", {}, g),
-          el("div", { class: "cards" }, ...gItems.map(x => card(x, all.indexOf(x)))));
+        if (!gItems.length && !EDITING) return null;
+        return el("section", { class: "group", ...(EDITING ? { "data-hg-tab": t.탭, "data-hg-group": g } : {}) }, el("h2", {}, g),
+          gItems.length ? el("div", { class: "cards" }, ...gItems.map(x => card(x, all.indexOf(x))))
+            : el("p", { class: "hg-empty" }, "아직 카드가 없습니다. 카드의 옮기기 목록에서 이 묶음을 고르면 여기로 옮겨집니다."));
       })
     ].filter(Boolean);
   };
 
   const search = text => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = data.자료.flatMap((x, i) => {
+    const source = EDITING ? edit.items() : data.자료;
+    const hits = source.flatMap((x, i) => {
       const own = [x.탭, x.묶음, x.이름, x.설명, x.검색어 || "", x.원작자 || "직접 만든 자료"].join(" ").toLowerCase();
       // 제목과 하위 링크를 함께 검색하되 서로 다른 하위 링크의 단어는 섞지 않는다.
       const rest = words.filter(w => !own.includes(w));
@@ -271,6 +284,7 @@
     for (const a of $("tabs").children) a.toggleAttribute("aria-current", !text && a.hash === "#" + tabId);
     for (const a of $("tabs").children) if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "page");
     list.replaceChildren(...(text ? search(text) : t.id === "all" ? [overview()] : detail(t)));
+    if (EDITING) edit.afterRender();
   }
 
   // 제목 글자별 풍경(span)을 유지하기 위해 site-name 텍스트는 index.html의 것을 쓴다.
@@ -296,6 +310,7 @@
     q.value = ""; render(); scrollTo(0, 0);
   });
   q.addEventListener("input", render);
+  if (EDITING) edit = createEditMode();
   render();
 
   // 그림 모음에 없는 이모지는 기기의 이모지로 보여 준다.
@@ -303,4 +318,381 @@
     known = new Set([...s.matchAll(/<symbol id="([^"]+)"/g)].map(m => m[1]));
     if (data.자료.some(x => !known.has(iconId(x.그림 || "🧭")))) render();
   }).catch(() => {});
+
+  /* ---------- ?edit=1 편집 모드 ----------
+     edit 파라미터가 없으면 이 함수는 불리지 않아 평소 허브의 화면·높이·동작이 하나도 달라지지 않는다.
+     바꾼 내용은 이 브라우저의 localStorage(hg_hub_edit_draft_v1)에만 저장하고, 네트워크 저장이나 로그인은 하지 않는다.
+     아래 [변경안 복사]·[JSON 저장]으로 내보낸 JSON을 채팅에 붙여 넣어 반영한다. */
+  function createEditMode() {
+    const DRAFT_KEY = "hg_hub_edit_draft_v1";
+    const TAB_ORDER = ["교과", "담임", "업무", "AI", "트렌드"];
+    const base = data.자료;
+    const byUrl = new Map(base.map(x => [x.주소, x]));
+    const baseGroupsOf = {};
+    for (const tab of TAB_ORDER) baseGroupsOf[tab] = [...new Set(base.filter(x => x.탭 === tab).map(x => x.묶음))];
+    const keyOf = (tab, group) => tab + "||" + group;
+    const basePlace = url => ({ tab: byUrl.get(url).탭, group: byUrl.get(url).묶음 });
+    const baseIcon = url => byUrl.get(url).그림 || "🧭";
+    const emptyDraft = () => ({ v: 1, customGroups: [], groupOrder: {}, iconChanges: {}, moves: {}, order: {} });
+    const loadDraft = () => {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return emptyDraft();
+        const d = JSON.parse(raw);
+        return {
+          v: 1,
+          customGroups: Array.isArray(d.customGroups)
+            ? d.customGroups.filter(g => g && TAB_ORDER.includes(g.tab) && typeof g.name === "string" && g.name.trim()).map(g => ({ tab: g.tab, name: g.name.trim() })) : [],
+          groupOrder: d.groupOrder && typeof d.groupOrder === "object" ? d.groupOrder : {},
+          iconChanges: d.iconChanges && typeof d.iconChanges === "object"
+            ? Object.fromEntries(Object.entries(d.iconChanges).filter(([u, v]) => byUrl.has(u) && typeof v === "string" && v.trim())) : {},
+          moves: d.moves && typeof d.moves === "object"
+            ? Object.fromEntries(Object.entries(d.moves).filter(([u, v]) => byUrl.has(u) && v && TAB_ORDER.includes(v.tab) && typeof v.group === "string" && v.group)) : {},
+          order: d.order && typeof d.order === "object" ? d.order : {}
+        };
+      } catch { return emptyDraft(); }
+    };
+    let draft = loadDraft();
+    const save = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {} };
+
+    const placeOf = url => {
+      const mv = draft.moves[url];
+      return mv ? { tab: mv.tab, group: mv.group } : basePlace(url);
+    };
+    const iconOf = url => draft.iconChanges[url] || baseIcon(url);
+
+    // 탭 안의 묶음 순서: 저장한 순서 → 기본 묶음 → 새 묶음 → 옮겨 온 카드가 있는 묶음.
+    const groups = tab => {
+      const names = new Set();
+      for (const x of base) if (x.탭 === tab) names.add(x.묶음);
+      for (const g of draft.customGroups) if (g.tab === tab) names.add(g.name);
+      for (const url of Object.keys(draft.moves)) if (byUrl.has(url) && placeOf(url).tab === tab) names.add(placeOf(url).group);
+      const saved = Array.isArray(draft.groupOrder[tab]) ? draft.groupOrder[tab] : [];
+      const out = [];
+      for (const n of saved) if (names.has(n) && !out.includes(n)) out.push(n);
+      for (const n of baseGroupsOf[tab]) if (!out.includes(n)) out.push(n);
+      for (const g of draft.customGroups) if (g.tab === tab && !out.includes(g.name)) out.push(g.name);
+      for (const url of Object.keys(draft.moves)) if (byUrl.has(url) && placeOf(url).tab === tab && !out.includes(placeOf(url).group)) out.push(placeOf(url).group);
+      return out;
+    };
+    // 지금 (탭, 묶음)에 있는 카드들의 기본 순서(links.js 순서).
+    const membersOf = (tab, group) => base.filter(x => { const p = placeOf(x.주소); return p.tab === tab && p.group === group; }).map(x => x.주소);
+    // 편집으로 정한 순서. 저장된 순서에 없는 카드(새로 옮겨 온 카드)는 뒤에 붙인다.
+    const urlsOf = (tab, group) => {
+      const members = membersOf(tab, group);
+      const saved = Array.isArray(draft.order[keyOf(tab, group)]) ? draft.order[keyOf(tab, group)].filter(u => members.includes(u)) : [];
+      return [...new Set([...saved, ...members])];
+    };
+    const itemsForTab = tab => groups(tab).flatMap(g => urlsOf(tab, g).map(u => { const p = placeOf(u); return { ...byUrl.get(u), 탭: p.tab, 묶음: p.group, 그림: iconOf(u) }; }));
+    const items = () => TAB_ORDER.flatMap(itemsForTab);
+
+    const setIcon = (url, value) => {
+      const v = [...String(value || "").trim()].slice(0, 12).join("");
+      if (!v) { render(); return; }
+      if (v === baseIcon(url)) delete draft.iconChanges[url]; else draft.iconChanges[url] = v;
+      save(); render();
+    };
+    const reorderItem = (url, dir) => {
+      const p = placeOf(url), urls = urlsOf(p.tab, p.group), i = urls.indexOf(url), j = i + dir;
+      if (i < 0 || j < 0 || j >= urls.length) return;
+      urls[i] = urls[j]; urls[j] = url;
+      draft.order[keyOf(p.tab, p.group)] = urls; save(); render();
+    };
+    const reorderGroup = (tab, group, dir) => {
+      const names = groups(tab), i = names.indexOf(group), j = i + dir;
+      if (i < 0 || j < 0 || j >= names.length) return;
+      names[i] = names[j]; names[j] = group;
+      draft.groupOrder[tab] = names; save(); render();
+    };
+    // 카드 한 장을 다른 묶음(또는 같은 묶음의 다른 자리)으로 옮긴다.
+    const placeItem = (url, tab, group, beforeUrl, after) => {
+      const from = placeOf(url);
+      draft.order[keyOf(from.tab, from.group)] = urlsOf(from.tab, from.group).filter(u => u !== url);
+      const b = basePlace(url);
+      if (b.tab === tab && b.group === group) delete draft.moves[url]; else draft.moves[url] = { tab, group };
+      const next = urlsOf(tab, group).filter(u => u !== url);
+      const i = beforeUrl ? next.indexOf(beforeUrl) : -1;
+      if (i >= 0) next.splice(after ? i + 1 : i, 0, url); else next.push(url);
+      draft.order[keyOf(tab, group)] = next;
+    };
+    const moveItem = (url, value) => {
+      const cut = String(value).indexOf("||"); if (cut < 0) return;
+      const tab = value.slice(0, cut), group = value.slice(cut + 2);
+      const from = placeOf(url);
+      if (from.tab === tab && from.group === group) return;
+      placeItem(url, tab, group, null, true); save(); render();
+    };
+    const addCustomGroup = (tab, rawName) => {
+      const name = String(rawName || "").trim().replace(/\s+/g, " ").slice(0, 30);
+      if (!name) return { ok: false, msg: "새 묶음 이름을 적어 주세요." };
+      if (groups(tab).includes(name)) return { ok: false, msg: `‘${tab} › ${name}’ 묶음은 이미 있습니다.` };
+      draft.customGroups.push({ tab, name });
+      draft.groupOrder[tab] = groups(tab);
+      save(); render();
+      return { ok: true, msg: `‘${tab} › ${name}’ 새 묶음을 만들었습니다. 카드의 옮기기 목록에서 고를 수 있어요.` };
+    };
+
+    const optionGroups = (selTab, selGroup) => TAB_ORDER.map(tab => el("optgroup", { label: tab },
+      ...groups(tab).map(g => el("option", { value: keyOf(tab, g), ...(tab === selTab && g === selGroup ? { selected: true } : {}) }, g))));
+    const focusIcon = box => { const inp = box.querySelector(".hg-icon"); if (inp) { inp.focus(); inp.select(); } };
+
+    // 카드마다 붙는 편집 줄: ⋮⋮ 끌기 손잡이 · ▲ ▼ · 아이콘 입력 · 다른 묶음으로 옮기기 목록
+    const buildCtl = url => {
+      const p = placeOf(url), urls = urlsOf(p.tab, p.group), i = urls.indexOf(url);
+      const handle = el("button", { type: "button", class: "hg-handle", "aria-label": "끌어서 옮기기", title: "꾹 누르거나 끌어서 옮기기" }, "⋮⋮");
+      const up = el("button", { type: "button", class: "hg-btn hg-up", "aria-label": "이 카드 위로 옮기기", title: "위로" }, "▲");
+      const down = el("button", { type: "button", class: "hg-btn hg-down", "aria-label": "이 카드 아래로 옮기기", title: "아래로" }, "▼");
+      up.disabled = i <= 0; down.disabled = i >= urls.length - 1;
+      up.addEventListener("click", () => reorderItem(url, -1));
+      down.addEventListener("click", () => reorderItem(url, 1));
+      const icon = el("input", { type: "text", class: "hg-icon", value: iconOf(url), "aria-label": byUrl.get(url).이름 + " 아이콘 바꾸기", title: "아이콘(이모지) 바꾸기", autocomplete: "off", spellcheck: "false" });
+      icon.addEventListener("change", () => setIcon(url, icon.value));
+      icon.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); icon.blur(); } });
+      const sel = el("select", { class: "hg-move", "aria-label": byUrl.get(url).이름 + " 다른 묶음으로 옮기기", title: "다른 묶음으로 옮기기" }, ...optionGroups(p.tab, p.group));
+      sel.value = keyOf(p.tab, p.group);
+      sel.addEventListener("change", () => moveItem(url, sel.value));
+      handle.addEventListener("pointerdown", e => startDrag(e, url));
+      return el("div", { class: "hg-ctl" }, handle, up, down, el("label", { class: "hg-iconwrap" }, "아이콘", icon), sel);
+    };
+    const decorateItem = (box, url) => {
+      const ctl = buildCtl(url);
+      box.append(ctl);
+      const pic = box.querySelector(".pic");
+      if (pic) {
+        pic.classList.add("hg-pic");
+        pic.setAttribute("title", "눌러서 아이콘 바꾸기");
+        pic.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); focusIcon(ctl); });
+      }
+    };
+    // 묶음 제목 옆의 ▲ ▼ (묶음 순서 바꾸기).
+    const decorateGroup = (sec, tab, group, canReorder) => {
+      const head = sec.querySelector(":scope > h2, :scope > h3");
+      if (!head) return;
+      const names = groups(tab), i = names.indexOf(group);
+      if (canReorder) {
+        const up = el("button", { type: "button", class: "hg-btn hg-gup", "aria-label": group + " 묶음 위로", title: "묶음 순서 위로" }, "▲");
+        const down = el("button", { type: "button", class: "hg-btn hg-gdown", "aria-label": group + " 묶음 아래로", title: "묶음 순서 아래로" }, "▼");
+        up.disabled = i <= 0; down.disabled = i >= names.length - 1;
+        up.addEventListener("click", () => reorderGroup(tab, group, -1));
+        down.addEventListener("click", () => reorderGroup(tab, group, 1));
+        head.append(el("span", { class: "hg-gctl" }, up, down));
+      }
+      if (draft.customGroups.some(g => g.tab === tab && g.name === group)) head.append(el("span", { class: "hg-tag" }, "새 묶음"));
+    };
+
+    // 끌어 옮기기: 데스크톱 마우스와 손가락 터치 모두 pointer 이벤트 하나로 처리한다.
+    let drag = null;
+    const clearDrop = () => { for (const n of document.querySelectorAll(".hg-drop-before,.hg-drop-after,.hg-drop-group")) n.classList.remove("hg-drop-before", "hg-drop-after", "hg-drop-group"); };
+    const updateDrag = (x, y) => {
+      if (!drag) return;
+      clearDrop(); drag.target = null;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit) return;
+      const box = hit.closest("#list [data-hg-url]");
+      if (box) {
+        if (box === drag.srcEl) return;
+        const r = box.getBoundingClientRect(), after = y > r.top + r.height / 2;
+        drag.target = { type: "item", url: box.dataset.hgUrl, after };
+        box.classList.add(after ? "hg-drop-after" : "hg-drop-before");
+        return;
+      }
+      const sec = hit.closest("#list section[data-hg-group]");
+      if (sec && sec.dataset.hgTab && sec.dataset.hgGroup) {
+        drag.target = { type: "group", tab: sec.dataset.hgTab, group: sec.dataset.hgGroup };
+        sec.classList.add("hg-drop-group");
+      }
+    };
+    const endDrag = apply => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      d.srcEl.classList.remove("hg-dragging");
+      clearDrop();
+      if (!apply || !d.target) return;
+      const p = placeOf(d.url);
+      if (d.target.type === "item") {
+        const to = placeOf(d.target.url);
+        if (to.tab === p.tab && to.group === p.group) {
+          const urls = urlsOf(p.tab, p.group).filter(u => u !== d.url);
+          const i = urls.indexOf(d.target.url); if (i < 0) return;
+          urls.splice(d.target.after ? i + 1 : i, 0, d.url);
+          draft.order[keyOf(p.tab, p.group)] = urls;
+        } else placeItem(d.url, to.tab, to.group, d.target.url, d.target.after);
+      } else {
+        if (d.target.tab === p.tab && d.target.group === p.group) return;
+        placeItem(d.url, d.target.tab, d.target.group, null, true);
+      }
+      save(); render();
+    };
+    const startDrag = (e, url) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      if (drag) endDrag(false);
+      const handle = e.currentTarget, srcEl = handle.closest("[data-hg-url]");
+      if (!srcEl) return;
+      drag = { url, srcEl, pointerId: e.pointerId, target: null };
+      try { handle.setPointerCapture(e.pointerId); } catch {}
+      srcEl.classList.add("hg-dragging");
+      const move = ev => {
+        if (!drag || ev.pointerId !== drag.pointerId) return;
+        ev.preventDefault();
+        const y = ev.clientY, edge = 80, bottom = innerHeight - 170;
+        if (y < edge) scrollBy(0, -Math.ceil((edge - y) / 4));
+        else if (y > bottom) scrollBy(0, Math.ceil((y - bottom) / 4));
+        updateDrag(ev.clientX, ev.clientY);
+      };
+      const up = ev => {
+        if (!drag || ev.pointerId !== drag.pointerId) return;
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel);
+        endDrag(true);
+      };
+      const cancel = () => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel);
+        endDrag(false);
+      };
+      addEventListener("pointermove", move, { passive: false });
+      addEventListener("pointerup", up);
+      addEventListener("pointercancel", cancel);
+    };
+
+    // 내보낼 변경안 JSON. 지금 화면 상태 전체(customGroups · groupOrder · iconChanges · moves · orderChanges · items)를 담는다.
+    const payload = () => {
+      const customGroups = draft.customGroups.map(g => ({ tab: g.tab, name: g.name }));
+      const groupOrder = {}; for (const t of TAB_ORDER) groupOrder[t] = groups(t);
+      const iconChanges = Object.keys(draft.iconChanges).filter(u => byUrl.has(u))
+        .map(u => ({ name: byUrl.get(u).이름, url: u, from: baseIcon(u), to: draft.iconChanges[u] }));
+      const moves = Object.keys(draft.moves).filter(u => byUrl.has(u))
+        .map(u => ({ name: byUrl.get(u).이름, url: u, from: basePlace(u), to: { tab: draft.moves[u].tab, group: draft.moves[u].group } }))
+        .filter(m => m.from.tab !== m.to.tab || m.from.group !== m.to.group);
+      const orderChanges = [];
+      for (const t of TAB_ORDER) for (const g of groups(t)) {
+        const now = urlsOf(t, g), was = membersOf(t, g);
+        if (now.join("\n") !== was.join("\n")) orderChanges.push({ tab: t, group: g, order: now.map(u => ({ name: byUrl.get(u).이름, url: u })) });
+      }
+      const items = TAB_ORDER.flatMap(t => groups(t).flatMap(g => urlsOf(t, g).map((u, i) => ({ tab: t, group: g, order: i + 1, icon: iconOf(u), name: byUrl.get(u).이름, url: u }))));
+      const groupOrderChangedTabs = TAB_ORDER.filter(t => groups(t).filter(g => baseGroupsOf[t].includes(g)).join("\n") !== baseGroupsOf[t].join("\n"));
+      const changeCount = customGroups.length + iconChanges.length + moves.length + orderChanges.length + groupOrderChangedTabs.length;
+      return {
+        generator: "행복해지리 허브 ?edit=1 편집 모드",
+        exportedAt: new Date().toISOString(),
+        draftKey: DRAFT_KEY,
+        changeCount,
+        customGroups,
+        groupOrder,
+        groupOrderChangedTabs,
+        iconChanges,
+        moves,
+        orderChanges,
+        items
+      };
+    };
+
+    document.body.classList.add("hg-edit");
+
+    // 위쪽: 새 묶음 추가 막대
+    const addTab = el("select", { class: "hg-addtab", "aria-label": "새 묶음을 만들 탭" }, ...TAB_ORDER.map(t => el("option", { value: t }, t)));
+    const addName = el("input", { type: "text", class: "hg-addname", placeholder: "새 묶음 이름 (예: 2027 프로젝트)", "aria-label": "새 묶음 이름", autocomplete: "off" });
+    const addBtn = el("button", { type: "button", class: "hg-addbtn" }, "+ 새 묶음 추가");
+    const addMsg = el("p", { class: "hg-msg", role: "status", "aria-live": "polite" });
+    const addBar = el("section", { class: "hg-addgroup w", "aria-label": "새 묶음 추가" },
+      el("p", { class: "hg-banner" }, "✏️ ", el("b", {}, "편집 모드"), " — 아이콘·순서·묶음을 실제 허브 화면에서 바꿉니다. 바뀐 내용은 이 브라우저에만 임시 저장되고, 아래 ", el("b", {}, "📋 변경안 복사"), "로 보낸 JSON을 채팅에 붙여 주세요."),
+      el("div", { class: "hg-addrow" }, addTab, addName, addBtn), addMsg);
+    document.querySelector(".bar").after(addBar);
+    const submitAdd = () => {
+      const r = addCustomGroup(addTab.value, addName.value);
+      addMsg.textContent = r.msg;
+      addMsg.classList.toggle("hg-ok", r.ok); addMsg.classList.toggle("hg-err", !r.ok);
+      if (r.ok) addName.value = "";
+    };
+    addBtn.addEventListener("click", submitAdd);
+    addName.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitAdd(); } });
+
+    // 아래쪽: 고정 막대 (변경 수 · 변경안 복사 · JSON 저장 · 되돌리기)
+    const countEl = el("span", { class: "hg-count" });
+    const copyBtn = el("button", { type: "button", class: "hg-copy" }, "📋 변경안 복사");
+    const saveBtn = el("button", { type: "button", class: "hg-save" }, "💾 JSON 저장");
+    const resetBtn = el("button", { type: "button", class: "hg-reset" }, "↩ 되돌리기");
+    const barMsg = el("p", { class: "hg-barmsg", role: "status", "aria-live": "polite" });
+    const editbar = el("div", { class: "hg-editbar", role: "region", "aria-label": "편집 내보내기" },
+      countEl, el("span", { class: "hg-actions" }, copyBtn, saveBtn, resetBtn), barMsg);
+    document.body.append(editbar);
+
+    const showJson = text => {
+      const ta = el("textarea", { readonly: true, "aria-label": "변경안 JSON", spellcheck: "false" });
+      ta.value = text;
+      const close = el("button", { type: "button", class: "hg-dlgclose" }, "닫기");
+      const dlg = el("dialog", { class: "hg-json", "aria-label": "변경안 JSON" },
+        el("h2", {}, "변경안 JSON"), el("p", {}, "클립보드에 바로 넣지 못했습니다. 아래 글을 모두 골라 복사(Ctrl+C)해 채팅에 붙여 주세요."), ta, close);
+      close.addEventListener("click", () => dlg.close());
+      dlg.addEventListener("close", () => dlg.remove());
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+      document.body.append(dlg);
+      dlg.showModal(); ta.focus(); ta.select();
+    };
+    const flash = (btn, text) => {
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.textContent = text;
+      clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; }, 2200);
+    };
+    copyBtn.addEventListener("click", async () => {
+      const text = JSON.stringify(payload(), null, 2);
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("no clipboard");
+        await navigator.clipboard.writeText(text);
+        flash(copyBtn, "✅ 복사됨!");
+        barMsg.textContent = `변경 ${payload().changeCount}건을 JSON으로 복사했습니다. 채팅에 붙여 넣어 주세요.`;
+      } catch {
+        barMsg.textContent = "클립보드에 바로 넣지 못해 JSON 창을 열었습니다. 글을 모두 골라 복사해 주세요.";
+        showJson(text);
+      }
+    });
+    saveBtn.addEventListener("click", () => {
+      const text = JSON.stringify(payload(), null, 2);
+      const d = new Date(), pad = n => String(n).padStart(2, "0");
+      const name = `happygeo-hub-edit-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      const a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      barMsg.textContent = `${name} 파일로 내려받았습니다.`;
+    });
+    // 되돌리기: 두 번 눌러야 지워진다.
+    let resetTimer = 0;
+    resetBtn.addEventListener("click", () => {
+      if (!resetTimer) {
+        resetBtn.textContent = "⚠️ 정말 되돌릴까요? 한 번 더";
+        resetBtn.classList.add("hg-armed");
+        resetTimer = setTimeout(() => { resetTimer = 0; resetBtn.textContent = "↩ 되돌리기"; resetBtn.classList.remove("hg-armed"); }, 4000);
+        return;
+      }
+      clearTimeout(resetTimer); resetTimer = 0;
+      resetBtn.textContent = "↩ 되돌리기"; resetBtn.classList.remove("hg-armed");
+      try { localStorage.removeItem(DRAFT_KEY); } catch {}
+      draft = emptyDraft();
+      addMsg.textContent = ""; barMsg.textContent = "임시 저장을 지우고 처음 상태로 되돌렸습니다.";
+      render();
+    });
+
+    // 편집 중에는 카드·행의 원래 링크로 이동하지 않게 막는다(분류 탭·세부분류 칩은 그대로 동작).
+    $("list").addEventListener("click", e => {
+      const a = e.target.closest("a");
+      if (!a || a.closest(".hg-ctl")) return;
+      if (a.closest("article.card, ul.rows > li, .found .cards")) e.preventDefault();
+    }, true);
+
+    const updateBar = () => countEl.replaceChildren("변경 ", el("b", {}, String(payload().changeCount)), "건");
+    const afterRender = () => {
+      const listEl = $("list");
+      for (const box of listEl.querySelectorAll("[data-hg-url]")) decorateItem(box, box.dataset.hgUrl);
+      const secs = [...listEl.querySelectorAll("section[data-hg-group]")];
+      const shown = {};
+      for (const s of secs) shown[s.dataset.hgTab] = (shown[s.dataset.hgTab] || 0) + 1;
+      const canReorderAll = document.body.dataset.view !== "search";
+      for (const s of secs) {
+        const tab = s.dataset.hgTab, group = s.dataset.hgGroup;
+        decorateGroup(s, tab, group, canReorderAll && shown[tab] === groups(tab).length);
+      }
+      updateBar();
+    };
+
+    return { groups, itemsForTab, items, afterRender };
+  }
 })();
