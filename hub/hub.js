@@ -46,7 +46,8 @@
   const isFav = item => favorites.has(item.주소);
   const activeItems = () => data.자료.filter(x => !isArchived(x));
   const archivedItems = () => data.자료.filter(isArchived);
-  const subjectSubs = () => SUBJECT_SUBS.filter(s => data.자료.some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
+  // 세부분류 칩은 보관하지 않은 카드가 있는 묶음만 보여 준다(편집 모드에서는 묶음 구조가 그대로 보이도록 전체 자료를 본다).
+  const subjectSubs = () => SUBJECT_SUBS.filter(s => (EDITING ? data.자료 : activeItems()).some(x => x.탭 === SUBJECT_TAB && x.묶음 === s.이름));
   const subFromHash = () => {
     const m = /^#subject-([a-z]+)$/.exec(location.hash);
     return m ? SUBJECT_SUBS.find(s => s.id === m[1]) : null;
@@ -338,6 +339,7 @@
     const all = EDITING ? edit.itemsForTab(t.탭) : activeItems().filter(x => x.탭 === t.탭);
     const isSubject = t.탭 === SUBJECT_TAB, sub = t.sub;
     const groups = sub ? [sub.이름] : (EDITING ? edit.groups(t.탭) : [...new Set(all.map(x => x.묶음))]);
+    const shown = groups.reduce((n, g) => n + all.filter(x => x.묶음 === g).length, 0);
     const body = [
       isSubject && subnav(all, sub ? sub.id : ""),
       ...groups.map(g => {
@@ -348,7 +350,8 @@
             : el("p", { class: "hg-empty" }, "아직 카드가 없습니다. 카드의 옮기기 목록에서 이 묶음을 고르면 여기로 옮겨집니다."));
       })
     ].filter(Boolean);
-    if (!body.length) body.push(el("div", { class: "none" },
+    // 보여 줄 카드가 하나도 없으면(모두 보관함에 있으면) 세부분류 칩이 있어도 빈 상태 안내를 보여 준다.
+    if (!shown) body.push(el("div", { class: "none" },
       el("p", { role: "status" }, "이 메뉴의 자료가 모두 보관함에 있어요."),
       el("a", { class: "arch-link", href: "#archive" }, "📦 보관함 보기")));
     // ⭐ 즐겨찾기 줄을 맨 위에 둔다(보관하지 않은 이 탭의 별표 자료만, 없으면 숨김).
@@ -554,6 +557,8 @@
     // 화면·검색에는 보관하지 않은 자료만 보인다. 내보내기(items)는 urlsOf를 그대로 써서 전체 자료가 남는다.
     const itemsForTab = tab => groups(tab).flatMap(g => urlsOf(tab, g).map(u => { const p = placeOf(u); return { ...byUrl.get(u), 탭: p.tab, 묶음: p.group, 그림: iconOf(u) }; })).filter(x => !isArchived(x));
     const items = () => TAB_ORDER.flatMap(itemsForTab);
+    // 화면에 보이는(보관하지 않은) 카드만의 순서. ▲▼ 사용 가능 여부와 자리 바꾸기는 이 목록을 기준으로 한다.
+    const visibleUrlsOf = (tab, group) => urlsOf(tab, group).filter(u => !isArchived(byUrl.get(u)));
 
     const setIcon = (url, value) => {
       const v = [...String(value || "").trim()].slice(0, 12).join("");
@@ -562,10 +567,13 @@
       save(); render();
     };
     const reorderItem = (url, dir) => {
-      const p = placeOf(url), urls = urlsOf(p.tab, p.group), i = urls.indexOf(url), j = i + dir;
-      if (i < 0 || j < 0 || j >= urls.length) return;
-      urls[i] = urls[j]; urls[j] = url;
-      draft.order[keyOf(p.tab, p.group)] = urls; save(); render();
+      const p = placeOf(url), visible = visibleUrlsOf(p.tab, p.group), i = visible.indexOf(url), j = i + dir;
+      if (i < 0 || j < 0 || j >= visible.length) return;
+      // 보관한 카드는 건너뛰고, 화면에서 바로 이웃한 카드와 자리를 맞바꾼다.
+      const all = urlsOf(p.tab, p.group), a = all.indexOf(url), b = all.indexOf(visible[j]);
+      if (a < 0 || b < 0) return;
+      all[a] = visible[j]; all[b] = url;
+      draft.order[keyOf(p.tab, p.group)] = all; save(); render();
     };
     const reorderGroup = (tab, group, dir) => {
       const names = groups(tab), i = names.indexOf(group), j = i + dir;
@@ -607,7 +615,7 @@
 
     // 카드마다 붙는 편집 줄: ⋮⋮ 끌기 손잡이 · ▲ ▼ · 아이콘 입력 · 다른 묶음으로 옮기기 목록
     const buildCtl = url => {
-      const p = placeOf(url), urls = urlsOf(p.tab, p.group), i = urls.indexOf(url);
+      const p = placeOf(url), urls = visibleUrlsOf(p.tab, p.group), i = urls.indexOf(url);
       const handle = el("button", { type: "button", class: "hg-handle", "aria-label": "끌어서 옮기기", title: "꾹 누르거나 끌어서 옮기기" }, "⋮⋮");
       const up = el("button", { type: "button", class: "hg-btn hg-up", "aria-label": "이 카드 위로 옮기기", title: "위로" }, "▲");
       const down = el("button", { type: "button", class: "hg-btn hg-down", "aria-label": "이 카드 아래로 옮기기", title: "아래로" }, "▼");
@@ -744,7 +752,8 @@
       const customOf = t => draft.customGroups.filter(g => g.tab === t).map(g => g.name);
       const groupOrderChangedTabs = TAB_ORDER.filter(t => groups(t).join("\n") !== [...baseGroupsOf[t], ...customOf(t)].join("\n"));
       // 📦 보관함으로 숨긴 카드 주소. links.js에 숨김: true로 영구 반영할 때 쓴다.
-      const archived = data.자료.filter(isArchived).map(x => x.주소);
+      // links.js에 이미 숨김: true · 보관: true · 탭: "보관"으로 적힌 정적 보관 항목은 바꾼 것이 아니므로 뺀다.
+      const archived = data.자료.filter(x => localArchived.has(x.주소) && !isStaticArchived(x)).map(x => x.주소);
       const changeCount = customGroups.length + iconChanges.length + moves.length + orderChanges.length + groupOrderChangedTabs.length + archived.length;
       return {
         generator: "행복해지리 허브 ?edit=1 편집 모드",
@@ -843,7 +852,11 @@
       resetBtn.textContent = "↩ 되돌리기"; resetBtn.classList.remove("hg-armed");
       try { localStorage.removeItem(DRAFT_KEY); } catch {}
       draft = emptyDraft();
-      addMsg.textContent = ""; barMsg.textContent = "임시 저장을 지우고 처음 상태로 되돌렸습니다.";
+      // 보관함에 숨긴 카드도 함께 비운다. 그래야 ‘처음 상태로 되돌렸습니다’ 뒤 변경 수가 0건이 된다.
+      const hadArchived = localArchived.size > 0;
+      if (hadArchived) { localArchived = new Set(); writeSet(ARCHIVE_KEY, localArchived); }
+      addMsg.textContent = "";
+      barMsg.textContent = hadArchived ? "임시 저장과 보관함을 지우고 처음 상태로 되돌렸습니다." : "임시 저장을 지우고 처음 상태로 되돌렸습니다.";
       render();
     });
 

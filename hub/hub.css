@@ -37,7 +37,7 @@ body:not([data-view=all]) .name h1 .br{display:inline}
 .back{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--sub);font:600 14px/1 var(--text);white-space:nowrap;cursor:pointer}
 .back:hover{border-color:var(--c);color:var(--ink)}
 .back:active{background:color-mix(in srgb,var(--c) 12%,var(--bg))}
-.tabs{display:flex;flex:1 1 auto;gap:4px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:5px;margin:-5px}
+.tabs{display:flex;flex:1 1 auto;gap:4px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:5px;margin:-5px}
 .tabs.fade-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{flex:0 0 auto;display:grid;place-items:center;min-height:44px;padding:0 12px;white-space:nowrap;border-radius:10px;text-decoration:none;font:400 20px/1 "Do Hyeon","Malgun Gothic",sans-serif}
@@ -59,6 +59,8 @@ body:not([data-view=all]) .name h1 .br{display:inline}
 .region h2 a{text-decoration:none}
 .region h2 .go{margin-left:auto;font:500 14px/1.4 var(--text);color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .rows{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}
+/* 좁은 화면에서는 한 줄에 카드 한 장: ☆/📦 단추가 붙어도 제목·원작자가 줄바꿈 없이 들어간다. */
+@media(max-width:520px){.rows{grid-template-columns:1fr}}
 .rows a{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;min-height:62px;padding:7px 0;text-decoration:none;line-height:1.35;font-weight:500;font-size:15.5px}
 .rows a:hover .t{text-decoration:underline;text-underline-offset:3px}
 .rows .pic{width:42px;height:42px;border-radius:10px}.rows .pic .em{width:26px}
@@ -69,7 +71,6 @@ body:not([data-view=all]) .name h1 .br{display:inline}
 .subs .rows{margin-top:4px}
 /* 원작자: 다른 분이 만든 자료라는 것을 색과 글자로 함께 알린다. */
 .rows small.maker,.by .maker{width:fit-content;max-width:100%;margin-top:3px;padding:1px 7px;border-radius:5px;line-height:1.5;background:light-dark(#fdf3e1,#46341f);color:light-dark(#76410f,#ffdfae);overflow-wrap:anywhere}
-@media(max-width:520px){.subs .rows{grid-template-columns:1fr}}
 
 /* 최근 업데이트: 넓은 화면은 오른쪽 패널, 좁은 화면은 한 줄 단추와 시트 */
 .news{display:none}
@@ -190,7 +191,6 @@ details.more{display:block}
   .region.ai .rows a{grid-template-columns:36px auto;gap:9px}
   .region.ai .rows .pic{width:36px;height:36px}.region.ai .rows .em{width:23px}
 }
-@media (max-width:350px){.rows{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.sheet[open]{animation:rise .22s ease-out}}
 @keyframes rise{from{transform:translateY(40px);opacity:.3}}
 
@@ -261,11 +261,7 @@ body.hg-edit .subs h3{align-items:center}
 :root{--star:light-dark(#8a5a00,#ffd86b)}
 .archive,.archive-view{--c:light-dark(#55606e,#a8b4c2)}
 
-/* 분류 막대: 탭이 일곱 개가 되어도 좁은 화면에서 찌그러지지 않게 가로로 스크롤한다. 문서 가로 넘침 없음. */
-.tabs{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:0 0 auto;display:grid;place-items:center;min-height:44px;padding:0 12px;white-space:nowrap}
-@media (min-width:760px){.tabs a{padding:0 clamp(10px,1.6vw,20px)}}
+/* 탭 막대의 가로 스크롤 규칙은 위의 ‘분류 막대’ 쪽에 이미 있다(PR #329). */
 
 /* 별 · 보관 단추 공통 */
 .ic{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;color:var(--sub);font:400 20px/1 var(--text);cursor:pointer}
@@ -322,7 +318,6 @@ body.hg-edit .card .tools .ic{border-color:var(--line)}
 .favsec>h2{display:flex;align-items:baseline;gap:8px;font-size:22px;color:var(--star)}
 .favsec>h2 small{font:500 13px/1.2 var(--text);color:var(--sub)}
 .favsec .rows{margin-top:6px}
-@media (max-width:520px){.favsec .rows{grid-template-columns:1fr}}
 
 /* 📦 보관 탭 */
 .archive-view{padding-top:24px}
