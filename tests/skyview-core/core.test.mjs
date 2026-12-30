@@ -113,6 +113,66 @@ test('로더: 중복 요청 1회, 실패 뒤 재시도, 404 처리', async () =>
   assert.equal(await L.json('b'), 'b'); assert.equal(n, 3);
   assert.deepEqual(log, ['aloading', 'aready', 'bloading', 'berror', 'bloading', 'bready']);
 });
+
+/* 브라우저처럼 <script>를 붙이면 응답이 온 뒤 실행하는 가짜 문서.
+   떼어 낸 <script>도 이미 시작한 요청은 취소되지 않고 그대로 실행된다(실제 브라우저 동작) */
+function scriptDoc (respond) {
+  const ctx = vm.createContext({ window: {} }), appended = [], evals = [], errors = [];
+  const fire = (s, type) => { for (const fn of [...(s.listeners[type] || [])]) fn(); if (typeof s['on' + type] === 'function') s['on' + type](); };
+  const doc = {
+    createElement () {
+      return { src: '', async: false, removed: false, listeners: {}, onload: null, onerror: null,
+        addEventListener (type, fn) { (this.listeners[type] ||= []).push(fn); },
+        removeEventListener (type, fn) { this.listeners[type] = (this.listeners[type] || []).filter(f => f !== fn); },
+        remove () { this.removed = true; } };
+    },
+    head: { appendChild (s) {
+      const plan = respond(s, appended.push(s)) || {};
+      setTimeout(() => {
+        if (plan.fail) return fire(s, 'error');
+        evals.push(s.src);
+        try { vm.runInContext(plan.source, ctx); } catch (e) { errors.push(e.message); }
+        fire(s, 'load');
+      }, plan.delay || 0);
+      return s;
+    } }
+  };
+  return { doc, appended, evals, errors, ctx };
+}
+test('로더: 타임아웃 뒤 재시도해도 늦게 온 스크립트와 겹쳐 두 번 실행되지 않는다', async () => {
+  const D = scriptDoc(() => ({ delay: 90, source: 'const WORLD_PHOTOS = [1, 2]; window.WORLD_PHOTOS = WORLD_PHOTOS;' }));
+  const L = createLoader({});
+  await assert.rejects(L.script('world-photos.js', D.doc, 30), /timeout world-photos\.js/);
+  assert.equal(D.appended.length, 1); assert.equal(D.appended[0].removed, true, '타임아웃 때 문서에서 뗀다');
+  assert.equal(await L.script('world-photos.js', D.doc, 500), 'world-photos.js');
+  assert.equal(D.appended.length, 1, '<script>는 하나만 붙는다');
+  assert.deepEqual(D.evals, ['world-photos.js']);
+  assert.deepEqual(D.errors, []);   /* Identifier 'WORLD_PHOTOS' has already been declared 없음 */
+  assert.equal(vm.runInContext('window.WORLD_PHOTOS.length', D.ctx), 2);
+});
+test('로더: 같은 스크립트를 동시에 요청하면 <script> 하나만 붙인다', async () => {
+  const D = scriptDoc(() => ({ delay: 20, source: 'const A = 1; window.A = A;' }));
+  const L = createLoader({});
+  assert.deepEqual(await Promise.all([L.script('a.js', D.doc, 200), L.script('a.js', D.doc, 200)]), ['a.js', 'a.js']);
+  assert.equal(D.appended.length, 1); assert.equal(D.evals.length, 1); assert.deepEqual(D.errors, []);
+});
+test('로더: 타임아웃 뒤 늦게 끝난 스크립트는 다음 요청에서 다시 받지 않는다', async () => {
+  const D = scriptDoc(() => ({ delay: 60, source: 'const C = 3; window.C = C;' }));
+  const L = createLoader({});
+  await assert.rejects(L.script('c.js', D.doc, 20), /timeout/);
+  await new Promise(r => setTimeout(r, 80));
+  assert.equal(await L.script('c.js', D.doc, 100), 'c.js');
+  assert.equal(D.appended.length, 1); assert.equal(D.evals.length, 1); assert.deepEqual(D.errors, []);
+});
+test('로더: 떼어 낸 스크립트가 실패로 끝나면 재시도가 새 <script>로 이어 받는다', async () => {
+  let n = 0;
+  const D = scriptDoc(() => (++n === 1 ? { delay: 80, fail: true } : { delay: 10, source: 'const B = 2; window.B = B;' }));
+  const L = createLoader({});
+  await assert.rejects(L.script('b.js', D.doc, 30), /timeout/);
+  assert.equal(await L.script('b.js', D.doc, 300), 'b.js');
+  assert.equal(D.appended.length, 2); assert.deepEqual(D.errors, []);
+  assert.equal(vm.runInContext('window.B', D.ctx), 2);
+});
 test('모드 전환: 늦게 온 응답과 늦은 실패는 적용하지 않는다', async () => {
   const enter = createModeGate(), seen = []; let slow, fail;
   const a = enter(() => new Promise(r => { slow = r; }), v => seen.push(v));
