@@ -10,9 +10,10 @@
     { 탭: "트렌드", id: "trend", css: "trend" }
   ];
   const TIMELINE = { 탭: "제작 연대기", id: "timeline", css: "made" };
-  // 교과 탭 안의 네 가지 세부분류. 이름은 links.js의 교과 카드 묶음(묶음)과 글자까지 같아야 한다.
+  // 교과 탭 안의 다섯 가지 세부분류. 이름은 links.js의 교과 카드 묶음(묶음)과 글자까지 같아야 한다.
   const SUBJECT_TAB = "교과";
   const SUBJECT_SUBS = [
+    { id: "fun", 이름: "재미", 그림: "🎮" },
     { id: "wcgeo", 이름: "세계시민과 지리", 그림: "🌏" },
     { id: "isoc", 이름: "통합사회", 그림: "⚖️" },
     { id: "hjgeo", 이름: "한국지리탐구(도시의 미래 탐구)", 그림: "🏙️" },
