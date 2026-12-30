@@ -323,6 +323,11 @@
   if (backBtn) backBtn.addEventListener("click", () => {
     if (hubStep > 0) { history.back(); return; }
     const home = "#" + TABS[0].id;
+    // 전체 첫 화면에서 검색 중이면 뒤로가기로 검색어를 지운다.
+    if ((!location.hash || location.hash === home || location.hash === "#list") && q.value.trim()) {
+      q.value = ""; render(); scrollTo(0, 0);
+      return;
+    }
     if (location.hash && location.hash !== home && location.hash !== "#list") {
       // 첫 화면이 아닌 주소로 바로 들어온 경우: 기록을 새로 쌓지 않고 첫 화면으로 돌아간다.
       try {
@@ -336,6 +341,16 @@
   });
   if (stepInState() == null) markStep(0); else hubStep = stepInState();
 
+  // 탭줄이 가로로 넘칠 때만 오른쪽 가장자리 흐림 단서를 보여 준다 (넘치지 않으면 그대로).
+  const tabsEl = $("tabs");
+  const syncTabFade = () => {
+    tabsEl.classList.toggle("fade-right", tabsEl.scrollWidth - tabsEl.clientWidth - tabsEl.scrollLeft > 1);
+  };
+  tabsEl.addEventListener("scroll", syncTabFade, { passive: true });
+  addEventListener("resize", syncTabFade);
+  if (typeof ResizeObserver === "function") new ResizeObserver(syncTabFade).observe(tabsEl);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTabFade).catch(() => {});
+
   addEventListener("hashchange", () => {
     if (location.hash === "#list") return;
     const s = stepInState();
@@ -344,7 +359,7 @@
   });
   q.addEventListener("input", render);
   if (EDITING) edit = createEditMode();
-  render();
+  render(); syncTabFade();
 
   // 그림 모음에 없는 이모지는 기기의 이모지로 보여 준다.
   fetch("hub/icons.svg").then(r => r.ok ? r.text() : "").then(s => {
