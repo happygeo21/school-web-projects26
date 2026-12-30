@@ -1,7 +1,8 @@
-import {lessons,standards} from './data/lessons.js'
-import {subjects,tools,quickLinks,tsSlides} from './data/tools.js'
-import {notion,route,validate} from './model.js'
+import {standards as baseStandards} from './data/lessons.js'
+import {subjects,tools,quickLinks,tsSlides,dtGuide,dtStandards} from './data/tools.js'
+import {allLessons,notion,route,validate} from './model.js'
 
+const standards = {...baseStandards,...dtStandards}
 const $ = selector=>document.querySelector(selector)
 const dialog = $('dialog')
 const storageKey = 'happygeo.roadmap.v1'
@@ -50,6 +51,14 @@ function tsSlideShelf(parent){
   }
   add(shelf,'p','9개 성취기준 밖 01차시(통합적 관점)·06차시(세계화와 평화)도 여기서 엽니다.','notice')
 }
+function dtShelf(parent){
+  const shelf = add(parent,'section','','slide-shelf')
+  const head = add(shelf,'div','','row shelf-head')
+  add(head,'h2','도시의 미래 탐구 학습실')
+  add(head,'span','12차시 초안','badge')
+  const links = add(shelf,'div','','grid guide')
+  for(const [name,hash] of [['도시 도감','#atlas'],['노래·영상','#music'],['수업 영화관','#cinema']]) link(links,name,'../'+dtGuide+hash)
+}
 function theme(dark){
   document.documentElement.classList.toggle('dark',dark)
   $('#dark').setAttribute('aria-pressed',dark)
@@ -95,7 +104,7 @@ for(const [key,label] of Object.entries(subjects)) add($('nav'),'a',label).href 
 function navigate(){
   dialog.close()
   subject = route(location.hash)
-  rows = lessons.filter(l=>l.id.startsWith(subject+'-'))
+  rows = allLessons.filter(l=>l.id.startsWith(subject+'-'))
   for(const a of $('nav').children) a.setAttribute('aria-current',a.hash==='#'+subject?'page':'false')
   $('#search').value = ''
   $('#slides').checked = $('#linked').checked = false
@@ -117,6 +126,7 @@ function render(){
   const q = $('#search').value.trim().toLowerCase()
   const num = q.match(/^(\d+)\s*(차시)?$/)
   if(subject==='ts' && !q && !$('#linked').checked) tsSlideShelf(list)
+  if(subject==='dt') dtShelf(list)
   let group, unit, count = 0
   rows.forEach((l,i)=>{
     const note = data.notes[l.id] || {}
@@ -139,6 +149,7 @@ function render(){
     add(top,'b',number(l,i))
     add(top,'span','도구 '+Object.keys(quickLinks(l)).length,'badge')
     if(l.latestCaseBadge) add(top,'span',l.latestCaseBadge,'badge case-badge')
+    if(subject==='dt' && !l.slides) add(top,'span','슬라이드 준비 중','badge case-badge')
     add(card,'strong',l.title)
     add(card,'span',(l.standards.join(' · ') || '발표 · 개별 기준 미지정')+(note.url?' · 노션':''),'code')
     card.onclick = ()=>{ opener=l.id; show(i) }

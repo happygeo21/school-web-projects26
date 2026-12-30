@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {lessons} from '../data/lessons.js'
-import {tools,quickLinks,tsSlides} from '../data/tools.js'
+import {tools,quickLinks,tsSlides,dtGuide,dtLessons,dtSlidePacks,dtStandards} from '../data/tools.js'
 import {route,validate,notion} from '../model.js'
 
 const root = new URL('../../',import.meta.url)
@@ -65,6 +65,27 @@ test('통합사회 수업 슬라이드 ts-01~08 are published and mapped by stan
   }
   // 기준 대응이 없는 01·06차시는 출발판 행이 아닌 통합사회 수업 슬라이드 목록에서 엽니다.
   assert.deepEqual(tsSlides.filter(s=>!tsRows.some(l=>l.slides===s.slides)).map(s=>s.id),['ts-01','ts-06'])
+})
+test('도시의 미래 탐구 dt-01~12 match the guide and stay safe before slides merge',()=>{
+  const pub = JSON.parse(readFileSync(new URL('scripts/public-files.json',root),'utf8')).files
+  const guide = readFileSync(new URL(dtGuide+'index.html',root),'utf8')
+  assert.equal(route('#dt'),'dt')
+  assert.ok(pub.includes(dtGuide+'index.html'))
+  assert.deepEqual(dtLessons.map(l=>l.id),Array.from({length:12},(_,i)=>'dt-'+String(i+1).padStart(2,'0')))
+  assert.deepEqual(dtLessons.flatMap(l=>l.standards),Object.keys(dtStandards))
+  assert.equal(Object.keys(dtStandards).length,12)
+  dtLessons.forEach((l,i)=>{
+    const [,song] = l.song.split(' · ')
+    for(const text of ['id="'+l.id+'"','id="song-'+l.id.slice(3)+'"','['+l.standards[0]+']',l.title,l.ask,song]) assert.ok(guide.includes(text),l.id+' '+text)
+    const pack = Object.keys(dtSlidePacks)[i<6 ? 0 : 1]
+    const links = quickLinks(l)
+    assert.equal(links['도시의 미래 탐구 학습실'],dtGuide+'#'+l.id)
+    assert.equal(links['마무리 퀴즈'],tools['마무리 퀴즈'])
+    assert.equal(links['수업 슬라이드'],dtSlidePacks[pack] ? 'lesson-packs/'+pack+'/'+l.id+'/slides.html' : undefined)
+    // 스위치를 켜면 슬라이드가 실제로 있고 공개 목록에도 있어야 합니다.
+    if(l.slides) assert.ok(statSync(new URL(l.slides,root)).isFile() && pub.includes(l.slides),l.slides)
+    assert.doesNotThrow(()=>validate({version:1,notes:{[l.id]:{ask:'메모',today:true}}}))
+  })
 })
 test('restore validates URLs, IDs and checkbox types',()=>{
   assert.equal(route('#constructor'),'ts')
