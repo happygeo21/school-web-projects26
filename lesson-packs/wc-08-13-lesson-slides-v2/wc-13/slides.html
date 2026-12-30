@@ -655,7 +655,7 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <h2 data-r="h">이 말, 정말일까요?</h2><div class="grid c2"><button class="flip" style="font-size:44px"><span class="f"><i>🏜️</i>“사막은 다 덥다”<small>눌러서 확인해요</small></span><span class="b" hidden><b style="font-size:46px">추운 사막도 있어요</b><br>사막을 가르는 기준은 더위가 아니라 물 부족이에요. 더운 사막도 있고, 겨울이 몹시 추운 사막도 있어요.</span></button><button class="flip" style="font-size:44px"><span class="f"><i>🧊</i>“영구동토는 한대에만 있다”<small>눌러서 확인해요</small></span><span class="b" hidden><b style="font-size:46px">한대와 냉대 일부에 있어요</b><br>냉대에서도 일부 지역의 땅속은 여름에도 얼어 있어요</span></button></div><p class="key st" data-s="1" data-r style="font-size:36px;margin-top:20px">이름표만 보고 단정하지 말고, 카드의 정보를 확인해요</p>
 </section>
 <section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험 · 제약 실험기">
-<div class="top"><span class="badge">실험 · 제약 실험기</span><span class="chip" data-r>수업용 모형 · 실제 관측값 아님</span></div>
+<div class="top"><span class="badge">실험 · 제약 실험기</span><span class="chip" data-r>(모형 · 실제 관측값 아님) 기온과 비만 바꿔 보는 모형이에요</span></div>
 <h2 data-r="h">기온과 비를 바꾸면 어떤 제약이 켜질까요?</h2>
 <div class="lx">
 <div class="lx-l">
@@ -675,7 +675,7 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 </div>
 <p class="key st" data-s="1" data-r style="font-size:32px;padding:9px 24px 11px">제약은 하나만이 아닐 수 있어요. 추운 사막도 만들어 볼까요?</p>
 <p data-more data-r>칸이 켜지는 기준은 모형에서 이렇게 정했습니다. 물 부족은 한 해 강수량이 건조 한계보다 적을 때, 긴 겨울은 0℃보다 추운 달이 다섯 달 이상일 때, 서늘한 여름은 가장 따뜻한 달도 10℃가 안 되어 나무가 자라기 어려울 때, 연중 서늘은 가장 따뜻한 달이 10~18℃이고 추운 달과의 차이가 5℃ 이하일 때입니다. 여러 칸이 함께 켜질 수 있습니다.</p>
-<p data-more data-r>건조 한계는 쾨펜의 기준 가운데 비가 한 해에 고르게 내릴 때 쓰는 ‘20 × 연평균 기온 + 140(mm)’으로 셈했습니다. 더운 곳일수록 물이 빨리 말라 한계가 높아집니다. 연평균 기온은 가장 따뜻한 달과 추운 달의 가운데 값입니다. 영구동토는 연평균 0℃ 이하면 일부에, 영하 6℃ 이하면 넓게 있을 수 있다고 단순하게 정했습니다. 네 단추의 값은 대표 모습을 보이려고 정한 예입니다.</p>
+<p data-more data-r>건조 한계는 쾨펜의 기준 가운데 비가 한 해에 고르게 내릴 때 쓰는 ‘20 × 연평균 기온 + 140(mm)’으로 셈했습니다. 이때 연평균 기온이 0℃보다 낮으면 0℃로 바꿔 넣어 한계가 140mm 아래로 내려가지 않게 했습니다. 더운 곳일수록 물이 빨리 말라 한계가 높아집니다. 연평균 기온은 가장 따뜻한 달과 추운 달의 가운데 값입니다. 영구동토는 연평균 0℃ 이하면 일부에, 영하 6℃ 이하면 넓게 있을 수 있다고 단순하게 정했습니다. 네 단추의 값은 대표 모습을 보이려고 정한 예입니다.</p>
 </section>
 <section class="slide " id="flow" data-steps="3" data-act="1" aria-label="STEP 7 · 한 줄로 잇기">
 <div class="top"><span class="badge">STEP 7 · 한 줄로 잇기</span><span data-more class="chip" data-r>제약 → 적응 → 한계와 예외</span></div>
@@ -868,11 +868,11 @@ const X=m=>97+m*45.8,Y=t=>122-t*2.5,dots=[...Array(12)].map((_,m)=>mk($('#labpic
 const LAB={start:{hot:33,cold:14,p:50},pic:'열두 달 기온 곡선 모형.',
  /* 가장 추운 달이 가장 따뜻한 달보다 더울 수는 없으므로, 움직인 쪽에 다른 쪽을 맞춘다 */
  keep(v,p){if(v.cold>v.hot)'cold' in p?v.hot=v.cold:v.cold=v.hot},
- draw({hot,cold,p}){const mean=(hot+cold)/2,t=[...Array(12)].map((_,m)=>mean-(hot-cold)/2*Math.cos(Math.PI*m/6)),limit=Math.max(0,20*mean+140),ice=t.filter(x=>x<-1e-9).length,warm=t.filter(x=>x>=10-1e-9).length;
+ draw({hot,cold,p}){const mean=(hot+cold)/2,t=[...Array(12)].map((_,m)=>mean-(hot-cold)/2*Math.cos(Math.PI*m/6)),limit=20*Math.max(0,mean)+140,ice=t.filter(x=>x<-1e-9).length,warm=t.filter(x=>x>=10-1e-9).length;
   t.forEach((x,m)=>dots[m].setAttribute('cy',Y(x).toFixed(1)));$('#labpic [data-curve]').setAttribute('d','M'+t.map((x,m)=>`${X(m).toFixed(1)} ${Y(x).toFixed(1)}`).join('L'));
   const lit={dry:p<limit,long:ice>=5,cool:hot<10,flat:hot>=10&&hot<=18&&hot-cold<=5},c=n=>String(n).replace('-','−')+'℃';
   const NAME={dry:'물 부족',long:'긴 겨울',cool:'서늘한 여름',flat:'연중 서늘'},on=Object.keys(lit).filter(k=>lit[k]).map(k=>NAME[k]);
-  const text={hot:c(hot),cold:c(cold),p:p.toLocaleString('ko-KR')+'mm',dry:lit.dry?`건조 한계 ${limit}mm보다 적어요`:limit?`건조 한계 ${limit}mm를 넘어요`:'추워서 물이 천천히 말라요',long:`0℃보다 추운 달 ${ice}개월`,cool:lit.cool?'나무가 자라기 어려워요':`10℃ 이상인 달 ${warm}개월`,flat:`더운 달과 추운 달 차이 ${hot-cold}℃`,
+  const text={hot:c(hot),cold:c(cold),p:p.toLocaleString('ko-KR')+'mm',dry:lit.dry?`건조 한계 ${limit}mm보다 적어요`:`건조 한계 ${limit}mm를 넘어요`,long:`0℃보다 추운 달 ${ice}개월`,cool:lit.cool?'나무가 자라기 어려워요':`10℃ 이상인 달 ${warm}개월`,flat:`더운 달과 추운 달 차이 ${hot-cold}℃`,
    ice:mean<=-6?'넓게 있을 수 있어요':mean<=0?'일부에 있을 수 있어요':'대체로 없어요'};
   return{text,lit,say:(on.length?'켜진 제약 '+on.join(', '):'켜진 제약 없음')+`. 영구동토는 ${text.ice}`}}};
 
