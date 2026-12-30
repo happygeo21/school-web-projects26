@@ -39,15 +39,15 @@ export const standards = {
   "12한탐05-02": "접경 지역과 동아시아 평화"
 }
 export const lessons = [
-  {"id":"ts-1-03-01","unit":"통합사회1 · 자연환경과 인간","title":"자연환경과 생활, 환경권","standards":["10통사1-03-01"],"ask":"기후가 갑자기 바뀌면 사람들의 삶터와 국경은 어떻게 달라질까?","story":"","song":"투모로우"},
-  {"id":"ts-1-03-02","unit":"통합사회1 · 자연환경과 인간","title":"자연을 보는 관점","standards":["10통사1-03-02"],"ask":"사람이 살기 위해 자연을 이용하는 데에는 어디까지가 한계일까?","story":"","song":"인터스텔라"},
+  {"id":"ts-1-03-01","unit":"통합사회1 · 자연환경과 인간","title":"자연환경과 생활, 환경권","standards":["10통사1-03-01"],"ask":"기후가 갑자기 바뀌면 사람들의 삶터와 국경은 어떻게 달라질까?","story":"","song":"투모로우","slides":"lesson-packs/ts-geo-lesson-slides-v2/ts-02/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
+  {"id":"ts-1-03-02","unit":"통합사회1 · 자연환경과 인간","title":"자연을 보는 관점","standards":["10통사1-03-02"],"ask":"사람이 살기 위해 자연을 이용하는 데에는 어디까지가 한계일까?","story":"","song":"인터스텔라","slides":"lesson-packs/ts-geo-lesson-slides-v2/ts-03/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
   {"id":"ts-1-03-03","unit":"통합사회1 · 자연환경과 인간","title":"환경 문제와 해결 노력","standards":["10통사1-03-03"],"ask":"편리한 소비가 끝난 뒤 남은 쓰레기는 누가 책임져야 할까?","story":"","song":"월-E"},
-  {"id":"ts-1-04-01","unit":"통합사회1 · 문화와 다양성","title":"문화권의 특징","standards":["10통사1-04-01"],"ask":"세상을 보는 방식은 문화권에 따라 다를까?","story":"","song":"동과 서 1편"},
-  {"id":"ts-1-05-01","unit":"통합사회1 · 생활공간과 사회","title":"산업화와 도시화","standards":["10통사1-05-01"],"ask":"구역을 나눈 도시는 모두에게 공평한 도시일까?","story":"","song":"주토피아"},
+  {"id":"ts-1-04-01","unit":"통합사회1 · 문화와 다양성","title":"문화권의 특징","standards":["10통사1-04-01"],"ask":"세상을 보는 방식은 문화권에 따라 다를까?","story":"","song":"동과 서 1편","slides":"lesson-packs/ts-geo-lesson-slides-v2/ts-04/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
+  {"id":"ts-1-05-01","unit":"통합사회1 · 생활공간과 사회","title":"산업화와 도시화","standards":["10통사1-05-01"],"ask":"구역을 나눈 도시는 모두에게 공평한 도시일까?","story":"","song":"주토피아","slides":"lesson-packs/ts-geo-lesson-slides-v2/ts-05/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
   {"id":"ts-1-05-02","unit":"통합사회1 · 생활공간과 사회","title":"교통·통신·과학기술의 발달","standards":["10통사1-05-02"],"ask":"내가 본 영상은 내가 고른 것일까, 알고리즘이 고른 것일까?","story":"","song":"소셜 딜레마"},
   {"id":"ts-1-05-03","unit":"통합사회1 · 생활공간과 사회","title":"우리 지역의 공간 변화","standards":["10통사1-05-03"],"ask":"두 도시의 선택을 비교하면 우리 지역에 필요한 것이 보일까?","story":"","song":"두 도시 이야기 1부"},
-  {"id":"ts-2-05-01","unit":"통합사회2 · 미래와 지속가능한 삶","title":"세계의 인구 문제","standards":["10통사2-05-01"],"ask":"인구가 늘어나는 나라와 줄어드는 나라의 고민은 어떻게 다를까?","story":"","song":"전 세계가 겪는 인구 소멸"},
-  {"id":"ts-2-05-02","unit":"통합사회2 · 미래와 지속가능한 삶","title":"자원 소비와 지속가능발전","standards":["10통사2-05-02"],"ask":"스마트폰 속 광물은 누가, 어디에서 캐고 있을까?","story":"","song":"아이를 위한 지구는 없다"},
+  {"id":"ts-2-05-01","unit":"통합사회2 · 미래와 지속가능한 삶","title":"세계의 인구 문제","standards":["10통사2-05-01"],"ask":"인구가 늘어나는 나라와 줄어드는 나라의 고민은 어떻게 다를까?","story":"","song":"전 세계가 겪는 인구 소멸","slides":"lesson-packs/ts-geo-lesson-slides-v2/ts-07/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
+  {"id":"ts-2-05-02","unit":"통합사회2 · 미래와 지속가능한 삶","title":"자원 소비와 지속가능발전","standards":["10통사2-05-02"],"ask":"스마트폰 속 광물은 누가, 어디에서 캐고 있을까?","story":"","song":"아이를 위한 지구는 없다","slides":"lesson-packs/ts-geo-lesson-slides-v2/ts-08/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
   {"id":"wc-01","unit":"Ⅰ. 세계시민, 세계화와 지역 이해","title":"청바지 하나에 담긴 세계 + OT","standards":["12세지01-01"],"ask":"내 청바지는 나보다 몇 나라를 더 다녀왔을까?","story":"새로고침, 또 새로고침… 왜 계속 ‘이동 중’일까요?","song":"뉴진스 · New Jeans","slides":"lesson-packs/wc-01-lesson-slide-v2/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
   {"id":"wc-02","unit":"Ⅰ. 세계시민, 세계화와 지역 이해","title":"세계화 속 지역의 생존 전략","standards":["12세지01-01"],"ask":"지역의 이름은 어떻게 세계에서 통하는 가치가 될까?","story":"이 광고, 통과일까요 탈락일까요?","song":"이날치 · 범 내려온다","slides":"lesson-packs/wc-02-07-lesson-slides-v2/wc-02/slides.html","latestCaseBadge":"실제 사진·최신 자료"},
   {"id":"wc-03","unit":"Ⅰ. 세계시민, 세계화와 지역 이해","title":"내 선택은 세계와 어떻게 연결될까?","standards":["12세지01-01"],"ask":"기후변화 앞에서 나·학교·국가·국제기구는 무엇을 할 수 있고 무엇을 못 할까?","story":"“환경을 위해 열두 번째 텀블러를 샀습니다”","song":"윤하 · 별의 조각","slides":"lesson-packs/wc-02-07-lesson-slides-v2/wc-03/slides.html","latestCaseBadge":"사진·최신 자료"},

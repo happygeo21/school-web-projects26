@@ -26,6 +26,22 @@ with sync_playwright() as pw:
             page.click(f'a[href="#{key}"]')
             page.wait_for_function("n=>document.querySelectorAll('.card').length===n",arg=n)
             check(key)
+        page.click('a[href="#ts"]')
+        page.wait_for_function("()=>document.querySelectorAll('.slide-card').length===8")
+        assert page.inner_text('.slide-shelf h2')=='통합사회 수업 슬라이드'
+        slides=[a.get_attribute('href') for a in page.locator('.slide-card').all()]
+        assert slides==[f'../lesson-packs/ts-geo-lesson-slides-v2/ts-{i:02d}/slides.html' for i in range(1,9)]
+        for href in slides:
+            assert page.request.get('http://127.0.0.1:8123/'+href[3:]).status==200, href
+        assert page.locator('.case-card > a', has_text='통합사회 수업 슬라이드').count()==6
+        page.click('.card[data-id="ts-1-03-01"]')
+        page.wait_for_selector('dialog[open]')
+        assert page.inner_text('#links a >> nth=0')=='통합사회 수업 슬라이드 ↗'
+        assert page.get_attribute('#links a >> nth=0','href')=='../lesson-packs/ts-geo-lesson-slides-v2/ts-02/slides.html'
+        page.click('#close')
+        page.check('#slides')
+        page.wait_for_function("()=>document.querySelectorAll('.card').length===6")
+        page.uncheck('#slides')
         page.fill('#search','01차시')
         page.click('.card')
         check('detail')

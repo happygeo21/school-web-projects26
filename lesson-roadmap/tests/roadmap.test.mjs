@@ -2,17 +2,19 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {lessons} from '../data/lessons.js'
-import {tools,quickLinks} from '../data/tools.js'
+import {tools,quickLinks,tsSlides} from '../data/tools.js'
 import {route,validate,notion} from '../model.js'
 
 const root = new URL('../../',import.meta.url)
+const tsPaths = new Set(tsSlides.map(s=>s.slides))
 const paths = [...Object.values(tools),...lessons.map(x=>x.slides).filter(Boolean)]
 test(paths.length+' internal destinations exist and match hub',()=>{
   const hub = readFileSync(new URL('hub/links.js',root),'utf8')
-  assert.equal(new Set(paths).size,68)
+  assert.equal(new Set(paths).size,74)
   for(const path of paths){
     const [base,hash] = path.split('#')
-    assert.ok(hub.includes('주소: "'+base+'"'),path)
+    // 통합사회 슬라이드는 허브 '통합사회' 묶음 카드가 아직 없어 공개 목록과 출발판에서만 잇습니다.
+    if(!tsPaths.has(path)) assert.ok(hub.includes('주소: "'+base+'"'),path)
     const file = new URL(base+(base.endsWith('/')?'index.html':''),root)
     assert.ok(file.href.startsWith(root.href) && statSync(file).isFile(),path)
     if(hash) assert.ok(readFileSync(file,'utf8').includes(hash))
@@ -42,6 +44,28 @@ for(const [key,count,codes] of [['ts',9,9],['wc',36,13],['hj',18,15]]){
     })
   })
 }
+test('통합사회 수업 슬라이드 ts-01~08 are published and mapped by standard',()=>{
+  const pub = JSON.parse(readFileSync(new URL('scripts/public-files.json',root),'utf8')).files
+  assert.deepEqual(tsSlides.map(s=>s.id),['ts-01','ts-02','ts-03','ts-04','ts-05','ts-06','ts-07','ts-08'])
+  const tsRows = lessons.filter(l=>l.id.startsWith('ts-'))
+  for(const s of tsSlides){
+    assert.ok(pub.includes(s.slides),s.slides)
+    const html = readFileSync(new URL(s.slides,root),'utf8')
+    assert.ok(html.includes('id="nowdata"'),s.id)
+    for(const code of s.standards) assert.ok(html.includes(code),s.id+' '+code)
+    const matched = tsRows.filter(l=>l.slides===s.slides)
+    const byStandard = tsRows.filter(l=>l.standards.some(c=>s.standards.includes(c)))
+    assert.deepEqual(matched.map(l=>l.id),byStandard.map(l=>l.id),s.id)
+    if(s.standards.length===1 && byStandard.length===1){
+      assert.equal(matched.length,1,s.id)
+      assert.equal(matched[0].latestCaseBadge,'실제 사진·최신 자료')
+      assert.equal(Object.keys(quickLinks(matched[0]))[0],'통합사회 수업 슬라이드')
+      assert.equal(quickLinks(matched[0])['통합사회 수업 슬라이드'],s.slides)
+    }else assert.equal(matched.length,0,s.id)
+  }
+  // 기준 대응이 없는 01·06차시는 출발판 행이 아닌 통합사회 수업 슬라이드 목록에서 엽니다.
+  assert.deepEqual(tsSlides.filter(s=>!tsRows.some(l=>l.slides===s.slides)).map(s=>s.id),['ts-01','ts-06'])
+})
 test('restore validates URLs, IDs and checkbox types',()=>{
   assert.equal(route('#constructor'),'ts')
   assert.equal(notion('javascript:alert(1)'),'')

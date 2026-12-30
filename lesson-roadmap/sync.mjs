@@ -1,5 +1,6 @@
 // Run with node lesson-roadmap/sync.mjs after updating slides and exit-quiz.
 import {readFileSync,writeFileSync} from 'node:fs'
+import {tsSlides} from './data/tools.js'
 const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8')
 const hub = read('hub/links.js')
 const media = JSON.parse(read('lesson-media-board/index.html').match(/var ITEMS = (.*?);\s*$/m)[1])
@@ -9,8 +10,10 @@ const lessons = []
 for(const code of ['1-03-01','1-03-02','1-03-03','1-04-01','1-05-01','1-05-02','1-05-03','2-05-01','2-05-02']){
   const c = '10통사'+code
   const item = media.find(m=>m.c===c)
+  const slide = tsSlides.find(s=>s.standards.length===1 && s.standards[0]===c)
   lessons.push({id:'ts-'+code,unit:'통합사회'+code[0]+' · '+item.u,title:item.cx,
-    standards:[c],ask:item.q,story:item.reason,song:item.title})
+    standards:[c],ask:item.q,story:item.reason,song:item.title,
+    ...(slide && {slides:slide.slides,latestCaseBadge:'실제 사진·최신 자료'})})
 }
 for(const {id,unit,title,standards,ask,slides,lesson,subject} of source.lessons){
   if(!hub.includes('"'+slides+'"')) throw Error(slides)
