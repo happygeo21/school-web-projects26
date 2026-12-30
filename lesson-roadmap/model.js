@@ -1,5 +1,7 @@
 import {lessons} from './data/lessons.js'
-import {subjects} from './data/tools.js'
+import {subjects,dtLessons} from './data/tools.js'
+
+export const allLessons = [...lessons,...dtLessons]
 
 export function route(hash){
   const key = hash.slice(1)
@@ -17,7 +19,7 @@ export function validate(data){
   const object = x=>x && typeof x==='object' && !Array.isArray(x)
   if(data?.version!==1 || !object(data.notes)) throw Error('파일 형식 오류')
   for(const [id,record] of Object.entries(data.notes)){
-    if(!lessons.some(l=>l.id===id) || !object(record)) throw Error('차시 오류')
+    if(!allLessons.some(l=>l.id===id) || !object(record)) throw Error('차시 오류')
     for(const [key,value] of Object.entries(record)){
       const ok = ['review','today','next'].includes(key) ? typeof value==='boolean' :
         ['title','ask','story','song','url'].includes(key) && typeof value==='string' &&

@@ -53,6 +53,8 @@ try{
  await test('Assessment v5 course-aware examples and explanatory wording',async()=>{
   await page.goto(origin+'/egis-student-guide/assessment-2027.html?course=urban');
   await page.locator('#check1').waitFor({state:'attached'});
+  assert.doesNotMatch(await page.locator('body').innerText(),/2028년 개설/);
+  assert.match(await page.locator('#courseStatus').innerText(),/도시의 미래 탐구 · 해당 교과의 평가 관점을 표시합니다/);
   assert.match(await page.locator('#examples .exactions > a').first().getAttribute('href'),/urban-example\.html$/);
   assert.match(await page.locator('#examples .exactions > a').nth(1).getAttribute('href'),/urban-presentation\.html$/);
   const reqText=await page.locator('#requirements').evaluate(el=>el.closest('section').textContent);
@@ -96,6 +98,7 @@ try{
   const index=fs.readFileSync(path.join(guideDir,'index.html'),'utf8');
   assert.match(index,/href="https:\/\/happygeo\.notion\.site\/78af2e679fa24dd6a5c2b7afb22a9537"/);
   await page.goto(origin+'/egis-student-guide/10-lessons.html');
+  assert.doesNotMatch(await page.locator('body').innerText(),/2028년 개설/);
   const hrefs=await page.locator('a[href*="notion"]').evaluateAll(list=>list.map(a=>a.href));
   assert.equal(hrefs.length,8);
   for(const href of hrefs)assert.match(href,/^https:\/\/(happygeo|ksoundmin)\.notion\.site\//,href);
@@ -112,7 +115,8 @@ try{
    await page.locator('[data-go="5"]').click();assert.equal(await page.locator('#time').textContent(),'02:00');assert.equal(await page.locator('#toggle').textContent(),'시작');
    const text=await page.locator('.pr').evaluate(el=>el.textContent);
    for(const need of [/2차시가 기본/,/최대 6차시/,/학번_이름_E-GIS\.pdf/,/번호만/,/발표 3분 전까지/,/15자 이내/])assert.match(text,need,course);
-   assert.equal(/2028년 개설을 준비하며 만든 자료/.test(text),course==='urban');
+   assert.equal(/2027년 개설을 준비하며 만든 자료/.test(text),course==='urban');
+   assert.doesNotMatch(text,/2028년 개설/);
    assert.match(text,course==='urban'?/제출할 통합 PDF는 4쪽 안팎입니다/:/제출할 통합 PDF는 4쪽입니다/);
    for(const [width,height] of [[1280,720],[390,844],[320,640]]){await page.setViewportSize({width,height});await page.locator('[data-go="0"]').click();
     for(let i=0;i<12;i++){assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),course+' '+width+' '+i);if(i<11)await page.locator('#next').click();}

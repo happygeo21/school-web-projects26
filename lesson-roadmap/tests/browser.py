@@ -22,10 +22,17 @@ with sync_playwright() as pw:
                 page.screenshot(path=out/f'{name}-{w}.png')
 
         page.goto('http://127.0.0.1:8123/lesson-roadmap/#ts')
-        for key,n in [('ts',9),('hj',18),('wc',36)]:
+        for key,n in [('ts',9),('hj',18),('wc',36),('dt',12)]:
             page.click(f'a[href="#{key}"]')
             page.wait_for_function("n=>document.querySelectorAll('.card').length===n",arg=n)
             check(key)
+        guide=[a.get_attribute('href') for a in page.locator('.guide a').all()]
+        assert guide==['../dt-media-guide/#'+x for x in ('atlas','music','cinema')], guide
+        page.click('.card[data-id="dt-07"]')
+        page.wait_for_selector('dialog[open]')
+        assert page.get_attribute('#links a >> nth=0','href')=='../dt-media-guide/#dt-07'
+        check('dt-detail')
+        page.click('#close')
         page.click('a[href="#ts"]')
         page.wait_for_function("()=>document.querySelectorAll('.slide-card').length===8")
         assert page.inner_text('.slide-shelf h2')=='통합사회 수업 슬라이드'
