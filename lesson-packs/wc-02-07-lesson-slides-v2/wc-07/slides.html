@@ -558,7 +558,8 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #scbtn,#penbtn{padding:0 calc(14px*var(--dk));white-space:nowrap}
 .tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
 .tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
-.tall.inking :is(#read,#script,#hgnote){padding-bottom:80px}
+.tall.inking #read{padding-bottom:80px}
+.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
 .tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
 /* 수업 대본 서랍 */
 #script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
@@ -779,6 +780,7 @@ function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.
  slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;
   const text=(e instanceof SVGElement?e.textContent:e.innerText).replace(/\s+/g,' ').trim();
   if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.dataset.lat!==undefined)b.dataset.lat=e.dataset.lat;
    if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
   else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
  if(LESSON.tall)LESSON.tall(box);
@@ -888,7 +890,7 @@ const chips=$$('[data-lat]');
 function setLat(v){const len=1/Math.cos(v*Math.PI/180),area=len*len,x=n=>n.toFixed(2)+'×';
  Object.entries({lat:v+'°',len:x(len),area:x(area)}).forEach(([k,t])=>$$(`[data-v=${k}]`).forEach(e=>e.textContent=t));
  $$('.lx-r').forEach(e=>{e.value=v;e.setAttribute('aria-valuetext',`위도 ${v}도, 메르카토르 넓이 ${area.toFixed(2)}배, 길이 ${len.toFixed(2)}배`)});
- $('#labm').setAttribute('r',(42*len).toFixed(2));chips.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lat===v))}
+ $('#labm').setAttribute('r',(42*len).toFixed(2));$$('[data-lat]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lat===v))}
 chips.forEach(b=>b.onclick=()=>setLat(+b.dataset.lat));
 const isLat=e=>e.target instanceof Element&&e.target.matches('.lx-r');
 document.addEventListener('input',e=>{if(isLat(e))setLat(+e.target.value)});
@@ -896,7 +898,7 @@ document.addEventListener('input',e=>{if(isLat(e))setLat(+e.target.value)});
 document.addEventListener('keydown',e=>{if(isLat(e)&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
 let held=null;
 document.addEventListener('pointerdown',e=>{held=isLat(e)?e.target:null});
-addEventListener('pointerup',()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true);
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
 /* 세로 화면: 큰 글자 칸의 제목 바로 아래에 지역 단추 한 줄과 같은 슬라이더·숫자를 놓는다 */
 LESSON.tall=box=>{if(slides[cur].id!=='lab')return;const p=$('#lab .lx-p').cloneNode(true),row=document.createElement('div');row.className='lx-c';row.append(...box.querySelectorAll('button'));p.querySelector('input').tabIndex=-1;box.querySelector('strong').after(row,p);setLat(+$('#lab .lx-r').value)};
 
