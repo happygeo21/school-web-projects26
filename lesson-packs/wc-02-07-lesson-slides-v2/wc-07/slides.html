@@ -509,6 +509,70 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #proj .pnote .ptip{border-top:2px dashed rgba(255,255,255,.35);padding-top:12px;color:var(--sky);font-size:23px}
 #proj .key{font-size:33px!important;margin-top:auto!important}
 </style>
+<style id="wc07-tools">
+/* 2026-12-30 시범: 위도 왜곡 실험기(#lab)·간이 판서·수업 대본. 이 저장소에서 직접 쓴 코드이며 저장·전송이 없다. */
+/* 위도 왜곡 실험기 */
+#lab>h2{font-size:46px;margin-top:4px}
+.lx{flex:1;min-height:0;display:grid;grid-template-columns:480px 1fr;gap:28px;margin-top:12px}
+.lx-l{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+.lx-c{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lx-c button{border:0;border-radius:14px;background:var(--tint);color:var(--ink);min-height:62px;font-size:27px;font-weight:600;letter-spacing:-.02em}
+.lx-c button small{font-size:23px;font-weight:500}
+.lx-c button[aria-pressed=true]{background:var(--c);color:#fff}
+.lx-p{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between}
+.lx-h{display:flex;align-items:baseline;justify-content:space-between;font-size:27px;font-weight:600;line-height:1}
+.lx-h b{font-family:var(--hd);font-weight:400;font-size:50px;color:var(--c);font-variant-numeric:tabular-nums}
+.lx-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;background:none;cursor:pointer;touch-action:none}
+.lx-r::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-14px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r::-moz-range-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-moz-range-thumb{width:32px;height:32px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r:focus-visible{outline:4px solid var(--stamp);outline-offset:2px;border-radius:12px}
+.lx-t{display:flex;justify-content:space-between;padding:0 20px;margin-top:-8px;font-size:18px;font-weight:500;line-height:1.2}
+.lx-t span{width:0;display:flex;justify-content:center}
+.lx-n{display:grid}
+.lx-n div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;border-top:1.5px solid var(--line)}
+.lx-n dt{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.lx-n small{font-size:19px;font-weight:500;margin-left:8px}
+.lx-n dd{font-size:34px;font-weight:600;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--c)}
+.lx-n .hot dd{color:var(--stamp)}
+.lx .lx-m,#read .lx-m{font-size:18px;font-weight:500;line-height:1.4;letter-spacing:-.02em;margin:0}
+.lx>svg{width:100%;height:100%;min-height:0;display:block}
+#labm{transition:r .18s}
+#read .lx-c{gap:8px}#read .lx-c button{margin:4px 0;padding:6px 2px;text-align:center;font-size:17px;letter-spacing:-.03em}
+#read .lx-p{margin:12px 0;gap:10px}
+#read .lx-h{font-size:18px}#read .lx-h b{font-size:34px}
+#read .lx-t{font-size:15px}#read .lx-n dt{font-size:18px}#read .lx-n small{font-size:15px}#read .lx-n dd{font-size:28px}#read .lx-m{font-size:16px}
+/* 간이 판서: 그림판은 무대 안에 있어 전체 화면·창 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;inset:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking[data-tool=laser] #stage{cursor:none}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.7;margin-left:4px}
+#penbar p{min-width:0;overflow:hidden;font-size:calc(17px*var(--dk));font-weight:500;line-height:1.25}
+@media (max-width:1000px){#penbar p{display:none}}
+#penbar button[aria-pressed=true],#penbtn[aria-pressed=true],#scbtn[aria-expanded=true]{background:var(--c)!important;color:#fff!important}
+.inking:not(.tall) #seam{display:none}
+#scbtn,#penbtn{padding:0 calc(14px*var(--dk));white-space:nowrap}
+.tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
+.tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
+.tall.inking #read{padding-bottom:80px}
+.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
+.tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
+/* 수업 대본 서랍 */
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c)}
+#script button{width:48px;height:48px;border:0;border-radius:12px;background:var(--tint);color:var(--c);font-size:22px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;margin:2px 0 6px}
+#script dt{font-size:18px;font-weight:600;color:var(--c);margin-top:16px}
+#script dd{font-size:23px;font-weight:500;line-height:1.55;letter-spacing:-.015em}
+.sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
+.tall #script dd{font-size:18px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="base" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f3efe2"/><path d="M0 236Q110 196 200 236T400 212V300H0z" fill="#9fd3e6"/><path d="M286 20h90v74h-90z" fill="#bfe0b0"/><path d="M0 128h400M132 0v216M256 0v222M0 60h132" stroke="#fff" stroke-width="15"/><path d="M0 128h400M132 0v216M256 0v222" stroke="#c8bfa6" stroke-width="2" stroke-dasharray="9 7"/></symbol>
@@ -595,6 +659,27 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <p data-more data-r>메르카토르 도법(1569)은 항해할 때 방향을 읽기 쉽게 만든 도법입니다. 위도 60° 부근은 실제보다 가로·세로가 모두 2배씩 늘어 넓이가 4배로 보이고, 그래서 그린란드가 아프리카보다 커 보입니다. 이퀄 어스 도법(Šavrič·Patterson·Jenny, 2018)은 지구의 넓이 비율을 그대로 지키도록 만든 도법입니다. 두 지도 모두 Natural Earth 1:110m 자료를 같은 가로 폭(적도 길이)으로 그렸습니다.</p>
 </section>
 
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험, 위도 왜곡 실험기">
+<div class="top"><span class="badge">실험 · 위도 왜곡 실험기</span><span class="chip" data-r>위도를 움직이면 원과 숫자가 함께 바뀌어요</span></div>
+<h2 data-r="h">위도가 높아지면 땅이 얼마나 부풀어 보일까요?</h2>
+<div class="lx">
+<div class="lx-l">
+<div class="lx-c" role="group" aria-label="대표 지역의 위도"><button type="button" data-lat="0">적도 <small>0°</small></button><button type="button" data-lat="37">한국 <small>37°</small></button><button type="button" data-lat="72">그린란드 <small>72°</small></button></div>
+<div class="lx-p">
+<p class="lx-h"><span>위도</span><b data-v="lat">0°</b></p>
+<input class="lx-r" type="range" min="0" max="75" step="1" value="0" aria-label="위도">
+<div class="lx-t" aria-hidden="true"><span>0°</span><span>15°</span><span>30°</span><span>45°</span><span>60°</span><span>75°</span></div>
+<dl class="lx-n"><div class="hot"><dt>메르카토르 넓이<small>1/cos²φ</small></dt><dd data-v="area">1.00×</dd></div><div><dt>메르카토르 길이<small>1/cosφ</small></dt><dd data-v="len">1.00×</dd></div><div><dt>이퀄 어스 넓이<small>어느 위도나 같아요</small></dt><dd>1.00×</dd></div></dl>
+<p class="lx-m">수업용 모형이에요. 지구를 둥근 공으로 보고, 그 위도(φ)의 아주 작은 땅을 적도와 견주어 계산해요.</p>
+</div>
+</div>
+<svg viewBox="0 0 640 420" role="img" aria-label="실제 넓이를 나타낸 작은 원과, 위도에 따라 커지는 메르카토르 지도 속 원"><rect width="640" height="420" rx="18" style="fill:var(--tint)"/><circle cx="112" cy="190" r="42" fill="#ffb27a" stroke="#062528" stroke-width="4"/><path d="M186 190h44m-15-14 15 14-15 14" fill="none" stroke="#062528" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle id="labm" cx="440" cy="190" r="42" stroke-width="5" style="fill:var(--sky);stroke:var(--c)"/><circle cx="440" cy="190" r="42" fill="#ffb27a" stroke="#062528" stroke-width="3" stroke-dasharray="8 6"/><g class="t" font-size="26" text-anchor="middle"><text x="112" y="394">실제 넓이</text><text x="440" y="394">메르카토르 지도에서 <tspan data-v="area" style="fill:var(--stamp)">1.00×</tspan></text></g></svg>
+</div>
+<p class="key st" data-s="1" data-r style="font-size:33px;padding:9px 24px 11px">위도가 높을수록 메르카토르 지도 속 땅은 더 크게 부풀어요</p>
+<p data-more data-r>지구에서는 극으로 갈수록 위도선이 짧아집니다. 메르카토르 도법은 모든 위도선을 적도와 같은 길이로 늘이고, 모양을 지키려고 세로도 같은 비율로 늘입니다. 그래서 적도를 1로 보면 길이는 1/cosφ배, 넓이는 1/cos²φ배가 됩니다. 위도 60°에서는 길이가 2배, 넓이가 4배입니다.</p>
+<p data-more data-r>주황 원은 실제 넓이, 하늘색 원은 메르카토르 지도에 그려지는 크기입니다. 이퀄 어스는 넓이 비율을 어디서나 지키는 대신 모양과 길이는 위치에 따라 달라집니다. 37°와 72°는 한국과 그린란드를 대표하는 위도입니다. 그린란드는 북위 약 60°~84°에 걸쳐 있어 섬 전체가 늘어난 배수는 72°의 값과 다릅니다.</p>
+</section>
+
 <section class="slide" id="nowdata" data-steps="0" data-act="1" aria-label="최신 사례 · 2026년 11월">
 <div class="top"><span class="badge">최신 사례 · 2026년 11월</span></div>
 <h2 data-r="h">지도 앱이 일부러 숨기는 것도 있을까요?</h2>
@@ -652,12 +737,15 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 <h2 data-r="h">이 세계지도에는 누구의 생각이 담겼을까요?</h2><div class="song"><svg viewBox="0 0 300 300" aria-hidden="true"><g class="disc"><circle cx="150" cy="150" r="146" fill="#111" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#666" stroke-width="2"><circle cx="150" cy="150" r="126"/><circle cx="150" cy="150" r="110"/><circle cx="150" cy="150" r="94"/></g><circle cx="150" cy="150" r="74" style="fill:var(--sky)"/><path d="M92 176q30-50 58-26t56-30" fill="none" stroke="#062528" stroke-width="7" stroke-dasharray="12 8"/><use href="#pinm" x="176" y="74" width="40" height="54"/><circle cx="150" cy="150" r="9" style="fill:var(--stamp)"/></g></svg><div><span data-r>장기하와 얼굴들</span><strong data-r>그건 니 생각이고</strong><a class="btn" style="margin-top:20px" href="https://www.youtube.com/watch?v=bCMTgsFnc30" target="_blank" rel="noopener noreferrer">유튜브에서 듣기 <span role="img" aria-label="외부 링크, 새 창에서 열림">↗</span></a><p data-more data-r style="margin-top:14px;font-size:28px;font-weight:700;letter-spacing:-.02em">내가 본 길과 네가 본 길은 다를 수 있다는 노래예요.</p></div></div>
 <div class="nextup st" data-s="1"><p data-r><small>다음 시간 · 08차시 위성사진으로 읽는 세계 도시</small> <b>위성 영상에서 본 것과 내가 짐작한 것을 어떻게 가를까?</b></p></div>
 </section>
+<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 17</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button><p>단추와 슬라이더는<br>그대로 눌러요</p></div>
+<div id="nav"><output id="num">1 / 17</output><button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button><button id="prev" aria-label="이전">◀</button><button id="next" aria-label="다음">▶</button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
 <aside id="hgnote" aria-label="설명" hidden></aside>
+<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 전자칠판에 띄우면 학생에게도 보이니 정답은 적지 않았어요.</p></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 
 <script>
@@ -692,8 +780,10 @@ function mirror(){const box=$('#read');if(!root.classList.contains('tall')){box.
  slides[cur].querySelectorAll('[data-r],button,a.btn').forEach(e=>{if(!seen(e))return;
   const text=(e instanceof SVGElement?e.textContent:e.innerText).replace(/\s+/g,' ').trim();
   if(e.matches('button,a.btn')){const b=add('button','',e.dataset.n?`${e.dataset.n}: ${text==='?'?'열기':text}`:text);b.tabIndex=-1;b.disabled=!!e.disabled;
+   if(e.dataset.lat!==undefined)b.dataset.lat=e.dataset.lat;
    if(e.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',e.getAttribute('aria-pressed'));b.classList.toggle('ok',e.classList.contains('ok'));b.onclick=()=>{const h=box.scrollHeight;e.click();mirror();if(box.scrollHeight>h)box.scrollTop=box.scrollHeight}}
   else if(text)add(e.dataset.r==='h'?'strong':'p','',text)});
+ if(LESSON.tall)LESSON.tall(box);
  box.scrollTop=same?top:0}
 
 /* 이동 */
@@ -788,6 +878,95 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
  addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+</script>
+<script>
+'use strict';
+/* 2026-12-30 시범. 앞 스크립트의 slides·cur·LESSON을 그대로 쓰며, 값과 필기는 화면 메모리에만 있다(저장·전송 없음). */
+(()=>{
+const stage=$('#stage');
+
+/* 위도 왜곡 실험기: 적도를 1로 볼 때 메르카토르의 길이 1/cosφ, 넓이 1/cos²φ */
+const chips=$$('[data-lat]');
+function setLat(v){const len=1/Math.cos(v*Math.PI/180),area=len*len,x=n=>n.toFixed(2)+'×';
+ Object.entries({lat:v+'°',len:x(len),area:x(area)}).forEach(([k,t])=>$$(`[data-v=${k}]`).forEach(e=>e.textContent=t));
+ $$('.lx-r').forEach(e=>{e.value=v;e.setAttribute('aria-valuetext',`위도 ${v}도, 메르카토르 넓이 ${area.toFixed(2)}배, 길이 ${len.toFixed(2)}배`)});
+ $('#labm').setAttribute('r',(42*len).toFixed(2));$$('[data-lat]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lat===v))}
+chips.forEach(b=>b.onclick=()=>setLat(+b.dataset.lat));
+const isLat=e=>e.target instanceof Element&&e.target.matches('.lx-r');
+document.addEventListener('input',e=>{if(isLat(e))setLat(+e.target.value)});
+/* 슬라이더에 초점이 있으면 방향키는 위도를 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(isLat(e)&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;
+document.addEventListener('pointerdown',e=>{held=isLat(e)?e.target:null});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+/* 세로 화면: 큰 글자 칸의 제목 바로 아래에 지역 단추 한 줄과 같은 슬라이더·숫자를 놓는다 */
+LESSON.tall=box=>{if(slides[cur].id!=='lab')return;const p=$('#lab .lx-p').cloneNode(true),row=document.createElement('div');row.className='lx-c';row.append(...box.querySelectorAll('button'));p.querySelector('input').tabIndex=-1;box.querySelector('strong').after(row,p);setLat(+$('#lab .lx-r').value)};
+
+/* 간이 판서: 단추·링크·슬라이더에서 시작한 누름은 그대로 넘기고, 빈 곳에서만 그린다 */
+const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
+const blankAt=e=>tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest('button,a,input');
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);$$('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ $('#live').textContent=tool?NAME[tool]+' 켬':NAME[was]+' 끔'}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+stage.addEventListener('pointerdown',e=>{if(!blankAt(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ e.preventDefault();stage.setPointerCapture(e.pointerId);const {x,y,k}=spot(e),dark=slides[cur].classList.contains('dark'),big=Math.max(1,.6/k);
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[{x,y}]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>beam.hidden=true);
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(isLat(e)||blankAt(e))e.stopPropagation()},{passive:true});
+$('#penbtn').onclick=()=>pick(tool||'pen');$$('[data-pen]').forEach(b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* 수업 대본: 장마다 [질문, 비유, 넘어가기] */
+const SAY={
+cover:['오늘 아침에 지도 앱 켜 본 사람 있어요? 그 화면에 안 나온 건 뭐였을까요?','지도 만들기는 여행 가방 싸기랑 비슷해요. 다 넣을 수는 없으니까 꼭 빼놓고 가는 게 생기거든요.','그럼 이 가방을 어떻게 싸는지, 오늘 할 일 두 가지부터 볼게요.'],
+goal:['지도 앱에서 병원을 누르면 뭐가 나오죠? 위치만 나오나요?','택배 상자를 떠올려 보세요. 겉에 붙은 주소가 있고, 안에 든 물건이 있잖아요. 지리 정보도 이렇게 두 가지로 나뉘어요.','말로만 하면 어려우니까, 배탈 난 사람부터 구하러 가 볼게요.'],
+vote:['지금 배가 너무 아파요. 이 지도만 믿고 병원에 갈 수 있을까요? 손 들어 볼게요.','메뉴판에 없는 음식은 안 파는 줄 알잖아요. 지도도 똑같아요. 안 그려져 있으면 없는 줄 알아요.','그럼 뭐든 다 그려 넣으면 해결될까요? 다음 장에서 확인해 봐요.'],
+meme:['둘 중 하나만 들고 길을 나서야 한다면 어느 쪽을 고를래요?','교과서를 전부 형광펜으로 칠하면 아무것도 안 칠한 거랑 같죠. 지도도 그래요.','그러면 무엇을 남길지는 뭘 보고 정할까요? 같은 동네를 그린 지도 두 장을 볼게요.'],
+two:['두 지도는 각각 누가 들고 다니면 딱 좋을까요? 짝이랑 10초만 이야기해 봐요.','같은 교실이라도 청소 당번 눈에는 쓰레기통이 먼저 보이고, 배고픈 사람 눈에는 매점 가는 문이 먼저 보이잖아요.','요즘 지도만 그럴까요? 160여 년 전 지도를 꺼내 볼게요.'],
+realphoto:['왼쪽 지도에서 가장 굵게 그린 건 뭘까요? 만든 사람은 왜 그걸 굵게 그렸을까요?','사진 찍을 때 어디에 초점을 맞출지 고르는 것과 비슷해요. 카메라를 메고 다녀도 어느 길을 찍을지는 사람이 정해요.','지도에 담는 정보를 조금 더 꼼꼼하게 나눠 볼게요. 카드 여섯 장이 기다려요.'],
+sort:['이 카드는 ‘어디에 있나’에 답하나요, ‘어떤 곳인가’에 답하나요?','친구를 소개할 때 “창가 맨 뒷자리”라고 할 수도 있고, “축구 좋아하는 애”라고 할 수도 있죠. 앞은 자리, 뒤는 특징이에요.','이제 이 정보를 지도에 그려야 하는데요, 쓸 수 있는 모양은 딱 세 가지예요.'],
+pls:['여러분 집은 지도에서 점일까요, 면일까요?','비행기에서 보면 학교가 점처럼 작은데, 운동장에 서면 한참 걸어야 하잖아요. 얼마나 멀리서 보느냐가 모양을 바꿔요.','점, 선, 면을 한 장씩 그려서 겹치면 뭐가 될까요? 그 일을 해 주는 기술을 만나 볼게요.'],
+gis:['GPS는 “나 어디야?”에 답해요. 그럼 “병원이 먼 동네는 어디야?”에는 누가 답할까요?','투명 필름에 구역, 도로, 병원을 따로 그려서 겹친다고 생각해 보세요. 한 장일 때는 안 보이던 게 겹치면 보여요.','겹치는 건 봤으니까 이번에는 멀어져 볼게요. 화면을 줄이면 뭐부터 사라질까요?'],
+zoom:['다음으로 넘기기 전에 맞혀 봐요. 도시 크기로 멀어지면 뭐가 먼저 없어질까요?','졸업 앨범이랑 비슷해요. 반 사진에서는 표정이 보이는데, 전교생 사진에서는 얼굴 찾기도 힘들죠.','세계까지 나오니까 문제가 하나 생겨요. 둥근 지구를 네모난 종이에 어떻게 펼칠까요?'],
+proj:['그린란드랑 아프리카, 왼쪽 지도에서는 누가 더 커 보여요? 오른쪽에서는요?','귤껍질을 책상에 납작하게 펴면 찢어지거나 늘어나요. 둥근 지구를 펼칠 때도 뭔가 하나는 포기해야 해요.','얼마나 늘어나는지 눈으로만 보지 말고, 직접 숫자로 재 볼게요.'],
+lab:['그린란드를 누르기 전에 먼저 찍어 봐요. 실제보다 몇 배로 커 보일까요? 2배? 5배? 10배?','지구의 위도선은 극으로 갈수록 짧아져요. 그걸 고무줄처럼 적도 길이까지 늘이고 세로도 똑같이 늘이니까, 높은 위도의 땅이 부풀어요.','지도가 땅 크기를 바꿔 보여 준다면, 아예 감추는 것도 있지 않을까요? 요즘 뉴스로 가 볼게요.'],
+nowdata:['여러분이 지도 앱을 만든다면 보안 시설을 그대로 보여 줄 건가요?','단체 사진을 올리기 전에 모르는 사람 얼굴을 가리는 것과 비슷해요. 보여 줄 것과 가릴 것을 먼저 정하고 올리죠.','그럼 실제로 쓰는 GIS에는 어떤 정보가 층층이 들어 있는지 살짝 열어 볼게요.'],
+demo:['우리 동네 홍수 지도를 만든다면 여덟 가지 중에 뭐가 꼭 필요할까요? 두 개만 골라 봐요.','햄버거 재료 고르기랑 같아요. 재료는 여덟 가지지만, 누가 먹느냐에 따라 넣는 게 달라져요.','이제 여러분이 고를 차례예요. 모둠으로 모여 볼게요.'],
+act:['뽑은 사용자에게 꼭 필요한 정보 네 개는 뭘까요? 과감하게 뺄 두 개는요?','생일 선물 고르기와 같아요. 내가 좋아하는 게 아니라 받을 사람한테 필요한 걸 골라야 해요.','규칙은 이해했죠? 타이머 켤게요. 첫 4분은 고르기만 해요.'],
+timer:['이 정보는 왜 뺐어요? 그 사람이 정말 안 찾을까요?','가방이 가벼워야 빨리 뛰죠. 지도도 덜어 낼수록 중요한 게 먼저 보여요.','시간 다 됐어요. 다른 모둠 지도가 누구를 위한 건지, 그렇게 생각한 이유까지 한마디씩 들어 볼게요.'],
+app:['폭염 쉼터를 하나만 더 지을 수 있다면 어디에 지을래요? 뭘 보고 정했어요?','시험 세 과목이 같은 날에 몰리면 제일 힘들죠. 더위가 심하고, 어르신이 많고, 쉼터가 없는 게 겹치는 곳이 제일 급해요.','지도를 겹치면 답이 보인다는 걸 알았어요. 이제 오늘 배운 말을 꺼내 볼게요.'],
+memo:['빈칸을 열기 전에 짝에게 먼저 말해 봐요. 빈칸 세 개에 들어갈 말이 뭐였죠?','택배 상자의 주소와 물건을 떠올리면 앞의 두 칸은 금방 채울 수 있어요.','말로 채웠으니 문제로 한 번 더 확인해 볼게요.'],
+quiz:['고른 번호보다 이유가 더 궁금해요. 왜 그걸 골랐는지 짝에게 한 문장으로 말해 볼까요?','헷갈리면 친구 소개를 떠올려 봐요. 이 보기는 자리를 말하나요, 특징을 말하나요?','정답은 이유를 들은 다음에 열어 볼게요. 그러고 나서 세 줄로 묶어 봐요.'],
+board:['오늘 수업에 못 온 친구에게 세 줄로 문자를 보낸다면 뭐라고 쓸래요?','세 줄 요약도 지도랑 같아요. 45분을 다 적지 않고 꼭 필요한 것만 남기는 거죠.','다 적은 사람은 연필 내려놓고, 노래 한 곡 들으면서 마무리할게요.'],
+song:['우리가 자주 보는 세계지도 한가운데에는 어느 바다가 있나요? 다른 나라 교실에서도 그럴까요?','노래 제목처럼 지도에도 “그건 니 생각이고”라고 말할 수 있어요. 지도에도 만든 사람의 생각이 담기니까요.','다음 시간에는 위성사진을 볼 거예요. 사진은 정말 있는 그대로일까요? 그 질문만 가지고 와요.']};
+const box=$('#script'),sb=$('#scbody');
+function say(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){say();box.scrollTop=0;$('#hgnote').hidden=true;$('#hginfo').setAttribute('aria-expanded',false)}}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* 장이 바뀌면 그 장의 필기와 대본으로 바꾸고, 실험기는 0°로 돌린다 */
+const reset=LESSON.reset;LESSON.reset=()=>{reset();setLat(0)};
+let shown=-1;LESSON.draw=()=>{if(shown===cur)return;shown=cur;line=null;beam.hidden=true;redraw();if(!box.hidden){say();box.scrollTop=0}};
+/* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape'){if(!box.hidden)drawer(false);else if($('#hgnote').hidden&&tool)pick(tool);return}
+ const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
+setLat(0);pick('');$('#live').textContent='';if(root.classList.contains('tall'))mirror();
+})();
 </script>
 </body>
 </html>
