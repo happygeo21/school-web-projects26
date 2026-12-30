@@ -145,7 +145,7 @@
       !known.size || known.has(id) ? svgUse("em", "0 0 32 32", id) : el("b", {}, item.그림));
   };
 
-  const isOut = url => /^https?:/.test(url);
+  const isOut = url => /^https?:/i.test(url);
   const link = (item, ...kids) => el("a", { href: item.주소, ...(isOut(item.주소) ? { target: "_blank", rel: "noopener noreferrer" } : {}) },
     ...kids, isOut(item.주소) && el("span", { class: "sr" }, " (새 창)"));
   const maker = item => item.탭 === "AI" ? item.원작자 : "원작자 " + item.원작자;
@@ -427,7 +427,7 @@
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     const source = EDITING ? edit.items() : activeItems(); // 보관한 자료는 검색에도 나오지 않는다.
     const hits = source.flatMap((x, i) => {
-      const own = [x.탭, x.묶음, x.이름, x.설명, x.검색어 || "", x.원작자 || "직접 만든 자료"].join(" ").toLowerCase();
+      const own = [x.탭, x.묶음, x.이름, x.설명, x.검색어 || "", x.원작자 || (x.내카드 ? "내가 추가한 카드" : "직접 만든 자료")].join(" ").toLowerCase();
       // 제목과 하위 링크를 함께 검색하되 서로 다른 하위 링크의 단어는 섞지 않는다.
       const rest = words.filter(w => !own.includes(w));
       if (!rest.length) return [card(x, i, words)];
@@ -856,7 +856,8 @@
         // 이 묶음에 원래 있던 기본 카드들만 비교한다. 다른 묶음에서 새로 옮긴 카드·내가 추가한 카드는 도착 묶음의 순서 변경으로 세지 않는다.
         const now = urlsOf(t, g);
         const isBaseResident = u => { const b = byUrl.get(u); return Boolean(b) && b.탭 === t && b.묶음 === g; };
-        const nowResidents = now.filter(isBaseResident), wasResidents = base.filter(x => x.탭 === t && x.묶음 === g).map(x => x.주소);
+        // ‘원래 있던 카드’는 지금도 이 묶음에 남아 있는 기본 카드만 센다(다른 묶음으로 옮겨 간 카드는 빼야 순서 변경으로 잘못 세지 않는다).
+        const nowResidents = now.filter(isBaseResident), wasResidents = membersOf(t, g).filter(isBaseResident);
         if (nowResidents.join("\n") !== wasResidents.join("\n")) orderChanges.push({ tab: t, group: g, order: now.map(u => ({ name: findOf(u).이름, url: u })) });
       }
       const items = TAB_ORDER.flatMap(t => groups(t).flatMap(g => urlsOf(t, g).map((u, i) => ({ tab: t, group: g, order: i + 1, icon: iconOf(u), name: findOf(u).이름, url: u, ...(byUrl.has(u) ? {} : { custom: true }) }))));
@@ -1054,6 +1055,10 @@
       if (findOf(url)) {
         setCardMsg((byUrl.has(url) ? "이미 허브에 있는 자료" : "이미 내가 추가한 카드") + "와 주소가 같아요. 다른 주소면 추가할 수 있어요.", false);
         cardUrl.focus(); return;
+      }
+      if (draft.customItems.length >= CARD_LIMITS.items) {
+        setCardMsg(`내가 추가한 카드는 최대 ${CARD_LIMITS.items}개까지 저장할 수 있어요. 하나 지우고 다시 추가해 주세요.`, false);
+        cardName.focus(); return;
       }
       draft.customItems.push({ 주소: url, 이름: name, 설명: desc, 그림: icon, 탭: tab, 묶음: group });
       draft.order[keyOf(tab, group)] = urlsOf(tab, group);
