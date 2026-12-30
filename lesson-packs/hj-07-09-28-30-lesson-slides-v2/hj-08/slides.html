@@ -542,6 +542,80 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 #nowdata .rm-vid .rm-see{font-size:25px;font-weight:600;line-height:1.4;letter-spacing:-.025em;margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 #nowdata .rm-vid .btn{margin:auto 0 0;width:100%;min-height:60px;font-size:28px}
 </style>
+<style id="hj-tools">
+/* 2026-12-30: 실험 모형(#lab)·간이 판서·수업 대본. wc-07·wc-10에서 검증한 이 저장소의 코드를 그대로 이어 쓰며, 저장·전송이 없다. */
+#lab>h2{font-size:46px;margin-top:4px}
+#lab .chip{opacity:1;font-weight:600}
+#lab .lx{flex:1;min-height:0;display:grid;grid-template-columns:440px 1fr;gap:28px;margin-top:12px}
+.lx-l,.lx-f{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;min-height:0}
+.lx-c{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.lx-c button,.lx-g button{border:0;border-radius:14px;background:var(--tint);color:var(--ink);min-height:62px;padding:4px 6px;font-size:23px;font-weight:600;line-height:1.2;letter-spacing:-.04em}
+.lx-c button small{display:block;font-size:19px;font-weight:500}
+.lx-g{display:grid;gap:8px}
+.lx-g button{display:flex;align-items:center;gap:12px;min-height:54px;padding:4px 16px;font-size:25px;text-align:left}
+.lx-g button::after{content:"꺼짐";margin-left:auto;font-size:20px;font-weight:500}
+.lx-g button[aria-pressed=true]::after{content:"켜짐"}
+.lx-c button[aria-pressed=true],.lx-g button[aria-pressed=true]{background:var(--c);color:#fff}
+.lx-p{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-evenly}
+.lx-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:25px;font-weight:600;line-height:1;letter-spacing:-.03em}
+.lx-h b{font-family:var(--hd);font-weight:400;font-size:36px;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lx-r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;background:none;cursor:pointer;touch-action:none}
+.lx-r::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-13px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r::-moz-range-track{height:12px;border-radius:6px;background:var(--sky)}
+.lx-r::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:4px solid #fff;background:var(--c);box-shadow:0 0 0 2px var(--c)}
+.lx-r:focus-visible{outline:4px solid var(--stamp);outline-offset:-2px;border-radius:12px}
+.lx-p.many{gap:0}.lx-p.many .lx-h{font-size:23px}.lx-p.many .lx-h b{font-size:30px}.lx-p.many .lx-r{height:36px}
+#lab .lx-m,#read .lx-m{font-size:18px;font-weight:500;line-height:1.4;letter-spacing:-.02em;margin:0}
+.lx-n{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lx-n div{background:var(--tint);border-radius:14px;padding:9px 14px 10px;min-width:0}
+.lx-n dt{font-size:20px;font-weight:500;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
+.lx-n dd{font-family:var(--hd);font-size:32px;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--c);white-space:nowrap}
+.lx-f>svg{flex:1;width:100%;min-height:0;display:block}
+.lx-f>svg text{font-weight:600;fill:var(--ink)}
+#labfig .c{fill:var(--c)}#labfig .a{fill:var(--stamp)}#labfig .d{fill:#eb6834}#labfig .e{fill:#1baf7a}#labfig .lt{fill:#fff}#labfig .off{fill:#fff;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}#labfig .halo text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}#labfig .y{fill:var(--thread)}#labfig .b{fill:var(--sky)}#labfig .g{fill:var(--tint)}#labfig .n{fill:var(--line)}#labfig .w{fill:#fff}
+#labfig :is(.cs,.as,.is,.ns,.ws){fill:none;stroke-linecap:round;stroke-linejoin:round}#labfig .cs{stroke:var(--c)}#labfig .as{stroke:var(--stamp)}#labfig .is{stroke:var(--ink)}#labfig .ns{stroke:var(--line)}#labfig .ws{stroke:#fff}
+#lab>.key{font-size:32px;padding:9px 24px 11px}
+.tall #lab>:is(h2,.key){position:absolute;opacity:0;pointer-events:none}
+.tall #lab .lx{grid-template-columns:1fr}.tall #lab :is(.lx-l,.lx-n){display:none}
+#read .lx-c{gap:8px;margin:4px 0}#read .lx-c button{margin:0;padding:6px 2px;text-align:center;font-size:16px;letter-spacing:-.04em}
+#read .lx-c small{font-size:14px}
+#read .lx-g{margin:10px 0}#read .lx-g button{display:flex;margin:0;padding:6px 14px;font-size:17px}#read .lx-g button::after{font-size:15px}
+#read .lx-p{margin:8px 0;gap:2px}#read .lx-r{touch-action:pan-y}
+#read .lx-h{font-size:17px;margin:4px 0 0}#read .lx-h b{font-size:26px}#read .lx-r{height:40px}
+#read .lx-n{gap:8px;margin:10px 0}#read .lx-n div{padding:8px 8px 9px}#read .lx-n dt{font-size:14px;white-space:normal}#read .lx-n dd{font-size:20px;letter-spacing:-.03em}
+#read .lx-m{font-size:16px}
+/* 간이 판서: 그림판은 무대 안에 있어 전체 화면·창 크기가 바뀌어도 필기가 그림에 붙어 있다 */
+#ink{position:absolute;inset:0;width:1280px;height:656px;z-index:2;pointer-events:none}
+#beam{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3;pointer-events:none;border-radius:50%;background:#ff2d2d;box-shadow:0 0 0 5px rgba(255,45,45,.3),0 0 22px 8px rgba(255,45,45,.45)}
+.inking #stage{cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none}
+.inking #read{touch-action:pan-y}
+.inking[data-tool=laser] #stage{cursor:none}
+#penbar{flex:1;display:flex;align-items:center;gap:calc(8px*var(--dk));min-width:0}
+#penbar button{flex:none;height:max(44px,calc(50px*var(--dk)));padding:0 calc(14px*var(--dk));border:0;background:var(--tint);color:var(--c);font-size:calc(20px*var(--dk));font-weight:700;white-space:nowrap}
+#penbar kbd{font:inherit;font-weight:500;opacity:.7;margin-left:4px}
+#penbar p{min-width:0;overflow:hidden;font-size:calc(17px*var(--dk));font-weight:500;line-height:1.25}
+@media (max-width:1000px){#penbar p{display:none}}
+#penbar button[aria-pressed=true],#penbtn[aria-pressed=true],#scbtn[aria-expanded=true]{background:var(--c)!important;color:#fff!important}
+.inking:not(.tall) #seam{display:none}
+#scbtn,#penbtn{padding:0 calc(14px*var(--dk));white-space:nowrap}
+.tall #penbar{position:fixed;left:8px;right:8px;bottom:112px;gap:6px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(20,30,60,.22)}
+.tall #penbar button{flex:1;padding:0 4px;height:44px;font-size:16px}.tall #penbar :is(kbd,p){display:none}
+.tall.inking #read{padding-bottom:80px}
+.tall.inking #script,.tall.inking #hgnote{bottom:176px;max-height:min(62vh,calc(100vh - 196px))}
+.tall #nav{gap:5px}.tall #nav button{min-width:0;padding:0;font-size:16px}.tall #nav output{min-width:56px;font-size:17px}
+/* 수업 대본 서랍 */
+#script{position:fixed;z-index:4;left:0;top:0;bottom:calc(64px*var(--dk));width:min(500px,44vw);overflow-y:auto;background:#fff;color:var(--ink);padding:26px 32px 32px;box-shadow:12px 0 40px rgba(20,30,60,.16)}
+.sc-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#script h3{font-family:var(--hd);font-weight:400;font-size:30px;color:var(--c)}
+#script button{width:48px;height:48px;border:0;border-radius:12px;background:var(--tint);color:var(--c);font-size:22px;flex:none}
+#sctitle{font-size:18px;font-weight:500;line-height:1.4;margin:2px 0 6px}
+#script dt{font-size:18px;font-weight:600;color:var(--c);margin-top:16px}
+#script dd{font-size:23px;font-weight:500;line-height:1.55;letter-spacing:-.015em}
+.sc-t{font-size:16px;line-height:1.45;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.tall #script{width:auto;right:0;top:auto;bottom:104px;max-height:62vh;padding:16px 20px 22px;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(20,30,60,.18)}
+.tall #script dd{font-size:18px}
+</style>
 </head>
 <body>
 <div id="view"><main id="stage">
@@ -769,6 +843,38 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 </div>
 <p class="key st" data-s="2" data-r>시간·비용·환승·보행 환경·이용 가능성을 함께 따져요</p>
 </section>
+<!-- 실험 모형(2026-12-30 추가) -->
+<section class="slide" id="lab" data-steps="1" data-act="1" aria-label="실험 · 시간 거리 실험기">
+<div class="top"><span class="badge">실험 · 시간 거리 실험기</span><span class="chip" data-r>(모형 · 실제 관측값 아님)</span></div>
+<h2 data-r="h">열차만 빨라지면 전체 시간도 그만큼 줄까요?</h2>
+<div class="lx">
+<div class="lx-l">
+<div class="lx-c" role="group" aria-label="여행 조건"><button type="button" data-set='{"v":100,"a":20,"w":10}'>느린 열차<small>시속 100km</small></button><button type="button" data-set='{"v":250,"a":20,"w":10}'>빠른 열차<small>시속 250km</small></button><button type="button" data-set='{"v":250,"a":50,"w":30}'>빠르지만<small>역에서 먼 곳</small></button></div>
+<div class="lx-p">
+<p class="lx-h"><span>열차 빠르기</span><b data-v="v"></b></p>
+<input class="lx-r" type="range" data-k="v" min="60" max="300" step="10" aria-label="열차 빠르기">
+<p class="lx-h"><span>역까지 오가는 시간</span><b data-v="a"></b></p>
+<input class="lx-r" type="range" data-k="a" min="0" max="60" step="5" aria-label="역까지 오가는 시간">
+<p class="lx-h"><span>환승하고 기다리는 시간</span><b data-v="w"></b></p>
+<input class="lx-r" type="range" data-k="w" min="0" max="40" step="5" aria-label="환승하고 기다리는 시간">
+</div>
+</div>
+<div class="lx-f">
+<svg id="labfig" viewBox="0 0 684 304" role="img"><path class="ns" stroke-width="6" d="M34 74H650"/><path class="ns" stroke-width="4" d="M34 86H650" stroke-dasharray="4 14"/>
+<g class="k" stroke-width="3"><path class="c" d="M10 74V40l24-20 24 20v34zM626 74V40l24-20 24 20v34z"/><path class="w" d="M26 74V54h16v20zM642 74V54h16v20z"/></g>
+<g id="train"><path class="d" d="M0 72V52q0-14 14-14h70q26 4 40 34z"/><path class="w" d="M14 48h14v12H14zM36 48h14v12H36zM58 48h14v12H58zM80 48h10q8 4 13 12H80z"/></g>
+<text x="342" y="26" text-anchor="middle" font-size="22">실제 거리 150km · 언제나 그대로</text>
+<g font-size="20"><rect class="c" x="0" y="108" width="18" height="18" rx="4"/><text x="26" y="124">열차 타기</text><rect class="d" x="140" y="108" width="18" height="18" rx="4"/><text x="166" y="124">역까지 오가기</text><rect class="e" x="318" y="108" width="18" height="18" rx="4"/><text x="344" y="124">환승하고 기다리기</text></g>
+<g id="now"></g><g id="old"></g>
+<g id="axis" font-size="20"></g></svg>
+<dl class="lx-n"><div><dt>열차 타는 시간</dt><dd data-v="ride"></dd></div><div><dt>문에서 문까지</dt><dd data-v="sum"></dd></div><div><dt>시속 100km일 때보다</dt><dd data-v="gap"></dd></div></dl>
+</div>
+</div>
+<p class="key st" data-s="1" data-r>열차가 빨라져도 역까지 멀고 환승이 길면 덜 가까워져요</p>
+<p data-more data-r>수업용 모형입니다. 실제 노선이나 시간표가 아니며, 활동의 A·B·C나 확인 문항의 마을 가·나와도 별개입니다. 두 곳 사이 거리는 150km로 고정했습니다.</p>
+<p data-more data-r>열차 타는 시간 = 150km ÷ 열차 빠르기 × 60분으로 셈합니다. 중간 역에 서거나 속도를 줄이는 시간은 넣지 않았습니다. 문에서 문까지 걸리는 시간은 열차 타는 시간, 역까지 오가는 시간, 환승하고 기다리는 시간을 더한 값입니다.</p>
+<p data-more data-r>아래 막대는 다른 조건은 그대로 두고 열차 빠르기만 시속 100km로 바꾼 값입니다. 접근성에는 시간 말고도 비용, 보행 환경, 이용 가능성이 함께 들어갑니다. 이 모형은 시간과 환승만 다룹니다.</p>
+</section>
 
 <section class="slide" id="nowdata" data-steps="0" data-act="1" aria-label="최신 자료 · 2025년">
 <div class="top"><span class="badge">최신 자료 · 2025년</span></div>
@@ -934,12 +1040,15 @@ h1,.slide>h2,.pan h3,.card h3,.mission strong,.fl b,.memo,.board,#clock,.song st
 </div>
 <p class="key" data-r>편리한 새 이동 서비스, 모두가 쓸 수 있을까요?</p>
 </section>
+<canvas id="ink" width="2560" height="1312" aria-hidden="true"></canvas><i id="beam" hidden></i>
 </main></div>
 
 <div id="read" aria-hidden="true"></div>
 <nav id="dock" aria-label="슬라이드 조작"><div id="seam" role="progressbar" aria-label="슬라이드 진행" aria-valuemin="1"></div>
-<div id="nav"><output id="num">1 / 18</output><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
+<div id="penbar" role="toolbar" aria-label="간이 판서 도구" hidden><button type="button" data-pen="pen">펜<kbd>P</kbd></button><button type="button" data-pen="mark">형광펜<kbd>H</kbd></button><button type="button" data-pen="laser">레이저<kbd>L</kbd></button><button type="button" id="penwipe">지우기<kbd>E</kbd></button><button type="button" id="penoff">끄기<kbd>Esc</kbd></button><p>단추와 슬라이더는<br>그대로 눌러요</p></div>
+<div id="nav"><output id="num">1 / 18</output><button id="scbtn" type="button" aria-expanded="false" aria-controls="script">대본</button><button id="hginfo" type="button" aria-expanded="false" aria-controls="hgnote">설명</button><button id="penbtn" type="button" aria-pressed="false" aria-controls="penbar">펜</button><button id="prev" aria-label="이전"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="currentColor"/></svg></button><button id="next" aria-label="다음"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l11-7z" fill="currentColor"/></svg></button><button id="full" aria-label="전체 화면"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button></div></nav>
 <aside id="hgnote" aria-label="설명" hidden></aside>
+<aside id="script" aria-label="수업 대본" hidden><div class="sc-h"><h3>수업 대본</h3><button type="button" id="scx" aria-label="대본 닫기">✕</button></div><p id="sctitle"></p><dl id="scbody"></dl><p class="sc-t">N 키로 여닫고 Esc로도 닫아요. 전자칠판에 띄우면 학생에게도 보이니 정답은 적지 않았어요.</p></aside>
 <p id="live" class="sr" aria-live="polite"></p>
 <script>
 'use strict';
@@ -1079,6 +1188,121 @@ hideAnswers();render();fit();addEventListener('resize',fit);
  new MutationObserver(sync).observe($('#num'),{childList:true,characterData:true,subtree:true});
  new MutationObserver(sync).observe($('#stage'),{attributes:true,attributeFilter:['class','hidden'],subtree:true});
  addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});sync()})();
+</script>
+<script>
+'use strict';
+(()=>{
+const stage=$('#stage'),lab=$('#lab'),fig=$('#labfig');
+const each=(q,f)=>$$(q).forEach(f),on=(t,q)=>t instanceof Element&&t.matches(q);
+const set=(q,o)=>{const e=typeof q==='string'?$(q):q;Object.entries(o).forEach(([k,v])=>e.setAttribute(k,v));return e};
+const make=(tag,o,to)=>to.appendChild(set(document.createElementNS('http://www.w3.org/2000/svg',tag),o));
+const num=n=>Math.round(n).toLocaleString('ko-KR'),r1=n=>Math.round(n*10)/10;
+
+/* 실험 모형 ‘시간 거리 실험기’: 수업용으로 정한 식이며 실제 관측값이 아니다 */
+const K=684/250,CL=['c','d','e'];
+[0,60,120,180,240].forEach(m=>{make('path',{class:'ns','stroke-width':2,d:`M${1+m*K} 270v8`},$('#axis'));
+ const t=make('text',{x:m*K,y:299,'text-anchor':m?m===240?'end':'middle':'start'},$('#axis'));t.textContent=m+'분'});
+const row=(id,y,h,size)=>{const G=$(id),name=make('text',{x:0,y:y-9,'font-size':21},G),bars=CL.map(c=>make('rect',{y,height:h,rx:5,class:c},G)),txt=CL.map(()=>make('text',{y:y+h/2+size*.36,'text-anchor':'middle','font-size':size,class:'lt'},G)),sum=make('text',{y:y+h/2+size*.36,'font-size':size+2},G);
+ return (title,parts)=>{name.textContent=title;let x=0;parts.forEach((m,i)=>{const w=m*K;set(bars[i],{x,width:Math.max(0,w-(w>4?2:0))});set(txt[i],{x:x+w/2-1});txt[i].textContent=w>=44?num(m)+'분':'';x+=w});
+  const all=parts.reduce((a,b)=>a+b,0),fit=x+90<684;set(sum,{x:fit?x+8:684,y:fit?y+h/2+size*.36:y-9,'text-anchor':fit?'start':'end'});sum.textContent=num(all)+'분'}};
+const now=row('#now',164,44,22),old=row('#old',240,24,18);
+const LAB={start:{v:100,a:20,w:10},draw({v,a,w}){
+ const ride=Math.round(150/v*60),sum=ride+a+w,gap=sum-(90+a+w);
+ now('지금 고른 조건',[ride,a,w]);old('열차만 시속 100km로 바꾸면',[90,a,w]);
+ set('#train',{transform:`translate(${70+(v-60)/240*420} 0)`});
+ return {out:{v:'시속 '+v+'km',a:a+'분',w:w+'분',ride:ride+'분',sum:sum+'분',gap:gap?(gap<0?'−':'+')+Math.abs(gap)+'분':'같아요'},
+  tell:`거리 150km, 열차 시속 ${v}km. 열차 ${ride}분, 역까지 ${a}분, 환승과 대기 ${w}분을 더해 모두 ${sum}분`}}};
+
+/* 실험 모형: 값(S)이 바뀌면 숫자·그림·단추 상태를 한꺼번에 맞춘다. 세로 화면의 복사본도 같은 이름(data-v, data-k)이라 함께 바뀐다 */
+let S={...LAB.start};
+function draw(){const {out,tell}=LAB.draw(S);
+ Object.entries(out).forEach(([k,t])=>each(`[data-v="${k}"]`,e=>{if(e.textContent!==t)e.textContent=t}));
+ each('.lx-r',e=>{e.value=S[e.dataset.k];e.setAttribute('aria-valuetext',out[e.dataset.k])});
+ each('[data-set]',b=>b.setAttribute('aria-pressed',Object.entries(JSON.parse(b.dataset.set)).every(([k,v])=>S[k]===v)));
+ each('[data-tog]',b=>b.setAttribute('aria-pressed',!!S[b.dataset.tog]));
+ fig.dataset.rt='[모형] '+tell;fig.setAttribute('aria-label',fig.dataset.rt)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-set],[data-tog]');if(!b)return;
+ if(b.dataset.set)Object.assign(S,JSON.parse(b.dataset.set));else S[b.dataset.tog]=S[b.dataset.tog]?0:1;draw()});
+document.addEventListener('input',e=>{if(on(e.target,'.lx-r')){S[e.target.dataset.k]=+e.target.value;draw()}});
+/* 슬라이더에 초점이 있으면 방향키는 값을 바꾼다. 손이나 마우스로 끈 뒤에는 초점을 빼서 방향키가 다시 장을 넘긴다 */
+document.addEventListener('keydown',e=>{if(on(e.target,'.lx-r')&&/^(Arrow|Page|Home|End)/.test(e.key))e.stopPropagation()});
+let held=null;
+document.addEventListener('pointerdown',e=>{held=on(e.target,'.lx-r')?e.target:null});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{if(held){const h=held;held=null;setTimeout(()=>h.blur())}},true));
+
+/* 간이 판서: 단추·링크·슬라이더에서 시작한 누름은 그대로 넘기고, 무대의 빈 곳에서만 그린다. 아래 큰 글자 칸(#read)은 스크롤용이라 그리지 않는다 */
+const UI_SEL='button,a,input,#read,#dock,#script,#hgnote';
+const ink=$('#ink'),g=ink.getContext('2d'),beam=$('#beam'),marks={};let tool='',line=null;g.scale(2,2);
+const blankAt=e=>tool&&e.target instanceof Element&&stage.contains(e.target)&&!e.target.closest(UI_SEL);
+const spot=e=>{const r=stage.getBoundingClientRect(),k=r.width/1280;return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k,k}};
+function redraw(){g.clearRect(0,0,1280,656);g.lineCap=g.lineJoin='round';
+ (marks[slides[cur].id]||[]).forEach(({c,w,p})=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);
+  const z=p[p.length-1];g.lineTo(z.x+.01,z.y);g.stroke()})}
+function wipe(){marks[slides[cur].id]=[];line=null;redraw()}
+const NAME={pen:'펜',mark:'형광펜',laser:'레이저'};
+function pick(t){const was=tool;tool=t===tool?'':t;line=null;beam.hidden=true;root.classList.toggle('inking',!!tool);root.dataset.tool=tool;
+ $('#penbar').hidden=!tool;$('#penbtn').setAttribute('aria-pressed',!!tool);each('[data-pen]',b=>b.setAttribute('aria-pressed',b.dataset.pen===tool));
+ $('#live').textContent=tool?NAME[tool]+' 켬':NAME[was]+' 끔'}
+function shine(e){const {x,y,k}=spot(e);beam.hidden=false;beam.style.transform=`translate(${x}px,${y}px) scale(${Math.max(1,.6/k)})`}
+stage.addEventListener('pointerdown',e=>{if(!blankAt(e)||line||e.button)return;if(tool==='laser')return shine(e);
+ e.preventDefault();stage.setPointerCapture(e.pointerId);const {x,y,k}=spot(e),dark=slides[cur].classList.contains('dark'),big=Math.max(1,.6/k);
+ line={id:e.pointerId,c:tool==='mark'?'rgba(255,208,24,.45)':dark?'#ffe27a':'#d92d1c',w:(tool==='mark'?26:5)*big,p:[{x,y}]};
+ (marks[slides[cur].id]=marks[slides[cur].id]||[]).push(line);redraw()});
+stage.addEventListener('pointermove',e=>{if(tool==='laser')return shine(e);if(line&&line.id===e.pointerId){line.p.push(spot(e));redraw()}});
+['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{if(line&&line.id===e.pointerId)line=null;if(e.pointerType!=='mouse')beam.hidden=true}));
+stage.addEventListener('pointerleave',()=>beam.hidden=true);
+stage.addEventListener('dragstart',e=>{if(tool)e.preventDefault()});
+/* 긋는 손짓과 슬라이더 끌기가 '옆으로 밀어 넘기기'로 읽히지 않게 한다 */
+document.addEventListener('touchstart',e=>{if(on(e.target,'.lx-r')||blankAt(e))e.stopPropagation()},{passive:true});
+$('#penbtn').onclick=()=>pick(tool||'pen');each('[data-pen]',b=>b.onclick=()=>pick(b.dataset.pen));$('#penwipe').onclick=wipe;$('#penoff').onclick=()=>pick(tool);
+
+/* 수업 대본: 장마다 [질문, 비유, 넘어가기] */
+const SAY={
+ cover:["가장 가까운 바다까지 얼마나 머냐고 물으면, 여러분은 몇 킬로미터라고 답하나요, 몇 시간이라고 답하나요?","같은 거리도 걸어가면 멀고 차로 가면 가깝죠. 우리는 몸으로 시간을 먼저 느껴요.","오늘은 우리 국토를 시간으로 다시 재 볼 거예요. 무엇을 배울지 먼저 볼게요."],
+ goal:["두 문장에서 아직 낯선 낱말은 무엇인가요? 하나만 골라 볼까요?","새 안경을 쓰면 같은 풍경도 다르게 보이듯, 오늘은 거리를 보는 안경을 바꿔 써 봐요.","끝날 때 이 두 가지를 짝에게 설명할 수 있으면 성공이에요. 바로 질문 하나 던질게요."],
+ ask:["10킬로미터에 40분, 25킬로미터에 25분이에요. 여러분은 어느 쪽 친구가 더 가깝다고 느끼나요?","게임에서도 지도 위 거리보다 도착하는 데 걸리는 시간이 더 중요하잖아요.","어느 쪽을 골라도 까닭이 있으면 좋아요. 그 까닭에 숫자를 하나씩 붙여 볼게요."],
+ app:["지도 앱이 8분이라고 했는데 실제로는 더 걸린 적이 있나요? 왜 그랬을까요?","요리책에는 20분이라고 적혀 있어도, 재료를 꺼내고 씻다 보면 더 걸리는 것과 같아요.","앱을 열었다면 가장 시간이 많이 든 까닭을 하나 적어 두세요. 이제 친구와의 대화를 볼게요."],
+ meme:["거의 다 왔다는 친구의 말, 여러분은 몇 분쯤으로 받아들이나요?","라면을 기다릴 때 물의 양보다 몇 분 남았는지가 궁금한 것과 똑같아요.","우리가 묻는 건 늘 시간이었죠. 이 생각에 지리 용어를 붙여 볼게요."],
+ dist:["같은 두 곳인데 킬로미터는 그대로고 분만 달라지는 경우를 말해 볼까요?","책의 쪽수는 누구에게나 같지만, 다 읽는 데 걸리는 시간은 사람마다 다르잖아요.","두 낱말을 구분했으면, 시간을 지도 위에 선으로 그리면 어떤 모양이 될지 볼게요."],
+ iso:["30분 안에 갈 수 있는 곳을 이으면 정말 동그라미가 될까요?","풀밭에 물을 부으면 도랑을 따라 길게 번지죠. 빠른 길이 있으면 이 선도 그쪽으로 길어져요.","이 그림은 단순하게 그린 도식이에요. 실제로 빠른 길이 놓이면 어떻게 되는지 볼까요?"],
+ ktx:["고속철도가 생기면 어느 도시가 가장 가까워질까요? 그대로인 곳은 어디일까요?","고속도로 휴게소 옆에 살아도 들어가는 길이 없으면 쓸 수 없는 것과 비슷해요.","역에서 먼 곳은 무엇이 더 필요할지 생각하면서, 실제 열차와 버스 사진을 볼게요."],
+ realphoto:["두 사진 가운데 여러분 동네와 더 닮은 쪽은 어디인가요?","비행기에서 빨리 내려도 짐을 오래 기다리면 집에 늦게 가잖아요. 열차에서 내린 다음 길도 그래요.","왼쪽 열차와 오른쪽 버스를 이어서 타는 사람을 떠올리며, 접근성의 조건을 모아 봐요."],
+ acc:["다섯 가지 조건 가운데 여러분이 가장 자주 불편했던 것은 무엇인가요?","맛집도 가깝다고 다 가기 쉬운 건 아니죠. 비싸거나 줄이 길거나 계단이 많으면 망설여져요.","조건이 여러 개라는 걸 알았으니, 그 가운데 시간과 환승을 직접 바꿔 보며 실험해 봐요."],
+ lab:["열차가 두 배 넘게 빨라지면 전체 시간도 반으로 줄까요? 단추를 누르기 전에 먼저 어림해 보세요.","달리기만 빨라져도 신발 끈 묶는 시간이 그대로면, 기록은 생각보다 덜 줄어들죠.","이건 수업용 모형이에요. 어느 색 막대가 끝까지 안 줄었는지 말해 보고, 실제 출근 시간을 볼게요."],
+ nowdata:["아침마다 71.5분을 간다면, 하루에 길에서 쓰는 시간은 얼마나 될까요?","영화 한 편이 두 시간쯤이죠. 오가는 데 그보다 긴 시간을 쓰는 셈이에요.","거리와 시간을 같이 읽으니 새로운 게 보이죠? 이번에는 길 찾기 앱 이야기를 해 봐요."],
+ navapp:["집을 나서기 전에 길 찾기 앱에서 가장 먼저 보는 숫자는 무엇인가요?","시험 전에 나올 문제를 미리 아는 것처럼, 막히는 길을 미리 알면 시간을 아낄 수 있어요.","그런데 앱을 쓰기 어려운 사람도 있겠죠? 그 생각을 품고 이제 직접 비교도를 그려 봐요."],
+ act:["표만 보고 가장 가까운 곳을 골라 볼까요? 짝과 답이 같은가요?","키 순서와 나이 순서가 다르듯, 순위는 무엇으로 줄을 세우느냐에 따라 달라져요.","종이와 자를 꺼내세요. 5분을 1센티미터로 그린다는 약속만 기억하고 시작할게요."],
+ timer:["지금 단계에서 자로 재야 할 것은 무엇인가요?","모형 비행기를 만들 때 크기를 줄이는 비율을 지켜야 하듯, 여기서도 비율이 중요해요.","한계를 한 줄씩 적었으면 그림을 들고, 다음 장에서 함께 확인해 봐요."],
+ check:["여러분이 그린 길이와 화면의 길이가 같은가요? 다르면 어디에서 달라졌을까요?","두 자를 대고 재는 것처럼, 거리 자와 시간 자는 서로 다른 순서를 보여 줘요.","순위가 바뀐 곳에 동그라미를 쳐 두세요. 이제 오늘 배운 말을 채워 볼게요."],
+ memo:["지도에 쓰는 단위와 우리가 하루를 보낼 때 쓰는 단위는 무엇이 다를까요?","옷을 고를 때 크기만 보지 않듯, 가기 쉬운지도 한 가지만으로는 정할 수 없어요.","짝과 답을 말해 봤으면 함께 열어 볼게요. 그다음 문제로 확인해 봐요."],
+ quiz:["두 마을의 같은 점 하나와 다른 점 하나를 먼저 찾아볼까요?","다른 그림 찾기를 할 때처럼, 같은 숫자에 줄을 긋고 남은 숫자를 살펴보세요.","고른 답의 근거가 자료 안에 있는지 짚어 보고, 답을 확인할게요."],
+ board:["세 줄 가운데 내 말로 바꿔 말할 수 있는 줄은 몇 개인가요?","택배 상자에 이름표를 붙이듯, 오늘 배운 것에 짧은 이름을 붙이는 거예요.","다 옮겨 적었으면 노래를 들으면서 오늘 수업을 떠올려 봐요."],
+ song:["ETA는 무엇의 줄임말일까요? 여러분은 언제 이런 말을 쓰나요?","배달 앱에 뜨는 도착 예정 시간도 바로 이거예요. 거리가 아니라 시간을 알려 주죠.","집에 가서 어른들께 예전에는 서울까지 몇 시간 걸렸는지 여쭤보면 재미있을 거예요."],
+ nextup:["공유 자전거나 호출버스는 누구에게 가장 편할까요? 누구에게는 어려울까요?","놀이공원에 새 놀이기구가 생겨도 키 제한이 있으면 모두가 탈 수는 없잖아요.","다음 시간에는 새 교통수단에서 빠진 사람이 없는지 찾아볼 거예요. 오늘도 고마워요!"]
+};
+const box=$('#script'),sb=$('#scbody');
+function script(){const s=slides[cur];$('#sctitle').textContent=`${cur+1} / ${slides.length} · ${s.getAttribute('aria-label')}`;sb.textContent='';
+ ['질문','비유','넘어가기'].forEach((n,i)=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=n;d.textContent=SAY[s.id][i];sb.append(t,d)})}
+function drawer(o){box.hidden=!o;$('#scbtn').setAttribute('aria-expanded',o);if(o){script();box.scrollTop=0;$('#hgnote').hidden=true;$('#hginfo').setAttribute('aria-expanded',false)}}
+$('#scbtn').onclick=()=>drawer(box.hidden);$('#scx').onclick=()=>drawer(false);$('#hginfo').addEventListener('click',()=>drawer(false));
+
+/* 앞 스크립트의 render·mirror 뒤에 이어 붙인다: 장이 바뀌면 필기·대본을 그 장 것으로 바꾸고 모형은 처음 값으로 돌린다 */
+const render0=render,mirror0=mirror;let shown=-1;
+render=()=>{const moved=shown!==cur;if(moved){S={...LAB.start};draw()}render0();
+ if(moved){shown=cur;line=null;beam.hidden=true;redraw();if(!box.hidden){script();box.scrollTop=0}}};
+/* 세로 화면: 큰 글자 칸의 제목 아래에 같은 단추·슬라이더·숫자를 놓는다 */
+mirror=()=>{const to=$('#read'),top=to.scrollTop,same=to.dataset.at==cur;mirror0();
+ if(slides[cur]!==lab||!root.classList.contains('tall'))return;
+ const parts=[...$$('#lab .lx-l>:not(.lx-m)'),$('#lab .lx-n'),...$$('#lab .lx-m')].map(e=>e.cloneNode(true));
+ parts.forEach(p=>p.querySelectorAll('button,input').forEach(e=>e.tabIndex=-1));to.querySelector('strong').after(...parts);draw();to.scrollTop=same?top:0};
+/* 한글 입력 상태에서도 되도록 글자가 아니라 자판 자리(e.code)로 읽는다. Esc는 대본 → 설명 → 판서 순서로 하나씩 닫는다 */
+const KEY={KeyP:()=>pick('pen'),KeyH:()=>pick('mark'),KeyL:()=>pick('laser'),KeyE:wipe,KeyN:()=>drawer(box.hidden)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key==='Escape'){if(!box.hidden)drawer(false);else if($('#hgnote').hidden&&tool)pick(tool);return}
+ const f=KEY[e.code||'Key'+e.key.toUpperCase()];if(f){f();e.preventDefault()}},true);
+pick('');$('#live').textContent='';render();
+})();
 </script>
 </body>
 </html>
