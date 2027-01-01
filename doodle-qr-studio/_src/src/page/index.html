@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR 스튜디오 — 손으로 그린 QR 코드 만들기</title>
+<meta name="description" content="링크를 넣으면 손그림이나 아이콘 격자로 그린 QR 코드를 만들어 줍니다. 스캔되는지 스스로 확인하고, 그림(PNG)·벡터(SVG)·그려지는 영상(MP4)으로 저장하며, 인쇄용 한글 캡션도 얹을 수 있습니다. 링크와 문구는 브라우저 밖으로 나가지 않습니다.">
+<meta name="theme-color" content="#ffd22e">
+<link rel="canonical" href="https://happygeo21.github.io/school-web-projects26/doodle-qr-studio/">
+<meta property="og:url" content="https://happygeo21.github.io/school-web-projects26/doodle-qr-studio/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QR 스튜디오">
+<meta property="og:title" content="QR 스튜디오 — 손으로 그린 QR 코드">
+<meta property="og:description" content="링크를 넣으면 손그림·아이콘 격자 QR을 만들어 드립니다. 한글 캡션을 얹어 인쇄할 수 있어요.">
+<meta name="twitter:card" content="summary">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{{icon.svg}}">
+<link rel="icon" type="image/png" sizes="180x180" href="data:image/png;base64,{{icon.png}}">
+<link rel="apple-touch-icon" href="data:image/png;base64,{{icon.png}}">
+<style>{{style}}
+</style>
+</head>
+<body>
+<main>
+  <div class="controls">
+    <header class="head">
+      <div class="brand">
+        <h1 id="title">QR 스튜디오</h1>
+        <p class="tagline">손으로 그린 QR · 아이콘 격자 QR</p>
+      </div>
+      <div class="status" id="status" role="status">
+        <svg class="icon" viewBox="0 0 34 34" aria-hidden="true"><path id="mark" stroke-width="5"/></svg>
+        <span class="status-text"><span id="headline"></span><span id="detail"></span></span>
+      </div>
+    </header>
+
+    <p class="privacy-badge" id="privacyBadge"><span>🔒 링크와 문구는 브라우저 안에서만 처리해요.</span> <span>외부 서버 전송 0건</span></p>
+
+    <section class="fields" aria-label="QR에 담을 내용">
+      <div class="field">
+        <label for="link">링크</label>
+        <div class="box">
+          <input id="link" type="text" inputmode="url" enterkeyhint="done" value="https://happygeo21.github.io/school-web-projects26/" placeholder="링크를 붙여넣으세요" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="oopsText">
+          <button class="clear" type="button" data-clears="link" aria-label="링크 지우기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.500q8 7 16 15.500M20 4q-9 7-16 16"/></svg></button>
+          <svg class="rule" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path class="good" d="M0 3.500C22 2 40 4.200 62 3S90 2.500 100 3.400"/><path class="bad" d="M0 3q2-5 4 0t4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0"/></svg>
+        </div>
+      </div>
+      <div class="field">
+        <label for="message">손글씨 문구 <small>선택</small></label>
+        <div class="box">
+          <input id="message" type="text" maxlength="44" enterkeyhint="done" autocomplete="off" placeholder="hi! scan me" aria-describedby="messageNote">
+          <button class="clear" type="button" data-clears="message" aria-label="손글씨 문구 지우기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.500q8 7 16 15.500M20 4q-9 7-16 16"/></svg></button>
+          <svg class="rule" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path class="good" d="M0 2.800C18 4 44 2.200 58 3.200S86 3.800 100 2.600"/></svg>
+        </div>
+        <p id="messageNote" role="status">손글씨는 영문·숫자만 돼요. 한글은 ‘한글 캡션’에 적어 주세요.</p>
+      </div>
+    </section>
+
+    <section class="presets" aria-label="빠른 예시">
+      <span class="label">빠른 예시</span>
+      <div class="chips" id="presets">
+        <button type="button" class="chip" data-link="https://happygeo21.github.io/school-web-projects26/" data-caption="행복해지리 학교 허브">학교 허브</button>
+        <button type="button" class="chip" data-link="https://happygeo21.github.io/school-web-projects26/homeroom-ot-2027/" data-caption="2027 담임 OT">담임 OT</button>
+        <button type="button" class="chip" data-link="https://happygeo21.github.io/school-web-projects26/class-finale-2026-v2/" data-caption="우리 반 추억 도감">추억 도감</button>
+        <button type="button" class="chip" data-link="https://happygeo21.github.io/school-web-projects26/birthday-bookmark-studio/" data-caption="너의 날, 생일 책갈피">생일 책갈피</button>
+      </div>
+    </section>
+
+    <fieldset class="pens looks" aria-label="모양">
+      <span class="label">모양</span>
+      <div class="choices" id="looks"></div>
+    </fieldset>
+
+    <div class="dock">
+      <button class="side" id="back" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4Q5 7 2.800 9.200 5.500 11 8.500 14M3.500 9.200Q12 8.200 16.500 9.800C22 12 21.500 19.500 14.500 20.200"/></svg><span id="backName">이전</span></button>
+      <button id="shuffle" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.500C10 6 12.500 17.500 21 17.300M18 13.800q1.500 2 3.500 3.500-2 1.200-3.700 3.400M2 17.500C5.500 17.600 7.500 15.600 9.300 13.300M13 9.200C15 7 17.500 6.300 21 6.500M18.200 3q1.400 2 3.300 3.500-2 1.300-3.600 3.300"/></svg><span id="shuffleName">다시 그리기</span></button>
+      <button class="side" id="replay" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path id="replayIcon"/></svg><span id="replayName">다시 보기</span></button>
+    </div>
+
+    <fieldset class="pens" id="pens" aria-label="잉크 색">
+      <span class="label">잉크</span>
+      <div class="inks" id="inks"></div>
+    </fieldset>
+
+    <section class="saves" aria-label="저장">
+      <span class="label">저장</span>
+      <div class="files">
+        <button class="file" id="png" type="button" disabled>PNG<small>그림 파일</small></button>
+        <button class="file" id="svg" type="button" disabled>SVG<small>벡터 파일</small></button>
+        <button class="file" id="video" type="button" disabled aria-describedby="saveNote"><span id="videoName">MP4</span><small id="videoSub">그려지는 영상</small></button>
+      </div>
+    </section>
+
+    <section class="caption-box" aria-label="한글 캡션">
+      <label class="check" for="captionOn"><input id="captionOn" type="checkbox"><span>한글 캡션 넣기 <small>PNG 저장에만</small></span></label>
+      <div class="box">
+        <input id="captionText" type="text" maxlength="40" placeholder="예: 우리 반 추억 도감" autocomplete="off" enterkeyhint="done" aria-label="한글 캡션 문구">
+        <svg class="rule" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path class="good" d="M0 3C20 4.200 40 2 60 3.200S88 3.600 100 2.800"/></svg>
+      </div>
+      <p class="hint">QR 아래 흰 종이에 한글 제목·안내를 얹어요. QR과 여백은 그대로.</p>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-row">
+        <button class="file share" id="share" type="button" disabled aria-describedby="saveNote"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.200 15.500Q11.700 9 12 2.800M7.300 7.200Q10 5.300 12 2.700 13.900 5.200 16.900 7M7.500 11.200Q5.500 11 4.300 11.400 3.900 16 4.400 21.200 12 20.700 19.700 21.100 20.200 16 19.600 11.200 18 11 16.500 11.200"/></svg><span>공유</span></button>
+        <p class="privacy">브라우저 안에서만 · 외부 서버 전송 0건</p>
+      </div>
+      <p id="saveNote" role="status"></p>
+      <p class="credit">원본 <a href="https://github.com/iarmankhan/doodle-qr" target="_blank" rel="noopener">doodle-qr</a> © 2026 Arman Khan (<a href="LICENSE-UPSTREAM.txt" target="_blank" rel="noopener">MIT</a>, <a href="https://x.com/codingwitharman" target="_blank" rel="noopener">@codingwitharman</a>) · 아이디어 QArt Codes(Russ Cox) · 스캔 확인 jsQR (Apache-2.0) · 영상 mp4-muxer (MIT) · 글꼴 Andika (OFL-1.1)</p>
+    </footer>
+  </div>
+
+  <div class="stage">
+    <div class="sheet" id="sheet" data-past="0">
+      <div class="under"></div><div class="under"></div>
+      <div class="page" id="art" role="img" aria-label="아직 만든 QR이 없어요"></div>
+      <div class="sketch" id="sketch" aria-hidden="true"></div>
+      <div class="oops" id="oops" role="alert" hidden><p id="oopsText"></p></div>
+    </div>
+
+    <div class="caption-preview" id="captionPreview" hidden>
+      <span class="preview-tag">저장될 모습 · QR 아래 한글 캡션</span>
+      <div class="caption-paper"><span id="captionPreviewText"></span></div>
+    </div>
+
+    <section class="notice" aria-label="인쇄 전 꼭 확인해 주세요">
+      <h2>인쇄 전 꼭 확인해 주세요</h2>
+      <ul>
+        <li>인쇄하기 전에 <b>실제 스마트폰 카메라로 꼭 한 번 스캔</b>해 보세요.</li>
+        <li>일반 QR보다 <b>조금 크게</b> 인쇄하고, <b>흰 여백(여백 두기)</b>을 꼭 지켜 주세요.</li>
+        <li>어둡거나 무늬 있는 종이·배경 위에는 놓지 마세요.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>{{jsQR}}</script>
+<script>{{mp4-muxer}}</script>
+<script id="engine">{{engine}}</script>
+<script>{{page}}</script>
+</body>
+</html>
