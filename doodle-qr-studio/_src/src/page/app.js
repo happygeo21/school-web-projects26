@@ -42,7 +42,7 @@ const state = { look: 'doodle', ink: INKS['검정'], shown: null, past: [], next
 /** "example.com/x" is meant as a link, so give it a scheme phones will open. */
 function linkText() {
   const raw = $('link').value.trim();
-  return /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\\d+)?([/?#].*)?$/i.test(raw) ? `https://${raw}` : raw;
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#].*)?$/i.test(raw) ? `https://${raw}` : raw;
 }
 const hostOf = (text) => {
   try {
@@ -150,7 +150,7 @@ const NAMES = {
   bicycle: '자전거',
   whale: '고래',
   bus: '버스',
-  dachshund: '강아지',
+  dachshund: '닥스훈트',
   boat: '배',
   lighthouse: '등대',
   rocket: '로켓',
@@ -168,6 +168,46 @@ const NAMES = {
   bag: '가방',
   alarm: '알람시계',
   washer: '세탁기',
+  dog: '강아지',
+  bunny: '토끼',
+  bear: '곰',
+  pig: '돼지',
+  frog: '개구리',
+  duck: '오리',
+  bird: '새',
+  owl: '부엉이',
+  penguin: '펭귄',
+  turtle: '거북이',
+  ladybug: '무당벌레',
+  bee: '벌',
+  butterfly: '나비',
+  jelly: '해파리',
+  hedgehog: '고슴도치',
+  sheep: '양',
+  tulip: '튤립',
+  tree: '나무',
+  pine: '소나무',
+  strawberry: '딸기',
+  carrot: '당근',
+  pizza: '피자',
+  popsicle: '아이스바',
+  cookie: '쿠키',
+  cake: '케이크',
+  boba: '버블티',
+  cloud: '구름',
+  rainbow: '무지개',
+  snowman: '눈사람',
+  ufo: '비행접시',
+  airballoon: '열기구',
+  kite: '연',
+  letter: '편지봉투',
+  glasses: '안경',
+  smiley: '웃는 얼굴',
+  car: '자동차',
+  sock: '양말',
+  egg: '달걀',
+  avocado: '아보카도',
+  paw: '발바닥',
 };
 const SAVES = ['png', 'svg', 'video'];
 let savable = false; // true while the code on show may be saved

@@ -21,7 +21,7 @@ function require(file) {
   return loaded[name];
 }`;
 
-const scriptsIn = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((file) => file.endsWith('.js'));
+const scriptsIn = (dir) => fs.readdirSync(path.join(ROOT, dir)).filter((file) => file.endsWith('.js')).sort();
 const bundle = (dir) =>
   scriptsIn(dir)
     .map((file) => `modules['${file}'] = function (module) {\n${read(`${dir}/${file}`, 'utf8')}};`)
