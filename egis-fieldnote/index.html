@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="e-GIS 3분 손바닥 가이드 — 스마트폰으로 바로 여는 필드노트형 5단계 따라 하기. KOSIS 내려받기부터 변환 도구, e-GIS 테이블 결합·단계구분도·PNG 저장까지.">
+<link rel="icon" href="data:,">
+<title>e-GIS 3분 손바닥 가이드 · 필드노트</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --paper:#F4EFE2;
+  --paper-dot:#D8CFBA;
+  --card:#FFFDF8;
+  --ink:#1C2733;
+  --muted:#4F5E6C;
+  --line:#D6CCB6;
+  --line-strong:#B9AC92;
+  --do:#8A3D00;
+  --do-bg:#FFE7C2;
+  --do-line:#C96A12;
+  --ex:#0B4F8A;
+  --ex-bg:#DCEFFF;
+  --ex-line:#1F6FB2;
+  --go:#175B3F;
+  --go-ink:#FFFFFF;
+  --ok-bg:#1F6B4A;
+  --ok-ink:#FFFFFF;
+  --wait-bg:#EFE6D2;
+  --wait-ink:#5B4A2A;
+  --focus:#0B4F8A;
+  --tab-bg:#FFFDF8;
+  --tab-act:#175B3F;
+  --shadow:0 6px 18px rgba(60,45,15,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#11161C;
+    --paper-dot:#232C36;
+    --card:#1A222B;
+    --ink:#F3EFE4;
+    --muted:#BCC7D1;
+    --line:#374452;
+    --line-strong:#516173;
+    --do:#FFD28C;
+    --do-bg:#452A05;
+    --do-line:#D98A2B;
+    --ex:#B4DDFF;
+    --ex-bg:#0E3557;
+    --ex-line:#4C9FE0;
+    --go:#3AA174;
+    --go-ink:#04150D;
+    --ok-bg:#8FD9B4;
+    --ok-ink:#082016;
+    --wait-bg:#3A3222;
+    --wait-ink:#F5DDA8;
+    --focus:#8FCBFF;
+    --tab-bg:#1A222B;
+    --tab-act:#8FE0B5;
+    --shadow:0 8px 22px rgba(0,0,0,.45);
+  }
+}
+[hidden]{display:none !important}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  background-color:var(--paper);
+  background-image:radial-gradient(var(--paper-dot) 1px, transparent 1.3px);
+  background-size:18px 18px;
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));
+}
+body.zoomed{overflow:hidden}
+button{font:inherit;color:inherit}
+a{color:var(--ex)}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 14px}
+
+/* ── top ── */
+.top{padding-top:14px;padding-bottom:6px}
+.kicker{margin:0;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted)}
+.top h1{margin:2px 0 4px;font-size:22px;line-height:1.25;letter-spacing:-.02em}
+.sub{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:4px 9px 4px 8px;border-radius:999px;border:1.5px solid;line-height:1.25}
+.chip .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.chip.do{background:var(--do-bg);color:var(--do);border-color:var(--do-line)}
+.chip.do .dot{background:var(--do-line)}
+.chip.ex{background:var(--ex-bg);color:var(--ex);border-color:var(--ex-line)}
+.chip.ex .dot{background:var(--ex-line)}
+
+/* ── cards ── */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:15px 15px 14px;margin:12px 0;box-shadow:var(--shadow)}
+.step{scroll-margin-top:8px}
+.step-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.step-no{display:inline-block;background:var(--ink);color:var(--card);font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:6px}
+.badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;line-height:1.3}
+.badge[data-state="ok"]{background:var(--ok-bg);color:var(--ok-ink)}
+.badge[data-state="wait"]{background:var(--wait-bg);color:var(--wait-ink)}
+.task{margin:0 0 6px;font-size:19.5px;line-height:1.32;letter-spacing:-.01em}
+.lead{margin:0 0 10px;font-size:14px;line-height:1.55;color:var(--muted)}
+
+/* ── rail ── */
+.rail{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 2px}
+.rail-info{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.3}
+.rail-info b{color:var(--ink);font-size:13.5px}
+.dots{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.dots button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--card);color:var(--ink);font-weight:800;font-size:13px;cursor:pointer;display:grid;place-items:center;padding:0}
+.dots button[data-done="1"]{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent}
+.dots button[aria-current="step"]{outline:3px solid var(--focus);outline-offset:1px}
+.dots button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* ── points ── */
+.points{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.points li{font-size:14.2px;line-height:1.58}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:6px;margin-right:4px;vertical-align:1px;line-height:1.45;white-space:nowrap}
+.tag.do{background:var(--do-bg);color:var(--do);border:1px solid var(--do-line)}
+.tag.ex{background:var(--ex-bg);color:var(--ex);border:1px solid var(--ex-line)}
+.exval{background:var(--ex-bg);color:var(--ex);border-bottom:1.5px dashed var(--ex-line);padding:1px 5px;border-radius:6px;font-weight:700;font-size:.93em;line-height:1.4}
+.warn{margin:10px 0 0;font-size:13px;line-height:1.5;padding:8px 10px;border-radius:10px;background:var(--wait-bg);color:var(--wait-ink);font-weight:600}
+.warn b{font-weight:800}
+
+/* ── sample figure ── */
+.samplewrap{margin:12px 0 2px}
+.sample{display:block;width:100%;position:relative;padding:0;border:1.5px solid var(--line-strong);border-radius:14px;overflow:hidden;background:#FFFDF7;cursor:zoom-in;text-align:left;line-height:0}
+.sample:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sample .art{display:block;width:100%;height:auto}
+.sample .sample-bar{display:block;padding:5px 10px;font-size:11.5px;font-weight:800;line-height:1.35;text-align:right;color:var(--ex);background:var(--ex-bg);border-top:1.5px solid var(--ex-line)}
+.samplewrap figcaption{margin-top:5px;font-size:11.5px;color:var(--muted);line-height:1.4}
+
+/* ── checks ── */
+.checks{display:grid;gap:7px;margin-top:11px}
+.check{display:flex;align-items:flex-start;gap:9px;font-size:13.8px;line-height:1.45;padding:8px 10px;border:1.5px dashed var(--do-line);background:var(--do-bg);border-radius:12px;cursor:pointer}
+.check input{width:20px;height:20px;margin:0;flex:0 0 auto;accent-color:var(--go)}
+.check span{flex:1 1 auto}
+.check:has(input:checked){border-style:solid;border-color:var(--ok-bg)}
+.check input:checked + span{font-weight:700}
+
+/* ── buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:9px 14px;border-radius:13px;font-weight:800;font-size:14.5px;line-height:1.25;text-decoration:none;border:1.5px solid transparent;cursor:pointer;text-align:center}
+.btn.primary{background:var(--go);color:var(--go-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn.link{background:var(--ex-bg);color:var(--ex);border-color:var(--ex-line)}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.step-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:stretch}
+.step-actions .primary{flex:1 1 160px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.links .btn{min-height:42px;font-size:13.5px;padding:8px 12px}
+
+/* ── panels ── */
+.sec-head{margin:10px 0 2px}
+.sec-head h2{margin:0 0 4px;font-size:20px;line-height:1.3}
+.sec-head p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.sample-card h2{margin:0 0 4px;font-size:17px;line-height:1.35;letter-spacing:-.01em}
+.sample-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.5}
+
+/* ── fix accordion ── */
+.fix{padding:0;overflow:hidden}
+.fix-btn{display:flex;align-items:center;gap:9px;width:100%;min-height:56px;padding:12px 13px;background:transparent;border:0;text-align:left;cursor:pointer}
+.fix-btn:focus-visible{outline:3px solid var(--focus);outline-offset:-3px;border-radius:16px}
+.fix-num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--do-bg);color:var(--do);border:1.5px solid var(--do-line);display:grid;place-items:center;font-weight:800;font-size:12.5px}
+.fix-title{flex:1 1 auto;font-size:14.5px;font-weight:800;line-height:1.4}
+.chev{flex:0 0 auto;width:18px;height:18px;position:relative}
+.chev::before{content:"";position:absolute;left:3px;top:5px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.fix-btn[aria-expanded="true"] .chev::before{transform:rotate(-135deg);top:9px}
+.fix-body{padding:0 13px 13px}
+.fix-body .line{margin:0 0 7px;font-size:13.8px;line-height:1.58}
+.fix-body .k{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:5px;margin-right:5px;background:var(--wait-bg);color:var(--wait-ink);vertical-align:1px}
+.fix-body .line.sol .k{background:var(--ex-bg);color:var(--ex)}
+.fix-body .check{margin-top:4px}
+.hint h3{margin:0 0 6px;font-size:16px}
+.hint p{margin:0 0 6px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.hint .more{margin:6px 0 0;font-size:13.5px;font-weight:700}
+
+/* ── tab bar ── */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;pointer-events:none}
+.tabbar-in{pointer-events:auto;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(3,1fr);background:var(--tab-bg);border:1.5px solid var(--line-strong);border-bottom:0;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 18px rgba(20,20,20,.10)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:6px 4px;border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;cursor:pointer;line-height:1.25}
+.tab .ico{width:24px;height:24px;display:block}
+.tab[aria-selected="true"]{color:var(--tab-act)}
+.tab[aria-selected="true"] .ico{transform:translateY(-1px)}
+.tab[aria-selected="true"]::after{content:"";display:block;width:26px;height:3px;border-radius:3px;background:var(--tab-act);margin-top:2px}
+.tab:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+
+/* ── footer ── */
+.foot{padding:6px 0 8px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+.foot p{margin:0 0 5px}
+
+/* ── zoom modal ── */
+.modal{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#0B1118}
+.modal-bar{width:100%;max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+.modal-title{flex:1 1 auto;min-width:0;margin:0;font-size:13.5px;font-weight:700;color:#FFFFFF;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-btn{flex:0 0 auto;min-height:42px;padding:6px 11px;border-radius:11px;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.14);color:#FFFFFF;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.modal-btn:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}
+.modal-stage{flex:1 1 auto;overflow:auto;padding:2px 10px 12px;display:flex;align-items:flex-start;justify-content:flex-start;-webkit-overflow-scrolling:touch}
+.zoom-paper{flex:0 0 auto;margin:0 auto;background:#FFFDF7;border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.zoom-paper svg{display:block;width:620px;max-width:none;height:auto}
+.modal[data-view="fit"] .zoom-paper{width:100%;max-width:860px}
+.modal[data-view="fit"] .zoom-paper svg{width:100%}
+.modal-hint{margin:0;padding:6px 12px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11.5px;color:rgba(255,255,255,.82);line-height:1.4}
+@media (min-width:820px){
+  .modal-stage{justify-content:center}
+  .zoom-paper svg{width:840px}
+  .modal[data-view="zoom"] .modal-stage{justify-content:flex-start}
+  .modal[data-view="zoom"] .zoom-paper{margin:0}
+  .modal[data-view="zoom"] .zoom-paper svg{width:1360px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+
+<!-- 견본 그림 모음(한 번만 정의하고 <use>로 불러 씀) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+<symbol id="art-0" viewBox="0 0 340 196">
+  <g font-family="system-ui, -apple-system, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="340" height="196" fill="#FFFDF7"/>
+  <rect x="12" y="10" width="316" height="82" rx="10" fill="#FFFFFF"/>
+  <path d="M12 30v-10a10 10 0 0 1 10-10h296a10 10 0 0 1 10 10v10z" fill="#17543C"/>
+  <rect x="12" y="10" width="316" height="82" rx="10" fill="none" stroke="#B9AC92" stroke-width="1.5"/>
+  <circle cx="26" cy="20" r="3.5" fill="#FFD28C"/>
+  <text x="35" y="24" font-size="10.5" font-weight="700" fill="#FFFFFF">e-GIS</text>
+  <rect x="86" y="14" width="164" height="12" rx="6" fill="#0F3B2A"/>
+  <text x="93" y="23" font-size="9.3" fill="#DCEFE3">www.e-gis.kr</text>
+  <circle cx="306" cy="20" r="10" fill="#B85A00"/>
+  <text x="306" y="24" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <rect x="20" y="36" width="300" height="48" rx="6" fill="#D7E9F2"/>
+  <path d="M48 79l6-15 11-12 10 3 3 11 8 8-5 8-12 2-12-3z" fill="#F3F1E4" stroke="#9FB3BE" stroke-width="1.2"/>
+  <text x="114" y="65" font-size="11.5" font-weight="700" fill="#1F2B37">대한민국 지도가 보이면 성공!</text>
+  <rect x="12" y="104" width="316" height="82" rx="10" fill="#FFFFFF"/>
+  <path d="M12 124v-10a10 10 0 0 1 10-10h296a10 10 0 0 1 10 10v10z" fill="#123B5C"/>
+  <rect x="12" y="104" width="316" height="82" rx="10" fill="none" stroke="#B9AC92" stroke-width="1.5"/>
+  <circle cx="26" cy="114" r="3.5" fill="#FFD28C"/>
+  <text x="35" y="118" font-size="10.5" font-weight="700" fill="#FFFFFF">KOSIS</text>
+  <rect x="88" y="108" width="128" height="12" rx="6" fill="#0B2A44"/>
+  <text x="95" y="117" font-size="9.3" fill="#D6E6F5">kosis.kr</text>
+  <circle cx="306" cy="114" r="10" fill="#B85A00"/>
+  <text x="306" y="118" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <rect x="20" y="140" width="226" height="28" rx="14" fill="#FFFFFF" stroke="#1F6FB2" stroke-width="1.6"/>
+  <text x="34" y="159" font-size="11.5" font-weight="700" fill="#0B4F8A">고령인구비율</text>
+  <circle cx="227" cy="152" r="5" fill="none" stroke="#1F6FB2" stroke-width="1.8"/>
+  <path d="M231 156l5 6" stroke="#1F6FB2" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="256" y="140" width="60" height="28" rx="9" fill="#1F6FB2"/>
+  <text x="286" y="158.5" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">검색</text>
+  </g>
+</symbol>
+
+<symbol id="art-1" viewBox="0 0 340 260">
+  <g font-family="system-ui, -apple-system, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="340" height="260" fill="#FFFDF7"/>
+  <text x="14" y="24" font-size="12" font-weight="700" fill="#1F2B37">KOSIS · 고령인구비율(시도/시/군/구)</text>
+  <text x="326" y="24" font-size="10" fill="#4F5E6C" text-anchor="end">조회설정</text>
+  <line x1="14" y1="32" x2="326" y2="32" stroke="#D6CCB6" stroke-width="1.2"/>
+  <rect x="12" y="40" width="316" height="206" rx="12" fill="#FFFFFF" stroke="#CFC6B2" stroke-width="1.5"/>
+  <rect x="22" y="50" width="48" height="24" rx="7" fill="#FDEBCB" stroke="#E07A12" stroke-width="2"/>
+  <text x="46" y="66.5" font-size="11.5" font-weight="700" fill="#8A3D00" text-anchor="middle">시점</text>
+  <rect x="80" y="50" width="44" height="24" rx="7" fill="#ECE7DA" stroke="#CFC6B2"/>
+  <text x="102" y="66.5" font-size="11" font-weight="700" fill="#4F5E6C" text-anchor="middle">월</text>
+  <rect x="128" y="50" width="44" height="24" rx="7" fill="#0F5C99"/>
+  <text x="150" y="66.5" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">년</text>
+  <text x="22" y="94" font-size="10.4" fill="#4F5E6C">월 탭 · 선택된 달은 전부 해제</text>
+  <rect x="22" y="102" width="76" height="22" rx="6" fill="#ECE7DA" stroke="#CFC6B2"/>
+  <text x="60" y="117" font-size="9.8" fill="#4F5E6C" text-anchor="middle">2026.07</text>
+  <line x1="30" y1="113" x2="90" y2="113" stroke="#9B3B13" stroke-width="1.5"/>
+  <rect x="104" y="102" width="76" height="22" rx="6" fill="#ECE7DA" stroke="#CFC6B2"/>
+  <text x="142" y="117" font-size="9.8" fill="#4F5E6C" text-anchor="middle">2026.08</text>
+  <line x1="112" y1="113" x2="172" y2="113" stroke="#9B3B13" stroke-width="1.5"/>
+  <rect x="186" y="102" width="76" height="22" rx="6" fill="#ECE7DA" stroke="#CFC6B2"/>
+  <text x="224" y="117" font-size="9.8" fill="#4F5E6C" text-anchor="middle">2026.09</text>
+  <line x1="194" y1="113" x2="254" y2="113" stroke="#9B3B13" stroke-width="1.5"/>
+  <text x="22" y="148" font-size="10.4" fill="#4F5E6C">년 탭 · 2024년 하나만 선택</text>
+  <rect x="22" y="156" width="56" height="24" rx="6" fill="#ECE7DA" stroke="#CFC6B2"/>
+  <text x="50" y="172" font-size="10" fill="#4F5E6C" text-anchor="middle">2023</text>
+  <rect x="84" y="156" width="84" height="24" rx="6" fill="#0F5C99"/>
+  <text x="118" y="172" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">2024년</text>
+  <path d="M140 166l4 5 8-9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="174" y="156" width="56" height="24" rx="6" fill="#ECE7DA" stroke="#CFC6B2"/>
+  <text x="202" y="172" font-size="10" fill="#4F5E6C" text-anchor="middle">2025</text>
+  <rect x="242" y="150" width="78" height="36" rx="12" fill="none" stroke="#E07A12" stroke-width="2"/>
+  <rect x="247" y="155" width="68" height="26" rx="8" fill="#17543C"/>
+  <text x="281" y="172.5" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">적용</text>
+  <line x1="22" y1="198" x2="314" y2="198" stroke="#D6CCB6" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <text x="22" y="221" font-size="11" fill="#4F5E6C">표의 시점 →</text>
+  <text x="90" y="221" font-size="12" font-weight="700" fill="#1F6B4A">2024년</text>
+  <path d="M136 213l4 5 8-9" fill="none" stroke="#1F6B4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="208" y="194" width="108" height="42" rx="13" fill="none" stroke="#E07A12" stroke-width="2"/>
+  <rect x="213" y="199" width="98" height="32" rx="8" fill="#123B5C"/>
+  <text x="262" y="219.5" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">엑셀(xlsx) ↓</text>
+  <text x="22" y="240" font-size="9.4" fill="#8A3D00">⚠ 월별이 섞이면 변환기에 '월별 값' 안내가 떠요</text>
+  </g>
+</symbol>
+
+<symbol id="art-2" viewBox="0 0 340 268">
+  <g font-family="system-ui, -apple-system, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="340" height="268" fill="#FFFDF7"/>
+  <text x="14" y="22" font-size="12" font-weight="700" fill="#1F2B37">KOSIS → e-GIS 변환 도구</text>
+  <text x="326" y="22" font-size="10" fill="#4F5E6C" text-anchor="end">간편 모드</text>
+  <line x1="46" y1="44" x2="294" y2="44" stroke="#CFC6B2" stroke-width="2"/>
+  <circle cx="36" cy="44" r="10" fill="#ECE7DA" stroke="#9FB3BE" stroke-width="1.3"/>
+  <text x="36" y="48" font-size="10.5" font-weight="700" fill="#4F5E6C" text-anchor="middle">1</text>
+  <circle cx="120" cy="44" r="10" fill="#0F5C99"/>
+  <text x="120" y="48" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <circle cx="204" cy="44" r="10" fill="#ECE7DA" stroke="#9FB3BE" stroke-width="1.3"/>
+  <text x="204" y="48" font-size="10.5" font-weight="700" fill="#4F5E6C" text-anchor="middle">3</text>
+  <circle cx="288" cy="44" r="10" fill="#ECE7DA" stroke="#9FB3BE" stroke-width="1.3"/>
+  <text x="288" y="48" font-size="10.5" font-weight="700" fill="#4F5E6C" text-anchor="middle">4</text>
+  <text x="36" y="68" font-size="9.4" fill="#4F5E6C" text-anchor="middle">지역 선택</text>
+  <text x="120" y="68" font-size="9.4" font-weight="700" fill="#0F5C99" text-anchor="middle">자료 입력</text>
+  <text x="204" y="68" font-size="9.4" fill="#4F5E6C" text-anchor="middle">변환·확인</text>
+  <text x="288" y="68" font-size="9.4" fill="#4F5E6C" text-anchor="middle">지도 제작</text>
+  <rect x="14" y="80" width="196" height="48" rx="10" fill="#F4F8FC" stroke="#1F6FB2" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="24" y="91" width="18" height="26" rx="3" fill="#DCEBFA" stroke="#1F6FB2" stroke-width="1.2"/>
+  <line x1="28" y1="99" x2="38" y2="99" stroke="#1F6FB2" stroke-width="1.2"/>
+  <line x1="28" y1="104" x2="38" y2="104" stroke="#1F6FB2" stroke-width="1.2"/>
+  <text x="50" y="101" font-size="10.6" font-weight="700" fill="#0B4F8A">2024_고령인구비율.xlsx</text>
+  <text x="50" y="117" font-size="9.6" fill="#4F5E6C">엑셀·CSV를 여기에 넣어요</text>
+  <rect x="216" y="80" width="112" height="48" rx="10" fill="#DDF0E4" stroke="#1F6B4A" stroke-width="1.5"/>
+  <text x="224" y="98" font-size="9.4" fill="#1F6B4A">원본 표와 지역 단위</text>
+  <text x="224" y="116" font-size="10.8" font-weight="700" fill="#1F6B4A">확인했어요</text>
+  <path d="M294 106l4 5 8-9" fill="none" stroke="#1F6B4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="14" y="138" width="312" height="62" rx="8" fill="#FFFFFF" stroke="#CFC6B2" stroke-width="1.5"/>
+  <path d="M14 146a8 8 0 0 1 8-8h296a8 8 0 0 1 8 8v16H14z" fill="#EEF3F8"/>
+  <text x="26" y="157" font-size="10" font-weight="700" fill="#1F2B37">지역명</text>
+  <text x="150" y="157" font-size="10" font-weight="700" fill="#1F2B37">2024 고령인구비율(%)</text>
+  <line x1="14" y1="162" x2="326" y2="162" stroke="#D6CCB6"/>
+  <text x="26" y="179" font-size="10.5" fill="#1F2B37">화순군</text>
+  <text x="150" y="179" font-size="10.5" fill="#1F2B37">30.9</text>
+  <line x1="14" y1="187" x2="326" y2="187" stroke="#E6E0D0"/>
+  <text x="26" y="197" font-size="10.5" fill="#4F5E6C">…</text>
+  <rect x="14" y="206" width="152" height="40" rx="12" fill="none" stroke="#E07A12" stroke-width="2"/>
+  <rect x="18" y="210" width="144" height="32" rx="8" fill="#123B5C"/>
+  <text x="90" y="230" font-size="11.2" font-weight="700" fill="#FFFFFF" text-anchor="middle">지도용 CSV 받기 ↓</text>
+  <rect x="176" y="210" width="112" height="32" rx="8" fill="#FFFFFF" stroke="#CFC6B2" stroke-width="1.5"/>
+  <text x="232" y="230" font-size="10" fill="#4F5E6C" text-anchor="middle">검증 보고서 받기</text>
+  <text x="14" y="260" font-size="9.6" fill="#4F5E6C">결과 CSV의 지역 코드 열 이름 → code</text>
+  </g>
+</symbol>
+
+<symbol id="art-3" viewBox="0 0 340 262">
+  <g font-family="system-ui, -apple-system, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="340" height="262" fill="#FFFDF7"/>
+  <rect x="8" y="8" width="324" height="246" rx="12" fill="#FFFFFF" stroke="#B9AC92" stroke-width="1.5"/>
+  <path d="M8 24v-4a12 12 0 0 1 12-12h300a12 12 0 0 1 12 12v4z" fill="#123B5C"/>
+  <text x="17" y="21" font-size="9" fill="#FFFFFF">프로젝트</text>
+  <text x="60" y="21" font-size="9" fill="#FFFFFF">편집</text>
+  <text x="86" y="21" font-size="9" fill="#FFFFFF">보기</text>
+  <rect x="109" y="11" width="44" height="18" rx="5" fill="#FDEBCB" stroke="#E07A12" stroke-width="1.5"/>
+  <text x="131" y="23.5" font-size="9" font-weight="700" fill="#8A3D00" text-anchor="middle">레이어</text>
+  <text x="160" y="21" font-size="9" fill="#FFFFFF">측정</text>
+  <text x="186" y="21" font-size="9" fill="#FFFFFF">주제도</text>
+  <text x="223" y="21" font-size="9" fill="#FFFFFF">데이터 불러오기</text>
+  <rect x="16" y="31" width="10" height="8" rx="2" fill="#9FB3BE"/>
+  <rect x="30" y="31" width="10" height="8" rx="2" fill="#9FB3BE"/>
+  <rect x="44" y="31" width="10" height="8" rx="2" fill="#9FB3BE"/>
+  <rect x="58" y="31" width="10" height="8" rx="2" fill="#9FB3BE"/>
+  <rect x="14" y="46" width="78" height="200" rx="8" fill="#F4F8FC" stroke="#CFC6B2" stroke-width="1.3"/>
+  <text x="20" y="60" font-size="9.5" font-weight="700" fill="#1F2B37">레이어 목록</text>
+  <rect x="18" y="68" width="70" height="22" rx="5" fill="#DCEBFA" stroke="#1F6FB2" stroke-width="1.3"/>
+  <rect x="22" y="75" width="8" height="8" rx="2" fill="#0F5C99"/>
+  <path d="M23.5 79l1.6 1.8 2.8-3" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="34" y="83" font-size="8.4" fill="#0B4F8A">시군구 경계</text>
+  <rect x="18" y="94" width="70" height="22" rx="5" fill="#FFFFFF" stroke="#CFC6B2" stroke-width="1.2"/>
+  <rect x="22" y="101" width="8" height="8" rx="2" fill="#FFFFFF" stroke="#9FB3BE" stroke-width="1.2"/>
+  <text x="34" y="109" font-size="8.4" fill="#1F2B37">고령인구비율</text>
+  <text x="18" y="134" font-size="9" font-weight="700" fill="#8A3D00">① 레이어</text>
+  <text x="18" y="146" font-size="9" font-weight="700" fill="#8A3D00">먼저 클릭</text>
+  <text x="18" y="164" font-size="9" font-weight="700" fill="#8A3D00">② 키 두 개</text>
+  <text x="18" y="176" font-size="9" font-weight="700" fill="#8A3D00">모두 code</text>
+  <rect x="96" y="44" width="232" height="204" rx="8" fill="#D7E9F2"/>
+  <path d="M150 68l24-8 18 12 6 22-8 26-14 24-20 10-16-8-8-24 4-26z" fill="#F3F1E4" stroke="#9FB3BE" stroke-width="1.2"/>
+  <rect x="120" y="70" width="192" height="132" rx="10" fill="#FFFFFF" stroke="#9FB3BE" stroke-width="1.6"/>
+  <text x="132" y="90" font-size="11.5" font-weight="700" fill="#1F2B37">테이블 결합</text>
+  <text x="300" y="90" font-size="13" fill="#4F5E6C" text-anchor="middle">×</text>
+  <text x="132" y="112" font-size="9.4" fill="#4F5E6C">지도 레이어</text>
+  <rect x="196" y="98" width="106" height="20" rx="5" fill="#F4F8FC" stroke="#CFC6B2"/>
+  <text x="202" y="112" font-size="9.4" fill="#1F2B37">시군구 경계</text>
+  <path d="M290 105l4 5 4-5" fill="none" stroke="#4F5E6C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="132" y="140" font-size="9.4" fill="#4F5E6C">레이어 키</text>
+  <rect x="196" y="126" width="106" height="20" rx="5" fill="#FDEBCB" stroke="#E07A12" stroke-width="1.6"/>
+  <text x="202" y="140" font-size="10" font-weight="700" fill="#8A3D00">code</text>
+  <path d="M290 133l4 5 4-5" fill="none" stroke="#8A3D00" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="132" y="168" font-size="9.4" fill="#4F5E6C">CSV 열</text>
+  <rect x="196" y="154" width="106" height="20" rx="5" fill="#FDEBCB" stroke="#E07A12" stroke-width="1.6"/>
+  <text x="202" y="168" font-size="10" font-weight="700" fill="#8A3D00">code</text>
+  <path d="M290 161l4 5 4-5" fill="none" stroke="#8A3D00" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="220" y="178" width="40" height="18" rx="6" fill="#FFFFFF" stroke="#CFC6B2"/>
+  <text x="240" y="191" font-size="9" fill="#4F5E6C" text-anchor="middle">취소</text>
+  <rect x="264" y="178" width="42" height="18" rx="6" fill="#17543C"/>
+  <text x="285" y="191" font-size="9.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">결합</text>
+  <rect x="120" y="208" width="192" height="32" rx="8" fill="#FDEBCB" stroke="#E07A12" stroke-width="1.6"/>
+  <text x="128" y="221" font-size="9.2" font-weight="700" fill="#8A3D00">① 레이어 클릭 → ② 두 키를 code로</text>
+  <text x="128" y="234" font-size="9.2" font-weight="700" fill="#8A3D00">고른 뒤 [결합]을 눌러요</text>
+  </g>
+</symbol>
+
+<symbol id="art-4" viewBox="0 0 340 236">
+  <g font-family="system-ui, -apple-system, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="340" height="236" fill="#FFFDF7"/>
+  <rect x="8" y="8" width="324" height="220" rx="12" fill="#FFFFFF" stroke="#B9AC92" stroke-width="1.5"/>
+  <path d="M8 24v-4a12 12 0 0 1 12-12h300a12 12 0 0 1 12 12v4z" fill="#123B5C"/>
+  <text x="17" y="21" font-size="9" fill="#FFFFFF">프로젝트</text>
+  <text x="60" y="21" font-size="9" fill="#FFFFFF">편집</text>
+  <text x="86" y="21" font-size="9" fill="#FFFFFF">보기</text>
+  <text x="112" y="21" font-size="9" fill="#FFFFFF">레이어</text>
+  <text x="152" y="21" font-size="9" fill="#FFFFFF">측정</text>
+  <rect x="180" y="11" width="48" height="18" rx="5" fill="#FDEBCB" stroke="#E07A12" stroke-width="1.5"/>
+  <text x="204" y="23.5" font-size="9" font-weight="700" fill="#8A3D00" text-anchor="middle">주제도</text>
+  <text x="236" y="21" font-size="9" fill="#FFFFFF">데이터 불러오기</text>
+  <rect x="12" y="30" width="316" height="192" rx="8" fill="#D7E9F2"/>
+  <path d="M150 52l30-8 24 12 10 26-6 30-16 26-22 12-26-8-14-26 4-32z" fill="#DCE9F5" stroke="#9FB3BE" stroke-width="1.2"/>
+  <path d="M150 86l24-4 10 16-8 18-24 2-4-16z" fill="#B4D2E8"/>
+  <path d="M186 82l20 4 4 22-14 18-16-10 2-18z" fill="#7FB0D3"/>
+  <path d="M160 120l22-4 12 14-10 16-24 0-6-14z" fill="#4A87B4"/>
+  <path d="M198 122l12-8 8 12-8 14-14-2z" fill="#1F5C8B"/>
+  <rect x="176" y="30" width="94" height="46" rx="6" fill="#FFFFFF" stroke="#CFC6B2" stroke-width="1.3"/>
+  <rect x="180" y="34" width="86" height="18" rx="4" fill="#0F5C99"/>
+  <text x="185" y="46.5" font-size="9.2" font-weight="700" fill="#FFFFFF">단계구분도</text>
+  <text x="185" y="68" font-size="9.2" fill="#4F5E6C">도형표현도</text>
+  <rect x="20" y="120" width="112" height="94" rx="8" fill="#FFFFFF" stroke="#E07A12" stroke-width="2"/>
+  <text x="28" y="135" font-size="8.8" font-weight="700" fill="#1F2B37">고령인구비율 (%)</text>
+  <text x="28" y="146" font-size="8" fill="#4F5E6C">구간 예시</text>
+  <rect x="28" y="152" width="14" height="9" rx="2" fill="#DCE9F5"/>
+  <text x="48" y="160.5" font-size="8.6" fill="#4F5E6C">10 ~ 15</text>
+  <rect x="28" y="164" width="14" height="9" rx="2" fill="#B4D2E8"/>
+  <text x="48" y="172.5" font-size="8.6" fill="#4F5E6C">15 ~ 20</text>
+  <rect x="28" y="176" width="14" height="9" rx="2" fill="#7FB0D3"/>
+  <text x="48" y="184.5" font-size="8.6" fill="#4F5E6C">20 ~ 25</text>
+  <rect x="28" y="188" width="14" height="9" rx="2" fill="#4A87B4"/>
+  <text x="48" y="196.5" font-size="8.6" fill="#4F5E6C">25 ~ 30</text>
+  <rect x="28" y="200" width="14" height="9" rx="2" fill="#1F5C8B"/>
+  <text x="48" y="208.5" font-size="8.6" fill="#4F5E6C">30 이상</text>
+  <rect x="22" y="40" width="110" height="24" rx="12" fill="#DDF0E4" stroke="#1F6B4A" stroke-width="1.5"/>
+  <text x="77" y="56" font-size="10.4" font-weight="700" fill="#1F6B4A" text-anchor="middle">범례 1개 ✓</text>
+  <rect x="140" y="158" width="180" height="56" rx="8" fill="#FFFFFF" stroke="#CFC6B2" stroke-width="1.3"/>
+  <text x="148" y="174" font-size="9.2" fill="#1F2B37">① 주제도 → 단계구분도</text>
+  <text x="148" y="189" font-size="9.2" fill="#1F2B37">② 숫자 열은 통계값만 (code 아님)</text>
+  <text x="148" y="204" font-size="9.2" fill="#1F2B37">③ 범례 1개 · 색은 연→진</text>
+  </g>
+</symbol>
+
+<symbol id="art-5" viewBox="0 0 340 262">
+  <g font-family="system-ui, -apple-system, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif">
+  <rect width="340" height="262" fill="#FFFDF7"/>
+  <rect x="8" y="8" width="324" height="246" rx="12" fill="#FFFFFF" stroke="#9FB3BE" stroke-width="1.6"/>
+  <text x="22" y="30" font-size="12.5" font-weight="700" fill="#1F2B37">지도 내보내기</text>
+  <text x="314" y="30" font-size="13" fill="#4F5E6C" text-anchor="middle">×</text>
+  <text x="22" y="52" font-size="9.4" fill="#4F5E6C">파일 이름</text>
+  <rect x="22" y="58" width="160" height="24" rx="5" fill="#DCEFFF" stroke="#1F6FB2" stroke-width="1.5"/>
+  <text x="28" y="74" font-size="9.6" font-weight="700" fill="#0B4F8A">2024_전남_고령인구비율</text>
+  <text x="22" y="100" font-size="9.4" fill="#4F5E6C">파일 형식</text>
+  <rect x="22" y="106" width="160" height="22" rx="5" fill="#F4F8FC" stroke="#CFC6B2"/>
+  <text x="28" y="121" font-size="10" fill="#1F2B37">PNG</text>
+  <path d="M164 115l4 5 4-5" fill="none" stroke="#4F5E6C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="22" y="146" font-size="9.4" fill="#4F5E6C">해상도 배율</text>
+  <rect x="22" y="152" width="160" height="22" rx="5" fill="#F4F8FC" stroke="#CFC6B2"/>
+  <text x="28" y="167" font-size="10" fill="#1F2B37">2x (고해상도)</text>
+  <path d="M164 161l4 5 4-5" fill="none" stroke="#4F5E6C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16" y="176" width="174" height="64" rx="10" fill="#FDEBCB" stroke="#E07A12" stroke-width="1.8"/>
+  <text x="24" y="190" font-size="9.2" font-weight="700" fill="#8A3D00">지도 요소 (체크박스)</text>
+  <rect x="24" y="196" width="10" height="10" rx="2" fill="#0F5C99"/>
+  <path d="M26 201l2.2 2.4 4-4.4" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="39" y="205" font-size="9.2" fill="#1F2B37">제목</text>
+  <rect x="92" y="196" width="10" height="10" rx="2" fill="#0F5C99"/>
+  <path d="M94 201l2.2 2.4 4-4.4" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="107" y="205" font-size="9.2" fill="#1F2B37">범례</text>
+  <rect x="24" y="210" width="10" height="10" rx="2" fill="#FFFFFF" stroke="#9FB3BE" stroke-width="1.3"/>
+  <text x="39" y="219" font-size="9.2" fill="#1F2B37">방위표</text>
+  <rect x="92" y="210" width="10" height="10" rx="2" fill="#0F5C99"/>
+  <path d="M94 215l2.2 2.4 4-4.4" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="107" y="219" font-size="9.2" fill="#1F2B37">텍스트 상자</text>
+  <text x="24" y="234" font-size="8.2" fill="#8A3D00">단위·출처는 텍스트 상자에 입력</text>
+  <rect x="198" y="46" width="126" height="146" rx="8" fill="#D7E9F2" stroke="#CFC6B2" stroke-width="1.4"/>
+  <rect x="203" y="51" width="116" height="16" rx="4" fill="#FFFFFF" opacity="0.94"/>
+  <text x="208" y="63" font-size="9" font-weight="700" fill="#1F2B37">제목을 여기에</text>
+  <path d="M240 92l24-6 16 10 4 20-10 20-18 10-16-6-8-16 2-18z" fill="#B4D2E8" stroke="#9FB3BE" stroke-width="1.1"/>
+  <rect x="203" y="130" width="58" height="46" rx="5" fill="#FFFFFF" stroke="#CFC6B2"/>
+  <text x="208" y="142" font-size="8.4" font-weight="700" fill="#1F2B37">범례</text>
+  <rect x="208" y="147" width="16" height="6" rx="1" fill="#DCE9F5"/>
+  <rect x="208" y="155" width="16" height="6" rx="1" fill="#7FB0D3"/>
+  <rect x="208" y="163" width="16" height="6" rx="1" fill="#1F5C8B"/>
+  <text x="268" y="162" font-size="8.4" fill="#1F2B37">단위: %</text>
+  <text x="268" y="176" font-size="8.4" fill="#1F2B37">출처: KOSIS</text>
+  <rect x="204" y="206" width="52" height="26" rx="8" fill="#FFFFFF" stroke="#CFC6B2" stroke-width="1.4"/>
+  <text x="230" y="223" font-size="10" fill="#4F5E6C" text-anchor="middle">취소</text>
+  <rect x="262" y="200" width="68" height="36" rx="12" fill="none" stroke="#E07A12" stroke-width="2"/>
+  <rect x="267" y="205" width="58" height="26" rx="8" fill="#17543C"/>
+  <text x="296" y="222" font-size="10.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">내보내기</text>
+  <text x="22" y="248" font-size="9.4" fill="#4F5E6C">프로젝트 → 저장(.egis) 후 지도 내보내기</text>
+  </g>
+</symbol>
+</svg>
+
+<header class="top wrap">
+  <p class="kicker">e-GIS 10차시 · 손바닥 필드노트</p>
+  <h1>e-GIS 3분 손바닥 가이드</h1>
+  <p class="sub">스마트폰으로 열고 1단계부터 그대로 따라 하세요. 설치·로그인 없이 바로 시작해요.</p>
+  <div class="legend" aria-label="색 구분 범례">
+    <span class="chip do"><i class="dot" aria-hidden="true"></i>내가 할 것·입력할 칸</span>
+    <span class="chip ex"><i class="dot" aria-hidden="true"></i>그대로 따라 할 예시</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ 따라 하기 ══════════ -->
+  <section id="panel-steps" class="panel" role="tabpanel" aria-labelledby="tab-steps">
+    <div class="rail">
+      <div class="rail-info" aria-live="polite">단계 <b id="stepNow">1</b> / 5 · 확인 완료 <b id="doneCount">0</b></div>
+      <ol class="dots" id="stepDots" aria-label="단계 바로 가기">
+        <li><button type="button" data-goto="1" aria-label="1단계 보기" aria-current="step">1</button></li>
+        <li><button type="button" data-goto="2" aria-label="2단계 보기">2</button></li>
+        <li><button type="button" data-goto="3" aria-label="3단계 보기">3</button></li>
+        <li><button type="button" data-goto="4" aria-label="4단계 보기">4</button></li>
+        <li><button type="button" data-goto="5" aria-label="5단계 보기">5</button></li>
+      </ol>
+    </div>
+
+    <!-- STEP 1 -->
+    <article class="card step" data-step="1" id="step-1">
+      <div class="step-head">
+        <span class="step-no">STEP 1 · 준비</span>
+        <span class="badge" data-step-badge="1" data-state="wait">확인 중</span>
+      </div>
+      <h2 class="task">e-GIS와 KOSIS를 새 탭에 나란히 열어요</h2>
+      <p class="lead">e-GIS는 지도를 만드는 곳, KOSIS는 통계 숫자를 찾는 곳이에요. 둘 다 설치 없이 브라우저에서 바로 열려요.</p>
+      <ol class="points">
+        <li><span class="tag do">내가 할 것</span>브라우저 주소창에 <span class="exval">www.e-gis.kr</span>을 입력해요. 대한민국 지도가 보이면 성공!</li>
+        <li><span class="tag do">내가 할 것</span>새 탭을 하나 더 열어 <span class="exval">kosis.kr</span>을 입력하고 KOSIS도 켜 둬요.</li>
+        <li><span class="tag ex">예시 그대로</span>두 탭을 번갈아 봐요. 숫자는 KOSIS에서, 지도는 e-GIS에서 만들어요.</li>
+      </ol>
+      <div class="links">
+        <a class="btn link" href="https://www.e-gis.kr/" target="_blank" rel="noopener">e-GIS 열기 ↗</a>
+        <a class="btn link" href="https://kosis.kr/" target="_blank" rel="noopener">KOSIS 열기 ↗</a>
+      </div>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-0" data-zoom-x="0.56" data-zoom-label="STEP 1 · 두 사이트 탭 견본" aria-label="STEP 1 두 사이트 탭 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 196" aria-hidden="true" focusable="false"><use href="#art-0"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ① · 두 탭에 e-GIS와 KOSIS를 열어 둔 모습 (메뉴 구조를 그린 그림)</figcaption>
+      </figure>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-check="s1a"><span>e-GIS에서 대한민국 지도가 보여요</span></label>
+        <label class="check"><input type="checkbox" data-check="s1b"><span>KOSIS 탭도 열어 두었어요</span></label>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn primary" data-next>다음 · KOSIS 내려받기 →</button>
+      </div>
+    </article>
+
+    <!-- STEP 2 -->
+    <article class="card step" data-step="2" id="step-2" hidden>
+      <div class="step-head">
+        <span class="step-no">STEP 2 · KOSIS</span>
+        <span class="badge" data-step-badge="2" data-state="wait">확인 중</span>
+      </div>
+      <h2 class="task">KOSIS에서 2024년 연간 통계표를 내려받아요</h2>
+      <p class="lead">KOSIS 표는 열면 월별(예: 2026.07~2026.11)이 먼저 보여요. 월을 끄고 2024년 연간 값만 받아요.</p>
+      <ol class="points">
+        <li><span class="tag do">내가 할 것</span>검색창에 <span class="exval">고령인구비율</span>을 검색하고, 제목이 <span class="exval">고령인구비율(시도/시/군/구)</span>인 표를 골라요.</li>
+        <li><span class="tag do">내가 할 것</span>위쪽 <span class="exval">시점</span> 메뉴에서 <span class="exval">월</span> 탭의 달을 전부 해제 → <span class="exval">년</span> 탭에서 <span class="exval">2024년</span> 하나만 선택 → <span class="exval">적용</span>을 눌러요.</li>
+        <li><span class="tag do">내가 할 것</span>표의 시점이 <span class="exval">2024년</span>으로 바뀐 걸 확인하고 <span class="exval">엑셀(xlsx)</span>로 내려받아요. 화면에 <span class="exval">조회</span> 버튼이 있으면 먼저 눌러요.</li>
+        <li><span class="tag ex">예시 그대로</span>표 제목·작성기관·기준연도·단위(%)를 확인하고, 내려받기 설정은 <span class="exval">코드 포함</span>을 체크해요.</li>
+      </ol>
+      <p class="warn"><b>※ 버튼 이름은 화면에 따라 다를 수 있어요.</b> 월별 값이 섞이면 변환 도구에서 ⚠ '월별 값' 안내가 떠요.</p>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-1" data-zoom-x="0.58" data-zoom-label="STEP 2 · KOSIS 시점 견본" aria-label="STEP 2 KOSIS 시점 설정 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 260" aria-hidden="true" focusable="false"><use href="#art-1"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ② · 시점 메뉴에서 월은 모두 끄고, 년 탭의 2024년만 선택</figcaption>
+      </figure>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-check="s2a"><span>표 제목·작성기관·2024년·단위(%)를 확인했어요</span></label>
+        <label class="check"><input type="checkbox" data-check="s2b"><span>시점을 2024년 연간으로 바꿔 엑셀(xlsx)을 받았어요</span></label>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn ghost" data-prev>← 이전</button>
+        <button type="button" class="btn primary" data-next>다음 · 변환 도구로 정리 →</button>
+      </div>
+    </article>
+
+    <!-- STEP 3 -->
+    <article class="card step" data-step="3" id="step-3" hidden>
+      <div class="step-head">
+        <span class="step-no">STEP 3 · 변환 도구</span>
+        <span class="badge" data-step-badge="3" data-state="wait">확인 중</span>
+      </div>
+      <h2 class="task">KOSIS→e-GIS 변환 도구로 표를 정리해요</h2>
+      <p class="lead">받은 엑셀을 지도에 바로 넣지 말고, 변환 도구에서 지역 이름과 숫자를 지도용 표로 정리해요.</p>
+      <ol class="points">
+        <li><span class="tag do">내가 할 것</span><span class="exval">변환 도구 열기</span> → <span class="exval">내 엑셀 파일로 시작하기</span> → KOSIS에서 받은 파일을 넣어요.</li>
+        <li><span class="tag do">내가 할 것</span>자동으로 읽은 지역명·통계값·연도가 원본과 같은지 보고 <span class="exval">원본 표와 지역 단위를 확인했어요</span>에 체크 → <span class="exval">선택한 범위로 변환·검증하기</span>를 눌러요.</li>
+        <li><span class="tag do">내가 할 것</span>결과에서 정상 결합·미매칭·빈값을 확인하고 <span class="exval">지도용 CSV 받기</span>로 저장해요.</li>
+        <li><span class="tag ex">예시 그대로</span>결과 CSV의 지역 코드 열 이름은 <span class="exval">code</span>예요. 연습자료(합성 수치)는 기능 연습용이니 실제 탐구에는 쓰지 않아요.</li>
+      </ol>
+      <p class="warn"><b>⚠ 변환기에 ⚠와 '월별 값' 안내가 뜨면</b> 내려받지 말고, STEP 2로 돌아가 월을 끄고 연간 값으로 다시 받아요.</p>
+      <div class="links">
+        <a class="btn link" href="../kosis-egis-tool/">변환 도구 열기 →</a>
+      </div>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-2" data-zoom-x="0.5" data-zoom-label="STEP 3 · 변환 도구 견본" aria-label="STEP 3 변환 도구 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 268" aria-hidden="true" focusable="false"><use href="#art-2"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ③ · 파일을 넣고 확인한 뒤 [지도용 CSV 받기]로 저장</figcaption>
+      </figure>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-check="s3a"><span>파일을 넣고 변환 결과를 확인했어요</span></label>
+        <label class="check"><input type="checkbox" data-check="s3b"><span>지도용 CSV를 받았어요</span></label>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn ghost" data-prev>← 이전</button>
+        <button type="button" class="btn primary" data-next>다음 · e-GIS에 올리기 →</button>
+      </div>
+    </article>
+
+    <!-- STEP 4 -->
+    <article class="card step" data-step="4" id="step-4" hidden>
+      <div class="step-head">
+        <span class="step-no">STEP 4 · e-GIS</span>
+        <span class="badge" data-step-badge="4" data-state="wait">확인 중</span>
+      </div>
+      <h2 class="task">e-GIS에 올려 단계구분도로 칠해요</h2>
+      <p class="lead">통계와 같은 지역 단위의 경계를 불러오고, CSV를 code 열로 붙인 다음 주제도로 칠해요.</p>
+      <ol class="points">
+        <li><span class="tag do">내가 할 것</span>통계와 같은 단위의 경계를 불러와요. 예: <span class="exval">데이터 불러오기 → 실습 데이터 → Area Data(면) → 행정경계 → 대한민국 시군구</span>. 전국 17개 시도는 <span class="exval">대한민국 시도(~2026.06.30.)</span>를 골라요.</li>
+        <li><span class="tag do">내가 할 것</span>왼쪽 레이어 목록에서 레이어를 먼저 클릭 → <span class="exval">레이어 → 테이블 결합</span> → <span class="exval">CSV 올리기</span>로 받은 CSV를 넣어요.</li>
+        <li><span class="tag do">내가 할 것</span><span class="exval">레이어 키</span>와 <span class="exval">CSV 열</span>을 각각 <span class="exval">code</span>로 골라 <span class="exval">결합</span>해요. (실전 페이지에서 직접 받은 CSV는 <span class="exval">egis_code</span>)</li>
+        <li><span class="tag do">내가 할 것</span>연결된 지역 수와 숫자가 있는 지역 수를 세고, 화순군 같은 표본 지역 값이 원본과 같은지 확인해요.</li>
+        <li><span class="tag do">내가 할 것</span>레이어를 선택한 채 <span class="exval">주제도 → 단계구분도</span> → 표현할 숫자 열을 골라요. 코드나 기준연도를 숫자 열로 고르지 않아요.</li>
+      </ol>
+      <p class="warn"><b>코드 열 이름을 짐작하지 마세요.</b> 경계 레이어의 속성에서 실제 열 이름과 값을 먼저 확인해요.</p>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-3" data-zoom-x="0.63" data-zoom-label="STEP 4 · e-GIS 테이블 결합 견본" aria-label="STEP 4 e-GIS 테이블 결합 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 262" aria-hidden="true" focusable="false"><use href="#art-3"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ④ · 레이어를 먼저 클릭한 뒤 [레이어 → 테이블 결합]에서 키 두 개를 code로</figcaption>
+      </figure>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-check="s4a"><span>같은 단위의 경계를 불러왔어요</span></label>
+        <label class="check"><input type="checkbox" data-check="s4b"><span>테이블 결합에서 code 열을 연결했어요</span></label>
+        <label class="check"><input type="checkbox" data-check="s4c"><span>단계구분도가 지도에 칠해졌어요</span></label>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn ghost" data-prev>← 이전</button>
+        <button type="button" class="btn primary" data-next>다음 · 색·범례 확인하고 저장 →</button>
+      </div>
+    </article>
+
+    <!-- STEP 5 -->
+    <article class="card step" data-step="5" id="step-5" hidden>
+      <div class="step-head">
+        <span class="step-no">STEP 5 · 저장</span>
+        <span class="badge" data-step-badge="5" data-state="wait">확인 중</span>
+      </div>
+      <h2 class="task">색·범례를 확인하고 이미지로 저장해요</h2>
+      <p class="lead">범례가 하나인지 보고, 제목·단위·출처를 넣은 다음 PNG로 내보내요.</p>
+      <ol class="points">
+        <li><span class="tag do">내가 할 것</span>범례가 한 개인지 확인해요. 두 개로 나오면 <span class="exval">프로젝트 → 저장(.egis)</span> 후 다시 열어 확인해요.</li>
+        <li><span class="tag do">내가 할 것</span>색은 단일 색조의 밝기 단계(연→진)로, 어두운 색 위 글자는 흰색으로 바꿔요. 빈칸(결측)은 0으로 표현하지 않아요.</li>
+        <li><span class="tag do">내가 할 것</span><span class="exval">프로젝트 → 지도 내보내기</span>에서 파일 형식 <span class="exval">PNG</span>, 해상도 배율 <span class="exval">2x (고해상도)</span>를 고르고 <span class="exval">지도 요소</span>에서 제목·범례를 켜고, 단위·출처는 텍스트 상자로 넣어 <span class="exval">내보내기</span>를 눌러요.</li>
+        <li><span class="tag ex">예시 그대로</span>제목 예: <span class="exval">2024년 전남 22개 시군 고령인구비율</span> · 단위 <span class="exval">%</span> · 출처 <span class="exval">KOSIS</span></li>
+      </ol>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-5" data-zoom-x="0.52" data-zoom-label="STEP 5 · 지도 내보내기 견본" aria-label="STEP 5 지도 내보내기 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 262" aria-hidden="true" focusable="false"><use href="#art-5"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ⑤ · [지도 내보내기]에서 PNG·2x를 고르고, 제목·범례는 체크박스로 켜고 단위·출처는 텍스트 상자로 넣어요</figcaption>
+      </figure>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-check="s5a"><span>범례가 하나이고 제목·단위·출처를 넣었어요</span></label>
+        <label class="check"><input type="checkbox" data-check="s5b"><span>PNG 이미지로 저장했어요</span></label>
+      </div>
+      <div class="links">
+        <a class="btn link" href="../egis-student-guide/beginner.html">더 자세히: e-GIS 첫 10분 가이드 →</a>
+      </div>
+      <div class="step-actions">
+        <button type="button" class="btn ghost" data-prev>← 이전</button>
+        <button type="button" class="btn primary" data-next>1단계부터 다시 보기</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ══════════ 화면 견본 ══════════ -->
+  <section id="panel-samples" class="panel" role="tabpanel" aria-labelledby="tab-samples" hidden>
+    <div class="sec-head">
+      <h2>화면 견본</h2>
+      <p>어떤 화면인지 먼저 눈으로 익혀 두세요. 견본을 누르면 크게 볼 수 있어요. 실제 화면이 아니라 메뉴 구조를 그린 그림이에요.</p>
+    </div>
+
+    <article class="card sample-card">
+      <h2>② KOSIS 시점 — 월은 끄고 2024년만</h2>
+      <p>시점 메뉴에서 월 선택을 전부 해제하고, 년 탭에서 2024년 하나만 골라 [적용]. 시점이 2024년으로 바뀌면 [엑셀(xlsx)]로 받아요.</p>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-1" data-zoom-x="0.58" data-zoom-label="화면 견본 ② · KOSIS 시점" aria-label="KOSIS 시점 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 260" aria-hidden="true" focusable="false"><use href="#art-1"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ② · KOSIS 조회설정 화면의 메뉴 구조</figcaption>
+      </figure>
+    </article>
+
+    <article class="card sample-card">
+      <h2>③ 변환 도구 — 파일 넣고 지도용 CSV 받기</h2>
+      <p>변환 도구에서 내 엑셀 파일을 넣고, 원본 표와 지역 단위를 확인한 뒤 [선택한 범위로 변환·검증하기] → [지도용 CSV 받기] 순서로 눌러요.</p>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-2" data-zoom-x="0.5" data-zoom-label="화면 견본 ③ · 변환 도구" aria-label="변환 도구 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 268" aria-hidden="true" focusable="false"><use href="#art-2"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ③ · KOSIS→e-GIS 변환 도구의 4단계 흐름</figcaption>
+      </figure>
+    </article>
+
+    <article class="card sample-card">
+      <h2>④ e-GIS 테이블 결합 — 키 두 개를 code로</h2>
+      <p>레이어 목록에서 경계 레이어를 먼저 클릭하고 [레이어 → 테이블 결합]. 레이어 키와 CSV 열을 각각 code(실전 페이지 CSV는 egis_code)로 골라요.</p>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-3" data-zoom-x="0.63" data-zoom-label="화면 견본 ④ · e-GIS 테이블 결합" aria-label="e-GIS 테이블 결합 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 262" aria-hidden="true" focusable="false"><use href="#art-3"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ④ · e-GIS [테이블 결합] 창의 메뉴 구조</figcaption>
+      </figure>
+    </article>
+
+    <article class="card sample-card">
+      <h2>④ e-GIS 단계구분도 — 범례는 한 개</h2>
+      <p>레이어를 선택한 채 [주제도 → 단계구분도]에서 숫자 열을 골라요. 범례가 하나인지, 색이 연→진 단계인지 확인해요.</p>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-4" data-zoom-x="0.46" data-zoom-label="화면 견본 ④ · e-GIS 단계구분도" aria-label="e-GIS 단계구분도 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 236" aria-hidden="true" focusable="false"><use href="#art-4"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ④ · 단계구분도와 범례 (구간은 예시)</figcaption>
+      </figure>
+    </article>
+
+    <article class="card sample-card">
+      <h2>⑤ 지도 내보내기 — PNG로 저장</h2>
+      <p>[프로젝트 → 지도 내보내기]에서 파일 형식 PNG, 해상도 배율 2x를 고르고 [지도 요소]에서 제목·범례를 켜고, 단위·출처는 텍스트 상자로 넣어요.</p>
+      <figure class="samplewrap">
+        <button type="button" class="sample" data-zoom="art-5" data-zoom-x="0.52" data-zoom-label="화면 견본 ⑤ · 지도 내보내기" aria-label="지도 내보내기 견본 크게 보기">
+          <svg class="art" viewBox="0 0 340 262" aria-hidden="true" focusable="false"><use href="#art-5"></use></svg>
+          <span class="sample-bar">눌러서 크게 보기 +</span>
+        </button>
+        <figcaption>견본 ⑤ · [지도 내보내기] 창의 메뉴 구조</figcaption>
+      </figure>
+    </article>
+  </section>
+
+  <!-- ══════════ 안 될 때 ══════════ -->
+  <section id="panel-fix" class="panel" role="tabpanel" aria-labelledby="tab-fix" hidden>
+    <div class="sec-head">
+      <h2>안 될 때 — 자주 막히는 Top 5</h2>
+      <p>증상 줄을 누르면 해결과 확인 체크가 열려요. 해결 확인 <b id="fixDone">0</b> / 5</p>
+    </div>
+
+    <ol class="fixlist" style="list-style:none;margin:0;padding:0">
+      <li class="card fix" data-fix="1">
+        <button type="button" class="fix-btn" id="fix-1-btn" aria-expanded="false" aria-controls="fix-1-body">
+          <span class="fix-num">1</span>
+          <span class="fix-title">KOSIS 표에 월별 값이 같이 나와요</span>
+          <span class="badge" data-fix-badge="1" data-state="wait">확인 중</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="fix-body" id="fix-1-body" role="region" aria-labelledby="fix-1-btn" hidden>
+          <p class="line"><span class="k">증상</span>받은 파일에 1월~12월 값이 다 들어 있거나, 변환기에 ⚠ '월별 값' 안내가 떠요.</p>
+          <p class="line sol"><span class="k">해결</span>KOSIS <span class="exval">시점</span>에서 <span class="exval">월</span> 선택을 전부 해제 → <span class="exval">년</span> 탭에서 <span class="exval">2024년</span> 하나만 골라 <span class="exval">적용</span> → <span class="exval">엑셀(xlsx)</span>을 다시 받아요.</p>
+          <label class="check"><input type="checkbox" data-check="f1"><span>표의 시점이 2024년 연간인지 확인했어요</span></label>
+        </div>
+      </li>
+      <li class="card fix" data-fix="2">
+        <button type="button" class="fix-btn" id="fix-2-btn" aria-expanded="false" aria-controls="fix-2-body">
+          <span class="fix-num">2</span>
+          <span class="fix-title">엑셀에서 지역 이름이 깨져요(????)</span>
+          <span class="badge" data-fix-badge="2" data-state="wait">확인 중</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="fix-body" id="fix-2-body" role="region" aria-labelledby="fix-2-btn" hidden>
+          <p class="line"><span class="k">증상</span>엑셀에서 열었더니 '화순군' 같은 지역 이름이 깨져 보여요.</p>
+          <p class="line sol"><span class="k">해결</span>엑셀 <span class="exval">데이터 → 텍스트/CSV에서</span>에서 파일을 열고, 파일 원본을 <span class="exval">65001: Unicode(UTF-8)</span>로 바꿔 미리보기에서 한글이 보이면 <span class="exval">로드</span>를 눌러요.</p>
+          <label class="check"><input type="checkbox" data-check="f2"><span>'화순군' 같은 지역 이름이 정상으로 보여요</span></label>
+        </div>
+      </li>
+      <li class="card fix" data-fix="3">
+        <button type="button" class="fix-btn" id="fix-3-btn" aria-expanded="false" aria-controls="fix-3-body">
+          <span class="fix-num">3</span>
+          <span class="fix-title">지도가 전부 회색이에요 (미매칭 22)</span>
+          <span class="badge" data-fix-badge="3" data-state="wait">확인 중</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="fix-body" id="fix-3-body" role="region" aria-labelledby="fix-3-btn" hidden>
+          <p class="line"><span class="k">증상</span>지도를 만들었는데 모든 지역이 매칭 실패(미매칭 22)로 나와요.</p>
+          <p class="line sol"><span class="k">해결</span>경계 레이어 속성에서 실제 코드 열 이름을 확인하고, 변환기 CSV는 <span class="exval">code</span>, 실전 페이지에서 직접 받은 CSV는 <span class="exval">egis_code</span>로 결합 열을 맞춰요. 코드 앞자리 0은 지워지지 않게 텍스트로 둬요.</p>
+          <label class="check"><input type="checkbox" data-check="f3"><span>매칭 22 · 미매칭 0이 됐어요</span></label>
+        </div>
+      </li>
+      <li class="card fix" data-fix="4">
+        <button type="button" class="fix-btn" id="fix-4-btn" aria-expanded="false" aria-controls="fix-4-body">
+          <span class="fix-num">4</span>
+          <span class="fix-title">지도가 전부 한 색이에요</span>
+          <span class="badge" data-fix-badge="4" data-state="wait">확인 중</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="fix-body" id="fix-4-body" role="region" aria-labelledby="fix-4-btn" hidden>
+          <p class="line"><span class="k">증상</span>단계구분도를 만들었는데 한 가지 색으로만 칠해져요.</p>
+          <p class="line sol"><span class="k">해결</span>값의 최소·최대를 먼저 확인하고 5구간 등급(동일 간격 등)을 설정한 뒤, 범례를 표시해 구간 경계값이 원표 범위와 맞는지 봐요.</p>
+          <label class="check"><input type="checkbox" data-check="f4"><span>범례 구간 경계값이 원표 범위와 맞아요</span></label>
+        </div>
+      </li>
+      <li class="card fix" data-fix="5">
+        <button type="button" class="fix-btn" id="fix-5-btn" aria-expanded="false" aria-controls="fix-5-body">
+          <span class="fix-num">5</span>
+          <span class="fix-title">기능 버튼이 안 눌려요</span>
+          <span class="badge" data-fix-badge="5" data-state="wait">확인 중</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="fix-body" id="fix-5-body" role="region" aria-labelledby="fix-5-btn" hidden>
+          <p class="line"><span class="k">증상</span>메뉴를 눌러도 아무 반응이 없어요.</p>
+          <p class="line sol"><span class="k">해결</span>왼쪽 레이어 목록에서 레이어 이름을 먼저 한 번 클릭한 뒤 다시 실행해요. 자료가 안 보이면 레이어의 눈 표시를 켜고 <span class="exval">레이어로 이동</span>을 눌러요.</p>
+          <label class="check"><input type="checkbox" data-check="f5"><span>레이어를 클릭한 뒤 버튼이 눌려요</span></label>
+        </div>
+      </li>
+    </ol>
+
+    <aside class="card hint">
+      <h3>그래도 안 되면</h3>
+      <p>오류 문구 캡처와 내려받은 엑셀 파일을 함께 선생님께 보여 주세요. 지도가 이상해 보이면 억지로 해석하지 말고 좌표·단위·자료 범위·분석 기준부터 확인해요.</p>
+      <p class="more"><a href="../egis-faq-cards-draft/">FAQ 카드 30장 더 보기 →</a></p>
+    </aside>
+  </section>
+
+  <footer class="foot">
+    <p>이 페이지는 브라우저 안에서만 동작해요. 체크 표시는 내 기기에만 저장되고 외부로 보내지 않아요. (외부 글꼴·이미지·추적 요청 0건)</p>
+    <p>바탕: e-GIS 10차시 학생 안내(2027) · 첫 10분 가이드 · KOSIS→e-GIS 변환 도구 안내 · FAQ 카드. 화면 견본은 메뉴 구조를 그린 그림이에요.</p>
+  </footer>
+</main>
+
+<!-- 고정 하단 탭 3개 -->
+<nav class="tabbar" aria-label="가이드 구역">
+  <div class="tabbar-in" role="tablist" aria-label="가이드 구역 선택">
+    <button type="button" class="tab" id="tab-steps" role="tab" aria-selected="true" aria-controls="panel-steps" data-tab="steps" tabindex="0">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="3.5" width="15" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8.5l1.8 1.8 3.4-3.6M8 14.5h8M8 17.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>따라 하기</span>
+    </button>
+    <button type="button" class="tab" id="tab-samples" role="tab" aria-selected="false" aria-controls="panel-samples" data-tab="samples" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="9.5" r="1.7" fill="currentColor"/><path d="M4.5 17l5-4.5 3.5 3 2.8-2.4L19.5 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>화면 견본</span>
+    </button>
+    <button type="button" class="tab" id="tab-fix" role="tab" aria-selected="false" aria-controls="panel-fix" data-tab="fix" tabindex="-1">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2v5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.3" fill="currentColor"/></svg>
+      <span>안 될 때</span>
+    </button>
+  </div>
+</nav>
+
+<!-- 확대 모달 -->
+<div class="modal" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomLabel" data-view="zoom" hidden>
+  <div class="modal-bar">
+    <p class="modal-title" id="zoomLabel">견본 크게 보기</p>
+    <button type="button" class="modal-btn" id="zoomView" aria-pressed="false">맞춤 보기</button>
+    <button type="button" class="modal-btn" id="zoomClose">닫기 ×</button>
+  </div>
+  <div class="modal-stage" id="zoomStage">
+    <div class="zoom-paper">
+      <svg id="zoomSvg" viewBox="0 0 340 200" role="img" aria-labelledby="zoomLabel"><use id="zoomUse" href="#art-0"></use></svg>
+    </div>
+  </div>
+  <p class="modal-hint">옆으로 밀면 더 볼 수 있어요 · 바깥을 누르거나 Esc로 닫아요</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'egis-fieldnote-2027-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  var checks = all('input[data-check]');
+  checks.forEach(function (cb) {
+    var k = cb.getAttribute('data-check');
+    if (state[k]) cb.checked = true;
+    cb.addEventListener('change', function () {
+      if (cb.checked) state[k] = true; else delete state[k];
+      persist();
+      refresh();
+    });
+  });
+
+  var steps = all('article.step');
+  var dots = all('#stepDots button');
+  var stepNowEl = document.getElementById('stepNow');
+  var doneCountEl = document.getElementById('doneCount');
+  var rail = document.querySelector('#panel-steps .rail');
+  var cur = 1;
+
+  function stepDone(n) {
+    var list = all('article.step[data-step="' + n + '"] input[data-check]');
+    if (!list.length) return false;
+    return list.every(function (i) { return i.checked; });
+  }
+
+  function refresh() {
+    var done = 0;
+    for (var n = 1; n <= 5; n++) {
+      var ok = stepDone(n);
+      var badge = document.querySelector('[data-step-badge="' + n + '"]');
+      if (badge) { badge.textContent = ok ? '확인 완료' : '확인 중'; badge.setAttribute('data-state', ok ? 'ok' : 'wait'); }
+      var dot = document.querySelector('#stepDots button[data-goto="' + n + '"]');
+      if (dot) { dot.setAttribute('data-done', ok ? '1' : '0'); dot.setAttribute('aria-label', n + '단계 ' + (ok ? '확인 완료' : '보기')); }
+      if (ok) done++;
+    }
+    doneCountEl.textContent = String(done);
+    var fdone = 0;
+    all('li.fix').forEach(function (li) {
+      var cb = li.querySelector('input[data-check]');
+      var b = li.querySelector('[data-fix-badge]');
+      var ok = !!(cb && cb.checked);
+      if (b) { b.textContent = ok ? '확인 완료' : '확인 중'; b.setAttribute('data-state', ok ? 'ok' : 'wait'); }
+      if (ok) fdone++;
+    });
+    var fd = document.getElementById('fixDone');
+    if (fd) fd.textContent = String(fdone);
+  }
+
+  function goStep(n, doScroll) {
+    cur = Math.min(5, Math.max(1, n));
+    steps.forEach(function (a) {
+      if (Number(a.getAttribute('data-step')) === cur) a.removeAttribute('hidden');
+      else a.setAttribute('hidden', '');
+    });
+    dots.forEach(function (d) {
+      if (Number(d.getAttribute('data-goto')) === cur) d.setAttribute('aria-current', 'step');
+      else d.removeAttribute('aria-current');
+    });
+    stepNowEl.textContent = String(cur);
+    if (doScroll && rail) {
+      var y = rail.getBoundingClientRect().top + window.pageYOffset - 8;
+      window.scrollTo(0, Math.max(0, y));
+    }
+  }
+
+  var tabs = all('.tabbar .tab');
+  var panels = {
+    steps: document.getElementById('panel-steps'),
+    samples: document.getElementById('panel-samples'),
+    fix: document.getElementById('panel-fix')
+  };
+  function showTab(name, keepScroll) {
+    tabs.forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    Object.keys(panels).forEach(function (k) {
+      if (k === name) panels[k].removeAttribute('hidden');
+      else panels[k].setAttribute('hidden', '');
+    });
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+
+  var tablist = document.querySelector('.tabbar-in');
+  tablist.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var order = ['steps', 'samples', 'fix'];
+    var active = document.querySelector('.tab[aria-selected="true"]');
+    var i = order.indexOf(active ? active.getAttribute('data-tab') : 'steps');
+    var next = order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % order.length];
+    showTab(next, true);
+    var btn = document.querySelector('.tab[data-tab="' + next + '"]');
+    if (btn) btn.focus();
+    e.preventDefault();
+  });
+
+  function toggleFix(btn) {
+    var body = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!body) return;
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    if (open) body.setAttribute('hidden', '');
+    else body.removeAttribute('hidden');
+  }
+
+  var modal = document.getElementById('zoomModal');
+  var modalStage = document.getElementById('zoomStage');
+  var zoomSvg = document.getElementById('zoomSvg');
+  var zoomUse = document.getElementById('zoomUse');
+  var zoomLabel = document.getElementById('zoomLabel');
+  var zoomClose = document.getElementById('zoomClose');
+  var zoomView = document.getElementById('zoomView');
+  var lastFocus = null;
+
+  function setZoomView(fit) {
+    modal.setAttribute('data-view', fit ? 'fit' : 'zoom');
+    zoomView.textContent = fit ? '2× 크게' : '맞춤 보기';
+    zoomView.setAttribute('aria-pressed', fit ? 'true' : 'false');
+  }
+  function centerZoom(xFrac) {
+    if (!modalStage) return;
+    modalStage.scrollTop = 0;
+    var w = zoomSvg.getBoundingClientRect().width;
+    var target = xFrac * w - modalStage.clientWidth / 2;
+    var max = Math.max(0, modalStage.scrollWidth - modalStage.clientWidth);
+    modalStage.scrollLeft = Math.max(0, Math.min(max, target));
+  }
+
+  function openZoom(btn) {
+    var id = btn.getAttribute('data-zoom');
+    var art = document.getElementById(id);
+    if (!art) return;
+    var vb = art.getAttribute('viewBox');
+    if (vb) zoomSvg.setAttribute('viewBox', vb);
+    zoomUse.setAttribute('href', '#' + id);
+    zoomUse.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#' + id);
+    zoomLabel.textContent = btn.getAttribute('data-zoom-label') || '견본 크게 보기';
+    var xFrac = parseFloat(btn.getAttribute('data-zoom-x'));
+    if (!isFinite(xFrac)) xFrac = 0.5;
+    if (zoomView.dataset) zoomView.dataset.keep = String(xFrac);
+    lastFocus = btn;
+    modal.removeAttribute('hidden');
+    document.body.classList.add('zoomed');
+    setZoomView(window.innerWidth >= 820);
+    centerZoom(xFrac);
+    zoomClose.focus();
+  }
+  function closeZoom() {
+    if (modal.hasAttribute('hidden')) return;
+    modal.setAttribute('hidden', '');
+    document.body.classList.remove('zoomed');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var z = t.closest ? t.closest('[data-zoom]') : null;
+    if (z) { openZoom(z); return; }
+    var btn = t.closest ? t.closest('button') : null;
+    if (!btn) return;
+    if (btn.hasAttribute('data-next')) { goStep(cur >= 5 ? 1 : cur + 1, true); }
+    else if (btn.hasAttribute('data-prev')) { if (cur > 1) goStep(cur - 1, true); }
+    else if (btn.hasAttribute('data-goto')) { goStep(Number(btn.getAttribute('data-goto')), true); }
+    else if (btn.classList.contains('tab')) { showTab(btn.getAttribute('data-tab')); }
+    else if (btn.classList.contains('fix-btn')) { toggleFix(btn); }
+  });
+
+  zoomClose.addEventListener('click', closeZoom);
+  zoomView.addEventListener('click', function () {
+    var fit = modal.getAttribute('data-view') !== 'fit';
+    var x = 0.5;
+    if (zoomView.dataset && zoomView.dataset.keep) x = parseFloat(zoomView.dataset.keep) || 0.5;
+    setZoomView(fit);
+    centerZoom(x);
+  });
+  modal.addEventListener('click', function (e) {
+    if (e.target.closest && (e.target.closest('.zoom-paper') || e.target === zoomClose || e.target === zoomView)) return;
+    closeZoom();
+  });
+  function modalFocusables() {
+    return all('button, [href], input, select, textarea, [tabindex]', modal).filter(function (el) {
+      return !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0;
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (modal.hasAttribute('hidden')) return;
+    if (e.key === 'Escape') { closeZoom(); return; }
+    if (e.key !== 'Tab') return;
+    var f = modalFocusables();
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    var active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !modal.contains(active)) { e.preventDefault(); last.focus(); }
+    } else if (active === last || !modal.contains(active)) {
+      e.preventDefault(); first.focus();
+    }
+  });
+
+  refresh();
+  goStep(1, false);
+  showTab('steps', true);
+})();
+</script>
+</body>
+</html>
