@@ -2,6 +2,8 @@
  *
  * 받아쓰기 자체는 TinyASR WebAssembly(worker.js)가 이 기기 안에서 한다.
  * 인터넷은 처음 한 번 모델 파일(ko.tzf.gz 등)을 Hugging Face에서 내려받을 때만 쓴다.
+ * 원본: dkaraush/tinyasr(https://github.com/dkaraush/tinyasr, Apache License 2.0)의 web/index.html을 참고해
+ *   한국어 화면·녹음/파일 입력·AudioWorklet 16 kHz 변환·.srt 내보내기·최근 목록을 이 앱에 맞게 고쳐 씀(변경 사항 전문은 LICENSE-UPSTREAM.txt).
  */
 (() => {
   'use strict';
@@ -33,7 +35,7 @@
   const LANG_TEXT = { ko: '한국어', en: '영어', ru: '러시아어', uk: '우크라이나어' };
   const EN_PACK_CODES = ['en', 'ru', 'uk'];
   const WORKLET_SRC = `class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.t=0;this.p=0;this.q=0;this.o=[]}
-process(i){const c=i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);
+process(i){const c=i[0]&&i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);
 for(let j=0;j<n;j++){const a=j>0?c[j-1]:this.p,b=c[j],d=j+1<n?c[j+1]:c[j];x[j]=r>=2?(a+b+d)/3:b}
 let t=this.t;while(t<n-1){const k=Math.floor(t),f=t-k,a=k<0?this.q:x[k];this.o.push(a+(x[k+1]-a)*f);t+=r}
 this.t=t-n;this.p=c[n-1];this.q=x[n-1];
@@ -226,23 +228,56 @@ registerProcessor("p",P)`;
 
   function rpc(type, payload, transfer) {
     return new Promise((resolve, reject) => {
+      if (!worker) { reject(new Error('받아쓰기 엔진이 준비되지 않았어요. 다시 시도해 주세요.')); return; }
       const id = ++seq;
       pending.set(id, { resolve, reject });
-      worker.postMessage(Object.assign({ type, id }, payload || {}), transfer || []);
+      try {
+        worker.postMessage(Object.assign({ type, id }, payload || {}), transfer || []);
+      } catch (e) {
+        pending.delete(id);
+        reject(e);
+      }
     });
+  }
+
+  // 작업자가 죽었을 때(메모리 부족 등): 대기 중인 일을 모두 실패로 끝내고,
+  // 작업자·모델 상태를 비워 다음 시도에서 새로 시작할 수 있게 한다.
+  function failWorker(reason) {
+    const err = new Error(reason || '받아쓰기 엔진에 문제가 생겼어요. 다시 시도해 주세요.');
+    err.workerFailed = true;
+    for (const p of pending.values()) { try { p.reject(err); } catch (_) {} }
+    pending.clear();
+    for (const h of jobHandlers.values()) { try { h.reject(err); } catch (_) {} }
+    jobHandlers.clear();
+    const w = worker;
+    worker = null;
+    workerReady = null;
+    helpersReady = null;
+    modelLoaded.clear();
+    modelLoading.clear();
+    lidLangs = null;
+    lidLoading = null;
+    if (w) {
+      try { w.onerror = null; w.onmessage = null; w.terminate(); } catch (_) {}
+    }
   }
 
   function ensureWorker() {
     if (workerReady) return workerReady;
     workerReady = (async () => {
       const bytes = await fetchWasm();
-      worker = new Worker('worker.js');
-      worker.onmessage = onWorkerMessage;
-      worker.onerror = e => console.warn('받아쓰기 작업자 오류:', e.message);
+      const w = new Worker('worker.js');
+      worker = w;
+      w.onmessage = onWorkerMessage;
+      w.onerror = e => {
+        console.warn('받아쓰기 작업자 오류:', e && e.message);
+        failWorker('받아쓰기 엔진에 문제가 생겼어요. 다시 시도해 주세요.');
+      };
       const r = await rpc('init', { wasm: bytes }, [bytes]);
       return r.version;
     })().catch(err => {
-      workerReady = null;
+      failWorker();
+      if (err && err.workerFailed) throw err;
       throw new Error('받아쓰기 엔진을 불러오지 못했어요. (' + humanError(err) + ')');
     });
     return workerReady;
@@ -420,21 +455,46 @@ registerProcessor("p",P)`;
     return cues;
   }
 
+  // 고친 글을 자막 조각으로 나눈다. 소수점(3.14)·말줄임표(...)·겹친 구두점(?! )·닫는 따옴표는
+  // 한 문장 안에 그대로 둔다 (예: "원주율은 3.14입니다." → 1조각, "안녕하세요... 정말?!" → 1조각).
   function splitEditedText(text) {
     const pieces = [];
     const clean = String(text || '').replace(/\r/g, '');
+    const chars = Array.from(clean);
+    const END = /[.?!。？！…]/;
+    const CLOSE = /["'”’)\]」』】]/;
+    const push = s => { const t = s.trim(); if (t) pieces.push(t); };
     let cur = '';
-    for (const ch of clean) {
-      if (ch === '\n') { if (cur.trim()) pieces.push(cur.trim()); cur = ''; continue; }
+    let i = 0;
+    while (i < chars.length) {
+      const ch = chars[i++];
+      if (ch === '\n') { push(cur); cur = ''; continue; }
       cur += ch;
-      if (/[.?!。？！…]/.test(ch)) { if (cur.trim()) pieces.push(cur.trim()); cur = ''; }
-      else if (textUnits(cur) >= CUE_UNITS) {
-        const sp = cur.lastIndexOf(' ');
-        if (sp > 0 && textUnits(cur.slice(0, sp)) >= LINE_UNITS) { pieces.push(cur.slice(0, sp).trim()); cur = cur.slice(sp + 1); }
-        else { pieces.push(cur.trim()); cur = ''; }
+      if (!END.test(ch)) {
+        if (textUnits(cur) >= CUE_UNITS) {
+          const sp = cur.lastIndexOf(' ');
+          if (sp > 0 && textUnits(cur.slice(0, sp)) >= LINE_UNITS) { push(cur.slice(0, sp)); cur = cur.slice(sp + 1); }
+          else { push(cur); cur = ''; }
+        }
+        continue;
       }
+      // 이어지는 구두점은 한 묶음으로 (예: ?! , ... , !!)
+      let run = ch;
+      while (i < chars.length && END.test(chars[i])) {
+        // 숫자 사이의 '.'은 소수점이라 문장 끝이 아니다
+        if (chars[i] === '.' && /\d/.test(chars[i - 1]) && i + 1 < chars.length && /\d/.test(chars[i + 1])) break;
+        run += chars[i++];
+      }
+      cur += run.slice(1);
+      // 닫는 따옴표·괄호는 앞 구두점에 그대로 붙인다
+      while (i < chars.length && CLOSE.test(chars[i])) cur += chars[i++];
+      const ellipsis = /^[.。]{2,}$/.test(run) || /^…+$/.test(run);
+      const next = i < chars.length ? chars[i] : '';
+      const continues = next && next !== '\n' && !/\s/.test(next); // "안녕."이라고 처럼 말이 바로 이어짐
+      if (ellipsis || continues) continue;
+      push(cur); cur = '';
     }
-    if (cur.trim()) pieces.push(cur.trim());
+    push(cur);
     return pieces;
   }
 
@@ -468,14 +528,15 @@ registerProcessor("p",P)`;
       if (score < bestScore) { bestScore = score; best = i; }
     }
     if (best < 0) {
-      // 띄어쓰기가 없는 긴 한글 낱말: 가운데쯤에서 둘로 나눈다
+      // 띄어쓰기가 없는 긴 낱말: 코드포인트 기준(이모지·서로게이트 쌍을 반 가르지 않게)으로 가운데쯤에서 나눈다
+      const cp = Array.from(t);
       let mid = 0, acc = 0, half = textUnits(t) / 2;
-      for (let i = 0; i < t.length; i++) {
-        acc += t.codePointAt(i) >= 0x1100 ? 2 : 1;
+      for (let i = 0; i < cp.length; i++) {
+        acc += cp[i].codePointAt(0) >= 0x1100 ? 2 : 1;
         if (acc >= half) { mid = i + 1; break; }
       }
-      mid = Math.max(1, Math.min(t.length - 1, mid));
-      return [t.slice(0, mid), t.slice(mid)];
+      mid = Math.max(1, Math.min(cp.length - 1, mid));
+      return [cp.slice(0, mid).join('').trim(), cp.slice(mid).join('').trim()];
     }
     return [t.slice(0, best).trim(), t.slice(best + 1).trim()];
   }
@@ -552,7 +613,7 @@ registerProcessor("p",P)`;
         resolve,
         reject,
       });
-      worker.postMessage({ type: 'transcribe', id, file: PACKS[chosen.pack].file, lang: chosen.code, x: x.buffer, duration });
+      worker.postMessage({ type: 'transcribe', id, file: PACKS[chosen.pack].file, lang: chosen.code, x: x.buffer, duration }, [x.buffer]);
     });
 
     el.transcript.readOnly = false;
@@ -586,7 +647,7 @@ registerProcessor("p",P)`;
     const entry = {
       id: newId(), at: new Date().toISOString(), tag: state.tag,
       langCode: finalLang, langLabel, dur: duration,
-      text, rawText: text,
+      text,
       cues: state.cues.map(c => ({ s: Math.round(c.s * 100) / 100, e: Math.round(c.e * 100) / 100, t: c.t })),
       rtf: Math.round(result.rtf * 100) / 100,
       source: sourceLabel, file: fileLabel || null,
@@ -646,7 +707,8 @@ registerProcessor("p",P)`;
       finally { try { tmp.close(); } catch (_) {} }
       if (!dec || !dec.duration) throw new Error('이 파일에서 소리를 찾지 못했어요.');
       const frames = Math.max(1, Math.ceil(dec.duration * 16000));
-      const off = new OfflineAudioContext(1, frames, 16000);
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const off = new OAC(1, frames, 16000);
       const src = off.createBufferSource();
       src.buffer = dec;
       src.connect(off.destination);
@@ -672,7 +734,9 @@ registerProcessor("p",P)`;
   }
 
   /* ---------------- 마이크 녹음 ---------------- */
+  const micError = msg => { const e = new Error(msg); e.friendly = true; return e; };
   const micErrorText = err => {
+    if (err && err.friendly) return err.message;
     const name = (err && err.name) || '';
     if (name === 'NotAllowedError' || name === 'SecurityError') return '마이크 권한이 꺼져 있어요. 주소창 옆 자물쇠(또는 사이트 설정)에서 마이크를 허용으로 바꿔 주세요.';
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return '마이크를 찾지 못했어요. 이어폰이나 마이크가 연결됐는지 확인해 주세요.';
@@ -680,43 +744,69 @@ registerProcessor("p",P)`;
     return '마이크를 열지 못했어요. ' + ((err && err.message) || '');
   };
 
-  async function openMic(raw, onChunk) {
-    let stream = null;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: raw ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : true,
-      });
-    } catch (e) {
-      if (raw && e && (e.name === 'OverconstrainedError' || e.name === 'TypeError' || e.name === 'NotSupportedError')) {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        raw = false;
-      } else {
-        throw e;
-      }
-    }
+  function newAudioContext() {
     const AC = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AC();
-    const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'text/javascript' }));
+    return AC ? new AC() : null;
+  }
+
+  // gestureCtx: 사용자 클릭(제스처) 안에서 미리 만들어 resume()까지 해 둔 AudioContext.
+  // 아이폰 Safari는 마이크 권한 창을 기다리는 동안 사용자 제스처가 풀려, 나중에 만든 AudioContext가
+  // suspended에 머물며 무음 녹음이 될 수 있다. 그래서 클릭 처리 안에서 만들어 여기로 넘긴다.
+  async function openMic(raw, onChunk, gestureCtx) {
+    let stream = null;
+    const ctx = gestureCtx || newAudioContext();
+    if (!ctx) throw micError('이 브라우저에서는 마이크를 쓸 수 없어요. 파일로 받아쓰기를 이용해 주세요.');
     try {
-      await ctx.audioWorklet.addModule(url);
-    } finally {
-      URL.revokeObjectURL(url);
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: raw ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : true,
+        });
+      } catch (e) {
+        if (raw && e && (e.name === 'OverconstrainedError' || e.name === 'TypeError' || e.name === 'NotSupportedError')) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          raw = false;
+        } else {
+          throw e;
+        }
+      }
+      if (!ctx.audioWorklet || typeof AudioWorkletNode === 'undefined') {
+        throw micError('이 브라우저에서는 마이크 녹음을 쓸 수 없어요. 파일로 받아쓰기를 이용해 주세요.');
+      }
+      const url = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'text/javascript' }));
+      try {
+        await ctx.audioWorklet.addModule(url);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      const src = ctx.createMediaStreamSource(stream);
+      const node = new AudioWorkletNode(ctx, 'p');
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      node.port.onmessage = ev => onChunk(ev.data);
+      src.connect(node);
+      node.connect(mute);
+      mute.connect(ctx.destination);
+      if (ctx.state !== 'running') { try { await ctx.resume(); } catch (_) {} }
+      if (ctx.state !== 'running') {
+        throw micError('마이크 소리를 시작하지 못했어요. 잠시 뒤 ‘녹음 시작’을 다시 눌러 주세요.');
+      }
+      return { stream, ctx, src, node, mute, raw };
+    } catch (e) {
+      // 실패하면 마이크(stream)와 오디오 처리를 반드시 닫아 켜진 채 남지 않게 한다
+      try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      try {
+        if (ctx.state !== 'closed') { const p = ctx.close(); if (p && p.catch) p.catch(() => {}); }
+      } catch (_) {}
+      throw e;
     }
-    const src = ctx.createMediaStreamSource(stream);
-    const node = new AudioWorkletNode(ctx, 'p');
-    const mute = ctx.createGain();
-    mute.gain.value = 0;
-    node.port.onmessage = ev => onChunk(ev.data);
-    src.connect(node);
-    node.connect(mute);
-    mute.connect(ctx.destination);
-    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (_) {} }
-    return { stream, ctx, src, node, mute, raw };
   }
 
   function closeMic(m) {
+    try { if (m.node && m.node.port) m.node.port.onmessage = null; } catch (_) {}
     try { m.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
-    try { if (m.ctx && m.ctx.state !== 'closed') m.ctx.close(); } catch (_) {}
+    try {
+      if (m.ctx && m.ctx.state !== 'closed') { const p = m.ctx.close(); if (p && p.catch) p.catch(() => {}); }
+    } catch (_) {}
   }
 
   function onMicChunk(rec, chunk) {
@@ -742,15 +832,34 @@ registerProcessor("p",P)`;
   }
 
   async function reopenMicProcessed(rec) {
-    const old = { stream: rec.stream, ctx: rec.ctx };
+    if (state.rec !== rec) return;
+    const old = { stream: rec.stream, ctx: rec.ctx, node: rec.node };
+    // 두 번째 마이크를 열기 전에 기존 스트림을 먼저 닫는다 (동시에 둘을 잡으면 일부 기기에서 NotReadableError)
+    try { if (old.node && old.node.port) old.node.port.onmessage = null; } catch (_) {}
+    try { old.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
     try {
-      const m = await openMic(false, chunk => onMicChunk(rec, chunk));
-      if (state.rec !== rec) { closeMic(m); return; }
-      rec.stream = m.stream; rec.ctx = m.ctx; rec.src = m.src; rec.node = m.node; rec.mute = m.mute; rec.raw = false;
-      closeMic(old);
+      if (old.ctx && old.ctx.state !== 'closed') { const p = old.ctx.close(); if (p && p.catch) p.catch(() => {}); }
+    } catch (_) {}
+    let m = null;
+    try {
+      const ctx = newAudioContext();
+      if (ctx && ctx.state === 'suspended') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+      m = await openMic(false, chunk => onMicChunk(rec, chunk), ctx);
     } catch (e) {
-      if (state.rec === rec) setStatus(micErrorText(e), 'error');
+      // 다시 열지 못하면 빈 녹음을 계속하지 않고 조용히 멈춘 뒤 다시 시작하도록 안내한다 (화면은 잠기지 않음)
+      if (state.rec !== rec) return;
+      rec.done = true;
+      state.rec = null;
+      state.recording = false;
+      clearInterval(rec.timer);
+      el.levelFill.style.transform = 'scaleX(0)';
+      updateRecUI();
+      setStatus('마이크 소리를 다시 열지 못했어요. ‘녹음 시작’을 다시 눌러 주세요.', 'error');
+      setState('error');
+      return;
     }
+    if (state.rec !== rec) { closeMic(m); return; }
+    rec.stream = m.stream; rec.ctx = m.ctx; rec.src = m.src; rec.node = m.node; rec.mute = m.mute; rec.raw = false;
   }
 
   function updateRecUI() {
@@ -792,9 +901,15 @@ registerProcessor("p",P)`;
       setStatus('마이크는 HTTPS 주소에서만 쓸 수 있어요. 파일로 받아쓰기는 그대로 돼요.', 'error');
       return;
     }
+    // 아이폰 Safari 대비: 클릭(사용자 제스처) 안에서 AudioContext를 먼저 만들고 resume()을 바로 시작해 둔다
+    let ctx = null;
+    try {
+      ctx = newAudioContext();
+      if (ctx && ctx.state === 'suspended') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+    } catch (_) { ctx = null; }
     try {
       const rec = { chunks: [], samples: 0, level: 0, maxPeak: 0, raw: true, retried: false, done: false, timer: 0 };
-      const m = await openMic(true, chunk => onMicChunk(rec, chunk));
+      const m = await openMic(true, chunk => onMicChunk(rec, chunk), ctx);
       rec.stream = m.stream; rec.ctx = m.ctx; rec.src = m.src; rec.node = m.node; rec.mute = m.mute; rec.raw = m.raw;
       state.rec = rec;
       state.recording = true;
@@ -810,6 +925,9 @@ registerProcessor("p",P)`;
       }, 120);
     } catch (e) {
       console.warn('마이크 열기 실패', e);
+      try {
+        if (ctx && ctx.state !== 'closed') { const p = ctx.close(); if (p && p.catch) p.catch(() => {}); }
+      } catch (_) {}
       setStatus(micErrorText(e), 'error');
       setState('error');
       updateRecUI();
@@ -852,12 +970,21 @@ registerProcessor("p",P)`;
   function trimHistory() {
     if (state.hist.length > HIST_MAX) state.hist.length = HIST_MAX;
   }
+  // 저장은 임시 사본으로 시도하고, 성공했을 때만 state.hist를 바꾼다.
+  // (저장 공간이 부족해도 화면에 보이던 기존 목록이 통째로 날아가지 않게)
   function saveHist() {
+    let copy = state.hist.map(x => {
+      const e = Object.assign({}, x);
+      if (e.rawText === e.text) delete e.rawText; // 원문과 같으면 두 번 저장하지 않는다
+      return e;
+    });
     for (;;) {
-      try { localStorage.setItem(HIST_KEY, JSON.stringify(state.hist)); return; }
-      catch (e) {
-        if (state.hist.length > 1) { state.hist.length = state.hist.length - 1; continue; }
-        try { localStorage.setItem(HIST_KEY, JSON.stringify(state.hist)); return; } catch (_) {}
+      try {
+        localStorage.setItem(HIST_KEY, JSON.stringify(copy));
+        state.hist = copy;
+        return;
+      } catch (e) {
+        if (copy.length > 1) { copy = copy.slice(0, copy.length - 1); continue; }
         break;
       }
     }
@@ -932,7 +1059,7 @@ registerProcessor("p",P)`;
     if (!item) return;
     state.activeId = id;
     el.transcript.value = item.text || '';
-    state.rawText = item.rawText != null ? item.rawText : (item.text || '');
+    state.rawText = item.rawText ?? item.text ?? '';
     state.cues = Array.isArray(item.cues) ? item.cues : [];
     state.duration = item.dur || 0;
     state.tag = item.tag || null;
@@ -1090,6 +1217,9 @@ registerProcessor("p",P)`;
       const entry = state.hist.find(x => x.id === state.activeId);
       if (!entry) return;
       entry.text = el.transcript.value;
+      // 받아쓴 원문과 달라졌을 때만 원문을 함께 저장한다 (같으면 저장 공간을 아낀다)
+      if (state.rawText && norm(entry.text) !== norm(state.rawText)) entry.rawText = state.rawText;
+      else delete entry.rawText;
       saveHist();
       renderHistory();
     }, 250);

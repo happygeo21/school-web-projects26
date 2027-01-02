@@ -21,7 +21,6 @@ const SHELL = [
   './tinyasr.wasm',
   './tinyasr-relaxed.wasm',
   './LICENSE-UPSTREAM.txt',
-  './sw.js',
 ];
 
 self.addEventListener('install', ev => {
