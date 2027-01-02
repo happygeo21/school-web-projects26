@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소리노트 · 오프라인 받아쓰기</title>
+<meta name="description" content="음성을 기기 밖으로 보내지 않고 브라우저 안에서 받아쓰는 앱. 답사 인터뷰, 수업 메모, 영상 자막(.srt)까지.">
+<meta name="theme-color" content="#f7f1e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="소리노트">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+<header class="hero">
+  <p class="eyebrow">기기 안에서 듣고 적어요</p>
+  <h1>소리노트</h1>
+  <p class="tagline">인터뷰·수업 메모·영상 자막을 인터넷 없이 받아쓰기</p>
+  <p class="badge privacy" id="privacyBadge"><span aria-hidden="true">🔒</span> 음성 전송 0건 · 기기 안에서 변환</p>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="recordTitle">
+    <h2 id="recordTitle" class="sr-only">받아쓰기</h2>
+
+    <div class="field">
+      <span class="field-label" id="langLabel">언어</span>
+      <div class="seg" id="langGroup" role="group" aria-labelledby="langLabel">
+        <button type="button" class="seg-btn" data-lang="ko" aria-pressed="true">한국어</button>
+        <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">English</button>
+        <button type="button" class="seg-btn" data-lang="auto" aria-pressed="false">자동 감지</button>
+      </div>
+      <p class="model-line">
+        <span id="modelChip">한국어 모델 36.0 MB · 처음 한 번만 받아요</span>
+        <button type="button" class="mini" id="prefetchBtn">미리 받기</button>
+      </p>
+    </div>
+
+    <div class="rec">
+      <div class="timer" id="timer" role="timer" aria-label="녹음 시간">00:00</div>
+      <div class="meter" aria-hidden="true"><span id="levelFill"></span></div>
+      <button type="button" class="big-btn" id="recBtn" disabled>
+        <span class="dot" aria-hidden="true"></span><span id="recBtnLabel">녹음 시작</span>
+      </button>
+      <label class="file-btn" id="fileBtn">
+        <span aria-hidden="true">📁</span> 파일로 받아쓰기
+        <input type="file" id="fileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.webm,.ogg,.mp4">
+      </label>
+      <p class="hint">녹음을 멈추면 받아쓰기가 시작돼요. 동영상에서 소리만 뽑아 자막(.srt)도 만들 수 있어요.</p>
+    </div>
+
+    <div class="progress-box" id="progressBox" hidden>
+      <div class="progress-head"><span id="progressLabel">준비 중…</span><span id="progressPct"></span></div>
+      <progress id="bar" max="100" value="0">0%</progress>
+    </div>
+
+    <p class="status" id="status" role="status" aria-live="polite">준비하고 있어요…</p>
+  </section>
+
+  <section class="card" aria-labelledby="editorTitle">
+    <div class="card-head">
+      <h2 id="editorTitle">받아쓴 글</h2>
+      <span class="meta" id="metaLine">아직 받아쓴 내용이 없어요</span>
+    </div>
+    <label class="sr-only" for="transcript">받아쓴 글 (고쳐 쓸 수 있어요)</label>
+    <textarea id="transcript" spellcheck="false" placeholder="녹음이나 파일을 올리면 여기에 글이 나타나요. 바로 고쳐도 돼요."></textarea>
+
+    <div class="tag-row">
+      <span class="field-label" id="tagLabel">용도</span>
+      <div class="chips" id="tagGroup" role="group" aria-labelledby="tagLabel">
+        <button type="button" class="chip" data-tag="답사 인터뷰" aria-pressed="false">답사 인터뷰</button>
+        <button type="button" class="chip" data-tag="수업 아이디어" aria-pressed="false">수업 아이디어</button>
+        <button type="button" class="chip" data-tag="영상 자막" aria-pressed="false">영상 자막</button>
+        <button type="button" class="chip" data-tag="메모" aria-pressed="false">메모</button>
+      </div>
+    </div>
+
+    <div class="export">
+      <button type="button" id="copyBtn" disabled>복사</button>
+      <button type="button" id="txtBtn" disabled>.txt 저장</button>
+      <button type="button" id="srtBtn" disabled>.srt 자막</button>
+    </div>
+    <p class="tiny" id="srtNote" hidden>글을 고쳤어요. 이대로 .srt를 저장하면 시간은 전체 길이에 맞춰 글자 수대로 나눠요.</p>
+    <p class="tiny" id="saveNote" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="historyTitle">
+    <div class="card-head">
+      <h2 id="historyTitle">최근 받아쓰기</h2>
+      <button type="button" class="link" id="clearHist" hidden>전체 지우기</button>
+    </div>
+    <div class="chips filter" id="histFilter" role="group" aria-label="용도로 거르기">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-filter="답사 인터뷰" aria-pressed="false">답사 인터뷰</button>
+      <button type="button" class="chip" data-filter="수업 아이디어" aria-pressed="false">수업 아이디어</button>
+      <button type="button" class="chip" data-filter="영상 자막" aria-pressed="false">영상 자막</button>
+      <button type="button" class="chip" data-filter="메모" aria-pressed="false">메모</button>
+    </div>
+    <ul class="hist" id="histList"></ul>
+    <p class="empty" id="histEmpty">아직 저장된 받아쓰기가 없어요. 받아쓰기를 마치면 이 기기에만 자동으로 저장돼요.</p>
+  </section>
+
+  <details class="card tip" id="installTip">
+    <summary>홈 화면에 앱처럼 두기</summary>
+    <div class="tip-body">
+      <p><strong>갤럭시·안드로이드 Chrome</strong><br>주소창 옆 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b> → <b>설치</b>(또는 추가)</p>
+      <p><strong>아이폰·Safari</strong><br>아래 <b>공유</b> 버튼(□↑) → <b>홈 화면에 추가</b> → <b>추가</b></p>
+      <p class="tiny">홈 화면에서 열면 주소창 없이 앱처럼 열려요. 모델을 한 번 받아 두면 비행기 모드에서도 받아쓰기가 돼요.</p>
+    </div>
+  </details>
+
+  <footer class="foot">
+    <p><span aria-hidden="true">🔒</span> 음성과 받아쓴 글은 이 기기 밖으로 나가지 않아요. 처음 한 번만 받아쓰기 모델(한국어 36.0 MB)을 Hugging Face(TelegramMessenger/TinyASR)에서 내려받아 기기에 저장하고, 그 뒤로는 인터넷 없이도 받아쓰기가 돼요.</p>
+    <p class="license">
+      TinyASR — © dkaraush · <a href="https://github.com/dkaraush/tinyasr" rel="noopener noreferrer" target="_blank">github.com/dkaraush/tinyasr</a> · Apache License 2.0 (코드·모델)<br>
+      Silero VAD — © Silero Team · MIT License ·
+      <a href="LICENSE-UPSTREAM.txt">라이선스 전문 보기</a>
+    </p>
+  </footer>
+</main>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js" defer></script>
+</body>
+</html>
